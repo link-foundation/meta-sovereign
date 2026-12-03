@@ -80,12 +80,14 @@ test('cached requirement statistics deduplicate employer lines through CLI and b
       .analysis;
     const {
       requirementSummary,
+      requirementSummaryVersion,
       fingerprint: _fingerprint,
       capturedAt,
       ...content
     } = analysis;
     const changed = {
       ...content,
+      requirementSummaryVersion,
       requirementSummary: { ...requirementSummary, applied: 2 },
     };
     await assert.rejects(

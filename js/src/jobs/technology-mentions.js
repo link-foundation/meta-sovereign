@@ -30,28 +30,85 @@ const requirementHeading = (plain) => {
   }
   return null;
 };
-const requirementSection = (line, previous) =>
-  requirementHeading(unbullet(line))?.section ?? previous;
 const inlineRequirement = (line, section) =>
   /(?:^|[^\p{L}\p{N}_])(?:nice[ -]to[ -]have|preferred|bonus|would be a plus|будет плюсом|желательно)(?=$|[^\p{L}\p{N}_])/iu.test(
     line
   )
     ? 'preferred'
     : section;
+const explicitHeading = (plain) => {
+  const heading = requirementHeading(plain);
+  return heading && (!heading.rest || /^[:：—]/u.test(heading.rest))
+    ? heading
+    : null;
+};
+const headingText = (heading, plain) =>
+  heading ? heading.rest.replace(/^[:：—]\s*/u, '') : plain;
 
-/** Classify employer text after explicit headings and keep its original spelling. */
-export const vacancyRequiredLines = (description) => {
+const requirementClauses = (line, section, inferLeadingHeading = false) => {
+  const clauses = [];
+  let end = 0;
+  for (const part of line.split(/((?<=[.!?;])\s+(?=\S))/u)) {
+    end += part.length;
+    if (!part.trim()) {
+      continue;
+    }
+    const plain = unbullet(part);
+    const heading =
+      (inferLeadingHeading && clauses.length === 0
+        ? requirementHeading(plain)
+        : explicitHeading(plain)) ?? null;
+    section = heading?.section ?? section;
+    const text = headingText(heading, plain);
+    clauses.push({
+      end,
+      text,
+      heading,
+      requirement: inlineRequirement(text, section),
+    });
+  }
+  return { clauses, section };
+};
+
+const legacyRequiredLines = (description) => {
   let section = 'unspecified';
   const required = [];
   for (const line of description.split('\n')) {
-    let plain = unbullet(line);
-    const heading = requirementHeading(plain);
-    if (heading && (!heading.rest || /^[:：—]/u.test(heading.rest))) {
-      section = heading.section;
-      plain = heading.rest.replace(/^[:：—]\s*/u, '');
-    }
+    const source = unbullet(line);
+    const heading = explicitHeading(source);
+    section = heading?.section ?? section;
+    const plain = headingText(heading, source);
     if (plain && inlineRequirement(plain, section) === 'required') {
       required.push(plain);
+    }
+  }
+  return required;
+};
+
+/** Classify employer text after explicit headings and keep its original spelling. */
+export const vacancyRequiredLines = (description, version = 2) => {
+  if (version === 1) {
+    return legacyRequiredLines(description);
+  }
+  let section = 'unspecified';
+  const required = [];
+  for (const line of description.split('\n')) {
+    const classified = requirementClauses(line, section);
+    section = classified.section;
+    const { clauses } = classified;
+    const requiredClauses = clauses.filter(
+      ({ text, requirement }) => text && requirement === 'required'
+    );
+    if (!requiredClauses.length) {
+      continue;
+    }
+    if (
+      requiredClauses.length === clauses.length &&
+      clauses.slice(1).every(({ heading }) => !heading)
+    ) {
+      required.push(headingText(clauses[0].heading, unbullet(line)));
+    } else {
+      required.push(...requiredClauses.map(({ text }) => text));
     }
   }
   return required;
@@ -61,6 +118,26 @@ const ordinaryBasic = (spelling, following) =>
   /^\s+(?:knowledge|understanding|skills?|concepts?|principles?|requirements?|experience)\b/iu.test(
     following
   );
+const eligibleMention = (line, start, end, spelling) => {
+  const following = line.slice(end);
+  return (
+    !word(line.charAt(start - 1)) &&
+    !word(line.charAt(end)) &&
+    // An unlisted numbered version is not evidence for its parent product.
+    !/^\s+v?\d(?:[.\d]|\b)/iu.test(following) &&
+    !ordinaryBasic(spelling, following)
+  );
+};
+const requirementAt = (clauses = []) => {
+  const iterator = clauses.values();
+  let clause = iterator.next().value;
+  return (start) => {
+    while (clause && start >= clause.end) {
+      clause = iterator.next().value;
+    }
+    return clause?.requirement ?? 'unspecified';
+  };
+};
 
 /** Longest whole names consume their span; alias collisions remain explicit. */
 export const technologyMatcher = (input) => {
@@ -91,20 +168,15 @@ export const technologyMatcher = (input) => {
     let section = 'unspecified';
     let offset = 0;
     for (const line of text.split('\n')) {
-      if (classify) {
-        section = requirementSection(line, section);
-      }
+      const classified = classify
+        ? requirementClauses(line, section, true)
+        : null;
+      section = classified?.section ?? section;
+      const getRequirement = requirementAt(classified?.clauses);
       for (const match of line.matchAll(regex)) {
         const start = match.index;
         const end = start + match[0].length;
-        if (word(line[start - 1] ?? '') || word(line[end] ?? '')) {
-          continue;
-        }
-        // An unlisted numbered version is not evidence for its parent product.
-        if (/^\s+v?\d(?:[.\d]|\b)/iu.test(line.slice(end))) {
-          continue;
-        }
-        if (ordinaryBasic(match[0], line.slice(end))) {
+        if (!eligibleMention(line, start, end, match[0])) {
           continue;
         }
         const candidates = [
@@ -124,9 +196,7 @@ export const technologyMatcher = (input) => {
           end: offset + end,
           spelling: match[0],
           candidates,
-          requirement: classify
-            ? inlineRequirement(line, section)
-            : 'unspecified',
+          requirement: getRequirement(start),
           context: line.slice(
             Math.max(0, start - 80),
             Math.min(line.length, end + 80)

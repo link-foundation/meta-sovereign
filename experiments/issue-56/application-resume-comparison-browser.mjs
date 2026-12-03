@@ -12,6 +12,7 @@ try {
       JSON.stringify(
         await verifyNativeApplicationResumeComparison(browser, {
           before,
+          mixedRequirements: false,
           screenshots: process.argv[2],
         })
       )

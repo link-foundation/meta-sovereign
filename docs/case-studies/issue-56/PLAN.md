@@ -1,3 +1,10 @@
+### 2026-12-03 Mixed vacancy requirements (HH03)
+
+- [x] Reproduce the dropped required clauses in the published comparison matcher.
+- [x] Classify each clause in context, preserve offsets and recover versioned requirement summaries.
+- [x] Verify matched scopes in Node, Deno, Chromium and Playwright MCP. See [mixed requirements](vacancy-mixed-requirements.md).
+- [ ] Check the same scenario on hosted browser runners and finish the other HH03 criteria.
+
 ### 2026-12-03 HeadHunter application résumé comparison (HH03)
 
 - [x] Reproduce the missing per-vacancy comparison on the current application preview with a locally verified export.

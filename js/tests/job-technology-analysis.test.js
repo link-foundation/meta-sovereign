@@ -11,6 +11,7 @@ import {
 import {
   technologyMatcher,
   similarTechnologyNames,
+  vacancyRequiredLines,
 } from '../src/jobs/technology-mentions.js';
 import { analyzeTechnologies } from '../src/jobs/technology-analysis.js';
 import { confirmedTechnologyAnalysis } from '../src/jobs/technology-result.js';
@@ -148,6 +149,90 @@ test('required, preferred, inline preferences and responsibilities retain origin
   for (const item of found) {
     assert.equal(text.slice(item.start, item.end), item.spelling);
   }
+});
+test('a preference starts with its own clause and preserves requirement evidence on the same line', () => {
+  const text = [
+    'Requirements: PostgreSQL and React Native. Preferred: Docker.',
+    'SQL',
+    'Требования： Node.js; Docker будет плюсом.',
+    'Git',
+  ].join('\n');
+  const found = technologyMatcher(defaultTechnologyEntries())(
+    text,
+    'description',
+    true
+  );
+  assert.deepEqual(
+    found.map(({ spelling, requirement }) => [spelling, requirement]),
+    [
+      ['PostgreSQL', 'required'],
+      ['React Native', 'required'],
+      ['Docker', 'preferred'],
+      ['SQL', 'preferred'],
+      ['Node.js', 'required'],
+      ['Docker', 'preferred'],
+      ['Git', 'required'],
+    ]
+  );
+  for (const item of found) {
+    assert.equal(text.slice(item.start, item.end), item.spelling);
+  }
+  assert.deepEqual(vacancyRequiredLines(text), [
+    'PostgreSQL and React Native.',
+    'Node.js;',
+    'Git',
+  ]);
+});
+test('confirmed analysis recovers previous requirement summaries using their original parser', async () => {
+  const catalog = await technologyCatalog(defaultTechnologyEntries());
+  const description =
+    'Requirements: PostgreSQL and React Native. Preferred: Docker.';
+  const analysis = await analyzeTechnologies({
+    catalog,
+    vacancies: [{ ...technologyVacancies()[0], description }],
+    cv: technologyCv(),
+    resume: {
+      exportId: 'aa5bd198-244f-4469-a298-08f6ca7b5081',
+      browserSlot: 'jobs',
+      hash: 'english',
+      sha256: 'a'.repeat(64),
+      language: 'en',
+      title: 'Software Engineer',
+      capturedAt: '2026-11-12T06:00:00.000Z',
+    },
+  });
+  assert.deepEqual(analysis.requirementSummary.lines, [
+    { value: 'PostgreSQL and React Native.', count: 1 },
+  ]);
+  assert.deepEqual(
+    (await confirmedTechnologyAnalysis({ analysis })).analysis,
+    analysis
+  );
+  const {
+    fingerprint: _fingerprint,
+    capturedAt,
+    requirementSummaryVersion: _version,
+    ...previous
+  } = analysis;
+  previous.requirementSummary = { applied: 0, lines: [], categories: [] };
+  const saved = {
+    ...previous,
+    capturedAt,
+    fingerprint: await modelFingerprint(previous),
+  };
+  assert.deepEqual(await confirmedTechnologyAnalysis({ analysis: saved }), {
+    analysis: saved,
+  });
+  const forged = { ...previous, requirementSummaryVersion: 2 };
+  await assert.rejects(
+    confirmedTechnologyAnalysis({
+      analysis: {
+        ...forged,
+        capturedAt,
+        fingerprint: await modelFingerprint(forged),
+      },
+    })
+  );
 });
 test('corpus counts and spelling frequencies count each vacancy once', async () => {
   const catalog = await technologyCatalog(defaultTechnologyEntries());

@@ -6,12 +6,22 @@ import { nativeApplicationForm } from './application-native-request.mjs';
 
 export const verifyNativeApplicationResumeComparison = async (
   browser,
-  { screenshots, before = false } = {}
+  {
+    screenshots,
+    before = false,
+    mixedRequirements = !before,
+    previousClassifier = false,
+  } = {}
 ) => {
-  const fixture = await applicationResumeComparisonFixture(browser);
+  const fixture = await applicationResumeComparisonFixture(browser, {
+    mixedRequirements,
+  });
   const controls = applicationPanelBrowser(fixture);
   const { page, panel, action } = controls;
-  const shot = controls.screenshot(screenshots, 'resume-comparison');
+  const shot = controls.screenshot(
+    screenshots,
+    previousClassifier ? 'previous-classifier' : 'resume-comparison'
+  );
   try {
     if (before) {
       await routePublishedWebBundle(page, '80a5d5b2', [
@@ -41,11 +51,12 @@ export const verifyNativeApplicationResumeComparison = async (
         await comparison.locator('dd').nth(0).innerText(),
         'PostgreSQL'
       );
-      assert.equal(
-        await comparison.locator('dd').nth(1).innerText(),
-        'React Native'
+      assert.deepEqual(
+        (await comparison.locator('dd').allTextContents()).slice(1, 3),
+        previousClassifier
+          ? ['None', 'React Native, Docker']
+          : ['React Native', 'Docker']
       );
-      assert.equal(await comparison.locator('dd').nth(2).innerText(), 'Docker');
       await shot('after', receipt);
       await controls.locales('[data-application-resume-comparison="compared"]');
     }

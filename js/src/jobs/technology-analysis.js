@@ -186,6 +186,7 @@ export const analyzeTechnologies = async ({
     evidence,
     vacancies: results,
     statistics,
+    requirementSummaryVersion: 2,
     requirementSummary: vacancyRequirementSummary(snapshots),
     metadata: Object.fromEntries(
       ['location', 'employment', 'experience', 'workFormat'].map((key) => [

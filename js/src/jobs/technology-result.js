@@ -72,12 +72,13 @@ export const confirmedTechnologyAnalysis = async (value, input) => {
       throw technologyFailure('unconfirmed');
     }
   }
+  const { requirementSummary, requirementSummaryVersion } = analysis;
   if (
-    analysis.requirementSummary !== undefined &&
-    (new Set(analysis.vacancies.map((vacancy) => vacancy.url)).size !==
-      analysis.vacancies.length ||
-      JSON.stringify(analysis.requirementSummary) !==
-        JSON.stringify(vacancyRequirementSummary(analysis.vacancies)))
+    !confirmedRequirementSummary(
+      analysis.vacancies,
+      requirementSummary,
+      requirementSummaryVersion
+    )
   ) {
     throw technologyFailure('unconfirmed');
   }
@@ -86,4 +87,17 @@ export const confirmedTechnologyAnalysis = async (value, input) => {
     throw technologyFailure('unconfirmed');
   }
   return { analysis };
+};
+
+const confirmedRequirementSummary = (vacancies, summary, version) => {
+  if (version !== undefined && (version !== 2 || summary === undefined)) {
+    return false;
+  }
+  return (
+    summary === undefined ||
+    (new Set(vacancies.map((vacancy) => vacancy.url)).size ===
+      vacancies.length &&
+      JSON.stringify(summary) ===
+        JSON.stringify(vacancyRequirementSummary(vacancies, version ?? 1)))
+  );
 };

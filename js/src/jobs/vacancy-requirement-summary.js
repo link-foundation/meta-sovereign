@@ -48,7 +48,7 @@ const normalized = (line) =>
   line.normalize('NFKC').toLowerCase().replace(/\s+/gu, ' ');
 
 /** Count a requirement or category at most once in each saved vacancy. */
-export const vacancyRequirementSummary = (vacancies) => {
+export const vacancyRequirementSummary = (vacancies, version = 2) => {
   const lines = new Map();
   const signals = new Map();
   let applied = 0;
@@ -56,7 +56,7 @@ export const vacancyRequirementSummary = (vacancies) => {
     if (vacancy.status === 'applied') {
       applied++;
     }
-    const required = vacancyRequiredLines(vacancy.description);
+    const required = vacancyRequiredLines(vacancy.description, version);
     const seen = new Set();
     for (const line of required) {
       const key = normalized(line);

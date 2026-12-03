@@ -1,14 +1,18 @@
 import { applicationNativeFixture } from './application-native-fixture.mjs';
 import { technologyFixture } from './technology-fixture.mjs';
 
-export const applicationResumeComparisonFixture = async (browser) => {
+export const applicationResumeComparisonFixture = async (
+  browser,
+  { mixedRequirements = false } = {}
+) => {
   const saved = await technologyFixture({ vacancies: [] });
   try {
     const fixture = await applicationNativeFixture(browser, {
       store: saved.store,
       artifactRoot: saved.artifactRoot,
-      description:
-        'Requirements:\nPostgreSQL and React Native\nPreferred:\nDocker',
+      description: mixedRequirements
+        ? 'Requirements: PostgreSQL and React Native. Preferred: Docker.'
+        : 'Requirements:\nPostgreSQL and React Native\nPreferred:\nDocker',
     });
     const close = fixture.close.bind(fixture);
     return {
