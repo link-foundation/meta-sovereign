@@ -352,11 +352,15 @@ test('vacancy reads and local analysis have independent mandatory browser budget
       `E2E_BROWSER=webkit ${command}`
     );
     const entry = readFileSync(path.join(root, command.slice(5)), 'utf8');
-    assert.ok(entry.includes(helper));
+    assert.match(entry, new RegExp(`\\b${helper}\\b`, 'u'));
     for (const other of Object.values(groups).filter(
       (item) => item !== helper
     )) {
-      assert.ok(!entry.includes(other), `${name} must retain its own deadline`);
+      assert.doesNotMatch(
+        entry,
+        new RegExp(`\\b${other}\\b`, 'u'),
+        `${name} must retain its own deadline`
+      );
     }
   }
 });
