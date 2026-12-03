@@ -467,9 +467,13 @@ test('a draft is sent once, however many requests carry it', async () => {
     assert.equal(a.status, 200);
     assert.deepEqual(a.body, b.body);
     assert.equal(a.body.link.clientId, 'c-1');
-    assert.equal((await store.get('msg:telegram:42:101')).clientId, 'c-1');
-    // A later retry of the same draft is answered from memory too.
-    assert.equal((await confirmedSend(draft)).body.link.id, a.body.link.id);
+    const stored = await store.get('msg:telegram:42:101');
+    assert.equal(stored.clientId, 'c-1');
+    assert.equal(Object.keys(stored.vc).length, 1);
+    // A later retry reads the saved receipt and returns the same delivery.
+    const replay = await confirmedSend(draft);
+    assert.deepEqual(replay, a);
+    assert.equal(Object.hasOwn(replay.body.link, 'vc'), false);
     assert.equal(sends, 1);
     // Another draft with the same text is another message.
     await confirmedSend({ ...draft, clientId: 'c-2' });

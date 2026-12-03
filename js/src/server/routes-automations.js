@@ -66,6 +66,7 @@ import { paidField, validSendAs } from '../sources/telegram-send-as-client.js';
 import { validEffect } from './routes-telegram-effects.js';
 import { questionAnswerRoute } from './routes-question-answers.js';
 import { followRoute } from './routes-follow.js';
+import { SYNC_STAMP } from '../sync/register.js';
 
 const fail = (res, status, code, error) =>
   json(res, status, { error, code }) ?? true;
@@ -379,14 +380,20 @@ const deliverMessage = async (store, ctx, draft) => {
   };
 };
 
+// Storage adds causal metadata after delivery. Use the same message fields
+// when replying from the original send, an in-flight send or a saved receipt.
+const sendResponseLink = ({ vc: _clock, [SYNC_STAMP]: _assignment, ...link }) =>
+  link;
+
 const currentDelivery = async (store, sent) => {
-  if (!sent.edited || !sent.link) {
-    return sent;
+  let links = sent.links;
+  if (sent.edited && sent.link) {
+    // A replay may follow another edit. Reply with the current link.
+    const latest = await store.get(sent.link.id).catch(() => null);
+    links = latest && !latest.deleted ? [latest] : [];
   }
-  // A replay may follow another edit. Reply with the current link.
-  const latest = await store.get(sent.link.id).catch(() => null);
-  const link = latest?.deleted ? null : latest;
-  return { ...sent, link, links: link ? [link] : [] };
+  const messages = links.map(sendResponseLink);
+  return { ...sent, link: messages.at(-1) ?? null, links: messages };
 };
 
 const SEND_FAILURE_STATUS = new Map([

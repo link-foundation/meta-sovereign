@@ -259,8 +259,8 @@ test(
       await reopen();
       const known = await send(telegram, true);
       assert.equal(known.status, 200);
-      assert.equal(known.answer.link.id, first.answer.link.id);
-      assert.equal((await send(vk)).answer.link.id, other.answer.link.id);
+      assert.deepEqual(known.answer, first.answer);
+      assert.deepEqual((await send(vk)).answer, other.answer);
       assert.equal(attempts.length, 2);
       const conflict = await send({
         ...vk,
