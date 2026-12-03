@@ -63,7 +63,7 @@ export const applicationOwnsReview = (store, options, expectedOwner) => {
   return Boolean(
     record?.browser &&
     (!expectedOwner || owner === expectedOwner) &&
-    !owner.batch.runtime &&
+    (!owner.batch.runtime || owner.batch.ownsPausedReview(record)) &&
     record.url === options.applicationUrl &&
     record.requestId === options.applicationRequestId &&
     record.browserSlot === options.browserSlot
@@ -556,7 +556,9 @@ export const createApplicationService = (options) => {
   const service = new ApplicationService(options);
   return {
     batchOwned: () => Boolean(service.batch.runtime),
-    ownsReview: (input) => applicationOwnsReview(service.store, input, service),
+    ownsReview: (input) =>
+      !service.batch.runtime &&
+      applicationOwnsReview(service.store, input, service),
     retryWaiting: (input) => service.retries.waiting(input),
     skipContext: () => service.skipContext,
     operations: {

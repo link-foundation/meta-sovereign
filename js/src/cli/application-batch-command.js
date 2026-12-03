@@ -1,6 +1,10 @@
 import { stat, readFile } from 'node:fs/promises';
 import { encodeWire } from '../transport/lino.js';
 import { applicationModeSignals } from './application-signals.js';
+import {
+  APPLICATION_CV_COMMANDS,
+  applicationCvControl,
+} from './application-cv-command.js';
 
 export const applicationBatchFile = async (file) => {
   const info = await stat(file);
@@ -48,7 +52,7 @@ const currentCommand = async (service, action, displayed) => {
       : {}),
   });
 };
-const batchCommand = async (service, input, action, displayed) => {
+const batchCommand = async (service, input, action, displayed, cvCommand) => {
   if (action === 's' && displayed.application?.recruiterSkipTarget) {
     action = 'skip-recruiter';
   }
@@ -89,6 +93,12 @@ const batchCommand = async (service, input, action, displayed) => {
     const application = await currentCommand(service, action, displayed);
     return { displayed: { ...displayed, application }, output: application };
   }
+  if (displayed.batch?.paused && displayed.application?.active) {
+    const output = cvCommand(action, displayed.application);
+    if (output) {
+      return { displayed, output: await output };
+    }
+  }
   throw new Error('Unknown batch command.');
 };
 export const applicationBatchCommand = async (
@@ -98,6 +108,7 @@ export const applicationBatchCommand = async (
   readInput
 ) => {
   const stream = readInput();
+  const cvCommand = applicationCvControl(service);
   const identity = {
     requestId: input.requestId,
     browserSlot: input.browserSlot,
@@ -132,6 +143,7 @@ export const applicationBatchCommand = async (
           'continue',
           ...Object.keys(stepCommands),
           ...advanceCommands,
+          ...APPLICATION_CV_COMMANDS,
           'close-review',
           'pause',
           'resume',
@@ -144,6 +156,8 @@ export const applicationBatchCommand = async (
         note: 'This finite paced batch may fill and send according to its saved confirmation choices. Confirm commands apply only to the current displayed step and revision. Review/status never resume work. SIGUSR1 defers questionnaires in RAM; SIGUSR2 enables automatic due revisits through the same guards. A backed daily-limit wait may refresh and restore its form before following the saved confirmation choices. Stop drains batch work and leaves the current native form for review. End of input drains the worker and closes its browser.',
         recruiterCommand:
           'Read or display the current application. When it offers a recruiter question to skip, type skip-recruiter or s. The current panel closes without sending a reply.',
+        cvCommand:
+          'Pause the batch while a vacancy is open to review or prepare its approved CV changes.',
         ...(input.chatWatchWaiting
           ? {
               chatCommand:
@@ -158,7 +172,13 @@ export const applicationBatchCommand = async (
         break;
       }
       try {
-        const result = await batchCommand(service, input, action, displayed);
+        const result = await batchCommand(
+          service,
+          input,
+          action,
+          displayed,
+          cvCommand
+        );
         displayed = result.displayed;
         log(encodeWire(result.output));
       } catch (error) {

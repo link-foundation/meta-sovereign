@@ -256,6 +256,18 @@ export class ApplicationBatch {
     }
     return receipt;
   }
+  ownsPausedReview(current) {
+    const runtime = this.runtime;
+    const { record } = runtime;
+    return (
+      record.active &&
+      !runtime.controller.signal.aborted &&
+      record.currentUrl === current.url &&
+      record.options.requestId === current.requestId &&
+      record.options.browserSlot === current.browserSlot &&
+      this.service.modes.read(current.browserSlot).paused
+    );
+  }
   async mode(input) {
     const key = applicationBatchKey(input);
     await this.service.operate(async (signal) => {

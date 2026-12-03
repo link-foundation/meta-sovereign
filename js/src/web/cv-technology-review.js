@@ -2,6 +2,7 @@ import React from 'react';
 import { CvTechnologyPlanView } from './cv-technology-view.js';
 import { CvPreparation } from './cv-prepare-panel.js';
 import { canStartResumeExport } from './resume-exports.js';
+import { applicationOwnsBatchReview } from './application-session.js';
 
 const el = React.createElement;
 const exportKey = ({ exportId, hash }) => `${exportId}:${hash}`;
@@ -46,8 +47,13 @@ export const CvTechnologyReview = ({ state, t }) => {
   const review = state.cvTechnology;
   const idle = !state.busy;
   const application = state.application?.receipt;
+  const batch = state.application?.batch?.receipt;
+  const pausedBatch =
+    state.busy === 'application-batch' &&
+    batch?.batch?.paused &&
+    applicationOwnsBatchReview(batch, application);
   const canEditDuringApplication =
-    state.busy === 'application-owned' &&
+    (state.busy === 'application-owned' || pausedBatch) &&
     application?.active &&
     application.browserSlot === state.values.browserSlot &&
     !application.testMode &&
@@ -57,12 +63,19 @@ export const CvTechnologyReview = ({ state, t }) => {
     selectableExports(state);
   const exportJob = state.resumeExports?.job;
   const refreshResult = exportJob?.reviewRefresh;
+  const saved = review.preparation?.preparation;
+  const scopedSave =
+    saved?.reviewKind === 'application-bilingual' &&
+    saved.providerSaved &&
+    saved.applicationRequestId === application?.requestId &&
+    saved.applicationUrl === application?.url;
   const showRefreshResult =
     refreshResult?.state === 'rebuilt'
       ? refreshResult.fingerprint === review.review?.fingerprint
       : refreshResult && needsRefresh;
   const applicationExport =
     canEditDuringApplication &&
+    (!pausedBatch || scopedSave) &&
     refreshResult?.state === 'rebuilt' &&
     refreshResult.applicationRequestId === application.requestId &&
     refreshResult.fingerprint === review.review?.fingerprint &&
@@ -72,13 +85,9 @@ export const CvTechnologyReview = ({ state, t }) => {
   const exporting = state.resumeExports?.job?.state === 'running';
   const canRefresh =
     canStartResumeExport(state) && review.preparation?.ready && !exporting;
-  const saved = review.preparation?.preparation;
   const applicationPreparation =
     canEditDuringApplication &&
-    saved?.reviewKind === 'application-bilingual' &&
-    saved.providerSaved &&
-    saved.applicationRequestId === application.requestId &&
-    saved.applicationUrl === application.url &&
+    scopedSave &&
     saved.fingerprint === review.review?.fingerprint
       ? saved.requestId
       : undefined;

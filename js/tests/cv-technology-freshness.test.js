@@ -38,10 +38,15 @@ const recordSave = async (fixture, source, browserSlot = 'jobs') => {
   });
 };
 
-for (const type of [LINO_TEXT, LINO_BINARY]) {
+for (const [type, inBatch] of [
+  [LINO_TEXT, false],
+  [LINO_BINARY, false],
+  [LINO_TEXT, true],
+  [LINO_BINARY, true],
+]) {
   test(
-    `a saved bilingual change can refresh its exact pair while its application remains open via ${type}`,
-    { timeout: 5000 },
+    `a saved bilingual change can refresh its exact pair in ${inBatch ? 'a paused batch' : 'an active application'} via ${type}`,
+    { timeout: 8000 },
     async (t) => {
       const f = await cvPrepareFixture({ sourceCv: bilingualApplicationCv });
       t.after(f.close);
@@ -84,10 +89,37 @@ for (const type of [LINO_TEXT, LINO_BINARY]) {
         application,
         type,
         async (api, base) => {
-          const opened = await api.vacancyApplicationOpen({
+          const applicationOptions = {
             ...applicationInput,
             applicationSearchUrl: `https://hh.ru/search/vacancy?resume=${en.identity.hash}`,
-          });
+          };
+          let batch;
+          if (inBatch) {
+            const { enter } = application.state.page;
+            Object.assign(application.state.page, {
+              enter: null,
+              submit: { ...enter, qa: 'vacancy-response-submit-popup' },
+              scope: true,
+            });
+            batch = await api.vacancyApplicationBatchStart({
+              ...applicationOptions,
+              urls: [applicationOptions.url],
+              confirm: true,
+              confirmations: ['send'],
+              supervised: true,
+            });
+            for (
+              let attempt = 0;
+              !batch.application && attempt < 80;
+              attempt++
+            ) {
+              await delay(20);
+              batch = await api.vacancyApplicationBatchStatus({});
+            }
+          }
+          const opened = inBatch
+            ? batch.application
+            : await api.vacancyApplicationOpen(applicationOptions);
           assert(opened.active);
           await recordSave(f, en);
           const applicationPreparation = 'verified-cv-save';
@@ -132,6 +164,19 @@ for (const type of [LINO_TEXT, LINO_BINARY]) {
           );
           assert.equal(missing.value.code, 'jobs-export-conflict');
           assert.equal(reads, 0);
+          if (inBatch) {
+            const running = await wirePost(base, 'resume-export', input, type);
+            assert.equal(running.status, 409);
+            assert.equal(running.value.code, 'jobs-busy');
+            assert.equal(reads, 0);
+            batch = await api.vacancyApplicationBatchMode({
+              requestId: opened.requestId,
+              browserSlot: opened.browserSlot,
+              revision: batch.batch.revision,
+              paused: true,
+            });
+            assert.equal(batch.batch.paused, true);
+          }
           let job = await wirePost(base, 'resume-export', input, type);
           assert.equal(job.status, 200);
           await loginPhase.promise;
@@ -139,6 +184,17 @@ for (const type of [LINO_TEXT, LINO_BINARY]) {
             const waiting = await wirePost(base, 'resume-export', input, type);
             assert.equal(waiting.value.state, 'running');
             assert.equal(waiting.value.waitingForLogin, true);
+            if (inBatch) {
+              await assert.rejects(
+                api.vacancyApplicationBatchMode({
+                  requestId: opened.requestId,
+                  browserSlot: opened.browserSlot,
+                  revision: batch.batch.revision,
+                  paused: false,
+                }),
+                /jobs-busy/u
+              );
+            }
           } finally {
             loginFinished.resolve();
           }
@@ -209,6 +265,12 @@ for (const type of [LINO_TEXT, LINO_BINARY]) {
             ).active,
             true
           );
+          if (inBatch) {
+            const stillPaused = await api.vacancyApplicationBatchStatus({});
+            assert.equal(stillPaused.batch.paused, true);
+            assert.equal(stillPaused.application.requestId, opened.requestId);
+            assert.equal(stillPaused.application.url, opened.url);
+          }
         }
       );
       assert.equal(reads, 1);

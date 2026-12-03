@@ -61,9 +61,12 @@ export const applicationCvControl = (service) => {
     return result;
   };
   const exportOperation = (operation, requestId, receipt) => {
+    const scope = exports.get(requestId);
     if (
-      !exports.has(requestId) ||
-      exports.get(requestId) !== receipt.requestId
+      !scope ||
+      scope.applicationRequestId !== receipt.requestId ||
+      scope.applicationUrl !== receipt.url ||
+      scope.browserSlot !== receipt.browserSlot
     ) {
       throw exportConflict();
     }
@@ -134,7 +137,7 @@ export const applicationCvControl = (service) => {
           resumes: review.sources.map(({ identity }) => identity.hash),
           formats: ['html'],
         });
-        exports.set(requestId, receipt.requestId);
+        exports.set(requestId, applicationScope(receipt));
         return job;
       },
     ],

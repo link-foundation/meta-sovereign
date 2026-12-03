@@ -8,13 +8,38 @@ import { nativeApplicationForm } from '../../js/tests/helpers/application-native
 const before = process.argv.includes('--before');
 const rebuildBefore = process.argv.includes('--rebuild-before');
 const approveBefore = process.argv.includes('--approve-before');
-const approve = approveBefore || process.argv.includes('--approve');
+const batchBefore = process.argv.includes('--batch-before');
+const batchMode = batchBefore || process.argv.includes('--batch');
+const approve =
+  batchMode || approveBefore || process.argv.includes('--approve');
 const rebuild = approve || rebuildBefore || process.argv.includes('--rebuild');
 
 const captureViewport = async (target, page, capture, name) => {
   await target.evaluate((node) => node.scrollIntoView({ block: 'center' }));
   await capture(name, page);
 };
+
+const startBatchReview = async ({ batch, panel, page }) => {
+  const { field, button, phase } = batch();
+  await panel.locator('[data-application-option="supervised"]').check();
+  await field('urls').fill('https://hh.ru/vacancy/123');
+  await field('confirmBatch').check();
+  await button('start').click();
+  await page.waitForFunction(
+    () =>
+      document.querySelector('[data-application-batch-action="follow"]')
+        ?.disabled === false
+  );
+  await button('follow').click();
+  await field('batchPaused').click();
+  await phase('paused');
+};
+
+const applicationActions = (page) =>
+  page.evaluate(() => [
+    globalThis.applicationEntries,
+    globalThis.applicationAttempts,
+  ]);
 
 const approveDraft = async (fixture, review, capture) => {
   const { page } = fixture;
@@ -90,24 +115,38 @@ await runBrowserScenarios('application-bilingual-editor', [
     const editor = page.locator('[data-cv-preparation]');
     const prepare = editor.locator('[data-cv-prepare-change="en:about"]');
     const review = page.locator('[data-cv-technology-review]');
-    const screenshotDirectory = approve
-      ? 'issue-56-application-review-approval'
-      : rebuild
-        ? 'issue-56-application-paired-rebuild'
-        : 'issue-56-application-bilingual-editor';
+    const screenshotDirectory = batchMode
+      ? 'issue-56-batch-cv-review'
+      : approve
+        ? 'issue-56-application-review-approval'
+        : rebuild
+          ? 'issue-56-application-paired-rebuild'
+          : 'issue-56-application-bilingual-editor';
     const capture = controls.screenshot(
       `docs/screenshots/${screenshotDirectory}`,
-      approve ? 'approval' : rebuild ? 'paired' : 'bilingual'
+      batchMode
+        ? 'batch'
+        : approve
+          ? 'approval'
+          : rebuild
+            ? 'paired'
+            : 'bilingual'
     );
     const shot = async (name) => {
       await editor.evaluate((node) => node.scrollIntoView({ block: 'center' }));
       await capture(name, editor);
     };
     try {
-      if (before || rebuildBefore || approveBefore) {
+      if (before || rebuildBefore || approveBefore || batchBefore) {
         await routePublishedWebBundle(
           page,
-          approveBefore ? 'c548c039' : rebuildBefore ? 'f168e456' : '047c8dfa',
+          batchBefore
+            ? '0a530ded'
+            : approveBefore
+              ? 'c548c039'
+              : rebuildBefore
+                ? 'f168e456'
+                : '047c8dfa',
           [
             'js/src/web/cv-technology-review.js',
             'js/src/web/cv-prepare-panel.js',
@@ -120,18 +159,29 @@ await runBrowserScenarios('application-bilingual-editor', [
       await panel
         .locator('[data-application-option="applicationSearchUrl"]')
         .fill(fixture.searchUrl);
-      await action('start').click();
-      await panel.locator('[data-application-state="ready"]').waitFor();
-      const owned = nativeApplicationForm(browser, 'https://hh.ru/vacancy/123');
+      if (batchMode) {
+        await startBatchReview(controls);
+      } else {
+        await action('start').click();
+        await panel.locator('[data-application-state="ready"]').waitFor();
+      }
+      const owned =
+        nativeApplicationForm(browser, 'https://hh.ru/vacancy/123') ??
+        nativeApplicationForm(browser);
+      const initialActions = await applicationActions(owned);
+      assert.equal(initialActions[1], 0);
+      if (!batchMode) {
+        assert.deepEqual(initialActions, [0, 0]);
+      }
       await controls.phone();
-      if (before) {
+      if (before || batchBefore) {
         await prepare.waitFor();
         assert(await prepare.isDisabled());
         await shot('before');
         return;
       }
       await editor.locator('[data-cv-prepare-application]').waitFor();
-      if (!rebuild) {
+      if (!rebuild || batchMode) {
         await shot('ready');
       }
       await prepare.click();
@@ -144,7 +194,7 @@ await runBrowserScenarios('application-bilingual-editor', [
         await native.provider.evaluate(() => globalThis.fixtureSaves),
         0
       );
-      if (!rebuild) {
+      if (!rebuild || batchMode) {
         await shot('awaiting');
       }
       const text = native.provider.locator('textarea');
@@ -159,13 +209,7 @@ await runBrowserScenarios('application-bilingual-editor', [
       await editor.locator('[data-cv-preparation-state="saved"]').waitFor();
       assert.equal(owned.isClosed(), false);
       assert(await action('close').isEnabled());
-      assert.deepEqual(
-        await owned.evaluate(() => [
-          globalThis.applicationEntries,
-          globalThis.applicationAttempts,
-        ]),
-        [0, 0]
-      );
+      assert.deepEqual(await applicationActions(owned), initialActions);
       assert.equal(native.exportReads(), 1);
       const snapshots = await fixture.store.get('jobs-cv-snapshots:jobs');
       assert.equal(snapshots.snapshots[0].cv.about, edited);
@@ -177,15 +221,15 @@ await runBrowserScenarios('application-bilingual-editor', [
         }
         assert.equal(owned.isClosed(), false);
         assert(await action('close').isEnabled());
-        assert.deepEqual(
-          await owned.evaluate(() => [
-            globalThis.applicationEntries,
-            globalThis.applicationAttempts,
-          ]),
-          [0, 0]
-        );
+        assert.deepEqual(await applicationActions(owned), initialActions);
       } else {
         await shot('saved');
+      }
+      if (batchMode) {
+        const { button, phase } = controls.batch();
+        await phase('paused');
+        await button('stop').click();
+        await phase('stopped');
       }
       await controls.close(owned);
       return {
