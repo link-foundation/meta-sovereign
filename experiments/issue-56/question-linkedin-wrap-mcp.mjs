@@ -3,7 +3,7 @@ async (page) => {
   page.on('pageerror', (error) => errors.push(error.message));
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript(() => {
-    localStorage.setItem('metaSovereignLocale', 'en');
+    window.localStorage.setItem('metaSovereignLocale', 'en');
   });
   await page.goto('__FIXTURE__/#/automation');
   await page
@@ -22,7 +22,7 @@ async (page) => {
     range.selectNodeContents(element);
     return {
       target: element.textContent,
-      wrapping: getComputedStyle(element).overflowWrap,
+      wrapping: window.getComputedStyle(element).overflowWrap,
       lines: range.getClientRects().length,
       width: document.documentElement.scrollWidth,
       viewport: window.innerWidth,
