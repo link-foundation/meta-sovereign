@@ -22,6 +22,101 @@ import { LINO_TEXT, LINO_BINARY, decodeWire } from '../src/transport/lino.js';
 import { applicationResult } from '../src/jobs/application-result.js';
 import { createVacancyCommands } from '../src/cli/vacancy-commands.js';
 import { wirePost } from './helpers/vacancy-routes.mjs';
+import { cvPrepareFixture } from '../../experiments/issue-56/cv-prepare-fixture.mjs';
+import { bilingualApplicationCv } from '../../experiments/issue-56/cv-technology-fixture.mjs';
+
+for (const type of [LINO_TEXT, LINO_BINARY]) {
+  test(
+    `an active application admits an approved bilingual workplace change in a dedicated editor via ${type}`,
+    { timeout: 5000 },
+    async (t) => {
+      const selected = 'en:jobs.0.description';
+      const cv = await cvPrepareFixture({
+        selected: [selected, 'ru:jobs.0.description'],
+        sourceCv: bilingualApplicationCv,
+      });
+      t.after(cv.close);
+      const admitted = [];
+      const application = applicationFixture({
+        store: cv.store,
+        application: { artifactRoot: cv.artifactRoot },
+        vacancy: () => technologyVacancies()[0],
+      });
+      t.after(() => application.close());
+      application.serviceOptions.artifactRoot = cv.artifactRoot;
+      application.serviceOptions.cvPrepare = {
+        openEditor: async ({ sourceSlot, hash, language, signal, phase }) => {
+          admitted.push({ sourceSlot, hash, language });
+          await phase('waiting-login');
+          await delay(5000, undefined, { signal });
+        },
+      };
+      const hash = cv.sources.find((source) => source.cv.language === 'en')
+        .identity.hash;
+      await withApplicationRouteFixture(application, type, async (api) => {
+        const opened = await api.vacancyApplicationOpen({
+          ...applicationInput,
+          applicationSearchUrl: `https://hh.ru/search/vacancy?resume=${hash}`,
+        });
+        assert(opened.active);
+        assert.equal(opened.resumeAliases.aliases[0].spelling, 'Postgres');
+        const request = {
+          ...cv.input,
+          reviewKind: 'application-bilingual',
+          applicationUrl: opened.url,
+          applicationRequestId: opened.requestId,
+          changeId: selected,
+          recordId: '44',
+          observeSave: true,
+          openEditor: true,
+        };
+        assert.match(
+          cv.review.report.changes.find(({ id }) => id === selected).after,
+          /PostgreSQL \(Postgres\)/u
+        );
+        await assert.rejects(
+          api.vacancyCvPrepare({ ...request, openEditor: false }),
+          {
+            code: 'jobs-cv-options',
+          }
+        );
+        const wrongApplication = await api.vacancyCvPrepare({
+          ...request,
+          requestId: 'wrong-application',
+          applicationRequestId: 'another-application',
+        });
+        assert.equal(wrongApplication.preparation.code, 'jobs-busy');
+        const unrelatedChange = await api.vacancyCvPrepare({
+          ...request,
+          requestId: 'spelling-already-present',
+          changeId: 'ru:jobs.0.description',
+        });
+        assert.equal(unrelatedChange.preparation.code, 'jobs-cv-conflict');
+        assert.deepEqual(admitted, []);
+        const waiting = await api.vacancyCvPrepare(request);
+        assert.equal(waiting.preparation.state, 'waiting-login');
+        assert.equal(waiting.preparation.editorBrowserSlot, 'cv-aliases');
+        assert.deepEqual(admitted, [
+          { sourceSlot: 'jobs', hash, language: 'en' },
+        ]);
+        const stopped = await api.vacancyCvPrepareCancel(request);
+        assert.equal(stopped.preparation.state, 'observation-stopped');
+        assert.equal(
+          (
+            await api.vacancyApplicationStatus({
+              url: opened.url,
+              requestId: opened.requestId,
+              browserSlot: opened.browserSlot,
+            })
+          ).active,
+          true
+        );
+      });
+      assert.equal(application.state.entered, 0);
+      assert.equal(application.state.submitted, 0);
+    }
+  );
+}
 
 const setup = async (t, options = {}) => {
   const saved = await technologyFixture({ vacancies: [], ...options });

@@ -4,11 +4,12 @@ import { createVacancyService } from '../../js/src/jobs/service.js';
 
 export const cvPrepareFixture = async ({
   selected = ['en:about', 'ru:about'],
+  sourceCv,
   emptyWorkplaces,
   observeSave,
   openEditor,
 } = {}) => {
-  const data = await cvTechnologyFixture({ emptyWorkplaces });
+  const data = await cvTechnologyFixture({ emptyWorkplaces, sourceCv });
   const calls = { attached: 0, detached: 0, prepared: 0 };
   let prepare = async ({ phase, check }) => {
     await phase('opening');

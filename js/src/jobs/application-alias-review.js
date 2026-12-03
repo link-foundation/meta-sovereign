@@ -58,8 +58,8 @@ const aboutChange = (source, aliases, names) => {
   };
 };
 
-/** Derive an immutable local change from the exact application receipt and export. */
-export const applicationAliasReview = async (
+/** Verify the application evidence against its original, immutable CV export. */
+export const applicationAliasEvidence = async (
   { store, artifactRoot },
   input
 ) => {
@@ -76,15 +76,11 @@ export const applicationAliasReview = async (
     !record.vacancy ||
     resumeAliases?.state !== 'review'
   ) {
-    return { review: null };
+    return null;
   }
   const { resume, catalogRevision, aliases } = resumeAliases;
   const catalog = await storedTechnologyCatalog(store);
-  const latest = await storedResumeExport(store, key.browserSlot, resume.hash);
-  if (
-    catalog.revision !== catalogRevision ||
-    latest?.exportId !== resume.exportId
-  ) {
+  if (catalog.revision !== catalogRevision) {
     throw applicationFailure('conflict');
   }
   const source = await verifiedTechnologyCv({ store, artifactRoot }, resume);
@@ -98,7 +94,29 @@ export const applicationAliasReview = async (
   });
   if (
     JSON.stringify(current) !== JSON.stringify(aliases) ||
-    JSON.stringify(source.identity) !== JSON.stringify(resume) ||
+    JSON.stringify(source.identity) !== JSON.stringify(resume)
+  ) {
+    throw applicationFailure('conflict');
+  }
+  return { key, requestId, resume, catalog, aliases, source };
+};
+
+/** Derive an immutable local About change from the exact application receipt. */
+export const applicationAliasReview = async (
+  { store, artifactRoot },
+  input
+) => {
+  const evidence = await applicationAliasEvidence(
+    { store, artifactRoot },
+    input
+  );
+  if (!evidence) {
+    return { review: null };
+  }
+  const { key, requestId, resume, catalog, aliases, source } = evidence;
+  const latest = await storedResumeExport(store, key.browserSlot, resume.hash);
+  if (
+    latest?.exportId !== resume.exportId ||
     (await bilingualRefreshAfter(store, key.browserSlot, [source]))
   ) {
     throw applicationFailure('conflict');
@@ -112,7 +130,7 @@ export const applicationAliasReview = async (
     url: key.url,
     browserSlot: key.browserSlot,
     resume,
-    catalogRevision,
+    catalogRevision: catalog.revision,
     change,
   };
   return { review: { ...review, fingerprint: await modelFingerprint(review) } };

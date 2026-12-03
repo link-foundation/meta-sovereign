@@ -1,6 +1,7 @@
 import React from 'react';
 import { cvTechnologyFieldLabel } from './cv-technology-view.js';
 import { HH_ALIAS_EDITOR_SLOT } from '../jobs/cv-prepare-record.js';
+import { applicationBilingualChange } from '../jobs/cv-application-evidence.js';
 
 const el = React.createElement;
 const cancelledPreparation = (state) =>
@@ -109,17 +110,37 @@ export const PreparationReceipt = ({ result, t }) =>
       )
     : null;
 
-export const CvPreparation = ({ state, review, idle, readOnly, t }) => {
+export const CvPreparation = ({
+  state,
+  review,
+  idle,
+  readOnly,
+  application,
+  t,
+}) => {
   const [limit, setLimit] = React.useState(10);
   const [observeSave, setObserveSave] = React.useState(false);
   const [useDedicatedEditor, setUseDedicatedEditor] = React.useState(false);
   const openEditor =
-    useDedicatedEditor && state.browserSlot !== HH_ALIAS_EDITOR_SLOT;
-  const editor = { openEditor, observeSave: observeSave || openEditor };
+    (useDedicatedEditor || Boolean(application)) &&
+    state.browserSlot !== HH_ALIAS_EDITOR_SLOT;
+  const editor = {
+    openEditor,
+    observeSave: observeSave || openEditor,
+    ...(application && { reviewKind: 'application-bilingual', application }),
+  };
   const saved = review?.status === 'reviewed';
   const changes = saved
-    ? review.report.changes.filter((change) =>
-        review.selected.includes(change.id)
+    ? review.report.changes.filter(
+        (change) =>
+          review.selected.includes(change.id) &&
+          (!application ||
+            (openEditor &&
+              applicationBilingualChange(
+                review,
+                change,
+                application.resumeAliases
+              )))
       )
     : [];
   const cancellation = cancelledPreparation(state);
@@ -134,7 +155,23 @@ export const CvPreparation = ({ state, review, idle, readOnly, t }) => {
     },
     [
       el('h4', { key: 'title' }, t('cvPrepare.title')),
-      !changes.length || changes.some((change) => change.field === 'about')
+      application
+        ? el(
+            'p',
+            {
+              key: 'application',
+              className: 'meta',
+              'data-cv-prepare-application': true,
+            },
+            t(
+              changes.length
+                ? 'cvPrepare.applicationHint'
+                : 'cvPrepare.applicationUnavailable'
+            )
+          )
+        : null,
+      !application &&
+      (!changes.length || changes.some((change) => change.field === 'about'))
         ? el(
             'p',
             { key: 'hint', className: 'meta' },
@@ -148,8 +185,12 @@ export const CvPreparation = ({ state, review, idle, readOnly, t }) => {
             t('cvPrepare.workplaceHint')
           )
         : null,
-      !changes.length ? el('p', { key: 'none' }, t('cvPrepare.choose')) : null,
-      changes.length && state.browserSlot !== HH_ALIAS_EDITOR_SLOT
+      changes.length || application
+        ? null
+        : el('p', { key: 'none' }, t('cvPrepare.choose')),
+      !application &&
+      changes.length &&
+      state.browserSlot !== HH_ALIAS_EDITOR_SLOT
         ? el('label', { key: 'dedicated-editor', className: 'row' }, [
             el('input', {
               key: 'checkbox',

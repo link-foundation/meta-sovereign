@@ -9,6 +9,7 @@ await serveNativeMcpFixture(
       mixedRequirements: process.argv.includes('--mixed-requirements'),
       aliasDraft,
       managedEditor: process.argv.includes('--managed-editor'),
+      bilingual: process.argv.includes('--bilingual'),
     })),
   async (req) => {
     if (!aliasDraft) {

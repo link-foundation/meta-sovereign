@@ -101,7 +101,8 @@ const createWorkspaceVacancyService = ({
     if (
       workspaceOwned(store, owner, ownsEditorSource) ||
       (editorOptions &&
-        applicationOwned(store) &&
+        (applicationOwned(store) ||
+          editorOptions.reviewKind === 'application-bilingual') &&
         !applicationOwnsReview(store, editorOptions))
     ) {
       return Promise.reject(

@@ -107,10 +107,12 @@ export const useCvPreparation = ({ api, values, run }) => {
         ...(options.operation ? { operation: options.operation } : {}),
         ...(options.observeSave ? { observeSave: true } : {}),
         ...(options.openEditor && { openEditor: true }),
-        ...(options.reviewKind === 'application-alias'
+        ...(options.reviewKind === 'application-alias' ||
+        options.reviewKind === 'application-bilingual'
           ? {
-              applicationUrl: review.url,
-              applicationRequestId: review.requestId,
+              applicationUrl: options.application?.url ?? review.url,
+              applicationRequestId:
+                options.application?.requestId ?? review.requestId,
               ...(options.editorBrowserSlot && {
                 editorBrowserSlot: options.editorBrowserSlot,
               }),

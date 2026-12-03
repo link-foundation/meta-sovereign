@@ -44,7 +44,8 @@ const editorOptions = ({
   };
 };
 const applicationReviewOptions = (input) => {
-  if (input.reviewKind !== 'application-alias') {
+  const bilingual = input.reviewKind === 'application-bilingual';
+  if (!bilingual && input.reviewKind !== 'application-alias') {
     if (
       input.applicationUrl !== undefined ||
       input.applicationRequestId !== undefined ||
@@ -54,11 +55,16 @@ const applicationReviewOptions = (input) => {
     }
     return {};
   }
-  if (input.observeSave !== true || !input.changeId?.endsWith(':about')) {
+  if (
+    input.observeSave !== true ||
+    (bilingual
+      ? input.openEditor !== true
+      : !input.changeId?.endsWith(':about'))
+  ) {
     throw cvPrepareFailure('options');
   }
   return {
-    reviewKind: 'application-alias',
+    reviewKind: input.reviewKind,
     applicationUrl: assignmentVacancyUrl(input.applicationUrl),
     applicationRequestId: resumeExportRequestId(input.applicationRequestId),
   };
@@ -75,7 +81,8 @@ export const cvPrepareOptions = (input, { stored = false } = {}) => {
     (input.openEditor === true && input.observeSave !== true) ||
     (input.reviewKind !== undefined &&
       !workplace &&
-      input.reviewKind !== 'application-alias') ||
+      input.reviewKind !== 'application-alias' &&
+      input.reviewKind !== 'application-bilingual') ||
     (input.operation !== undefined &&
       (!workplace ||
         (input.operation !== 'add' &&

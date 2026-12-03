@@ -8,7 +8,17 @@ import { modelFingerprint } from '../automation/answer-model-context.js';
 import { sanitizedResumeCv } from './resume-cv.js';
 import { cvPrepareFailure } from './cv-prepare-record.js';
 import { cvWorkplacePreparationSource } from './cv-workplace-review-service.js';
-import { applicationAliasReview } from './application-alias-review.js';
+import {
+  applicationAliasEvidence,
+  applicationAliasReview,
+} from './application-alias-review.js';
+import { applicationBilingualChange } from './cv-application-evidence.js';
+
+const applicationIdentity = (input) => ({
+  url: input.applicationUrl,
+  requestId: input.applicationRequestId,
+  browserSlot: input.browserSlot,
+});
 
 const selectedChange = (review, input) => {
   const change = review.report.changes.find(
@@ -38,11 +48,7 @@ export const cvPrepareSource = async (
   if (input.reviewKind === 'application-alias') {
     const { review } = await applicationAliasReview(
       { store, artifactRoot: applicationArtifactRoot },
-      {
-        url: input.applicationUrl,
-        requestId: input.applicationRequestId,
-        browserSlot: input.browserSlot,
-      }
+      applicationIdentity(input)
     );
     if (
       !review ||
@@ -85,5 +91,21 @@ export const cvPrepareSource = async (
     }
   }
   await requireFreshBilingualSources(store, input.browserSlot, review.sources);
+  if (input.reviewKind === 'application-bilingual') {
+    const evidence = await applicationAliasEvidence(
+      { store, artifactRoot: applicationArtifactRoot },
+      applicationIdentity(input)
+    );
+    if (
+      !evidence ||
+      !applicationBilingualChange(review, change, {
+        hash: evidence.resume.hash,
+        catalogRevision: evidence.catalog.revision,
+        aliases: evidence.aliases,
+      })
+    ) {
+      throw cvPrepareFailure('conflict');
+    }
+  }
   return change;
 };

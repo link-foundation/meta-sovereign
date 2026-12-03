@@ -2,18 +2,30 @@ import { applicationNativeFixture } from './application-native-fixture.mjs';
 import { nativeAboutFixture } from './native-about-fixture.mjs';
 import { technologyFixture } from './technology-fixture.mjs';
 import { withHhAliasEditor } from '../../js/src/jobs/cv-experience-browser.js';
+import { cvPrepareFixture } from './cv-prepare-fixture.mjs';
+import { bilingualApplicationCv } from './cv-technology-fixture.mjs';
 
 export const applicationResumeComparisonFixture = async (
   browser,
-  { mixedRequirements = false, aliasDraft = false, managedEditor = false } = {}
+  {
+    mixedRequirements = false,
+    aliasDraft = false,
+    managedEditor = false,
+    bilingual = false,
+  } = {}
 ) => {
-  const saved = await technologyFixture({ vacancies: [] });
+  const saved = bilingual
+    ? await cvPrepareFixture({ sourceCv: bilingualApplicationCv })
+    : await technologyFixture({ vacancies: [] });
+  const source = bilingual
+    ? saved.sources.find(({ cv }) => cv.language === 'en')
+    : { identity: saved.receipt, cv: saved.cv };
   let native;
   try {
     if (aliasDraft) {
       native = await nativeAboutFixture(browser, {
-        hash: saved.receipt.hash,
-        before: saved.cv.about,
+        hash: source.identity.hash,
+        before: source.cv.about,
         managed: managedEditor,
       });
     }
@@ -39,7 +51,7 @@ export const applicationResumeComparisonFixture = async (
     return {
       ...fixture,
       ...(native && { native }),
-      searchUrl: `https://hh.ru/search/vacancy?resume=${saved.receipt.hash}`,
+      searchUrl: `https://hh.ru/search/vacancy?resume=${source.identity.hash}`,
       async close() {
         try {
           await close();

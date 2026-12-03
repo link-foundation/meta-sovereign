@@ -45,6 +45,14 @@ const selectableExports = ({ cvTechnology: review, resumeExports, values }) => {
 export const CvTechnologyReview = ({ state, t }) => {
   const review = state.cvTechnology;
   const idle = !state.busy;
+  const application = state.application?.receipt;
+  const canEditDuringApplication =
+    state.busy === 'application-owned' &&
+    application?.active &&
+    application.browserSlot === state.values.browserSlot &&
+    !application.testMode &&
+    application.collectVacancies &&
+    application.resumeAliases?.state === 'review';
   const { exports, chosen, pair, needsRefresh, showRefresh } =
     selectableExports(state);
   const refreshResult = state.resumeExports?.job?.reviewRefresh;
@@ -199,7 +207,8 @@ export const CvTechnologyReview = ({ state, t }) => {
             key: 'preparation',
             state: review.preparation,
             review: review.review,
-            idle: idle && !state.technology.dirty,
+            idle: (idle || canEditDuringApplication) && !state.technology.dirty,
+            application: canEditDuringApplication ? application : null,
             readOnly: needsRefresh,
             t,
           })

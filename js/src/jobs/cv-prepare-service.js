@@ -176,8 +176,7 @@ export const createCvPrepareService = ({
           requestId: options.requestId,
         });
         const separateApplicationEditor =
-          options.reviewKind === 'application-alias' &&
-          options.editorBrowserSlot;
+          options.applicationRequestId && options.editorBrowserSlot;
         const runPreparation = separateApplicationEditor ? runWithEditor : run;
         await runPreparation(
           async (workerSignal) => {

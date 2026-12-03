@@ -40,6 +40,14 @@ The previous CV panel offered preparation in an existing browser. Its service re
 
 [Previous review panel](../../screenshots/issue-56-cv-bilingual-editor/review-before.png) · [Dedicated editor selected](../../screenshots/issue-56-cv-bilingual-editor/review.png) · [Awaiting Save](../../screenshots/issue-56-cv-bilingual-editor/awaiting.png) · [Verified Save](../../screenshots/issue-56-cv-bilingual-editor/after.png)
 
+## Approved bilingual changes during an application
+
+Save a bilingual technology review that includes the search résumé. Open a vacancy whose reviewed spelling is added by one of the approved changes. The CV panel makes those changes available in a dedicated editor while the application stays open. It validates the saved bilingual fingerprint, original application evidence, current catalog and both exact CV exports. Workplace preparation also checks the existing native record. An owner Save still requires provider confirmation and fresh paired exports for the next local review.
+
+The previous CV panel disabled reviewed preparation while the application owned the workspace. Run `node --test --test-concurrency=1 js/tests/application-resume-comparison.test.js`. The two regression cases cover both Lino encodings, a different application request, a spelling already present in the selected field, the mandatory dedicated slot and sign-in cancellation. These edits use the runtime that owns the active application and apply individually.
+
+Run `node experiments/issue-56/application-bilingual-editor-browser.mjs` with `RUN_BROWSER_E2E=1`. Chromium verified the owner’s final About text in one fresh export while the original application remained open. Independent Playwright MCP also verified one owner Save, one fresh export, reload recovery and zero application clicks at 390 px. The isolated fixture logged an absent favicon and a browser cache error, with no page exceptions or horizontal overflow. [Previous disabled preparation](../../screenshots/issue-56-application-bilingual-editor/bilingual-before.png) · [Awaiting the owner's Save](../../screenshots/issue-56-application-bilingual-editor/bilingual-awaiting.png) · [Recovered Save](../../screenshots/issue-56-application-bilingual-editor/bilingual-saved.png)
+
 ## Rebuild the bilingual review with one paired export
 
 After a verified Save, choose **Export both and rebuild review**. The job checks the exact stale review and selected CV hashes before opening the browser. After exporting both, it verifies the fresh artifacts and builds a draft from the current vacancy evidence and catalog. The new draft begins with an empty selection so each later native preparation still needs owner review. The previous review stays available if rebuilding fails. The completed export receipt distinguishes this failure from a failed download.

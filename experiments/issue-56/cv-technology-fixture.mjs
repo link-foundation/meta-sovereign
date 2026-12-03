@@ -25,8 +25,19 @@ export const bilingualTechnologyCv = (language) => {
   return cv;
 };
 
+export const bilingualApplicationCv = (language) => {
+  const cv = bilingualTechnologyCv(language);
+  if (language === 'en') {
+    cv.skills = ['PostgreSQL', 'JavaScript'];
+  }
+  return cv;
+};
+
 /** Private integrity-checked artifact files; provider access is intentionally absent. */
-export const cvTechnologyFixture = async ({ emptyWorkplaces } = {}) => {
+export const cvTechnologyFixture = async ({
+  emptyWorkplaces,
+  sourceCv = bilingualTechnologyCv,
+} = {}) => {
   const base = await technologyFixture();
   const sources = [];
   const receipts = [];
@@ -37,7 +48,7 @@ export const cvTechnologyFixture = async ({ emptyWorkplaces } = {}) => {
     await base.store.delete(row.id);
   }
   for (const language of ['ru', 'en']) {
-    const cv = bilingualTechnologyCv(language);
+    const cv = sourceCv(language);
     if (language === emptyWorkplaces) {
       cv.jobs = [];
     }

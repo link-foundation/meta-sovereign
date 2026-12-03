@@ -293,6 +293,10 @@ export const enVacancy = {
     'Open the matching CV in the HeadHunter browser slot with its editor closed. To confirm your Save in a fresh export, select verification before preparing the draft. You choose Save or Cancel in HeadHunter.',
   'cvPrepare.choose':
     'Save a selected About or workplace description change in the local review first.',
+  'cvPrepare.applicationHint':
+    'The application stays open. Prepare a matching approved change in a separate browser, then save or cancel it in HeadHunter.',
+  'cvPrepare.applicationUnavailable':
+    'No approved bilingual change adds a spelling from this application.',
   'cvPrepare.dedicatedHint':
     'The separate browser opens the selected CV. Sign in if prompted and choose Save or Cancel in HeadHunter.',
   'cvPrepare.prepare': 'Prepare About',

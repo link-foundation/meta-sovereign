@@ -264,6 +264,10 @@ export const zhVacancy = {
   'cvPrepare.hint':
     '在 HeadHunter 浏览器槽位中打开对应简历，并关闭编辑器。如需通过最新导出确认保存，请在准备草稿前选择验证。在 HeadHunter 中由你选择保存或取消。',
   'cvPrepare.choose': '请先在本地审核中保存所选的自我介绍或工作经历描述更改。',
+  'cvPrepare.applicationHint':
+    '应聘会保持打开。请在独立浏览器中准备匹配的已批准改动，然后在 HeadHunter 中保存或取消。',
+  'cvPrepare.applicationUnavailable':
+    '没有已批准的双语简历改动会加入此应聘中的拼写。',
   'cvPrepare.dedicatedHint':
     '独立浏览器会打开所选简历。收到提示时请登录，然后在 HeadHunter 中选择保存或取消。',
   'cvPrepare.prepare': '准备自我介绍',
