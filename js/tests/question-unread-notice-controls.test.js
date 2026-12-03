@@ -5,6 +5,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { unreadNoticeFixture } from '../../experiments/issue-56/unread-notice-fixture.mjs';
 import { unreadInput } from '../../experiments/issue-56/question-unread-review-fixture.mjs';
+import { rejectionText } from '../../experiments/issue-56/notice-policy-fixture.mjs';
 import { noticeReply } from '../../experiments/issue-56/notice-fixture.mjs';
 import {
   questionBrowserCli,
@@ -94,6 +95,42 @@ test(
   }
 );
 
+test(
+  'CLI and both Lino encodings recover rejection-only scope without another reply',
+  { timeout: 15000 },
+  async () => {
+    const reply = 'May I ask why?';
+    const env = await unreadNoticeFixture({
+      bodies: [rejectionText],
+      notices: { rejections: 'reply', rejectionReply: reply },
+    });
+    const cli = questionBrowserCli(env);
+    const { server, call } = await questionBrowserHttp(env);
+    try {
+      const result = await cli('unread', {
+        source: 'hh',
+        confirm: true,
+        'notice-replies': 'true',
+        'rejections-only': 'true',
+        'pass-id': env.input.id,
+      });
+      assert.equal(result.code, 0);
+      for (const media of [LINO_TEXT, LINO_BINARY]) {
+        const saved = await call('unread-status', env.input, media);
+        assert.equal(saved.status, 200);
+        assert.equal(saved.body.rejectionsOnly, true);
+        assert.equal(saved.body.coverage.scope, 'unread-rejection-candidates');
+        assert.equal(saved.body.entries[0].notice.outbox.receipt.text, reply);
+      }
+      assert.equal(env.state.scans.length, 1);
+      assert.deepEqual(env.state.sends, [{ chat: '8', text: reply }]);
+    } finally {
+      await server.close();
+      await env.browser.close();
+    }
+  }
+);
+
 test('wire clients refuse fabricated notice delivery and preserve read-only status recovery', async () => {
   const env = await unreadNoticeFixture({ notices: enabled });
   try {
@@ -153,6 +190,12 @@ test('all four locales expose explicit supported notice mode without changing de
     for (const name of [
       'notices',
       'noticesHint',
+      'rejectionsOnly',
+      'rejectionsHint',
+      'startRejections',
+      'activeRejections',
+      'completedRejections',
+      'rejectionsCoverage',
       'startNotices',
       'activeNotices',
       'pausedNotices',

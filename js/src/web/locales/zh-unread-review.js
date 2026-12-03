@@ -96,6 +96,16 @@ export const zhUnreadReview = {
   'browserUnread.review': '审核聊天 {chat}',
   'browserUnread.unverified': '聊天 {chat} 没有经过验证的问题审核。',
   'browserUnread.notices': '应用已启用的申请确认和拒绝回复规则',
+  'browserUnread.rejectionsOnly': '仅检查 HeadHunter 未读拒绝消息',
+  'browserUnread.rejectionsHint':
+    '在提供商窗口处于非活动状态时，检查预览中可识别出拒绝消息的未读对话。完整核实对话后，已保存的拒绝回复策略可以询问一次原因。',
+  'browserUnread.startRejections': '检查未读拒绝消息',
+  'browserUnread.activeRejections':
+    '正在非活动的 HeadHunter 窗口中检查未读拒绝消息。',
+  'browserUnread.completedRejections':
+    '拒绝消息检查已完成。请查看下方每个对话的结果。',
+  'browserUnread.rejectionsCoverage':
+    '已查看 {observed} 个疑似拒绝对话中的 {visited} 个。',
   'browserUnread.noticesHint':
     '此操作会在未激活的服务窗口中检查未读聊天。HeadHunter 会先检查当前打开的聊天是否有符合规则的申请确认，即使该聊天已读。验证完整历史后，启用的规则才可发送已批准的致谢或每个聊天一次的指定拒绝回复。问题和邀请保留待审核。',
   'browserUnread.startNotices': '对未读聊天应用通知规则',

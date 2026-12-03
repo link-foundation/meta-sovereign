@@ -135,7 +135,9 @@ const traverseBrowserChatList = async (
             limit: settings.limit,
             listToken: token,
             includeDirection:
-              options.watchWaiting === true || options.rejectionsFirst === true,
+              options.watchWaiting === true ||
+              options.rejectionsFirst === true ||
+              options.rejectionsOnly === true,
           },
         ],
       });
@@ -254,7 +256,10 @@ export const createBrowserChatScans = ({
       const ui = uiFor(source);
       if (
         !supportsUnreadNavigation(ui, inExisting) ||
-        ((options.watchWaiting || options.rejectionsFirst) &&
+        (options.rejectionsOnly && ui.id !== 'hh') ||
+        ((options.watchWaiting ||
+          options.rejectionsFirst ||
+          options.rejectionsOnly) &&
           !ui.chats.lastOutgoing)
       ) {
         throw failure(

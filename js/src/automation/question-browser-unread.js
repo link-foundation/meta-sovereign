@@ -35,9 +35,18 @@ import {
 } from './question-unread-notice-state.js';
 
 const failure = unreadFailure;
-const checkedPass = (value, { maxChats, watchWaiting }, selectedAllowed) => {
+const checkedPass = (
+  value,
+  { maxChats, watchWaiting, rejectionsOnly },
+  selectedAllowed
+) => {
   if (
-    !validUnreadCoverage(value?.coverage, watchWaiting, selectedAllowed) ||
+    !validUnreadCoverage(
+      value?.coverage,
+      watchWaiting,
+      selectedAllowed,
+      rejectionsOnly
+    ) ||
     !validUnreadRestoration(value.restoration) ||
     !Array.isArray(value.conversations) ||
     value.conversations.length > maxChats ||
@@ -86,7 +95,11 @@ const reviewEntry = async (entry, record, review) => {
 };
 
 const selectedAcknowledgement = async ({ store }, record) => {
-  if (!record.noticeReplies || record.source !== 'hh') {
+  if (
+    !record.noticeReplies ||
+    record.rejectionsOnly ||
+    record.source !== 'hh'
+  ) {
     return undefined;
   }
   const { notices } = await readAnswerPolicy(store);
@@ -306,6 +319,10 @@ export const normalizeUnreadReviewSettings = (input, capabilities) => {
   if (
     (input.noticeReplies !== undefined &&
       typeof input.noticeReplies !== 'boolean') ||
+    (input.rejectionsOnly !== undefined &&
+      typeof input.rejectionsOnly !== 'boolean') ||
+    (input.rejectionsOnly &&
+      (input.source !== 'hh' || input.noticeReplies !== true)) ||
     (input.noticeReplies &&
       !capabilities.unreadNoticeSources?.some(({ id }) => id === input.source))
   ) {
@@ -458,6 +475,7 @@ export const createQuestionUnreadReviews = ({
       settings,
       planning,
       ...(input.noticeReplies ? { noticeReplies: true } : {}),
+      ...(settings.rejectionsOnly ? { rejectionsOnly: true } : {}),
       ...(input.answerChats ? { answerChats: true } : {}),
       ...(input.reviewChoices ? { reviewChoices: true } : {}),
       ...(input.autoReuseAnswers ? { autoReuseAnswers: true } : {}),

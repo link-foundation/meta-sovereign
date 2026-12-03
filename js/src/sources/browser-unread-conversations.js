@@ -13,6 +13,7 @@ const validSelectedCheck = (options) =>
   (typeof options.acceptSelected === 'function' &&
     typeof options.onConversation === 'function' &&
     !options.watchWaiting &&
+    !options.rejectionsOnly &&
     options.heldChat === undefined);
 
 export const normalizeUnreadScanOptions = (options = {}) => {
@@ -27,6 +28,10 @@ export const normalizeUnreadScanOptions = (options = {}) => {
       typeof options.watchWaiting !== 'boolean') ||
     (options.rejectionsFirst !== undefined &&
       typeof options.rejectionsFirst !== 'boolean') ||
+    (options.rejectionsOnly !== undefined &&
+      typeof options.rejectionsOnly !== 'boolean') ||
+    (options.rejectionsOnly &&
+      (options.watchWaiting || options.heldChat || options.rejectionsFirst)) ||
     (options.heldChat !== undefined &&
       !boundedBrowserText(options.heldChat, 480)) ||
     (options.onConversation !== undefined &&
@@ -43,6 +48,7 @@ export const normalizeUnreadScanOptions = (options = {}) => {
     maxChats,
     ...(options.watchWaiting && { watchWaiting: true }),
     ...(options.rejectionsFirst && { rejectionsFirst: true }),
+    ...(options.rejectionsOnly && { rejectionsOnly: true }),
   };
 };
 
@@ -227,6 +233,12 @@ export const scanUnreadBrowserConversations = ({
   ...options
 }) => {
   const settings = normalizeUnreadScanOptions(options);
+  if (settings.rejectionsOnly && ui.id !== 'hh') {
+    throw Object.assign(new Error('Rejection scans require HeadHunter.'), {
+      code: 'bad-chat-scan',
+      fallback: false,
+    });
+  }
   const deadline = globalThis.performance.now() + settings.budgetMs;
   return withBrowserChatNavigation(
     {
@@ -302,11 +314,13 @@ export const scanUnreadBrowserConversations = ({
       const rows = settings.watchWaiting
         ? waitingRows(list.rows, options.checkedChats)
         : list.rows;
-      const priority = settings.rejectionsFirst
-        ? rows.filter(rejectionPreview)
-        : [];
+      const priority =
+        settings.rejectionsFirst || settings.rejectionsOnly
+          ? rows.filter(rejectionPreview)
+          : [];
+      const queue = settings.rejectionsOnly ? priority : [...priority, ...rows];
       const visited = new Set(selected ? [selected.chat] : []);
-      for (const [index, row] of [...priority, ...rows].entries()) {
+      for (const [index, row] of queue.entries()) {
         if (visited.has(row.chat)) {
           continue;
         }
@@ -323,7 +337,10 @@ export const scanUnreadBrowserConversations = ({
           rejectionCandidate: index < priority.length,
         });
         if (observation === undefined) {
-          // The native preview changed before opening. Keep its list order.
+          // A general pass can retry a changed preview in its normal list order.
+          if (settings.rejectionsOnly && reason === 'observed-list') {
+            reason = 'candidate-changed';
+          }
           continue;
         }
         if (!observation) {
@@ -345,14 +362,19 @@ export const scanUnreadBrowserConversations = ({
         conversations,
         coverage: {
           complete: false,
-          scope: unreadCoverageScope(settings.watchWaiting, Boolean(selected)),
+          scope: unreadCoverageScope(
+            settings.watchWaiting,
+            Boolean(selected),
+            settings.rejectionsOnly
+          ),
           reason,
-          observed:
-            list.rows.length +
-            Number(
-              Boolean(selected) &&
-                !list.rows.some(({ chat }) => chat === selected.chat)
-            ),
+          observed: settings.rejectionsOnly
+            ? priority.length
+            : list.rows.length +
+              Number(
+                Boolean(selected) &&
+                  !list.rows.some(({ chat }) => chat === selected.chat)
+              ),
           visited: conversations.length,
         },
       };

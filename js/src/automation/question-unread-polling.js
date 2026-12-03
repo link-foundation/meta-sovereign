@@ -166,6 +166,7 @@ class UnreadPolling {
         state: 'active',
         startedAt: this.clock().toISOString(),
         ...(input.noticeReplies ? { noticeReplies: true } : {}),
+        ...(settings.rejectionsOnly ? { rejectionsOnly: true } : {}),
         ...(input.answerChats ? { answerChats: true } : {}),
         ...(input.reviewChoices ? { reviewChoices: true } : {}),
         ...(input.autoReuseAnswers ? { autoReuseAnswers: true } : {}),

@@ -47,6 +47,38 @@ test('unread notice delivery requires explicit supported boolean admission befor
     assert.deepEqual(env.state.sends, []);
   }));
 
+test('rejection-only passes require HeadHunter notice admission', () =>
+  check({}, async (env) => {
+    for (const options of [
+      { rejectionsOnly: true },
+      { noticeReplies: true, rejectionsOnly: 'true' },
+    ]) {
+      await assert.rejects(env.browser.unreadStart(unreadInput(options)), {
+        code: 'question-unread-notices-unavailable',
+      });
+    }
+    assert.equal(env.state.scans.length, 0);
+  }));
+
+test('rejection-only visits cannot reply to an acknowledgement after a candidate changes', () =>
+  check(
+    { notices: enabled, bodies: [noticeText, rejectionText] },
+    async (env) => {
+      const result = await env.complete({ ...env.input, rejectionsOnly: true });
+      assert.equal(result.state, 'completed');
+      assert.equal(result.rejectionsOnly, true);
+      assert.equal(result.coverage.scope, 'unread-rejection-candidates');
+      assert.equal(env.state.scans[0].acceptSelected, undefined);
+      assert.deepEqual(
+        result.entries.map(({ notice }) => notice.phase),
+        ['review', 'sent']
+      );
+      assert.deepEqual(env.state.sends, [
+        { chat: '9', text: enabled.rejectionReply },
+      ]);
+    }
+  ));
+
 test('default policies leave borrowed notices in review without models or provider sends', () =>
   check({}, async (env) => {
     const result = await env.complete();

@@ -1361,3 +1361,6 @@ the incoming question, preserve existing text, and leave submission to the
 owner (issue #56).
 
 Refresh patched command execution and desktop packaging dependencies in both npm locks after the scheduled and release audit failures (R-AA14).
+
+Add an opt-in HeadHunter unread rejection sweep to the shared controls and CLI.
+Report observed rejection candidates and recover the original provider receipt.

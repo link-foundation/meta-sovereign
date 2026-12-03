@@ -145,10 +145,12 @@ export const planNoticeReply = async ({
   planning,
   snapshot,
   history,
+  rejectionsOnly,
 }) => {
   const policy = await readAnswerPolicy(store);
   const notices = noticePolicyFor(policy.notices, target.source, snapshot.chat);
-  const recognize = notices.acknowledgements === 'reply-recognized';
+  const recognize =
+    !rejectionsOnly && notices.acknowledgements === 'reply-recognized';
   const { message, kind, language } = pendingNotice(
     snapshot,
     target.source,

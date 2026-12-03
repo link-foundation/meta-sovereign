@@ -41,6 +41,7 @@ export const questionUnreadCommand = async (
   const modes = {};
   for (const [flag, key] of [
     ['notice-replies', 'noticeReplies'],
+    ['rejections-only', 'rejectionsOnly'],
     ['answer-chats', 'answerChats'],
     ['review-choices', 'reviewChoices'],
     ['auto-reuse-answers', 'autoReuseAnswers'],

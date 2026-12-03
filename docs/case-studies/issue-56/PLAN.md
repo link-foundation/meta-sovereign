@@ -2117,4 +2117,5 @@ Native profile persistence follow-up:
 - [x] Reproduce a held first question leaving a later unread rejection in the provider inbox on the published parent.
 - [x] Prioritize clearly passive unread HeadHunter rejections in the application worker. Recheck the native row before opening and the current conversation history before advancing. Hold drafts, new requests, ambiguous notices, links and native choices for review.
 - [x] Verify selection order, read state, retained review, draft preservation and zero sends in the routed browser. Cover stale preview and mixed pending turns in focused checks. [Reproduction and evidence](application-chat-rejections.md).
-- [ ] Verify the current hosted checks and retain the authenticated HeadHunter and standalone rejection-handling acceptance criteria until they are demonstrated.
+- [x] Add a standalone candidate-only HeadHunter sweep to Automation, Chat, Operator and CLI. Verify native candidate counts, one configured reply, preservation of other unread chats and the owner draft, and restoration and receipt recovery through both Lino encodings. [Reproduction and evidence](unread-rejection-sweep.md).
+- [ ] Verify the current hosted checks and complete authenticated HeadHunter acceptance.

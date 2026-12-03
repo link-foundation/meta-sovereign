@@ -1,4 +1,5 @@
 import { runUnreadInspectionFixture } from './unread-inspection-server.mjs';
+import { rejectionText } from './notice-policy-fixture.mjs';
 import { unreadNoticeFixture } from './unread-notice-fixture.mjs';
 
 // Counted public UI/service boundary; native ownership has its own Chrome probe.
@@ -8,6 +9,10 @@ let release;
 const options = {
   firstChat: 100,
   notices: { acknowledgements: 'reply' },
+  ...(process.env.QUESTION_BROWSER_UNREAD_REJECTIONS === '1' && {
+    bodies: [rejectionText],
+    notices: { rejections: 'reply', rejectionReply: 'May I ask why?' },
+  }),
   async issue({ chat, text }) {
     if (mode === 'unknown') {
       return {};

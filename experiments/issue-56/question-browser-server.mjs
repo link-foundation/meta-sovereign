@@ -95,6 +95,7 @@ const unreadFixtureHtml = (mode, notices, replyView) =>
           originalUnread: replyView,
           allRead: replyView,
           precedingOutgoing: true,
+          listPreviews: { 8: noticeText, 9: rejectionText },
           latestMessages: {
             7: noticeText,
             8: noticeText,

@@ -58,6 +58,7 @@ export const unreadNoticeFixture = async (options = {}) => {
     }
     pass.coverage = {
       ...pass.coverage,
+      ...(input.rejectionsOnly ? { scope: 'unread-rejection-candidates' } : {}),
       observed: (options.bodies ?? [undefined]).length,
       visited: pass.conversations.length,
     };

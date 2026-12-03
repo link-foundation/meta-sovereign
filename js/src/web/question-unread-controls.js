@@ -248,9 +248,12 @@ const UnreadResult = ({ result, blocked, select, skip, skipDisabled }) => {
         { key: 'state', role: 'status' },
         !result.polling &&
           t(
-            result.state === 'active' && result.reviewChoices
-              ? 'browserUnread.activeReviewChoices'
-              : `browserUnread.${result.state}${['active', 'paused'].includes(result.state) ? (result.answerChats ? 'Answers' : result.noticeReplies ? 'Notices' : '') : ''}`
+            result.rejectionsOnly &&
+              ['active', 'completed'].includes(result.state)
+              ? `browserUnread.${result.state}Rejections`
+              : result.state === 'active' && result.reviewChoices
+                ? 'browserUnread.activeReviewChoices'
+                : `browserUnread.${result.state}${['active', 'paused'].includes(result.state) ? (result.answerChats ? 'Answers' : result.noticeReplies ? 'Notices' : '') : ''}`
           )
       ),
       el(UnreadPollingStatus, {
@@ -265,7 +268,9 @@ const UnreadResult = ({ result, blocked, select, skip, skipDisabled }) => {
             t(
               result.watchWaiting
                 ? 'browserUnread.waitingCoverage'
-                : 'browserUnread.coverage',
+                : result.rejectionsOnly
+                  ? 'browserUnread.rejectionsCoverage'
+                  : 'browserUnread.coverage',
               {
                 visited: result.coverage.visited,
                 observed: result.coverage.observed,
@@ -432,12 +437,16 @@ const UnreadControls = ({
   const [confirm, setConfirm] = React.useState(false);
   const [limit, setLimit] = React.useState('20');
   const [noticeReplies, setNoticeReplies] = React.useState(false);
+  const [rejectionsOnly, setRejectionsOnly] = React.useState(false);
   const [answerChats, setAnswerChats] = React.useState(false);
   const [reviewChoices, setReviewChoices] = React.useState(false);
   const [autoReuseAnswers, setAutoReuseAnswers] = React.useState(false);
   const [modelDraft, setModelDraft] = React.useState(false);
   const [prefillForms, setPrefillForms] = React.useState(false);
   const [watchWaiting, setWatchWaiting] = React.useState(false);
+  const canLimitToRejections =
+    source === 'hh' && noticesAvailable && noticeReplies;
+  const sweepingRejections = canLimitToRejections && rejectionsOnly;
   const canPrefillForms = answerChats && answersAvailable && formsAvailable;
   const canReuseAnswers = source === 'hh' && answerChats && answersAvailable;
   const polling = useUnreadPolling();
@@ -462,7 +471,7 @@ const UnreadControls = ({
         'p',
         { key: 'hint', className: 'meta' },
         t(
-          `browserUnread.${watching || pass.result?.watchWaiting ? 'waitingHint' : answerChats ? 'answersHint' : noticeReplies ? 'noticesHint' : 'hint'}`
+          `browserUnread.${watching || pass.result?.watchWaiting ? 'waitingHint' : answerChats ? 'answersHint' : sweepingRejections ? 'rejectionsHint' : noticeReplies ? 'noticesHint' : 'hint'}`
         )
       ),
       noticesAvailable
@@ -481,6 +490,19 @@ const UnreadControls = ({
               },
             }),
             t('browserUnread.notices'),
+          ])
+        : null,
+      canLimitToRejections
+        ? el('label', { key: 'rejections', className: 'check' }, [
+            el('input', {
+              key: 'input',
+              type: 'checkbox',
+              checked: rejectionsOnly,
+              disabled: locked,
+              'data-browser-unread-rejections': true,
+              onChange: (event) => setRejectionsOnly(event.target.checked),
+            }),
+            t('browserUnread.rejectionsOnly'),
           ])
         : null,
       answersAvailable
@@ -607,6 +629,7 @@ const UnreadControls = ({
               ...(noticeReplies && noticesAvailable
                 ? { noticeReplies: true }
                 : {}),
+              ...(sweepingRejections ? { rejectionsOnly: true } : {}),
               ...(answerChats && answersAvailable ? { answerChats: true } : {}),
               ...(answerChats && answersAvailable && reviewChoices
                 ? { reviewChoices: true }
@@ -620,7 +643,7 @@ const UnreadControls = ({
             }),
         },
         t(
-          `browserUnread.${watching ? 'startWaiting' : answerChats && answersAvailable ? 'startAnswers' : noticeReplies && noticesAvailable ? 'startNotices' : 'start'}`
+          `browserUnread.${watching ? 'startWaiting' : answerChats && answersAvailable ? 'startAnswers' : sweepingRejections ? 'startRejections' : noticeReplies && noticesAvailable ? 'startNotices' : 'start'}`
         )
       ),
       pass.pending

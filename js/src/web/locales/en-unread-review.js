@@ -116,6 +116,16 @@ export const enUnreadReview = {
   'browserUnread.unverified': 'Chat {chat} has no verified question review.',
   'browserUnread.notices':
     'Apply enabled acknowledgement and rejection reply policies',
+  'browserUnread.rejectionsOnly': 'Only unread HeadHunter rejections',
+  'browserUnread.rejectionsHint':
+    'Visit unread chats with a recognizable rejection preview while the provider window is inactive. The saved rejection policy can ask for a reason once after the complete conversation is verified.',
+  'browserUnread.startRejections': 'Check unread rejections',
+  'browserUnread.activeRejections':
+    'Checking unread rejections in the inactive HeadHunter window.',
+  'browserUnread.completedRejections':
+    'The rejection check finished. Review each outcome below.',
+  'browserUnread.rejectionsCoverage':
+    'Visited {visited} of {observed} observed rejection candidates.',
   'browserUnread.noticesHint':
     'In an inactive provider window, this pass checks unread chats. HeadHunter checks the selected chat first for an eligible acknowledgement, even if it is marked read. Complete history is required before an enabled policy can send approved thanks or one configured rejection reply per chat. Questions and invitations stay in review.',
   'browserUnread.startNotices': 'Apply notice policies to unread chats',

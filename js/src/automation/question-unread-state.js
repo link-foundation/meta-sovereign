@@ -13,10 +13,16 @@ import {
 } from './question-unread-identity.js';
 export { browserUnreadId, unreadFailure } from './question-unread-identity.js';
 
-export const validUnreadCoverage = (value, watchWaiting, selectedAllowed) =>
+export const validUnreadCoverage = (
+  value,
+  watchWaiting,
+  selectedAllowed,
+  rejectionsOnly
+) =>
   value?.complete === false &&
-  (value.scope === unreadCoverageScope(watchWaiting) ||
+  (value.scope === unreadCoverageScope(watchWaiting, false, rejectionsOnly) ||
     (selectedAllowed &&
+      !rejectionsOnly &&
       !watchWaiting &&
       value.visited > 0 &&
       value.scope === unreadCoverageScope(false, true))) &&
@@ -105,6 +111,10 @@ const validUnreadIdentity = (value, id) =>
   validUnreadPolling(value.polling, id) &&
   (value.noticeReplies === undefined ||
     typeof value.noticeReplies === 'boolean') &&
+  (value.rejectionsOnly === undefined ||
+    (value.rejectionsOnly === true &&
+      value.source === 'hh' &&
+      value.noticeReplies === true)) &&
   (value.answerChats === undefined || typeof value.answerChats === 'boolean') &&
   (value.reviewChoices === undefined ||
     typeof value.reviewChoices === 'boolean') &&
@@ -135,6 +145,9 @@ const invalidUnreadEntries = (value) =>
     value.entries.some((entry) => entry.answer !== undefined)) ||
   value.entries.some(
     (entry) =>
+      (value.rejectionsOnly &&
+        entry?.notice?.selection &&
+        entry.notice.kind !== 'rejections') ||
       (entry?.answer?.selection?.kind === 'answer-reuse' &&
         !value.autoReuseAnswers) ||
       (value.reviewChoices &&
@@ -154,7 +167,8 @@ const invalidUnreadCompletion = (value) =>
     !validUnreadCoverage(
       value.coverage,
       value.watchWaiting,
-      value.source === 'hh' && value.noticeReplies
+      value.source === 'hh' && value.noticeReplies,
+      value.rejectionsOnly
     )) ||
   (value.restoration !== null && !validUnreadRestoration(value.restoration)) ||
   (value.state === 'completed' && (!value.coverage || !value.restoration)) ||

@@ -1,5 +1,8 @@
 import { checkBrowserQuestion } from './question-browser-state.js';
-import { planNoticeReply } from './question-notice-plan.js';
+import {
+  planNoticeReply,
+  verifiedPassiveRejection,
+} from './question-notice-plan.js';
 import {
   deliverNoticeReply,
   noticeReplyDraft,
@@ -36,8 +39,13 @@ export const visitUnreadNotice = async ({
     planning: record.planning,
     snapshot,
     history: observation.history,
+    rejectionsOnly: record.rejectionsOnly,
   };
-  const plan = await planNoticeReply(input);
+  const plan =
+    record.rejectionsOnly &&
+    !verifiedPassiveRejection(snapshot, observation.history)
+      ? { status: snapshot.hasDraft ? 'owner-draft' : 'review', kind: null }
+      : await planNoticeReply(input);
   entry.notice = { phase: plan.status, kind: plan.kind };
   record.entries.push(entry);
   await save(record);
