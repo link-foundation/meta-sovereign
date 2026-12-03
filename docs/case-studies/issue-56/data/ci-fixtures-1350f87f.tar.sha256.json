@@ -1,0 +1,27 @@
+{
+  "archive": "ci-fixtures-1350f87f.tar.gz",
+  "files": {
+    "hosted/144578761103-lines-9907-9940.log": "46848df03b7b27c99d5ee2245d9fc138171360329d78101dcd055dd6b3b68c8a",
+    "hosted/144578761461-lines-13437-13505.log": "2641a1be637833539644c3b2e7eaf50bee4fab346406901bf49b6e7c1f4372b2",
+    "hosted/144578761801-lines-5185-5218.log": "585c2ab0c477346178c8bf132c0978c900cff0010c96ab48d643bed177783294",
+    "hosted/144578761872-lines-19829-19864.log": "99553e628083527d5b29a93eb6f287edfa86c62078c99b03ac2da4e75dd53a73",
+    "hosted/144578761197-lines-15120-15198.log": "e6d08b26bcbae0fef2f3b84e2733ef59d61681c4b959d824328a630c1c86910c",
+    "hosted/144578761409-lines-22099-22132.log": "53bfa20a532210d71f066eb90a6f6a2814d1ae4de43ccd7e878d483805f3ebdf",
+    "hosted/144578761368-lines-21820-21878.log": "f340e310e8f00fb48a34a68b5c97ca7108223ad2c034071d67c5ffcd75d0c2d6",
+    "hosted/144578758662-lines-1138-1162.log": "6c318f7140599f7fe71915c9fa867196273dd637399eb493a5ec32fca2b34300",
+    "hosted/144578759898-lines-1271-1302.log": "a2b8aa6ea31bf0c2e0d822f1af2b683c7897a465d3fd9e2ddbe3c2817e946767",
+    "local/ci-receipt-desktop-bun.log": "3e0695027251e206e754aec17325628ace4243d2368b8533d8df36113babb7cf",
+    "local/ci-receipt-desktop-deno.log": "680cc349ab1d2ffafebe730ed5dbbc03891b6723fc14265987c902658a34f13c",
+    "local/ci-receipt-desktop-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "local/ci-receipt-desktop-node.log": "0f8df83bdf71c1b1771b5b55f6eae38d51fe590389e596764f05b68e86f4eb3d",
+    "local/ci-receipt-desktop-parent-node.log": "163a824dfb465c824a97e6cb3b00757e88cc1100a592cceb9b684bc27fb4fda6",
+    "local/linkedin-wrap-before-chromium.log": "e217d64178c5cbb1b3bfa0cce6dc3a2458887ef36c12cb91b27b6c63c4a000b1",
+    "local/linkedin-wrap-after-chromium.log": "6af22e0e7457a911ea57ae8d2fd580b0af2cff391032bc778d6afc87dd2d5767",
+    "local/linkedin-wrap-after-webkit.log": "98ff1e35965de22f43d33c198d07f656c2e61fd62ca94cc4340d43405269fb66",
+    "local/linkedin-wrap-mcp.json": "54616e9b8250cbaff8ad5720f7f8494507bdb5d4c8ceb3b7d2e7af940c3bd9f1",
+    "local/linkedin-wrap-mcp-fixture.log": "893593cd79e9f0696a21b06423c0c278e6673c59c9318d516c2aa82400784d75",
+    "local/linkedin-wrap-node.log": "abcd1e0214c5b581268634e429f7ad51c2cb0fb75a8d74a2392666eedd3374b8",
+    "local/linkedin-wrap-deno.log": "9b66aac9f0a828c682dea2c9d74e37b20e481602633748d8ec52fc9e70f3377b",
+    "metadata.json": "19596c26593098a0978090e9033c7456148cc14024778c6a7e96077a14ba0881"
+  }
+}
