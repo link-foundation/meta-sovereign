@@ -1,5 +1,6 @@
 import { debugQuestionTurn } from './question-turns.js';
 import { messageLinkProperties } from '../message-link-targets.js';
+import { questionLinkReview } from './question-link-review.js';
 
 const validPendingMessage = (message) =>
   message &&
@@ -7,7 +8,10 @@ const validPendingMessage = (message) =>
   Boolean(message.id.trim()) &&
   message.id.length <= 600 &&
   typeof message.body === 'string' &&
-  Boolean(message.body.trim()) &&
+  (Boolean(message.body.trim()) ||
+    (message.body === '' &&
+      Array.isArray(message.links) &&
+      message.links.length > 0)) &&
   message.body.length <= 6000;
 
 /** One bounded pending turn, shared by archived chats and rendered providers. */
@@ -19,7 +23,8 @@ export const checkedPendingMessages = (messages, question) => {
     !messages.every(validPendingMessage) ||
     new Set(messages.map((message) => message.id)).size !== messages.length ||
     messages.reduce((size, message) => size + message.body.length, 0) > 24000 ||
-    messages.at(-1).body !== question
+    messages.at(-1).body !== question ||
+    !question.trim()
   ) {
     throw new Error('Pending messages must be a complete bounded turn.');
   }
@@ -41,6 +46,15 @@ export const pendingAnswerText = (parts) => {
         )
         .join('\n');
 };
+
+// Destination-only history matters to review without contributing reply text.
+const linkContext = (links) => ({
+  question: '',
+  text: '',
+  noReply: true,
+  complete: true,
+  ...questionLinkReview('', links),
+});
 
 const aggregate = (parts, latest, count, linkReview) => {
   const actionable = parts.filter((part) => !part.noReply);
@@ -86,14 +100,16 @@ export const planPendingMessages = (question, options, plan) => {
     exhausted: false,
   };
   const answers = messages.map((message, index) => ({
-    ...plan(message.body, {
-      ...shared,
-      ...messageLinkProperties(message.links),
-      matchBudget,
-      ...(index < messages.length - 1
-        ? { options: [], strictOptions: false }
-        : {}),
-    }),
+    ...(message.body === ''
+      ? linkContext(message.links)
+      : plan(message.body, {
+          ...shared,
+          ...messageLinkProperties(message.links),
+          matchBudget,
+          ...(index < messages.length - 1
+            ? { options: [], strictOptions: false }
+            : {}),
+        })),
     message: message.id,
   }));
   const latest = answers.at(-1);

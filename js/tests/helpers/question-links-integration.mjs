@@ -16,9 +16,11 @@ export const assertQuestionLinkDelivery = async ({
   rule,
   configuration,
   requiresReview,
+  history = [],
 }) => {
   const store = createMemoryStore();
   await store.put(rule);
+  await store.putMany(history);
   await store.put(message);
   const automation = normalizeAutomation({
     ...configuration,
@@ -68,6 +70,7 @@ export const assertQuestionLinkSurfaces = async ({
   automation,
   target,
   chat = 'telegram:7',
+  targets = [target],
 }) => {
   const cli = createAutomationCommands({ openStore: async () => store });
   const lines = [];
@@ -77,11 +80,13 @@ export const assertQuestionLinkSurfaces = async ({
     ),
     0
   );
-  assert.equal(
-    lines.some((line) => line.includes(target)),
-    true,
-    lines.join('\n')
-  );
+  for (const destination of targets) {
+    assert.equal(
+      lines.some((line) => line.includes(destination)),
+      true,
+      lines.join('\n')
+    );
+  }
   assert.equal(
     lines.some((line) => line.includes('review required: true')),
     true
@@ -100,7 +105,7 @@ export const assertQuestionLinkSurfaces = async ({
       assert.equal(response.status, 200);
       const plan = await readWireResponse(response);
       assert.equal(plan.drafts[0].answer.requiresReview, true);
-      assert.deepEqual(plan.drafts[0].answer.turn.messages[0].links, [target]);
+      assert.deepEqual(plan.drafts[0].answer.turn.messages[0].links, targets);
     }
   } finally {
     await server.close();

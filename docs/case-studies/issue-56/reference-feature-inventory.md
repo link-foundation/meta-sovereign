@@ -71,7 +71,7 @@ Partial QA02 and QA06 include [edited answer history](question-archive-revisions
 
 [Added assessments and delivery requests](question-template-requests.md#an-assessment-or-delivery-request-follows-an-approved-question) require fresh review in shared question and notice planning. Parent CLI and Lino failures, 71 focused checks per runtime and Chromium and Playwright MCP comparisons capture the correction. QA04 remains open.
 
-[WhatsApp Cloud question destinations](question-whatsapp-links.md) preserve referral and contact-card URLs and nested media captions from supplied native payloads. Nine parent failures, the CLI, both Lino encodings and production browser receipts verify the shared review. Authenticated receipt and the complete QA04 scope remain open.
+[WhatsApp Cloud question destinations](question-whatsapp-links.md) preserve referral links, contact-card websites, emails and phone numbers, and nested media captions from supplied native payloads. Parent failures, the CLI, both Lino encodings and production browser receipts verify the shared review of a bodyless card followed by a question. Authenticated receipt and the complete QA04 scope remain open.
 
 [Assignment vacancy from HeadHunter chat](assignment-chat-vacancy.md) uses the exact common-chat or negotiation vacancy with the verified form destination and redirect. [Native HeadHunter capture](assignment-native-chat-vacancy.md) also retains the vacancy from the verified browser pane through current-window capture, older history and owner watch. Chromium and independent phone Playwright verify the review without a manual vacancy override. Authenticated B20 and the complete QA24 scope remain open.
 

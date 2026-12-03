@@ -6,9 +6,13 @@ import { learnAnswerRules } from '../src/automation/question-learning.js';
 import { validateAnswerDraft } from '../src/automation/question-store.js';
 import { sourceMessageLinkProperties } from '../src/sources/message-text-links.js';
 import {
+  seedWhatsappContactLinks,
   seedWhatsappQuestionLinks,
   whatsappChangedTarget,
   whatsappChat,
+  whatsappContactCard,
+  whatsappContactEmail,
+  whatsappContactTargets,
   whatsappQuestion,
   whatsappQuestionAutomation,
   whatsappQuestionMessage,
@@ -21,11 +25,101 @@ import {
   assertQuestionLinkSurfaces,
 } from './helpers/question-links-integration.mjs';
 
-const plan = (message) =>
-  planAutomation([whatsappQuestionRule, message], whatsappQuestionAutomation, {
-    self: ['me'],
-    targets: [{ source: 'whatsapp', chat: whatsappChat }],
+const plan = (...messages) =>
+  planAutomation(
+    [whatsappQuestionRule, ...messages],
+    whatsappQuestionAutomation,
+    {
+      self: ['me'],
+      targets: [{ source: 'whatsapp', chat: whatsappChat }],
+    }
+  );
+
+test('a WhatsApp contact-only message preserves destinations for review with the next question', async () => {
+  const card = await whatsappContactCard();
+  const question = await whatsappQuestionMessage();
+  assert.equal(card.body, '');
+  assert.deepEqual(card.links, whatsappContactTargets);
+  assert.equal(plan(card).drafts.length, 0);
+  const [draft] = plan(card, question).drafts;
+  assert.equal(draft.answer.text, 'Five years.');
+  assert.equal(draft.answer.requiresReview, true);
+  assert.deepEqual(draft.answer.turn.messages[0].links, whatsappContactTargets);
+  assert.equal(draft.answer.parts[0].noReply, true);
+  assert.deepEqual(draft.answer.parts[0].links, whatsappContactTargets);
+  const store = await seedWhatsappContactLinks();
+  const validate = () =>
+    validateAnswerDraft(store, whatsappQuestionAutomation, draft, {
+      reviewed: true,
+    });
+  assert.equal((await validate()).ok, true);
+  await store.put(await whatsappContactCard('+1 (202) 555-0147'));
+  assert.equal((await validate()).code, 'answer-changed');
+  await assertQuestionLinkDelivery({
+    message: question,
+    history: [card],
+    rule: whatsappQuestionRule,
+    configuration: whatsappQuestionAutomation,
+    requiresReview: true,
   });
+  await assertQuestionLinkSurfaces({
+    store: await seedWhatsappContactLinks(),
+    automation: whatsappQuestionAutomation,
+    targets: whatsappContactTargets,
+    chat: `whatsapp:${whatsappChat}`,
+  });
+});
+
+test('legacy WhatsApp cards recover exact destinations from raw evidence', async () => {
+  const card = await whatsappContactCard();
+  for (const links of [undefined, [whatsappTarget]]) {
+    assert.deepEqual(sourceMessageLinkProperties({ ...card, links }), {
+      links: whatsappContactTargets,
+    });
+  }
+  for (const links of [
+    null,
+    [whatsappChangedTarget],
+    [whatsappTarget, 'tel:+12025550147'],
+  ]) {
+    assert.deepEqual(sourceMessageLinkProperties({ ...card, links }), {
+      links: null,
+    });
+  }
+  const emailOnly = await whatsappQuestionMessage({
+    type: 'contacts',
+    contacts: [{ emails: [{ email: whatsappContactEmail }] }],
+  });
+  assert.deepEqual(emailOnly.links, [`mailto:${whatsappContactEmail}`]);
+});
+
+test('WhatsApp contact metadata refuses ambiguous and malformed destinations', async () => {
+  const question = await whatsappQuestionMessage();
+  for (const contact of [
+    { phones: [{ wa_id: '12025550146' }] },
+    { phones: [{ phone: '+12025550146 ext 82' }] },
+    { phones: null },
+    { emails: [{ email: 'person@example.test?bcc=other@example.test' }] },
+    { emails: [{ email: 'person@example.test\nBCC: other@example.test' }] },
+    {
+      emails: Array.from({ length: 20 }, () => ({
+        email: whatsappContactEmail,
+      })),
+    },
+  ]) {
+    const message = await whatsappQuestionMessage({
+      id: 'wamid.contact',
+      timestamp: '1795305599',
+      type: 'contacts',
+      contacts: [{ urls: [{ url: whatsappTarget }], ...contact }],
+    });
+    assert.equal(message.links, null);
+    assert.equal(
+      chatQuestionTurn([message, question]).reason,
+      'question-turn-unavailable'
+    );
+  }
+});
 
 test('WhatsApp referral destinations remain exact and destination-only edits invalidate review', async () => {
   const message = await whatsappReferralQuestion();

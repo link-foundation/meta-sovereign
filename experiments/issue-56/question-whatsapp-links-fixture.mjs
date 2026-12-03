@@ -7,6 +7,13 @@ export const whatsappQuestion = 'Do you have relevant experience?';
 export const whatsappTarget =
   'https://www.facebook.com/post?revision=One#Review';
 export const whatsappChangedTarget = whatsappTarget.replace('One', 'Two');
+export const whatsappContactEmail = 'Hiring+Review@example.test';
+export const whatsappContactPhone = '+1 (202) 555-0146';
+export const whatsappContactTargets = [
+  whatsappTarget,
+  `mailto:${whatsappContactEmail}`,
+  'tel:+12025550146',
+];
 export const whatsappQuestionRule = {
   id: 'qa-rule:whatsapp-links',
   question: whatsappQuestion,
@@ -65,12 +72,38 @@ export const whatsappReferralQuestion = (url = whatsappTarget) =>
     },
   });
 
+export const whatsappContactCard = (phone = whatsappContactPhone) =>
+  whatsappQuestionMessage({
+    id: 'wamid.contact',
+    timestamp: '1795305599',
+    type: 'contacts',
+    contacts: [
+      {
+        name: { formatted_name: 'Fixture contact' },
+        urls: [{ url: whatsappTarget }],
+        emails: [{ email: whatsappContactEmail }],
+        phones: [{ phone, wa_id: 'opaque-fixture-id' }],
+      },
+    ],
+  });
+
 export const seedWhatsappQuestionLinks = async () => {
   const store = createMemoryStore();
   await store.putMany([
     whatsappQuestionRule,
     whatsappQuestionAutomation,
     await whatsappReferralQuestion(),
+  ]);
+  return store;
+};
+
+export const seedWhatsappContactLinks = async () => {
+  const store = createMemoryStore();
+  await store.putMany([
+    whatsappQuestionRule,
+    whatsappQuestionAutomation,
+    await whatsappContactCard(),
+    await whatsappQuestionMessage(),
   ]);
   return store;
 };

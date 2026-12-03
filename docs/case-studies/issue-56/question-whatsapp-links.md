@@ -61,3 +61,49 @@ the payload directly to the Cloud adapter. The app still lacks a live Cloud
 webhook endpoint, and this work has no authenticated WhatsApp delivery receipt.
 Exact-source hosted checks and the rest of QA04 remain open. The issue inventory
 still has 88 verified and 30 open criteria.
+
+## Contact-card email and phone review
+
+The Cloud contact-card payload carries website, mailbox and phone fields in
+separate arrays. Import a card with those three fields, then import a distinct
+message asking a familiar question in the same conversation. At
+`b32edc48231619ef117dd4bd151b73a91985b4b2`, the import retains the website
+alone and the Automation preview excludes the whole turn because the card has
+an empty body. [Meta contact-card fields](https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/contacts-messages).
+
+The shared preview now shows the literal website, mailbox and phone above the
+review status. The card contributes destination evidence while the approved
+answer keeps its original wording. A card by itself produces zero drafts.
+Phone punctuation is removed from the review destination while the raw card
+remains in storage. An account ID alone, malformed fields, contradictory
+stored values and excess targets leave destination evidence unverified. Older
+website-only records recover the additional fields when the raw card is
+available and its web destinations agree exactly.
+
+From the repository root, run the focused regression or start the production
+preview fixture.
+
+```sh
+node --test --test-concurrency=1 js/tests/question-whatsapp-links.test.js
+node experiments/issue-56/question-whatsapp-links-browser.mjs --whatsapp --contact
+RUN_BROWSER_E2E=1 node experiments/issue-56/question-whatsapp-links-browser.mjs --contact
+```
+
+The parent regression found just the website. On the corrected source, 44
+focused checks pass on Node, Deno and Bun. They cover the adapter, the CLI, both
+Lino encodings, a changed contact number invalidating confirmation and the
+zero-send hold until explicit confirmation against a stub. Chromium and
+WebKit pass the production preview. Independent Playwright MCP verifies
+1180 px and 390 px widths, two HTTP 200 previews, zero destination requests and
+zero sends. The fixture favicon returned HTTP 404. The fixture and browser
+closed.
+
+![Parent preview excludes the contact card and following question](../../screenshots/issue-56-whatsapp-contact/before.png)
+![Corrected desktop preview shows three destinations and holds the answer for review](../../screenshots/issue-56-whatsapp-contact/after.png)
+![Corrected phone preview shows the destinations and unchanged answer](../../screenshots/issue-56-whatsapp-contact/after-phone.png)
+
+The [contact-card verification archive](data/whatsapp-contact.tar.gz) and
+[hash manifest](data/whatsapp-contact.tar.sha256.json) retain the source,
+parent regression and browser receipts. Verification uses a synthetic
+Cloud payload passed through the production adapter. Live Cloud intake,
+authenticated provider confirmation and the rest of QA04 remain open.

@@ -12,7 +12,14 @@ import { assertViewportFits } from './e2e-viewport.mjs';
 /** One stored conversation exercises the ordinary shared preview. */
 export const verifyStoredQuestionLinks = async (
   browser,
-  { fixtureFactory, automation, target, screenshots, before = false }
+  {
+    fixtureFactory,
+    automation,
+    target,
+    targets = [target],
+    screenshots,
+    before = false,
+  }
 ) => {
   const fixture = await fixtureFactory();
   const context = await browser.newContext({
@@ -48,11 +55,11 @@ export const verifyStoredQuestionLinks = async (
       .locator('.automation-plan [data-answer-evidence]')
       .first();
     await evidence.waitFor();
-    const targets = evidence.locator('[data-question-links] code');
-    assert.equal(await targets.count(), before ? 0 : 1);
+    const destinations = evidence.locator('[data-question-links] code');
+    assert.equal(await destinations.count(), before ? 0 : targets.length);
     if (!before) {
-      assert.equal(await targets.textContent(), target);
-      assert.equal(await targets.locator('a').count(), 0);
+      assert.deepEqual(await destinations.allTextContents(), targets);
+      assert.equal(await destinations.locator('a').count(), 0);
     }
     for (const phone of [false, true]) {
       if (phone) {

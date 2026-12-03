@@ -2219,3 +2219,10 @@ Native profile persistence follow-up:
 - [x] Carry each reviewed source through the private draft, the copy/employer checks, the model's instruction context and publication recovery. Show the captured documents in Forms and preserve the original single-source flow and previously saved drafts.
 - [x] Verify parent failures, selected and unselected destinations, deeper selections, changed links, cycle and bound handling, both transports, and the Forms review with before/after screenshots. [Results and screenshots](assignment-source.md#review-additional-instruction-links).
 - [ ] Complete image-only assignment reading, authenticated provider acceptance and native desktop notification verification for QA24.
+
+### Review WhatsApp contact cards in pending turns (QA04)
+
+- [x] Reproduce the omitted native mailbox and phone and the excluded shared preview when a bodyless card precedes a familiar question.
+- [x] Preserve explicit website, mail and phone destinations, recover exact legacy website-only records from retained payloads and keep ambiguous destinations unverified. Present the card as shared review evidence without adding reply text.
+- [x] Verify the unchanged answer, zero-send review hold, stale confirmation after a phone edit, both Lino encodings, CLI and production desktop and phone previews. [Reproduction and screenshots](question-whatsapp-links.md#contact-card-email-and-phone-review).
+- [ ] Verify on the exact hosted revision and complete authenticated Cloud intake and the remaining QA04 provider cases.

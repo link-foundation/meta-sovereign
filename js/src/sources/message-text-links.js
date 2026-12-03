@@ -1,8 +1,8 @@
 import {
+  contactMessageTarget,
   httpMessageTarget,
   messageLinkProperties,
 } from '../message-link-targets.js';
-import { textReviewTargets } from '../message-links.js';
 import { metaMessageTargets } from './meta-message-links.js';
 import { vkMessageTargets } from './vk-message-links.js';
 import { whatsappMessageTargets } from './whatsapp-message-fields.js';
@@ -73,26 +73,6 @@ const telegramSegmentKinds = new Map([
   ['link', 'visible'],
 ]);
 
-const telegramContactTarget = (scheme, text) => {
-  if (scheme === 'mailto') {
-    if (
-      !/^[^@\s:/]+@[^@\s:/]+$/u.test(text) ||
-      textReviewTargets(text)[0] !== text
-    ) {
-      invalid();
-    }
-    return target(`mailto:${text}`);
-  }
-  const number = text.replace(/[ ().-]/gu, '');
-  if (
-    !/^\+?[\d(][\d ().-]{1,30}[\d)]$/u.test(text) ||
-    !/^\+?\d{3,15}$/u.test(number)
-  ) {
-    invalid();
-  }
-  return target(`tel:${number}`);
-};
-
 const telegramDestination = (kind, text, url) => {
   if (kind === 'hidden') {
     return target(url);
@@ -100,7 +80,7 @@ const telegramDestination = (kind, text, url) => {
   if (kind === 'visible') {
     return text;
   }
-  return telegramContactTarget(kind, text);
+  return contactMessageTarget(kind, text);
 };
 
 const entityLinks = (entities, text, body) => {
@@ -304,6 +284,15 @@ const sourceLinks = (message) => {
   return message.source === 'email' ? emailLinks(message.bodyTree) : undefined;
 };
 
+// Earlier contact-card imports kept only the website and referral targets.
+const legacyWhatsappLinks = (message, stored, observed) =>
+  message.source === 'whatsapp' &&
+  message.raw?.type === 'contacts' &&
+  JSON.stringify(stored.links ?? []) ===
+    JSON.stringify(
+      observed.links?.filter((link) => /^https?:\/\//iu.test(link))
+    );
+
 /** Preserve malformed metadata as a refusal, without retaining a large raw record. */
 export const sourceMessageLinkProperties = (message) => {
   try {
@@ -315,7 +304,8 @@ export const sourceMessageLinkProperties = (message) => {
     const observed = messageLinkProperties(links);
     if (
       message.links !== undefined &&
-      JSON.stringify(stored) !== JSON.stringify(observed)
+      JSON.stringify(stored) !== JSON.stringify(observed) &&
+      !legacyWhatsappLinks(message, stored, observed)
     ) {
       invalid();
     }

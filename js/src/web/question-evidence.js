@@ -10,19 +10,27 @@ import {
 } from './question-salary-evidence.js';
 
 const el = React.createElement;
-const AnswerParts = ({ parts }) => {
+const AnswerParts = ({ parts = [] }) => {
   const t = useT();
-  return parts?.length
-    ? el('details', { 'data-answer-parts': true }, [
-        el('summary', { key: 'title' }, t('questions.match.assembled')),
-        ...parts.map((part, index) =>
-          el('div', { key: index }, [
-            el('p', { key: 'question' }, part.question),
-            el(AnswerEvidence, { key: 'answer', answer: part }),
-          ])
-        ),
-      ])
-    : null;
+  const context = parts.filter((part) => part.question === '' && part.noReply);
+  const replies = parts.filter((part) => part.question !== '' || !part.noReply);
+  return [
+    el(QuestionLinkTargets, {
+      key: 'context',
+      links: context.flatMap((part) => part.links ?? []),
+    }),
+    replies.length > 1 || (replies.length === 1 && context.length === 0)
+      ? el('details', { key: 'replies', 'data-answer-parts': true }, [
+          el('summary', { key: 'title' }, t('questions.match.assembled')),
+          ...replies.map((part, index) =>
+            el('div', { key: index }, [
+              el('p', { key: 'question' }, part.question),
+              el(AnswerEvidence, { key: 'answer', answer: part }),
+            ])
+          ),
+        ])
+      : null,
+  ];
 };
 
 // Shared across automation previews, Chat and Operator draft cards.
