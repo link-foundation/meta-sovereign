@@ -1,3 +1,12 @@
+### December 3 exact-head hosted failures and rolling configuration
+
+- [x] Download the failed jobs for `d2a3011c`, match them to the published SHA and reproduce the affected route, page and fixture failures.
+- [x] Verify that rolling `serve` applies saved backup settings and removal of the explicit vacancy archive on the same listener. Verify theme, chat style and language through Settings before and after the same-listener replacement.
+- [x] Verify LinkedIn archive attachment and API article destinations in shared question review. Retain the exact selected URL and hold ambiguous input without sending.
+- [x] Finish focused Chromium and WebKit reruns and preserve the hosted and local logs. Rebuild the production bundle.
+- [ ] Inspect all checks and reviews on the successor SHA.
+- [ ] Complete the outstanding criteria in the [requirement inventory](reference-feature-inventory.md).
+
 ### 2026-12-03 HeadHunter technology draft native Save verification (HH03 and HH19)
 
 - [x] Reproduce the missing terminal native Save receipt on the previous bundle and through the service.
