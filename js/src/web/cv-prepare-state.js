@@ -106,6 +106,7 @@ export const useCvPreparation = ({ api, values, run }) => {
         ...(options.reviewKind ? { reviewKind: options.reviewKind } : {}),
         ...(options.operation ? { operation: options.operation } : {}),
         ...(options.observeSave ? { observeSave: true } : {}),
+        ...(options.openEditor && { openEditor: true }),
         ...(options.reviewKind === 'application-alias'
           ? {
               applicationUrl: review.url,
@@ -113,7 +114,6 @@ export const useCvPreparation = ({ api, values, run }) => {
               ...(options.editorBrowserSlot && {
                 editorBrowserSlot: options.editorBrowserSlot,
               }),
-              ...(options.openEditor && { openEditor: true }),
             }
           : {}),
       });
@@ -123,6 +123,7 @@ export const useCvPreparation = ({ api, values, run }) => {
       return answer;
     });
   return {
+    browserSlot,
     preparation,
     cancellation,
     pendingId,

@@ -15,12 +15,6 @@ const recordMatchesChange = (input) =>
   input.changeId?.endsWith(':about') || input.operation === 'add'
     ? input.recordId === undefined
     : typeof input.recordId === 'string' && /^\d{1,100}$/u.test(input.recordId);
-const applicationOptionKeys = [
-  'applicationUrl',
-  'applicationRequestId',
-  'editorBrowserSlot',
-  'openEditor',
-];
 const editorOptions = ({
   browserSlot = 'jobs',
   editorBrowserSlot,
@@ -51,7 +45,11 @@ const editorOptions = ({
 };
 const applicationReviewOptions = (input) => {
   if (input.reviewKind !== 'application-alias') {
-    if (applicationOptionKeys.some((key) => input[key] !== undefined)) {
+    if (
+      input.applicationUrl !== undefined ||
+      input.applicationRequestId !== undefined ||
+      (input.editorBrowserSlot !== undefined && input.openEditor !== true)
+    ) {
       throw cvPrepareFailure('options');
     }
     return {};
@@ -63,7 +61,6 @@ const applicationReviewOptions = (input) => {
     reviewKind: 'application-alias',
     applicationUrl: assignmentVacancyUrl(input.applicationUrl),
     applicationRequestId: resumeExportRequestId(input.applicationRequestId),
-    ...editorOptions(input),
   };
 };
 export const cvPrepareOptions = (input, { stored = false } = {}) => {
@@ -75,6 +72,7 @@ export const cvPrepareOptions = (input, { stored = false } = {}) => {
     (input.observeSave !== undefined &&
       typeof input.observeSave !== 'boolean') ||
     (input.observeSave === true && workplace) ||
+    (input.openEditor === true && input.observeSave !== true) ||
     (input.reviewKind !== undefined &&
       !workplace &&
       input.reviewKind !== 'application-alias') ||
@@ -96,6 +94,7 @@ export const cvPrepareOptions = (input, { stored = false } = {}) => {
     changeId: input.changeId,
     ...(workplace ? { reviewKind: 'workplace' } : {}),
     ...applicationReviewOptions(input),
+    ...editorOptions(input),
     ...(input.observeSave ? { observeSave: true } : {}),
     ...(input.operation === 'add' ? { operation: 'add' } : {}),
     ...(input.recordId ? { recordId: input.recordId } : {}),

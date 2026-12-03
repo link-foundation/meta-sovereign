@@ -6,6 +6,7 @@ export const cvPrepareFixture = async ({
   selected = ['en:about', 'ru:about'],
   emptyWorkplaces,
   observeSave,
+  openEditor,
 } = {}) => {
   const data = await cvTechnologyFixture({ emptyWorkplaces });
   const calls = { attached: 0, detached: 0, prepared: 0 };
@@ -17,6 +18,7 @@ export const cvPrepareFixture = async ({
   };
   const cvPrepare = {
     ...(observeSave && { observeSave }),
+    ...(openEditor && { openEditor }),
     attach: async () => {
       calls.attached++;
       return {

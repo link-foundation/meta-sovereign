@@ -59,16 +59,21 @@ export const verifyCvPreparationObservation = async (
     screenshots,
     reviewScreenshots,
     freshnessBefore = false,
+    managedEditor = !before,
   } = {}
 ) => {
-  const f = await cvPrepareBrowserFixture(browser, { refreshPair: true });
+  const f = await cvPrepareBrowserFixture(browser, {
+    refreshPair: true,
+    managedEditor,
+  });
   const { page, provider } = f;
   const panel = page.locator('[data-cv-preparation]');
   const state = (value) =>
     panel.locator(`[data-cv-preparation-state="${value}"]`);
   const start = () =>
     panel.locator('[data-cv-prepare-change="en:about"]').click();
-  const select = () => panel.locator('[data-cv-prepare-observe-save]').check();
+  const dedicated = panel.locator('[data-cv-prepare-open-editor]');
+  const observation = panel.locator('[data-cv-prepare-observe-save]');
   const count = () => provider.evaluate(() => globalThis.fixtureSaves);
   const shot = async (name) => {
     if (screenshots) {
@@ -80,14 +85,30 @@ export const verifyCvPreparationObservation = async (
     await page.setViewportSize({ width: 430, height: 900 });
     await page.goto(`${f.base}/#/cv`);
     if (before) {
+      await observation.waitFor();
+      assert.equal(await dedicated.count(), 0);
+      await shot('review-before');
       await start();
       await state('prepared').waitFor();
       await shot('before');
       return;
     }
-    await select();
+    if (managedEditor) {
+      await dedicated.check();
+      assert.equal(await observation.isChecked(), true);
+      assert.equal(await observation.isDisabled(), true);
+      await shot('review');
+    } else {
+      await observation.check();
+    }
     await start();
     await state('awaiting-save').waitFor({ timeout: 8000 });
+    if (managedEditor) {
+      await state('awaiting-save')
+        .getByText(/cv-aliases/u)
+        .waitFor();
+      assert.equal(f.counters.navigations, 1);
+    }
     await provider.locator('[data-qa="resume-partial-edit-cancel"]').click();
     await state('owner-cancelled').waitFor({ timeout: 8000 });
     assert.equal(await count(), 0);

@@ -13,10 +13,11 @@ import {
 } from './experience-review-fixture.mjs';
 
 import { nativeAboutFixture } from './native-about-fixture.mjs';
+import { withHhAliasEditor } from '../../js/src/jobs/cv-experience-browser.js';
 
 export const cvPrepareBrowserFixture = async (
   browser,
-  { flush, reviewAbout = false, reviewQueue = false, refreshPair = false } = {}
+  { flush, reviewAbout, reviewQueue, refreshPair, managedEditor } = {}
 ) => {
   const data = await cvPrepareFixture();
   const queue = reviewQueue && (await experienceReviewFixtureData(data));
@@ -29,7 +30,10 @@ export const cvPrepareBrowserFixture = async (
   let acquisitionReads = 0;
   const pairReads = [];
   try {
-    native = await nativeAboutFixture(browser, change);
+    native = await nativeAboutFixture(browser, {
+      ...change,
+      managed: managedEditor,
+    });
     const { attach, counters, provider, open } = native;
     app = await vacancyBrowserFixture(browser, {
       ...((reviewAbout || queue) && {
@@ -121,7 +125,17 @@ export const cvPrepareBrowserFixture = async (
                 }
               },
             }),
-            cvPrepare: native.cvPrepare,
+            cvPrepare: {
+              ...native.cvPrepare,
+              ...(managedEditor && {
+                openEditor: (options) =>
+                  withHhAliasEditor({
+                    ...options,
+                    storeDir: data.artifactRoot,
+                    open: attach,
+                  }),
+              }),
+            },
             cvWatch: {
               attach,
               verification: { pollMs: 50, verificationMs: 1500 },

@@ -9,7 +9,11 @@ const browser = await chromium.launch({
   handleSIGINT: false,
   handleSIGTERM: false,
 });
-const fixture = await cvPrepareBrowserFixture(browser, { refreshPair: true });
+const managedEditor = process.argv.includes('--dedicated');
+const fixture = await cvPrepareBrowserFixture(browser, {
+  refreshPair: true,
+  managedEditor,
+});
 const control = http.createServer(async (req, res) => {
   try {
     if (req.method === 'POST' && req.url === '/owner-save') {
@@ -21,7 +25,7 @@ const control = http.createServer(async (req, res) => {
       return;
     }
     const nativeSaves = await fixture.provider.evaluate(
-      () => globalThis.fixtureSaves
+      () => globalThis.fixtureSaves ?? 0
     );
     res.setHeader('content-type', 'application/json');
     res.end(
@@ -29,6 +33,7 @@ const control = http.createServer(async (req, res) => {
         nativeSaves,
         exportReads: fixture.exportReads(),
         refreshedPairs: fixture.pairReads.length,
+        ...(managedEditor && { navigations: fixture.counters.navigations }),
       })
     );
   } catch (error) {
@@ -46,6 +51,9 @@ console.log(
 await new Promise((resolve) => {
   process.once('SIGINT', resolve);
   process.once('SIGTERM', resolve);
+  if (process.stdin.isTTY) {
+    process.stdin.once('data', resolve);
+  }
 });
 await close();
 try {

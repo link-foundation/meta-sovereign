@@ -1,18 +1,12 @@
 import React from 'react';
 import { cvTechnologyFieldLabel } from './cv-technology-view.js';
+import { HH_ALIAS_EDITOR_SLOT } from '../jobs/cv-prepare-record.js';
 
 const el = React.createElement;
 const cancelledPreparation = (state) =>
   state.cancellation ??
   (state.preparation?.state === 'cancelled' ? state.preparation : null);
-const WorkplacePreparation = ({
-  change,
-  review,
-  state,
-  observeSave,
-  idle,
-  t,
-}) => {
+const WorkplacePreparation = ({ change, review, state, editor, idle, t }) => {
   const [recordId, setRecordId] = React.useState('');
   return el(
     'div',
@@ -41,8 +35,7 @@ const WorkplacePreparation = ({
           key: 'prepare',
           type: 'button',
           disabled: !idle || !state.ready || !/^\d{1,100}$/u.test(recordId),
-          onClick: () =>
-            state.prepare(review, change, { recordId, observeSave }),
+          onClick: () => state.prepare(review, change, { ...editor, recordId }),
           'data-cv-prepare-change': change.id,
         },
         t('cvPrepare.description')
@@ -119,6 +112,10 @@ export const PreparationReceipt = ({ result, t }) =>
 export const CvPreparation = ({ state, review, idle, readOnly, t }) => {
   const [limit, setLimit] = React.useState(10);
   const [observeSave, setObserveSave] = React.useState(false);
+  const [useDedicatedEditor, setUseDedicatedEditor] = React.useState(false);
+  const openEditor =
+    useDedicatedEditor && state.browserSlot !== HH_ALIAS_EDITOR_SLOT;
+  const editor = { openEditor, observeSave: observeSave || openEditor };
   const saved = review?.status === 'reviewed';
   const changes = saved
     ? review.report.changes.filter((change) =>
@@ -138,7 +135,11 @@ export const CvPreparation = ({ state, review, idle, readOnly, t }) => {
     [
       el('h4', { key: 'title' }, t('cvPrepare.title')),
       !changes.length || changes.some((change) => change.field === 'about')
-        ? el('p', { key: 'hint', className: 'meta' }, t('cvPrepare.hint'))
+        ? el(
+            'p',
+            { key: 'hint', className: 'meta' },
+            t(openEditor ? 'cvPrepare.dedicatedHint' : 'cvPrepare.hint')
+          )
         : null,
       changes.some((change) => change.field !== 'about')
         ? el(
@@ -148,13 +149,26 @@ export const CvPreparation = ({ state, review, idle, readOnly, t }) => {
           )
         : null,
       !changes.length ? el('p', { key: 'none' }, t('cvPrepare.choose')) : null,
+      changes.length && state.browserSlot !== HH_ALIAS_EDITOR_SLOT
+        ? el('label', { key: 'dedicated-editor', className: 'row' }, [
+            el('input', {
+              key: 'checkbox',
+              type: 'checkbox',
+              checked: openEditor,
+              disabled: !editable || !state.ready,
+              'data-cv-prepare-open-editor': true,
+              onChange: (event) => setUseDedicatedEditor(event.target.checked),
+            }),
+            el('span', { key: 'label' }, t('application.aliasOpenEditor')),
+          ])
+        : null,
       changes.length
         ? el('label', { key: 'observe', className: 'row' }, [
             el('input', {
               key: 'checkbox',
               type: 'checkbox',
-              checked: observeSave,
-              disabled: !editable || !state.ready,
+              checked: editor.observeSave,
+              disabled: !editable || !state.ready || openEditor,
               'data-cv-prepare-observe-save': true,
               onChange: (event) => setObserveSave(event.target.checked),
             }),
@@ -171,7 +185,7 @@ export const CvPreparation = ({ state, review, idle, readOnly, t }) => {
                 key: change.id,
                 type: 'button',
                 disabled: !editable || !state.ready,
-                onClick: () => state.prepare(review, change, { observeSave }),
+                onClick: () => state.prepare(review, change, editor),
                 'data-cv-prepare-change': change.id,
               },
               `${t('cvPrepare.prepare')} · ${change.language.toUpperCase()}`
@@ -215,7 +229,7 @@ export const CvPreparation = ({ state, review, idle, readOnly, t }) => {
             change,
             review,
             state,
-            observeSave,
+            editor,
             idle: editable,
             t,
           })

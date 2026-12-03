@@ -93,7 +93,99 @@ const stopOnly = async ({ signal, update }) => {
   return { state: 'observation-stopped' };
 };
 
+test(
+  'a managed bilingual workplace preserves the reviewed exact record',
+  { timeout: 5000 },
+  async (t) => {
+    const changeId = 'en:jobs.0.description';
+    const f = await cvPrepareFixture({
+      selected: [changeId],
+      observeSave: stopOnly,
+      openEditor: ({ run }) => run({}),
+    });
+    t.after(() => f.close());
+    const selected = f.review.report.changes.find(({ id }) => id === changeId);
+    const input = {
+      ...f.input,
+      changeId,
+      recordId: '2743',
+      observeSave: true,
+      openEditor: true,
+    };
+    f.prepare(async ({ change, withPrepared }) => {
+      assert.equal(change.hash, selected.hash);
+      assert.equal(change.before, selected.before);
+      assert.equal(change.workplace.recordId, input.recordId);
+      return withPrepared({ raw: { kind: 'workplace' } });
+    });
+    for (const patch of [
+      { observeSave: false },
+      { targetId: 'differentTab' },
+      { editorBrowserSlot: 'other' },
+      { editorBrowserSlot: 'cv-aliases', openEditor: undefined },
+    ]) {
+      await assert.rejects(f.service['cv-prepare']({ ...input, ...patch }), {
+        code: 'jobs-cv-options',
+      });
+    }
+    const armed = await f.service['cv-prepare'](input);
+    assert.equal(armed.preparation.state, 'awaiting-save');
+    assert.equal(armed.preparation.recordId, input.recordId);
+    assert.equal(armed.preparation.editorBrowserSlot, 'cv-aliases');
+    const result = await f.service['cv-prepare-cancel'](input);
+    assert.equal(result.preparation.state, 'observation-stopped');
+    assert.equal(f.calls.attached, 0);
+  }
+);
+
 for (const type of [LINO_TEXT, LINO_BINARY]) {
+  test(
+    `a reviewed bilingual draft can open the dedicated editor in ${type}`,
+    { timeout: 5000 },
+    async (t) => {
+      const opens = [];
+      const f = await cvPrepareFixture({
+        openEditor: async ({ sourceSlot, hash, language, signal, phase }) => {
+          opens.push({ sourceSlot, hash, language });
+          await phase('waiting-login');
+          await new Promise((resolve) =>
+            signal.addEventListener('abort', resolve, { once: true })
+          );
+          signal.throwIfAborted();
+        },
+      });
+      t.after(() => f.close());
+      await withRoutes(async (base) => {
+        const input = { ...f.input, observeSave: true, openEditor: true };
+        const armed = await wirePost(base, 'cv-prepare', input, type);
+        assert.equal(armed.status, 200);
+        assert.equal(armed.value.preparation.state, 'waiting-login');
+        assert.equal(armed.value.preparation.editorBrowserSlot, 'cv-aliases');
+        assert.deepEqual(opens, [
+          {
+            sourceSlot: 'jobs',
+            hash: f.review.sources.find(({ cv }) => cv.language === 'en')
+              .identity.hash,
+            language: 'en',
+          },
+        ]);
+        assert.deepEqual(
+          await wirePost(base, 'cv-prepare', input, type),
+          armed
+        );
+        const cancelled = await wirePost(
+          base,
+          'cv-prepare-cancel',
+          input,
+          type
+        );
+        assert.equal(cancelled.value.preparation.state, 'observation-stopped');
+        assert.equal(cancelled.value.preparation.providerSaved, false);
+        assert.equal(f.calls.attached, 0);
+      }, f.routeOptions);
+    }
+  );
+
   test(
     `HTTP observation status and cancellation retain the exact selection in ${type}`,
     { timeout: 5000 },

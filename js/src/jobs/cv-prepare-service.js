@@ -175,7 +175,10 @@ export const createCvPrepareService = ({
           id: `jobs-cv-prepare-latest:${options.browserSlot}`,
           requestId: options.requestId,
         });
-        const runPreparation = options.editorBrowserSlot ? runWithEditor : run;
+        const separateApplicationEditor =
+          options.reviewKind === 'application-alias' &&
+          options.editorBrowserSlot;
+        const runPreparation = separateApplicationEditor ? runWithEditor : run;
         await runPreparation(
           async (workerSignal) => {
             const signal = observation
@@ -257,7 +260,7 @@ export const createCvPrepareService = ({
               await session.detach();
             }
           },
-          options.editorBrowserSlot ? options : undefined
+          separateApplicationEditor ? options : undefined
         );
       } catch (error) {
         const code = /^jobs-[a-z\d-]+$/u.test(error.code ?? '')

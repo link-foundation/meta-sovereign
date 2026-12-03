@@ -218,6 +218,7 @@ export const VACANCY_HELP = `${APPLICATION_HELP}
   vacancies-cv-workplace-review --fingerprint=<plan-fingerprint> [--browser-slot=jobs] [--store=<dir>]
   vacancies-cv-prepare --fingerprint=<review-fingerprint> --change-id=<ru|en>:<about|jobs.N.description|workplace> [--review-kind=workplace] [--record-id=<existing-workplace-id>] [--request-id=<id>] [--target-id=<existing-tab-id>] [--browser-slot=jobs] [--store=<dir>]
     --observe-save=true waits for the owner to click native Save and verifies the fresh provider export for a selected technology change. Ctrl+C stops observing.
+    --open-editor=true opens a dedicated HeadHunter browser for the selected technology change and requires --observe-save=true.
   vacancies-cv-prepare --operation=add --fingerprint=<review-fingerprint> --change-id=<ru|en>:workplace --review-kind=workplace [--request-id=<id>] [--target-id=<existing-tab-id>] [--browser-slot=jobs] [--store=<dir>]
   vacancies-cv-prepare --review-kind=application-alias --application-url=<hh-vacancy-url> --application-request-id=<application-id> --fingerprint=<review-fingerprint> --change-id=<ru|en>:about --observe-save=true [--browser-slot=jobs] [--open-editor=true | --editor-browser-slot=<separate-hh-slot>] [--store=<dir>]
   vacancies-cv-prepare-status [--request-id=<id>] [--browser-slot=jobs] [--store=<dir>]
