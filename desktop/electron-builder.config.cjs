@@ -1,13 +1,9 @@
 'use strict';
 
 // electron-builder configuration for the Meta Sovereign desktop app
-// (issue #37). It packages the staged app from
-// `js/scripts/prepare-desktop.mjs`:
+// (issue #37). Build the web bundle and stage and package the app with:
 //
-//   npm run build:web
-//   node js/scripts/prepare-desktop.mjs
-//   npx electron-builder --config desktop/electron-builder.config.cjs \
-//     --projectDir dist/desktop/app --publish never [--linux|--mac|--win]
+//   npm run desktop:build -- [--linux|--mac|--win]
 //
 // Artifact names follow `js/src/web/download/downloads.js` (after
 // `js/scripts/normalize-desktop-artifacts.mjs` renames Linux arch

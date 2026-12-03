@@ -1,0 +1,9 @@
+# Windows NSIS installer packaging
+
+Both Windows installer jobs at `bd5fd859ee22b118e9e288a38f9224e6156a4d2e` report `unterminated string parsing line at <command line>:43`. The fault appears at lines 720 and 762 in the x64 log and lines 718 and 760 in the ARM64 log. The same targets passed on the parent. [Windows x64 log](https://github.com/link-foundation/meta-sovereign/actions/runs/47110039300/job/144266753810) · [Windows ARM64 log](https://github.com/link-foundation/meta-sovereign/actions/runs/47110039300/job/144266753851)
+
+electron-builder submits `-X` directives containing quoted values through `makensis.cmd`. The patched command runner escapes the quotes for the batch command, which forwards the arguments to the compiler. The Windows build now stages the builder's verified NSIS distribution in a temporary directory and uses the builder's native `Bin/makensis.exe` route. The compiler receives the argument values in one native parse. The build removes the staged copy when it finishes or fails.
+
+`node --test --test-concurrency=1 js/tests/desktop-nsis-toolset.test.js js/tests/desktop-updater-compatibility.test.js js/tests/command-process.test.js` checks compiler and resource staging, cleanup, direct toolsets, existing update feeds, and argument handling.
+
+The probe `node experiments/issue-56/windows-nsis-toolset.mjs <extracted-bundle-directory>` exercises the installed builder's CLI parser and toolset selector. It selected `Bin/makensis.exe` and found the compiler, plugin and elevation helper in the staged copy of `nsis-bundle-3.12.tar.gz`. The downloaded archive matched the builder's SHA-256 pin `56997fdefe25e7928a1a68b4583d08b240b66cf660234053b20131a74cc082f4`. The two hosted Windows jobs verify compilation and artifact creation. [Official NSIS bundle](https://github.com/electron-userland/electron-builder-binaries/releases/tag/nsis%401.2.1)

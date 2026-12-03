@@ -27,6 +27,10 @@ import { fileURLToPath } from 'node:url';
 
 import { prepareDesktop } from './prepare-desktop.mjs';
 import { normalizeDesktopArtifacts } from './normalize-desktop-artifacts.mjs';
+import {
+  defaultWindowsNsis,
+  withNativeNsisToolset,
+} from './windows-nsis-toolset.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..', '..');
@@ -79,25 +83,32 @@ if (isMain()) {
   }
   const version = electronVersion();
   console.log(`electron ${version}`);
-  run(
-    'npx',
-    [
-      '--no-install',
-      'electron-builder',
-      '--config',
-      CONFIG,
-      '--projectDir',
-      APP_DIR,
-      ...(builderArgs.some((arg) => arg.startsWith('--publish'))
-        ? []
-        : ['--publish', 'never']),
-      ...builderArgs,
-    ],
-    {
-      stdio: 'inherit',
-      env: { ...process.env, META_SOVEREIGN_ELECTRON_VERSION: version },
-    }
-  );
+  const build = (toolsetArgs = []) =>
+    run(
+      'npx',
+      [
+        '--no-install',
+        'electron-builder',
+        '--config',
+        CONFIG,
+        '--projectDir',
+        APP_DIR,
+        ...(builderArgs.some((arg) => arg.startsWith('--publish'))
+          ? []
+          : ['--publish', 'never']),
+        ...toolsetArgs,
+        ...builderArgs,
+      ],
+      {
+        stdio: 'inherit',
+        env: { ...process.env, META_SOVEREIGN_ELECTRON_VERSION: version },
+      }
+    );
+  if (process.platform === 'win32') {
+    await withNativeNsisToolset(await defaultWindowsNsis(), build);
+  } else {
+    build();
+  }
   const { renamed, feeds } = await normalizeDesktopArtifacts(RELEASE_DIR);
   for (const [from, to] of renamed) {
     console.log(`renamed ${from} -> ${to}`);

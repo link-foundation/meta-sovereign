@@ -266,6 +266,8 @@ Use Lino REST for structured JavaScript HTTP requests and replies, negotiate rea
 
 Keep electron-builder 27's update feeds compatible with stable electron-updater 6 and existing installations, with a regression using the builder's actual metadata validation (R-AA14, R-AA19).
 
+Run the checksum-verified Windows NSIS compiler directly so installer quoting survives the patched command runner.
+
 Send live chat and multi-account notification events as single-line Lino records, require explicit JSON event compatibility, and keep reconnect, origin, filtering and backpressure behavior (R-AA16).
 
 Use negotiated text/binary Links Notation for JavaScript WebSocket sync, WebRTC signaling and data channels. Require explicit JSON compatibility, reject mismatched frames, and bound frames and pending queues (R-AA16).
