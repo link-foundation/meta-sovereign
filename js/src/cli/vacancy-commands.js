@@ -27,7 +27,9 @@ const translationIncomplete = (result) =>
 const vacancyCommandExit = (operation, result) =>
   (operation === 'discovery-start' &&
     result.discovery?.phase !== 'completed') ||
-  (operation === 'resume-export' && result.state !== 'completed') ||
+  (operation === 'resume-export' &&
+    (result.state !== 'completed' ||
+      result.reviewRefresh?.state === 'failed')) ||
   (operation === 'cv-publish' &&
     !['published', 'unchanged'].includes(result.publication?.state)) ||
   (operation === 'cv-prepare' &&
@@ -198,6 +200,10 @@ export const createVacancyCommands = ({
                           resumes: String(args.resumes)
                             .split(',')
                             .map((hash) => hash.trim()),
+                        }),
+                      ...(operation === 'resume-export' &&
+                        args['refresh-review'] !== undefined && {
+                          refreshReview: args['refresh-review'],
                         }),
                       ...(operation === 'cv-prepare' &&
                       args.operation !== undefined

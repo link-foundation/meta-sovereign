@@ -212,6 +212,10 @@ export const hiVacancy = {
   'cvTechnology.refreshReady':
     'दोनों नए एक्सपोर्ट तैयार हैं। जारी रखने के लिए नई समीक्षा बनाएं।',
   'cvTechnology.refreshPair': 'चुने गए दोनों CV एक्सपोर्ट करें',
+  'cvTechnology.refreshRebuild': 'दोनों CV एक्सपोर्ट करके नई समीक्षा बनाएँ',
+  'cvTechnology.refreshRebuilt': 'समीक्षा का नया ड्राफ़्ट तैयार है।',
+  'cvTechnology.refreshFailed':
+    'दोनों एक्सपोर्ट तैयार हैं। नई समीक्षा नहीं बन सकी।',
   'cvTechnology.loadError':
     'सहेजी गई समीक्षा लोड नहीं हुई। मौजूदा समीक्षा सुरक्षित है।',
   'cvTechnology.before': 'मूल पाठ',

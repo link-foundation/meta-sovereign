@@ -47,6 +47,14 @@ export const CvTechnologyReview = ({ state, t }) => {
   const idle = !state.busy;
   const { exports, chosen, pair, needsRefresh, showRefresh } =
     selectableExports(state);
+  const refreshResult = state.resumeExports?.job?.reviewRefresh;
+  const showRefreshResult =
+    refreshResult?.state === 'rebuilt'
+      ? refreshResult.fingerprint === review.review?.fingerprint
+      : refreshResult && needsRefresh;
+  const exporting = state.resumeExports?.job?.state === 'running';
+  const canRefresh =
+    canStartResumeExport(state) && review.preparation?.ready && !exporting;
   return el(
     'section',
     {
@@ -70,6 +78,19 @@ export const CvTechnologyReview = ({ state, t }) => {
                 ? 'cvTechnology.refreshRequired'
                 : 'cvTechnology.refreshReady'
             )
+          )
+        : null,
+      showRefreshResult
+        ? el(
+            'p',
+            {
+              key: 'refresh-result',
+              role: 'status',
+              'data-cv-technology-refresh-result': refreshResult.state,
+            },
+            refreshResult.state === 'rebuilt'
+              ? t('cvTechnology.refreshRebuilt')
+              : `${t('cvTechnology.refreshFailed')} (${refreshResult.code})`
           )
         : null,
       ...languageChoices.map((language, index) =>
@@ -109,12 +130,28 @@ export const CvTechnologyReview = ({ state, t }) => {
               {
                 key: 'refresh',
                 type: 'button',
-                disabled:
-                  !canStartResumeExport(state) || !review.preparation?.ready,
+                disabled: !canRefresh,
                 onClick: () => state.resumeExports.refreshPair(pair),
                 'data-cv-technology-action': 'refresh',
               },
               t('cvTechnology.refreshPair')
+            )
+          : null,
+        showRefresh
+          ? el(
+              'button',
+              {
+                key: 'refresh-rebuild',
+                type: 'button',
+                disabled: !canRefresh || state.technology.dirty,
+                onClick: () =>
+                  state.resumeExports.refreshPair(
+                    pair,
+                    review.review.fingerprint
+                  ),
+                'data-cv-technology-action': 'refresh-rebuild',
+              },
+              t('cvTechnology.refreshRebuild')
             )
           : null,
         el(
@@ -124,6 +161,7 @@ export const CvTechnologyReview = ({ state, t }) => {
             type: 'button',
             disabled:
               !idle ||
+              (needsRefresh && exporting) ||
               !state.technology.catalog ||
               state.technology.dirty ||
               chosen.some((item) => !item),

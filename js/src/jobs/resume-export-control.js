@@ -31,6 +31,31 @@ const requireExportPair = (pair, results, total, completed = false) => {
     throw jobsFailure('export-selection', 'The selected CV exports changed.');
   }
 };
+const refreshReceipt = (raw) => {
+  const receipt = raw.reviewRefresh;
+  if (receipt === undefined) {
+    return {};
+  }
+  if (raw.state === 'completed' && raw.total === 2) {
+    if (
+      receipt?.state === 'rebuilt' &&
+      typeof receipt.fingerprint === 'string' &&
+      /^[a-f0-9]{64}$/u.test(receipt.fingerprint ?? '')
+    ) {
+      return {
+        reviewRefresh: { state: 'rebuilt', fingerprint: receipt.fingerprint },
+      };
+    }
+    if (
+      receipt?.state === 'failed' &&
+      typeof receipt.code === 'string' &&
+      /^jobs-[a-z\d-]+$/u.test(receipt.code ?? '')
+    ) {
+      return { reviewRefresh: { state: 'failed', code: receipt.code } };
+    }
+  }
+  return invalidResumeExport();
+};
 export const resumeExportJob = (raw) => {
   if (
     !raw ||
@@ -54,11 +79,29 @@ export const resumeExportJob = (raw) => {
     total: raw.total,
     results,
     code: raw.code,
+    ...refreshReceipt(raw),
   };
 };
 
+const rebuildReview = async (rebuild, results) => {
+  try {
+    return { state: 'rebuilt', fingerprint: await rebuild(results) };
+  } catch (error) {
+    const code = /^jobs-[a-z\d-]+$/u.test(error?.code ?? '')
+      ? error.code
+      : 'jobs-technology-cv-refresh';
+    return { state: 'failed', code };
+  }
+};
+
 /** Durable IDs recover reads only; neither a restart nor a lost POST replays exports. */
-export const createResumeExportControl = ({ store, run, read, occupied }) => {
+export const createResumeExportControl = ({
+  store,
+  run,
+  read,
+  occupied,
+  prepareReviewRefresh,
+}) => {
   let current;
   const uncertain = new Set();
   let tail = Promise.resolve();
@@ -130,10 +173,14 @@ export const createResumeExportControl = ({ store, run, read, occupied }) => {
         workspaceSignal,
         owned.controller.signal,
       ]);
+      const { refreshReview, ...providerOptions } = options;
+      const rebuild =
+        refreshReview && (await prepareReviewRefresh(options, signal));
+      signal.throwIfAborted();
       await save();
       admitted(resumeExportJob(job));
       try {
-        await read({ ...options, signal }, async (change) => {
+        await read({ ...providerOptions, signal }, async (change) => {
           const total = change.total ?? job.total;
           const results = change.result
             ? [...job.results, resumeExportResult(change.result)]
@@ -149,6 +196,9 @@ export const createResumeExportControl = ({ store, run, read, occupied }) => {
         });
         signal.throwIfAborted();
         requireExportPair(pair, job.results, job.total, true);
+        if (rebuild) {
+          job.reviewRefresh = await rebuildReview(rebuild, job.results);
+        }
         job.state = 'completed';
       } catch (error) {
         job.state = signal.aborted ? 'stopped' : 'failed';

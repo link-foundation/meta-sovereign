@@ -138,10 +138,11 @@ export const useResumeExports = ({ api, values, run }) => {
         all: scope === 'all',
         resume: scope === 'selected' ? values.resume : undefined,
       }),
-    refreshPair: (sources) =>
+    refreshPair: (sources, refreshReview) =>
       start({
         resumes: sources.map(({ identity }) => identity.hash),
         formats: ['html'],
+        ...(refreshReview && { refreshReview }),
       }),
     recover: () =>
       run('resume-export-recover', async () => {

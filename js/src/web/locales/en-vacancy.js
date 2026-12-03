@@ -210,6 +210,10 @@ export const enVacancy = {
   'cvTechnology.refreshReady':
     'Both fresh exports are ready. Build a new review to continue.',
   'cvTechnology.refreshPair': 'Export both selected CVs',
+  'cvTechnology.refreshRebuild': 'Export both and rebuild review',
+  'cvTechnology.refreshRebuilt': 'A new draft review is ready.',
+  'cvTechnology.refreshFailed':
+    'Both exports are ready. The review could not be rebuilt.',
   'cvTechnology.loadError':
     'Saved review could not be loaded. Your current review is retained.',
   'cvTechnology.before': 'Original text',

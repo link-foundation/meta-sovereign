@@ -51,107 +51,145 @@ const currentSources = async (options, input) => {
   await requireFreshBilingualSources(options.store, input.browserSlot, sources);
   return sources;
 };
+const save = async (store, review) => {
+  await confirmedCvTechnologyReview({ review });
+  await saveTechnologyRecord(store, {
+    id: `jobs-cv-technology-review:${review.sources[0].identity.browserSlot}`,
+    version: 1,
+    review,
+  });
+  return { review };
+};
+const draft = async ({ sources, catalog, readVacancies, signal }) => {
+  const observed = observedVacancySpellings({
+    catalog,
+    vacancies: await readVacancies(),
+    signal,
+  });
+  const report = buildCvTechnologyReview({ sources, catalog, observed });
+  signal.throwIfAborted();
+  return fingerprintTechnologyReview({
+    sources,
+    catalog,
+    observed,
+    report,
+    status: 'draft',
+    selected: [],
+    createdAt: new Date().toISOString(),
+  });
+};
+
+/** Rebuild the exact stale review while its approved pair export owns the workspace. */
+export const prepareBilingualReviewRefresh = async (
+  { store, artifactRoot, readVacancies },
+  { browserSlot, resumes, refreshReview },
+  signal
+) => {
+  const { review } = await storedReview(store, { browserSlot });
+  if (
+    review?.fingerprint !== refreshReview ||
+    !review.sources.every(({ identity }) => resumes.includes(identity.hash)) ||
+    !(await bilingualRefreshAfter(store, browserSlot, review.sources))
+  ) {
+    throw technologyFailure('conflict');
+  }
+  return async (exports) => {
+    const sources = await currentSources(
+      { store, artifactRoot },
+      {
+        browserSlot,
+        exports: review.sources.map(({ identity }) =>
+          exports.find(({ hash }) => hash === identity.hash)
+        ),
+      }
+    );
+    const catalog = await storedTechnologyCatalog(store);
+    const next = await draft({ sources, catalog, readVacancies, signal });
+    const current = await storedReview(store, { browserSlot });
+    if (current.review?.fingerprint !== refreshReview) {
+      throw technologyFailure('conflict');
+    }
+    signal.throwIfAborted();
+    await save(store, next);
+    return next.fingerprint;
+  };
+};
+
 export const createCvTechnologyService = ({
   store,
   artifactRoot,
   readVacancies,
   write,
   read,
-}) => {
-  const save = async (review) => {
-    await confirmedCvTechnologyReview({ review });
-    await saveTechnologyRecord(store, {
-      id: `jobs-cv-technology-review:${review.sources[0].identity.browserSlot}`,
-      version: 1,
-      review,
-    });
-    return { review };
-  };
-  return {
-    'technology-review-stored': (input) =>
-      read(async () => {
-        const { review } = await storedReview(store, input);
-        const refreshAfter =
-          review &&
-          (await bilingualRefreshAfter(
-            store,
-            review.sources[0].identity.browserSlot,
-            review.sources
-          ));
-        return { review, ...(refreshAfter && { refreshAfter }) };
-      }),
-    'technology-review': (input) =>
-      write(async (signal) => {
-        const browserSlot = browserName(input.browserSlot ?? 'jobs');
-        const catalog = await storedTechnologyCatalog(store);
-        if (input.revision !== catalog.revision) {
-          throw technologyFailure('conflict');
+}) => ({
+  'technology-review-stored': (input) =>
+    read(async () => {
+      const { review } = await storedReview(store, input);
+      const refreshAfter =
+        review &&
+        (await bilingualRefreshAfter(
+          store,
+          review.sources[0].identity.browserSlot,
+          review.sources
+        ));
+      return { review, ...(refreshAfter && { refreshAfter }) };
+    }),
+  'technology-review': (input) =>
+    write(async (signal) => {
+      const browserSlot = browserName(input.browserSlot ?? 'jobs');
+      const catalog = await storedTechnologyCatalog(store);
+      if (input.revision !== catalog.revision) {
+        throw technologyFailure('conflict');
+      }
+      const sources = await currentSources(
+        { store, artifactRoot },
+        { ...input, browserSlot }
+      );
+      const next = await draft({ sources, catalog, readVacancies, signal });
+      signal.throwIfAborted();
+      return save(store, next);
+    }),
+  'technology-review-save': (input) =>
+    write(async (signal) => {
+      const browserSlot = browserName(input.browserSlot ?? 'jobs');
+      const { review } = await storedReview(store, { browserSlot });
+      const catalog = await storedTechnologyCatalog(store);
+      if (
+        !review ||
+        review.fingerprint !== input.fingerprint ||
+        catalog.revision !== review.catalog.revision ||
+        !Array.isArray(input.selected) ||
+        !input.selected.length ||
+        review.report.blockers.length
+      ) {
+        throw technologyFailure('conflict');
+      }
+      const sources = await currentSources(
+        { store, artifactRoot },
+        {
+          browserSlot,
+          exports: review.sources.map((source) => source.identity),
         }
-        const sources = await currentSources(
-          { store, artifactRoot },
-          { ...input, browserSlot }
-        );
-        const observed = observedVacancySpellings({
-          catalog,
-          vacancies: await readVacancies(),
-          signal,
-        });
-        const report = buildCvTechnologyReview({ sources, catalog, observed });
-        signal.throwIfAborted();
-        return save(
-          await fingerprintTechnologyReview({
-            sources,
-            catalog,
-            observed,
-            report,
-            status: 'draft',
-            selected: [],
-            createdAt: new Date().toISOString(),
-          })
-        );
-      }),
-    'technology-review-save': (input) =>
-      write(async (signal) => {
-        const browserSlot = browserName(input.browserSlot ?? 'jobs');
-        const { review } = await storedReview(store, { browserSlot });
-        const catalog = await storedTechnologyCatalog(store);
-        if (
-          !review ||
-          review.fingerprint !== input.fingerprint ||
-          catalog.revision !== review.catalog.revision ||
-          !Array.isArray(input.selected) ||
-          !input.selected.length ||
-          review.report.blockers.length
-        ) {
-          throw technologyFailure('conflict');
-        }
-        const sources = await currentSources(
-          { store, artifactRoot },
-          {
-            browserSlot,
-            exports: review.sources.map((source) => source.identity),
-          }
-        );
-        if (
-          (await modelFingerprint(sources)) !==
-          (await modelFingerprint(review.sources))
-        ) {
-          throw technologyFailure('conflict');
-        }
-        const { fingerprint: _old, ...content } = review;
-        const next = await fingerprintTechnologyReview({
-          ...content,
-          selected: input.selected,
-          previousFingerprint: review.fingerprint,
-          status: 'reviewed',
-          reviewedAt: new Date().toISOString(),
-        });
-        await confirmedCvTechnologyReview(
-          { review: next },
-          { ...input, revision: catalog.revision }
-        );
-        signal.throwIfAborted();
-        return save(next);
-      }),
-  };
-};
+      );
+      if (
+        (await modelFingerprint(sources)) !==
+        (await modelFingerprint(review.sources))
+      ) {
+        throw technologyFailure('conflict');
+      }
+      const { fingerprint: _old, ...content } = review;
+      const next = await fingerprintTechnologyReview({
+        ...content,
+        selected: input.selected,
+        previousFingerprint: review.fingerprint,
+        status: 'reviewed',
+        reviewedAt: new Date().toISOString(),
+      });
+      await confirmedCvTechnologyReview(
+        { review: next },
+        { ...input, revision: catalog.revision }
+      );
+      signal.throwIfAborted();
+      return save(store, next);
+    }),
+});

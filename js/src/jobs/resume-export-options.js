@@ -32,6 +32,18 @@ const resumeExportPair = (input) => {
 export const resumeExportOptions = (input) => {
   jobsObject(input);
   const formats = input.formats ?? ['pdf', 'rtf', 'html'];
+  const pair = resumeExportPair(input);
+  if (
+    input.refreshReview !== undefined &&
+    (!pair.resumes ||
+      typeof input.refreshReview !== 'string' ||
+      !/^[a-f0-9]{64}$/u.test(input.refreshReview))
+  ) {
+    throw jobsFailure(
+      'export-input',
+      'Use the exact bilingual review and CV pair.'
+    );
+  }
   if (
     (input.all !== undefined && typeof input.all !== 'boolean') ||
     (input.all && input.resume) ||
@@ -50,7 +62,8 @@ export const resumeExportOptions = (input) => {
     ...jobsBrowserOptions(input),
     all: input.all === true,
     resume: input.resume ? resumeHash(input.resume) : null,
-    ...resumeExportPair(input),
+    ...pair,
     formats: [...new Set([...formats, 'html'])].sort(),
+    ...(input.refreshReview && { refreshReview: input.refreshReview }),
   };
 };

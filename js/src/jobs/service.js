@@ -26,6 +26,7 @@ import {
   createTechnologyService,
   storedVacancies,
 } from './technology-service.js';
+import { prepareBilingualReviewRefresh } from './cv-technology-service.js';
 import { createCvWatchService } from './cv-watch-service.js';
 import { createCvPublicationService } from './cv-publication-service.js';
 import { createCvPrepareService } from './cv-prepare-service.js';
@@ -152,6 +153,16 @@ const createWorkspaceVacancyService = ({
     run,
     read: readResumeExports,
     occupied: () => owners.has(store) || editors.has(store),
+    prepareReviewRefresh: (options, signal) =>
+      prepareBilingualReviewRefresh(
+        {
+          store,
+          artifactRoot,
+          readVacancies: async () => (await storedVacancies(store)).entries,
+        },
+        options,
+        signal
+      ),
   });
   const applicationArtifactRoot = application.artifactRoot ?? artifactRoot;
   const preparation = createCvPrepareService({

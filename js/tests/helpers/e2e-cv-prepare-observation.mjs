@@ -8,12 +8,16 @@ const verifyNewReview = async ({
   edited,
   reviewScreenshots,
   freshnessBefore,
+  replan,
 }) => {
   const { page } = f;
   const section = page.locator('[data-cv-technology-review]');
   const notice = section.locator('[data-cv-technology-refresh-required]');
   const prepare = section.locator('[data-cv-prepare-change="en:about"]');
   const refresh = section.locator('[data-cv-technology-action="refresh"]');
+  const rebuild = section.locator(
+    '[data-cv-technology-action="refresh-rebuild"]'
+  );
   const build = section.locator('[data-cv-technology-action="generate"]');
   const shot = async (name) => {
     if (reviewScreenshots) {
@@ -35,21 +39,32 @@ const verifyNewReview = async ({
   assert.equal(await prepare.isDisabled(), true);
   assert.equal(await build.isDisabled(), true);
   await shot('refresh-required');
-  await refresh.click();
+  await (replan ? rebuild : refresh).click();
   await page.waitForFunction(() =>
     globalThis.document.querySelector('[data-resume-export-state="completed"]')
   );
-  await shot('exports-ready');
-  await build.click();
+  if (!replan) {
+    await shot('exports-ready');
+    await build.click();
+  }
   await notice.waitFor({ state: 'detached' });
   const row = await f.runtimeStore.get('jobs-cv-technology-review:jobs');
   assert.equal(row.review.status, 'draft');
+  assert.deepEqual(row.review.report.blockers, []);
   assert.notEqual(row.review.fingerprint, f.data.review.fingerprint);
   assert.equal(
     row.review.sources.find(({ cv }) => cv.language === 'en').cv.about,
     edited
   );
   assert.equal(f.pairReads.length, 1);
+  if (replan) {
+    await page.reload();
+    await section
+      .locator('[data-cv-technology-refresh-result="rebuilt"]')
+      .waitFor();
+    assert.equal(await notice.count(), 0);
+    await shot('review-rebuilt');
+  }
 };
 
 export const verifyCvPreparationObservation = async (
@@ -60,6 +75,7 @@ export const verifyCvPreparationObservation = async (
     reviewScreenshots,
     freshnessBefore = false,
     managedEditor = !before,
+    replan = managedEditor,
   } = {}
 ) => {
   const f = await cvPrepareBrowserFixture(browser, {
@@ -145,7 +161,13 @@ export const verifyCvPreparationObservation = async (
     await shot('after');
 
     const attachments = f.counters.attached;
-    await verifyNewReview({ f, edited, reviewScreenshots, freshnessBefore });
+    await verifyNewReview({
+      f,
+      edited,
+      reviewScreenshots,
+      freshnessBefore,
+      replan,
+    });
     assert.equal(f.counters.attached, attachments);
     assert.equal(await count(), 1);
     assert.equal(f.counters.attached, f.counters.detached);

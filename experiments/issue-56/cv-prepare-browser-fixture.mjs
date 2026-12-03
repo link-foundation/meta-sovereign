@@ -119,7 +119,7 @@ export const cvPrepareBrowserFixture = async (
                   const result = await saveFreshReviewExport(
                     { ...data, store },
                     identity.hash,
-                    saved?.cv ?? cv
+                    saved ? { ...cv, about: saved.cv.about } : cv
                   );
                   await progress({ result });
                 }

@@ -186,10 +186,14 @@ export const useVacancies = (api, workplaceSelection) => {
   const preparation = useCvPreparation({ api, values, run });
   const cvSaveWatch = useCvSaveWatch({ api, values, run });
   const receipt = preparation.preparation;
-  const refreshKey =
+  const refreshKey = [
     receipt?.providerSaved || receipt?.code === 'jobs-technology-cv-refresh'
       ? receipt.requestId
-      : null;
+      : null,
+    resumeExports.job?.reviewRefresh?.fingerprint,
+  ]
+    .filter(Boolean)
+    .join(':');
   const cvTechnology = useCvTechnologyReview({
     api,
     values,

@@ -3,15 +3,20 @@ import { verifyCvPreparationObservation } from '../../js/tests/helpers/e2e-cv-pr
 
 const before = process.argv.includes('--before');
 const dedicated = process.argv.includes('--dedicated');
+const replan = process.argv.includes('--replan');
 await runBrowserScenarios('cv-prepare-observation', [
   (browser) =>
     verifyCvPreparationObservation(browser, {
       before,
       managedEditor: dedicated && !before,
-      ...(process.argv.includes('--refresh')
+      replan: replan && !process.argv.includes('--previous-bundle'),
+      ...(process.argv.includes('--refresh') || replan
         ? {
-            freshnessBefore: process.argv.includes('--previous-bundle'),
-            reviewScreenshots: 'docs/screenshots/issue-56-cv-refresh-review',
+            freshnessBefore:
+              !replan && process.argv.includes('--previous-bundle'),
+            reviewScreenshots: replan
+              ? 'docs/screenshots/issue-56-cv-rebuild-review'
+              : 'docs/screenshots/issue-56-cv-refresh-review',
           }
         : {
             screenshots: dedicated
