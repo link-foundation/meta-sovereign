@@ -192,3 +192,20 @@ The configuration layers, retained session address, lease, status and Stop use
 their existing paths. Node and Deno both verify these behaviors, and the source
 audit again rejects all seven inconsistent inputs. Hosted acceptance remains
 pending. [Runner verification](runner-launcher-preparation.md)
+
+## Source review through `d2a3011c`
+
+The audit rehashed 1,137 entries from 19 archives. The reviewed comparison to
+`b3364503` now has 33 incremental source files and 97 distinct changed-source
+pairs. The complete 1,063-line comparison to `2810a508` covers native Electron
+runner ownership and private startup settings, desktop and server runner
+profile validation, atomic configuration reads, explicit deployment and shared
+Lino diagnostics. The audit verified that the two reported backend kinds are
+GNU Screen and Docker. Desktop workers report application state independently.
+All seven contradictory review inputs still fail validation.
+
+The [source evidence](data/desktop-config-review-d2a3011c.tar.gz) and its
+[hash manifest](data/desktop-config-review-d2a3011c.tar.sha256.json) preserve
+the full comparison and exact revision. Links, Pages, Desktop release and the
+security audit passed for this revision. Checks and release still requires its
+full hosted results. VD07 remains open.
