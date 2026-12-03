@@ -34,4 +34,16 @@ At 390 pixels, an independent Playwright MCP session saw no repeat at five minut
 
 ![Forms notice stays visible on mobile after Show browser](../../screenshots/issue-56-forms-focus-reminder-mobile.png)
 
+## Recover the same wait after a status read fails
+
+Open the synthetic CAPTCHA form, start Prefill and view its active wait in Settings with notifications enabled. Return HTTP 503 for one Forms attention read, then restore the original receipt before five minutes have passed. The published bundle at `bdadaef5` closes the first notification on the failed read and immediately issues a second when the same wait returns. The new bundle restores the banner on the successful read and preserves the existing five-minute reminder deadline. An explicit Show browser or Later still applies the existing fifteen-minute acknowledgement window.
+
+The [CAPTCHA browser regression](../../../js/tests/helpers/e2e-form-attention.mjs) exercises the actual Forms session and forces the single read failure from the Settings tab. It checks that the banner and notification close while the receipt is unavailable, the exact banner returns on recovery, and a reminder fires at the original cutoff. The same run verifies exact browser focus, one owner completion, zero private challenge reads, zero submissions and closed resources. The focused scenario passes in Chromium and Linux WebKit, and 39 Node Forms checks pass.
+
+Independent Playwright MCP used recorded Links Notation responses and the published and revised production bundles at 390 pixels. The banner came back in both cases. The earlier bundle attempted two notifications and left the second open. The revised bundle attempted one and left it closed. The counters shown in the screenshots come from the fixture's Notification API double. [Evidence archive](data/forms-alert-recovery.tar.gz) · [File hashes](data/forms-alert-recovery.tar.sha256.json).
+
+| Earlier recovery repeats the alert                                                                                          | Recovery keeps the existing deadline                                                                                                            |
+| --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| ![Settings banner and two notification attempts at phone width](../../screenshots/issue-56-forms-alert-recovery-before.png) | ![Settings banner restored with one notification attempt and no active notification](../../screenshots/issue-56-forms-alert-recovery-after.png) |
+
 Additional assignment document formats, authenticated provider verification, native OS actions while the app is closed and owner alerts in the other job workflows remain required. QA24 and HH01 remain open. [Evidence archive](data/forms-attention.tar.gz) · [Per-file checksums](data/forms-attention.tar.sha256.json).

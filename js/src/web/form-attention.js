@@ -160,24 +160,37 @@ const useNoticeTimer = ({
 }) => {
   const { expiresAt, focusAvailable, id, requestId, browserSlot } = item;
   const expires = Date.parse(expiresAt);
+  const reminder = useRef({ dueAt: 0, recovering: false });
   useEffect(() => {
-    if (!shown || expires <= now) {
+    const state = reminder.current;
+    if (!shown) {
+      state.recovering = true;
       return undefined;
     }
+    const currentTime = Date.now();
+    if (expires <= currentTime) {
+      return undefined;
+    }
+    // Hide an unverified wait immediately. If its receipt returns, retain
+    // the reminder deadline so a transient read failure cannot repeat it.
+    const pendingUntil = Math.max(resumeAt, state.recovering ? state.dueAt : 0);
+    const pending = pendingUntil > currentTime;
+    if (!pending) {
+      state.recovering = false;
+      state.dueAt = currentTime + ATTENTION_REMIND_MS;
+    }
     const remaining =
-      Math.min(expires, resumeAt > now ? resumeAt : now + ATTENTION_REMIND_MS) -
-      Date.now();
-    const clearAlert =
-      resumeAt > now
-        ? null
-        : alertOwner({
-            api,
-            item: { id, requestId, browserSlot, focusAvailable },
-            source,
-            t,
-            show,
-            native,
-          });
+      Math.min(expires, pending ? pendingUntil : state.dueAt) - currentTime;
+    const clearAlert = pending
+      ? null
+      : alertOwner({
+          api,
+          item: { id, requestId, browserSlot, focusAvailable },
+          source,
+          t,
+          show,
+          native,
+        });
     const timer = globalThis.setTimeout(
       () => updateTime(Date.now()),
       Math.max(1, remaining)

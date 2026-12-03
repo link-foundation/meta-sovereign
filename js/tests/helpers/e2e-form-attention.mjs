@@ -50,6 +50,31 @@ const enableNotice = (notice) =>
 const formWaitBanner = (notice) =>
   notice.locator('[data-form-attention="application-2"]');
 
+const recoverAttention = async (notice, banner) => {
+  const endpoint = '**/api/forms/sessions/attention';
+  const refresh = () =>
+    notice.evaluate(() =>
+      globalThis.dispatchEvent(
+        new globalThis.Event('meta-sovereign:form-attention')
+      )
+    );
+  const unavailable = (route) => route.fulfill({ status: 503 });
+  await notice.route(endpoint, unavailable);
+  try {
+    await refresh();
+    await banner.waitFor({ state: 'detached' });
+    await notice.waitForFunction(() => globalThis.noticeCalls[0].closed);
+  } finally {
+    await notice.unroute(endpoint, unavailable);
+  }
+  await refresh();
+  await banner.waitFor();
+  assert(
+    (await notice.evaluate(() => globalThis.noticeCalls.length)) === 1,
+    'recovering the same wait does not repeat the reminder before five minutes'
+  );
+};
+
 export const verifyFormWaitNotice = async ({ page, owner }) => {
   const notice = await openNotice(page);
   const banner = formWaitBanner(notice);
@@ -103,6 +128,7 @@ export const verifyFormWaitNotice = async ({ page, owner }) => {
     await notice.setViewportSize({ width: 390, height: 844 });
   }
 
+  await recoverAttention(notice, banner);
   await notice.clock.fastForward(5 * 60_000);
   await notice.waitForFunction(
     () =>
