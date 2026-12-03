@@ -1359,3 +1359,5 @@ with a link to that reply (issue #56).
 Prepare a saved answer as a draft in the vacancy-bound recruiter panel. Reveal
 the incoming question, preserve existing text, and leave submission to the
 owner (issue #56).
+
+Refresh patched command execution and desktop packaging dependencies in both npm locks after the scheduled and release audit failures (R-AA14).

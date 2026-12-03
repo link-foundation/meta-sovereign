@@ -617,6 +617,7 @@ Evidence archives can be reproduced with `experiments/issue-56/archive-evidence.
 
 - [Automatic rate policy](salary-exchange-policy.md): shared cache-first preparation, bounded recovery, preserved snapshot defaults and CLI/API/UI evidence.
 - [Bounded CodeQL regression](ci-codeql-bounded-regression.md): exact-head all-job success, separate false-positive alert and verified audit evidence.
+- [Recruiter panel fixture and dependency audit](ci-recruiter-panel-audit.md) records the failed formatting and CodeQL jobs, the recovery-branch comparison, and the dependency fixes for both npm locks.
 
 - [Both salary tax bases](salary-both.md): independently resolved and labeled amounts, 26 focused checks, actual-server browser evidence and current-value delivery guards.
 

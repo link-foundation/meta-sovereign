@@ -605,8 +605,8 @@
     "@changesets/cli": "^3.0.3",
     "@eslint/js": "^10.0.1",
     "@secretlint/secretlint-rule-preset-recommend": "13.1.0",
-    "command-stream": "2.6.0",
-    "cross-spawn": "7.0.6",
+    "command-stream": "2.6.1",
+    "cross-spawn": "7.1.2",
     "electron-builder": "27.0.0-alpha.14",
     "esbuild": "^0.28.2",
     "eslint": "^10.14.0",
@@ -633,11 +633,12 @@
     "teleproto": "1.232.1"
   },
   "overrides": {
-    "glob": "14.0.4",
-    "minimatch": "11.0.5",
+    "glob": "14.0.7",
+    "minimatch": "11.0.10",
     "links-notation": "$links-notation",
     "lino-objects-codec": "$lino-objects-codec",
-    "picomatch": "$picomatch"
+    "picomatch": "$picomatch",
+    "tar": "8.1.0"
   },
   "peerDependencies": {
     "@capacitor/android": "^8.6.0",
