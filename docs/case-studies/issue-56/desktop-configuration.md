@@ -87,8 +87,8 @@ local Settings page. The baseline screenshot has the old dark Signal theme
 and English after replacement. Playwright verifies the corrected page loads
 the light theme, Telegram skin and Hindi from the new worker.
 
-| Before | After |
-| --- | --- |
+| Before                                                                                                                      | After                                                                                                                      |
+| --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | ![Settings still shows the old dark Signal appearance in English](../../screenshots/issue-56-rolling-appearance-before.png) | ![Settings shows the selected light Telegram appearance in Hindi](../../screenshots/issue-56-rolling-appearance-after.png) |
 
 ## Backup defaults after rolling `serve`
