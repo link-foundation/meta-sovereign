@@ -41,3 +41,37 @@ test('same-ID chat and person opt-outs block distinct targets and remove precise
     await store.close?.();
   }
 });
+
+test('HH browser and common-chat opt-outs match only the same web chat', async () => {
+  const store = createMemoryStore();
+  let calls = 0;
+  const send = async () => ({ status: 'sent', messageId: String(++calls) });
+  const attempt = (source, chat) =>
+    guardedSend({
+      store,
+      draft: { source, chat, text: 'Synthetic HH consent probe' },
+      send,
+    });
+  try {
+    for (const [saved, target] of [
+      ['7', 'web:7'],
+      ['web:7', '7'],
+    ]) {
+      await saveSettings(store, { optOut: [{ source: 'hh', chat: saved }] });
+      assert.equal((await attempt('hh', target)).code, 'opted-out');
+      assert.equal((await loadSettings(store)).optOut[0].chat, saved);
+    }
+    assert.equal(calls, 0);
+    for (const [source, chat] of [
+      ['hh', 'chat:7'],
+      ['hh', 'web:07'],
+      ['hh', 'web:70'],
+      ['vk', 'web:7'],
+    ]) {
+      assert.equal((await attempt(source, chat)).status, 'sent');
+    }
+    assert.equal(calls, 4);
+  } finally {
+    await store.close?.();
+  }
+});

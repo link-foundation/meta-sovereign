@@ -9,6 +9,27 @@ import { saveSettings, SETTINGS_ID } from '../src/automation/safety.js';
 import { withBrowserAnswerConsent } from '../../experiments/issue-56/consent-browser-answer-fixture.mjs';
 import { withBrowserSendConsent } from '../../experiments/issue-56/consent-browser-send-fixture.mjs';
 
+for (const mode of ['choice', 'watch-inactive']) {
+  test(
+    `${mode} refuses a common-chat opt-out before sending to the same HH web chat`,
+    { timeout: 5000 },
+    async () =>
+      withBrowserAnswerConsent(
+        mode,
+        'arm',
+        async ({ store, target, pending, release, state }) => {
+          await saveSettings(store, {
+            optOut: [{ source: 'hh', chat: `web:${target.chat}` }],
+          });
+          release.resolve();
+          assertConsentRefusal(await pending);
+          assert.equal(state.clicks, 0);
+          assert.equal(state.operations.at(-1), 'release');
+        }
+      )
+  );
+}
+
 for (const mode of [
   'choice',
   'text',
@@ -133,6 +154,7 @@ for (const mode of [
           await saveSettings(store, {
             optOut: [
               { source: 'vk', chat: '7' },
+              { source: 'hh', chat: 'chat:7' },
               { source: 'hh', chat: 'person-7' },
               { source: 'hh', contact: '7' },
             ],

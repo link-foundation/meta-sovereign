@@ -11,6 +11,7 @@
 
 import { saveAcknowledgedRecord } from '../storage/acknowledged-record.js';
 import { createStoreQueue } from '../storage/serialized.js';
+import { isHhWebTarget } from '../sources/hh-web-ui.js';
 
 export const SETTINGS_ID = 'automation-settings:global';
 
@@ -124,19 +125,29 @@ export const saveSettings = (store, input) => {
   });
 };
 
+// HeadHunter's native watcher uses numeric IDs. Imported browser chats use
+// the same IDs with a web prefix. The provider API has a separate namespace.
+const consentChat = (source, chat) =>
+  source === 'hh' && isHhWebTarget(chat) ? chat.slice(4) : chat;
+
 /** The opt-out entry covering this chat or person, or null. */
-export const optOutEntry = (settings, { source, chat, contact } = {}) =>
-  (settings?.optOut ?? []).find(
-    (entry) =>
-      entry.source === String(source) &&
-      ((entry.chat !== undefined &&
-        chat !== undefined &&
-        entry.chat === String(chat)) ||
-        (entry.contact !== undefined &&
-          contact !== undefined &&
-          contact !== null &&
-          entry.contact === String(contact)))
-  ) ?? null;
+export const optOutEntry = (settings, { source, chat, contact } = {}) => {
+  const provider = String(source);
+  const target = consentChat(provider, String(chat));
+  return (
+    (settings?.optOut ?? []).find(
+      (entry) =>
+        entry.source === provider &&
+        ((entry.chat !== undefined &&
+          chat !== undefined &&
+          consentChat(provider, entry.chat) === target) ||
+          (entry.contact !== undefined &&
+            contact !== undefined &&
+            contact !== null &&
+            entry.contact === String(contact)))
+    ) ?? null
+  );
+};
 
 // Local hour and minute in `timeZone` (the machine's own by default).
 const localMinutes = (ms, timeZone) => {
