@@ -56,6 +56,7 @@ const validateApplicationFlags = (input) => {
       'autoSelectResumeLanguage',
       'autoAnswerViewedVacancy',
       'collectVacancies',
+      'compareResume',
     ].some(
       (name) => input[name] !== undefined && typeof input[name] !== 'boolean'
     ) ||
@@ -129,6 +130,9 @@ export const applicationSettings = (input, { legacy = false } = {}) => {
     ...languageSettings(input, legacy),
     ...feedbackSettings(input),
     ...collectionSettings(input),
+    ...(input.compareResume === undefined
+      ? {}
+      : { compareResume: input.compareResume }),
     ...applicationPreviewOptions(input),
     ...applicationRouteSettings(input),
     ...(input.confirmations === undefined
@@ -248,6 +252,10 @@ export const applicationView = (record) => {
     autoSelectResumeLanguage: record.options.autoSelectResumeLanguage === true,
     autoAnswerViewedVacancy: record.options.autoAnswerViewedVacancy !== false,
     collectVacancies: record.options.collectVacancies !== false,
+    compareResume: record.options.compareResume !== false,
+    ...(record.resumeComparison
+      ? { resumeComparison: record.resumeComparison }
+      : {}),
     applicationLimit: record.applicationLimit ?? null,
     limitWait: record.limitWait ?? null,
     dailyRejection: dailyRejectionView(record),

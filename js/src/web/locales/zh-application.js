@@ -14,6 +14,15 @@ export const zhApplication = {
   'application.vacancyPreviewHint':
     '打开申请前滚动到完整职位描述，并显示指定时长。默认 3 秒；设为零可取消暂停。发送已填写答案前另有审核延时。',
   'application.vacancyPreviewPolicy': '打开申请前预览职位：{seconds} 秒。',
+  'application.compareResume': '与搜索时使用的简历比较',
+  'application.comparisonTitle': '技术比较 · {title}',
+  'application.comparisonUnavailable':
+    '请先保存搜索所用简历的导出文件，再查看技术比较。',
+  'application.comparison.mentioned': '已在保存的简历中找到',
+  'application.comparison.requiredMissing': '缺少的必需技术',
+  'application.comparison.preferredMissing': '缺少的优先技术',
+  'application.comparison.otherMissing': '缺少的其他技术',
+  'application.comparisonNone': '无',
   'application.collectVacancies': '保存已收集的职位描述',
   'application.collectionHint':
     '关闭后，描述仅保留在本次运行的内存中，不会写入申请日志。重启后无法恢复。之前保存的描述将保留。',

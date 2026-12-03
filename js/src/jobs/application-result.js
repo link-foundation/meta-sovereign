@@ -21,6 +21,7 @@ import { validApplicationAnswerContext } from './application-answer-context.js';
 import { applicationSalaryDecision } from './application-salary.js';
 import { validVacancyPreviewSeconds } from './application-preview-settings.js';
 import { matchingApplicationRoute } from './application-route-settings.js';
+import { validApplicationResumeComparison } from './application-resume-comparison-data.js';
 
 export const applicationStates = [
   'opening',
@@ -265,6 +266,9 @@ export const applicationResult = (raw, input) => {
       return raw;
     }
     if (!validReceiptContext(raw, input)) {
+      fail();
+    }
+    if (!validApplicationResumeComparison(raw, input)) {
       fail();
     }
     applicationConfirmations(raw.confirmations);

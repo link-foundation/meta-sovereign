@@ -21,6 +21,15 @@ export const ruApplication = {
     'Перед открытием отклика прокрутить к полному описанию вакансии и показать его на это время. По умолчанию: 3 секунды. Ноль убирает паузу. Проверка заполненных ответов перед отправкой имеет отдельную задержку.',
   'application.vacancyPreviewPolicy':
     'Просмотр вакансии перед откликом: {seconds} секунд.',
+  'application.compareResume': 'Сравнивать с резюме из поиска',
+  'application.comparisonTitle': 'Сравнение технологий · {title}',
+  'application.comparisonUnavailable':
+    'Сохраните экспорт резюме из поиска, чтобы сравнить технологии.',
+  'application.comparison.mentioned': 'Есть в сохранённом резюме',
+  'application.comparison.requiredMissing': 'Нет в резюме, обязательные',
+  'application.comparison.preferredMissing': 'Нет в резюме, желательные',
+  'application.comparison.otherMissing': 'Нет в резюме, прочие',
+  'application.comparisonNone': 'Нет',
   'application.collectVacancies': 'Сохранять собранные описания вакансий',
   'application.collectionHint':
     'Если выключено, описания остаются в памяти текущего запуска и не попадают в журнал откликов. После перезапуска восстановить их нельзя. Ранее сохранённые описания сохраняются.',

@@ -1377,3 +1377,6 @@ in the shared HeadHunter corpus report (HH03).
 
 Configure private vacancy description caching from either CLI flag,
 COLLECT_VACANCIES or the selected Lino settings file (HH03).
+
+Compare the full HeadHunter vacancy with the verified export of the résumé
+from the original search before application entry (HH03).

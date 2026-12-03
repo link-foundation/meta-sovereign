@@ -79,6 +79,14 @@ export const vacancyCollectionConfiguration = (args, configuration) =>
     configuration
   );
 
+export const applicationComparisonConfiguration = (args, configuration) =>
+  applicationBooleanConfiguration(
+    args,
+    'compare-resume',
+    'COMPARE_RESUME',
+    configuration
+  );
+
 export const applicationPreviewConfiguration = async (
   args,
   { env = process.env, cwd = process.cwd() } = {}

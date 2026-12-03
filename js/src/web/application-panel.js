@@ -19,6 +19,7 @@ import {
   ApplicationPreviewReceipt,
 } from './application-preview-view.js';
 import { ApplicationResumeView } from './application-resume-view.js';
+import { ApplicationResumeComparison } from './application-resume-comparison-view.js';
 import { ApplicationLetterSettings } from './application-letter-settings.js';
 import {
   ApplicationLimitView,
@@ -89,6 +90,12 @@ const Settings = ({ application, disabled, t }) => {
       'p',
       { key: 'collection-hint', className: 'meta' },
       t('application.collectionHint')
+    ),
+    check(
+      'compareResume',
+      t('application.compareResume'),
+      options.compareResume !== false,
+      (value) => update('compareResume', value)
     ),
     check(
       'autoAnswerViewedVacancy',
@@ -198,6 +205,11 @@ const Receipt = ({ receipt, t }) =>
     el(FeedbackReceipt, { key: 'feedback', receipt, t }),
     el(ApplicationCollectionReceipt, { key: 'collection', receipt, t }),
     el(ApplicationPreviewReceipt, { key: 'preview', receipt, t }),
+    el(ApplicationResumeComparison, {
+      key: 'resume-comparison',
+      comparison: receipt.resumeComparison,
+      t,
+    }),
     el(ApplicationRouteReceipt, { key: 'route', receipt, t }),
     el(ApplicationSalaryReceipt, { key: 'salary', receipt }),
     el(

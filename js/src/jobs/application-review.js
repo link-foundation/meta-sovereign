@@ -18,6 +18,7 @@ import {
   applyApplicationRunPolicy,
 } from './application-run-modes.js';
 import { observeApplicationResume } from './application-resume-preference.js';
+import { compareApplicationResume } from './application-resume-comparison.js';
 import {
   applicationLetterRequested,
   applicationLetterStatus,
@@ -196,12 +197,12 @@ export class ApplicationReview {
           : assignmentText(raw.salary ?? '', 1000, 'vacancy salary', true),
       url: record.url,
     };
+    const snapshot = {
+      ...raw,
+      ...vacancy,
+      capturedAt: new Date().toISOString(),
+    };
     if (vacancy.salary !== null || record.options.collectVacancies === false) {
-      const snapshot = {
-        ...raw,
-        ...vacancy,
-        capturedAt: new Date().toISOString(),
-      };
       if (record.options.collectVacancies === false) {
         rememberRunVacancy(this.service.store, this.service, snapshot);
       } else if (!record.options.testMode) {
@@ -214,6 +215,13 @@ export class ApplicationReview {
         );
       }
     }
+    record.resumeComparison = await compareApplicationResume(
+      this.service,
+      record,
+      snapshot,
+      signal
+    );
+    signal.throwIfAborted();
     record.vacancy = vacancy;
     this.service.trace({
       event: 'application-vacancy-context',
@@ -278,11 +286,18 @@ export class ApplicationReview {
       false,
       signal
     );
-    record.vacancy = {
+    const updated = {
       ...assignmentVacancy(cached),
       salary: cached.salary,
       url: record.url,
     };
+    if (
+      record.resumeComparison &&
+      JSON.stringify(record.vacancy) !== JSON.stringify(updated)
+    ) {
+      record.resumeComparison = null;
+    }
+    record.vacancy = updated;
   }
   async observeRecruiterPanel(record, page, signal, skip) {
     if (record.delivery !== 'provider-confirmed' || record.options.testMode) {

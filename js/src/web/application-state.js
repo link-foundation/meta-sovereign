@@ -13,6 +13,7 @@ export const useApplication = ({ api, values, selected, run }) => {
     autoSelectResumeLanguage: true,
     autoAnswerViewedVacancy: true,
     collectVacancies: true,
+    compareResume: true,
     vacancyPreviewSeconds: 3,
     applyFromVacancyPage: true,
     autoExact: false,

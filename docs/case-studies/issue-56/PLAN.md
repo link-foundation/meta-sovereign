@@ -1,3 +1,10 @@
+### 2026-12-03 HeadHunter application résumé comparison (HH03)
+
+- [x] Reproduce the missing per-vacancy comparison on the current application preview with a locally verified export.
+- [x] Use the exact search résumé, browser slot and verified bytes for coverage. Freeze CLI/Lino/UI settings and retain the memory-only policy.
+- [x] Exercise corrupt artifacts, exact receipt identity, recovery and no provider dispatch in the focused fixtures. See [application résumé comparison](application-resume-comparison.md).
+- [ ] Verify exact-head hosted results and complete the remaining HH03 insight controls, alias workflow and authenticated evidence.
+
 ### 2026-12-03 HeadHunter vacancy collection settings (HH03)
 
 - [x] Reproduce the ignored selected configuration and environment toggle in the real foreground commands with isolated provider fixtures.

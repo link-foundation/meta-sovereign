@@ -19,6 +19,16 @@ export const hiApplication = {
     'आवेदन खोलने से पहले पद के पूरे विवरण तक स्क्रॉल करके उसे इतनी देर दिखाएँ। डिफ़ॉल्ट: 3 सेकंड। शून्य से विराम हटता है। भरे हुए उत्तर भेजने से पहले समीक्षा का विराम अलग है।',
   'application.vacancyPreviewPolicy':
     'आवेदन खोलने से पहले पद का पूर्वावलोकन: {seconds} सेकंड।',
+  'application.compareResume':
+    'खोज में इस्तेमाल किए गए रिज़्यूमे से तुलना करें',
+  'application.comparisonTitle': 'तकनीक की तुलना · {title}',
+  'application.comparisonUnavailable':
+    'तकनीक की तुलना देखने के लिए खोज में इस्तेमाल किए गए रिज़्यूमे का निर्यात सहेजें।',
+  'application.comparison.mentioned': 'सहेजे गए रिज़्यूमे में मौजूद',
+  'application.comparison.requiredMissing': 'ज़रूरी और अनुपस्थित',
+  'application.comparison.preferredMissing': 'वांछनीय और अनुपस्थित',
+  'application.comparison.otherMissing': 'अन्य उल्लिखित और अनुपस्थित',
+  'application.comparisonNone': 'कोई नहीं',
   'application.collectVacancies': 'एकत्र किए गए पदों के विवरण सहेजें',
   'application.collectionHint':
     'बंद होने पर विवरण इस रन की मेमोरी में रहते हैं और आवेदन जर्नल में नहीं लिखे जाते। रीस्टार्ट के बाद वे वापस नहीं मिलेंगे। पहले सहेजे गए विवरण बने रहते हैं।',

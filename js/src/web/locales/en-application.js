@@ -20,6 +20,15 @@ export const enApplication = {
     'Before opening an application, scroll to the full vacancy description and show it for this long. Default: 3 seconds. Zero removes the pause. Sending filled answers has its own review delay.',
   'application.vacancyPreviewPolicy':
     'Vacancy preview before entry: {seconds} seconds.',
+  'application.compareResume': 'Compare with the résumé used in search',
+  'application.comparisonTitle': 'Technology comparison · {title}',
+  'application.comparisonUnavailable':
+    'Save an export of the résumé used in search to view its technology comparison.',
+  'application.comparison.mentioned': 'Found in the saved résumé',
+  'application.comparison.requiredMissing': 'Required and absent',
+  'application.comparison.preferredMissing': 'Preferred and absent',
+  'application.comparison.otherMissing': 'Other mentions absent',
+  'application.comparisonNone': 'None',
   'application.collectVacancies': 'Keep collected vacancy descriptions',
   'application.collectionHint':
     'When off, descriptions stay in memory for this run and are omitted from the application journal. They cannot be recovered after restart. Existing saved descriptions are kept.',

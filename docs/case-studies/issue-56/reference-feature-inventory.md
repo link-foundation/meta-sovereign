@@ -16,6 +16,8 @@ Current acceptance: **88 of 118 criteria verified; 30 remain unchecked**.
 
 [Separate cover-letter delivery](application-letter-attachment.md) guards the vacancy-page attachment after HeadHunter confirms the application. The [original search](application-search-attachment.md) can supply the exact card's offer with a guarded vacancy-page fallback. The [paced batch](application-batch-attachment.md) applies the saved confirmations and retains one per-vacancy letter result for review. HH06 and HH08 remain open for authenticated behavior and the remaining reference routes.
 
+[Application résumé comparison](application-resume-comparison.md) connects the full vacancy preview to the verified original search résumé without selecting or editing a provider CV. HH03 remains open for the remaining insight settings and alias workflow.
+
 [Vacancy collection settings](vacancy-collection-configuration.md) honor both flags, environment and Lino configuration. Discovery-backed batches still inherit the saved collection choice when no setting is given. HH03 remains open.
 
 [Discovery-backed batches](discovery-batch-handoff.md) freeze eligible vacancies from a specific completed search and retain its identity across CLI, both Lino formats and the shared UI. Batches recheck newer owner exclusions and require separate confirmation. HH02, HH03, HH05, HH06 and HH08 remain open for the full authenticated workflow.

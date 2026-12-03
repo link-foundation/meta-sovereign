@@ -22,7 +22,7 @@ export const applicationNativeHtml = ({
     ${signedIn ? '<a data-qa="mainmenu_applicantProfilePage" href="/applicant/resumes">Application fixture account</a>' : ''}
     <h1 data-qa="vacancy-title">${html(vacancy.title)}</h1>
     ${salary === undefined ? '' : `<span data-qa="vacancy-salary">${html(salary)}</span>`}
-    <div data-qa="vacancy-description">${html(description)}</div>
+    <div data-qa="vacancy-description">${html(description).replaceAll('\n', '<br>')}</div>
     <span data-qa="skills-element">Python</span>
     <label>Header search<input id="header" value="Owner header"></label>
     <button data-qa="vacancy-response-link-top" onclick="openApplication()">Apply</button>
