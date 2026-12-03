@@ -205,6 +205,8 @@
 
 - [Telegram contact destinations](telegram-contact-links.md) bring native phone and email entities into the shared answer review, with adapter regressions and before and after browser evidence.
 
+- [HeadHunter assessment destinations](question-hh-assessment.md) hold saved-answer matches for review when imported negotiation messages include an assessment button. Changing the button destination invalidates the approval.
+
 - [Cached vacancy requirement statistics](vacancy-requirement-summary.md) count employer requirements and confirmed applications in the shared report. The CLI, both Lino encodings and the CV view use the same saved evidence.
 
 - [Selection fixture midnight failure](ci-selection-clock.md): the actual hosted screenshot and finite native reproduction identify a date divider inside a clock-dependent adjacent-row sample; fixed UTC fixture data preserves every rendering assertion.

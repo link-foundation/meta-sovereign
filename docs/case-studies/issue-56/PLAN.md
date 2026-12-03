@@ -2189,3 +2189,10 @@ Native profile persistence follow-up:
 - [x] Derive a local About diff from the exact acknowledged vacancy request, verified private résumé export and current catalog. Refuse stale evidence and require the application to release its browser before native preparation.
 - [x] Connect the CLI, both Lino encodings and shared four-language application panel to the same guarded preparation and owner Save verification. [Reproduction and screenshots](application-resume-comparison.md#prepare-a-reviewed-about-spelling-change).
 - [ ] Verify on the exact hosted revision and authenticated provider. Complete the independent-slot application workflow and the remaining HH03 and HH19 requirements.
+
+### December 3 shared automation verification
+
+- [x] Reproduce duplicate shared sends after restart and expired Telegram schedule recovery. Verify durable ownership in both Lino encodings with Node and Deno. [Receipts and regression results](hh-chat-send-restart.md).
+- [x] Route held assignment notices through shared Forms attention and test exact-plan cleanup in both Lino encodings, Chromium, WebKit and the desktop dispatcher. [Reproduction and screenshots](forms-assignment-prerequisite.md#owner-attention-for-a-held-assignment).
+- [x] Preserve assessment actions from imported HeadHunter negotiations, require review and reject stale approval. [Reproduction and screenshots](question-hh-assessment.md).
+- [ ] Check the exact hosted revision and finish the unchecked authenticated and platform criteria in the [inventory](reference-feature-inventory.md).

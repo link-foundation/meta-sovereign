@@ -2,6 +2,7 @@
 // display names or read receipts. Negotiation cards alone are not messages.
 import { buildMessageLink } from './link.js';
 import { hhAnswerContext } from './hh-context.js';
+import { sourceMessageLinkProperties } from './message-text-links.js';
 
 const scalar = (value) =>
   (typeof value === 'string' && value.trim()) ||
@@ -74,16 +75,23 @@ const messageLink = (message, negotiation, { nested, legacyFlat }) => {
     legacyFlat && !nested
       ? `vacancy:${vacancy?.id}`
       : (scalar(negotiation.id) ?? vacancyChat);
+  const body = messageBody(message);
+  const destinations = sourceMessageLinkProperties({
+    source: 'hh',
+    body,
+    raw: message,
+  });
   return {
     ...hhAnswerContext(vacancy),
     ...buildMessageLink({
       source: 'hh',
       externalId,
       chat,
-      body: messageBody(message),
+      body,
       // A missing timestamp is a chronology barrier, never the card's date.
       timestamp: message.created_at ?? message.createdAt ?? null,
       raw: message,
+      ...destinations,
       ...hhMessageMetadata(message),
     }),
   };

@@ -33,6 +33,11 @@ if "--whatsapp" in sys.argv:
     kind = "whatsapp"
     PARENT = "a57f60cdd5d9284716b78f33226ebe0e54af1852"
     FILES = ["js/src/sources/message-text-links.js", "js/src/sources/whatsapp.js"]
+if "--hh-assessment" in sys.argv:
+    kind = "hh-assessment"
+    PARENT = "0abc676757f852786b4886db0b22f27134faa799"
+    FILES = ["js/src/sources/message-text-links.js", "js/src/sources/hh-messages.js"]
+stem = "question-hh-assessment" if kind == "hh-assessment" else f"question-{kind}-links"
 if "--browser" in sys.argv:
     FILES.append("js/src/web/app.min.js")
 saved = {name: (ROOT / name).read_bytes() for name in FILES}
@@ -44,14 +49,14 @@ try:
     if "--browser" in sys.argv:
         result = subprocess.run([
             "node", "--max-old-space-size=384",
-            f"experiments/issue-56/question-{kind}-links-browser.mjs", "--before",
+            f"experiments/issue-56/{stem}-browser.mjs", "--before",
         ], cwd=ROOT, check=False)
         if result.returncode:
             raise SystemExit(result.returncode)
     else:
         result = subprocess.run([
             "node", "--max-old-space-size=384", "--test", "--test-concurrency=1",
-            f"js/tests/question-{kind}-links.test.js",
+            f"js/tests/{stem}.test.js",
             *(["js/tests/question-message-time.test.js"] if kind == "vk" else []),
         ], cwd=ROOT, check=False)
         if result.returncode != 1:

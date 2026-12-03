@@ -226,6 +226,40 @@ const emailLinks = (tree) => {
   return links;
 };
 
+const hhAssessmentTarget = (action) => {
+  const url = target(action?.alternate_url);
+  const { protocol, username, password } = new URL(url);
+  if (
+    !/^https?:\/\/[^\s]+$/iu.test(url) ||
+    !['https:', 'http:'].includes(protocol) ||
+    username ||
+    password
+  ) {
+    invalid();
+  }
+  return url;
+};
+
+/** Negotiation APIs put test and questionnaire actions outside the message text. */
+const hhAssessmentLinks = (raw, body) => {
+  if (raw?.assessments === undefined) {
+    return undefined;
+  }
+  const assessments = bounded(raw.assessments);
+  if (assessments.length && (raw.text ?? raw.message) !== body) {
+    invalid();
+  }
+  const links = [];
+  for (const assessment of assessments) {
+    const actions = bounded(assessment?.actions);
+    if (!actions.length || links.length + actions.length > 20) {
+      invalid();
+    }
+    links.push(...actions.map(hhAssessmentTarget));
+  }
+  return links;
+};
+
 const sourceLinks = (message) => {
   if (message.source === 'telegram') {
     return telegramLinks(message.raw, message.body);
@@ -238,6 +272,9 @@ const sourceLinks = (message) => {
   }
   if (message.source === 'whatsapp') {
     return whatsappMessageTargets(message);
+  }
+  if (message.source === 'hh') {
+    return hhAssessmentLinks(message.raw, message.body);
   }
   return message.source === 'email' ? emailLinks(message.bodyTree) : undefined;
 };
