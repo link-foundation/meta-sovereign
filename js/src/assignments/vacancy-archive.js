@@ -6,6 +6,9 @@ import { saveAcknowledgedRecord } from '../storage/acknowledged-record.js';
 import { ensurePrivateDir, writeFileDurable } from '../storage/durable.js';
 import { acquireStoreLock } from '../storage/store-lock.js';
 import { decodeWire, encodeWire } from '../transport/lino.js';
+import { vacancyArchivePath } from './vacancy-archive-path.js';
+
+export { vacancyArchivePath } from './vacancy-archive-path.js';
 
 const configured = new WeakMap();
 const writes = new Map();
@@ -16,16 +19,6 @@ const failure = () =>
   Object.assign(new Error('Review the configured private vacancy archive.'), {
     code: 'jobs-vacancy-cache',
   });
-
-export const vacancyArchivePath = (value, cwd = process.cwd()) => {
-  if (value === undefined) {
-    return undefined;
-  }
-  if (typeof value !== 'string' || !value.trim() || value.includes('\0')) {
-    throw new Error('--vacancy-cache-dir requires a directory path.');
-  }
-  return path.resolve(cwd, value);
-};
 
 /** Configure an opened workspace from its host, once per lifetime. */
 export const configureVacancyArchive = (store, directory) => {

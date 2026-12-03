@@ -1,4 +1,4 @@
-import { vacancyArchivePath } from '../assignments/vacancy-archive.js';
+import { vacancyArchivePath } from '../assignments/vacancy-archive-path.js';
 
 const configurationArgv = (args) => {
   const argv = ['node', 'meta-sovereign'];

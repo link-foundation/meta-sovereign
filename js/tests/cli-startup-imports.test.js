@@ -74,6 +74,7 @@ test(
         name === 'server/runner-health.js' ||
         name === 'server/wire.js' ||
         name === 'transport/lino.js' ||
+        name === 'assignments/vacancy-archive.js' ||
         name === 'storage/recovery-dump.js' ||
         name === 'storage/backup-archive.js' ||
         name === 'web/discover.js'
