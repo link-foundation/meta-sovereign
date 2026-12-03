@@ -23,7 +23,11 @@ import {
   verifyRelease,
 } from '../src/server/rolling-release.js';
 import { workerArgs } from '../src/server/worker-client.js';
-import { LINO_TEXT, readWireResponse } from '../src/transport/lino.js';
+import {
+  encodeWire,
+  LINO_TEXT,
+  readWireResponse,
+} from '../src/transport/lino.js';
 import { automationDefaultsFixture } from '../../experiments/issue-56/automation-defaults-fixture.mjs';
 import {
   legacyNotation,
@@ -133,7 +137,14 @@ test(
       await f.put(
         'local',
         { vk: { online: { everyMinutes: 5 } } },
-        { theme: 'dark', skin: 'signal', language: 'en' }
+        {
+          theme: 'dark',
+          skin: 'signal',
+          language: 'en',
+          backupIntervalHours: 0,
+          backupKeep: 7,
+          recoveryFormats: 'text',
+        }
       );
       const config = `--app-config=${f.file('local')}`;
       const first = invoke(dir, [config]);
@@ -151,6 +162,12 @@ test(
             headers: { accept: LINO_TEXT },
           })
         );
+      const recovery = async (port) =>
+        readWireResponse(
+          await fetch(`http://127.0.0.1:${port}/api/backups/settings`, {
+            headers: { accept: LINO_TEXT },
+          })
+        );
       try {
         const initial = await statusWhenReady(dir);
         assert.equal((await settings()).settings.everyMinutes, 5);
@@ -159,14 +176,40 @@ test(
           skin: 'signal',
           language: 'en',
         });
+        assert.deepEqual(await recovery(initial.port), {
+          available: true,
+          intervalHours: 0,
+          keep: 7,
+          formats: ['text'],
+        });
         const repeated = await invoke(dir, [config]).ended;
         assert.equal(repeated.code, 0, repeated.output);
         assert.match(repeated.output, /already running/);
         assert.equal((await statusWhenReady(dir)).pid, initial.pid);
+        const owner = {
+          intervalHours: 4,
+          keep: 9,
+          formats: ['text', 'binary'],
+        };
+        const stored = await fetch(
+          `http://127.0.0.1:${initial.port}/api/backups/settings`,
+          {
+            method: 'POST',
+            headers: { 'content-type': LINO_TEXT, accept: LINO_TEXT },
+            body: encodeWire(owner),
+          }
+        );
+        assert.equal(stored.status, 200);
+        assert.equal((await readWireResponse(stored)).ok, true);
         await f.put(
           'local',
           { vk: { online: { everyMinutes: 2 } } },
-          { theme: 'light', language: 'ru' }
+          {
+            theme: 'light',
+            language: 'ru',
+            backupIntervalHours: 6,
+            recoveryFormats: 'binary',
+          }
         );
         const changed = await invoke(dir, [config]).ended;
         assert.equal(changed.code, 0, changed.output);
@@ -176,6 +219,12 @@ test(
           theme: 'light',
           language: 'ru',
         });
+        assert.deepEqual(await recovery(initial.port), {
+          available: true,
+          intervalHours: 6,
+          keep: 9,
+          formats: ['binary'],
+        });
         await f.put('local', {});
         const removed = await invoke(dir, [config]).ended;
         assert.equal(removed.code, 0, removed.output);
@@ -183,6 +232,10 @@ test(
         assert.equal((await settings()).settings.everyMinutes, 14);
         assert.equal((await settings()).settings.enabled, false);
         assert.deepEqual(await appearance(initial.port), {});
+        assert.deepEqual(await recovery(initial.port), {
+          available: true,
+          ...owner,
+        });
         const next = await statusWhenReady(dir);
         assert.equal(next.port, initial.port);
         assert.equal(

@@ -1,7 +1,4 @@
-import {
-  serverInterfaceOptions,
-  serverVacancyOptions,
-} from './server-options.js';
+import { serveOptions } from './server-options.js';
 import { stageServerRelease } from '../server/rolling-release.js';
 import {
   createServerControl,
@@ -9,21 +6,25 @@ import {
 } from '../server/rolling-control.js';
 import { startRollingServer } from '../server/rolling-host.js';
 
-const changesFrom = (args) => ({
-  automationDefaults: args.automationDefaults ?? {},
-  ...serverInterfaceOptions(args),
-  ...serverVacancyOptions(args.vacancyCacheDir),
-  ...(args.verbose !== undefined ? { verbose: args.verbose } : {}),
-  ...(args['allow-origin'] !== undefined
-    ? { allowOrigins: args['allow-origin'] }
-    : {}),
-  ...(args['ui-url'] !== undefined ? { uiUrl: args['ui-url'] } : {}),
-  ...(args['local-ui'] !== undefined ? { localUi: args['local-ui'] } : {}),
-  ...(args['json-compatibility'] !== undefined
-    ? { jsonCompatibility: String(args['json-compatibility']) === 'true' }
-    : {}),
-  ...(args.tls !== undefined ? { tls: String(args.tls) !== 'false' } : {}),
-});
+const changesFrom = (args) => {
+  const { backups, uiDefaults, vacancies } = serveOptions(args);
+  return {
+    automationDefaults: args.automationDefaults ?? {},
+    backups,
+    uiDefaults,
+    vacancies,
+    ...(args.verbose !== undefined ? { verbose: args.verbose } : {}),
+    ...(args['allow-origin'] !== undefined
+      ? { allowOrigins: args['allow-origin'] }
+      : {}),
+    ...(args['ui-url'] !== undefined ? { uiUrl: args['ui-url'] } : {}),
+    ...(args['local-ui'] !== undefined ? { localUi: args['local-ui'] } : {}),
+    ...(args['json-compatibility'] !== undefined
+      ? { jsonCompatibility: String(args['json-compatibility']) === 'true' }
+      : {}),
+    ...(args.tls !== undefined ? { tls: String(args.tls) !== 'false' } : {}),
+  };
+};
 
 export const upgradeRunningServer = async ({ args, storeDir, log }) => {
   try {

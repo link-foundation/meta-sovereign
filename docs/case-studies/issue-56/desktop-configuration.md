@@ -90,3 +90,18 @@ the light theme, Telegram skin and Hindi from the new worker.
 | Before | After |
 | --- | --- |
 | ![Settings still shows the old dark Signal appearance in English](../../screenshots/issue-56-rolling-appearance-before.png) | ![Settings shows the selected light Telegram appearance in Hindi](../../screenshots/issue-56-rolling-appearance-after.png) |
+
+## Backup defaults after rolling `serve`
+
+The same reproduction with `backupIntervalHours`, `backupKeep` and
+`recoveryFormats` on `d684b615` keeps the original startup values across
+worker replacement. A change to six hours and binary recovery still reports a
+disabled timer and text recovery. The old retention override also hides the
+owner's saved retention choice after the override is removed from the file.
+
+Replacement workers now receive the existing startup backup options. CLI and
+file fields override saved values only for the fields supplied. Removing an
+override restores the saved owner preference. The focused rolling test saves
+a private fixture preference, checks the partial override, then removes all
+file settings and confirms the preference through `/api/backups/settings`.
+The scheduler and backup/restore checks cover the actual dumps and shutdown.

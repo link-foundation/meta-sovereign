@@ -1,45 +1,43 @@
 import { recoveryFormats } from '../storage/recovery-formats.js';
 import { validateUiDefaults } from '../configuration/ui-defaults.js';
 
-export const serverInterfaceOptions = (args) => {
+const interfaceDefaults = (args) => {
   const values = Object.fromEntries(
     ['theme', 'skin', 'language']
       .filter((key) => args[key] !== undefined)
       .map((key) => [key, args[key]])
   );
-  return { uiDefaults: validateUiDefaults(values) };
+  return validateUiDefaults(values);
 };
 
-// Replacements inherit the stable host's environment. Keep the current CLI
-// selection explicit when there is no separate archive.
-export const serverVacancyOptions = (vacancyCacheDir) => ({
-  vacancies: { vacancyCacheDir: vacancyCacheDir ?? null },
+const backupDefaults = (args) => ({
+  ...(args['backup-interval-hours'] !== undefined
+    ? { intervalHours: Number(args['backup-interval-hours']) }
+    : {}),
+  ...(args['backup-keep'] !== undefined
+    ? { keep: Number(args['backup-keep']) }
+    : {}),
+  ...(args['recovery-formats'] !== undefined
+    ? {
+        formats:
+          args['recovery-formats'] === 'none'
+            ? []
+            : recoveryFormats(args['recovery-formats']),
+      }
+    : {}),
 });
 
 // What `serve` passes to the server besides its port, store and log.
 export const serveOptions = (args, { defaultTls = true } = {}) => ({
-  ...serverInterfaceOptions(args),
-  ...serverVacancyOptions(args.vacancyCacheDir),
+  uiDefaults: interfaceDefaults(args),
+  // Replacements inherit the stable host's environment. Keep the current CLI
+  // selection explicit when there is no separate archive.
+  vacancies: { vacancyCacheDir: args.vacancyCacheDir ?? null },
   ...(args.automationDefaults !== undefined
     ? { automationDefaults: args.automationDefaults }
     : {}),
   ...(args.verbose !== undefined ? { verbose: args.verbose } : {}),
-  backups: {
-    ...(args['backup-interval-hours'] !== undefined
-      ? { intervalHours: Number(args['backup-interval-hours']) }
-      : {}),
-    ...(args['backup-keep'] !== undefined
-      ? { keep: Number(args['backup-keep']) }
-      : {}),
-    ...(args['recovery-formats'] !== undefined
-      ? {
-          formats:
-            args['recovery-formats'] === 'none'
-              ? []
-              : recoveryFormats(args['recovery-formats']),
-        }
-      : {}),
-  },
+  backups: backupDefaults(args),
   // Hosted web origins allowed to use this server (issue #37); falls
   // back to MS_ALLOW_ORIGINS and then the built-in defaults.
   ...(args['allow-origin'] ? { allowOrigins: args['allow-origin'] } : {}),
