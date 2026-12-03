@@ -142,22 +142,22 @@ describe('POST /api/pull (R-Z8)', () => {
   });
 });
 
-describe('the pull schedule (R-Z8)', () => {
-  const clockOf = () => {
-    const timers = [];
-    return {
-      timers,
-      setTimer: (fn, ms) => {
-        const timer = { fn, ms, cleared: false, unref() {} };
-        timers.push(timer);
-        return timer;
-      },
-      clearTimer: (timer) => {
-        timer.cleared = true;
-      },
-    };
+const clockOf = () => {
+  const timers = [];
+  return {
+    timers,
+    setTimer: (fn, ms) => {
+      const timer = { fn, ms, cleared: false, unref() {} };
+      timers.push(timer);
+      return timer;
+    },
+    clearTimer: (timer) => {
+      timer.cleared = true;
+    },
   };
+};
 
+describe('the pull schedule (R-Z8)', () => {
   it('starts nothing before start(), skips unconnected networks, backs off on failure', async () => {
     const store = createMemoryStore();
     const clock = clockOf();
@@ -257,4 +257,48 @@ describe('the pull schedule (R-Z8)', () => {
     expect((await loadPullState(store, 'upwork')).lastOkAt).toBeTruthy();
     expect((await running).ok).toBe(true);
   });
+
+  for (const stage of ['readiness', 'due check']) {
+    it(`a closed schedule cannot resume after its pending ${stage}`, async () => {
+      const store = createMemoryStore();
+      const clock = clockOf();
+      let checked;
+      let release;
+      const waiting = new Promise((resolve) => (checked = resolve));
+      const gate = new Promise((resolve) => (release = resolve));
+      const hold = () => {
+        checked();
+        return gate;
+      };
+      let runs = 0;
+      const runner = createPullRunner({
+        store,
+        jobs: {
+          upwork: {
+            ready: stage === 'readiness' ? hold : async () => true,
+            due: stage === 'due check' ? hold : undefined,
+            run: async () => {
+              runs++;
+            },
+            intervalMs: 1000,
+          },
+        },
+        ...clock,
+      });
+      runner.start();
+      const retired = clock.timers[0].fn();
+      await waiting;
+      await runner.stop();
+      runner.start();
+      try {
+        release(true);
+        await retired;
+        expect(runs).toBe(0);
+        expect(clock.timers.length).toBe(2);
+        expect(await loadPullState(store, 'upwork')).toEqual({});
+      } finally {
+        await runner.stop();
+      }
+    });
+  }
 });

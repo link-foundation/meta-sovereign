@@ -89,7 +89,7 @@ export const createPullRunner = ({
   // Runs in flight, so that `stop()` can be waited for: a server that
   // closed mid-run would otherwise store the pull after its last flush.
   const flights = new Set();
-  let stopped = true;
+  let activeSchedule = null;
 
   const runOnce = async (source) => {
     const job = jobs[source];
@@ -154,13 +154,19 @@ export const createPullRunner = ({
   };
 
   // One scheduled run; the number of failures in a row after it.
-  const tick = async (source, fails) => {
+  const tick = async (source, fails, scheduleId) => {
     try {
       const job = jobs[source];
-      if (!(await job.ready()) || running.has(source)) {
+      if (scheduleId !== activeSchedule || !(await job.ready())) {
+        return fails;
+      }
+      if (scheduleId !== activeSchedule || running.has(source)) {
         return fails;
       }
       if (job.due && !(await job.due())) {
+        return fails;
+      }
+      if (scheduleId !== activeSchedule || running.has(source)) {
         return fails;
       }
       return (await execute(source)).ok ? 0 : fails + 1;
@@ -169,14 +175,14 @@ export const createPullRunner = ({
     }
   };
 
-  const schedule = (source, delay, fails) => {
-    if (stopped) {
+  const schedule = (source, delay, fails, scheduleId) => {
+    if (scheduleId !== activeSchedule) {
       return;
     }
     const timer = setTimer(async () => {
-      const next = await tick(source, fails);
+      const next = await tick(source, fails, scheduleId);
       const wait = jobs[source].intervalMs * 2 ** Math.min(next, 10);
-      schedule(source, Math.min(wait, maxBackoffMs), next);
+      schedule(source, Math.min(wait, maxBackoffMs), next, scheduleId);
     }, delay);
     timer?.unref?.();
     timers.set(source, timer);
@@ -187,19 +193,20 @@ export const createPullRunner = ({
     /** Start the schedules (call after the server listens). */
     start() {
       // A second start must not run a second schedule (R-Z20).
-      if (!stopped) {
+      if (activeSchedule) {
         return;
       }
-      stopped = false;
+      const scheduleId = Symbol('pull schedule');
+      activeSchedule = scheduleId;
       for (const [source, job] of Object.entries(jobs)) {
         if (job.intervalMs > 0) {
-          schedule(source, job.firstDelayMs ?? job.intervalMs, 0);
+          schedule(source, job.firstDelayMs ?? job.intervalMs, 0, scheduleId);
         }
       }
     },
     /** Stop the schedules; resolves once the runs in flight are done. */
     stop() {
-      stopped = true;
+      activeSchedule = null;
       for (const timer of timers.values()) {
         clearTimer(timer);
       }

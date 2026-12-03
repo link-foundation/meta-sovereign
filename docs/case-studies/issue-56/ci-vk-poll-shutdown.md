@@ -37,3 +37,14 @@ The [source and run archive](data/ci-vk-poll-shutdown.tar.gz) and
 [hash manifest](data/ci-vk-poll-shutdown.tar.sha256.json) preserve the complete
 Windows job log, parent regressions, local checks and source. Hosted
 confirmation requires a fresh Windows Deno job on the corrected commit.
+
+The shared pull runner had a similar admission race. A scheduled tick could
+finish its asynchronous readiness or due check after Stop, start a provider
+read, then create a duplicate timer on a restarted runner. Two regressions in
+`js/tests/pull-routes.test.js` hold each check across Stop and restart. The
+corrected runner checks the identity of its schedule before admitting work
+and rearming its timer. Already-started pulls still finish storing, and
+explicit fetches still work without starting a background schedule.
+The [source and run archive](data/ci-pull-schedule-admission.tar.gz) and
+[hash manifest](data/ci-pull-schedule-admission.tar.sha256.json) preserve the
+two parent failures and ten passing checks each on Node, Deno and Bun.
