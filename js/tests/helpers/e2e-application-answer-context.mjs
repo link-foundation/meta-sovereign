@@ -7,7 +7,10 @@ import {
 import { configureApplicationAnswerContext } from '../../../experiments/issue-56/application-answer-context-ui.mjs';
 import { saveAnswerProfile } from '../../src/automation/question-profiles.js';
 import { applicationPanelBrowser } from './application-panel-browser.mjs';
-import { nativeApplicationForm } from './application-native-request.mjs';
+import {
+  nativeApplicationForm,
+  nativeApplicationSubmission,
+} from './application-native-request.mjs';
 
 export const verifyNativeApplicationAnswerContext = async (browser) => {
   const fixture = await applicationNativeFixture(browser, {
@@ -77,7 +80,7 @@ export const verifyNativeApplicationAnswerContext = async (browser) => {
     await panel
       .locator('[data-application-delivery="provider-confirmed"]')
       .waitFor();
-    assert.equal(await owned.evaluate(() => globalThis.applicationAttempts), 1);
+    assert.equal((await nativeApplicationSubmission(owned)).attempts, 1);
     await controls.close(owned);
     return {
       profileRevision: updated.revision,

@@ -7,6 +7,14 @@ import { applicationResumeUrl } from '../../src/jobs/application-location.js';
 export const nativeApplicationFormUrl =
   'https://hh.ru/applicant/vacancy_response?vacancyId=123';
 
+export const nativeApplicationSubmission = (page) =>
+  page.evaluate(() => ({
+    attempts: Number(
+      globalThis.sessionStorage.getItem('fixture-application-sends')
+    ),
+    letter: globalThis.sessionStorage.getItem('fixture-application-letter'),
+  }));
+
 /** Compare both actual native owner values after a guarded route or recovery. */
 export const assertNativeApplicationAnswers = async (page, answers) => {
   assert.equal(

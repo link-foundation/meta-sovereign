@@ -39,7 +39,7 @@ export const verifyNativeApplicationInsights = async (
     await panel.locator(collection).waitFor();
     assert.match(
       await ready.locator('..').innerText(),
-      /PostgreSQL and React Native/u
+      /PostgreSQL \(Postgres\) and React Native/u
     );
     assert.equal(
       await panel

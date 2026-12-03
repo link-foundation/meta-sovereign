@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { applicationNativeFixture } from '../../../experiments/issue-56/application-native-fixture.mjs';
 import { applicationPanelBrowser } from './application-panel-browser.mjs';
-import { nativeApplicationForm } from './application-native-request.mjs';
+import {
+  nativeApplicationForm,
+  nativeApplicationSubmission,
+} from './application-native-request.mjs';
 
 export const verifyNativeApplicationConfirmations = async (
   browser,
@@ -74,7 +77,7 @@ export const verifyNativeApplicationConfirmations = async (
     await panel
       .locator('[data-application-delivery="provider-confirmed"]')
       .waitFor();
-    assert.equal(await owned.evaluate(() => globalThis.applicationAttempts), 1);
+    assert.equal((await nativeApplicationSubmission(owned)).attempts, 1);
     await shot('complete');
     await controls.close(owned);
     return {

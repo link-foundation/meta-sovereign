@@ -66,6 +66,7 @@ export const applicationNativeHtml = ({
           globalThis.applicationAttempts++;
           sessionStorage.setItem('fixture-application-sends', String(Number(sessionStorage.getItem('fixture-application-sends') ?? 0) + 1));
           globalThis.deliveredLetter=document.querySelector('[data-qa="vacancy-response-form-letter-input"]')?.value;
+          if (globalThis.deliveredLetter !== undefined) sessionStorage.setItem('fixture-application-letter', globalThis.deliveredLetter);
           document.querySelector('#application').innerHTML='<a data-qa="vacancy-response-link-view-topic">Application delivered</a>';
         };
         ${resumeChooser ? applicationResumeHtml() : ''}

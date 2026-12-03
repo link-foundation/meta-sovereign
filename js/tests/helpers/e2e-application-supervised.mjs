@@ -4,6 +4,7 @@ import { applicationPanelBrowser } from './application-panel-browser.mjs';
 import {
   nativeApplicationForm,
   nativeApplicationReviewRequest as request,
+  nativeApplicationSubmission,
 } from './application-native-request.mjs';
 import { supervisedOptions } from '../../../experiments/issue-56/application-supervised-fixture.mjs';
 
@@ -84,11 +85,10 @@ export const verifyNativeApplicationSupervised = async (
     await panel
       .locator('[data-application-delivery="provider-confirmed"]')
       .waitFor();
-    assert.equal(await owned.evaluate(() => globalThis.applicationAttempts), 1);
-    assert.equal(
-      await owned.evaluate(() => globalThis.deliveredLetter),
-      supervisedOptions.coverLetter
-    );
+    assert.deepEqual(await nativeApplicationSubmission(owned), {
+      attempts: 1,
+      letter: supervisedOptions.coverLetter,
+    });
     await controls.close(owned);
     return {
       separateAnswers: true,

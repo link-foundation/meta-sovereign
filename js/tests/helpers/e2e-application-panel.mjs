@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { gate } from '../../../experiments/issue-56/vacancy-fixture.mjs';
 import { applicationNativeFixture } from '../../../experiments/issue-56/application-native-fixture.mjs';
 import { applicationPanelBrowser } from './application-panel-browser.mjs';
+import { nativeApplicationSubmission } from './application-native-request.mjs';
 import { verifySavedVacancyApplication } from './vacancy-application-browser.mjs';
 
 export const verifyApplicationPanel = async (
@@ -92,7 +93,7 @@ export const verifyApplicationPanel = async (
     await panel
       .locator('[data-application-delivery="provider-confirmed"]')
       .waitFor();
-    assert.equal(await owned.evaluate(() => globalThis.applicationAttempts), 1);
+    assert.equal((await nativeApplicationSubmission(owned)).attempts, 1);
     assert.equal(await action('submit').isDisabled(), true);
     await shot('application-delivered');
     await closeReview({ page, owned, controls });
