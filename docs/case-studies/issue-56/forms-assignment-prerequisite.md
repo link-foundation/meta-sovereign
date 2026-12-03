@@ -34,4 +34,16 @@ Independent Playwright MCP repeats the real production controls at desktop and 3
 
 The [evidence archive](data/forms-assignment-prerequisite.tar.gz) and [hash manifest](data/forms-assignment-prerequisite.tar.sha256.json) preserve source snapshots, the pinned parent, failing-before logs, focused tests, browser/MCP results, server observations and screenshot hashes. Recollect with [collect-forms-assignment.py](../../../experiments/issue-56/collect-forms-assignment.py). Local checks use limited concurrency; hosted CI retains the full runtime/browser matrices.
 
-Complete assignment publishing and deliverables, external document acquisition, authenticated provider/model execution and every unchecked issue-wide criterion remain unfinished. PR 57 stays draft and unmerged.
+## Owner attention for a held assignment
+
+Open the Forms review, read a form with a visible test assignment and plan against a saved profile. On parent `3dfcc593`, the plan holds the proposals and the shared attention panel stays empty. Both Lino variants of the regression fail at the missing notice.
+
+The shared attention panel and the desktop owner now receive a notice bound to the exact held plan. A visible browser can be focused while that plan, document and assignment revision are still current. The notice clears after repository verification, review closure or expiry. The foreground Forms console also displays the notice in its review list.
+
+The 61 focused checks on each of Node and Deno cover both Lino encodings, changed destinations, stale notices, verified repository cleanup and desktop notification actions. Chromium reproduces the missing notice on the previous bundle. Chromium and WebKit verify its appearance and removal in the production interface. Independent Playwright MCP repeats the flow at 390 pixels. Its fixture records zero field writes, uploads and submissions. The only console errors are two fixture favicon requests.
+
+![Before the attention panel lists the held assignment](../../screenshots/issue-56-assignment-attention-before-mobile.png)
+
+![The attention panel shows the held assignment on a phone](../../screenshots/issue-56-assignment-attention-after-mobile.png)
+
+External document coverage, authenticated provider/model execution, native notification verification on all supported desktops and every unchecked issue-wide criterion remain open in PR 57.

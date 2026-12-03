@@ -63,7 +63,7 @@ const actions = {
 export const handleFormReviewRoutes = async (req, res, p, ctx) => {
   if (p === '/api/forms/sessions/attention' && req.method === 'GET') {
     res.setHeader('cache-control', 'no-store');
-    json(res, 200, ctx.forms.reviewAttention());
+    json(res, 200, await ctx.forms.reviewOwnerAttention());
     return true;
   }
   if (p === '/api/forms/sessions/prefill' && req.method === 'GET') {

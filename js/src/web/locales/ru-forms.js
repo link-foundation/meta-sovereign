@@ -31,6 +31,10 @@ export const ruForms = {
   'forms.attention.waiting': 'Пройдите проверку в {slot}, чтобы продолжить.',
   'forms.attention.notification':
     'Открытая форма ждёт, пока вы пройдёте проверку.',
+  'forms.attention.assignmentWaiting':
+    'Проверьте тестовое задание для {slot} в разделе форм.',
+  'forms.attention.assignmentNotification':
+    'В открытой форме нужно проверить тестовое задание.',
   'forms.attention.show': 'Показать браузер',
   'forms.attention.later': 'Позже',
   'forms.attention.focusUnavailable':

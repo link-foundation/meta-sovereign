@@ -124,6 +124,7 @@ export const createReviewedPrefill = ({
           'The form changed during planning. Plan its current page again.'
         );
       }
+      const createdAt = now();
       const state = {
         id: globalThis.crypto.randomUUID(),
         inspection,
@@ -131,7 +132,8 @@ export const createReviewedPrefill = ({
         resume,
         targets,
         options,
-        expiresAt: now() + 600000,
+        createdAt,
+        expiresAt: createdAt + 600000,
       };
       record.reviewPlan = state;
       return {

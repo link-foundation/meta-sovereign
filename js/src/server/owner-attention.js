@@ -1,4 +1,5 @@
 import { attentionPageForeground } from '../automation/attention-foreground.js';
+import { FORM_ASSIGNMENT_ATTENTION } from '../automation/attention-policy.js';
 
 const currentAttention = ({ kind, id, requestId, browserSlot }, result) =>
   result?.ok === true && Array.isArray(result.attention)
@@ -14,11 +15,14 @@ const currentAttention = ({ kind, id, requestId, browserSlot }, result) =>
 /** In-process desktop access to the same live owners used by the Lino routes. */
 export const serverOwnerAttention = (ctx) => {
   const allowed = () => !ctx.vacanciesClosing && !ctx.passcode.locked();
+  const forms = {
+    read: () =>
+      ctx.forms.reviewOwnerAttention?.() ?? ctx.forms.reviewAttention(),
+    focus: ({ id, requestId }) => ctx.forms.focusReview(id, requestId),
+  };
   const sources = {
-    captcha: {
-      read: () => ctx.forms.reviewAttention(),
-      focus: ({ id, requestId }) => ctx.forms.focusReview(id, requestId),
-    },
+    captcha: forms,
+    [FORM_ASSIGNMENT_ATTENTION]: forms,
     'hh-application-verification': {
       read: () => ctx.vacancies?.['application-attention'](),
       focus: (item) => ctx.vacancies?.['application-attention-focus'](item),
@@ -34,7 +38,9 @@ export const serverOwnerAttention = (ctx) => {
         return [];
       }
       const results = await Promise.allSettled(
-        Object.values(sources).map(async (source) => source.read())
+        [...new Set(Object.values(sources))].map(async (source) =>
+          source.read()
+        )
       );
       return allowed()
         ? results.flatMap((result) =>

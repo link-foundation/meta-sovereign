@@ -15,6 +15,7 @@ import {
   ATTENTION_ACKNOWLEDGED_MS,
   ATTENTION_POLL_MS,
   ATTENTION_REMIND_MS,
+  FORM_ASSIGNMENT_ATTENTION,
 } from '../src/automation/attention-policy.js';
 import { serverOwnerAttention } from '../src/server/owner-attention.js';
 
@@ -179,6 +180,29 @@ test(
     assert.equal(formNotice.closed, true);
     assert.equal(applicationNotice.closed, true);
     assert.equal(signInNotice.closed, true);
+    f.controller.close();
+  }
+);
+
+test(
+  'an open assignment gets one private desktop notice and clears after review',
+  { timeout: 5000 },
+  async () => {
+    const f = desktopFixture();
+    const assignment = ownerWait(FORM_ASSIGNMENT_ATTENTION, {
+      requestId: 'private-assignment-plan',
+    });
+    f.setWaits(assignment);
+    f.controller.configure(preferences);
+    await settled();
+    assert.equal(f.notices.length, 1);
+    const [notice] = f.notices;
+    assert.match(notice.options.body, /review its test assignment/u);
+    assert.doesNotMatch(JSON.stringify(notice.options), /private-/u);
+    f.setWaits();
+    await f.advance(1);
+    assert.equal(notice.closed, true);
+    assert.equal(f.focused.length, 0);
     f.controller.close();
   }
 );

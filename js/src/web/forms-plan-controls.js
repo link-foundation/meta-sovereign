@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useT } from './i18n.js';
 import { ModelDraftControl } from './answer-model-settings.js';
 import { FormAutomaticControl } from './form-automatic-control.js';
+import { refreshFormAttention } from './form-attention.js';
 import {
   QuestionMatchingFields,
   validQuestionMatching,
@@ -66,6 +67,9 @@ const useFormPlan = ({ api, report, settings, busy, setBusy, onPlan }) => {
         setError(value?.code ?? 'form-plan-failed');
       } else {
         onPlan(value);
+        if (value.reviewPlan) {
+          refreshFormAttention();
+        }
       }
     } catch (failure) {
       setError(failure.code ?? 'form-plan-failed');

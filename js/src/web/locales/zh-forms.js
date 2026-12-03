@@ -27,6 +27,9 @@ export const zhForms = {
   'forms.automatic.title': '自动填充结果',
   'forms.attention.waiting': '请在 {slot} 中完成验证后继续。',
   'forms.attention.notification': '有一份表单正在等待您完成验证。',
+  'forms.attention.assignmentWaiting': '请在表单中查看 {slot} 的测试作业。',
+  'forms.attention.assignmentNotification':
+    '有一份表单正在等待您查看测试作业。',
   'forms.attention.show': '显示浏览器',
   'forms.attention.later': '稍后提醒',
   'forms.attention.focusUnavailable': '此表单无法将浏览器窗口切换到前台。',

@@ -119,6 +119,40 @@ export const verifyFormAssignmentSectionUi = async ({
   );
 };
 
+const verifyHeldAssignmentNotice = async (page, notice) => {
+  const noticeShot = process.env.FORMS_ASSIGNMENT_ATTENTION_SHOT;
+  if (noticeShot === 'before') {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => globalThis.scrollTo(0, 0));
+    await page.screenshot({
+      path: 'docs/screenshots/issue-56-assignment-attention-before-mobile.png',
+    });
+  }
+  await notice.waitFor({ timeout: 5000 });
+  assert(
+    (await notice.getByRole('status').textContent()).includes(
+      'Review the test assignment'
+    ),
+    'visible attention describes the pending assignment'
+  );
+  if (noticeShot === 'after') {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await notice.evaluate((node) =>
+      node.scrollIntoView({ block: 'center', behavior: 'instant' })
+    );
+    assert(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= globalThis.innerWidth
+      ),
+      'assignment attention fits phone width'
+    );
+    await page.screenshot({
+      path: 'docs/screenshots/issue-56-assignment-attention-after-mobile.png',
+    });
+    await page.setViewportSize({ width: 1200, height: 800 });
+  }
+};
+
 export const verifyFormAssignmentUi = async ({
   page,
   fixture,
@@ -131,6 +165,10 @@ export const verifyFormAssignmentUi = async ({
   let plan = await openFormPlan(page, url, 'qa-profile:forms-fixture');
   const owner = owned.at(-1);
   const before = process.env.FORMS_ASSIGNMENT_BEFORE === '1';
+  const notice = page.locator('[data-assignment-attention]');
+  if (!before) {
+    await verifyHeldAssignmentNotice(page, notice);
+  }
   await captureAssignment(
     page,
     before ? 'before' : 'held-desktop',
@@ -187,6 +225,7 @@ export const verifyFormAssignmentUi = async ({
   await page.locator('[data-action="link-assignment-repository"]').click();
   const linked = await decoded(await pending);
   await page.locator('[data-form-assignment-state="verified"]').waitFor();
+  await notice.waitFor({ state: 'hidden', timeout: 5000 });
   assert(
     linked.assignment.state === 'verified' &&
       (await page.locator('[data-form-fill]').count()) === 0,
@@ -245,6 +284,7 @@ export const verifyFormAssignmentUi = async ({
       heldProposals: 0,
       refusedWrites: 0,
       failedVerificationPreserved: true,
+      noticeCleared: true,
       applied: applied.receipts.length,
       ownerPreserved: true,
       unrelatedGithubEmpty: true,

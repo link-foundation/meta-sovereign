@@ -9,7 +9,11 @@ import { createReviewedPrefill } from './review-prefill.js';
 import { prefillFormReview } from './automatic-prefill.js';
 import { createPrefillControl } from './prefill-control.js';
 import { pendingPrefill } from './challenge-wait.js';
-import { checkAttentionFocus, reviewAttention } from './review-attention.js';
+import {
+  checkAttentionFocus,
+  reviewAttention,
+  reviewOwnerAttention,
+} from './review-attention.js';
 import { createFormJournal, formReportSnapshot } from './review-journal.js';
 import { persistFormReport } from './report-file.js';
 import { createFormMonitor } from './review-monitor.js';
@@ -132,11 +136,11 @@ const focusBrowser = async (record) => {
 };
 
 const reviewFocus =
-  ({ get, check, operate, now }) =>
+  ({ get, check, operate, now, store }) =>
   async (id, requestId) => {
     const record = get(id);
     if (requestId !== undefined) {
-      checkAttentionFocus(record, requestId, now());
+      await checkAttentionFocus(store, record, requestId, now);
     }
     check(record);
     if (requestId !== undefined) {
@@ -662,13 +666,19 @@ export const createFormSessions = ({
     capacity: capacity.read,
     configureCapacity: capacity.configure,
     attention,
+    ownerAttention: () =>
+      reviewOwnerAttention(
+        store,
+        owner.isStopping() ? [] : records.values(),
+        now
+      ),
     list: () => ({
       ...attention(),
       sessions: [...records.values()].map(identity),
       ...capacity.current(),
       idleMs,
     }),
-    focus: reviewFocus({ get, check, operate, now }),
+    focus: reviewFocus({ get, check, operate, now, store }),
     plan: action('plan'),
     apply: action('apply'),
     prefill: automatic.run,

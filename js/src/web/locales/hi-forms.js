@@ -31,6 +31,10 @@ export const hiForms = {
   'forms.attention.waiting': 'आगे बढ़ने के लिए {slot} में सत्यापन पूरा करें।',
   'forms.attention.notification':
     'एक फ़ॉर्म आपके सत्यापन पूरा करने की प्रतीक्षा कर रहा है।',
+  'forms.attention.assignmentWaiting':
+    'फ़ॉर्म में {slot} का परीक्षण कार्य देखें।',
+  'forms.attention.assignmentNotification':
+    'एक फ़ॉर्म आपके परीक्षण कार्य की समीक्षा करने की प्रतीक्षा कर रहा है।',
   'forms.attention.show': 'ब्राउज़र दिखाएँ',
   'forms.attention.later': 'बाद में याद दिलाएँ',
   'forms.attention.focusUnavailable':

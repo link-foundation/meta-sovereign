@@ -75,6 +75,8 @@ Partial QA02 and QA06 include [edited answer history](question-archive-revisions
 
 [Explicit linked text attachments](assignment-source.md#linked-text-attachments) preserve owned download provenance for UTF-8 plain text and Markdown. Chromium, WebKit and the focused fixture verify source binding and unreadable refusal. Notification delivery and complete authenticated QA24 coverage remain open.
 
+[Held assignment notices](forms-assignment-prerequisite.md#owner-attention-for-a-held-assignment) reach the shared attention panel, foreground Forms console and desktop notification dispatcher. Both Lino encodings, Chromium and phone Playwright MCP exercise the exact plan and verification cleanup. Authenticated and native platform acceptance remain open for QA24.
+
 QA19/QA20 also include [Stop during sender preparation](dispatch-stop.md):
 forty-five actual-parent failures and 383 focused passes cover separate dispatch
 ownership, native queues and real autopilot drainage while preserving issued

@@ -7,10 +7,17 @@ import { createFormsCommands } from '../src/cli/forms-commands.js';
 import {
   LINO_TEXT,
   LINO_BINARY,
+  encodeWire,
   readWireResponse,
 } from '../src/transport/lino.js';
 import { formDeadlineClock } from '../../experiments/issue-56/form-deadline-clock.mjs';
 import { pendingPrefill } from '../src/forms/challenge-wait.js';
+import { reviewBrowser } from './helpers/forms-session-fixture.mjs';
+import {
+  assignmentRepository,
+  assignmentTask,
+  verifyAssignmentFixture,
+} from '../../experiments/issue-56/forms-assignment-fixture.mjs';
 
 const waitingForm = async (t, { headless = false, clock } = {}) => {
   let focused = 0;
@@ -119,6 +126,86 @@ test(
 );
 
 for (const media of [LINO_TEXT, LINO_BINARY]) {
+  test(
+    `a pending assignment is actionable and cleared by a verified repository over ${media}`,
+    { timeout: 10000 },
+    async (t) => {
+      const browser = reviewBrowser();
+      const env = await automaticFormEnvironment(2, {
+        openSession: async () => browser,
+        verifyAssignmentRepository: verifyAssignmentFixture,
+      });
+      await env.reader.stop();
+      const review = reviewBrowser();
+      env.report.frames[0].intro = assignmentTask;
+      const { server, base, post } = await formReviewHttp(
+        { ...env.options, openSession: async () => review },
+        media
+      );
+      t.after(server.close);
+      const { session } = await post('open', { url: env.report.url });
+      const { id } = session;
+      const read = async () => {
+        const response = await fetch(`${base}/api/forms/sessions/attention`, {
+          headers: { accept: media },
+        });
+        assert.equal(response.headers.get('cache-control'), 'no-store');
+        return (await readWireResponse(response)).attention;
+      };
+      assert.deepEqual(await read(), []);
+      const plan = await post('plan', { id, profileId: env.profile.id });
+      const assignment = plan.planning.assignment;
+      assert.equal(assignment.state, 'needs-repository');
+      assert.equal(plan.planning.proposed, 0);
+      const [notice] = await read();
+      assert.equal(notice.kind, 'form-assignment');
+      assert.equal(notice.id, id);
+      assert.equal(notice.requestId, plan.reviewPlan.id);
+      assert.equal(notice.browserSlot, session.browserSlot);
+      assert.equal(notice.focusAvailable, true);
+      assert.equal(JSON.stringify(notice).includes(env.report.url), false);
+      assert.equal(JSON.stringify(notice).includes(assignmentTask), false);
+      const focus = (requestId) => post('focus', { id, requestId });
+      assert.equal(
+        (await focus('another-review')).code,
+        'form-attention-ended'
+      );
+      assert.equal((await focus(notice.requestId)).ok, true);
+      review.navigate(`${env.report.url}?different`);
+      assert.deepEqual(await read(), []);
+      assert.equal(
+        (await focus(notice.requestId)).code,
+        'form-attention-ended'
+      );
+      review.navigate(env.report.url);
+      const response = await fetch(`${base}/api/forms/assignment/repository`, {
+        method: 'POST',
+        headers: { accept: media, 'content-type': media },
+        body: encodeWire(
+          {
+            inspection: env.report,
+            revision: assignment.revision,
+            repository: assignmentRepository,
+          },
+          media
+        ),
+      });
+      assert.equal(
+        (await readWireResponse(response)).assignment.state,
+        'verified'
+      );
+      assert.deepEqual(await read(), []);
+      assert.equal(
+        (await focus(notice.requestId)).code,
+        'form-attention-ended'
+      );
+      assert.deepEqual(review.calls, [['goto', env.report.url], ['focus']]);
+      assert.deepEqual(env.textWrites, []);
+      assert.equal(env.uploads, 0);
+      await post('close', { id });
+    }
+  );
+
   test(`waiting reviews and guarded focus share ${media}`, async (t) => {
     const { env, focused } = await waitingForm(t);
     const { server, base, post } = await formReviewHttp(env.options, media);

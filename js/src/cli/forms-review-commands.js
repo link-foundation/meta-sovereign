@@ -79,7 +79,10 @@ const reviewSessionCommands = {
 const command = async (reader, line, options, prefills) => {
   const [action, slot, planId, fieldIds, replace] = line.trim().split(/\s+/u);
   if (action === 'list') {
-    return reader.listReviews();
+    return {
+      ...reader.listReviews(),
+      ...(await reader.reviewOwnerAttention()),
+    };
   }
   const session = reader
     .listReviews()

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useT } from './i18n.js';
 import { FormAssignmentPublisher } from './form-assignment-publisher.js';
 import { assignmentIssueConfirmed } from '../forms/assignment-repository.js';
+import { refreshFormAttention } from './form-attention.js';
 const el = React.createElement;
 
 const assignmentLink = (key, url, label) =>
@@ -74,6 +75,10 @@ export const FormAssignmentControl = ({
     setRepository(assignment.repository?.url ?? '');
     setError(null);
   }, [assignment.revision]);
+  const linked = (value) => {
+    onLinked(value);
+    refreshFormAttention();
+  };
   const submit = async (event) => {
     event.preventDefault();
     if (busy) {
@@ -88,7 +93,7 @@ export const FormAssignmentControl = ({
         repository,
         revision: assignment.revision,
       });
-      onLinked(result.assignment);
+      linked(result.assignment);
     } catch (failure) {
       setError(failure.code ?? 'form-assignment-unconfirmed');
     } finally {
@@ -115,7 +120,7 @@ export const FormAssignmentControl = ({
           assignment,
           busy,
           setBusy,
-          onLinked,
+          onLinked: linked,
         })
       : null,
     api.registerFormAssignment

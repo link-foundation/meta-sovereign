@@ -83,6 +83,7 @@ const reviewReaderApi = (reviews) => ({
   closeReview: reviews.close,
   listReviews: reviews.list,
   reviewAttention: reviews.attention,
+  reviewOwnerAttention: reviews.ownerAttention,
   reviewCapacity: reviews.capacity,
   configureReviewCapacity: reviews.configureCapacity,
   readReview: reviews.read,

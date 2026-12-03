@@ -3,6 +3,7 @@ import {
   ATTENTION_POLL_MS,
   ATTENTION_REMIND_MS,
   ATTENTION_ACKNOWLEDGED_MS,
+  FORM_ASSIGNMENT_ATTENTION,
   attentionNotification,
 } from '../automation/attention-policy.js';
 import { useT } from './i18n.js';
@@ -21,6 +22,12 @@ const FORM = {
   attention: 'formsReviewAttention',
   focus: 'formsFocusReview',
   waiting: 'forms.attention.waiting',
+};
+const ASSIGNMENT = {
+  ...FORM,
+  name: 'assignment',
+  kind: FORM_ASSIGNMENT_ATTENTION,
+  waiting: 'forms.attention.assignmentWaiting',
 };
 const APPLICATION = {
   name: 'application',
@@ -45,7 +52,8 @@ const LOGIN = {
 const keyOf = ({ id, requestId, browserSlot }) =>
   JSON.stringify([id, requestId, browserSlot]);
 const validWait = (item, source) =>
-  item?.kind === source.kind &&
+  (item?.kind === source.kind ||
+    (source === FORM && item?.kind === ASSIGNMENT.kind)) &&
   ['id', 'requestId', 'browserSlot'].every(
     (field) => typeof item[field] === 'string' && item[field]
   ) &&
@@ -330,11 +338,11 @@ const OwnerAttention = ({ api, source, native }) => {
   );
   return items.map((item) =>
     el(AttentionItem, {
-      key: keyOf(item),
+      key: `${item.kind}:${keyOf(item)}`,
       api,
       item,
       available,
-      source,
+      source: item.kind === ASSIGNMENT.kind ? ASSIGNMENT : source,
       t,
       native,
     })

@@ -3,6 +3,7 @@ import { useT } from './i18n.js';
 import { FormMonitorStatus } from './form-monitor-status.js';
 import { FormLearningStatus } from './form-learning-status.js';
 import { FormReviewCapacity } from './form-review-capacity.js';
+import { refreshFormAttention } from './form-attention.js';
 
 const el = React.createElement;
 const errorKey = (code) =>
@@ -72,6 +73,8 @@ const useReviewControls = ({ api, setBusy, onReport }) => {
         return;
       } else if (['Read', 'History'].includes(action)) {
         onReport(result);
+      } else if (action === 'Close') {
+        refreshFormAttention();
       }
       const value = await api.formsReviews();
       if (validList(value)) {

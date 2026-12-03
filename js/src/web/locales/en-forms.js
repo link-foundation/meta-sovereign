@@ -31,6 +31,10 @@ export const enForms = {
   'forms.attention.waiting': 'Complete verification in {slot} to continue.',
   'forms.attention.notification':
     'A form review is waiting for you to complete verification.',
+  'forms.attention.assignmentWaiting':
+    'Review the test assignment in Forms for {slot}.',
+  'forms.attention.assignmentNotification':
+    'A form is waiting for you to review its test assignment.',
   'forms.attention.show': 'Show browser',
   'forms.attention.later': 'Later',
   'forms.attention.focusUnavailable':
