@@ -12,20 +12,24 @@ import {
   browserChatReplyVisible,
 } from './browser-chat-reply-view.js';
 
-const viewElements = (ui) => {
+const viewElements = (ui, emptyListRoot) => {
   const first = (selector) =>
     [...document.querySelectorAll(selector)].find(browserFrameVisible);
   const fields = [...document.querySelectorAll(ui.composer)].filter(
     browserFrameVisible
   );
   const control = chatFilterControl(ui.chatScan.unreadFilter);
+  const row = first(ui.chats.item);
+  const list = row ? browserChatScrollRoot(row) : null;
   return {
     field: fields.length === 1 ? fields[0] : null,
     fields: fields.length,
     control,
-    list: first(ui.chats.item)
-      ? browserChatScrollRoot(first(ui.chats.item))
-      : null,
+    list:
+      list ??
+      (emptyListRoot && browserFrameVisible(emptyListRoot)
+        ? emptyListRoot
+        : null),
     messages: first(ui.messages.item)
       ? browserChatScrollRoot(first(ui.messages.item))
       : null,
@@ -47,6 +51,7 @@ const captureView = (ui, token) => {
     url: window.location.href,
     filterControl: nodes.control,
     unreadOnly: nodes.control.checked,
+    listRoot: nodes.list,
     listTop: nodes.list?.scrollTop ?? null,
     messageTop: nodes.messages?.scrollTop ?? null,
     draft: field
@@ -218,7 +223,9 @@ const viewState = (input) => {
   if (window.location.href !== state.url) {
     return { state: 'route-changed' };
   }
-  const nodes = viewElements(ui);
+  // Reading the last unread chat can leave the original list with no row
+  // to identify its scroll container. Reuse its still-visible original root.
+  const nodes = viewElements(ui, state.listRoot);
   const status = restoreView(state, nodes, inactive, input);
   return { state: status, fields: restoredView(state, nodes, ui) };
 };

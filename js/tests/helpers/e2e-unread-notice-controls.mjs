@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { decodeWire } from '../../src/transport/lino.js';
 import { questionBrowserUi } from './question-browser-ui.mjs';
 import {
   openUnread,
@@ -31,9 +32,14 @@ export const verifySelectedUnreadNotice = async (
   browser,
   { screenshots, before = false } = {}
 ) => {
+  const restorations = [];
   const scenario = await questionBrowserUi(browser, {
     screenshots,
-    serverOptions: { unreadReview: true, unreadNotices: true },
+    serverOptions: {
+      unreadReview: true,
+      unreadNotices: true,
+      onUnreadPass: ({ result }) => restorations.push(result.restoration),
+    },
     group: 'selected-unread-notice',
   });
   const { fixture, page, run, shot } = scenario;
@@ -59,6 +65,10 @@ export const verifySelectedUnreadNotice = async (
     await run(
       'a repeating pass continues through unread without replaying the selected reply',
       async () => {
+        const providerRows = fixture.page.locator(
+          '[data-qa^="chatik-open-chat-"]'
+        );
+        assert.equal(await providerRows.count(), 1);
         await page.bringToFront();
         await unread.locator('[data-browser-unread-polling]').check();
         await unread
@@ -69,19 +79,90 @@ export const verifySelectedUnreadNotice = async (
           .fill('120');
         await start(unread, true, '1');
         await unread.getByText(noticeReply, { exact: true }).waitFor();
-        await unread
-          .getByRole('button', { name: 'Stop unread pass and wait' })
-          .click();
-        await unread
-          .locator('[data-browser-unread-result="stopped"]')
-          .waitFor();
-        const result = await fixture.stats();
-        assert.deepEqual(result.replies, { 7: russianThanks, 8: noticeReply });
-        assert.deepEqual(result.visits, ['8']);
-        assert.equal(result.sends, 2);
+        // A confirmed reply is visible before the browser finishes restoring
+        // the owner view. This case checks Stop between settled passes.
+        const phase = unread.locator(
+          '[data-browser-unread-poll-phase="waiting"], [data-browser-unread-poll-phase="settled"]'
+        );
+        await phase.waitFor();
+        assert.equal(
+          await phase.getAttribute('data-browser-unread-poll-phase'),
+          'waiting'
+        );
+        const [stop] = await Promise.all([
+          page.waitForResponse(
+            (response) =>
+              new URL(response.url()).pathname ===
+                '/api/automations/answers/browser/unread-stop' &&
+              response.request().method() === 'POST'
+          ),
+          unread
+            .getByRole('button', { name: 'Stop unread pass and wait' })
+            .click(),
+        ]);
+        const result = decodeWire(
+          await stop.body(),
+          await stop.headerValue('content-type'),
+          {
+            jsonCompatibility: true,
+          }
+        );
+        assert.deepEqual(
+          [stop.status(), result.state, result.polling?.reason, result.code],
+          [200, 'stopped', 'owner-stopped', undefined]
+        );
+        assert.equal(result.polling.passes, 1);
+        assert.equal(result.polling.pendingPassId, null);
+        assert.equal(
+          result.restoration?.restored,
+          true,
+          JSON.stringify(result.restoration)
+        );
+        const stopped = unread.locator(
+          '[data-browser-unread-result="stopped"]'
+        );
+        await stopped.waitFor();
+        const provider = await fixture.stats();
+        assert.deepEqual(provider.replies, {
+          7: russianThanks,
+          8: noticeReply,
+        });
+        assert.deepEqual(provider.visits, ['8']);
+        assert.equal(provider.sends, 2);
+        assert.equal(await providerRows.count(), 0);
+        assert.equal(
+          await fixture.page.locator('#outer-filter').isChecked(),
+          true
+        );
+        assert.match(fixture.page.url(), /\/chat\/7\?owner=review#reading$/u);
+        await stopped.scrollIntoViewIfNeeded();
+        await shot('selected-stop-restored');
       }
     );
     return scenario.result();
+  } catch (error) {
+    console.error('[selected-unread-notice]', {
+      restorations: JSON.stringify(restorations),
+      state: await page
+        .locator('[data-browser-unread-result]')
+        .evaluateAll((results) =>
+          results.map(({ dataset }) => dataset.browserUnreadResult)
+        ),
+      status: await page
+        .locator(
+          '[data-browser-unread-controls] [role="status"], [data-browser-unread-controls] [role="alert"]'
+        )
+        .allTextContents(),
+    });
+    if (screenshots) {
+      await page
+        .locator('[data-browser-unread-result]')
+        .last()
+        .scrollIntoViewIfNeeded({ timeout: 1000 })
+        .catch(() => {});
+      await shot('selected-failed');
+    }
+    throw error;
   } finally {
     await scenario.close();
   }
