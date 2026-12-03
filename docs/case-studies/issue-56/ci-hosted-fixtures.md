@@ -1,5 +1,9 @@
 # Browser fixture and capability assertions
 
+## Successor documentation format failure
+
+The [Lint and Format Check job](https://github.com/link-foundation/meta-sovereign/actions/runs/47193571881/job/144565947565) for `ad4ec2969cd63be1f8bf42db05cb564ad25c7674` reported zero ESLint errors. Lines 945–948 identify two files rejected by Prettier, `ci-hosted-fixtures.md` and `desktop-configuration.md`. The formatting correction changes only the affected Markdown layout. Scoped Prettier passed on both documents. Repository links, GitHub Pages and the scheduled security audit had passed on that SHA at 20:25 UTC. The main runtime and browser checks still require a hosted run through the formatting gate. [Hosted log](data/ci-ad4ec296-format.log.gz)
+
 ## December 3 exact-head check failures
 
 The December 3 snapshot at 20:09 UTC recorded 20 failures in the [Checks and release run](https://github.com/link-foundation/meta-sovereign/actions/runs/47184099666) for `d2a3011cc89e40c281f0bc06a198a5b131fcfd7b`. The separate [Desktop](https://github.com/link-foundation/meta-sovereign/actions/runs/47184099591), [Pages](https://github.com/link-foundation/meta-sovereign/actions/runs/47184099594), [Security](https://github.com/link-foundation/meta-sovereign/actions/runs/47184099615) and [repository links](https://github.com/link-foundation/meta-sovereign/actions/runs/47184099774) workflows passed on that SHA. [Windows Deno shard 2](https://github.com/link-foundation/meta-sovereign/actions/runs/47184099666/job/144539376827) passed with the earlier runner-path corrections.
