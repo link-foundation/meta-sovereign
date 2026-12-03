@@ -41,7 +41,11 @@ export const applicationRecruiterPanelFixture = async (
   const observations = [];
   let now = Date.now();
   const returnedPanel = panelDelayMs
-    ? `<script>setTimeout(()=>document.body.insertAdjacentHTML('beforeend',${JSON.stringify(panel)}),${panelDelayMs});</script>`
+    ? `<template id="delayed-recruiter-panel" data-delay-ms="${Number(panelDelayMs)}">${panel}</template>
+       <script>
+         const delayedPanel = document.getElementById('delayed-recruiter-panel');
+         setTimeout(() => delayedPanel.replaceWith(delayedPanel.content), Number(delayedPanel.dataset.delayMs));
+       </script>`
     : panel;
   const fixture = await applicationNativeFixture(browser, {
     ...(quietRecruiter && {

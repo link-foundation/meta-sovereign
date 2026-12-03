@@ -16,8 +16,8 @@ its draft while chat 9 stayed unread. On the corrected pass, the worker
 opened chat 9 first, then held chat 8 with the same draft. The fixture
 recorded one confirmed application and zero chat sends.
 
-| Published parent | Rejection-first pass |
-| --- | --- |
+| Published parent                                                                                              | Rejection-first pass                                                                                                                           |
+| ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | ![Employer 9 still has one unread message](../../screenshots/issue-56-application-chat-rejections/before.png) | ![Employer 9 has zero unread messages while Employer 8 remains under review](../../screenshots/issue-56-application-chat-rejections/after.png) |
 
 The worker prioritizes incoming, unread rows with recognizable rejection
