@@ -32,7 +32,7 @@ export const configureVacancyArchive = (store, directory) => {
   if (directory === undefined) {
     return;
   }
-  const selected = vacancyArchivePath(directory);
+  const selected = directory === null ? null : vacancyArchivePath(directory);
   if (configured.has(store) && configured.get(store) !== selected) {
     throw failure();
   }

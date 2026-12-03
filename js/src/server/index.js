@@ -358,9 +358,12 @@ const uiContext = (allowOrigins, uiUrl, localUi) => {
  */
 const configuredVacancies = (vacancies = {}) => ({
   ...vacancies,
-  vacancyCacheDir: vacancyArchivePath(
-    vacancies.vacancyCacheDir ?? process.env.VACANCY_CACHE_DIR
-  ),
+  vacancyCacheDir:
+    vacancies.vacancyCacheDir === null
+      ? null
+      : vacancyArchivePath(
+          vacancies.vacancyCacheDir ?? process.env.VACANCY_CACHE_DIR
+        ),
 });
 
 const cvContext = (cv = {}, vacancies) => ({

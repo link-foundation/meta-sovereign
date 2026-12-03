@@ -12,8 +12,11 @@ const interfaceOptions = (args) => {
     : {};
 };
 
-export const serverVacancyOptions = (vacancyCacheDir) =>
-  vacancyCacheDir === undefined ? {} : { vacancies: { vacancyCacheDir } };
+// Replacements inherit the stable host's environment. Keep the current CLI
+// selection explicit when there is no separate archive.
+export const serverVacancyOptions = (vacancyCacheDir) => ({
+  vacancies: { vacancyCacheDir: vacancyCacheDir ?? null },
+});
 
 // What `serve` passes to the server besides its port, store and log.
 export const serveOptions = (args, { defaultTls = true } = {}) => ({

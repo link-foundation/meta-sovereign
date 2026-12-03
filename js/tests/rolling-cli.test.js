@@ -1,7 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdtemp, rm, readFile, stat, appendFile } from 'node:fs/promises';
+import {
+  mkdtemp,
+  rm,
+  readFile,
+  stat,
+  appendFile,
+  mkdir,
+  writeFile,
+} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,9 +25,13 @@ import {
 import { workerArgs } from '../src/server/worker-client.js';
 import { LINO_TEXT, readWireResponse } from '../src/transport/lino.js';
 import { automationDefaultsFixture } from '../../experiments/issue-56/automation-defaults-fixture.mjs';
+import {
+  legacyNotation,
+  legacyVacancy,
+} from '../../experiments/issue-56/vacancy-legacy-fixture.mjs';
 
 const cli = fileURLToPath(new URL('../bin/meta-sovereign.js', import.meta.url));
-const invoke = (dir, ...extra) => {
+const invoke = (dir, extra = [], environment = {}) => {
   const child = spawn(
     process.execPath,
     [
@@ -33,7 +45,10 @@ const invoke = (dir, ...extra) => {
       '--quiet-logs',
       ...extra,
     ],
-    { stdio: ['ignore', 'pipe', 'pipe'] }
+    {
+      stdio: ['ignore', 'pipe', 'pipe'],
+      env: { ...process.env, ...environment },
+    }
   );
   let output = '';
   child.stdout.on('data', (chunk) => {
@@ -72,7 +87,7 @@ test('default serve owns a stable host; repeated serve reuses it and applies UI 
     assert.match(second.output, /already running/);
     assert.equal((await statusWhenReady(dir)).pid, initial.pid);
     phase = 'prepared UI upgrade';
-    const updated = await invoke(dir, '--local-ui=true').ended;
+    const updated = await invoke(dir, ['--local-ui=true']).ended;
     assert.equal(updated.code, 0, updated.output);
     assert.match(updated.output, /server upgraded/);
     const next = await statusWhenReady(dir);
@@ -117,7 +132,7 @@ test(
       const dir = path.join(f.cwd, 'store');
       await f.put('local', { vk: { online: { everyMinutes: 5 } } });
       const config = `--app-config=${f.file('local')}`;
-      const first = invoke(dir, config);
+      const first = invoke(dir, [config]);
       const settings = async () => {
         const { port } = await statusWhenReady(dir);
         return readWireResponse(
@@ -129,17 +144,17 @@ test(
       try {
         const initial = await statusWhenReady(dir);
         assert.equal((await settings()).settings.everyMinutes, 5);
-        const repeated = await invoke(dir, config).ended;
+        const repeated = await invoke(dir, [config]).ended;
         assert.equal(repeated.code, 0, repeated.output);
         assert.match(repeated.output, /already running/);
         assert.equal((await statusWhenReady(dir)).pid, initial.pid);
         await f.put('local', { vk: { online: { everyMinutes: 2 } } });
-        const changed = await invoke(dir, config).ended;
+        const changed = await invoke(dir, [config]).ended;
         assert.equal(changed.code, 0, changed.output);
         assert.match(changed.output, /server upgraded/);
         assert.equal((await settings()).settings.everyMinutes, 2);
         await f.put('local', {});
-        const removed = await invoke(dir, config).ended;
+        const removed = await invoke(dir, [config]).ended;
         assert.equal(removed.code, 0, removed.output);
         assert.match(removed.output, /server upgraded/);
         assert.equal((await settings()).settings.everyMinutes, 14);
@@ -156,6 +171,57 @@ test(
         await first.ended;
       }
     })
+);
+
+test(
+  'rolling serve clears a removed vacancy archive even when the host inherited it',
+  { timeout: 30000 },
+  async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), 'ms-roll-cache-'));
+    const dir = path.join(root, 'store');
+    const archive = path.join(root, 'archive');
+    const configuration = path.join(root, 'workspace.lenv');
+    const flags = [`--configuration=${configuration}`];
+    await mkdir(archive);
+    await writeFile(configuration, '');
+    await writeFile(
+      path.join(archive, '123.lino'),
+      legacyNotation(legacyVacancy())
+    );
+    const first = invoke(dir, flags, { VACANCY_CACHE_DIR: archive });
+    const stored = async (port) =>
+      readWireResponse(
+        await fetch(`http://127.0.0.1:${port}/api/vacancies/stored`, {
+          headers: { accept: LINO_TEXT },
+        })
+      );
+    try {
+      const initial = await statusWhenReady(dir);
+      const original = await stored(initial.port);
+      assert.equal(original.entries.length, 1);
+      const repeated = await invoke(dir, flags, { VACANCY_CACHE_DIR: archive })
+        .ended;
+      assert.equal(repeated.code, 0, repeated.output);
+      assert.match(repeated.output, /already running/);
+      const removed = await invoke(dir, flags, { VACANCY_CACHE_DIR: undefined })
+        .ended;
+      assert.equal(removed.code, 0, removed.output);
+      assert.match(removed.output, /server upgraded/);
+      const next = await statusWhenReady(dir);
+      assert.equal(next.port, initial.port);
+      assert.notEqual(next.pid, initial.pid);
+      assert.deepEqual((await stored(next.port)).entries, []);
+      const restored = await invoke(dir, flags, { VACANCY_CACHE_DIR: archive })
+        .ended;
+      assert.equal(restored.code, 0, restored.output);
+      assert.match(restored.output, /server upgraded/);
+      assert.deepEqual((await stored(initial.port)).entries, original.entries);
+    } finally {
+      first.child.kill('SIGTERM');
+      await first.ended;
+      await rm(root, { force: true, recursive: true });
+    }
+  }
 );
 
 test('prepared release snapshots reject changed worker code', async () => {

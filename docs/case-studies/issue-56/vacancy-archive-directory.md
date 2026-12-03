@@ -55,3 +55,24 @@ path and check that all reads and writes use the configured one.
 
 The pinned source declares the setting in
 [HeadHunter configuration](https://github.com/konard/hh-job-application-automation/blob/fa0991b8c2d0896fb3b4be6c69947f0590094b15/src/config.mjs#L177-L181).
+
+## Changing the path while the server is running
+
+Start `serve` with a separate archive containing a synthetic vacancy and leave
+its listener running. Run `serve` again for the same store without the archive
+setting. On `d2a3011c`, the second command reports that the version is already
+running and keeps the original path. The stable host merges incoming worker
+options and retains its initial environment. Omitting the path could neither
+replace the old setting nor clear that environment fallback.
+
+The command now passes its resolved archive choice on every invocation. When
+there is no separate archive, the incoming worker explicitly uses workspace
+storage. Legacy discovery also honors the resolved selection. Restoring the
+original setting makes the existing archive available again on the same
+listener. The worker leaves the archived records in place while the setting
+is absent.
+
+The regression in `js/tests/rolling-cli.test.js` fails on the published parent
+and verifies the unchanged invocation, removal and restoration through the
+public Lino endpoint. All 22 focused checks pass in Node and Deno across this
+test and the separate archive and legacy cache suites.

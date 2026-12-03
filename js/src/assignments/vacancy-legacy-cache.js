@@ -64,7 +64,8 @@ const defaultSources = (store) => {
   const directories = [path.join(selected, 'vacancies')];
   if (path.resolve(selected) === path.resolve(defaultStoreDir())) {
     directories.push(
-      process.env.VACANCY_CACHE_DIR
+      vacancyArchiveDirectory(store) === undefined &&
+        process.env.VACANCY_CACHE_DIR
         ? path.resolve(process.env.VACANCY_CACHE_DIR)
         : path.join(os.homedir(), '.hh-automation', 'vacancies'),
       path.join(process.cwd(), 'data', 'vacancies')
