@@ -7,13 +7,16 @@ import { debugBrowser } from './client-log.js';
 import { openServerEvents } from './server-events.js';
 import { trackServerStream } from './server-transport.js';
 import { READ_RECOVERED_EVENT } from './read-retry.js';
-import { rememberServerConnection } from './connection-prefs.js';
+import {
+  createBrowserLinoFetch,
+  httpLinoType,
+  rememberServerConnection,
+} from './connection-prefs.js';
 import { createPasscodeCaller } from './passcode-request.js';
 import { messageVersionCalls } from './dom-message-versions.js';
 import { LOCKED_EVENT } from './passcode.js';
 import { createRecoveringRequest } from './request-recovery.js';
-import { createLinoFetch } from '../transport/fetch.js';
-import { LINO_TEXT, LINO_LINE, decodeWire } from '../transport/lino.js';
+import { LINO_LINE, decodeWire } from '../transport/lino.js';
 import { isReadRequest } from './request-policy.js';
 import { withCausalWrites } from '../storage/causal-writes.js';
 import { openCausalBrowserStore } from '../storage/open-browser-store.js';
@@ -158,7 +161,7 @@ const boot = async () => {
   const slot = activeAccount();
   const suffix = slot > 1 ? `@telegram-${slot}` : '';
   const cloud = Boolean(workspaceName());
-  const request = createLinoFetch(
+  const request = createBrowserLinoFetch(
     cloud ? workspaceFetch : (url, init) => globalThis.fetch(url, init)
   );
   const fetchScoped = (url, init) =>
@@ -382,15 +385,16 @@ const uploadTo = async (path, file, { onProgress, signal } = {}) => {
   return new Promise((resolve) => {
     const xhr = new globalThis.XMLHttpRequest();
     xhr.open('POST', url);
+    xhr.responseType = 'arraybuffer';
     xhr.setRequestHeader('content-type', 'application/octet-stream');
-    xhr.setRequestHeader('accept', LINO_TEXT);
+    xhr.setRequestHeader('accept', httpLinoType());
     xhr.upload.onprogress = (event) =>
       event.lengthComputable && onProgress?.(event.loaded / event.total);
     xhr.onload = () => {
       const data = (() => {
         try {
           return decodeWire(
-            xhr.responseText,
+            xhr.response,
             xhr.getResponseHeader('content-type')
           );
         } catch {

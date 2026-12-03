@@ -3,6 +3,7 @@ import { useT } from './i18n.js';
 import { followDiagnosticLogs } from './diagnostic-log-feed.js';
 import { DiagnosticConfiguration } from './diagnostic-configuration.js';
 import { writeClipboardText } from './clipboard-write.js';
+import { useHttpLinoEncoding } from './connection-prefs.js';
 
 const el = React.createElement;
 const LiveLogs = ({ api }) => {
@@ -67,12 +68,42 @@ const LiveLogs = ({ api }) => {
   ]);
 };
 
+const HttpLinoSettings = () => {
+  const t = useT();
+  const [encoding, setEncoding] = useHttpLinoEncoding();
+  return el('label', { className: 'chat-form-field' }, [
+    el(
+      'span',
+      { key: 'label', className: 'meta' },
+      t('diagnostics.httpEncoding')
+    ),
+    el(
+      'select',
+      {
+        key: 'select',
+        'data-action': 'http-lino-encoding',
+        value: encoding,
+        onChange: (event) => setEncoding(event.target.value),
+      },
+      [
+        el('option', { key: 'text', value: 'text' }, t('diagnostics.httpText')),
+        el(
+          'option',
+          { key: 'binary', value: 'binary' },
+          t('diagnostics.httpBinary')
+        ),
+      ]
+    ),
+  ]);
+};
+
 export const DiagnosticSettings = ({ api }) => {
   const t = useT();
   const [open, setOpen] = useState(false);
   return el('section', { className: 'card diagnostics-settings' }, [
     el('h3', { key: 'h' }, t('diagnostics.title')),
     el('p', { key: 'hint', className: 'meta' }, t('diagnostics.hint')),
+    el(HttpLinoSettings, { key: 'http-encoding' }),
     el(
       'details',
       {

@@ -2,15 +2,28 @@
 // Run in existing browser CI: RUN_BROWSER_E2E=1 npm run test:e2e:browser-preferences
 import { createMemoryStore } from '../src/storage/universal.js';
 import { assert, fulfil, openChatApp } from './helpers/e2e-chat.mjs';
-import { decodeWire } from '../src/transport/lino.js';
+import { decodeWire, LINO_BINARY, LINO_TEXT } from '../src/transport/lino.js';
 
-const { page, base, until, finish } = await openChatApp('browser-preferences', {
-  store: createMemoryStore(),
-});
+const policyResponse = (page, method) =>
+  page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === '/api/browser/policies' &&
+      response.request().method() === method
+  );
 
-await finish(async () => {
-  await page.goto(`${base}/#settings`);
-  // Dismiss the first-run tutorial without changing production onboarding.
+const assertRepresentation = async (response, type) => {
+  assert(response.ok(), `${type} request succeeded (${response.status()})`);
+  assert(
+    response.request().headers().accept === type,
+    `request asks for ${type}`
+  );
+  const contentType = response.headers()['content-type'];
+  assert(contentType.split(';', 1)[0] === type, `reply uses ${type}`);
+  return decodeWire(await response.body(), contentType);
+};
+
+const openSettings = async (page, base, search = '') => {
+  await page.goto(`${base}/${search}#settings`);
   const off = page.getByRole('button', {
     name: 'Turn off tutorial',
     exact: true,
@@ -18,7 +31,82 @@ await finish(async () => {
   if (await off.isVisible()) {
     await off.click();
   }
-  await page.locator('button[data-view="settings"]').click();
+  const nav = page.locator('button[data-view="settings"]');
+  if (await nav.isVisible()) {
+    await nav.click();
+  }
+};
+
+const captureTransport = async (page, panel, phase) => {
+  if (process.env.LINO_HTTP_SCREENSHOTS !== phase) {
+    return;
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await panel.screenshot({
+    path: `docs/screenshots/issue-56-http-encoding-${phase}-mobile.png`,
+  });
+};
+
+const verifyLinoPreference = async ({ page, base }) => {
+  const initial = policyResponse(page, 'GET');
+  await openSettings(page, base, '?http-encoding-check=1');
+  await assertRepresentation(await initial, LINO_TEXT);
+  const diagnostics = page.locator('.diagnostics-settings');
+  await captureTransport(page, diagnostics, 'before');
+  const selector = diagnostics.locator('[data-action="http-lino-encoding"]');
+  assert((await selector.count()) === 1, 'settings offer both Lino encodings');
+  await selector.selectOption('binary');
+
+  const policy = page.locator('.browser-settings');
+  await policy.locator('[data-action="browser-mode"]').selectOption('headless');
+  const saved = policyResponse(page, 'POST');
+  await policy.locator('[data-action="browser-save"]').click();
+  const savedResponse = await saved;
+  const ack = await assertRepresentation(savedResponse, LINO_BINARY);
+  const write = savedResponse.request();
+  assert(
+    write.headers()['content-type'] === LINO_BINARY,
+    'binary mutation body'
+  );
+  assert(
+    decodeWire(write.postDataBuffer(), LINO_BINARY).headless === true &&
+      ack.policy?.headless === true,
+    'binary policy mutation round-trips'
+  );
+  await policy.locator('[data-browser-status="saved"]').waitFor();
+
+  const reload = policyResponse(page, 'GET');
+  const discovery = page.waitForResponse((response) =>
+    response.url().endsWith('/api/status?probe=1')
+  );
+  await page.reload();
+  await assertRepresentation(await discovery, LINO_BINARY);
+  await assertRepresentation(await reload, LINO_BINARY);
+  assert((await selector.inputValue()) === 'binary', 'binary survives reload');
+  assert(
+    (await policy.locator('[data-action="browser-mode"]').inputValue()) ===
+      'headless',
+    'binary write persists on the server'
+  );
+  await captureTransport(page, diagnostics, 'after');
+  await verifyArchiveUpload(page, LINO_BINARY);
+
+  await selector.selectOption('text');
+  const restored = policyResponse(page, 'GET');
+  await page.reload();
+  await assertRepresentation(await restored, LINO_TEXT);
+  assert(
+    (await selector.inputValue()) === 'text',
+    'text opt-in survives reload'
+  );
+};
+
+const { page, base, until, finish } = await openChatApp('browser-preferences', {
+  store: createMemoryStore(),
+});
+
+const verifyBrowserPolicies = async () => {
+  await openSettings(page, base);
   const panel = page.locator('.browser-settings');
   await panel.waitFor();
   const scope = panel.locator('[data-action="browser-scope"]');
@@ -74,40 +162,7 @@ await finish(async () => {
   await save.click();
   await saved();
   assert((await read()).resolved.scope === 'case', 'inherit restores workflow');
-  // The upload-progress path uses XHR instead of fetch. Its raw bytes and
-  // structured Lino reply must work against the same default server.
-  const [uploaded, uploadResponse] = await Promise.all([
-    page.evaluate(async () => {
-      let progress = 0;
-      const file = new globalThis.File(
-        [
-          '[25.10.2026, 14:32:11] Fixture A: Hello\n[25.10.2026, 14:33:00] Fixture B: Reply',
-        ],
-        'fixture-chat.txt',
-        { type: 'text/plain' }
-      );
-      const result = await globalThis.__msApi.archiveUpload('whatsapp', file, {
-        onProgress: () => progress++,
-      });
-      return { result, progress };
-    }),
-    page.waitForResponse((response) =>
-      response.url().includes('/api/archive/upload')
-    ),
-  ]);
-  assert(
-    uploaded.result.imported === 2 && uploaded.progress > 0,
-    'XHR upload and progress'
-  );
-  assert(
-    uploadResponse.request().headers()['content-type'] ===
-      'application/octet-stream',
-    'raw upload bytes'
-  );
-  assert(
-    uploadResponse.headers()['content-type'].startsWith('text/lino'),
-    'Lino upload reply'
-  );
+  await verifyArchiveUpload(page, LINO_TEXT);
   await page.setViewportSize({ width: 390, height: 844 });
   await panel.scrollIntoViewIfNeeded();
   assert(
@@ -125,4 +180,45 @@ await finish(async () => {
     async () => (await panel.count()) === 0,
     'unavailable settings hidden'
   );
+  await page.unroute('**/api/browser/policies');
+};
+
+// Raw uploads still use XHR for progress regardless of the reply encoding.
+const verifyArchiveUpload = async (page, type) => {
+  const [uploaded, uploadResponse] = await Promise.all([
+    page.evaluate(async (type) => {
+      let progress = 0;
+      const file = new globalThis.File(
+        [
+          `[25.10.2026, 14:32:11] Fixture A: Hello (${type})\n[25.10.2026, 14:33:00] Fixture B: Reply`,
+        ],
+        'fixture-chat.txt',
+        { type: 'text/plain' }
+      );
+      const result = await globalThis.__msApi.archiveUpload('whatsapp', file, {
+        onProgress: () => progress++,
+      });
+      return { result, progress };
+    }, type),
+    page.waitForResponse((response) =>
+      response.url().includes('/api/archive/upload')
+    ),
+  ]);
+  assert(
+    uploaded.result.imported === 2 && uploaded.progress > 0,
+    'XHR upload and progress'
+  );
+  assert(
+    uploadResponse.request().headers()['content-type'] ===
+      'application/octet-stream',
+    'raw upload bytes'
+  );
+  await assertRepresentation(uploadResponse, type);
+};
+
+await finish(async () => {
+  if (process.env.LINO_HTTP_ONLY !== '1') {
+    await verifyBrowserPolicies();
+  }
+  await verifyLinoPreference({ page, base });
 });

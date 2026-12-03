@@ -1,5 +1,5 @@
 import { getLocalStorage } from '../storage/local-storage.js';
-import { createLinoFetch } from '../transport/fetch.js';
+import { createBrowserLinoFetch } from './connection-prefs.js';
 
 /**
  * Server autodiscovery for the SPA.
@@ -145,7 +145,7 @@ const buildCandidateList = (origin, storage, candidates) => {
 };
 
 export const discoverServer = async ({
-  fetchImpl = createLinoFetch((...args) => globalThis.fetch(...args)),
+  fetchImpl = createBrowserLinoFetch((...args) => globalThis.fetch(...args)),
   storage = getLocalStorage(),
   origin = globalThis.location?.origin,
   candidates = [],

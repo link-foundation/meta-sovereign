@@ -21,6 +21,9 @@ const keys = [
   'downloadFailed',
   'writeFailed',
   'reload',
+  'httpEncoding',
+  'httpText',
+  'httpBinary',
 ];
 const messages = {
   en: [
@@ -46,6 +49,9 @@ const messages = {
     'Could not download the session log. Reload settings and try again.',
     'Some session log writes failed. The file may be incomplete; recent activity remains visible below.',
     'Reload logging settings',
+    'Server request format',
+    'Text Links Notation',
+    'Binary Links Notation',
   ],
   ru: [
     'Журнал текущей активности',
@@ -70,6 +76,9 @@ const messages = {
     'Не удалось скачать журнал сеанса. Обновите настройки и повторите.',
     'Некоторые записи журнала не сохранены. Файл может быть неполным; недавние события остаются видимыми ниже.',
     'Обновить настройки журнала',
+    'Формат запросов к серверу',
+    'Текстовый Links Notation',
+    'Двоичный Links Notation',
   ],
   zh: [
     '实时活动日志',
@@ -94,6 +103,9 @@ const messages = {
     '无法下载会话日志。请重新加载设置后重试。',
     '部分会话日志写入失败。文件可能不完整；下方仍显示近期活动。',
     '重新加载日志设置',
+    '服务器请求格式',
+    '文本 Links Notation',
+    '二进制 Links Notation',
   ],
   hi: [
     'लाइव गतिविधि लॉग',
@@ -118,6 +130,9 @@ const messages = {
     'सत्र का लॉग डाउनलोड नहीं हुआ। सेटिंग फिर लोड करके दोबारा कोशिश करें।',
     'सत्र के कुछ लॉग नहीं लिखे जा सके। फ़ाइल अधूरी हो सकती है; हाल की गतिविधि नीचे दिखती रहेगी।',
     'लॉग सेटिंग फिर लोड करें',
+    'सर्वर अनुरोध का प्रारूप',
+    'टेक्स्ट Links Notation',
+    'बाइनरी Links Notation',
   ],
 };
 export const diagnosticsLocale = (language) =>

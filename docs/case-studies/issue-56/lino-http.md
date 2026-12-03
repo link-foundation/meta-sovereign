@@ -21,3 +21,15 @@ Existing route-unit fixtures without a real server policy retain their former JS
 ![Settings loaded and saved through the default Lino HTTP server](lino-http-browser.png)
 
 This step completed the structured JavaScript HTTP boundary only. Subsequent [event](lino-events.md), [socket/TCP](lino-sync.md) and [native](lino-native.md) work covers the other existing transport paths. Exact-head verification, full native feature parity and associative-stack capability integration remain tracked separately; these checks do not complete issue 56.
+
+## Choose the web app request format
+
+On `d9d6614f`, the web app asks the actual server for `text/lino`, and its settings offer no way to select `application/lino-binary`. The browser regression reproduces this after opening Settings on an isolated JavaScript server. The new **Server request format** control appears in the **Live activity log** card and applies to subsequent discovery and HTTP requests. It uses the browser's saved preference, with a page-scoped selection when storage access is unavailable. Text is the default and JSON compatibility requires explicit server opt-in.
+
+The production browser fixture checks the actual `Accept`, request `Content-Type` and response `Content-Type`, decodes the wire bytes, and saves a browser policy over binary Lino. It verifies both the preference and the policy after reload, observes binary discovery, and switches back to text. The XHR test observes progress while sending raw archive bytes and receiving a binary reply. The original text path also remains covered by the same browser scenario. [Registered browser regression](../../../js/tests/e2e-browser-preferences.mjs)
+
+Node and Deno passed 32 focused HTTP, fetch recovery, discovery and diagnostic checks each. Independent Playwright MCP verified binary discovery and a binary policy mutation with HTTP 200, reload recovery, text selection and phone layout. The isolated fixture had no provider account. Its optional Telegram settings returned 404, and there were no page exceptions. [User guide](../../HTTP-TRANSPORT.md)
+
+![Before, the settings card offers the activity log](../../screenshots/issue-56-http-encoding-before-mobile.png)
+
+![After, the settings card offers text and binary Links Notation](../../screenshots/issue-56-http-encoding-after-mobile.png)

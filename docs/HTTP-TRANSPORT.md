@@ -2,6 +2,8 @@
 
 The JavaScript server uses `lino-rest-api` for structured HTTP messages. The default response is `text/lino`. Request binary Links Notation with `Accept: application/lino-binary`. Writes accept the same media types in `Content-Type`; `text/lino-line` and `text/lino-compact` are also supported. Binary bodies encode the typed object AST, preserving strings, numbers, Unicode and empty containers.
 
+In the web app, use **Settings → Live activity log → Server request format** to select text or binary Links Notation. Text is the default. The selection applies to subsequent discovery, reads, writes and upload replies and is saved in this browser.
+
 Unsupported request representations return 415. An unacceptable response representation returns 406 before a mutation runs. Specific `Accept` exclusions take precedence over wildcards. Origin, Host, passcode, redaction and request-size checks still apply. Ordinary request bodies are limited to 1 MiB; routes with an existing larger archive limit retain it. Decoders also bound input size, nesting and binary graph expansion.
 
 JSON compatibility is disabled by default. A legacy client must explicitly enable it on the server:
