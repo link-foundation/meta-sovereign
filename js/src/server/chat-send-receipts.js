@@ -17,6 +17,21 @@ const flushLog = (store) =>
 const saveReceipt = (store, receipt) =>
   saveAcknowledgedRecord(store, receipt, () => flushLog(store));
 
+const sendReceiptId = ({ source, chat, clientId }) =>
+  `chat-send:${confirmationDigest(
+    confirmedAction,
+    JSON.stringify([source, chat, clientId])
+  )}`;
+const fingerprintOf = (draft) => confirmationDigest(confirmedAction, draft);
+
+export const hasMatchingSendReceipt = async (store, draft) => {
+  if (!draft.clientId) {
+    return false;
+  }
+  const receipt = await store.get(sendReceiptId(draft));
+  return receipt?.fingerprint === fingerprintOf(draft);
+};
+
 const replaySend = async (store, draft, receipt) => {
   if (receipt.state !== 'sent' || !Array.isArray(receipt.linkIds)) {
     throw unknown();
@@ -93,9 +108,8 @@ export const sendMessageOnce = (store, ctx, draft, send) => {
   if (!draft.clientId) {
     return send();
   }
-  const key = JSON.stringify([draft.source, draft.chat, draft.clientId]);
-  const id = `chat-send:${confirmationDigest(confirmedAction, key)}`;
-  const fingerprint = confirmationDigest(confirmedAction, draft);
+  const id = sendReceiptId(draft);
+  const fingerprint = fingerprintOf(draft);
   let active = inFlight.get(store);
   if (!active) {
     active = new Map();

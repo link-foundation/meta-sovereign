@@ -44,7 +44,10 @@
 import { createLiveSubset } from './live-subset.js';
 import { bodyFailure, json, readBody } from './util.js';
 import { confirmed } from './confirmations.js';
-import { sendMessageOnce } from './chat-send-receipts.js';
+import {
+  hasMatchingSendReceipt,
+  sendMessageOnce,
+} from './chat-send-receipts.js';
 import { previewFields } from '../sources/telegram-link-preview.js';
 import { hhCommonChatId, validHhMessageId } from '../sources/hh-chat-read.js';
 import { isHhWebTarget } from '../sources/hh-web-ui.js';
@@ -387,9 +390,19 @@ const currentDelivery = async (store, sent) => {
 };
 
 const SEND_FAILURE_STATUS = new Map([
+  ['bad-schedule', 400],
   ['flood-wait', 429],
   ['send-id-conflict', 409],
 ]);
+const scheduleError = 'a time from now to a year ahead';
+const validDraftSchedule = ({ scheduleDate }) =>
+  scheduleDate === undefined || validSchedule(scheduleDate);
+const deliverNewMessage = (store, ctx, draft) => {
+  if (!validDraftSchedule(draft)) {
+    throw Object.assign(new Error(scheduleError), { code: 'bad-schedule' });
+  }
+  return deliverMessage(store, ctx, draft);
+};
 const sendFailure = (res, error) =>
   json(res, SEND_FAILURE_STATUS.get(error.code) ?? 502, {
     error: error.message,
@@ -407,9 +420,6 @@ const handleSend = async (store, res, body, ctx) => {
   if (!validReply(body)) {
     return fail(res, 400, 'bad-reply', 'a valid reply message id is required');
   }
-  if (body.scheduleDate !== undefined && !validSchedule(body.scheduleDate)) {
-    return fail(res, 400, 'bad-schedule', 'a time from now to a year ahead');
-  }
   if (!validSendAs(body.sendAs)) {
     return fail(res, 400, 'bad-send-as', 'a peer id to send as');
   }
@@ -420,6 +430,12 @@ const handleSend = async (store, res, body, ctx) => {
     return fail(res, 400, 'bad-preview', 'a valid link preview choice');
   }
   const draft = buildDraft(body);
+  if (
+    !validDraftSchedule(draft) &&
+    !(await hasMatchingSendReceipt(store, draft))
+  ) {
+    return fail(res, 400, 'bad-schedule', scheduleError);
+  }
   const trace = sendTrace(draft);
   ctx.log?.({
     level: 'debug',
@@ -438,7 +454,7 @@ const handleSend = async (store, res, body, ctx) => {
   }
   try {
     const sent = await sendMessageOnce(store, ctx, draft, () =>
-      orderedSend(ctx, draft, () => deliverMessage(store, ctx, draft))
+      orderedSend(ctx, draft, () => deliverNewMessage(store, ctx, draft))
     );
     reportSend(ctx, trace, sent);
     return json(res, 200, await currentDelivery(store, sent));

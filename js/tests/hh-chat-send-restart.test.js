@@ -78,21 +78,24 @@ const withRestart = async (
     });
     return store;
   };
+  const request = (input, binary = false) =>
+    cliServerClient(`http://127.0.0.1:${server.port}`, binary)(
+      '/api/send',
+      input
+    );
   const send = async (input = draft, binary = false) => {
-    const request = cliServerClient(`http://127.0.0.1:${server.port}`, binary);
-    const path = '/api/send';
-    const preview = await request(path, input);
+    const preview = await request(input, binary);
     assert.equal(preview.status, 428);
     assert.equal(preview.answer.preview.text, input.text);
-    return request(path, {
-      ...input,
-      confirmToken: preview.answer.confirm.token,
-    });
+    return request(
+      { ...input, confirmToken: preview.answer.confirm.token },
+      binary
+    );
   };
   try {
     await reopen();
     await store.put(message);
-    await verify({ send, reopen, attempts, store });
+    await verify({ request, send, reopen, attempts, store });
   } finally {
     await close();
     await rm(folder, { recursive: true, force: true });
@@ -337,6 +340,86 @@ test(
         assert.equal(attempts.length, 1);
       },
       { onIssue: () => ({ via: 'api', scheduled: true }) }
+    );
+  }
+);
+
+test(
+  'an expired Telegram schedule recovers only the original receipt',
+  { timeout: 15000 },
+  async () => {
+    const now = Date.now;
+    const input = providerDraft('telegram', {
+      scheduleDate: Math.floor(now() / 1000) + 3600,
+    });
+    await withRestart(
+      async ({ request, send, reopen, attempts }) => {
+        assert.equal((await send(input)).answer.scheduled, true);
+        const newDraft = { ...input, clientId: 'new-schedule' };
+        const preview = await request(newDraft);
+        assert.equal(preview.status, 428);
+        Date.now = () => (input.scheduleDate + 11) * 1000;
+        try {
+          const expired = await request({
+            ...newDraft,
+            confirmToken: preview.answer.confirm.token,
+          });
+          assert.equal(expired.status, 400);
+          assert.equal(expired.answer.code, 'bad-schedule');
+          await reopen();
+          const replay = await send(input, true);
+          assert.equal(replay.status, 200);
+          assert.equal(replay.answer.scheduled, true);
+          for (const draft of [
+            newDraft,
+            { ...input, text: 'Different draft.' },
+            { ...input, clientId: undefined },
+          ]) {
+            const refused = await request(draft, true);
+            assert.equal(refused.status, 400);
+            assert.equal(refused.answer.code, 'bad-schedule');
+          }
+          assert.equal(attempts.length, 1);
+        } finally {
+          Date.now = now;
+        }
+      },
+      { onIssue: () => ({ via: 'api', scheduled: true }) }
+    );
+  }
+);
+
+test(
+  'a Telegram schedule that expires while reserving is refused before dispatch',
+  { timeout: 15000 },
+  async () => {
+    const now = Date.now;
+    const input = providerDraft('telegram', {
+      scheduleDate: Math.floor(now() / 1000) + 3600,
+    });
+    await withRestart(
+      async ({ send, attempts, store }) => {
+        try {
+          const refused = await send(input);
+          assert.equal(refused.status, 400);
+          assert.equal(refused.answer.code, 'bad-schedule');
+          assert.equal(attempts.length, 0);
+          const reservations = await store.query(
+            (link) => link.tokens?.[0] === 'chat-send'
+          );
+          assert.deepEqual(reservations, []);
+        } finally {
+          Date.now = now;
+        }
+      },
+      {
+        configureStore: (store) => {
+          store.flushLog = async () => {
+            await store.flush();
+            Date.now = () => (input.scheduleDate + 11) * 1000;
+          };
+        },
+      }
     );
   }
 );
