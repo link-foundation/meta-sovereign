@@ -1,3 +1,4 @@
+import { whatsAppCloudLocale } from './whatsapp-cloud.js';
 import { autoImportLocale } from './auto-import.js';
 import { ruSending } from './sending.js';
 import { ruCloud } from './cloud.js';
@@ -38,6 +39,7 @@ import { ruFeedback } from './ru-feedback.js';
 import { ruStickers } from './ru-stickers.js';
 
 export const ru = {
+  ...whatsAppCloudLocale('ru'),
   ...vkProviderJobsLocale('ru'),
   ...vkAttachmentsLocale('ru'),
   ...ruGratitude,

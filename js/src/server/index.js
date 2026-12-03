@@ -157,6 +157,8 @@ import { maintenanceKinds } from '../automation/vk-maintenance-settings.js';
 import { createClinkReplyStore } from '../replies/reply-store-clink.js';
 import { handleAutoImportRoutes } from './routes-auto-import.js';
 import { handleWhatsAppRoutes } from './routes-whatsapp.js';
+import { createWhatsAppWebhook } from './whatsapp-webhook.js';
+import { WHATSAPP_CALLBACK } from '../transport/whatsapp-webhook-status.js';
 import { handleMarketplaceRoutes } from './routes-marketplaces.js';
 import { profileDirIn } from '../sources/whatsapp-web-signin.js';
 import { handleMessageRoutes } from './routes-messages.js';
@@ -190,7 +192,7 @@ import { handleDiagnostics } from './routes-diagnostics.js';
 import { handleRunner } from './routes-runner.js';
 import { createRunnerRuntime } from './runner-runtime.js';
 import { defaultStoreDir } from '../storage/app-directory.js';
-import { listenLocal } from './local-tls.js';
+import { listenLocal, redirectLocalTls } from './local-tls.js';
 import { handlePullRoutes, pullContext } from './routes-pull.js';
 import { createPeer, attachSyncWebSocket } from '../sync/index.js';
 import { attachSignaling } from '../sync/webrtc-signaling.js';
@@ -759,33 +761,6 @@ const socketAllowed = (ctx) => (req) =>
     ? ctx.cloud.socketAuthorized.has(req)
     : localSocketAllowed(ctx, req));
 
-// With TLS enabled, direct local access uses the trusted certificate.
-// The public bootstrap routes stay usable before trust; an allow-listed
-// hosted page may still use HTTP where its browser supports loopback.
-const redirectLocalTls = (req, res, url, ctx) => {
-  if (
-    !ctx.tls ||
-    req.socket?.encrypted ||
-    classifyOrigin(req, ctx.allowOrigins) === 'allowed'
-  ) {
-    return false;
-  }
-  const p = url.pathname;
-  if (
-    p === '/trust' ||
-    p === '/api/beacon.svg' ||
-    (!ctx.localUi && (p === '/' || p === '/index.html'))
-  ) {
-    return false;
-  }
-  res.writeHead(307, {
-    location: `https://${req.headers.host}${url.pathname}${url.search}`,
-    'content-length': '0',
-  });
-  res.end();
-  return true;
-};
-
 // The local passcode (R-Y183): its own routes, then the gate that refuses
 // everything else while the server is locked.
 const passcodeHandled = async (req, res, p, ctx) =>
@@ -827,6 +802,14 @@ const route = async (store, req, res, ctx) => {
   }
   if (redirectLocalTls(req, res, url, ctx)) {
     return;
+  }
+  if (p === WHATSAPP_CALLBACK) {
+    return ctx.whatsappWebhook.respond(
+      req,
+      res,
+      url.searchParams,
+      ctx.passcode
+    );
   }
   const wireFailure = requestWireFailure(req);
   if (wireFailure) {
@@ -1406,6 +1389,11 @@ const startServerRuntime = async ({
     cloud,
     front,
     jsonCompatibility: jsonCompatibility === true,
+    whatsappWebhook: createWhatsAppWebhook({
+      cloud,
+      store,
+      flush: resources.flush,
+    }),
     archiveDir: resources.resolvedArchiveDir,
     sync: null,
     signaling: null,

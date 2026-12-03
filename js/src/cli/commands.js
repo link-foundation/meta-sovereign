@@ -43,6 +43,7 @@ import { createCvCommands } from './cv-commands.js';
 import { createVacancyCommands } from './vacancy-commands.js';
 import { createBrowserCommands } from './browser-commands.js';
 import { autoImportCmd } from './auto-import-command.js';
+import { whatsappCloudStatusCmd } from './whatsapp-cloud-status.js';
 import { chatCmd } from './chat-command.js';
 import { createFormsCommands } from './forms-commands.js';
 import { createBroadcastCommands } from './broadcast-commands.js';
@@ -794,6 +795,7 @@ const COMMANDS = {
   sources: sourcesCmd,
   'source-pull': sourcePullCmd,
   'auto-import': autoImportCmd,
+  'whatsapp-cloud-status': whatsappCloudStatusCmd,
   chat: chatCmd,
   'email-send': emailSendCmd,
   'github-clone': githubCloneCmd,

@@ -2240,3 +2240,10 @@ Native profile persistence follow-up:
 - [x] Start the idle interpreter after binding the listener and load the accepted release through private IPC. Retain the snapshot verification, store ownership, and readiness budget.
 - [x] Reproduce both regressions on the published parent and verify startup and teardown on Node, Deno and Bun. [Trace and replay](ci-windows-worker-start.md).
 - [ ] Verify the exact hosted Windows Deno shard and full workflow.
+
+### Signed WhatsApp Business Cloud messages (QA02, QA04, QA06)
+
+- [x] Reproduce the missing handshake and signed ingestion on the published parent and compare Meta's callback contract.
+- [x] Verify raw signatures, configured account and phone scoping, durable inbound admission, replay and deletion handling, and scoped failure with both Lino status encodings.
+- [x] Verify the status receipt and retry, new message in Chat, and exact shared destination review on desktop and phone. [Reproduction and evidence](whatsapp-signed-webhook.md).
+- [ ] Verify on the exact hosted revision and with an authenticated Meta business application and live phone delivery. Complete provider history and delivery-state reconciliation.

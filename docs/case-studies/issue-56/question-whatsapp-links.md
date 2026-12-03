@@ -57,8 +57,8 @@ the browser and fixture server close.
 The [archive](data/question-whatsapp-links.tar.gz) and
 [SHA-256 manifest](data/question-whatsapp-links.tar.sha256.json) preserve the
 focused runs, screenshots, source and browser diagnostics. Verification supplies
-the payload directly to the Cloud adapter. The app still lacks a live Cloud
-webhook endpoint, and this work has no authenticated WhatsApp delivery receipt.
+the payload directly to the Cloud adapter. A later [signed callback](whatsapp-signed-webhook.md)
+extends this path. Authenticated WhatsApp delivery remains unverified.
 Exact-source hosted checks and the rest of QA04 remain open. The issue inventory
 still has 88 verified and 30 open criteria.
 

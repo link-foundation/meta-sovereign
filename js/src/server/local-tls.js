@@ -17,6 +17,7 @@
  */
 
 import crypto from 'node:crypto';
+import { classifyOrigin } from './cors-policy.js';
 import { matchesLocalCertificate } from './local-certificate-check.js';
 import { promises as fs } from 'node:fs';
 import net from 'node:net';
@@ -29,6 +30,33 @@ import {
   isDeviceKey,
   unlockLocalKey,
 } from './local-key.js';
+
+// With TLS enabled, direct local access uses the trusted certificate.
+// The public bootstrap routes stay usable before trust; an allow-listed
+// hosted page may still use HTTP where its browser supports loopback.
+export const redirectLocalTls = (req, res, url, ctx) => {
+  if (
+    !ctx.tls ||
+    req.socket?.encrypted ||
+    classifyOrigin(req, ctx.allowOrigins) === 'allowed'
+  ) {
+    return false;
+  }
+  const p = url.pathname;
+  if (
+    p === '/trust' ||
+    p === '/api/beacon.svg' ||
+    (!ctx.localUi && (p === '/' || p === '/index.html'))
+  ) {
+    return false;
+  }
+  res.writeHead(307, {
+    location: `https://${req.headers.host}${url.pathname}${url.search}`,
+    'content-length': '0',
+  });
+  res.end();
+  return true;
+};
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 // Apple accepts a trusted server certificate for at most 825 days.

@@ -263,6 +263,7 @@ const bunRequestToNode = (req) => {
     method: req.method,
     url: url.pathname + url.search,
     headers,
+    webBody: req.body,
     on(event, cb) {
       if (event === 'data') {
         body().then((b) => {

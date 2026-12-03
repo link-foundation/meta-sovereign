@@ -45,6 +45,7 @@ import {
 import { byPopularity, formatUsers, serviceUsers } from './popularity.js';
 import { BrowserSignIns, listOf } from './browser-sign-ins.js';
 import { WhatsAppWebPanel } from './whatsapp-web.js';
+import { WhatsAppCloudPanel } from './whatsapp-cloud.js';
 import { Busy } from '../spinner.js';
 import { EmailPullRow } from './email-pull.js';
 import { FETCHABLE, FetchNow } from './fetch-now.js';
@@ -915,6 +916,9 @@ export const ProviderConnectionControls = ({
         refresh,
       }),
       providerId === 'email' ? el(EmailPullRow, { key: 'email-pull' }) : null,
+      providerId === 'whatsapp' && !workspaceName()
+        ? el(WhatsAppCloudPanel, { key: 'whatsapp-cloud' })
+        : null,
       el(ProviderArchiveImport, { key: 'arch', providerId, provider }),
       providerId === 'github' ? el(GithubInbox, { key: 'inbox' }) : null,
       providerId === 'vk' ? el(VkConnectionJobs, { key: 'vk-jobs' }) : null,

@@ -942,6 +942,8 @@ const rawApi = {
       (error) => ({ error: error.message })
     )) ?? { error: 'server required for browser sign-ins' },
   // WhatsApp Web sign-in window and zip exports (R-Z9).
+  whatsappCloud: () =>
+    serverFetch('/api/whatsapp/cloud', undefined, { recover: false }),
   whatsappWeb: async (action = 'status') =>
     (action === 'status'
       ? await serverFetch('/api/whatsapp/web').catch(() => null)

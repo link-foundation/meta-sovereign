@@ -49,3 +49,43 @@ node js/bin/meta-sovereign.js trust --remove=true
 Revoking trust leaves the local data and protected key in place. Keep `<store>/tls/` private and out of version control. Restore a backup onto another computer as data, then create and trust that computer's own TLS identity rather than copying a sealed device key.
 
 The default store is the OS user’s application folder. Startup migrates an older checkout store without changing its certificate or protected key. See [persistent data and migration](CHAT-READINESS.md#durable-application-folder).
+
+## WhatsApp Business Cloud callback
+
+The JavaScript server can receive signed inbound WhatsApp Business Cloud
+messages for one configured business account and phone number. Start the
+local server with four environment variables supplied by its service
+manager or secret manager.
+
+| Environment variable               | Value                                                       |
+| ---------------------------------- | ----------------------------------------------------------- |
+| `MS_WHATSAPP_WEBHOOK_APP_SECRET`   | Meta app secret, 32 hexadecimal characters                  |
+| `MS_WHATSAPP_WEBHOOK_VERIFY_TOKEN` | A randomly generated URL-safe token of 32 to 128 characters |
+| `MS_WHATSAPP_WEBHOOK_ACCOUNT_ID`   | WhatsApp Business Account ID                                |
+| `MS_WHATSAPP_WEBHOOK_PHONE_ID`     | Meta phone number ID                                        |
+
+The callback is disabled until all four values are valid. Keep the listener
+bound to loopback. Configure your public HTTPS gateway to expose only exact
+`GET /hooks/whatsapp` and `POST /hooks/whatsapp` to this listener. Set the
+upstream Host to its configured loopback address, forward the original query,
+and preserve the POST bytes and `X-Hub-Signature-256` header. Avoid logging
+callback bodies, authorization material and the handshake query. Keep every
+other server route private. If the gateway terminates TLS and uses plaintext
+for its loopback upstream, start the local server with `--tls=false`. The app's
+trusted local HTTPS configuration works with an HTTPS upstream that trusts the
+installation certificate.
+
+In Meta's app dashboard, register that HTTPS URL and the matching verification
+token, then subscribe to the `messages` field for the configured business
+account. A valid verification response echoes the challenge. A POST succeeds
+once its accepted inbound messages are in storage. The callback rejects
+events when the store is locked. Use Connections → WhatsApp or the local
+Lino status to check the latest signed event observed by the current worker.
+
+```sh
+npx meta-sovereign whatsapp-cloud-status --url=http://127.0.0.1:8787
+```
+
+Use the server's actual local port and HTTPS when enabled. The status shows
+how many new messages the callback saved. Cloud status updates, reactions and
+history have separate provider contracts. See [Meta's webhook overview](https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/overview/).

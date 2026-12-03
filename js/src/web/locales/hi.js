@@ -1,3 +1,4 @@
+import { whatsAppCloudLocale } from './whatsapp-cloud.js';
 import { autoImportLocale } from './auto-import.js';
 import { hiSending } from './sending.js';
 import { hiCloud } from './cloud.js';
@@ -39,6 +40,7 @@ import { hiFeedback } from './hi-feedback.js';
 import { hiStickers } from './hi-stickers.js';
 
 export const hi = {
+  ...whatsAppCloudLocale('hi'),
   ...questionFinalPeriodLocale('hi'),
   ...vkProviderJobsLocale('hi'),
   ...vkAttachmentsLocale('hi'),

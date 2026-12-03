@@ -2,6 +2,7 @@
 export const ordinaryCommandNames = new Set([
   'audience',
   'auto-import',
+  'whatsapp-cloud-status',
   'automations',
   'backup',
   'backup-config',

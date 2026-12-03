@@ -23,6 +23,7 @@ export const runCliCommand = async (
         '-h',
         'version',
         'runner',
+        'whatsapp-cloud-status',
         'serve-cloud',
         '--version',
         '-v',

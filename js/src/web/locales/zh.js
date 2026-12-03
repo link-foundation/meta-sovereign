@@ -1,3 +1,4 @@
+import { whatsAppCloudLocale } from './whatsapp-cloud.js';
 import { autoImportLocale } from './auto-import.js';
 import { zhSending } from './sending.js';
 import { zhCloud } from './cloud.js';
@@ -41,6 +42,7 @@ import { zhFeedback } from './zh-feedback.js';
 import { zhStickers } from './zh-stickers.js';
 
 export const zh = {
+  ...whatsAppCloudLocale('zh'),
   ...questionFinalPeriodLocale('zh'),
   ...vkProviderJobsLocale('zh'),
   ...vkAttachmentsLocale('zh'),

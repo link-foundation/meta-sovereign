@@ -1,3 +1,4 @@
+import { whatsAppCloudLocale } from './whatsapp-cloud.js';
 import { autoImportLocale } from './auto-import.js';
 import { enSending } from './sending.js';
 import { enCloud } from './cloud.js';
@@ -38,6 +39,7 @@ import { enConversation } from './en-conversation.js';
 import { enFeedback } from './en-feedback.js';
 import { enStickers } from './en-stickers.js';
 export const en = {
+  ...whatsAppCloudLocale('en'),
   ...questionFinalPeriodLocale('en'),
   ...vkProviderJobsLocale('en'),
   ...vkAttachmentsLocale('en'),

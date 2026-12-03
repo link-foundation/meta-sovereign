@@ -68,6 +68,8 @@ export const BROADCAST_HELP = `  broadcast-targets [--store=<dir>]
 
 export const BROWSER_HELP = `  vk-token      status | start --confirm | import --confirm | cancel --id=<current-id> [--url=http://127.0.0.1:8787]
                 start opens the connected Electron authorization window; import uses a masked terminal prompt. Encrypted secret storage is required; start/import return a task ID. Read status until saved/failed; status never resumes work.
+  whatsapp-cloud-status [--url=<server-origin>] [--binary]
+                read local callback configuration and the latest accepted event
   browser-policies [--platform=hh] [--slot=main] [--case=cv] [--store=<dir>]
   browser-configure --scope=default|case|slot [--key=cv|hh/forms] --mode=visible|headless|inherit [--store=<dir>]`;
 
