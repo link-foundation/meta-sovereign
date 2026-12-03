@@ -11,7 +11,7 @@ import {
 import { createLinkedinPositionReviews } from '../../js/src/cv/linkedin-position-review.js';
 import { linkedinPositionFixtureUrl } from './linkedin-experience-fixture.mjs';
 import { linkedinPositionFormHtml } from './linkedin-position-form-fixture.mjs';
-import { linkedinPositionExperienceHtml } from './linkedin-position-native.mjs';
+import { renderLinkedinPositionExperience } from './linkedin-position-native.mjs';
 import {
   linkedinPositionReference,
   linkedinPositionReviewFixture,
@@ -29,7 +29,7 @@ export const waitForLinkedinPositionPhase = async (
     const row = await jobs.status(input);
     last = row.phase;
     if (row.phase === expected || !linkedinPositionRunning(row)) {
-      assert.equal(row.phase, expected, JSON.stringify(row));
+      assert.equal(row.phase, expected, JSON.stringify({ row, trace }));
       return row;
     }
     await delay(30);
@@ -93,16 +93,13 @@ export const verifyLinkedinPositionJob = async (browser) => {
       if ((target !== url && target !== editor) || request.method() !== 'GET') {
         return route.abort();
       }
-      let experience = linkedinPositionExperienceHtml;
+      let experience = renderLinkedinPositionExperience(
+        saved && !skillPicker ? writes.at(-1) : undefined
+      );
       if (saved && skillPicker) {
         experience = experience.replace(
           'Skills: Rust</a>',
           'Skills: Rust</a><a href="https://www.linkedin.com/skill-associations-details/PostgreSQL/">Skills: PostgreSQL</a>'
-        );
-      } else if (saved) {
-        experience = experience.replace(
-          'Worked on Rust and PostgreSQL.',
-          approval.desired.description
         );
       }
       return route.fulfill({
@@ -161,7 +158,7 @@ export const verifyLinkedinPositionJob = async (browser) => {
 
     const manual = await prepare('owner-save');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
-    const verified = await until(jobs, manual, 'saved');
+    const verified = await until(jobs, manual, 'saved', trace);
     assert.equal(verified.providerSaved, true);
     assert.equal(verified.initiator, 'browser');
     assert.equal(verified.save.editor, editor);

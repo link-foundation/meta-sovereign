@@ -4,7 +4,10 @@ import { pathToFileURL } from 'node:url';
 import { openBrowserSession } from '../../js/src/cv/browser.js';
 import { createLinkedinPositionNative } from '../../js/src/cv/linkedin-position-native.js';
 import { createLinkedinPositionReviews } from '../../js/src/cv/linkedin-position-review.js';
-import { linkedinNativeHtml } from './linkedin-experience-native.mjs';
+import {
+  linkedinNativeHtml,
+  linkedinRoleDescription,
+} from './linkedin-experience-native.mjs';
 import { linkedinPositionFixtureUrl } from './linkedin-experience-fixture.mjs';
 import { linkedinPositionFormHtml } from './linkedin-position-form-fixture.mjs';
 import {
@@ -12,12 +15,15 @@ import {
   linkedinPositionReviewFixture,
 } from './linkedin-position-review-fixture.mjs';
 
-export const linkedinPositionExperienceHtml = linkedinNativeHtml
-  .replaceAll(
-    'Built Rust systems.<br>Kept original descriptions.',
-    'Worked on Rust and PostgreSQL.'
-  )
-  .replaceAll('>London</span>', '>London, United Kingdom</span>');
+export const renderLinkedinPositionExperience = (
+  description = 'Worked on Rust and PostgreSQL.'
+) =>
+  linkedinNativeHtml
+    .replace(linkedinRoleDescription('1101'), () => description)
+    .replaceAll('>London</span>', '>London, United Kingdom</span>');
+
+export const linkedinPositionExperienceHtml =
+  renderLinkedinPositionExperience();
 
 export const verifyLinkedinPositionNative = async (browser) => {
   const fixture = await linkedinPositionReviewFixture();
