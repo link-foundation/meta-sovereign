@@ -9,7 +9,10 @@ import { observeCvPreparationSave } from '../../js/src/jobs/cv-prepare-observati
 
 let bundle;
 
-export const nativeAboutFixture = async (browser, { hash, before }) => {
+export const nativeAboutFixture = async (
+  browser,
+  { hash, before, managed = false }
+) => {
   bundle ??= build({
     stdin: {
       contents:
@@ -58,14 +61,16 @@ export const nativeAboutFixture = async (browser, { hash, before }) => {
       };
       return route.fulfill({
         contentType: 'text/html; charset=utf-8',
-        body: `<!doctype html><html lang="en"><head><style>body{font:18px system-ui;margin:32px;max-width:850px}textarea{display:block;width:95%;min-height:440px;margin:16px 0}button{margin:8px;padding:12px}</style></head><body><div id="root">${renderToString(React.createElement(NativeCvAbout, props))}</div><script>globalThis.fixtureProps=${JSON.stringify(props).replaceAll('<', '\\u003c')};globalThis.fixtureDelay=${options.delay ?? 100};globalThis.fixtureInputs=0;globalThis.fixtureSaves=0;globalThis.fixtureOpeners=0;globalThis.fixtureCancels=0;</script><script src="/fixture.js"></script></body></html>`,
+        body: `<!doctype html><html lang="en"><head><style>body{font:18px system-ui;margin:32px;max-width:850px}textarea{display:block;width:95%;min-height:440px;margin:16px 0}button{margin:8px;padding:12px}</style></head><body>${managed ? '<div data-qa="mainmenu_applicantProfilePage">Fixture account</div>' : ''}<div id="root">${renderToString(React.createElement(NativeCvAbout, props))}</div><script>globalThis.fixtureProps=${JSON.stringify(props).replaceAll('<', '\\u003c')};globalThis.fixtureDelay=${options.delay ?? 100};globalThis.fixtureInputs=0;globalThis.fixtureSaves=0;globalThis.fixtureOpeners=0;globalThis.fixtureCancels=0;</script><script src="/fixture.js"></script></body></html>`,
       });
     });
     const open = async (next = {}) => {
       options = next;
       await provider.goto(`https://hh.ru/resume/${next.hash ?? hash}`);
     };
-    await open();
+    if (!managed) {
+      await open();
+    }
     const attach = async () => {
       counters.attached++;
       const commander = makeBrowserCommander({

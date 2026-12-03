@@ -8,6 +8,7 @@
 - [x] Derive alias spellings from the current private vacancy archive and catalog when building the bilingual review. Verify fresh archive changes and exclude ambiguous spellings.
 - [x] Surface alternate spellings for technologies already evidenced in the original search résumé before application entry. Treat the independent setting consistently across CLI, Lino, batches and the application panel.
 - [x] Verify the application-driven About draft and owner Save in an explicitly selected existing editor slot while the exact application review remains active. Check independent ownership, both Lino encodings, reload and refusal of a shared profile. See [separate editor evidence](application-resume-comparison.md#prepare-in-an-existing-separate-browser).
+- [x] Open a dedicated editor for the exact reviewed About draft with the shared HeadHunter session and independent profile ownership. Cover the sign-in wait, cancellation and fresh native Save. See [managed editor evidence](application-resume-comparison.md#open-a-dedicated-editor-from-the-application-review).
 - [ ] Check the exact hosted revision and complete the application-driven alias orchestration and authenticated provider verification.
 
 ### 2026-12-03 HeadHunter private vacancy archive directory (HH03)

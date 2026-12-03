@@ -4,6 +4,7 @@ import { attachCvWatchBrowser } from './cv-watch-browser.js';
 import { jobBrowserProfile } from './browser-profile.js';
 import { defaultStoreDir } from '../storage/app-directory.js';
 import { jobsFailure } from './options.js';
+import { withHhAliasEditor } from './cv-experience-browser.js';
 
 const existingProfile = async (directory) => {
   try {
@@ -51,6 +52,10 @@ export const jobBrowserDependencies = (input) => {
           : {}),
       }),
     cvWatch: { attach, ...input.cvWatch },
-    cvPrepare: { attach, ...input.cvPrepare },
+    cvPrepare: {
+      attach,
+      openEditor: (options) => withHhAliasEditor({ ...options, storeDir }),
+      ...input.cvPrepare,
+    },
   };
 };

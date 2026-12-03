@@ -8,6 +8,7 @@ await serveNativeMcpFixture(
     (fixture = await applicationResumeComparisonFixture(browser, {
       mixedRequirements: process.argv.includes('--mixed-requirements'),
       aliasDraft,
+      managedEditor: process.argv.includes('--managed-editor'),
     })),
   async (req) => {
     if (!aliasDraft) {
@@ -21,9 +22,8 @@ await serveNativeMcpFixture(
     }
     return {
       searchUrl: fixture.searchUrl,
-      nativeSaves: await native.provider.evaluate(
-        () => globalThis.fixtureSaves
-      ),
+      nativeSaves:
+        (await native.provider.evaluate(() => globalThis.fixtureSaves)) ?? 0,
       exportReads: native.exportReads(),
       attached: native.counters.attached,
       detached: native.counters.detached,

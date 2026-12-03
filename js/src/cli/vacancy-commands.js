@@ -192,6 +192,7 @@ export const createVacancyCommands = ({
                       applicationUrl: args['application-url'],
                       applicationRequestId: args['application-request-id'],
                       editorBrowserSlot: args['editor-browser-slot'],
+                      openEditor: typedFlag(args, 'open-editor', 'boolean'),
                       ...(operation === 'resume-export' &&
                         args.resumes !== undefined && {
                           resumes: String(args.resumes)

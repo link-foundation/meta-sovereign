@@ -20,6 +20,7 @@ const verifyAliasDraft = async (
     draft.locator(`[data-application-alias-action="${name}"]`);
   const receipt = (state) =>
     draft.locator(`[data-cv-preparation-state="${state}"]`);
+  const managed = separate === 'managed';
   await command('review').click();
   await draft.getByText(/Close this application review or choose/u).waitFor();
   assert.equal(await command('prepare').isDisabled(), true);
@@ -28,7 +29,10 @@ const verifyAliasDraft = async (
     await draft.locator('pre').last().textContent(),
     /PostgreSQL \(Postgres\)/u
   );
-  if (separate) {
+  if (managed) {
+    assert.equal(native.provider.url(), 'about:blank');
+    await shot('review', aliases);
+  } else if (separate) {
     const slot = draft.locator('[data-application-alias-editor-slot]');
     await slot.fill('jobs');
     assert.equal(await command('prepare').isDisabled(), true);
@@ -39,12 +43,13 @@ const verifyAliasDraft = async (
     await controls.close(owned);
     assert.equal(await action('close').isDisabled(), true);
   }
-  await command('prepare').click();
+  await command(managed ? 'open-editor' : 'prepare').click();
   await receipt('awaiting-save').waitFor();
   if (separate) {
     assert.equal(await action('close').isEnabled(), true);
     assert.equal(owned.isClosed(), false);
-    assert.match(await receipt('awaiting-save').innerText(), /cv-editor/u);
+    const state = await receipt('awaiting-save').innerText();
+    assert(state.includes(managed ? 'cv-aliases' : 'cv-editor'));
     await shot('awaiting', aliases);
   }
   assert.equal(
@@ -97,13 +102,15 @@ export const verifyNativeApplicationResumeComparison = async (
     aliasDraft = !before && !previousClassifier && !beforeAliases,
     aliasDraftBefore = false,
     aliasDraftScreenshots,
-    separateAliasEditor = true,
+    separateAliasEditor = 'managed',
     separateAliasEditorBefore = false,
   } = {}
 ) => {
   const fixture = await applicationResumeComparisonFixture(browser, {
     mixedRequirements,
     aliasDraft: aliasDraft && !aliasDraftBefore,
+    managedEditor:
+      separateAliasEditor === 'managed' && !separateAliasEditorBefore,
   });
   const controls = applicationPanelBrowser(fixture);
   const { page, panel, action } = controls;
@@ -119,7 +126,9 @@ export const verifyNativeApplicationResumeComparison = async (
     if (separateAliasEditorBefore) {
       await routePublishedWebBundle(
         page,
-        'cc84f0fa31522b797ac747fc08c327d8e57a0530',
+        separateAliasEditorBefore === 'managed'
+          ? 'a74b5da6cf0570da6760cebfb7761251598c0db0'
+          : 'cc84f0fa31522b797ac747fc08c327d8e57a0530',
         [
           'js/src/web/application-alias-review-view.js',
           'js/src/web/locales/en-application.js',
@@ -214,12 +223,17 @@ export const verifyNativeApplicationResumeComparison = async (
       const alias = aliases.locator('[data-application-alias-review]');
       await alias.locator('[data-application-alias-action="review"]').click();
       await alias
-        .getByText(
-          'Close this application review before opening the CV editor.'
-        )
+        .locator('[data-application-alias-action="prepare"]')
         .waitFor();
+      const managed = separateAliasEditorBefore === 'managed';
       assert.equal(
         await alias.locator('[data-application-alias-editor-slot]').count(),
+        Number(managed)
+      );
+      assert.equal(
+        await alias
+          .locator('[data-application-alias-action="open-editor"]')
+          .count(),
         0
       );
       assert.equal(

@@ -274,7 +274,8 @@ export const zhVacancy = {
     '未收到的请求已持久取消。其延迟副本无法再准备草稿。尚未确认在平台保存。',
   'cvPrepare.recovery':
     '再次尝试前请恢复准备状态。未知请求仍会阻止准备；请检查现有标签页。',
-  'cvPrepare.starting': '正在连接现有简历标签页…',
+  'cvPrepare.starting': '正在连接简历编辑器…',
+  'cvPrepare.waiting-login': '请在独立的简历窗口中登录 HeadHunter。',
   'cvPrepare.opening': '正在打开原生自我介绍编辑器…',
   'cvPrepare.preparing': '正在准备已审核的文字…',
   'cvPrepare.prepared':

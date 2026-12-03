@@ -113,6 +113,7 @@ export const useCvPreparation = ({ api, values, run }) => {
               ...(options.editorBrowserSlot && {
                 editorBrowserSlot: options.editorBrowserSlot,
               }),
+              ...(options.openEditor && { openEditor: true }),
             }
           : {}),
       });
@@ -128,11 +129,11 @@ export const useCvPreparation = ({ api, values, run }) => {
     canCancel: Boolean(pendingId && !ready),
     ready,
     prepare,
-    prepareApplicationAliases: (review, editorBrowserSlot) =>
+    prepareApplicationAliases: (review, editorOptions) =>
       prepare(review, review.change, {
         reviewKind: 'application-alias',
         observeSave: true,
-        editorBrowserSlot,
+        ...editorOptions,
       }),
     prepareWorkplace: (plan) =>
       prepare(

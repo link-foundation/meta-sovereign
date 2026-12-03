@@ -15,6 +15,7 @@ import { jobBrowserDependencies } from '../src/jobs/browser-dependencies.js';
 import { openBrowserSession } from '../src/cv/browser.js';
 import { createMemoryStore } from '../src/storage/universal.js';
 import { saveBrowserPolicy } from '../src/browser/policy.js';
+import { withHhAliasEditor } from '../src/jobs/cv-experience-browser.js';
 
 const fixture = async (t) => {
   const storeDir = await mkdtemp(path.join(os.tmpdir(), 'ms-job-cookie-'));
@@ -125,6 +126,76 @@ test(
       cvPrepare.attach({ browserSlot: 'cv-editor', sourceBrowserSlot: 'jobs' }),
       { code: 'jobs-cv-browser' }
     );
+  }
+);
+
+test(
+  'the managed alias profile reuses only HeadHunter cookies before navigating the exact CV',
+  { timeout: 5000 },
+  async (t) => {
+    const f = await fixture(t);
+    await f.saved(f.canonical);
+    const cookie = {
+      name: 'fixture',
+      value: 'synthetic',
+      domain: '.hh.ru',
+      path: '/',
+    };
+    const target = 'https://hh.ru/resume/owned-cv';
+    const sourceUrl = 'https://hh.ru/vacancy/123';
+    let url = 'about:blank';
+    let seeded;
+    let launched;
+    let detached = 0;
+    const source = {
+      url: () => sourceUrl,
+      evaluate: async () => ({ signedIn: true }),
+      context: () => ({
+        async cookies(origin) {
+          assert.equal(origin, 'https://hh.ru');
+          return [cookie, { ...cookie, domain: 'other.invalid' }];
+        },
+      }),
+    };
+    const page = {
+      url: () => url,
+      isClosed: () => false,
+      evaluate: async () => ({ ready: true, signedIn: Boolean(seeded) }),
+      context: () => ({
+        pages: () => [page],
+        addCookies: async (value) => {
+          seeded = value;
+        },
+      }),
+      async goto(next) {
+        assert.deepEqual(seeded, [cookie]);
+        assert.equal(next, target);
+        url = next;
+      },
+    };
+    await withHhAliasEditor({
+      storeDir: f.storeDir,
+      sourceSlot: 'jobs',
+      language: 'en',
+      hash: 'owned-cv',
+      signal: new AbortController().signal,
+      phase: () =>
+        assert.fail('an authenticated fixture cannot wait for login'),
+      attach: async ({ profileDir }) => {
+        assert.equal(profileDir, f.canonical);
+        return { page: source, detach: async () => detached++ };
+      },
+      open: async (options) => {
+        launched = options;
+        return { page, detach: async () => detached++ };
+      },
+      run: async (session) => assert.equal(session.page.url(), target),
+    });
+    assert.equal(launched.slot, 'cv-aliases');
+    assert.equal(launched.useCase, 'cv');
+    assert.equal(launched.persistent, true);
+    assert.notEqual(launched.profileDir, f.canonical);
+    assert.equal(detached, 2);
   }
 );
 

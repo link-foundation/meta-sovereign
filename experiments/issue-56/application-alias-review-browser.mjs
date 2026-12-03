@@ -6,7 +6,9 @@ const browser = await chromium.launch({
 });
 try {
   const aliasDraftScreenshots = process.argv[2];
-  const separateAliasEditor = process.argv.includes('--separate-editor');
+  const separateAliasEditor = process.argv.includes('--managed-editor')
+    ? 'managed'
+    : process.argv.includes('--separate-editor');
   await verifyNativeApplicationResumeComparison(browser, {
     aliasDraftBefore: !separateAliasEditor,
     separateAliasEditorBefore: separateAliasEditor,

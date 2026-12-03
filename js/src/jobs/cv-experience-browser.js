@@ -6,7 +6,7 @@ import { acquireStoreLock } from '../storage/store-lock.js';
 import { openBrowserSession } from '../cv/browser.js';
 import { jobBrowserProfile } from './browser-profile.js';
 import { attachHhExperienceCookieSource } from './cv-watch-browser.js';
-import { cvPrepareFailure } from './cv-prepare-record.js';
+import { cvPrepareFailure, HH_ALIAS_EDITOR_SLOT } from './cv-prepare-record.js';
 import { traceCvWatch } from './cv-watch-trace.js';
 import { HH_EXPERIENCE_SLOT } from '../cv/experience-hh-workplace-receipt.js';
 
@@ -138,7 +138,7 @@ const seedHhExperience = async ({ page, attach, check }) => {
   }
 };
 
-const waitForHhExperience = async ({
+const waitForHhCv = async ({
   session,
   target,
   attach,
@@ -199,10 +199,11 @@ const waitForHhExperience = async ({
   }
 };
 
-/** Hold one workspace-owned Experience profile without controlling the source Jobs tab. */
-export const withHhExperienceBrowser = async ({
+const withHhCvBrowser = async ({
   store,
   storeDir = defaultStoreDir(),
+  slot,
+  profileGroup,
   sourceSlot,
   hash,
   language,
@@ -221,8 +222,8 @@ export const withHhExperienceBrowser = async ({
   const profileDir = path.join(
     workspace,
     'browser-profiles',
-    'cv-experience',
-    HH_EXPERIENCE_SLOT
+    profileGroup,
+    slot
   );
   await mkdir(profileDir, { recursive: true, mode: 0o700 });
   if ((await realpath(profileDir)) !== profileDir) {
@@ -235,14 +236,14 @@ export const withHhExperienceBrowser = async ({
     session = await open({
       store,
       platform: 'hh',
-      slot: HH_EXPERIENCE_SLOT,
+      slot,
       useCase: 'cv',
       persistent: true,
       profileDir,
       locale: language === 'ru' ? 'ru-RU' : 'en-US',
       signal,
     });
-    await waitForHhExperience({
+    await waitForHhCv({
       session,
       target: `${HH_ORIGIN}/resume/${encodeURIComponent(hash)}`,
       attach: async () => {
@@ -272,3 +273,18 @@ export const withHhExperienceBrowser = async ({
     }
   }
 };
+
+/** Hold an independently owned profile while the source Jobs tab stays in place. */
+export const withHhExperienceBrowser = (options) =>
+  withHhCvBrowser({
+    ...options,
+    slot: HH_EXPERIENCE_SLOT,
+    profileGroup: 'cv-experience',
+  });
+
+export const withHhAliasEditor = (options) =>
+  withHhCvBrowser({
+    ...options,
+    slot: HH_ALIAS_EDITOR_SLOT,
+    profileGroup: 'cv-aliases',
+  });

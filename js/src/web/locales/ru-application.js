@@ -29,6 +29,7 @@ export const ruApplication = {
   'application.aliasCloseFirst':
     'Закройте просмотр отклика или выберите отдельный, уже открытый слот браузера HeadHunter для резюме.',
   'application.aliasEditorSlot': 'Отдельный слот браузера для редактора резюме',
+  'application.aliasOpenEditor': 'Открыть отдельный редактор резюме',
   'application.aliasPrepare': 'Подготовить раздел «Обо мне» на HeadHunter',
   'application.aliasesTitle':
     'Предлагаемые варианты написания технологий · {title}',

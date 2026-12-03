@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { CvChangeText } from './cv-technology-view.js';
 import { PreparationReceipt } from './cv-prepare-panel.js';
 import { browserName } from '../browser/policy.js';
+import { HH_ALIAS_EDITOR_SLOT } from '../jobs/cv-prepare-record.js';
 
 const el = React.createElement;
 const action = (key, label, onClick, disabled) =>
@@ -78,8 +79,14 @@ const AboutDraft = ({
     action(
       'prepare',
       t('application.aliasPrepare'),
-      () => prepare(review, slot || undefined),
+      () => prepare(review, { editorBrowserSlot: slot || undefined }),
       !canPrepare || (active ? !separate : Boolean(slot) && !separate)
+    ),
+    action(
+      'open-editor',
+      t('application.aliasOpenEditor'),
+      () => prepare(review, { openEditor: true }),
+      !canPrepare || browserSlot === HH_ALIAS_EDITOR_SLOT
     ),
   ]);
 };

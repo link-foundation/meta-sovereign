@@ -28,6 +28,7 @@ export const enApplication = {
   'application.aliasCloseFirst':
     'Close this application review or choose an already open, separate HeadHunter browser slot for the CV.',
   'application.aliasEditorSlot': 'Separate CV editor browser slot',
+  'application.aliasOpenEditor': 'Open a separate CV editor',
   'application.aliasPrepare': 'Prepare About in HeadHunter',
   'application.aliasesTitle': 'Suggested technology spellings · {title}',
   'application.aliasesUnavailable':

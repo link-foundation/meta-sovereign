@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 import {
   applicationFixture,
   applicationInput,
@@ -269,6 +270,77 @@ test('the foreground CLI derives the same About draft by exact request identity'
 });
 
 for (const type of [LINO_TEXT, LINO_BINARY]) {
+  test(
+    `opening an independent editor exposes login and cancellation via ${type}`,
+    { timeout: 5000 },
+    async (t) => {
+      const { application, input, saved } = await setup(t);
+      const admitted = [];
+      application.serviceOptions.cvPrepare = {
+        attach: async () =>
+          assert.fail('the managed editor owns the attachment'),
+        openEditor: async ({ sourceSlot, hash, language, signal, phase }) => {
+          admitted.push({ sourceSlot, hash, language });
+          await phase('waiting-login');
+          await delay(5000, undefined, { signal });
+          assert.fail('the login wait should be cancelled');
+        },
+      };
+      await withApplicationRouteFixture(application, type, async (api) => {
+        const current = await api.vacancyApplicationOpen(input);
+        const identity = {
+          url: current.url,
+          requestId: current.requestId,
+          browserSlot: current.browserSlot,
+        };
+        const { review } = await api.vacancyApplicationAliasReview(
+          identity,
+          current.resumeAliases
+        );
+        const request = {
+          requestId: 'managed-editor',
+          reviewKind: 'application-alias',
+          applicationUrl: identity.url,
+          applicationRequestId: identity.requestId,
+          browserSlot: identity.browserSlot,
+          fingerprint: review.fingerprint,
+          changeId: review.change.id,
+          observeSave: true,
+          openEditor: true,
+        };
+        await assert.rejects(
+          api.vacancyCvPrepare({ ...request, targetId: 'existing' }),
+          { code: 'jobs-cv-options' }
+        );
+        await assert.rejects(
+          api.vacancyCvPrepare({
+            ...request,
+            editorBrowserSlot: 'user-browser',
+          }),
+          { code: 'jobs-cv-options' }
+        );
+        const waiting = await api.vacancyCvPrepare(request);
+        assert.equal(waiting.preparation.openEditor, true);
+        assert.equal(waiting.preparation.editorBrowserSlot, 'cv-aliases');
+        assert.equal(waiting.preparation.state, 'waiting-login');
+        assert.deepEqual(admitted, [
+          {
+            sourceSlot: current.browserSlot,
+            hash: saved.receipt.hash,
+            language: 'en',
+          },
+        ]);
+        const stopped = await api.vacancyCvPrepareCancel(request);
+        assert.equal(stopped.preparation.state, 'observation-stopped');
+        assert.equal(stopped.preparation.providerSaved, false);
+        assert.equal(
+          (await api.vacancyApplicationStatus(identity)).active,
+          true
+        );
+      });
+    }
+  );
+
   test(`an exact About review can use a separate editor or wait for application Close via ${type}`, async (t) => {
     const { application, input, saved } = await setup(t);
     const attached = [];

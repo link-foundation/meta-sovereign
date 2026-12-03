@@ -4,6 +4,7 @@ import { resumeHash } from './resume-list.js';
 import { jobsFailure } from './options.js';
 import { assignmentVacancyUrl } from '../assignments/validation.js';
 
+export const HH_ALIAS_EDITOR_SLOT = 'cv-aliases';
 export const cvPrepareFailure = (code) =>
   jobsFailure(`cv-${code}`, 'Native CV preparation was not confirmed.');
 export const cvPrepareIdentity = (input) => ({
@@ -14,13 +15,43 @@ const recordMatchesChange = (input) =>
   input.changeId?.endsWith(':about') || input.operation === 'add'
     ? input.recordId === undefined
     : typeof input.recordId === 'string' && /^\d{1,100}$/u.test(input.recordId);
+const applicationOptionKeys = [
+  'applicationUrl',
+  'applicationRequestId',
+  'editorBrowserSlot',
+  'openEditor',
+];
+const editorOptions = ({
+  browserSlot = 'jobs',
+  editorBrowserSlot,
+  openEditor,
+  targetId,
+}) => {
+  if (openEditor !== undefined && typeof openEditor !== 'boolean') {
+    throw cvPrepareFailure('options');
+  }
+  const editor =
+    editorBrowserSlot === undefined && openEditor
+      ? HH_ALIAS_EDITOR_SLOT
+      : editorBrowserSlot;
+  if (editor === undefined) {
+    return {};
+  }
+  const slot = browserName(editor);
+  if (
+    slot === browserSlot ||
+    (openEditor && (slot !== HH_ALIAS_EDITOR_SLOT || targetId !== undefined))
+  ) {
+    throw cvPrepareFailure('options');
+  }
+  return {
+    editorBrowserSlot: slot,
+    ...(openEditor && { openEditor: true }),
+  };
+};
 const applicationReviewOptions = (input) => {
   if (input.reviewKind !== 'application-alias') {
-    if (
-      input.applicationUrl !== undefined ||
-      input.applicationRequestId !== undefined ||
-      input.editorBrowserSlot !== undefined
-    ) {
+    if (applicationOptionKeys.some((key) => input[key] !== undefined)) {
       throw cvPrepareFailure('options');
     }
     return {};
@@ -28,18 +59,11 @@ const applicationReviewOptions = (input) => {
   if (input.observeSave !== true || !input.changeId?.endsWith(':about')) {
     throw cvPrepareFailure('options');
   }
-  const editorBrowserSlot =
-    input.editorBrowserSlot === undefined
-      ? undefined
-      : browserName(input.editorBrowserSlot);
-  if (editorBrowserSlot === (input.browserSlot ?? 'jobs')) {
-    throw cvPrepareFailure('options');
-  }
   return {
     reviewKind: 'application-alias',
     applicationUrl: assignmentVacancyUrl(input.applicationUrl),
     applicationRequestId: resumeExportRequestId(input.applicationRequestId),
-    ...(editorBrowserSlot && { editorBrowserSlot }),
+    ...editorOptions(input),
   };
 };
 export const cvPrepareOptions = (input, { stored = false } = {}) => {
@@ -80,6 +104,7 @@ export const cvPrepareOptions = (input, { stored = false } = {}) => {
 };
 const activeStates = [
   'starting',
+  'waiting-login',
   'opening',
   'preparing',
   'awaiting-save',
@@ -186,6 +211,7 @@ const preparedResult = (raw, input) => {
     !validReceipt(raw) ||
     !states.includes(raw.state) ||
     (observationStates.has(raw.state) && !options.observeSave) ||
+    (raw.state === 'waiting-login' && !options.openEditor) ||
     !['ru', 'en'].includes(raw.language) ||
     !raw.changeId.startsWith(`${raw.language}:`) ||
     (raw.code !== null && !/^jobs-[a-z\d-]+$/u.test(raw.code))
@@ -205,6 +231,8 @@ const preparedResult = (raw, input) => {
       'applicationRequestId',
       'editorBrowserSlot',
     ].some((key) => input[key] !== undefined && input[key] !== options[key]) ||
+    (input.openEditor !== undefined &&
+      input.openEditor !== Boolean(options.openEditor)) ||
     (input.operation !== undefined && input.operation !== raw.operation) ||
     (input.observeSave !== undefined &&
       input.observeSave !== Boolean(options.observeSave))

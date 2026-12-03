@@ -81,6 +81,7 @@ export const createCvPrepareService = ({
   run,
   runWithEditor = run,
   attach = attachCvWatchBrowser,
+  openEditor,
   prepare = prepareNativeCvChange,
   observeSave = observeCvPreparationSave,
 }) => {
@@ -162,12 +163,11 @@ export const createCvPrepareService = ({
         const receipt = cvPrepareResult(next);
         await saveTechnologyRecord(store, next);
         record = next;
-        if (state === 'awaiting-save') {
+        if (state === 'awaiting-save' || state === 'waiting-login') {
           observation.admission.resolve(receipt);
         }
       };
       const save = (state, code) => saveState({ state, code });
-      let session;
       lane.current = options.requestId;
       try {
         await save('starting');
@@ -185,10 +185,8 @@ export const createCvPrepareService = ({
                 ])
               : workerSignal;
             signal.throwIfAborted();
-            const change = await cvPrepareSource(
-              { store, artifactRoot, applicationArtifactRoot },
-              options
-            );
+            const sources = { store, artifactRoot, applicationArtifactRoot };
+            const change = await cvPrepareSource(sources, options);
             record = {
               ...record,
               hash: change.hash,
@@ -197,16 +195,7 @@ export const createCvPrepareService = ({
                 : {}),
             };
             signal.throwIfAborted();
-            try {
-              session = await attach(
-                options.editorBrowserSlot
-                  ? {
-                      ...options,
-                      sourceBrowserSlot: options.browserSlot,
-                      browserSlot: options.editorBrowserSlot,
-                    }
-                  : options
-              );
+            const prepareSession = async (session) => {
               signal.throwIfAborted();
               const result = await prepare({
                 session,
@@ -237,12 +226,35 @@ export const createCvPrepareService = ({
                 signal.throwIfAborted();
                 await save('prepared');
               }
+            };
+            if (options.openEditor) {
+              await openEditor({
+                store,
+                sourceSlot: options.browserSlot,
+                hash: change.hash,
+                language: record.language,
+                signal,
+                phase: save,
+                run: async (session) => {
+                  await cvPrepareSource(sources, options);
+                  await prepareSession(session);
+                },
+              });
+              return;
+            }
+            const session = await attach(
+              options.editorBrowserSlot
+                ? {
+                    ...options,
+                    sourceBrowserSlot: options.browserSlot,
+                    browserSlot: options.editorBrowserSlot,
+                  }
+                : options
+            );
+            try {
+              await prepareSession(session);
             } finally {
-              try {
-                await session?.detach();
-              } finally {
-                session = null;
-              }
+              await session.detach();
             }
           },
           options.editorBrowserSlot ? options : undefined
@@ -251,15 +263,17 @@ export const createCvPrepareService = ({
         const code = /^jobs-[a-z\d-]+$/u.test(error.code ?? '')
           ? error.code
           : 'jobs-cv-prepare';
-        const failed = record.state === 'starting' ? 'failed' : 'uncertain';
+        const failed = ['starting', 'waiting-login'].includes(record.state)
+          ? 'failed'
+          : 'uncertain';
         const watching = ['awaiting-save', 'verifying'].includes(record.state);
-        await save(watching ? 'save-unconfirmed' : failed, code);
-      } finally {
-        try {
-          await session?.detach();
-        } finally {
-          lane.current = null;
+        if (record.state === 'waiting-login' && error.name === 'AbortError') {
+          await save('observation-stopped');
+        } else {
+          await save(watching ? 'save-unconfirmed' : failed, code);
         }
+      } finally {
+        lane.current = null;
       }
       return status(options);
     }

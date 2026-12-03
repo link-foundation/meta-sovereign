@@ -21,6 +21,7 @@ export const zhApplication = {
   'application.aliasCloseFirst':
     '请关闭当前申请审核，或为简历选择一个已打开的独立 HeadHunter 浏览器槽位。',
   'application.aliasEditorSlot': '简历编辑器的独立浏览器槽位',
+  'application.aliasOpenEditor': '打开独立的简历编辑器',
   'application.aliasPrepare': '在 HeadHunter 中准备个人简介',
   'application.aliasesTitle': '建议的技术名称写法 · {title}',
   'application.aliasesUnavailable':

@@ -302,7 +302,8 @@ export const enVacancy = {
     'This unreceived request was cancelled durably. A late copy of it cannot prepare a draft. No provider save is confirmed.',
   'cvPrepare.recovery':
     'Recover preparation status before another attempt. An unknown request stays blocked; inspect the existing tab.',
-  'cvPrepare.starting': 'Connecting to the existing CV tab…',
+  'cvPrepare.starting': 'Connecting to the CV editor…',
+  'cvPrepare.waiting-login': 'Sign in to HeadHunter in the separate CV window.',
   'cvPrepare.opening': 'Opening the native About editor…',
   'cvPrepare.preparing': 'Preparing the reviewed text…',
   'cvPrepare.prepared':
