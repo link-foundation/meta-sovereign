@@ -30,6 +30,19 @@ const NO_RECORD = new Set([
   'outbox-unavailable',
 ]);
 
+const confirmedXReceipt = (draft, result) => {
+  const { link, messageId, via } = result ?? {};
+  return draft.source === 'x' &&
+    via === 'api' &&
+    link?.source === 'x' &&
+    link.id === `msg:x:${messageId}` &&
+    link.chat === String(draft.chat) &&
+    link.outgoing === true &&
+    link.delivery === 'sent'
+    ? link
+    : null;
+};
+
 /** Write what happened; returns the run record. */
 export const recordOutcome = async ({
   store,
@@ -43,15 +56,19 @@ export const recordOutcome = async ({
     const at = outcome.outbox?.at ?? nowIso();
     const via = outcome.result?.via;
     const record = runRecord(automation, draft, { status: 'sent', at, via });
+    const xReceipt = confirmedXReceipt(draft, outcome.result);
     try {
-      await store.put(
-        sentMessage(draft, {
-          at,
-          via,
-          automation,
-          receipt: outcome.outbox?.vkReceipt,
-        })
-      );
+      const message = sentMessage(draft, {
+        at,
+        via,
+        automation,
+        receipt: xReceipt ?? outcome.outbox?.vkReceipt,
+      });
+      if (xReceipt) {
+        message.outgoing = xReceipt.outgoing;
+        message.delivery = xReceipt.delivery;
+      }
+      await store.put(message);
       await store.put(record);
     } catch (error) {
       log({ event: 'sent_not_recorded', error: error.message });

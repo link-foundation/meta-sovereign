@@ -20,6 +20,9 @@ export const createXRequest = ({
     const method = init.method ?? 'GET';
     const headers = await auth.headers(url, { ...init, options });
     const mode = auth.status(options).mode;
+    if (method !== 'GET' && method !== 'HEAD') {
+      await options?.beforeIssue?.();
+    }
     trace({ phase: 'begin', method, mode });
     try {
       const result = await requestJson(fetchImpl, url, { ...init, headers });

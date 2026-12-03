@@ -112,7 +112,9 @@ describe('X chat sends are DMs, posts are explicit', () => {
     });
 
   it('replies to a conversation id with /dm_conversations/:id/messages', async () => {
-    const fetchImpl = recorder();
+    const fetchImpl = recorder(() =>
+      reply({ data: { dm_conversation_id: '111-222', dm_event_id: '123' } })
+    );
     await make(fetchImpl).sendMessage({ chat: '111-222', text: 'hi' });
     expect(fetchImpl.calls[0].url.pathname).toBe(
       '/2/dm_conversations/111-222/messages'
@@ -120,7 +122,9 @@ describe('X chat sends are DMs, posts are explicit', () => {
   });
 
   it('starts a DM with a user id only from a participant id', async () => {
-    const fetchImpl = recorder();
+    const fetchImpl = recorder(() =>
+      reply({ data: { dm_conversation_id: '444-555', dm_event_id: '123' } })
+    );
     await make(fetchImpl).sendMessage({ to: '555', text: 'hi' });
     expect(fetchImpl.calls[0].url.pathname).toBe(
       '/2/dm_conversations/with/555/messages'

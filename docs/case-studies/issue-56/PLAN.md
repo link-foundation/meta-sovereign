@@ -2196,4 +2196,5 @@ Native profile persistence follow-up:
 - [x] Route held assignment notices through shared Forms attention and test exact-plan cleanup in both Lino encodings, Chromium, WebKit and the desktop dispatcher. [Reproduction and screenshots](forms-assignment-prerequisite.md#owner-attention-for-a-held-assignment).
 - [x] Preserve assessment actions from imported HeadHunter negotiations, require review and reject stale approval. [Reproduction and screenshots](question-hh-assessment.md).
 - [x] Preserve X URL entities from archive and API messages, require shared review and invalidate stale confirmation. [Reproduction and screenshots](question-x-links.md).
+- [x] Verify X message receipts in text and binary Lino and automated history. Keep unknown delivery reserved and recheck saved consent before the transport write. [Reproduction and tests](x-dm-receipts.md).
 - [ ] Check the exact hosted revision and finish the unchecked authenticated and platform criteria in the [inventory](reference-feature-inventory.md).

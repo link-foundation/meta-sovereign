@@ -18,6 +18,7 @@ import {
 import { createXAuth } from './x-auth.js';
 import { createXPublications } from './x-publication.js';
 import { createXRequest } from './x-request.js';
+import { unknownPublication } from './publication-receipt.js';
 
 const SOURCE = 'x';
 
@@ -185,21 +186,50 @@ const isDmConversationId = (value) => /^\d+(-\d+)?$/.test(String(value ?? ''));
 
 // The endpoint a DM goes to: a conversation id, or a user to start one
 // with. A post thread key is neither (R-Z4).
-const xDmPath = (content, options) => {
+const xDmTarget = (content, options) => {
   const object = typeof content === 'object' && content ? content : {};
   const chat = options.conversationId ?? object.conversationId ?? object.chat;
   const participant =
     options.participantId ?? object.participantId ?? object.to;
   if (isDmConversationId(chat)) {
-    return `/2/dm_conversations/${chat}/messages`;
+    return { path: `/2/dm_conversations/${chat}/messages`, chat: String(chat) };
   }
-  if (isDmConversationId(participant)) {
-    return `/2/dm_conversations/with/${participant}/messages`;
+  if (/^\d+$/u.test(String(participant ?? ''))) {
+    return {
+      path: `/2/dm_conversations/with/${participant}/messages`,
+      participant: String(participant),
+    };
   }
   throw codedError(
     `x chat "${chat ?? participant ?? ''}" is not a DM conversation; X has no API to reply to a post thread here`,
     'unsupported-chat'
   );
+};
+
+const xDmReceipt = (raw, target, text) => {
+  const { dm_conversation_id: chat, dm_event_id: messageId } = raw?.data ?? {};
+  if (
+    typeof chat !== 'string' ||
+    !isDmConversationId(chat) ||
+    (target.chat && chat !== target.chat) ||
+    (target.participant &&
+      (!chat.includes('-') || !chat.split('-').includes(target.participant))) ||
+    typeof messageId !== 'string' ||
+    !/^[1-9]\d{0,19}$/u.test(messageId)
+  ) {
+    throw unknownPublication('X', 'direct message');
+  }
+  const link = buildMessageLink({
+    source: SOURCE,
+    externalId: messageId,
+    chat,
+    sender: 'me',
+    body: text,
+    timestamp: new Date().toISOString(),
+    outgoing: true,
+    delivery: 'sent',
+  });
+  return { ...raw, messageId, link };
 };
 
 export const createXLive = (configuration = {}) => {
@@ -274,8 +304,13 @@ export const createXLive = (configuration = {}) => {
       if (!text) {
         throw codedError('x message text is required', 'bad-draft');
       }
-      const path = xDmPath(content, options);
-      return request(path, { method: 'POST', body: { text } }, options);
+      const target = xDmTarget(content, options);
+      const raw = await request(
+        target.path,
+        { method: 'POST', body: { text } },
+        options
+      );
+      return xDmReceipt(raw, target, text);
     },
     /** Broadcast: a public post. Anything addressed to a chat is a DM. */
     async post(content, options = {}) {
