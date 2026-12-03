@@ -9,6 +9,10 @@ import {
   applicationRouteSettings,
   matchingApplicationRoute,
 } from './application-route-settings.js';
+import {
+  applicationInsightSettings,
+  matchingApplicationInsights,
+} from './application-insight-settings.js';
 import { applicationConfirmationPolicy } from './application-confirmations.js';
 import { applicationAnswerContext } from './application-answer-context.js';
 import { browserUnreadId } from '../automation/question-unread-identity.js';
@@ -183,12 +187,7 @@ const settingsView = (options) => ({
   ...(options.review.vacancyPreviewSeconds === undefined
     ? {}
     : { vacancyPreviewSeconds: options.review.vacancyPreviewSeconds }),
-  ...(options.review.collectVacancies === undefined
-    ? {}
-    : { collectVacancies: options.review.collectVacancies }),
-  ...(options.review.compareResume === undefined
-    ? {}
-    : { compareResume: options.review.compareResume }),
+  ...applicationInsightSettings(options.review),
   ...(options.review.autoAnswerViewedVacancy === undefined
     ? {}
     : { autoAnswerViewedVacancy: options.review.autoAnswerViewedVacancy }),
@@ -300,8 +299,7 @@ const validatePublicBatch = (row, input) => {
 };
 const matchesPublicIdentity = (row, input) =>
   matchingApplicationRoute(row.settings, input) &&
-  (row.settings?.compareResume === undefined ||
-    typeof row.settings.compareResume === 'boolean') &&
+  matchingApplicationInsights(row.settings, input) &&
   (input?.requestId === undefined || input.requestId === row.requestId) &&
   (input?.browserSlot === undefined || input.browserSlot === row.browserSlot) &&
   (input?.discoveryRequestId === undefined ||
@@ -313,12 +311,7 @@ const matchesPublicIdentity = (row, input) =>
         Boolean(row.settings?.[key]) ===
           (input[key] && !row.settings?.supervised && !row.settings?.testMode))
   ) &&
-  [
-    'vacancyPreviewSeconds',
-    'chatWatchWaiting',
-    'collectVacancies',
-    'compareResume',
-  ].every(
+  ['vacancyPreviewSeconds', 'chatWatchWaiting'].every(
     (name) =>
       input?.[name] === undefined || input[name] === row.settings?.[name]
   );
@@ -338,8 +331,7 @@ export const applicationBatchResult = (raw, input) => {
       raw.application.url !== row.currentUrl ||
       raw.application.requestId !== row.requestId ||
       raw.application.browserSlot !== row.browserSlot ||
-      (row.settings.compareResume !== undefined &&
-        raw.application.compareResume !== row.settings.compareResume)
+      !matchingApplicationInsights(raw.application, row.settings)
     ) {
       throw fail('batch-recovery');
     }

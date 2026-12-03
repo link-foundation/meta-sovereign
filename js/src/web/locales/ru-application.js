@@ -30,6 +30,9 @@ export const ruApplication = {
   'application.comparison.preferredMissing': 'Нет в резюме, желательные',
   'application.comparison.otherMissing': 'Нет в резюме, прочие',
   'application.comparisonNone': 'Нет',
+  'application.vacancyInsights': 'Анализ вакансии',
+  'application.vacancyInsightsOff':
+    'Анализ вакансии отключён. Описание остаётся в памяти на время проверки.',
   'application.collectVacancies': 'Сохранять собранные описания вакансий',
   'application.collectionHint':
     'Если выключено, описания остаются в памяти текущего запуска и не попадают в журнал откликов. После перезапуска восстановить их нельзя. Ранее сохранённые описания сохраняются.',

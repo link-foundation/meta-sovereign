@@ -29,6 +29,9 @@ export const hiApplication = {
   'application.comparison.preferredMissing': 'वांछनीय और अनुपस्थित',
   'application.comparison.otherMissing': 'अन्य उल्लिखित और अनुपस्थित',
   'application.comparisonNone': 'कोई नहीं',
+  'application.vacancyInsights': 'पद का विश्लेषण',
+  'application.vacancyInsightsOff':
+    'पद का विश्लेषण बंद है। समीक्षा के दौरान विवरण मेमोरी में रहता है।',
   'application.collectVacancies': 'एकत्र किए गए पदों के विवरण सहेजें',
   'application.collectionHint':
     'बंद होने पर विवरण इस रन की मेमोरी में रहते हैं और आवेदन जर्नल में नहीं लिखे जाते। रीस्टार्ट के बाद वे वापस नहीं मिलेंगे। पहले सहेजे गए विवरण बने रहते हैं।',

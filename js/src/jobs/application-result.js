@@ -22,6 +22,7 @@ import { applicationSalaryDecision } from './application-salary.js';
 import { validVacancyPreviewSeconds } from './application-preview-settings.js';
 import { matchingApplicationRoute } from './application-route-settings.js';
 import { validApplicationResumeComparison } from './application-resume-comparison-data.js';
+import { matchingApplicationInsights } from './application-insight-settings.js';
 
 export const applicationStates = [
   'opening',
@@ -66,8 +67,6 @@ const identity = (raw, input) =>
 const supervised = (raw) =>
   (raw.vacancyPreviewSeconds === undefined ||
     validVacancyPreviewSeconds(raw.vacancyPreviewSeconds)) &&
-  (raw.collectVacancies === undefined ||
-    typeof raw.collectVacancies === 'boolean') &&
   (raw.autoAnswerViewedVacancy === undefined ||
     typeof raw.autoAnswerViewedVacancy === 'boolean') &&
   (raw.supervised === undefined || typeof raw.supervised === 'boolean') &&
@@ -241,9 +240,7 @@ const validReceiptContext = (raw, input) =>
   matchingApplicationRoute(raw, input) &&
   (input.vacancyPreviewSeconds === undefined ||
     raw.vacancyPreviewSeconds === input.vacancyPreviewSeconds) &&
-  (input.collectVacancies === undefined ||
-    (typeof input.collectVacancies === 'boolean' &&
-      raw.collectVacancies === input.collectVacancies)) &&
+  matchingApplicationInsights(raw, input) &&
   ['autoSendExactAnswers', 'autoReuseAnswers'].every(
     (key) =>
       input[key] === undefined ||
@@ -268,7 +265,7 @@ export const applicationResult = (raw, input) => {
     if (!validReceiptContext(raw, input)) {
       fail();
     }
-    if (!validApplicationResumeComparison(raw, input)) {
+    if (!validApplicationResumeComparison(raw)) {
       fail();
     }
     applicationConfirmations(raw.confirmations);

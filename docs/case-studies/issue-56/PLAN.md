@@ -1,3 +1,10 @@
+### 2026-12-03 HeadHunter vacancy insights switch (HH03)
+
+- [x] Reproduce the ignored master setting in the foreground command and both Lino encodings.
+- [x] Freeze the master and effective child settings in single and batch receipts, with legacy signatures retained.
+- [x] Keep the native description available for the application preview while turning off application-time caching and analysis.
+- [ ] Check hosted browser coverage and complete the cache-directory, verified alias update and authenticated cases.
+
 ### 2026-12-03 Mixed vacancy requirements (HH03)
 
 - [x] Reproduce the dropped required clauses in the published comparison matcher.

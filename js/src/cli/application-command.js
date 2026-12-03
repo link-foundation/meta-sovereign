@@ -15,6 +15,7 @@ import {
   applicationRouteConfiguration,
   vacancyCollectionConfiguration,
   applicationComparisonConfiguration,
+  applicationInsightConfiguration,
 } from './application-configuration.js';
 import {
   applicationBatchCommand,
@@ -65,6 +66,7 @@ const commandInput = async (args, configuration) => {
       args,
       configuration
     ),
+    vacancyInsights: await applicationInsightConfiguration(args, configuration),
     supervised: boolean(args, 'supervised'),
     confirmations:
       args.confirm === undefined

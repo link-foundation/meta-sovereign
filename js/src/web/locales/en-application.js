@@ -29,6 +29,9 @@ export const enApplication = {
   'application.comparison.preferredMissing': 'Preferred and absent',
   'application.comparison.otherMissing': 'Other mentions absent',
   'application.comparisonNone': 'None',
+  'application.vacancyInsights': 'Vacancy insights',
+  'application.vacancyInsightsOff':
+    'Vacancy insights are off. The description stays in memory during the review.',
   'application.collectVacancies': 'Keep collected vacancy descriptions',
   'application.collectionHint':
     'When off, descriptions stay in memory for this run and are omitted from the application journal. They cannot be recovered after restart. Existing saved descriptions are kept.',

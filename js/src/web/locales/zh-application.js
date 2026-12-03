@@ -23,6 +23,9 @@ export const zhApplication = {
   'application.comparison.preferredMissing': '缺少的优先技术',
   'application.comparison.otherMissing': '缺少的其他技术',
   'application.comparisonNone': '无',
+  'application.vacancyInsights': '职位分析',
+  'application.vacancyInsightsOff':
+    '职位分析已关闭。职位描述仅在审核期间保留在内存中。',
   'application.collectVacancies': '保存已收集的职位描述',
   'application.collectionHint':
     '关闭后，描述仅保留在本次运行的内存中，不会写入申请日志。重启后无法恢复。之前保存的描述将保留。',

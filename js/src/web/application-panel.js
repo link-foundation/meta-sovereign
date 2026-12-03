@@ -81,10 +81,17 @@ const Settings = ({ application, disabled, t }) => {
     el(ApplicationPreviewSettings, { key: 'preview', options, setOptions, t }),
     el(ApplicationRouteSettings, { key: 'route', options, setOptions, t }),
     check(
+      'vacancyInsights',
+      t('application.vacancyInsights'),
+      options.vacancyInsights !== false,
+      (value) => update('vacancyInsights', value)
+    ),
+    check(
       'collectVacancies',
       t('application.collectVacancies'),
       options.collectVacancies !== false,
-      (value) => update('collectVacancies', value)
+      (value) => update('collectVacancies', value),
+      options.vacancyInsights === false
     ),
     el(
       'p',
@@ -95,7 +102,8 @@ const Settings = ({ application, disabled, t }) => {
       'compareResume',
       t('application.compareResume'),
       options.compareResume !== false,
-      (value) => update('compareResume', value)
+      (value) => update('compareResume', value),
+      options.vacancyInsights === false
     ),
     check(
       'autoAnswerViewedVacancy',

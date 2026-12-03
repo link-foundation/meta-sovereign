@@ -17,6 +17,7 @@ import {
   applicationSalaryOptions,
 } from './application-salary.js';
 import { applicationResumeUrl } from './application-location.js';
+import { applicationInsightSettings } from './application-insight-settings.js';
 import {
   applicationRouteSettings,
   applicationRouteView,
@@ -57,6 +58,7 @@ const validateApplicationFlags = (input) => {
       'autoAnswerViewedVacancy',
       'collectVacancies',
       'compareResume',
+      'vacancyInsights',
     ].some(
       (name) => input[name] !== undefined && typeof input[name] !== 'boolean'
     ) ||
@@ -84,10 +86,6 @@ const feedbackSettings = (input) =>
   input.autoAnswerViewedVacancy === undefined
     ? {}
     : { autoAnswerViewedVacancy: input.autoAnswerViewedVacancy };
-const collectionSettings = (input) =>
-  input.collectVacancies === undefined
-    ? {}
-    : { collectVacancies: input.collectVacancies };
 const formSettings = (input, url) => {
   if (input.formUrl === undefined) {
     return {};
@@ -129,10 +127,7 @@ export const applicationSettings = (input, { legacy = false } = {}) => {
     ...(input.supervised === true ? { supervised: true } : {}),
     ...languageSettings(input, legacy),
     ...feedbackSettings(input),
-    ...collectionSettings(input),
-    ...(input.compareResume === undefined
-      ? {}
-      : { compareResume: input.compareResume }),
+    ...applicationInsightSettings(input),
     ...applicationPreviewOptions(input),
     ...applicationRouteSettings(input),
     ...(input.confirmations === undefined
@@ -253,6 +248,9 @@ export const applicationView = (record) => {
     autoAnswerViewedVacancy: record.options.autoAnswerViewedVacancy !== false,
     collectVacancies: record.options.collectVacancies !== false,
     compareResume: record.options.compareResume !== false,
+    ...(record.options.vacancyInsights === undefined
+      ? {}
+      : { vacancyInsights: record.options.vacancyInsights }),
     ...(record.resumeComparison
       ? { resumeComparison: record.resumeComparison }
       : {}),

@@ -1,12 +1,16 @@
 import React from 'react';
 
 export const ApplicationCollectionReceipt = ({ receipt, t }) => {
-  const state = receipt.testMode
-    ? 'preview'
-    : receipt.collectVacancies === false
-      ? 'memory'
-      : 'enabled';
+  const state =
+    receipt.vacancyInsights === false
+      ? 'insights-off'
+      : receipt.testMode
+        ? 'preview'
+        : receipt.collectVacancies === false
+          ? 'memory'
+          : 'enabled';
   const key = {
+    'insights-off': 'vacancyInsightsOff',
     preview: 'collectionPreview',
     memory: 'collectionMemory',
     enabled: 'collectionEnabled',

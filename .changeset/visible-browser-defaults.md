@@ -1380,3 +1380,6 @@ COLLECT_VACANCIES or the selected Lino settings file (HH03).
 
 Compare the full HeadHunter vacancy with the verified export of the résumé
 from the original search before application entry (HH03).
+
+Allow HeadHunter application reviews and batches to switch off vacancy
+insights while retaining the native preview and application route (HH03).

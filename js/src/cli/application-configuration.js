@@ -87,6 +87,14 @@ export const applicationComparisonConfiguration = (args, configuration) =>
     configuration
   );
 
+export const applicationInsightConfiguration = (args, configuration) =>
+  applicationBooleanConfiguration(
+    args,
+    'vacancy-insights',
+    'VACANCY_INSIGHTS',
+    configuration
+  );
+
 export const applicationPreviewConfiguration = async (
   args,
   { env = process.env, cwd = process.cwd() } = {}

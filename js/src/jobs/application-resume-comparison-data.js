@@ -36,16 +36,8 @@ const coveredTerms = ({
   [...requiredMissing, ...preferredMissing].every((term) =>
     missing.includes(term)
   );
-const matchesComparisonPolicy = (actual, expected) =>
-  (actual === undefined || typeof actual === 'boolean') &&
-  (expected === undefined ||
-    (typeof expected === 'boolean' && actual === expected));
-
-export const validApplicationResumeComparison = (receipt, input) => {
+export const validApplicationResumeComparison = (receipt) => {
   const { compareResume, resumeComparison: comparison, vacancy, url } = receipt;
-  if (!matchesComparisonPolicy(compareResume, input.compareResume)) {
-    return false;
-  }
   if (comparison === undefined || comparison === null) {
     return true;
   }
