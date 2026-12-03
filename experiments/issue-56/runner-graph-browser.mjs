@@ -14,10 +14,13 @@ import {
 const before = process.argv.includes('--before');
 const application = await runnerGraphFixture();
 try {
-  const backend = runnerGraphBackend({ launchFails: true });
+  const backend = runnerGraphBackend({
+    launchFails: true,
+    execute: application.execute,
+  });
   const fixture = await runnerApiFixture({
     backend,
-    overlay: { server: application.target },
+    overlay: { server: application.remote },
   });
   try {
     if (process.argv.includes('--serve')) {

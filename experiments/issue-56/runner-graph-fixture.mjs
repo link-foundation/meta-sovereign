@@ -1,6 +1,7 @@
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { constants } from 'node:fs';
+import { access, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, posix } from 'node:path';
 import { runnerFixture } from './runner-fixture.mjs';
 import { runRunnerCommand } from '../../js/src/server/runner-transport.js';
 
@@ -8,6 +9,8 @@ import { runRunnerCommand } from '../../js/src/server/runner-transport.js';
 export const runnerGraphFixture = async () => {
   const directory = await mkdtemp(join(tmpdir(), 'runner module graph-'));
   const cli = join(directory, 'js', 'bin', 'meta-sovereign.js');
+  const remoteDirectory = '/fixture/remote application';
+  const remoteCli = posix.join(remoteDirectory, 'js/bin/meta-sovereign.js');
   const server = 'js/src/server/index.js';
   const command = 'js/src/cli/index.js';
   const put = (name, content) => writeFile(join(directory, name), content);
@@ -35,6 +38,21 @@ export const runnerGraphFixture = async () => {
     ]);
     return {
       target: { directory, cli },
+      remote: { directory: remoteDirectory, cli: remoteCli },
+      execute: async (target, args, options) => {
+        if (target.directory !== remoteDirectory || !args.includes(remoteCli)) {
+          throw new Error('unexpected runner fixture destination');
+        }
+        if (args[3] === 'runner-application') {
+          await access(cli, constants.R_OK);
+          return { code: 0, stdout: 'readable' };
+        }
+        return runRunnerCommand(
+          { directory },
+          args.map((arg) => (arg === remoteCli ? cli : arg)),
+          options
+        );
+      },
       repair: () =>
         put(
           'js/src/server/required.js',

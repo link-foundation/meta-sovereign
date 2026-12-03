@@ -25,9 +25,9 @@ const using = (fixture, profile = runnerProfile()) =>
 test('a readable CLI with a missing module preserves the running peer', async (t) => {
   const fixture = await runnerGraphFixture();
   t.after(fixture.close);
-  const backend = runnerGraphBackend();
+  const backend = runnerGraphBackend({ execute: fixture.execute });
   const control = createRunnerControl({
-    targets: using(fixture),
+    targets: using({ target: fixture.remote }),
     run: backend.run,
   });
   const result = await control.act('start', 'server');
@@ -70,14 +70,14 @@ test('cancelling an in-flight graph check leaves the current peer untouched', as
   const backend = runnerGraphBackend({
     execute: async (target, args, options) => {
       if (args[1] !== '--input-type=module') {
-        return runRunnerCommand(target, args, options);
+        return fixture.execute(target, args, options);
       }
       abort.abort();
       return { code: 0, stdout: 'loaded' };
     },
   });
   const control = createRunnerControl({
-    targets: using(fixture),
+    targets: using({ target: fixture.remote }),
     run: backend.run,
   });
   const result = await control.act('start', 'server', { signal: abort.signal });

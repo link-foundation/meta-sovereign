@@ -70,9 +70,9 @@ test(
 test('an unloadable runner reports the graph refusal through both Lino encodings and CLI', async (t) => {
   const application = await runnerGraphFixture();
   t.after(application.close);
-  const backend = runnerGraphBackend();
+  const backend = runnerGraphBackend({ execute: application.execute });
   const fixture = await runnerApiFixture({
-    overlay: { server: application.target },
+    overlay: { server: application.remote },
     backend,
   });
   t.after(fixture.close);

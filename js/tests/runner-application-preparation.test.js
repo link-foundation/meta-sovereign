@@ -16,7 +16,6 @@ import {
 } from '../src/cli/runner-profile.js';
 import { createRunnerApplicationPreparation } from '../src/server/runner-application.js';
 import { createRunnerControl } from '../src/server/runner-control.js';
-import { runRunnerCommand } from '../src/server/runner-transport.js';
 import { runnerApplicationFixture } from '../../experiments/issue-56/runner-application-fixture.mjs';
 import { runnerGraphBackend } from '../../experiments/issue-56/runner-graph-fixture.mjs';
 import { runnerProfile } from '../../experiments/issue-56/runner-fixture.mjs';
@@ -26,18 +25,22 @@ import {
 } from '../../experiments/issue-56/runner-docker-fixture.mjs';
 
 const controlled = (selected) => {
-  const fixture = runnerGraphBackend();
+  const fixture = runnerGraphBackend({ execute: selected.execute });
   const profile = runnerProfile();
   const targets = validateRunnerProfile({
     ...profile,
-    server: { ...profile.server, ...selected.target },
+    server: {
+      ...profile.server,
+      ...selected.remote,
+      applicationLock: selected.target.applicationLock,
+    },
   });
   const installs = [];
   const prepareApplication = createRunnerApplicationPreparation({
-    install: ({ host: _host, ...target }, args, options) => {
+    install: (target, args, options) => {
       installs.push(args);
       assert.equal(fixture.state.local, 'running');
-      return runRunnerCommand(target, args, options);
+      return selected.execute(target, args, options);
     },
   });
   return {
@@ -51,91 +54,115 @@ const controlled = (selected) => {
   };
 };
 
-test('explicit Start installs the approved closure once and verifies it before switching', async (t) => {
-  const fixture = await runnerApplicationFixture();
-  t.after(fixture.close);
-  const { directory } = fixture.target;
-  const modules = path.join(directory, 'node_modules');
-  const backend = controlled(fixture);
-  const lock = await readFile(path.join(directory, 'package-lock.json'));
-  assert.equal((await backend.controller.status()).states.local, 'running');
-  await assert.rejects(lstat(modules), { code: 'ENOENT' });
-  assert.equal(backend.installs.length, 0);
-  assert.equal((await backend.controller.act('start', 'server')).ok, true);
-  const link = await readlink(modules);
-  assert.match(
-    link,
-    /^\.meta-sovereign-runner-app\/stage-[^/]+\/node_modules$/
-  );
-  assert.deepEqual(
-    await readFile(path.join(directory, 'package-lock.json')),
-    lock
-  );
-  assert.equal(backend.installs.length, 1);
-  assert.deepEqual(backend.state, { local: 'stopped', server: 'running' });
-  assert.equal((await backend.controller.act('stop', 'server')).ok, true);
-  assert.equal((await backend.controller.act('start', 'server')).ok, true);
-  assert.equal(backend.installs.length, 1);
-  assert.equal(await readlink(modules), link);
-  assert.equal((await backend.controller.act('stop', 'server')).ok, true);
-  await writeFile(
-    path.join(directory, 'package-lock.json'),
-    Buffer.concat([lock, Buffer.from('\n')])
-  );
-  const stale = controlled(fixture);
-  assert.equal(
-    (await stale.controller.act('start', 'server')).code,
-    'runner-application-dependencies-unavailable'
-  );
-  assert.equal(stale.state.local, 'running');
-  assert.equal(await readlink(modules), link);
-});
+const posixInstall = {
+  skip:
+    process.platform === 'win32' &&
+    'Native preparation requires POSIX ownership and permission checks',
+};
 
-test('changed approvals, unauthorized artifact hosts and incomplete source keep the peer active', async (t) => {
-  for (const example of ['changed', 'artifact', 'source']) {
-    await t.test(example, async (subtest) => {
-      const fixture = await runnerApplicationFixture({
-        ...{
-          artifact: { registry: 'https://example.invalid/fake.tgz' },
-          source: { brokenSource: true },
-        }[example],
-      });
-      subtest.after(fixture.close);
-      const { directory } = fixture.target;
-      if (example === 'changed') {
-        fixture.target.applicationLock = '0'.repeat(64);
-      }
-      const backend = controlled(fixture);
-      const result = await backend.controller.act('start', 'server');
-      assert.equal(result.code, 'runner-application-dependencies-unavailable');
-      assert.deepEqual(result.states, { local: 'running', server: 'stopped' });
-      assert.ok(backend.calls.every(([, action]) => action === 'probe'));
-      await assert.rejects(lstat(path.join(directory, 'node_modules')), {
-        code: 'ENOENT',
-      });
-      if (example === 'source') {
-        assert.deepEqual(
-          await readdir(path.join(directory, '.meta-sovereign-runner-app')),
-          []
-        );
-      }
-    });
+test(
+  'explicit Start installs the approved closure once and verifies it before switching',
+  posixInstall,
+  async (t) => {
+    const fixture = await runnerApplicationFixture();
+    t.after(fixture.close);
+    const { directory } = fixture.target;
+    const modules = path.join(directory, 'node_modules');
+    const backend = controlled(fixture);
+    const lock = await readFile(path.join(directory, 'package-lock.json'));
+    assert.equal((await backend.controller.status()).states.local, 'running');
+    await assert.rejects(lstat(modules), { code: 'ENOENT' });
+    assert.equal(backend.installs.length, 0);
+    assert.equal((await backend.controller.act('start', 'server')).ok, true);
+    const link = await readlink(modules);
+    assert.match(
+      link,
+      /^\.meta-sovereign-runner-app\/stage-[^/]+\/node_modules$/
+    );
+    assert.deepEqual(
+      await readFile(path.join(directory, 'package-lock.json')),
+      lock
+    );
+    assert.equal(backend.installs.length, 1);
+    assert.deepEqual(backend.state, { local: 'stopped', server: 'running' });
+    assert.equal((await backend.controller.act('stop', 'server')).ok, true);
+    assert.equal((await backend.controller.act('start', 'server')).ok, true);
+    assert.equal(backend.installs.length, 1);
+    assert.equal(await readlink(modules), link);
+    assert.equal((await backend.controller.act('stop', 'server')).ok, true);
+    await writeFile(
+      path.join(directory, 'package-lock.json'),
+      Buffer.concat([lock, Buffer.from('\n')])
+    );
+    const stale = controlled(fixture);
+    assert.equal(
+      (await stale.controller.act('start', 'server')).code,
+      'runner-application-dependencies-unavailable'
+    );
+    assert.equal(stale.state.local, 'running');
+    assert.equal(await readlink(modules), link);
   }
-});
+);
 
-test('preparation preserves an existing owner-managed dependency directory', async (t) => {
-  const fixture = await runnerApplicationFixture();
-  t.after(fixture.close);
-  const { directory } = fixture.target;
-  const modules = path.join(directory, 'node_modules');
-  await mkdir(modules);
-  const ownerFile = path.join(modules, 'owner-content');
-  await writeFile(ownerFile, 'retained');
-  const backend = controlled(fixture);
-  assert.equal((await backend.controller.act('start', 'server')).ok, false);
-  assert.equal(await readFile(ownerFile, 'utf8'), 'retained');
-  assert.equal(backend.state.local, 'running');
-});
+test(
+  'changed approvals, unauthorized artifact hosts and incomplete source keep the peer active',
+  posixInstall,
+  async (t) => {
+    for (const example of ['changed', 'artifact', 'source']) {
+      await t.test(example, async (subtest) => {
+        const fixture = await runnerApplicationFixture({
+          ...{
+            artifact: { registry: 'https://example.invalid/fake.tgz' },
+            source: { brokenSource: true },
+          }[example],
+        });
+        subtest.after(fixture.close);
+        const { directory } = fixture.target;
+        if (example === 'changed') {
+          fixture.target.applicationLock = '0'.repeat(64);
+        }
+        const backend = controlled(fixture);
+        const result = await backend.controller.act('start', 'server');
+        assert.equal(
+          result.code,
+          'runner-application-dependencies-unavailable'
+        );
+        assert.deepEqual(result.states, {
+          local: 'running',
+          server: 'stopped',
+        });
+        assert.ok(backend.calls.every(([, action]) => action === 'probe'));
+        await assert.rejects(lstat(path.join(directory, 'node_modules')), {
+          code: 'ENOENT',
+        });
+        if (example === 'source') {
+          assert.deepEqual(
+            await readdir(path.join(directory, '.meta-sovereign-runner-app')),
+            []
+          );
+        }
+      });
+    }
+  }
+);
+
+test(
+  'preparation preserves an existing owner-managed dependency directory',
+  posixInstall,
+  async (t) => {
+    const fixture = await runnerApplicationFixture();
+    t.after(fixture.close);
+    const { directory } = fixture.target;
+    const modules = path.join(directory, 'node_modules');
+    await mkdir(modules);
+    const ownerFile = path.join(modules, 'owner-content');
+    await writeFile(ownerFile, 'retained');
+    const backend = controlled(fixture);
+    assert.equal((await backend.controller.act('start', 'server')).ok, false);
+    assert.equal(await readFile(ownerFile, 'utf8'), 'retained');
+    assert.equal(backend.state.local, 'running');
+  }
+);
 
 test('only the exact product path accepts an explicit lock in a saved or CLI profile', () => {
   const profile = runnerProfile();

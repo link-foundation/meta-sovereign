@@ -1,5 +1,9 @@
 # Browser fixture and capability assertions
 
+## Remote runner fixture paths on Windows
+
+The Windows Deno shard on `b3a1ffeb` rejected a native temporary path in the server runner profile. The profile correctly requires POSIX paths for the SSH host, so the API returned 503 and the preparation tests failed during profile validation. The fixture now supplies a POSIX destination and translates that exact destination to its owned temporary checkout only at the simulated transport. Graph verification still starts real Node. The native installation cases require POSIX ownership and permission checks and run on POSIX hosts. Windows still runs the graph, profile, API and Docker contract checks. The local verification passes 19 Node checks and 16 Deno checks with three substeps. [CI failure](https://github.com/link-foundation/meta-sovereign/actions/runs/47180322290/job/144524203152) · [Evidence archive](data/ci-platform-fixtures-b3a1ffe.tar.gz) · [File hashes](data/ci-platform-fixtures-b3a1ffe.tar.sha256.json)
+
 ## HeadHunter vacancy identity and answer text
 
 The Windows Deno shard on `b3a1ffeb` expected a short vacancy card to have no answer context. Since `cd0c7b25`, a verified numeric vacancy ID is kept as evidence for matching the assignment link. The older test expected the entire object to disappear. The regression reproduces locally on Node, and the updated expectation verifies that a short or oversized card retains only vacancy identity and supplies no description or pay. Missing IDs still carry no evidence. The vacancy and question-context checks pass 24 tests each in Node and Deno. [CI failure](https://github.com/link-foundation/meta-sovereign/actions/runs/47180322290/job/144524203152)
