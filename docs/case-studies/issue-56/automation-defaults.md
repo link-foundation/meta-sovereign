@@ -15,6 +15,27 @@ configuration. The server also ignores an injected automation-defaults option.
 Consequently the existing layered runner and appearance settings cannot supply
 the six bot policies.
 
+## Legacy numeric VK references
+
+The configured policy readers accept numeric VK references in older Lino and
+saved lists. In a protected-user list, `id13`, `@id13` and
+`https://m.vk.com/id13?ref=fixture` all refer to user 13. Wall destinations
+and restricted wall destinations accept a negative numeric ID or a
+`club`, `public` or `event` prefix. Commas, semicolons and whitespace may
+separate references. The reader retains recipient types, list limits and the
+saved enabled state. Unresolved screen names, wrong recipient types and
+lookalike hosts cause a configuration refusal.
+
+On `aa6df6d9`, start `serve` or Electron with the global friends list
+`["7", "https://m.vk.com/id11?ref=fixture"]`. Startup rejects the list as
+invalid configuration. The regression checks the same startup paths with three
+layers, confirms five protected users and both normal and restricted wall
+destinations, and checks that wall posting remains paused. Node, Deno and Bun
+each passed 66 targeted cases. No provider request was made.
+[Regression](../../../js/tests/automation-defaults.test.js)
+[Evidence](data/vk-legacy-numeric-config.tar.gz)
+[File hashes](data/vk-legacy-numeric-config.tar.sha256.json)
+
 ## Implementation and precedence
 
 Optional `automations.vk` file defaults now support `online`, `friends`, `cleanup`,

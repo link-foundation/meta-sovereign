@@ -17,7 +17,10 @@ import {
   saveVkOnline,
 } from '../src/automation/vk-online-settings.js';
 import { readVkFriendSettings } from '../src/automation/vk-friends-settings.js';
-import { readVkMaintenanceSettings } from '../src/automation/vk-maintenance-settings.js';
+import {
+  protectedVkFriends,
+  readVkMaintenanceSettings,
+} from '../src/automation/vk-maintenance-settings.js';
 import { wallPolicy } from '../src/automation/vk-wall-settings.js';
 import { vkBirthdaySettings } from '../src/automation/vk-birthday-settings.js';
 import { startServer } from '../src/server/index.js';
@@ -156,6 +159,60 @@ test(
 );
 
 test(
+  'legacy VK numeric references keep protected users and wall destinations across layers',
+  { timeout: 5000 },
+  async () =>
+    fixture(async (f) => {
+      await f.put('global', {
+        vk: {
+          friends: { priorityIds: ['7', 'https://m.vk.com/id11?ref=fixture'] },
+          cleanup: { priorityIds: 'vk.ru/id13; @id11' },
+          wall: {
+            communities: '-21; https://vk.ru/public34',
+            restrictedCommunities: ['event56', 'www.vk.com/club78/#fixture'],
+          },
+        },
+      });
+      await f.put('local', {
+        vk: { birthday: { priorityIds: 'https://vkontakte.ru/id17' } },
+      });
+      const input = formatIndented({
+        id: 'defaults',
+        obj: { vk: { outgoing: { priorityIds: 'id19, 19' } } },
+      });
+      const args = { 'automation-defaults': input };
+      const { automationDefaults } = await startupArguments(args, f);
+      const desktop = await desktopConfiguration(
+        [`--automation-defaults=${input}`],
+        f
+      );
+      assert.deepEqual(desktop.automationDefaults, automationDefaults);
+      const store = configureAutomationSettings(
+        createMemoryStore(),
+        automationDefaults
+      );
+      const cleanup = await readVkMaintenanceSettings(store, 'cleanup');
+      assert.deepEqual(cleanup.priorityIds, [13, 11]);
+      assert.deepEqual(
+        new Set(await protectedVkFriends(store, cleanup)),
+        new Set([7, 11, 13, 17, 19])
+      );
+      assert.deepEqual(
+        (await readVkFriendSettings(store)).priorityIds,
+        [7, 11]
+      );
+      const wall = await wallPolicy.settings(store);
+      assert.equal(wall.communities, '21,34');
+      assert.equal(wall.restrictedCommunities, '56,78');
+      assert.deepEqual(
+        (await vkBirthdaySettings.settings(store)).priorityIds,
+        [17]
+      );
+      assert.equal(wall.enabled, false);
+    })
+);
+
+test(
   'invalid hidden file values and private credentials refuse before store admission',
   { timeout: 5000 },
   async () =>
@@ -177,6 +234,19 @@ test(
         { vk: { online: { everyMinutes: 0 } } },
         { vk: { online: { enabled: 'false' } } },
         { vk: { friends: { priorityIds: { private_fixture: 7 } } } },
+        {
+          vk: {
+            friends: { priorityIds: 'id7 https://vk.com.example.test/id9' },
+          },
+        },
+        { vk: { friends: { priorityIds: 'id7 club9' } } },
+        { vk: { friends: { priorityIds: 'id7 id9007199254740993' } } },
+        {
+          vk: {
+            friends: { priorityIds: 'id7 https://vk.com/private_fixture' },
+          },
+        },
+        { vk: { wall: { communities: 'public7 id9' } } },
         {
           vk: {
             birthday: { messages: { private_fixture: 'private_fixture' } },

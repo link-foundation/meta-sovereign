@@ -2,7 +2,7 @@
 import { saveAcknowledgedRecord } from '../storage/acknowledged-record.js';
 import { createStoreQueue } from '../storage/serialized.js';
 import { readVkFriendStats } from './vk-friend-stats.js';
-import { emptyLegacyList } from './vk-legacy-lists.js';
+import { legacyVkIds } from './vk-legacy-lists.js';
 import { readAutomationSettings } from './configured-settings.js';
 
 export const VK_FRIENDS_JOB = 'provider-job:vk:friends';
@@ -78,18 +78,10 @@ export const readVkFriendSettings = async (store) => {
     priorityIds: legacyFriendPriority(saved.priorityIds),
   });
 };
-// Old Lino settings used null/empty text/an empty bare-key object or a numeric
-// singleton. Normalize only persisted reads; preserve invalid populated shapes
-// for strict refusal rather than silently dropping potentially protected users.
+// Preserve invalid populated shapes for strict validation on persisted reads.
 export const legacyFriendPriority = (value) =>
-  value === null ||
-  value === undefined ||
-  value === '' ||
-  emptyLegacyList(value)
-    ? []
-    : positiveVkId(value)
-      ? [value]
-      : value;
+  legacyVkIds(value, { limit: MAX_FRIEND_PRIORITY, maxLength: 256000 }) ??
+  value;
 export const readVkFriends = async (store, time = Date.now()) => {
   const last = await store.get(VK_FRIENDS_STATE);
   return {

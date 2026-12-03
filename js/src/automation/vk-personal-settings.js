@@ -56,9 +56,11 @@ export const createVkPersonalSettings = (name, spec) => {
     return normalize({
       ...saved,
       ...Object.fromEntries(
-        Object.entries(spec.listFields ?? {}).map(([key, separator]) => [
+        Object.entries(spec.listFields ?? {}).map(([key, format]) => [
           key,
-          legacyTextList(saved[key], separator),
+          typeof format === 'function'
+            ? format(saved[key])
+            : legacyTextList(saved[key], format),
         ])
       ),
       priorityIds: legacyFriendPriority(saved.priorityIds),

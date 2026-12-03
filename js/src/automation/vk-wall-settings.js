@@ -1,5 +1,6 @@
 import { createVkPersonalSettings } from './vk-personal-settings.js';
 import { positiveVkId } from './vk-friends-settings.js';
+import { legacyVkIds } from './vk-legacy-lists.js';
 import { vkNativeAttachments } from '../sources/vk-native-attachment.js';
 
 export const wallFields = {
@@ -65,13 +66,19 @@ const messageDefaults = {
   marker: 'Add me as a friend',
   restrictedMessage: wallMessages[0],
 };
+const legacyWallCommunities = (value) =>
+  legacyVkIds(value, {
+    community: true,
+    limit: 100,
+    maxLength: wallTextFields.communities,
+  })?.join(',') ?? value;
 export const wallPolicy = createVkPersonalSettings('wall', {
   fields: wallFields,
   textFields: wallTextFields,
   booleans: wallBooleans,
   listFields: {
-    communities: ',',
-    restrictedCommunities: ',',
+    communities: legacyWallCommunities,
+    restrictedCommunities: legacyWallCommunities,
     messages: '\n',
     attachments: ',',
   },
