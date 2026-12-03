@@ -34,6 +34,13 @@ export const verifyCvPreparationObservation = async (
     await select();
     await start();
     await state('awaiting-save').waitFor({ timeout: 8000 });
+    await provider.locator('[data-qa="resume-partial-edit-cancel"]').click();
+    await state('owner-cancelled').waitFor({ timeout: 8000 });
+    assert.equal(await count(), 0);
+    await f.open();
+
+    await start();
+    await state('awaiting-save').waitFor({ timeout: 8000 });
     assert.equal(
       await provider.locator('textarea').inputValue(),
       f.change.after
@@ -62,13 +69,15 @@ export const verifyCvPreparationObservation = async (
     await state('saved').waitFor({ timeout: 5000 });
     await shot('after');
 
-    await f.open();
-    await select();
+    const attachments = f.counters.attached;
     await start();
-    await state('awaiting-save').waitFor({ timeout: 8000 });
-    await provider.locator('[data-qa="resume-partial-edit-cancel"]').click();
-    await state('owner-cancelled').waitFor({ timeout: 8000 });
-    assert.equal(await count(), 0);
+    await state('failed').waitFor({ timeout: 8000 });
+    assert.match(
+      await state('failed').textContent(),
+      /jobs-technology-cv-refresh/u
+    );
+    assert.equal(f.counters.attached, attachments);
+    assert.equal(await count(), 1);
     assert.equal(f.counters.attached, f.counters.detached);
     assert.deepEqual(f.errors, []);
     return {

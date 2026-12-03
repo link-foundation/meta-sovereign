@@ -5,7 +5,10 @@ import {
   technologyFailure,
 } from './technology-catalog.js';
 import { sanitizedResumeCv } from './resume-cv.js';
-import { verifiedTechnologyCv } from './technology-cv.js';
+import {
+  requireFreshBilingualSources,
+  verifiedTechnologyCv,
+} from './technology-cv.js';
 import { confirmedTechnologyAnalysis } from './technology-result.js';
 import { buildCvTechnologyReview } from './cv-technology-review.js';
 import {
@@ -69,6 +72,7 @@ const currentSources = async (options, input) => {
   ) {
     throw technologyFailure('resume');
   }
+  await requireFreshBilingualSources(options.store, input.browserSlot, sources);
   return sources;
 };
 export const createCvTechnologyService = ({

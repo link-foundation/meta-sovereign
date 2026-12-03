@@ -140,3 +140,13 @@ export const cvSnapshotsResult = (raw, input = {}) => {
   }
   return { browserSlot, snapshots };
 };
+
+export const storedCvSnapshots = async (store, browserSlot) => {
+  const row = await store.get(`jobs-cv-snapshots:${browserSlot}`);
+  if (row && row.version !== 1) {
+    throw jobsFailure('cv-state', 'Saved CV snapshots were not confirmed.');
+  }
+  return cvSnapshotsResult(row ?? { browserSlot, snapshots: [] }, {
+    browserSlot,
+  });
+};

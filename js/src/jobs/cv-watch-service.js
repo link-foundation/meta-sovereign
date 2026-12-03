@@ -3,7 +3,7 @@ import { readCvSavedExports } from './cv-watch-export.js';
 import {
   cvWatchOptions,
   cvWatchResult,
-  cvSnapshotsResult,
+  storedCvSnapshots,
 } from './cv-watch-record.js';
 import { ownCvWatch } from './cv-watch-owner.js';
 import { saveTechnologyRecord } from './technology-storage.js';
@@ -150,15 +150,7 @@ export const createCvWatchService = ({
       }
       return status(input);
     },
-    'cv-snapshots': async (input) => {
-      const browserSlot = browserName(input.browserSlot ?? 'jobs');
-      const row = await store.get(`jobs-cv-snapshots:${browserSlot}`);
-      if (row && row.version !== 1) {
-        throw jobsFailure('cv-state', 'Saved CV snapshots were not confirmed.');
-      }
-      return cvSnapshotsResult(row ?? { browserSlot, snapshots: [] }, {
-        browserSlot,
-      });
-    },
+    'cv-snapshots': (input) =>
+      storedCvSnapshots(store, browserName(input.browserSlot ?? 'jobs')),
   };
 };

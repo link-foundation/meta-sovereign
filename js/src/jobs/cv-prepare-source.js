@@ -1,6 +1,9 @@
 import { confirmedCvTechnologyReview } from './cv-technology-result.js';
 import { storedTechnologyCatalog } from './technology-catalog.js';
-import { verifiedTechnologyCv } from './technology-cv.js';
+import {
+  requireFreshBilingualSources,
+  verifiedTechnologyCv,
+} from './technology-cv.js';
 import { modelFingerprint } from '../automation/answer-model-context.js';
 import { sanitizedResumeCv } from './resume-cv.js';
 import { cvPrepareFailure } from './cv-prepare-record.js';
@@ -59,5 +62,6 @@ export const cvPrepareSource = async ({ store, artifactRoot }, input) => {
       throw cvPrepareFailure('conflict');
     }
   }
+  await requireFreshBilingualSources(store, input.browserSlot, review.sources);
   return change;
 };

@@ -13,3 +13,9 @@ The parent review could prepare About and report **Draft prepared**. The first a
 - [Parent preparation](../../screenshots/issue-56-cv-observe-save/before.png), [awaiting the owner](../../screenshots/issue-56-cv-observe-save/awaiting.png), and [confirmed readback after reload](../../screenshots/issue-56-cv-observe-save/after.png) use the same local reviewed CV and synthetic provider.
 
 HH03 and HH19 retain the remaining pinned bilingual alias orchestration, staged per-field replanning and authenticated verification. Native evidence in this case study comes from an isolated fixture.
+
+## Refreshing a bilingual review
+
+A verified Save for either selected CV makes the two original exports too old for another draft, review acknowledgement, or provider preparation. Export both selected CVs after the Save and generate a new review. The cached review remains available with its original fingerprint and selection. Saves for another CV or browser slot leave it usable.
+
+Run `node --test --test-concurrency=1 js/tests/cv-technology-freshness.test.js` to reproduce the previous service accepting stale evidence. The regression verifies that a mixed old and fresh pair is rejected, both newer exports can produce a new review, the owner's edited text is retained, and a refused preparation never attaches to a browser. The hosted Chromium scenario also attempts to reuse a review after an actual native fixture Save and reload, verifies the refusal, and checks that no browser is attached again.

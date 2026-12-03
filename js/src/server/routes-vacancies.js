@@ -56,6 +56,7 @@ const failureReply = (error) => {
             'jobs-login-close',
             'jobs-stopped',
             'jobs-technology-conflict',
+            'jobs-technology-cv-refresh',
             'jobs-cv-conflict',
             'jobs-choice-conflict',
             'jobs-skip-conflict',
