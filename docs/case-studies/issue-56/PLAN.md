@@ -1,3 +1,10 @@
+### 2026-12-03 Telegram contact destinations in shared question review (QA04)
+
+- [x] Reproduce missing Bot API, MTProto and Desktop-export contact destinations on the published parent.
+- [x] Bind native phone and email entities to stored conversations, reviewed plans and final send checks.
+- [x] Verify Node, Deno, the native Chromium preview and independent phone Playwright. [Reproduction and screenshots](telegram-contact-links.md).
+- [ ] Inspect exact-head hosted results and verify the remaining QA04 provider contexts.
+
 ### 2026-11-24 Reveal confirmed replies from an inactive HeadHunter watch (QA17)
 
 - [x] Reproduce one confirmed send whose output is clipped in each pane direction.

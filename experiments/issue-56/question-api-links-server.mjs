@@ -1,5 +1,8 @@
 import { startQuestionFixtureServer } from '../../js/tests/helpers/question-fixture-server.mjs';
-import { seedApiLinkStore } from './question-api-links-fixture.mjs';
+import {
+  seedApiContactStore,
+  seedApiLinkStore,
+} from './question-api-links-fixture.mjs';
 
 export const questionApiLinksServer = async (seedStore = seedApiLinkStore) => {
   const store = await seedStore();
@@ -41,5 +44,8 @@ export const serveQuestionLinkFixture = (fixture) => {
 };
 
 if (process.argv.includes('--serve') && !process.argv.includes('--email')) {
-  serveQuestionLinkFixture(await questionApiLinksServer());
+  const seed = process.argv.includes('--telegram-contact')
+    ? seedApiContactStore
+    : seedApiLinkStore;
+  serveQuestionLinkFixture(await questionApiLinksServer(seed));
 }

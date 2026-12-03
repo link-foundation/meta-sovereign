@@ -18,10 +18,15 @@ import {
   apiLinkAutomation,
   apiLinkMessage,
   seedApiLinkStore,
+  apiContactTargets,
+  apiContactMessage,
+  apiContactRule,
+  contactQuestion,
+  seedApiContactStore,
 } from '../../experiments/issue-56/question-api-links-fixture.mjs';
 
-const planMessage = (message) =>
-  planAutomation([apiLinkRule, message], apiLinkAutomation, {
+const planMessage = (message, rule = apiLinkRule) =>
+  planAutomation([rule, message], apiLinkAutomation, {
     self: ['me'],
     targets: [{ source: 'telegram', chat: '7' }],
   });
@@ -68,6 +73,53 @@ test('API text, captions, MTProto and actual Desktop imports retain targets in r
     const invalid = await apiLinkMessage(kind, 'http://');
     assert.equal(invalid.body, apiLink.question, kind);
     assert.equal(planMessage(invalid).drafts.length, 0, kind);
+  }
+});
+
+test('Telegram native contact entities freeze the destination and hold approved text for review', async () => {
+  for (const kind of ['bot', 'caption', 'mtproto', 'archive']) {
+    for (const type of ['phone', 'email']) {
+      const message = await apiContactMessage(kind, type);
+      const links = [apiContactTargets[type]];
+      assert.deepEqual(
+        sourceMessageLinkProperties(message),
+        { links },
+        `${kind} ${type}`
+      );
+      const rule = { ...apiContactRule, question: contactQuestion(type) };
+      const [draft] = planMessage(message, rule).drafts;
+      assert.equal(draft.answer.requiresReview, true);
+      assert.deepEqual(draft.answer.turn.messages[0].links, links);
+      const store = createMemoryStore();
+      await store.put(message);
+      assert.equal(
+        (await readChatAnswerInput(store, apiLinkAutomation, draft)).ok,
+        true
+      );
+      await store.put({ ...message, raw: undefined, links: undefined });
+      assert.equal(
+        (await readChatAnswerInput(store, apiLinkAutomation, draft)).code,
+        'answer-changed'
+      );
+    }
+  }
+});
+
+test('invalid native contact ranges and mislabeled text refuse the question turn', async () => {
+  const message = await apiContactMessage();
+  const entity = message.raw.entities[0];
+  for (const invalid of [
+    { ...entity, offset: 0 },
+    { ...entity, length: 1000 },
+    { ...entity, type: 'email' },
+    { ...entity, url: 'https://other.example.test' },
+  ]) {
+    const changed = {
+      ...message,
+      raw: { ...message.raw, entities: [invalid] },
+    };
+    assert.deepEqual(sourceMessageLinkProperties(changed), { links: null });
+    assert.equal(planMessage(changed, apiContactRule).drafts.length, 0);
   }
 });
 
@@ -209,6 +261,11 @@ test(
       store: await seedApiLinkStore(),
       automation: apiLinkAutomation,
       target: apiLink.first,
+    });
+    await assertQuestionLinkSurfaces({
+      store: await seedApiContactStore(),
+      automation: apiLinkAutomation,
+      target: apiContactTargets.phone,
     });
   }
 );

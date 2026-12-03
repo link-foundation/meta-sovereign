@@ -1,4 +1,5 @@
 import { messageLinkProperties } from '../message-link-targets.js';
+import { textReviewTargets } from '../message-links.js';
 import { metaMessageTargets } from './meta-message-links.js';
 import { vkMessageTargets } from './vk-message-links.js';
 import { whatsappMessageTargets } from './whatsapp-message-fields.js';
@@ -46,6 +47,58 @@ const entityRange = ({ offset, length }, body) => {
   return { offset, end };
 };
 
+const telegramContactSchemes = new Map([
+  ['email', 'mailto'],
+  ['MessageEntityEmail', 'mailto'],
+  ['phone', 'tel'],
+  ['phone_number', 'tel'],
+  ['MessageEntityPhone', 'tel'],
+]);
+
+const telegramEntityKinds = new Map([
+  ...telegramContactSchemes,
+  ['text_link', 'hidden'],
+  ['MessageEntityTextUrl', 'hidden'],
+  ['url', 'visible'],
+  ['MessageEntityUrl', 'visible'],
+]);
+
+const telegramSegmentKinds = new Map([
+  ...telegramContactSchemes,
+  ['text_link', 'hidden'],
+  ['link', 'visible'],
+]);
+
+const telegramContactTarget = (scheme, text) => {
+  if (scheme === 'mailto') {
+    if (
+      !/^[^@\s:/]+@[^@\s:/]+$/u.test(text) ||
+      textReviewTargets(text)[0] !== text
+    ) {
+      invalid();
+    }
+    return target(`mailto:${text}`);
+  }
+  const number = text.replace(/[ ().-]/gu, '');
+  if (
+    !/^\+?[\d(][\d ().-]{1,30}[\d)]$/u.test(text) ||
+    !/^\+?\d{3,15}$/u.test(number)
+  ) {
+    invalid();
+  }
+  return target(`tel:${number}`);
+};
+
+const telegramDestination = (kind, text, url) => {
+  if (kind === 'hidden') {
+    return target(url);
+  }
+  if (kind === 'visible') {
+    return text;
+  }
+  return telegramContactTarget(kind, text);
+};
+
 const entityLinks = (entities, text, body) => {
   if (typeof body !== 'string' || body.length > 6000 || text !== body) {
     invalid();
@@ -55,20 +108,19 @@ const entityLinks = (entities, text, body) => {
     if (!entity || typeof entity !== 'object') {
       invalid();
     }
-    const type = entity.type ?? entity.className;
-    const hidden = ['text_link', 'MessageEntityTextUrl'].includes(type);
-    const visible = ['url', 'MessageEntityUrl'].includes(type);
-    if (!hidden && !visible) {
-      if (entity.url !== undefined) {
-        invalid();
-      }
+    const kind = telegramEntityKinds.get(entity.type ?? entity.className);
+    if (entity.url !== undefined && kind !== 'hidden' && kind !== 'visible') {
+      invalid();
+    }
+    if (!kind) {
       continue;
     }
     const { offset, end } = entityRange(entity, body);
+    const part = body.slice(offset, end);
     links.push({
       offset,
       end,
-      url: hidden ? target(entity.url) : body.slice(offset, end),
+      url: telegramDestination(kind, part, entity.url),
     });
   }
   links.sort((a, b) => a.offset - b.offset);
@@ -90,12 +142,12 @@ const segmentLinks = (segments, body) => {
       invalid();
     }
     text += part;
-    if (segment?.type === 'text_link') {
-      links.push(target(segment.href));
-    } else if (segment?.href !== undefined) {
+    const kind = telegramSegmentKinds.get(segment?.type);
+    if (segment?.href !== undefined && kind !== 'hidden') {
       invalid();
-    } else if (segment?.type === 'link') {
-      links.push(part);
+    }
+    if (kind) {
+      links.push(telegramDestination(kind, part, segment.href));
     }
   }
   if (text !== body) {
