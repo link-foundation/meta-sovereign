@@ -77,6 +77,8 @@ Partial QA02 and QA06 include [edited answer history](question-archive-revisions
 
 [Held assignment notices](forms-assignment-prerequisite.md#owner-attention-for-a-held-assignment) reach the shared attention panel, foreground Forms console and desktop notification dispatcher. Both Lino encodings, Chromium and phone Playwright MCP exercise the exact plan and verification cleanup. Authenticated and native platform acceptance remain open for QA24.
 
+[X expanded destinations](question-x-links.md) reach the shared reviewer from archive and API inputs, including exact confirmation, private-link learning refusal and phone-width screenshots. QA04 remains open.
+
 [HeadHunter assessment destinations](question-hh-assessment.md) protect imported negotiation questions and invalidate approvals after action-only changes. Chromium, WebKit and Playwright MCP verify an exact saved answer stays in review. QA04 remains open.
 
 QA19/QA20 also include [Stop during sender preparation](dispatch-stop.md):

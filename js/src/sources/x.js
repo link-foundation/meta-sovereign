@@ -8,6 +8,7 @@
 
 import { buildMessageLink } from './link.js';
 import { xDmsToLinks } from './archive/x-dms.js';
+import { sourceMessageLinkProperties } from './message-text-links.js';
 import {
   contentTarget,
   contentText,
@@ -84,6 +85,7 @@ const xDmToLink = (event) =>
           ''
       ) || null,
     attachments: xDmAttachments(event),
+    ...sourceMessageLinkProperties({ source: SOURCE, raw: event }),
     raw: event,
   });
 
@@ -103,6 +105,7 @@ const xPostToLink = (post) =>
           ''
       ) || null,
     attachments: xPostAttachments(post),
+    ...sourceMessageLinkProperties({ source: SOURCE, raw: post }),
     raw: post,
   });
 
@@ -116,7 +119,7 @@ export const xUpdatesToLinks = (payload) => {
 // Without these X returns only id and event_type for a DM event (R-Z4).
 const DM_FIELDS = {
   'dm_event.fields':
-    'id,event_type,text,created_at,sender_id,dm_conversation_id,attachments,referenced_tweets,participant_ids',
+    'id,event_type,text,created_at,sender_id,dm_conversation_id,attachments,entities,referenced_tweets,participant_ids',
   expansions:
     'sender_id,participant_ids,referenced_tweets.id,attachments.media_keys',
   'user.fields': 'username,name',
@@ -160,7 +163,7 @@ const xPullRequests = (options, configuredUserId) => {
       path: `/2/users/${userId}/mentions`,
       search: {
         ...search,
-        'tweet.fields': 'created_at,author_id,conversation_id',
+        'tweet.fields': 'created_at,author_id,conversation_id,entities',
       },
     };
   };
@@ -317,6 +320,7 @@ export const xSource = {
           chat: 'wall:self',
           body: tw.full_text ?? tw.text ?? '',
           timestamp: tw.created_at,
+          ...sourceMessageLinkProperties({ source: SOURCE, raw: tw }),
           raw: tw,
         })
       );

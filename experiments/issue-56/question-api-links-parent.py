@@ -37,6 +37,11 @@ if "--hh-assessment" in sys.argv:
     kind = "hh-assessment"
     PARENT = "0abc676757f852786b4886db0b22f27134faa799"
     FILES = ["js/src/sources/message-text-links.js", "js/src/sources/hh-messages.js"]
+if "--x" in sys.argv:
+    kind = "x"
+    PARENT = "f53a3303af786931d7bee167b95866f276ea9293"
+    FILES = [f"js/src/sources/{name}.js" for name in [
+        "message-text-links", "archive/x-dms", "x"]]
 stem = "question-hh-assessment" if kind == "hh-assessment" else f"question-{kind}-links"
 if "--browser" in sys.argv:
     FILES.append("js/src/web/app.min.js")

@@ -205,6 +205,7 @@
 
 - [Telegram contact destinations](telegram-contact-links.md) bring native phone and email entities into the shared answer review, with adapter regressions and before and after browser evidence.
 
+- [X URL entities](question-x-links.md) hold saved-answer matches for review when archives or API messages supply expanded destinations. The preview displays the literal destinations.
 - [HeadHunter assessment destinations](question-hh-assessment.md) hold saved-answer matches for review when imported negotiation messages include an assessment button. Changing the button destination invalidates the approval.
 
 - [Cached vacancy requirement statistics](vacancy-requirement-summary.md) count employer requirements and confirmed applications in the shared report. The CLI, both Lino encodings and the CV view use the same saved evidence.

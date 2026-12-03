@@ -3,6 +3,7 @@ import { textReviewTargets } from '../message-links.js';
 import { metaMessageTargets } from './meta-message-links.js';
 import { vkMessageTargets } from './vk-message-links.js';
 import { whatsappMessageTargets } from './whatsapp-message-fields.js';
+import { xMessageTargets } from './x-message-links.js';
 
 const invalid = () => {
   throw Object.assign(new Error('Message link metadata is unverified.'), {
@@ -275,6 +276,9 @@ const sourceLinks = (message) => {
   }
   if (message.source === 'hh') {
     return hhAssessmentLinks(message.raw, message.body);
+  }
+  if (message.source === 'x') {
+    return xMessageTargets(message.raw);
   }
   return message.source === 'email' ? emailLinks(message.bodyTree) : undefined;
 };

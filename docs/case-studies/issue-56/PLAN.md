@@ -2195,4 +2195,5 @@ Native profile persistence follow-up:
 - [x] Reproduce duplicate shared sends after restart and expired Telegram schedule recovery. Verify durable ownership in both Lino encodings with Node and Deno. [Receipts and regression results](hh-chat-send-restart.md).
 - [x] Route held assignment notices through shared Forms attention and test exact-plan cleanup in both Lino encodings, Chromium, WebKit and the desktop dispatcher. [Reproduction and screenshots](forms-assignment-prerequisite.md#owner-attention-for-a-held-assignment).
 - [x] Preserve assessment actions from imported HeadHunter negotiations, require review and reject stale approval. [Reproduction and screenshots](question-hh-assessment.md).
+- [x] Preserve X URL entities from archive and API messages, require shared review and invalidate stale confirmation. [Reproduction and screenshots](question-x-links.md).
 - [ ] Check the exact hosted revision and finish the unchecked authenticated and platform criteria in the [inventory](reference-feature-inventory.md).

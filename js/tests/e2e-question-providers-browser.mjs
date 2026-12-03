@@ -9,6 +9,7 @@ import {
 } from './helpers/e2e-hh-live-capture.mjs';
 import { verifyHhAssignmentVacancyCapture } from './helpers/e2e-hh-assignment-vacancy.mjs';
 import { verifyHhManualChat } from './helpers/e2e-hh-manual-send.mjs';
+import { verifyXQuestionLinks } from '../../experiments/issue-56/question-x-links-browser.mjs';
 
 await runBrowserScenarios('question-providers', [
   verifyProviderChoices,
@@ -19,4 +20,5 @@ await runBrowserScenarios('question-providers', [
   verifyHhAssignmentVacancyWatch,
   verifyChoiceVisibility,
   verifyEmailQuestionLinks,
+  verifyXQuestionLinks,
 ]);
