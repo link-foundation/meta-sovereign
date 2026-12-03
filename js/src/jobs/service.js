@@ -2,6 +2,7 @@ import { browserAvailability } from '../cv/browser.js';
 import { jobBrowserDependencies } from './browser-dependencies.js';
 import { createJobLoginService, jobLoginOwned } from './login-service.js';
 import { createAssignmentVacancyReader } from '../assignments/vacancy-reader.js';
+import { configureVacancyArchive } from '../assignments/vacancy-archive.js';
 import { vacancySnapshot } from '../assignments/vacancy.js';
 import { configureLegacyVacancies } from '../assignments/vacancy-legacy-cache.js';
 import {
@@ -55,6 +56,7 @@ const loginControl = ({ store, openSession, login }, run) =>
 
 /** Finite owned work. Stop drains the issued browser before releasing ownership. */
 export const createVacancyService = (options) => {
+  configureVacancyArchive(options.store, options.vacancyCacheDir);
   configureLegacyVacancies(options.store, options.legacyVacancyDirectories);
   return createWorkspaceVacancyService(jobBrowserDependencies(options));
 };

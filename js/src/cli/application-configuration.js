@@ -1,3 +1,5 @@
+import { vacancyArchivePath } from '../assignments/vacancy-archive.js';
+
 const configurationArgv = (args) => {
   const argv = ['node', 'meta-sovereign'];
   if (args.configuration !== undefined) {
@@ -116,4 +118,27 @@ export const applicationPreviewConfiguration = async (
       }),
   });
   return config.vacancyPreviewSeconds;
+};
+
+export const vacancyArchiveConfiguration = async (
+  args,
+  { env = process.env, cwd = process.cwd() } = {}
+) => {
+  const argv = configurationArgv(args);
+  const explicit = args['vacancy-cache-dir'];
+  if (explicit !== undefined) {
+    argv.push(`--vacancy-cache-dir=${vacancyArchivePath(explicit, cwd)}`);
+  }
+  const { makeConfig } = await import('lino-arguments');
+  const config = makeConfig({
+    argv,
+    cwd,
+    env: { values: env },
+    yargs: ({ yargs }) =>
+      yargs.option('vacancy-cache-dir', {
+        type: 'string',
+        env: 'VACANCY_CACHE_DIR',
+      }),
+  });
+  return vacancyArchivePath(config.vacancyCacheDir, cwd);
 };

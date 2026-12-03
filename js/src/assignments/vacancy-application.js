@@ -1,5 +1,5 @@
 import { modelFingerprint } from '../automation/answer-model-context.js';
-import { saveAcknowledgedRecord } from '../storage/acknowledged-record.js';
+import { updateVacancyCache } from './vacancy-archive.js';
 import { assignmentFailure } from './validation.js';
 import { vacancyContent } from './vacancy-content.js';
 
@@ -26,7 +26,12 @@ export const observeVacancyApplication = async (
     return;
   }
   const id = `assignment-vacancy:${await modelFingerprint(record.url)}`;
-  const before = await store.get(id);
+  await updateVacancyCache(store, id, (before) =>
+    appliedVacancy(before, id, record.url, now)
+  );
+};
+
+const appliedVacancy = (before, id, url, now) => {
   // A receipt alone is not a successfully collected full description.
   if (!before) {
     return;
@@ -37,7 +42,7 @@ export const observeVacancyApplication = async (
       'Invalid saved vacancy identity.'
     );
   }
-  const content = vacancyContent(before, record.url);
+  const content = vacancyContent(before, url);
   if (content.status === 'applied') {
     return;
   }
@@ -46,7 +51,7 @@ export const observeVacancyApplication = async (
     status: 'applied',
     appliedAt: new Date(now()).toISOString(),
   };
-  vacancyContent(next, record.url);
+  vacancyContent(next, url);
   // Keep capture/observation times and exact private markup unchanged.
-  await saveAcknowledgedRecord(store, next);
+  return next;
 };

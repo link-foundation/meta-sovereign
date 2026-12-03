@@ -13,6 +13,7 @@ import {
   applicationSurveyConfiguration,
   applicationPreviewConfiguration,
   applicationRouteConfiguration,
+  vacancyArchiveConfiguration,
   vacancyCollectionConfiguration,
   applicationComparisonConfiguration,
   applicationInsightConfiguration,
@@ -388,6 +389,10 @@ export const createApplicationCommands = ({
                     }),
                     requestId: args['request-id'],
                   };
+        const vacancyCacheDir = await vacancyArchiveConfiguration(
+          args,
+          applicationConfiguration
+        );
         const storeDir = args.store ?? defaultStoreDir();
         const store = await openStore(storeDir);
         const forms =
@@ -398,6 +403,7 @@ export const createApplicationCommands = ({
           store,
           storeDir,
           ...options,
+          vacancyCacheDir: vacancyCacheDir ?? options.vacancyCacheDir,
           application: {
             prefillLinkedForm: forms?.prefill,
             ...options.application,

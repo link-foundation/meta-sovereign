@@ -105,6 +105,10 @@ import {
 } from '../automation/runner.js';
 import { createDefaultSender } from '../sources/browser-sender.js';
 import { createQuestionBrowser } from '../automation/question-browser.js';
+import {
+  configureVacancyArchive,
+  vacancyArchivePath,
+} from '../assignments/vacancy-archive.js';
 import { createAssignmentVacancyReader } from '../assignments/vacancy-reader.js';
 import { createAutopilot } from '../automation/autopilot.js';
 import { recoverOutbox } from '../automation/outbox.js';
@@ -352,6 +356,13 @@ const uiContext = (allowOrigins, uiUrl, localUi) => {
  * that already owns a session — never open a second one.
  * @param {{commander?: object, sessionFactory?: Function, artifactDir?: string}} cv
  */
+const configuredVacancies = (vacancies = {}) => ({
+  ...vacancies,
+  vacancyCacheDir: vacancyArchivePath(
+    vacancies.vacancyCacheDir ?? process.env.VACANCY_CACHE_DIR
+  ),
+});
+
 const cvContext = (cv = {}, vacancies) => ({
   vacancyOptions: vacancies,
   cvCommander: cv.commander ?? null,
@@ -1209,6 +1220,7 @@ export const startServer = async (options = {}) =>
     {
       ...options,
       uiDefaults: validateUiDefaults(options.uiDefaults ?? {}),
+      vacancies: configuredVacancies(options.vacancies),
       automationDefaults: await validateAutomationDefaults(
         options.automationDefaults
       ),
@@ -1226,10 +1238,16 @@ const initLogSettings = async (options, releaseStore) => {
 };
 
 const initRuntimeStore = async (
-  { automationDefaults, ...options },
+  { automationDefaults, vacancyCacheDir, ...options },
   logging
 ) => {
   const resources = await initStore({ ...options, log: logging.journal.log });
+  try {
+    configureVacancyArchive(resources.store, vacancyCacheDir);
+  } catch (error) {
+    await resources.releaseStore().catch(() => {});
+    throw error;
+  }
   configureAutomationSettings(resources.store, automationDefaults);
   const diagnostics = await initLogSettings(
     { ...logging, store: resources.store },
@@ -1352,6 +1370,7 @@ const startServerRuntime = async ({
       archiveDir,
       secretPassphrase,
       automationDefaults,
+      vacancyCacheDir: vacancies.vacancyCacheDir,
     },
     { journal: logJournal, session: diagnosticsSession, verbose }
   );

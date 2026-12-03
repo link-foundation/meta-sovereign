@@ -12,9 +12,13 @@ const interfaceOptions = (args) => {
     : {};
 };
 
+export const serverVacancyOptions = (vacancyCacheDir) =>
+  vacancyCacheDir === undefined ? {} : { vacancies: { vacancyCacheDir } };
+
 // What `serve` passes to the server besides its port, store and log.
 export const serveOptions = (args, { defaultTls = true } = {}) => ({
   ...interfaceOptions(args),
+  ...serverVacancyOptions(args.vacancyCacheDir),
   ...(args.automationDefaults !== undefined
     ? { automationDefaults: args.automationDefaults }
     : {}),

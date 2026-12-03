@@ -10,7 +10,7 @@ import {
   storedAssignmentVacancy,
 } from './vacancy-association.js';
 import { vacancyContent } from './vacancy-content.js';
-import { saveAcknowledgedRecord } from '../storage/acknowledged-record.js';
+import { readVacancyCacheRow, updateVacancyCache } from './vacancy-archive.js';
 import { ensureLegacyVacancies } from './vacancy-legacy-cache.js';
 import { observedVacancyHistory } from './vacancy-history.js';
 import {
@@ -37,7 +37,7 @@ export const currentVacancySnapshot = async (store, url) => {
     return temporary;
   }
   const id = await snapshotId(url);
-  const saved = await store.get(id);
+  const saved = await readVacancyCacheRow(store, id);
   checkSavedIdentity(saved, id, url);
   return saved ? vacancyContent(saved, url) : null;
 };
@@ -65,14 +65,33 @@ const prepareCache = async (store, collect) => {
     await ensureLegacyVacancies(store);
   }
 };
-const retainSnapshot = async (store, owner, saved, collect) => {
+const nextSnapshot = (id, before, content) => {
+  checkSavedIdentity(before, id, content.url);
+  return {
+    id,
+    version: 1,
+    tokens: ['assignment', 'vacancy'],
+    children: [],
+    ...content,
+    ...observedVacancyHistory(before, content),
+    // A description refresh cannot erase or manufacture delivery evidence.
+    status: before?.status ?? 'encountered',
+    ...(before?.appliedAt ? { appliedAt: before.appliedAt } : {}),
+  };
+};
+
+const retainSnapshot = async (store, owner, id, before, content, collect) => {
   if (collect) {
-    await saveAcknowledgedRecord(store, saved);
-    // An explicitly acknowledged collection supersedes an older RAM context.
-    forgetRunVacancy(store, saved.url);
-  } else {
-    rememberRunVacancy(store, owner, saved);
+    const saved = await updateVacancyCache(store, id, (current) =>
+      nextSnapshot(id, current, content)
+    );
+    // An explicitly acknowledged collection supersedes older RAM context.
+    forgetRunVacancy(store, content.url);
+    return saved;
   }
+  const temporary = nextSnapshot(id, before, content);
+  rememberRunVacancy(store, owner, temporary);
+  return temporary;
 };
 
 /** The caller owns temporary context until its worker has drained. */
@@ -94,7 +113,7 @@ export const ownedVacancySnapshot = async ({
   await prepareCache(store, collect);
   signal?.throwIfAborted();
   const id = await snapshotId(url);
-  let saved = await store.get(id);
+  let saved = await readVacancyCacheRow(store, id);
   checkSavedIdentity(saved, id, url);
   if (!saved || refresh === true) {
     if (saved) {
@@ -107,18 +126,7 @@ export const ownedVacancySnapshot = async ({
       appliedAt: _appliedAt,
       ...content
     } = vacancyContent(snapshot, url);
-    saved = {
-      id,
-      version: 1,
-      tokens: ['assignment', 'vacancy'],
-      children: [],
-      ...content,
-      ...observedVacancyHistory(saved, content),
-      // A description refresh cannot erase or manufacture delivery evidence.
-      status: saved?.status ?? 'encountered',
-      ...(saved?.appliedAt ? { appliedAt: saved.appliedAt } : {}),
-    };
-    await retainSnapshot(store, owner, saved, collect);
+    saved = await retainSnapshot(store, owner, id, saved, content, collect);
   }
   vacancyContent(saved, url);
   return saved;

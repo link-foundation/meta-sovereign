@@ -1,3 +1,4 @@
+import { serverVacancyOptions } from './server-options.js';
 import { stageServerRelease } from '../server/rolling-release.js';
 import {
   createServerControl,
@@ -7,6 +8,7 @@ import { startRollingServer } from '../server/rolling-host.js';
 
 const changesFrom = (args) => ({
   automationDefaults: args.automationDefaults ?? {},
+  ...serverVacancyOptions(args.vacancyCacheDir),
   ...(args.verbose !== undefined ? { verbose: args.verbose } : {}),
   ...(args['allow-origin'] !== undefined
     ? { allowOrigins: args['allow-origin'] }

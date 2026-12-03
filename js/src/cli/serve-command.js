@@ -1,5 +1,6 @@
 // Keep the stable rolling host independent of worker/provider command modules.
 import { defaultStoreDir } from '../storage/app-directory.js';
+import { vacancyArchiveConfiguration } from './application-configuration.js';
 import { serveOptions } from './server-options.js';
 import { createServerLog, installCrashLogging } from '../server/log.js';
 import { foundOnPort } from '../server/hosted-ui.js';
@@ -35,7 +36,15 @@ const logAddresses = (handle, log) => {
 
 export const serveCmd = async (args, log) => {
   const storeDir = args.store ?? defaultStoreDir();
-  const repeated = await repeatServe(args, storeDir, log);
+  let vacancyCacheDir;
+  try {
+    vacancyCacheDir = await vacancyArchiveConfiguration(args);
+  } catch (error) {
+    log(`cannot start the server: ${error.message}`);
+    return 1;
+  }
+  const settings = { ...args, vacancyCacheDir };
+  const repeated = await repeatServe(settings, storeDir, log);
   if (repeated !== null) {
     return repeated;
   }
@@ -61,9 +70,9 @@ export const serveCmd = async (args, log) => {
       port: Number(args.port ?? 8787),
       storeDir,
       ...(serverLog ? { log: serverLog.log } : {}),
-      ...serveOptions(args),
+      ...serveOptions(settings),
     };
-    handle = await createServeHandle(args, options);
+    handle = await createServeHandle(settings, options);
   } catch (error) {
     // A busy port (or any start failure) ends here with a message, a
     // non-zero exit and nothing left running (R-Z1).

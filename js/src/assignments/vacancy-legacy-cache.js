@@ -2,7 +2,11 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { defaultStoreDir } from '../storage/app-directory.js';
-import { saveAcknowledgedRecord } from '../storage/acknowledged-record.js';
+import {
+  readVacancyCacheRow,
+  updateVacancyCache,
+  vacancyArchiveDirectory,
+} from './vacancy-archive.js';
 import { modelFingerprint } from '../automation/answer-model-context.js';
 import { readPrivateFormSource as readPrivateSource } from '../forms/private-source.js';
 import {
@@ -71,7 +75,7 @@ const defaultSources = (store) => {
 
 const importRecord = async (store, directory, name, result) => {
   const legacyId = `vacancy-legacy:${await modelFingerprint([directory, name])}`;
-  const previous = await store.get(legacyId);
+  const previous = await readVacancyCacheRow(store, legacyId);
   if (previous?.complete === true) {
     result.existing++;
     return;
@@ -111,7 +115,7 @@ const importRecord = async (store, directory, name, result) => {
     vacancyId: id,
     complete: false,
   };
-  await saveAcknowledgedRecord(store, original);
+  await updateVacancyCache(store, legacyId, (current) => current ?? original);
   if (
     await saveAbsentLegacyVacancy(store, {
       id,
@@ -126,7 +130,10 @@ const importRecord = async (store, directory, name, result) => {
     result.existing++;
   }
   // Only an acknowledged completion prevents reimport after a later deletion.
-  await saveAcknowledgedRecord(store, { ...original, complete: true });
+  await updateVacancyCache(store, legacyId, (current) => ({
+    ...(current ?? original),
+    complete: true,
+  }));
 };
 
 const migrate = async (store, directories) => {
@@ -181,7 +188,13 @@ const migrate = async (store, directories) => {
 /** One sequential pass per opened store; failed persistence remains retryable. */
 export const ensureLegacyVacancies = (store) => {
   if (!pending.has(store)) {
-    const task = migrate(store, sources.get(store) ?? defaultSources(store));
+    const directory = vacancyArchiveDirectory(store);
+    const task = migrate(store, [
+      ...new Set([
+        ...(directory ? [directory] : []),
+        ...(sources.get(store) ?? defaultSources(store)),
+      ]),
+    ]);
     pending.set(store, task);
     task.catch(() => {
       if (pending.get(store) === task) {

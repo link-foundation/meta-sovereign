@@ -1,9 +1,16 @@
+### 2026-12-03 HeadHunter private vacancy archive directory (HH03)
+
+- [x] Reproduce the ignored directory configuration in CLI and continued writes to the original workspace.
+- [x] Resolve trusted CLI, environment and Lino configuration for collection, offline commands and the server. Retain the original legacy records and recover existing workspace snapshots.
+- [x] Verify restart, concurrent status changes, both Lino encodings and host-path boundaries. See [private archive directory](vacancy-archive-directory.md).
+- [ ] Verify hosted exact-head results and implement the remaining alias workflow and authenticated cases.
+
 ### 2026-12-03 HeadHunter vacancy insights switch (HH03)
 
 - [x] Reproduce the ignored master setting in the foreground command and both Lino encodings.
 - [x] Freeze the master and effective child settings in single and batch receipts, with legacy signatures retained.
 - [x] Keep the native description available for the application preview while turning off application-time caching and analysis.
-- [ ] Check hosted browser coverage and complete the cache-directory, verified alias update and authenticated cases.
+- [ ] Check hosted browser coverage and complete verified alias updates and authenticated cases.
 
 ### 2026-12-03 Mixed vacancy requirements (HH03)
 

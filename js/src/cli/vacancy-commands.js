@@ -11,7 +11,10 @@ import { foregroundJobLogin } from './job-login-command.js';
 import { cvTranslationCommandInput } from './cv-translation-command.js';
 import { cvWorkplaceCommandInput } from './cv-workplace-command.js';
 import { foregroundVacancyDiscovery } from './discovery-command.js';
-import { vacancyCollectionConfiguration } from './application-configuration.js';
+import {
+  vacancyArchiveConfiguration,
+  vacancyCollectionConfiguration,
+} from './application-configuration.js';
 import {
   cvPublicationCommandInput,
   foregroundCvPublication,
@@ -193,9 +196,18 @@ export const createVacancyCommands = ({
                               .split(',')
                               .map((format) => format.trim()),
                     };
+          const vacancyCacheDir = await vacancyArchiveConfiguration(
+            args,
+            applicationConfiguration
+          );
           const storeDir = args.store ?? defaultStoreDir();
           const store = await openStore(storeDir);
-          const service = createVacancyService({ store, storeDir, ...options });
+          const service = createVacancyService({
+            store,
+            storeDir,
+            ...options,
+            vacancyCacheDir: vacancyCacheDir ?? options.vacancyCacheDir,
+          });
           try {
             const result = ['cv-publish', 'cv-publish-plan'].includes(operation)
               ? await foregroundCvPublication(service, operation, input)

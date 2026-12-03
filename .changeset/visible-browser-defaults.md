@@ -1383,3 +1383,5 @@ from the original search before application entry (HH03).
 
 Allow HeadHunter application reviews and batches to switch off vacancy
 insights while retaining the native preview and application route (HH03).
+
+Support a configurable host-local HeadHunter vacancy archive through the foreground CLI and server, with legacy import and workspace fallback.

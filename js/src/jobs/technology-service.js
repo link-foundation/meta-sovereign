@@ -1,5 +1,6 @@
 import { browserName } from '../browser/policy.js';
 import { modelFingerprint } from '../automation/answer-model-context.js';
+import { vacancyCacheRows } from '../assignments/vacancy-archive.js';
 import { vacancyContent } from '../assignments/vacancy-content.js';
 import { ensureLegacyVacancies } from '../assignments/vacancy-legacy-cache.js';
 import { verifiedTechnologyCv } from './technology-cv.js';
@@ -18,9 +19,7 @@ import { acknowledgedWrite, acknowledgedRead } from './acknowledged-store.js';
 
 export const storedVacancies = async (store) => {
   const migration = await ensureLegacyVacancies(store);
-  const rows = await store.query(
-    (row) => row.id?.startsWith('assignment-vacancy:') && row.version === 1
-  );
+  const rows = await vacancyCacheRows(store);
   const entries = [];
   for (const row of rows.sort((a, b) =>
     String(b.capturedAt).localeCompare(String(a.capturedAt))

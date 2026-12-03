@@ -1,8 +1,19 @@
 import { isDeepStrictEqual } from 'node:util';
 import { saveAcknowledgedRecord } from '../storage/acknowledged-record.js';
 
+import {
+  updateVacancyCache,
+  vacancyArchiveDirectory,
+} from './vacancy-archive.js';
+
 /** Recheck at storage admission so synchronization cannot be overwritten. */
 export const saveAbsentLegacyVacancy = async (store, row) => {
+  if (vacancyArchiveDirectory(store)) {
+    return (
+      (await updateVacancyCache(store, row.id, (before) => before ?? row)) ===
+      row
+    );
+  }
   if (!store.update) {
     if (await store.get(row.id)) {
       return false;
