@@ -63,6 +63,22 @@ const searchHtml = (url) => {
   next.searchParams.set('page', String(page + 1));
   return `<h1>Fixture vacancies</h1>${page === 0 ? cardHtml('123') + cardHtml('124') : cardHtml('125')}<a data-qa="serp-item__title" hidden href="https://evil.test/">Hidden template</a><nav data-qa="pager-block"><a data-qa="pager-page" aria-current="page" href="${url.replaceAll('&', '&amp;')}">${page + 1}</a>${page === 0 ? `<a data-qa="pager-page" href="${next.href.replaceAll('&', '&amp;')}">2</a>` : ''}</nav>`;
 };
+const releaseSearchHydration = (commander, page, record) => {
+  const evaluate = commander.evaluate.bind(commander);
+  commander.evaluate = async (input) => {
+    const result = await evaluate(input);
+    if (input.fn.name === 'readVacancySearchDocument') {
+      (record.searchReads ??= []).push(result.cards.length);
+      if (record.searchReads.length === 1) {
+        await page.evaluate(() => {
+          const pending = document.querySelector('#pending-search');
+          pending.replaceWith(pending.content);
+        });
+      }
+    }
+    return result;
+  };
+};
 const descriptionHtml = (mode) => {
   const data = vacancySnapshotFixture();
   const selectors = {
@@ -108,6 +124,7 @@ export const vacancyBrowserFixture = async (
     if (launchGate) {
       await launchGate.promise;
     }
+    const hydratingSearch = mode === 'hydrating-search';
     const context = await browser.newContext();
     await exports?.prepare?.(context);
     const page = await context.newPage();
@@ -129,10 +146,14 @@ export const vacancyBrowserFixture = async (
             : url.pathname === '/applicant/resumes'
               ? resumeListHtml(mode)
               : descriptionHtml(mode);
+      const body =
+        hydratingSearch && url.pathname === '/search/vacancy'
+          ? `<template id="pending-search">${html}</template>`
+          : html;
       return route.fulfill({
         status: 200,
         contentType: 'text/html; charset=utf-8',
-        body: `<!doctype html><html><body>${html}<script>globalThis.fixtureClicks=0;document.addEventListener('click',()=>globalThis.fixtureClicks++);</script></body></html>`,
+        body: `<!doctype html><html><body>${body}<script>globalThis.fixtureClicks=0;document.addEventListener('click',()=>globalThis.fixtureClicks++);</script></body></html>`,
       });
     });
     const commander = makeBrowserCommander({
@@ -142,6 +163,9 @@ export const vacancyBrowserFixture = async (
       enableDialogManager: false,
     });
     traceNavigation(commander, record, navigationDelayMs);
+    if (hydratingSearch) {
+      releaseSearchHydration(commander, page, record);
+    }
     return {
       page,
       commander,

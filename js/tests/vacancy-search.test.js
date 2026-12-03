@@ -287,6 +287,102 @@ test('search reader passes explicit policy overrides and closes after identity r
   assert.equal(calls.at(-1), 'closed');
 });
 
+const nativeSearchSequence = (observations, observed = () => {}) => {
+  const calls = [];
+  let reads = 0;
+  const read = createVacancySearchReader({
+    store: {},
+    openSession: async () => {
+      const session = fakeVacancySession(null, calls);
+      session.commander.evaluate = async () => {
+        const value = observations[Math.min(reads++, observations.length - 1)];
+        observed();
+        return value;
+      };
+      return session;
+    },
+  });
+  return { read, calls, reads: () => reads };
+};
+
+test('a blank requested search page waits for native cards and their exact pagination', async () => {
+  const url = hhSearchUrl({ query: 'Python', resume: 'selected', page: 2 });
+  const next = new URL(url);
+  next.searchParams.set('page', '3');
+  const f = nativeSearchSequence([
+    { ...searchFixture(url, []), empty: false },
+    { ...searchFixture(url), next: next.href },
+  ]);
+  const result = await f.read(url, { browserSlot: 'jobs' });
+  assert.equal(result.cards[0].url, vacancyUrl);
+  assert.equal(result.page, 2);
+  assert.equal(result.nextPage, 3);
+  assert.equal(f.reads(), 2);
+  assert.deepEqual(
+    f.calls.map((call) => call.url ?? call),
+    [url, 'closed']
+  );
+});
+
+test('a confirmed empty search is terminal, even just after a transient blank', async () => {
+  const url = hhSearchUrl({});
+  const empty = searchFixture(url, []);
+  for (const prefix of [[], [{ ...empty, empty: false }]]) {
+    const f = nativeSearchSequence([...prefix, empty, searchFixture(url)]);
+    const result = await f.read(url, { browserSlot: 'jobs' });
+    assert.deepEqual(result.cards, []);
+    assert.equal(result.nextPage, null);
+    assert.equal(f.reads(), prefix.length + 1);
+    assert.deepEqual(
+      f.calls.map((call) => call.url ?? call),
+      [url, 'closed']
+    );
+  }
+});
+
+test('a challenge or changed search terminates hydration without a further read', async () => {
+  const url = hhSearchUrl({ resume: 'selected' });
+  const blank = { ...searchFixture(url, []), empty: false };
+  for (const terminal of [
+    { ...blank, challenge: true },
+    { ...blank, url: hhSearchUrl({ resume: 'different' }) },
+    { ...blank, next: false },
+  ]) {
+    const f = nativeSearchSequence([blank, terminal, searchFixture(url)]);
+    await assert.rejects(f.read(url, { browserSlot: 'jobs' }), {
+      code: 'jobs-search-unavailable',
+    });
+    assert.equal(f.reads(), 2);
+    assert.deepEqual(
+      f.calls.map((call) => call.url ?? call),
+      [url, 'closed']
+    );
+  }
+});
+
+test('Stop closes a search whose results are still rendering', async () => {
+  const url = hhSearchUrl({});
+  const first = gate();
+  const controller = new AbortController();
+  const f = nativeSearchSequence(
+    [{ ...searchFixture(url, []), empty: false }],
+    first.resolve
+  );
+  const result = f.read(url, {
+    signal: controller.signal,
+    browserSlot: 'jobs',
+  });
+  const stopped = assert.rejects(result, { code: 'assignment-stopped' });
+  await first.promise;
+  controller.abort();
+  await stopped;
+  assert.equal(f.reads(), 1);
+  assert.deepEqual(
+    f.calls.map((call) => call.url ?? call),
+    [url, 'closed']
+  );
+});
+
 test('capabilities report missing browser support without pretending to apply', async () => {
   const service = createVacancyService({
     store: createMemoryStore(),

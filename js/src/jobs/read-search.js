@@ -1,4 +1,6 @@
 import { readAssignmentPage } from '../assignments/read-page.js';
+import { readHydratedDocument } from '../assignments/vacancy-loading.js';
+import { jobsFailure, sameSearch } from './options.js';
 import { validateVacancySearch } from './search-result.js';
 export { validateVacancySearch } from './search-result.js';
 
@@ -91,6 +93,20 @@ export const readVacancySearchDocument = () => {
   };
 };
 
+const searchLoading = (value, url) =>
+  value?.challenge === false &&
+  sameSearch(value.url, url) &&
+  Array.isArray(value.cards) &&
+  value.cards.length === 0 &&
+  value.empty === false &&
+  value.next === null;
+
+const trace = (value) => {
+  if (process.env.MS_JOBS_DISCOVERY_DEBUG === '1') {
+    console.error(value);
+  }
+};
+
 export const createVacancySearchReader =
   ({ store, openSession }) =>
   (url, { signal, browserSlot, headless }) =>
@@ -105,5 +121,18 @@ export const createVacancySearchReader =
       browserOptions: headless === undefined ? {} : { headless },
       kind: 'vacancy-search',
       read: readVacancySearchDocument,
+      execute: (session, check) =>
+        readHydratedDocument(session, readVacancySearchDocument, {
+          loading: (value) => searchLoading(value, url),
+          timeout: () =>
+            jobsFailure(
+              'search-unavailable',
+              'The requested vacancy results did not finish loading.'
+            ),
+          event: 'vacancy-search-wait',
+          signal,
+          check,
+          trace,
+        }),
       validate: (value) => validateVacancySearch(value, url),
     });

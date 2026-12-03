@@ -17,14 +17,16 @@ const debug = (value) => {
 };
 
 /** Wait only for missing native content; malformed or foreign evidence is final. */
-export const readLoadedVacancy = async (
+export const readHydratedDocument = async (
   session,
   read,
   {
-    url,
+    loading,
+    timeout,
+    event,
     signal,
     check = () => signal?.throwIfAborted(),
-    trace = debug,
+    trace,
     now = () => globalThis.performance.now(),
     wait = (ms) => delay(ms, undefined, { signal }),
   }
@@ -34,11 +36,8 @@ export const readLoadedVacancy = async (
   let waiting = false;
   const checkDeadline = () => {
     if (waiting && now() >= deadline) {
-      trace({ event: 'vacancy-content-wait-expired', reads });
-      throw assignmentFailure(
-        'vacancy-timeout',
-        'The intended vacancy title and description did not finish loading.'
-      );
+      trace({ event: `${event}-expired`, reads });
+      throw timeout();
     }
   };
   while (true) {
@@ -48,18 +47,31 @@ export const readLoadedVacancy = async (
     reads++;
     check();
     checkDeadline();
-    if (!loading(value, url)) {
+    if (!loading(value)) {
       if (waiting) {
-        trace({ event: 'vacancy-content-wait-finished', reads });
+        trace({ event: `${event}-finished`, reads });
       }
       return value;
     }
     if (!waiting) {
       waiting = true;
-      trace({ event: 'vacancy-content-wait-started' });
+      trace({ event: `${event}-started` });
     }
     const remaining = deadline - now();
     checkDeadline();
     await wait(Math.min(250, remaining));
   }
 };
+
+export const readLoadedVacancy = (session, read, { url, ...options }) =>
+  readHydratedDocument(session, read, {
+    trace: debug,
+    ...options,
+    loading: (value) => loading(value, url),
+    timeout: () =>
+      assignmentFailure(
+        'vacancy-timeout',
+        'The intended vacancy title and description did not finish loading.'
+      ),
+    event: 'vacancy-content-wait',
+  });

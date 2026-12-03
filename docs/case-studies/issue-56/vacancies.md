@@ -15,7 +15,9 @@ The implementation reuses that reader/cache. CLI commands `vacancies-search`,
 and the CV panel share finite owned operations. Search carries the chosen resume
 hash, area, salary, currency, remote-work preference, ordering and explicit page.
 Only exact native next-page evidence enables continuation. A changed filter,
-login/challenge, transient blank or ambiguous identity refuses the read.
+login/challenge or ambiguous identity refuses the read. The
+[search hydration follow-up](vacancy-search-hydration.md) waits on a
+transient blank in the requested page within the existing owned read.
 
 Collection retains complete visible employer prose, skills and optional salary,
 location, experience, employment, work format and publication text. Canonical HH

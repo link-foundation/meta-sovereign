@@ -8,14 +8,30 @@ import {
 } from '../../../experiments/issue-56/vacancy-fixture.mjs';
 import { traceBrowserScenario } from './e2e-browser-scenarios.mjs';
 
-const searchPages = async ({ panel, action, field, records, shot }) => {
+const searchPages = async ({ panel, action, field, fixture, shot }) => {
+  const { records } = fixture;
   await field('query').fill('Python');
   await field('resume').fill('selected-resume');
   await field('salary').fill('250000');
   await field('remote').check();
   await field('browserSlot').fill('jobs-2');
-  await action('search').click();
-  await panel.locator('[data-vacancy-card]').first().waitFor();
+  fixture.mode('hydrating-search');
+  try {
+    await action('search').click();
+    const card = panel.locator('[data-vacancy-card]').first();
+    const error = panel.locator('[data-vacancy-error]');
+    await card.or(error).waitFor();
+    await card.or(error).scrollIntoViewIfNeeded();
+    await shot('vacancies-search-hydration');
+    assert.equal(
+      await error.count(),
+      0,
+      (await error.allTextContents()).join('\n')
+    );
+    assert.deepEqual(records[0].searchReads, [0, 2]);
+  } finally {
+    fixture.mode('ready');
+  }
   assert.equal(await panel.locator('[data-vacancy-card]').count(), 2);
   const first = new URL(records[0].navigation[0]);
   assert.equal(first.searchParams.get('resume'), 'selected-resume');
@@ -78,7 +94,7 @@ export const verifyVacancies = async (
     await run(
       'typed search and exact next page use native provider DOM without applying',
       async () => {
-        await searchPages({ panel, action, field, records, shot });
+        await searchPages({ panel, action, field, fixture, shot });
       }
     );
     await run(
