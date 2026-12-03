@@ -10,6 +10,7 @@ await serveNativeMcpFixture(
       aliasDraft,
       managedEditor: process.argv.includes('--managed-editor'),
       bilingual: process.argv.includes('--bilingual'),
+      rebuildPair: process.argv.includes('--rebuild'),
     })),
   async (req) => {
     if (!aliasDraft) {
@@ -26,6 +27,7 @@ await serveNativeMcpFixture(
       nativeSaves:
         (await native.provider.evaluate(() => globalThis.fixtureSaves)) ?? 0,
       exportReads: native.exportReads(),
+      pairedExports: fixture.pairReads.length,
       attached: native.counters.attached,
       detached: native.counters.detached,
     };

@@ -1,9 +1,11 @@
+import assert from 'node:assert/strict';
 import { applicationNativeFixture } from './application-native-fixture.mjs';
 import { nativeAboutFixture } from './native-about-fixture.mjs';
 import { technologyFixture } from './technology-fixture.mjs';
 import { withHhAliasEditor } from '../../js/src/jobs/cv-experience-browser.js';
 import { cvPrepareFixture } from './cv-prepare-fixture.mjs';
 import { bilingualApplicationCv } from './cv-technology-fixture.mjs';
+import { saveFreshReviewExport } from './experience-review-fixture.mjs';
 
 export const applicationResumeComparisonFixture = async (
   browser,
@@ -12,6 +14,7 @@ export const applicationResumeComparisonFixture = async (
     aliasDraft = false,
     managedEditor = false,
     bilingual = false,
+    rebuildPair = false,
   } = {}
 ) => {
   const saved = bilingual
@@ -21,6 +24,7 @@ export const applicationResumeComparisonFixture = async (
     ? saved.sources.find(({ cv }) => cv.language === 'en')
     : { identity: saved.receipt, cv: saved.cv };
   let native;
+  const pairReads = [];
   try {
     if (aliasDraft) {
       native = await nativeAboutFixture(browser, {
@@ -32,6 +36,31 @@ export const applicationResumeComparisonFixture = async (
     const fixture = await applicationNativeFixture(browser, {
       store: saved.store,
       artifactRoot: saved.artifactRoot,
+      readResumeExports: rebuildPair
+        ? async ({ resumes, signal, formats, dedicated }, progress) => {
+            assert.deepEqual(
+              resumes,
+              saved.review.sources.map(({ identity }) => identity.hash)
+            );
+            assert.deepEqual(formats, ['html']);
+            assert.equal(dedicated, true);
+            const snapshots = await saved.store.get('jobs-cv-snapshots:jobs');
+            await progress({ total: resumes.length });
+            for (const { identity, cv } of saved.review.sources) {
+              signal.throwIfAborted();
+              const verified = snapshots?.snapshots.find(
+                ({ hash }) => hash === identity.hash
+              );
+              const result = await saveFreshReviewExport(
+                saved,
+                identity.hash,
+                verified ? { ...cv, about: verified.cv.about } : cv
+              );
+              pairReads.push(identity.hash);
+              await progress({ result });
+            }
+          }
+        : undefined,
       cvPrepare: native && {
         ...native.cvPrepare,
         ...(managedEditor && {
@@ -50,6 +79,7 @@ export const applicationResumeComparisonFixture = async (
     const close = fixture.close.bind(fixture);
     return {
       ...fixture,
+      pairReads,
       ...(native && { native }),
       searchUrl: `https://hh.ru/search/vacancy?resume=${source.identity.hash}`,
       async close() {

@@ -24,6 +24,7 @@ import {
   resumeExportResult,
 } from './resume-export-result.js';
 import { jobsFailure } from './options.js';
+import { withHhAliasExport } from './cv-experience-browser.js';
 
 const derivedFiles = (cv) => ({
   markdown: resumeCvText(cv, true),
@@ -185,11 +186,58 @@ export const createResumeExportReader =
     store,
     openSession,
     artifactRoot,
+    storeDir,
+    openAliasExport = withHhAliasExport,
     fetchIndustries = loadResumeIndustries,
     fetchAreas = loadResumeAreas,
   }) =>
-  (options, progress) =>
-    readAssignmentPage({
+  (options, progress) => {
+    const execute = async (session, check) => {
+      const list = resumeList(
+        await session.commander.evaluate({
+          fn: readResumeListDocument,
+          args: [],
+        }),
+        options.browserSlot
+      );
+      const entries = selectedExportEntries(list, options);
+      if (!entries.length) {
+        throw jobsFailure(
+          'resume-missing',
+          'No requested resumes were confirmed in this account.'
+        );
+      }
+      await progress({ total: entries.length });
+      const exportId = randomUUID();
+      const results = [];
+      for (const entry of entries) {
+        const result = await exportResume({
+          entry,
+          artifactRoot,
+          exportId,
+          session,
+          check,
+          options,
+          store,
+          fetchIndustries,
+          fetchAreas,
+        });
+        results.push(result);
+        await progress({ result });
+      }
+      return { results, list };
+    };
+    if (options.dedicated) {
+      return openAliasExport({
+        store,
+        storeDir,
+        sourceSlot: options.browserSlot,
+        signal: options.signal,
+        phase: () => progress({ waitingForLogin: true }),
+        run: execute,
+      });
+    }
+    return readAssignmentPage({
       store,
       openSession,
       signal: options.signal,
@@ -202,39 +250,6 @@ export const createResumeExportReader =
         options.headless === undefined ? {} : { headless: options.headless },
       deadlineMs: 30 * 60000,
       validate: (value) => value,
-      execute: async (session, check) => {
-        const list = resumeList(
-          await session.commander.evaluate({
-            fn: readResumeListDocument,
-            args: [],
-          }),
-          options.browserSlot
-        );
-        const entries = selectedExportEntries(list, options);
-        if (!entries.length) {
-          throw jobsFailure(
-            'resume-missing',
-            'No requested resumes were confirmed in this account.'
-          );
-        }
-        await progress({ total: entries.length });
-        const exportId = randomUUID();
-        const results = [];
-        for (const entry of entries) {
-          const result = await exportResume({
-            entry,
-            artifactRoot,
-            exportId,
-            session,
-            check,
-            options,
-            store,
-            fetchIndustries,
-            fetchAreas,
-          });
-          results.push(result);
-          await progress({ result });
-        }
-        return { results, list };
-      },
+      execute,
     });
+  };

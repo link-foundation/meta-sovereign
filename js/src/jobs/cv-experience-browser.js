@@ -9,6 +9,7 @@ import { attachHhExperienceCookieSource } from './cv-watch-browser.js';
 import { cvPrepareFailure, HH_ALIAS_EDITOR_SLOT } from './cv-prepare-record.js';
 import { traceCvWatch } from './cv-watch-trace.js';
 import { HH_EXPERIENCE_SLOT } from '../cv/experience-hh-workplace-receipt.js';
+import { HH_RESUMES_URL } from './resume-list.js';
 
 const HH_ORIGIN = 'https://hh.ru';
 
@@ -205,7 +206,7 @@ const withHhCvBrowser = async ({
   slot,
   profileGroup,
   sourceSlot,
-  hash,
+  target,
   language,
   signal,
   phase,
@@ -245,7 +246,7 @@ const withHhCvBrowser = async ({
     });
     await waitForHhCv({
       session,
-      target: `${HH_ORIGIN}/resume/${encodeURIComponent(hash)}`,
+      target,
       attach: async () => {
         const source = await jobBrowserProfile({
           storeDir: workspace,
@@ -278,6 +279,7 @@ const withHhCvBrowser = async ({
 export const withHhExperienceBrowser = (options) =>
   withHhCvBrowser({
     ...options,
+    target: `${HH_ORIGIN}/resume/${encodeURIComponent(options.hash)}`,
     slot: HH_EXPERIENCE_SLOT,
     profileGroup: 'cv-experience',
   });
@@ -285,6 +287,15 @@ export const withHhExperienceBrowser = (options) =>
 export const withHhAliasEditor = (options) =>
   withHhCvBrowser({
     ...options,
+    target: `${HH_ORIGIN}/resume/${encodeURIComponent(options.hash)}`,
+    slot: HH_ALIAS_EDITOR_SLOT,
+    profileGroup: 'cv-aliases',
+  });
+
+export const withHhAliasExport = (options) =>
+  withHhCvBrowser({
+    ...options,
+    target: HH_RESUMES_URL,
     slot: HH_ALIAS_EDITOR_SLOT,
     profileGroup: 'cv-aliases',
   });

@@ -63,6 +63,22 @@ export const CvTechnologyReview = ({ state, t }) => {
   const exporting = state.resumeExports?.job?.state === 'running';
   const canRefresh =
     canStartResumeExport(state) && review.preparation?.ready && !exporting;
+  const saved = review.preparation?.preparation;
+  const applicationPreparation =
+    canEditDuringApplication &&
+    saved?.reviewKind === 'application-bilingual' &&
+    saved.providerSaved &&
+    saved.applicationRequestId === application.requestId &&
+    saved.applicationUrl === application.url &&
+    saved.fingerprint === review.review?.fingerprint
+      ? saved.requestId
+      : undefined;
+  const canRebuild =
+    canRefresh ||
+    (applicationPreparation &&
+      canStartResumeExport(state, canEditDuringApplication) &&
+      review.preparation.ready &&
+      !exporting);
   return el(
     'section',
     {
@@ -145,17 +161,18 @@ export const CvTechnologyReview = ({ state, t }) => {
               t('cvTechnology.refreshPair')
             )
           : null,
-        showRefresh
+        needsRefresh && (showRefresh || applicationPreparation)
           ? el(
               'button',
               {
                 key: 'refresh-rebuild',
                 type: 'button',
-                disabled: !canRefresh || state.technology.dirty,
+                disabled: !canRebuild || state.technology.dirty,
                 onClick: () =>
                   state.resumeExports.refreshPair(
                     pair,
-                    review.review.fingerprint
+                    review.review.fingerprint,
+                    applicationPreparation
                   ),
                 'data-cv-technology-action': 'refresh-rebuild',
               },

@@ -69,11 +69,13 @@ export const resumeExportProvider = async () => {
       });
       return true;
     },
-    service: ({ store, openSession }) => {
+    service: ({ store, openSession, storeDir, openAliasExport }) => {
       const read = createResumeExportReader({
         store,
         openSession,
         artifactRoot,
+        storeDir,
+        openAliasExport,
         fetchAreas: async ({ language }) => [
           {
             id: '1',

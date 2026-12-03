@@ -80,6 +80,7 @@ const createWorkspaceVacancyService = ({
     store,
     openSession,
     artifactRoot,
+    storeDir,
   }),
   cvWatch = {},
   cvPublication = {},
@@ -149,11 +150,44 @@ const createWorkspaceVacancyService = ({
     }
     await Promise.allSettled(jobs.map((job) => job.task));
   };
+  const applicationArtifactRoot = application.artifactRoot ?? artifactRoot;
+  const preparation = createCvPrepareService({
+    store,
+    artifactRoot,
+    applicationArtifactRoot,
+    run,
+    runWithEditor: (operation, options) =>
+      run(operation, 'application', options),
+    ...cvPrepare,
+  });
   const exports = createResumeExportControl({
     store,
     run,
     read: readResumeExports,
     occupied: () => owners.has(store) || editors.has(store),
+    openApplicationEditor: {
+      scope: async (options) => {
+        const { preparation: saved } = await preparation.operations[
+          'cv-prepare-status'
+        ]({
+          requestId: options.applicationPreparation,
+          browserSlot: options.browserSlot,
+        });
+        if (
+          saved?.reviewKind !== 'application-bilingual' ||
+          !saved.providerSaved ||
+          saved.fingerprint !== options.refreshReview ||
+          !options.resumes.includes(saved.hash)
+        ) {
+          throw jobsFailure(
+            'export-conflict',
+            'Use the confirmed Save for this bilingual review.'
+          );
+        }
+        return saved;
+      },
+      run: (operation, options) => run(operation, 'application', options),
+    },
     prepareReviewRefresh: (options, signal) =>
       prepareBilingualReviewRefresh(
         {
@@ -164,16 +198,6 @@ const createWorkspaceVacancyService = ({
         options,
         signal
       ),
-  });
-  const applicationArtifactRoot = application.artifactRoot ?? artifactRoot;
-  const preparation = createCvPrepareService({
-    store,
-    artifactRoot,
-    applicationArtifactRoot,
-    run,
-    runWithEditor: (operation, options) =>
-      run(operation, 'application', options),
-    ...cvPrepare,
   });
   const applications = createApplicationService({
     store,

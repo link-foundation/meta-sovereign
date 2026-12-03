@@ -9,6 +9,14 @@ import { createVacancyService } from '../src/jobs/service.js';
 import { decodeWire, LINO_BINARY, LINO_TEXT } from '../src/transport/lino.js';
 import { wirePost, withRoutes } from './helpers/vacancy-routes.mjs';
 import { createVacancyCommands } from '../src/cli/vacancy-commands.js';
+import {
+  applicationFixture,
+  applicationInput,
+} from '../../experiments/issue-56/application-fixture.mjs';
+import { bilingualApplicationCv } from '../../experiments/issue-56/cv-technology-fixture.mjs';
+import { technologyVacancies } from '../../experiments/issue-56/technology-fixture.mjs';
+import { withApplicationRouteFixture } from './helpers/application-controls.mjs';
+import { gate } from '../../experiments/issue-56/vacancy-fixture.mjs';
 
 const savedAt = '2026-11-13T00:00:00.000Z';
 
@@ -29,6 +37,140 @@ const recordSave = async (fixture, source, browserSlot = 'jobs') => {
     ],
   });
 };
+
+for (const type of [LINO_TEXT, LINO_BINARY]) {
+  test(
+    `a saved bilingual change can refresh its exact pair while its application remains open via ${type}`,
+    { timeout: 5000 },
+    async (t) => {
+      const f = await cvPrepareFixture({ sourceCv: bilingualApplicationCv });
+      t.after(f.close);
+      const [ru, en] = f.review.sources;
+      const application = applicationFixture({
+        store: f.store,
+        application: { artifactRoot: f.artifactRoot },
+        vacancy: () => technologyVacancies()[0],
+      });
+      t.after(() => application.close());
+      let reads = 0;
+      const loginPhase = gate();
+      const loginFinished = gate();
+      application.serviceOptions.artifactRoot = f.artifactRoot;
+      application.serviceOptions.readResumeExports = async (
+        options,
+        progress
+      ) => {
+        reads++;
+        assert.equal(options.dedicated, true);
+        assert.deepEqual(options.resumes, [ru.identity.hash, en.identity.hash]);
+        await progress({ waitingForLogin: true });
+        loginPhase.resolve();
+        const signal = options.signal;
+        signal.addEventListener('abort', loginFinished.resolve, { once: true });
+        try {
+          await loginFinished.promise;
+        } finally {
+          signal.removeEventListener('abort', loginFinished.resolve);
+        }
+        options.signal.throwIfAborted();
+        await progress({ total: 2 });
+        for (const { identity, cv } of f.review.sources) {
+          await progress({
+            result: await saveFreshReviewExport(f, identity.hash, cv),
+          });
+        }
+      };
+      await withApplicationRouteFixture(
+        application,
+        type,
+        async (api, base) => {
+          const opened = await api.vacancyApplicationOpen({
+            ...applicationInput,
+            applicationSearchUrl: `https://hh.ru/search/vacancy?resume=${en.identity.hash}`,
+          });
+          assert(opened.active);
+          await recordSave(f, en);
+          const applicationPreparation = 'verified-cv-save';
+          await f.store.put({
+            id: `jobs-cv-prepare:${applicationPreparation}`,
+            ...f.input,
+            requestId: applicationPreparation,
+            state: 'saved',
+            version: 1,
+            reviewKind: 'application-bilingual',
+            applicationUrl: opened.url,
+            applicationRequestId: opened.requestId,
+            observeSave: true,
+            openEditor: true,
+            providerSaved: true,
+            hash: en.identity.hash,
+            language: en.identity.language,
+            code: null,
+            startedAt: savedAt,
+            updatedAt: savedAt,
+            ownerSave: {
+              savedAt,
+              proposalRetained: true,
+              exports: [{ hash: en.identity.hash, sha256: en.identity.sha256 }],
+            },
+          });
+          const input = {
+            requestId: 'paired-rebuild',
+            resumes: [ru.identity.hash, en.identity.hash],
+            refreshReview: f.review.fingerprint,
+            applicationPreparation,
+          };
+          const missing = await wirePost(
+            base,
+            'resume-export',
+            {
+              ...input,
+              requestId: 'missing-save',
+              applicationPreparation: 'unrelated',
+            },
+            type
+          );
+          assert.equal(missing.value.code, 'jobs-export-conflict');
+          assert.equal(reads, 0);
+          let job = await wirePost(base, 'resume-export', input, type);
+          assert.equal(job.status, 200);
+          await loginPhase.promise;
+          try {
+            const waiting = await wirePost(base, 'resume-export', input, type);
+            assert.equal(waiting.value.state, 'running');
+            assert.equal(waiting.value.waitingForLogin, true);
+          } finally {
+            loginFinished.resolve();
+          }
+          for (
+            let attempt = 0;
+            attempt < 50 && job.value.state === 'running';
+            attempt++
+          ) {
+            await delay(20);
+            job = await wirePost(base, 'resume-export', input, type);
+          }
+          assert.equal(job.value.state, 'completed');
+          assert.equal(job.value.waitingForLogin, undefined);
+          assert.equal(job.value.reviewRefresh.state, 'rebuilt');
+          assert.equal(
+            (
+              await api.vacancyApplicationStatus({
+                url: opened.url,
+                requestId: opened.requestId,
+                browserSlot: opened.browserSlot,
+              })
+            ).active,
+            true
+          );
+        }
+      );
+      assert.equal(reads, 1);
+      assert.equal(application.state.entered, 0);
+      assert.equal(application.state.submitted, 0);
+    }
+  );
+}
 
 for (const type of [LINO_TEXT, LINO_BINARY]) {
   test(

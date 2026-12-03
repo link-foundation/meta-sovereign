@@ -33,6 +33,9 @@ export const resumeExportOptions = (input) => {
   jobsObject(input);
   const formats = input.formats ?? ['pdf', 'rtf', 'html'];
   const pair = resumeExportPair(input);
+  if (input.applicationPreparation !== undefined && !input.refreshReview) {
+    throw jobsFailure('export-input', 'Use the saved bilingual preparation.');
+  }
   if (
     input.refreshReview !== undefined &&
     (!pair.resumes ||
@@ -65,5 +68,10 @@ export const resumeExportOptions = (input) => {
     ...pair,
     formats: [...new Set([...formats, 'html'])].sort(),
     ...(input.refreshReview && { refreshReview: input.refreshReview }),
+    ...(input.applicationPreparation !== undefined && {
+      applicationPreparation: resumeExportRequestId(
+        input.applicationPreparation
+      ),
+    }),
   };
 };

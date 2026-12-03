@@ -2,8 +2,8 @@ import React from 'react';
 import { useDates } from './i18n.js';
 
 const el = React.createElement;
-export const canStartResumeExport = (state) =>
-  !state.busy &&
+export const canStartResumeExport = (state, idle = !state.busy) =>
+  idle &&
   !state.resumeExports?.statusLost &&
   state.capabilities?.resumeExport === true &&
   state.browserValid;
@@ -133,7 +133,11 @@ export const ResumeExports = ({ state, t }) => {
               'data-resume-export-request': exports.job.requestId,
             },
             [
-              t(`vacancy.exportState.${exports.job.state}`),
+              t(
+                exports.job.waitingForLogin
+                  ? 'cvPrepare.waiting-login'
+                  : `vacancy.exportState.${exports.job.state}`
+              ),
               ' · ',
               t('vacancy.exportProgress', {
                 count: exports.job.results.length,

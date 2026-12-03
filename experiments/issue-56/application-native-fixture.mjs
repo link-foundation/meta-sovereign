@@ -106,6 +106,7 @@ export const applicationNativeFixture = async (
     separateLetterOffer,
     searchRoute,
     recruiterRoute,
+    readResumeExports,
   } = {}
 ) => {
   let nativeForms = 0;
@@ -201,6 +202,7 @@ export const applicationNativeFixture = async (
           : application,
         ...(artifactRoot ? { artifactRoot } : {}),
         ...(cvPrepare ? { cvPrepare } : {}),
+        ...(readResumeExports ? { readResumeExports } : {}),
       }),
     },
   });

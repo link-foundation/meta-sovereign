@@ -63,6 +63,10 @@ export const resumeExportJob = (raw) => {
       raw.state
     ) ||
     !validTotals(raw) ||
+    (raw.waitingForLogin !== undefined &&
+      (raw.waitingForLogin !== true ||
+        raw.state !== 'running' ||
+        raw.total !== null)) ||
     (raw.code !== null &&
       (typeof raw.code !== 'string' ||
         !/^(?:jobs|assignment)-[a-z\d-]+$/u.test(raw.code)))
@@ -79,6 +83,7 @@ export const resumeExportJob = (raw) => {
     total: raw.total,
     results,
     code: raw.code,
+    ...(raw.waitingForLogin && { waitingForLogin: true }),
     ...refreshReceipt(raw),
   };
 };
@@ -101,6 +106,7 @@ export const createResumeExportControl = ({
   read,
   occupied,
   prepareReviewRefresh,
+  openApplicationEditor,
 }) => {
   let current;
   const uncertain = new Set();
@@ -119,11 +125,20 @@ export const createResumeExportControl = ({
       );
     }
     const job = resumeExportJob(raw);
+    const { waitingForLogin: _waitingForLogin, ...settled } = job;
     if (uncertain.has(requestId)) {
-      return { ...job, state: 'interrupted', code: 'jobs-export-durability' };
+      return {
+        ...settled,
+        state: 'interrupted',
+        code: 'jobs-export-durability',
+      };
     }
     if (job.state === 'running' && current?.requestId !== requestId) {
-      return { ...job, state: 'interrupted', code: 'jobs-export-interrupted' };
+      return {
+        ...settled,
+        state: 'interrupted',
+        code: 'jobs-export-interrupted',
+      };
     }
     return job;
   };
@@ -146,6 +161,9 @@ export const createResumeExportControl = ({
       }
       return status({ requestId });
     }
+    const application = options.applicationPreparation
+      ? await openApplicationEditor.scope(options)
+      : null;
     if (current) {
       throw jobsFailure('busy', 'Another resume export is still owned.');
     }
@@ -168,32 +186,51 @@ export const createResumeExportControl = ({
     };
     const owned = { requestId, controller: new AbortController() };
     current = owned;
-    const task = run(async (workspaceSignal) => {
+    const runExport = (operation) =>
+      application
+        ? openApplicationEditor.run(operation, application)
+        : run(operation);
+    const task = runExport(async (workspaceSignal) => {
       const signal = globalThis.AbortSignal.any([
         workspaceSignal,
         owned.controller.signal,
       ]);
-      const { refreshReview, ...providerOptions } = options;
+      const {
+        refreshReview,
+        applicationPreparation: _applicationPreparation,
+        ...providerOptions
+      } = options;
       const rebuild =
         refreshReview && (await prepareReviewRefresh(options, signal));
       signal.throwIfAborted();
       await save();
       admitted(resumeExportJob(job));
       try {
-        await read({ ...providerOptions, signal }, async (change) => {
-          const total = change.total ?? job.total;
-          const results = change.result
-            ? [...job.results, resumeExportResult(change.result)]
-            : job.results;
-          requireExportPair(pair, results, total);
-          if (change.total !== undefined) {
-            job.total = change.total;
+        await read(
+          {
+            ...providerOptions,
+            signal,
+            ...(application && { dedicated: true }),
+          },
+          async (change) => {
+            const total = change.total ?? job.total;
+            const results = change.result
+              ? [...job.results, resumeExportResult(change.result)]
+              : job.results;
+            requireExportPair(pair, results, total);
+            if (change.waitingForLogin) {
+              job.waitingForLogin = true;
+            }
+            if (change.total !== undefined) {
+              job.total = change.total;
+              delete job.waitingForLogin;
+            }
+            if (change.result) {
+              job.results = results;
+            }
+            await save();
           }
-          if (change.result) {
-            job.results = results;
-          }
-          await save();
-        });
+        );
         signal.throwIfAborted();
         requireExportPair(pair, job.results, job.total, true);
         if (rebuild) {
@@ -206,6 +243,7 @@ export const createResumeExportControl = ({
           ? error.code
           : 'jobs-export-unavailable';
       }
+      delete job.waitingForLogin;
       await save();
     });
     owned.task = task;
