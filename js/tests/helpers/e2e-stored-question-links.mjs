@@ -59,7 +59,6 @@ export const verifyStoredQuestionLinks = async (
         await page.setViewportSize({ width: 390, height: 844 });
       }
       await evidence.scrollIntoViewIfNeeded();
-      await assertViewportFits(page);
       if (screenshots) {
         await mkdir(screenshots, { recursive: true });
         await page.screenshot({
@@ -69,6 +68,7 @@ export const verifyStoredQuestionLinks = async (
           ),
         });
       }
+      await assertViewportFits(page);
     }
     assert.deepEqual(fixture.stats(), { sends: 0, liveProvider: false });
     assert.deepEqual(errors, []);

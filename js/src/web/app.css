@@ -3312,6 +3312,9 @@ button.primary .recommended-tag {
   border-left: 3px solid var(--accent);
   white-space: pre-wrap;
 }
+[data-question-links] code {
+  overflow-wrap: anywhere;
+}
 .automation-history,
 .people-results,
 .automation-audiences ul {

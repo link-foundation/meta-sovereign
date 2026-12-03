@@ -19,4 +19,14 @@ On parent `01832a0f`, the Chromium Automation preview omitted the destination an
 
 ![Corrected preview shows the destination and requires review](../../screenshots/issue-56-question-linkedin-links/after-phone.png)
 
+## Long destinations at phone width
+
+Open the LinkedIn attachment preview at 390 pixels with an extended query value. On the earlier stylesheet the code block carried a wrapping class with no corresponding rule. The URL extended past the preview card and increased the document to 610 pixels. The hosted Chromium provider check also failed its viewport assertion on `1350f87f`. The shared question evidence now wraps destinations within the available width while preserving each character and the review requirement.
+
+The focused Chromium and WebKit checks verify the complete displayed destination, the review state and the viewport at desktop and phone widths. Independent Playwright MCP measured four lines of literal URL text and a 390-pixel document within a 390-pixel viewport, with no page exceptions and zero sends. The fixture closed after the browser. The browser reported one missing favicon. [Browser scenario](../../../experiments/issue-56/question-linkedin-links-browser.mjs) · [Hosted failure and logs](ci-hosted-fixtures.md#desktop-archive-selection-and-repeated-send-receipts-on-1350f87f)
+
+| Before                                                                                                               | After                                                                                                            |
+| -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| ![Earlier URL extends beyond the phone viewport](../../screenshots/issue-56-question-linkedin-wrap/before-phone.png) | ![Exact destination wraps inside the preview](../../screenshots/issue-56-question-linkedin-wrap/after-phone.png) |
+
 QA04 remains open for its complete authenticated provider and context coverage.

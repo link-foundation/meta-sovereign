@@ -3,7 +3,8 @@ import { linkedinSource } from '../../js/src/sources/linkedin.js';
 import { createMemoryStore } from '../../js/src/storage/universal.js';
 
 export const question = 'Could you review the assignment?';
-export const target = 'https://example.test/assignment,part;1.pdf?version=One';
+export const target =
+  'https://example.test/assignment,part;1.pdf?version=One&exercise=WarehouseInventoryAuditScheduleAndRegionalStockReconciliation';
 export const source = 'linkedin';
 export const chat = 'conversation-7';
 export const rule = {
