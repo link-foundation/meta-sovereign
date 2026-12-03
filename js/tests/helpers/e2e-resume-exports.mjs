@@ -1,10 +1,16 @@
 import assert from 'node:assert/strict';
 import { mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 import { vacancyBrowserFixture } from '../../../experiments/issue-56/vacancy-browser-fixture.mjs';
 import { resumeExportProvider } from '../../../experiments/issue-56/resume-export-provider.mjs';
 import { resumeCvFromLino } from '../../src/jobs/resume-cv.js';
-import { LINO_TEXT, encodeWire, decodeWire } from '../../src/transport/lino.js';
+import {
+  LINO_BINARY,
+  LINO_TEXT,
+  encodeWire,
+  decodeWire,
+} from '../../src/transport/lino.js';
 import { traceBrowserScenario } from './e2e-browser-scenarios.mjs';
 
 const verifyLatestExport = async ({
@@ -228,9 +234,63 @@ const verifyExportRetention = async ({
   );
 };
 
+const verifyExactPair = async ({ page, fixture, provider, records, run }) => {
+  await run(
+    'an explicit pair refresh exports only the two selected CVs',
+    async () => {
+      for (const [type, second, expected] of [
+        [LINO_TEXT, 'missing', 'failed'],
+        [LINO_BINARY, 'russian-old', 'completed'],
+      ]) {
+        const requestId = `bilingual-${expected}`;
+        const path = `${fixture.base}/api/vacancies/resume-export`;
+        const from = provider.downloads.length;
+        const opened = records.length;
+        const body = encodeWire(
+          { requestId, resumes: ['english', second], formats: ['html'] },
+          type
+        );
+        const started = await page.request.post(path, {
+          headers: { origin: fixture.base, accept: type, 'content-type': type },
+          data: typeof body === 'string' ? body : Buffer.from(body),
+        });
+        assert.equal(started.status(), 200);
+        let job;
+        for (let attempt = 0; attempt < 180; attempt++) {
+          const status = await page.request.get(
+            `${path}-status?requestId=${requestId}`,
+            { headers: { accept: type } }
+          );
+          assert.equal(status.status(), 200);
+          job = decodeWire(
+            await status.body(),
+            status.headers()['content-type']
+          );
+          if (job.state !== 'running') {
+            break;
+          }
+          await delay(250);
+        }
+        assert.equal(job.state, expected);
+        assert.equal(records.length, opened + 1);
+        assert.equal(records.at(-1).closed, true);
+        const hashes = expected === 'completed' ? ['english', second] : [];
+        assert.deepEqual(
+          job.results.map(({ hash }) => hash),
+          hashes
+        );
+        assert.deepEqual(
+          provider.downloads.slice(from).map(({ hash }) => hash),
+          hashes
+        );
+      }
+    }
+  );
+};
+
 export const verifyResumeExports = async (
   browser,
-  { screenshots, before = false } = {}
+  { screenshots, before = false, pairOnly = false } = {}
 ) => {
   const provider = await resumeExportProvider();
   const fixture = await vacancyBrowserFixture(browser, { exports: provider });
@@ -302,9 +362,12 @@ export const verifyResumeExports = async (
       shot,
       run,
     };
-    await verifyLatestExport(context);
-    await verifyExportRecovery(context);
-    await verifyExportRetention(context);
+    if (!pairOnly) {
+      await verifyLatestExport(context);
+      await verifyExportRecovery(context);
+      await verifyExportRetention(context);
+    }
+    await verifyExactPair(context);
     assert.ok(records.every((record) => record.closed && record.clicks === 0));
     assert.deepEqual(fixture.errors, []);
     return {

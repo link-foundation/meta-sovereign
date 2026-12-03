@@ -163,6 +163,22 @@ const exportResume = async ({
   }
 };
 
+const selectedExportEntries = (list, options) => {
+  if (options.all) {
+    return list.entries;
+  }
+  const requested = options.resumes ?? [options.resume];
+  return requested
+    .map((resume) =>
+      chooseSearchResume(list, {
+        ...(resume && { resume }),
+        resumeLanguage: 'any',
+      })
+    )
+    .map(({ hash }) => list.entries.find((entry) => entry.hash === hash))
+    .filter(Boolean);
+};
+
 /** One owned page, finite per-download waits and acknowledged shutdown. */
 export const createResumeExportReader =
   ({
@@ -194,13 +210,7 @@ export const createResumeExportReader =
           }),
           options.browserSlot
         );
-        const choice = chooseSearchResume(list, {
-          ...(options.resume ? { resume: options.resume } : {}),
-          resumeLanguage: 'any',
-        });
-        const entries = options.all
-          ? list.entries
-          : list.entries.filter((entry) => entry.hash === choice.hash);
+        const entries = selectedExportEntries(list, options);
         if (!entries.length) {
           throw jobsFailure(
             'resume-missing',

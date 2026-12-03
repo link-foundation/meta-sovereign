@@ -19,6 +19,8 @@ import {
 import { createVacancyService } from '../src/jobs/service.js';
 import { createVacancyApi } from '../src/web/vacancy-api.js';
 import { resumeExportResult } from '../src/jobs/resume-export-result.js';
+import { createVacancyCommands } from '../src/cli/vacancy-commands.js';
+import { decodeWire } from '../src/transport/lino.js';
 import {
   resumeCvFixture,
   resumeIndustriesFixture,
@@ -50,6 +52,54 @@ test('native export options and bilingual employment periods retain explicit pre
     assert.deepEqual(resumePeriod(period), { start, end, current });
   }
 });
+
+test('a bilingual refresh declares exactly two distinct native CV hashes', () => {
+  assert.deepEqual(
+    resumeExportOptions({ resumes: ['english', 'russian-old'] }).resumes,
+    ['english', 'russian-old']
+  );
+  assert.equal(Object.hasOwn(resumeExportOptions({}), 'resumes'), false);
+  for (const input of [
+    { resumes: ['english'] },
+    { resumes: ['english', 'english'] },
+    { resumes: ['english', '../russian'] },
+    { resumes: ['english', 'russian-old'], all: true },
+    { resumes: ['english', 'russian-old'], resume: 'english' },
+  ]) {
+    assert.throws(() => resumeExportOptions(input));
+  }
+});
+
+test(
+  'the foreground CLI passes the exact requested export pair',
+  { timeout: 5000 },
+  async () => {
+    const hashes = ['english', 'russian-old'];
+    const commands = createVacancyCommands({
+      openStore: async () => createMemoryStore(),
+      readResumeExports: async (options, progress) => {
+        assert.deepEqual(options.resumes, hashes);
+        assert.deepEqual(options.formats, ['html']);
+        await progress({ total: hashes.length });
+        for (const hash of hashes) {
+          await progress({ result: resumeExportReceipt(hash) });
+        }
+      },
+    });
+    const output = [];
+    assert.equal(
+      await commands['vacancies-resume-export'](
+        { resumes: hashes.join(','), formats: 'html' },
+        (value) => output.push(decodeWire(value))
+      ),
+      0
+    );
+    assert.deepEqual(
+      output.at(-1).results.map(({ hash }) => hash),
+      hashes
+    );
+  }
+);
 
 test('Russian and English derived CVs remove private fields and prose while preserving company metadata and Lino values', () => {
   for (const language of ['ru', 'en']) {

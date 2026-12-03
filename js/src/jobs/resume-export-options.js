@@ -13,6 +13,22 @@ export const resumeExportRequestId = (value) => {
   }
   return value;
 };
+const resumeExportPair = (input) => {
+  const { resumes } = input;
+  if (resumes === undefined) {
+    return {};
+  }
+  if (
+    !Array.isArray(resumes) ||
+    resumes.length !== 2 ||
+    input.all ||
+    input.resume ||
+    new Set(resumes).size !== 2
+  ) {
+    throw jobsFailure('export-input', 'Choose exactly two distinct CVs.');
+  }
+  return { resumes: resumes.map(resumeHash) };
+};
 export const resumeExportOptions = (input) => {
   jobsObject(input);
   const formats = input.formats ?? ['pdf', 'rtf', 'html'];
@@ -34,6 +50,7 @@ export const resumeExportOptions = (input) => {
     ...jobsBrowserOptions(input),
     all: input.all === true,
     resume: input.resume ? resumeHash(input.resume) : null,
+    ...resumeExportPair(input),
     formats: [...new Set([...formats, 'html'])].sort(),
   };
 };

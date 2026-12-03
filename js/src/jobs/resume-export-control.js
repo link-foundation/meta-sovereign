@@ -18,6 +18,19 @@ const validTotals = (raw) =>
     (raw.state === 'completed' &&
       (!raw.total || raw.results.length !== raw.total))
   );
+const requireExportPair = (pair, results, total, completed = false) => {
+  if (
+    pair &&
+    ((total !== null && total !== pair.length) ||
+      results.some(({ hash, browserSlot }, index) => {
+        const expected = pair[index];
+        return hash !== expected?.hash || browserSlot !== expected.browserSlot;
+      }) ||
+      (completed && (results.length !== pair.length || total !== pair.length)))
+  ) {
+    throw jobsFailure('export-selection', 'The selected CV exports changed.');
+  }
+};
 export const resumeExportJob = (raw) => {
   if (
     !raw ||
@@ -74,6 +87,10 @@ export const createResumeExportControl = ({ store, run, read, occupied }) => {
   const start = async (input) => {
     const requestId = resumeExportRequestId(input.requestId);
     const options = resumeExportOptions(input);
+    const pair = options.resumes?.map((hash) => ({
+      hash,
+      browserSlot: options.browserSlot,
+    }));
     const signature = JSON.stringify(options);
     const id = jobId(requestId);
     const previous = await store.get(id);
@@ -117,15 +134,21 @@ export const createResumeExportControl = ({ store, run, read, occupied }) => {
       admitted(resumeExportJob(job));
       try {
         await read({ ...options, signal }, async (change) => {
+          const total = change.total ?? job.total;
+          const results = change.result
+            ? [...job.results, resumeExportResult(change.result)]
+            : job.results;
+          requireExportPair(pair, results, total);
           if (change.total !== undefined) {
             job.total = change.total;
           }
           if (change.result) {
-            job.results.push(resumeExportResult(change.result));
+            job.results = results;
           }
           await save();
         });
         signal.throwIfAborted();
+        requireExportPair(pair, job.results, job.total, true);
         job.state = 'completed';
       } catch (error) {
         job.state = signal.aborted ? 'stopped' : 'failed';

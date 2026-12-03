@@ -183,7 +183,7 @@ export const VACANCY_HELP = `${APPLICATION_HELP}
   vacancies-choice-clear --url=<hh-vacancy-url> --revision=<observed-revision> [--browser-slot=jobs] [--store=<dir>]
   vacancies-resumes [--resume=<hash>] [--resume-language=ru|en|any] [--browser-slot=jobs] [--headless=true|false] [--store=<dir>]
   vacancies-resumes-stored [--store=<dir>]
-  vacancies-resume-export [--resume=<hash>|--all=true] [--formats=pdf,doc,rtf,html] [--request-id=<id>] [--out=<directory>] [--browser-slot=jobs] [--headless=true|false] [--store=<dir>]
+  vacancies-resume-export [--resume=<hash>|--resumes=<hash>,<hash>|--all=true] [--formats=pdf,doc,rtf,html] [--request-id=<id>] [--out=<directory>] [--browser-slot=jobs] [--headless=true|false] [--store=<dir>]
   vacancies-resume-export-status --request-id=<id> [--store=<dir>]
   vacancies-resume-export-cancel --request-id=<id> [--store=<dir>]
   vacancies-resume-exports-stored [--store=<dir>]

@@ -188,6 +188,12 @@ export const createVacancyCommands = ({
                       observeSave: typedFlag(args, 'observe-save', 'boolean'),
                       recordId: args['record-id'],
                       reviewKind: args['review-kind'],
+                      ...(operation === 'resume-export' &&
+                        args.resumes !== undefined && {
+                          resumes: String(args.resumes)
+                            .split(',')
+                            .map((hash) => hash.trim()),
+                        }),
                       ...(operation === 'cv-prepare' &&
                       args.operation !== undefined
                         ? { operation: args.operation }
