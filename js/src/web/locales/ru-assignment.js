@@ -17,7 +17,7 @@ export const ruAssignment = {
   'assignment.instructions-select': 'Выберите ссылку или введите URL',
   'assignment.instructions-required': 'URL документа с заданием',
   'assignment.instructions-hint':
-    'В отдельном браузере можно открыть HTML, обычный текст, Markdown или PDF с выделяемым текстом.',
+    'В отдельном браузере можно открыть HTML, обычный текст, Markdown, PDF с выделяемым текстом или документ Word с текстом в основной части.',
   'assignment.instructions-unreadable':
     'Не удалось прочитать задание целиком. Если страница требует входа или проверки, сначала завершите этот шаг. Можно также указать читаемую текстовую версию.',
   'assignment.instructions-unavailable':
@@ -26,6 +26,8 @@ export const ruAssignment = {
     'Время чтения документа с заданием истекло. Повторите попытку или укажите читаемую текстовую версию.',
   'assignment.instructions-used': 'Использованные инструкции: {title}',
   'assignment.instructions-pdf-used': 'Использованный текст PDF: {title}',
+  'assignment.instructions-docx-used':
+    'Использованный текст документа Word: {title}',
   'assignment.target': 'Владелец/репозиторий GitHub',
   'assignment.visibility': 'Видимость репозитория',
   'assignment.visibility.private': 'Приватный',

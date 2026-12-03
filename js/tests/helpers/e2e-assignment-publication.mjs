@@ -14,6 +14,7 @@ import {
   instructionText,
 } from '../../../experiments/issue-56/assignment-source-fixture.mjs';
 import { PDF_INSTRUCTION_PAGES } from '../../../experiments/issue-56/assignment-pdf-fixture.mjs';
+import { DOCX_INSTRUCTIONS } from '../../../experiments/issue-56/assignment-docx-fixture.mjs';
 import {
   vacancyId,
   vacancyUrl,
@@ -69,7 +70,7 @@ const layouts = async (page, state, locator) => {
         state.startsWith('language-')) ||
       (process.env.ASSIGNMENT_ACTIVE_REVIEW_SCREENSHOTS === '1' &&
         state.startsWith('active-review-')) ||
-      (['markdown', 'pdf', 'attachment'].includes(
+      (['markdown', 'pdf', 'attachment', 'docx'].includes(
         process.env.FORMS_ASSIGNMENT_LINKED_SCREENSHOTS
       ) &&
         state.startsWith(
@@ -198,6 +199,15 @@ const linkedFormats = {
     expected: assignmentSourceMarkdown,
     unreadable: '/attachment-invalid-redirect',
   },
+  docx: {
+    paths: [
+      '/assignment-linked-docx',
+      '/docx-source-redirect',
+      '/docx-instructions',
+    ],
+    expected: DOCX_INSTRUCTIONS,
+    unreadable: '/docx-invalid-redirect',
+  },
 };
 
 const checkLinkedRead = ({ result, sourceUrl, resolved, receipt, added }) => {
@@ -214,10 +224,14 @@ const checkLinkedRead = ({ result, sourceUrl, resolved, receipt, added }) => {
 
 const checkAttachmentEvidence = async (control, source, resolved, format) => {
   const evidence = control.locator('[data-assignment-source-evidence] a');
-  const isPdf = format === 'pdf';
+  const [scope, label] = {
+    pdf: ['pdf-text-layer', 'PDF text used'],
+    docx: ['docx-body-text', 'Word document text used'],
+    attachment: ['downloaded-document-text'],
+  }[format];
   assert(
-    source.scope === (isPdf ? 'pdf-text-layer' : 'downloaded-document-text') &&
-      (!isPdf || (await evidence.textContent()).includes('PDF text used')) &&
+    source.scope === scope &&
+      (!label || (await evidence.textContent()).includes(label)) &&
       (await evidence.getAttribute('href')) === resolved,
     `draft links to the verified ${format} source (${source.scope})`
   );
@@ -308,7 +322,7 @@ export const verifyLinkedAssignmentInstructions = async ({
       ),
       'Markdown examples stay literal without loading their targets'
     );
-    if (['pdf', 'attachment'].includes(format)) {
+    if (['pdf', 'attachment', 'docx'].includes(format)) {
       await checkAttachmentEvidence(
         control,
         result.draft.sourceEvidence,
@@ -361,6 +375,9 @@ export const verifyLinkedPdfInstructions = (options) =>
 
 export const verifyLinkedTextAttachment = (options) =>
   verifyLinkedAssignmentInstructions({ ...options, format: 'attachment' });
+
+export const verifyLinkedDocx = (options) =>
+  verifyLinkedAssignmentInstructions({ ...options, format: 'docx' });
 
 const verifyPendingPlan = async (page, { sessionId, id }) => {
   const response = await page.request.post(

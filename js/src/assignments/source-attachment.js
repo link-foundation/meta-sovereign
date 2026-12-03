@@ -4,7 +4,12 @@ import {
   readAssignmentAttachmentBytes,
 } from './source-attachment-bytes.js';
 import { parseAssignmentPdf } from './source-pdf.js';
-import { PDF_ASSIGNMENT_SCOPE, TEXT_ATTACHMENT_SCOPE } from './source.js';
+import { DOCX_ATTACHMENT_TYPE, parseAssignmentDocx } from './source-docx.js';
+import {
+  DOCX_ASSIGNMENT_SCOPE,
+  PDF_ASSIGNMENT_SCOPE,
+  TEXT_ATTACHMENT_SCOPE,
+} from './source.js';
 import {
   assignmentFailure,
   assignmentSourceUrl,
@@ -12,6 +17,22 @@ import {
 } from './validation.js';
 
 const pdf = 'application/pdf';
+
+const parseAttachment = async ({ type, bytes }, signal) => {
+  if (type === pdf) {
+    return {
+      text: await parseAssignmentPdf(bytes, signal),
+      scope: PDF_ASSIGNMENT_SCOPE,
+    };
+  }
+  if (type === DOCX_ATTACHMENT_TYPE) {
+    return { text: parseAssignmentDocx(bytes), scope: DOCX_ASSIGNMENT_SCOPE };
+  }
+  return {
+    text: new TextDecoder('utf-8', { fatal: true }).decode(bytes),
+    scope: TEXT_ATTACHMENT_SCOPE,
+  };
+};
 
 const observedAttachment = (response, downloadUrl) => {
   const url = response?.url?.();
@@ -57,17 +78,13 @@ export const readAssignmentAttachment = async ({
       observed.limits
     );
     if (file) {
-      const isPdf = file.type === pdf;
-      const parsed = isPdf
-        ? await parseAssignmentPdf(file.bytes, signal)
-        : new TextDecoder('utf-8', { fatal: true }).decode(file.bytes);
-      const text = assignmentText(parsed, 30000, 'instruction text');
+      const { text, scope } = await parseAttachment(file, signal);
       return {
         url,
         title: '',
-        text,
+        text: assignmentText(text, 30000, 'instruction text'),
         complete: true,
-        scope: isPdf ? PDF_ASSIGNMENT_SCOPE : TEXT_ATTACHMENT_SCOPE,
+        scope,
       };
     }
   } catch {

@@ -104,7 +104,7 @@ try {
     },
   });
   const url = new URL(`http://127.0.0.1:${server.port}/`);
-  const source = ['pdf', 'markdown', 'attachment'].find(
+  const source = ['pdf', 'markdown', 'attachment', 'docx'].find(
     (format) =>
       process.env[`FORMS_ASSIGNMENT_${format.toUpperCase()}_ONLY`] === '1'
   );

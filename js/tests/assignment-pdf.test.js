@@ -3,6 +3,12 @@ import { EventEmitter } from 'node:events';
 import test from 'node:test';
 import { createAssignmentSourceReader } from '../src/assignments/source-reader.js';
 import { assignmentSourceReceipt } from '../src/assignments/source.js';
+import { zipOf } from './helpers/zip-fixture.js';
+import {
+  assignmentDocxFixture,
+  DOCX_INSTRUCTIONS,
+  DOCX_TYPE,
+} from '../../experiments/issue-56/assignment-docx-fixture.mjs';
 import {
   assignmentPdfFixture,
   PDF_INSTRUCTION_PAGES,
@@ -91,6 +97,54 @@ const fixture = (
   });
   return { read, events, page };
 };
+
+test('a linked Word document retains its exact body text and attachment provenance', async () => {
+  const { read, events } = fixture(assignmentDocxFixture(), {
+    type: DOCX_TYPE,
+    delayed: true,
+  });
+  const source = await read(requested);
+  assert.equal(source.text, DOCX_INSTRUCTIONS);
+  assert.equal(source.scope, 'docx-body-text');
+  assert.equal(source.requestedUrl, requested);
+  assert.equal(source.url, resolved);
+  assert.ok(events.includes('download-cancelled'));
+  assert.ok(events.includes('session-closed'));
+  const { evidence } = await assignmentSourceReceipt(source, requested);
+  const altered = await assignmentSourceReceipt(
+    { ...source, text: source.text.replace('café', 'coffee') },
+    requested
+  );
+  assert.notEqual(evidence.fingerprint, altered.evidence.fingerprint);
+});
+
+test('a linked Word document must have complete supported body text', async () => {
+  const oversized = 'a'.repeat(260 * 1024);
+  const archive = assignmentDocxFixture(
+    `<w:p><w:r><w:t>${oversized}</w:t></w:r></w:p>`
+  );
+  const wrongClaim = Buffer.from(archive);
+  const documentEntry = wrongClaim.lastIndexOf('word/document.xml') - 46;
+  wrongClaim.writeUInt32LE(512, documentEntry + 24);
+
+  for (const data of [
+    zipOf([['word/document.xml', '<document/>']]),
+    assignmentDocxFixture('<w:p><w:r><w:drawing/></w:r></w:p>'),
+    assignmentDocxFixture('<w:p><w:r><w:fldChar/></w:r></w:p>'),
+    assignmentDocxFixture(
+      '<w:p><w:r><w:rPr><w:vanish/></w:rPr><w:t>Hidden</w:t></w:r></w:p>'
+    ),
+    assignmentDocxFixture('<w:p><w:r><w:t>Cut off</w:t>'),
+    archive,
+    wrongClaim,
+  ]) {
+    const { read, events } = fixture(data, { type: DOCX_TYPE, delayed: true });
+    await assert.rejects(read(requested), {
+      code: 'assignment-source-unreadable',
+    });
+    assert.ok(events.includes('session-closed'));
+  }
+});
 
 test('PDF navigation reads every text page and freezes a distinct source scope', async () => {
   const { read, events, page } = fixture(assignmentPdfFixture());

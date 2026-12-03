@@ -1,5 +1,8 @@
+import { DOCX_ATTACHMENT_LIMIT, DOCX_ATTACHMENT_TYPE } from './source-docx.js';
+
 export const ASSIGNMENT_ATTACHMENT_LIMITS = {
   'application/pdf': 2 * 1024 * 1024,
+  [DOCX_ATTACHMENT_TYPE]: DOCX_ATTACHMENT_LIMIT,
   'text/plain': 96 * 1024,
   'text/markdown': 96 * 1024,
 };

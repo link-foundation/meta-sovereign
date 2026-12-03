@@ -12,6 +12,10 @@ import {
   assignmentSourceMarkdown,
 } from './assignment-source-fixture.mjs';
 import { assignmentPdfFixture } from './assignment-pdf-fixture.mjs';
+import {
+  assignmentDocxFixture,
+  DOCX_TYPE,
+} from './assignment-docx-fixture.mjs';
 import { captchaFixtureHtml } from './forms-captcha-fixture.mjs';
 import { matchingFixtureHtml } from './question-matching-fixture.mjs';
 import {
@@ -60,6 +64,9 @@ const simplePages = {
   '/assignment-linked-attachment': assignmentSectionHtml(
     linkedTaskSection.replace('/source-redirect', '/attachment-source-redirect')
   ),
+  '/assignment-linked-docx': assignmentSectionHtml(
+    linkedTaskSection.replace('/source-redirect', '/docx-source-redirect')
+  ),
   '/assignment-linked': assignmentSectionHtml(linkedTaskSection),
   '/assignment': assignmentFixtureHtml,
   '/captcha': captchaFixtureHtml,
@@ -80,6 +87,8 @@ const assignmentRedirects = new Map([
   ['/pdf-empty-redirect', '/pdf-instructions-empty'],
   ['/attachment-source-redirect', '/attachment-instructions'],
   ['/attachment-invalid-redirect', '/attachment-instructions-invalid'],
+  ['/docx-source-redirect', '/docx-instructions'],
+  ['/docx-invalid-redirect', '/docx-instructions-invalid'],
 ]);
 const pdf = assignmentPdfFixture();
 const unreadablePdf = assignmentPdfFixture(['Visible instructions.', '']);
@@ -113,6 +122,24 @@ const serveTextAttachment = (req, res) => {
     })
     .end(data);
 };
+const docx = assignmentDocxFixture();
+const unreadableDocx = assignmentDocxFixture(
+  '<w:p><w:r><w:drawing/></w:r></w:p>'
+);
+const serveDocx = (req, res) => {
+  if (!req.headers.cookie?.includes('assignment-fixture=owner')) {
+    res.writeHead(403).end('Sign in');
+    return;
+  }
+  const data = req.url.endsWith('-invalid') ? unreadableDocx : docx;
+  res
+    .writeHead(200, {
+      'content-type': DOCX_TYPE,
+      'content-disposition': 'attachment; filename="instructions.docx"',
+      'content-length': data.length,
+    })
+    .end(data);
+};
 const formsFixtureMediaType = (url) =>
   url.startsWith('/markdown-instructions')
     ? 'text/markdown; charset=utf-8'
@@ -121,7 +148,7 @@ const formsFixtureMediaType = (url) =>
 const serveAssignmentDocument = (req, res) => {
   const redirect = assignmentRedirects.get(req.url.split('?')[0]);
   if (redirect) {
-    if (/^\/(?:pdf|attachment)-instructions/u.test(redirect)) {
+    if (/^\/(?:pdf|attachment|docx)-instructions/u.test(redirect)) {
       res.setHeader('set-cookie', 'assignment-fixture=owner; HttpOnly; Path=/');
     }
     res.writeHead(302, { location: redirect }).end();
@@ -133,6 +160,10 @@ const serveAssignmentDocument = (req, res) => {
   }
   if (req.url.startsWith('/attachment-instructions')) {
     serveTextAttachment(req, res);
+    return true;
+  }
+  if (req.url.startsWith('/docx-instructions')) {
+    serveDocx(req, res);
     return true;
   }
   return false;

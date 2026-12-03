@@ -64,3 +64,17 @@ The focused Chromium and WebKit scenario uses `RUN_BROWSER_E2E=1 FORMS_ASSIGNMEN
 ![Before, Forms cannot read the linked Markdown attachment](../../screenshots/issue-56-assignment-source-linked-attachment-refused-mobile.png)
 
 ![After, the private draft shows the resolved attachment](../../screenshots/issue-56-assignment-source-linked-attachment-accepted-mobile.png)
+
+## Linked Word documents
+
+Open the Forms fixture with a linked Word assignment, choose the visible instruction link and request a draft. Chromium on `b3a1ffeb` refused the linked file even after the cookie-protected redirect succeeded. The attachment reader recognized PDFs and text, so it could not extract Word body text. The focused regression reproduces the same refusal.
+
+The shared reader verifies the exact owned download and reads the main WordprocessingML body from a bounded ZIP. It preserves paragraphs, line breaks, tabs and table text. The package relationship, media type, CRC and XML must agree. Drawings, fields, hidden text and other unsupported body elements cause the whole read to be refused. The compressed download is limited to 2 MiB and the main XML to 256 KiB. No embedded document parts or linked targets are opened. The private draft binds the original URL, resolved URL, text scope and fingerprint. [WordprocessingML document structure](https://learn.microsoft.com/en-us/office/open-xml/word/structure-of-a-wordprocessingml-document)
+
+The focused reader and standalone routes pass 49 checks each in Node and Deno. They cover exact extracted text, malformed or oversized Word packages, and saved draft restoration over both Lino encodings. Chromium, WebKit and independent Playwright MCP verify one model call with the exact body text, then refuse an image-only document before another model call. Both owned browsers close, and the fixture records zero submissions. Recursive discovery, additional document formats, notification delivery and authenticated QA24 coverage remain open. [Regression](../../../js/tests/assignment-pdf.test.js) · [Evidence archive](data/assignment-docx.tar.gz) · [File hashes](data/assignment-docx.tar.sha256.json)
+
+![Before, Forms refused the readable Word assignment](../../screenshots/issue-56-assignment-source-linked-docx-refused-mobile.png)
+
+![After, the draft shows the resolved Word document](../../screenshots/issue-56-assignment-source-linked-docx-accepted-mobile.png)
+
+[Desktop before](../../screenshots/issue-56-assignment-source-linked-docx-refused-desktop.png) · [Desktop after](../../screenshots/issue-56-assignment-source-linked-docx-accepted-desktop.png)

@@ -6,10 +6,12 @@ import {
 } from './validation.js';
 export const PROVIDED_ASSIGNMENT_SCOPE = 'owner-provided-text';
 export const PDF_ASSIGNMENT_SCOPE = 'pdf-text-layer';
+export const DOCX_ASSIGNMENT_SCOPE = 'docx-body-text';
 export const TEXT_ATTACHMENT_SCOPE = 'downloaded-document-text';
 export const isLinkedAssignmentScope = (scope) =>
   scope === 'visible-document-text' ||
   scope === PDF_ASSIGNMENT_SCOPE ||
+  scope === DOCX_ASSIGNMENT_SCOPE ||
   scope === TEXT_ATTACHMENT_SCOPE;
 const validCapture = (value) =>
   typeof value === 'string' &&

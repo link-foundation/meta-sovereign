@@ -294,7 +294,9 @@ test(
           readAssignmentSource: async (url) => ({
             requestedUrl: url,
             url,
-            scope: 'downloaded-document-text',
+            scope: new URL(url).searchParams.has('word')
+              ? 'docx-body-text'
+              : 'downloaded-document-text',
             complete: true,
             title: '',
             text: sourceText,
@@ -329,16 +331,23 @@ test(
         const result = await api.publishFormAssignment(draft);
         assert.equal(result.state, 'verified');
         assert.equal(result.assignment, undefined);
-        const { draft: linked } = await api.draftFormAssignment({
-          ...restore,
-          visibility: 'private',
-          sourceUrl,
-        });
-        assert.equal(linked.sourceEvidence.scope, 'downloaded-document-text');
-        assert.equal(linked.sourceEvidence.url, sourceUrl);
-        const reopened = await api.restoreFormAssignment(restore);
-        assert.deepEqual(reopened.draft, linked);
-        assert.equal(reopened.sourceText, undefined);
+        const word = new URL(sourceUrl);
+        word.searchParams.set('word', '1');
+        for (const [url, scope] of [
+          [sourceUrl, 'downloaded-document-text'],
+          [word.href, 'docx-body-text'],
+        ]) {
+          const { draft: linked } = await api.draftFormAssignment({
+            ...restore,
+            visibility: 'private',
+            sourceUrl: url,
+          });
+          assert.equal(linked.sourceEvidence.scope, scope);
+          assert.equal(linked.sourceEvidence.url, url);
+          const reopened = await api.restoreFormAssignment(restore);
+          assert.deepEqual(reopened.draft, linked);
+          assert.equal(reopened.sourceText, undefined);
+        }
         assert.equal(events(env, 'create'), 1);
       } finally {
         await server.close();

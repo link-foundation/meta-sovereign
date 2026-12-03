@@ -2,11 +2,16 @@ import React, { useEffect, useId, useState } from 'react';
 import { useT } from './i18n.js';
 import { ASSIGNMENT_LANGUAGES } from '../assignments/templates.js';
 import {
+  DOCX_ASSIGNMENT_SCOPE,
   PDF_ASSIGNMENT_SCOPE,
   PROVIDED_ASSIGNMENT_SCOPE,
 } from '../assignments/source.js';
 import { assignmentDraftRefusalKey } from './form-assignment-publisher-api.js';
 const el = React.createElement;
+const sourceLabels = {
+  [DOCX_ASSIGNMENT_SCOPE]: 'assignment.instructions-docx-used',
+  [PDF_ASSIGNMENT_SCOPE]: 'assignment.instructions-pdf-used',
+};
 
 const SourceEvidence = ({ evidence }) => {
   const t = useT();
@@ -21,12 +26,9 @@ const SourceEvidence = ({ evidence }) => {
             target: '_blank',
             rel: 'noreferrer',
           },
-          t(
-            evidence.scope === PDF_ASSIGNMENT_SCOPE
-              ? 'assignment.instructions-pdf-used'
-              : 'assignment.instructions-used',
-            { title: evidence.title || evidence.url }
-          )
+          t(sourceLabels[evidence.scope] ?? 'assignment.instructions-used', {
+            title: evidence.title || evidence.url,
+          })
         ),
     ' · ',
     el(

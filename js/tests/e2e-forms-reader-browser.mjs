@@ -5,6 +5,7 @@ import {
   verifyLinkedMarkdownInstructions,
   verifyLinkedPdfInstructions,
   verifyLinkedTextAttachment,
+  verifyLinkedDocx,
 } from './helpers/e2e-assignment-publication.mjs';
 import {
   verifyStandaloneAssignmentUi,
@@ -406,6 +407,7 @@ const formGroups = {
     verifyLinkedMarkdownInstructions,
     verifyLinkedPdfInstructions,
     verifyLinkedTextAttachment,
+    verifyLinkedDocx,
     verifyAssignmentChatVacancy,
   ],
   'forms-learning': [
@@ -492,6 +494,7 @@ const verifyCustomOnly = async ({ page, until }) => {
     ['ASSIGNMENT_MARKDOWN', verifyLinkedMarkdownInstructions],
     ['ASSIGNMENT_PDF', verifyLinkedPdfInstructions],
     ['ASSIGNMENT_ATTACHMENT', verifyLinkedTextAttachment],
+    ['ASSIGNMENT_DOCX', verifyLinkedDocx],
     ['CAPTCHA', verifyFormCaptchaUi],
     ['AUTOMATIC', verifyFormAutomaticUi],
     ['MATCHING', verifyFormMatchingUi],

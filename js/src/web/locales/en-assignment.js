@@ -12,7 +12,7 @@ export const enAssignment = {
   'assignment.instructions-select': 'Choose a link or enter a URL',
   'assignment.instructions-required': 'Instruction document URL',
   'assignment.instructions-hint':
-    'Open HTML, plain text, Markdown or a PDF with selectable text in a separate browser.',
+    'Open HTML, plain text, Markdown, a PDF with selectable text or a Word document with body text in a separate browser.',
   'assignment.instructions-unreadable':
     'The complete instructions could not be read. If the page asks you to sign in or verify, complete that step first. You can also use a readable text version.',
   'assignment.instructions-unavailable':
@@ -21,6 +21,7 @@ export const enAssignment = {
     'Reading the instruction document timed out. Try again or use a readable text version.',
   'assignment.instructions-used': 'Instructions used: {title}',
   'assignment.instructions-pdf-used': 'PDF text used: {title}',
+  'assignment.instructions-docx-used': 'Word document text used: {title}',
   'assignment.target': 'GitHub owner/repository',
   'assignment.visibility': 'Repository visibility',
   'assignment.visibility.private': 'Private',

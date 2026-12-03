@@ -1,4 +1,5 @@
 - [HeadHunter draft Save verification](cv-prepare-observation.md) binds the owner's native action and final text to a fresh export, with trusted Save, cancellation and reload proof in isolated browsers. HH03 and HH19 remain open.
+- [Linked Word assignment instructions](assignment-source.md#linked-word-documents) preserve the selected download evidence and exact supported body text. The browser fixtures verify refusal of incomplete documents, cleanup and zero submissions.
 - [Standalone HeadHunter rejection sweep](unread-rejection-sweep.md) verifies candidate-only visits, one configured reply, native draft restoration and CLI/Lino recovery. HH10 and QA17 remain open.
 - [Rejection-first application chat passes](application-chat-rejections.md) verify the native unread order, a changed preview refusal and an unsent owner review.
 - [Recruiter panel message waits](application-recruiter-panel-quiet.md) verify the 20-second first wait and the 15-second wait after a confirmed reply, with protected owner work and a recoverable native closure.
