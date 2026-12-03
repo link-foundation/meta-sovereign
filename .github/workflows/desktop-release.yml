@@ -409,35 +409,14 @@ jobs:
         run: node experiments/issue-56/desktop-provenance-version.mjs
 
       - name: Checksums and provenance
-        shell: bash
+        shell: ${{ runner.os == 'Windows' && 'pwsh' || 'bash' }}
         env:
           MAC_SIGNING: ${{ steps.macsign.outputs.mode }}
           META_SOVEREIGN_ELECTRON_VERSION: ${{ steps.electron.outputs.version }}
           BUILD_NAME: ${{ matrix.name }}
           BUILD_RUNNER: ${{ matrix.runner }}
           BUILD_REF: ${{ needs.resolve.outputs.ref }}
-        run: |
-          set -euo pipefail
-          builder_version=$(node -p "require('./node_modules/electron-builder/package.json').version")
-          cd dist/desktop/release
-          files=()
-          for f in meta-sovereign-desktop-* latest*.yml; do
-            if [[ -f "$f" && "$f" != *.blockmap ]]; then files+=("$f"); fi
-          done
-          if command -v sha256sum > /dev/null; then sum='sha256sum'; else sum='shasum -a 256'; fi
-          $sum meta-sovereign-desktop-* | grep -v '\.blockmap$' > "SHA256SUMS-$BUILD_NAME.txt"
-          {
-            echo "## $BUILD_NAME"
-            echo "runner: $BUILD_RUNNER ($RUNNER_OS $RUNNER_ARCH)"
-            echo "commit: $BUILD_REF"
-            echo "electron: $META_SOVEREIGN_ELECTRON_VERSION"
-            echo "electron-builder: $builder_version"
-            echo "node: $(node --version)"
-            [ -n "${MAC_SIGNING:-}" ] && echo "macos-signing: $MAC_SIGNING"
-            echo "files:"
-            for f in "${files[@]}"; do echo "  - $f"; done
-          } > "provenance-$BUILD_NAME.txt"
-          cat "provenance-$BUILD_NAME.txt"
+        run: node js/scripts/desktop-provenance.mjs
 
       - name: Upload build
         uses: actions/upload-artifact@v7.0.2

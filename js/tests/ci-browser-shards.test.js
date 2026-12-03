@@ -154,6 +154,8 @@ test('native application scenarios remain registered once in bounded groups', ()
       'verifyNativeApplicationFeedback',
       'verifyNativeApplicationCollection',
       'verifyNativeVacancyPreview',
+      'verifyNativeApplicationResumeComparison',
+      'verifyNativeApplicationInsights',
       'verifyNativeApplicationSearchRoute',
       'verifyNativeApplicationDeliveredReturn',
       'verifyNativeApplicationRecruiterLearning',
@@ -197,7 +199,12 @@ test('long application workflows have separate registered budgets without nestin
     ],
     [
       'job-application-collection',
-      ['verifyNativeApplicationCollection', 'verifyNativeVacancyPreview'],
+      [
+        'verifyNativeApplicationCollection',
+        'verifyNativeVacancyPreview',
+        'verifyNativeApplicationResumeComparison',
+        'verifyNativeApplicationInsights',
+      ],
     ],
     [
       'job-application-search-route',

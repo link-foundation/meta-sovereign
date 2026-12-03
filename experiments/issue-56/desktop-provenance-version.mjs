@@ -6,6 +6,7 @@ import { mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const yaml = require('yaml');
@@ -14,13 +15,19 @@ test(
   'desktop provenance reads installed metadata without launching a packaging CLI',
   { timeout: 10_000 },
   async () => {
-    const source = process.argv.includes('--before')
-      ? spawnSync(
-          'git',
-          ['show', '0f245481:.github/workflows/desktop-release.yml'],
-          { encoding: 'utf8' }
-        ).stdout
-      : await readFile('.github/workflows/desktop-release.yml', 'utf8');
+    const before = process.argv.includes('--before');
+    const beforeChecksums = process.argv.includes('--before-checksums');
+    const source =
+      before || beforeChecksums
+        ? spawnSync(
+            'git',
+            [
+              'show',
+              `${before ? '0f245481' : 'f8cfa100'}:.github/workflows/desktop-release.yml`,
+            ],
+            { encoding: 'utf8' }
+          ).stdout
+        : await readFile('.github/workflows/desktop-release.yml', 'utf8');
     const step = yaml
       .parse(source)
       .jobs.build.steps.find(({ name }) => name === 'Checksums and provenance');
@@ -37,6 +44,13 @@ test(
         mode: 0o700,
       });
       await writeFile(
+        join(directory, 'bin/sha256sum'),
+        '#!/bin/sh\nexit 87\n',
+        {
+          mode: 0o700,
+        }
+      );
+      await writeFile(
         join(directory, 'node_modules/electron-builder/package.json'),
         '{"version":"26.9.1"}'
       );
@@ -50,9 +64,17 @@ test(
         'blockmap'
       );
       await writeFile(join(release, 'latest.yml'), 'version: 1.2.0\n');
+      if (!before && !beforeChecksums) {
+        assert.equal(step.run, 'node js/scripts/desktop-provenance.mjs');
+        assert.match(step.shell, /Windows.*pwsh/u);
+      }
+      const legacy = before || beforeChecksums;
+      const script = fileURLToPath(
+        new URL('../../js/scripts/desktop-provenance.mjs', import.meta.url)
+      );
       const result = spawnSync(
-        'bash',
-        ['--noprofile', '--norc', '-c', step.run],
+        legacy ? 'bash' : process.execPath,
+        legacy ? ['--noprofile', '--norc', '-c', step.run] : [script],
         {
           cwd: directory,
           encoding: 'utf8',
@@ -85,6 +107,10 @@ test(
       assert.match(
         hashes,
         /^[a-f0-9]{64} {2}meta-sovereign-desktop-fixture\.exe\n$/u
+      );
+      assert.equal(
+        hashes.slice(0, 64),
+        'a2073c0ac5c11bdee270887c52846cd1be9d8c40234abb05addcca97f4ef19b0'
       );
     } finally {
       await rm(directory, { recursive: true, force: true });
