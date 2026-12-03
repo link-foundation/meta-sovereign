@@ -183,6 +183,8 @@ export const enChat = {
   'chat.delivery.read': 'Read',
   'chat.delivery.failed': 'Not sent',
   'chat.delivery.unknown': 'Delivery unconfirmed',
+  'chat.x.publicThread': 'Read-only in Chat. Reply to public threads on X.',
+  'chat.x.publicSubtitle': '{source} · public thread',
   'chat.hh.recordingOnly':
     'HeadHunter archive. Open and capture this conversation in HeadHunter to send messages.',
   'chat.failure.floodWait':

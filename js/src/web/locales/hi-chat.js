@@ -182,6 +182,9 @@ export const hiChat = {
   'chat.delivery.read': 'पढ़ा गया',
   'chat.delivery.failed': 'नहीं भेजा गया',
   'chat.delivery.unknown': 'डिलीवरी की पुष्टि नहीं हुई',
+  'chat.x.publicThread':
+    'चैट में सिर्फ़ पढ़ सकते हैं। सार्वजनिक थ्रेड का जवाब X पर दें।',
+  'chat.x.publicSubtitle': '{source} · सार्वजनिक थ्रेड',
   'chat.hh.recordingOnly':
     'HeadHunter का संग्रह। संदेश भेजने के लिए इस बातचीत को HeadHunter में खोलें और रिकॉर्ड करें।',
   'chat.failure.floodWait':

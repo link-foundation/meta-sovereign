@@ -62,6 +62,7 @@ import {
 } from './browser-send-consent.js';
 import { toBrowserMessageLink } from './browser-message.js';
 import { isSendConsentRefusal } from '../automation/send-consent.js';
+import { refuseXPublicChat } from './x-chat-targets.js';
 
 export { WEB_UIS };
 
@@ -585,6 +586,9 @@ const createBrowserTextSender =
   }) =>
   async (draft = {}, dispatch = {}) => {
     const { source, chat, to, text, answer } = draft;
+    if (source === 'x') {
+      await refuseXPublicChat(store, draft);
+    }
     if (answer?.strictOptions) {
       return choices.chooseAnswer(draft, dispatch);
     }
@@ -649,7 +653,7 @@ export const createBrowserSender = ({
   openSession = null,
   platforms = WEB_UIS,
   typingDelayMs = 0,
-  input = 'type',
+  input,
   loginTimeoutMs = 20000,
   pollMs = 250,
   choiceReceiptMs = 10000,
@@ -1067,8 +1071,7 @@ export const createDefaultSender = ({
   });
   const sendHhWeb = createFallbackSender({ browserSend, log });
   const sendHhApi = createFallbackSender({ apiSend: adapterSend, log });
-  const send = (input, dispatch) => {
-    const draft = { ...input };
+  const dispatchDraft = (draft, dispatch) => {
     if (draft.answer?.strictOptions) {
       refuseAutomatedWeb(draft);
       const chooser = browserFor();
@@ -1089,6 +1092,16 @@ export const createDefaultSender = ({
       return sendHhApi(draft, dispatch);
     }
     return sendText(draft, dispatch);
+  };
+  const send = (input, dispatch) => {
+    const draft = { ...input };
+    if (draft.source === 'x') {
+      return refuseXPublicChat(store, {
+        ...draft,
+        to: draft.contact ?? draft.to,
+      }).then(() => dispatchDraft(draft, dispatch));
+    }
+    return dispatchDraft(draft, dispatch);
   };
   const actions = createMessageActions({
     getSource,

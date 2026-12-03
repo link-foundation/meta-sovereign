@@ -19,6 +19,7 @@ import { createXAuth } from './x-auth.js';
 import { createXPublications } from './x-publication.js';
 import { createXRequest } from './x-request.js';
 import { unknownPublication } from './publication-receipt.js';
+import { isXPublicChat, publicXChatError } from './x-chat-targets.js';
 
 const SOURCE = 'x';
 
@@ -95,7 +96,7 @@ const xPostToLink = (post) =>
     source: SOURCE,
     externalId: String(post.id),
     sender: String(post.author_id ?? post.username ?? 'unknown'),
-    chat: String(post.conversation_id ?? `post:${post.id}`),
+    chat: `post:${post.conversation_id ?? post.id}`,
     body: post.text ?? '',
     timestamp: post.created_at ?? null,
     replyTo:
@@ -186,22 +187,35 @@ const isDmConversationId = (value) => /^\d+(-\d+)?$/.test(String(value ?? ''));
 
 // The endpoint a DM goes to: a conversation id, or a user to start one
 // with. A post thread key is neither (R-Z4).
-const xDmTarget = (content, options) => {
+const xDmAddress = (content, options) => {
   const object = typeof content === 'object' && content ? content : {};
-  const chat = options.conversationId ?? object.conversationId ?? object.chat;
-  const participant =
-    options.participantId ?? object.participantId ?? object.to;
+  const chat = object.chat ?? object.conversationId ?? null;
+  const participant = object.to ?? object.participantId ?? null;
+  return chat === null && participant === null
+    ? {
+        chat: options.conversationId ?? null,
+        participant: options.participantId ?? null,
+      }
+    : { chat, participant };
+};
+
+const xDmTarget = (content, options) => {
+  const { chat, participant } = xDmAddress(content, options);
+  const address = chat ?? participant;
+  if (isXPublicChat(address)) {
+    throw publicXChatError();
+  }
   if (isDmConversationId(chat)) {
     return { path: `/2/dm_conversations/${chat}/messages`, chat: String(chat) };
   }
-  if (/^\d+$/u.test(String(participant ?? ''))) {
+  if (chat === null && /^\d+$/u.test(String(participant ?? ''))) {
     return {
       path: `/2/dm_conversations/with/${participant}/messages`,
       participant: String(participant),
     };
   }
   throw codedError(
-    `x chat "${chat ?? participant ?? ''}" is not a DM conversation; X has no API to reply to a post thread here`,
+    `X requires a direct message conversation or participant: "${address ?? ''}"`,
     'unsupported-chat'
   );
 };

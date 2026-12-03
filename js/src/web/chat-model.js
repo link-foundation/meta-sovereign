@@ -5,6 +5,10 @@
 
 import { isPersonalChatType } from '../crm/reengage.js';
 import { parseFormatted, rawEntities } from '../sources/telegram-format.js';
+import {
+  isLegacyXPublicMessage,
+  isXPublicChat,
+} from '../sources/x-chat-targets.js';
 import { statusOfLink } from './emoji-status-model.js';
 
 const DAY_MS = 86_400_000;
@@ -268,6 +272,21 @@ const headHunterWebMessage = (messages, last) => {
   };
 };
 
+const isXThread = (messages, { source, chat }) =>
+  source === 'x' &&
+  (isXPublicChat(chat) ||
+    messages.some((message) => isLegacyXPublicMessage(message, chat)));
+
+const conversationType = (last, count, xPublicThread) => {
+  if (xPublicThread) {
+    return { kind: 'channel', personal: false, xPublicThread };
+  }
+  return {
+    kind: chatKind(last.chatType, count),
+    personal: last.chatType ? isPersonalChatType(last.chatType) : count <= 1,
+  };
+};
+
 const summarize = (key, messages, self, read, now, visibility) => {
   const sorted = [...messages].sort(byTime);
   const last = sorted.at(-1);
@@ -284,10 +303,7 @@ const summarize = (key, messages, self, read, now, visibility) => {
     name: title ?? String(last.chat),
     // A chat type from the adapter wins (the same rule as the CRM's);
     // otherwise one other person.
-    personal: last.chatType
-      ? isPersonalChatType(last.chatType)
-      : people.size <= 1,
-    kind: chatKind(last.chatType, people.size),
+    ...conversationType(last, people.size, isXThread(sorted, last)),
     ...botIdentity(last, read),
     ...deletedIdentity(last, read),
     ...headHunterWebMessage(sorted, last),

@@ -174,6 +174,8 @@ export const zhChat = {
   'chat.delivery.read': '已读',
   'chat.delivery.failed': '未发送',
   'chat.delivery.unknown': '送达状态未确认',
+  'chat.x.publicThread': '此处仅供查看。请在 X 上回复公开讨论。',
+  'chat.x.publicSubtitle': '{source} · 公开讨论',
   'chat.hh.recordingOnly':
     'HeadHunter 存档。要发送消息，请在 HeadHunter 中打开并记录此对话。',
   'chat.failure.floodWait': 'Telegram 要求等待 {seconds} 秒后再发送。',

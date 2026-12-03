@@ -102,7 +102,7 @@ import { ShareDialog, useShare } from './chat-share.js';
 import { useAttachBots } from './chat-attach-bots.js';
 import { TopicTabs } from './chat-topics.js';
 import { ForumViewMenu, stripForum, useForumView } from './chat-forum-view.js';
-import { TopicClosedBar, topicClosedFor } from './chat-topic-admin.js';
+import { ComposerOrClosed } from './chat-composer-access.js';
 import {
   ScheduleDialog,
   ScheduledButton,
@@ -317,12 +317,15 @@ const AutomationMenu = ({ menu, autopilot, api, chat }) => {
                       automation: a,
                       test: true,
                     }),
-                    el(AutomationRunButton, {
-                      key: 'run',
-                      menu,
-                      automation: a,
-                      test: false,
-                    }),
+                    unless(
+                      chat.xPublicThread,
+                      el(AutomationRunButton, {
+                        key: 'run',
+                        menu,
+                        automation: a,
+                        test: false,
+                      })
+                    ),
                     el(AutomationRunButton, {
                       key: 'find',
                       menu,
@@ -376,6 +379,9 @@ const subtitleOf = (t, state, chatTime) => {
   const chat = state.current;
   const line = infoLine(t, state.info, { kind: chat.kind, chatTime });
   const source = networkName(t, chat.source);
+  if (chat.xPublicThread) {
+    return t('chat.x.publicSubtitle', { source });
+  }
   if (line) {
     return line;
   }
@@ -1229,25 +1235,6 @@ const ChatTop = ({ state, api, onBack, saved, forumView, call, actions }) => {
   ];
 };
 
-// A closed topic has no composer for those who cannot manage topics (R-Y153).
-const ComposerOrClosed = ({ state, api, keys }) => {
-  const t = useT();
-  if (state.current.hhRecordingOnly) {
-    return el(
-      'div',
-      {
-        className: 'topic-closed-bar',
-        role: 'status',
-        'data-hh-recording-only': '',
-      },
-      t('chat.hh.recordingOnly')
-    );
-  }
-  return topicClosedFor(state.forum?.open, state.info)
-    ? el(TopicClosedBar)
-    : el(Composer, { state, api, keys });
-};
-
 // The shortcuts of ./shortcuts.js on this screen's state.
 const useScreenShortcuts = ({
   state,
@@ -1376,6 +1363,7 @@ const Conversation = ({
           ? null
           : el(ComposerOrClosed, {
               key: 'c',
+              composer: Composer,
               state: actions.withForward(state),
               api,
               keys: actions.keys,

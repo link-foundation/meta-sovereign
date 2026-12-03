@@ -207,6 +207,7 @@
 
 - [X URL entities](question-x-links.md) hold saved-answer matches for review when archives or API messages supply expanded destinations. The preview displays the literal destinations.
 - [X direct message receipts](x-dm-receipts.md) use the provider message ID, preserve unknown delivery across retries and recheck saved consent before transport dispatch.
+- [Public X history](x-public-chat.md) remains readable in Chat and Operator. Public thread addresses are refused before direct-message dispatch.
 - [HeadHunter assessment destinations](question-hh-assessment.md) hold saved-answer matches for review when imported negotiation messages include an assessment button. Changing the button destination invalidates the approval.
 
 - [Cached vacancy requirement statistics](vacancy-requirement-summary.md) count employer requirements and confirmed applications in the shared report. The CLI, both Lino encodings and the CV view use the same saved evidence.

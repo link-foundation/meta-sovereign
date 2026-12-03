@@ -212,6 +212,8 @@ The [Chat CLI](hh-common-history.md#using-the-same-receipts-from-the-cli) confir
 
 [X direct message receipts](x-dm-receipts.md) verify provider identity, consent at dispatch and uncertain delivery without retries through both encodings and automated history. Full QA20 remains open.
 
+[Public X history](x-public-chat.md) uses read-only thread capabilities and blocks both new and historical public addresses from private sending. Full QA17 and QA20 remain open.
+
 A finite existing-view unread read API now visits actual main/child conversations through native SPA controls and restores owned URL/filter/draft/selection/scroll, with truthful incomplete coverage and Stop/shutdown draining; see [navigation evidence](chat-navigation.md). Existing forward history is protected, while added forward entries are explicitly reported. Repeated passes can now reuse precisely witnessed automation-created native forward entries; owner activity, navigation or changed entry IDs revoke reuse. See [repetition evidence](chat-repetition.md). Original history length remains explicitly disclosed. The finite pass now has confirmed CLI, text/binary Lino and shared localized Questions/Chat/Operator controls, durable non-replaying pass IDs and frozen per-chat reviews; see [unread review](question-unread-review.md). Persistent polling, policy delivery and live verification remain required; QA17, HH09 and HH10 stay unchecked.
 
 ## Shared questions, answers and application forms

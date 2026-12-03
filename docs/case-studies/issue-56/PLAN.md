@@ -2197,4 +2197,5 @@ Native profile persistence follow-up:
 - [x] Preserve assessment actions from imported HeadHunter negotiations, require review and reject stale approval. [Reproduction and screenshots](question-hh-assessment.md).
 - [x] Preserve X URL entities from archive and API messages, require shared review and invalidate stale confirmation. [Reproduction and screenshots](question-x-links.md).
 - [x] Verify X message receipts in text and binary Lino and automated history. Keep unknown delivery reserved and recheck saved consent before the transport write. [Reproduction and tests](x-dm-receipts.md).
+- [x] Distinguish public X threads from private groups and guard stored legacy public addresses. Verify read-only history and ordinary private composition in the browser. [Reproduction and screenshots](x-public-chat.md).
 - [ ] Check the exact hosted revision and finish the unchecked authenticated and platform criteria in the [inventory](reference-feature-inventory.md).

@@ -176,6 +176,9 @@ export const ruChat = {
   'chat.delivery.read': 'Прочитано',
   'chat.delivery.failed': 'Не отправлено',
   'chat.delivery.unknown': 'Доставка не подтверждена',
+  'chat.x.publicThread':
+    'В чате доступен только просмотр. Отвечайте в публичных обсуждениях на X.',
+  'chat.x.publicSubtitle': '{source} · публичное обсуждение',
   'chat.hh.recordingOnly':
     'Архив HeadHunter. Чтобы отправлять сообщения, откройте и сохраните переписку через HeadHunter.',
   'chat.failure.floodWait':
