@@ -1,5 +1,6 @@
 import { mcpInspectionCode } from './mcp-inspection-code.mjs';
 import {
+  templateAssessmentExample,
   templateBoundaryExample,
   templatePrefixExample,
 } from './question-template-fixture.mjs';
@@ -71,4 +72,11 @@ export const templatePrefixMcpCode = (base) =>
     base,
     ...templatePrefixExample,
     surface: 'prefix',
+  });
+
+export const templateAssessmentMcpCode = (base) =>
+  mcpInspectionCode(inspect, {
+    base,
+    ...templateAssessmentExample,
+    surface: 'assessment',
   });

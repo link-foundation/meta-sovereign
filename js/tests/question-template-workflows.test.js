@@ -19,6 +19,7 @@ import {
 } from '../src/transport/lino.js';
 import {
   templateExample as example,
+  templateAssessmentExample,
   templateBoundaryExample,
   templateLinkExample,
   templatePrefixExample,
@@ -98,6 +99,34 @@ test('a word-prefix wildcard cannot absorb an additional action joined to the sa
     ['您有相关经验*？', '您有相关经验吗？'],
     ['Where do you live*?', 'Where do you live-work?'],
     ['Who send* your résumé?', 'Who sends your résumé?'],
+  ]) {
+    assert.equal(matchQuestion(pattern, question), 'template', question);
+  }
+});
+
+test('a saved wildcard cannot absorb a separate assessment or delivery request', () => {
+  for (const [prefix, request] of [
+    ['Do you have experience?', 'Please solve the coding exercise.'],
+    ['Do you have experience?', 'Please take the coding assessment.'],
+    ['Do you have experience?', 'Please do the take-home.'],
+    ['Do you have experience?', 'Please submit your solution.'],
+    ['Do you have experience?', 'Please ring us tomorrow.'],
+    ['Do you have experience?', 'DM your CV.'],
+    ['Do you have experience?', 'Let’s meet tomorrow.'],
+    ['Есть ли у вас опыт?', 'Заодно решите практический кейс.'],
+    ['क्या आपको अनुभव है?', 'कृपया यह परीक्षा दें।'],
+    ['您有相关经验吗？', '烦请做一下笔试。'],
+  ]) {
+    const question = `${prefix} ${request}`;
+    assert.equal(matchQuestion(`${prefix} …`, question), null, question);
+  }
+  for (const [pattern, question] of [
+    ['Do you have … experience?', 'Do you have coding assessment experience?'],
+    [
+      'Please take … coding assessment.',
+      'Please take the short coding assessment.',
+    ],
+    ['Do you have … experience?', 'Do you have ring buffer experience?'],
   ]) {
     assert.equal(matchQuestion(pattern, question), 'template', question);
   }
@@ -185,6 +214,7 @@ test('CLI and offline controls preserve templates and hold added links or reques
   await verifyControlPlan(templateRequestExample, 'unanswered', true);
   await verifyControlPlan(templateBoundaryExample, 'unanswered', true);
   await verifyControlPlan(templatePrefixExample, 'unanswered', true);
+  await verifyControlPlan(templateAssessmentExample, 'unanswered', true);
 });
 
 test(
@@ -213,6 +243,7 @@ test(
           [templateRequestExample, 'unanswered', true],
           [templateBoundaryExample, 'unanswered', true],
           [templatePrefixExample, 'unanswered', true],
+          [templateAssessmentExample, 'unanswered', true],
         ]) {
           await call('PUT', '', {
             rule: {

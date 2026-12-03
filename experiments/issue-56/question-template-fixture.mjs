@@ -27,6 +27,13 @@ export const templateRequestExample = {
   answer: 'Five years.',
 };
 
+export const templateAssessmentExample = {
+  id: 'experience-assessment-template',
+  pattern: 'Do you have experience? …',
+  question: 'Do you have experience? Please take the coding assessment.',
+  answer: 'Five years.',
+};
+
 export const templateBoundaryExample = {
   id: 'experience-boundary-template',
   pattern: 'Do you have experience? …',

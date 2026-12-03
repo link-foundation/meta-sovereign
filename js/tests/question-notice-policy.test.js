@@ -421,6 +421,11 @@ test('four-language notice intents distinguish acknowledgements, declines and ad
     `${noticeText} 请填写表单。`,
     `${noticeText} 麻烦完成问卷。`,
     `${noticeText} Заодно пройдите тест.`,
+    `${rejectionText} Please take the coding assessment.`,
+    `${noticeText} DM your CV.`,
+    `${noticeText} Заодно решите практический кейс.`,
+    `${noticeText} कृपया यह परीक्षा दें।`,
+    `${noticeText} 烦请做一下笔试。`,
   ]) {
     assert.equal(noticeAddsTask(text), true, text);
   }

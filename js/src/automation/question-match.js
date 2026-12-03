@@ -9,7 +9,7 @@ import { sameQuestionSubjects } from './question-subjects.js';
 import { textReviewTargets } from '../message-links.js';
 import { weightedQuestionSimilarity } from './question-weighted.js';
 import {
-  questionAction,
+  hasQuestionAction,
   questionInvitation,
 } from './question-action-intent.js';
 
@@ -40,7 +40,7 @@ const extraIntent = (text) =>
       /[,，;；]|(?<=[吗呢])(?=\p{Script=Han})|\s+(?:and|or|but|а|и|или|और|या)\s+/iu
     )
     .some(asksQuestion) ||
-  questionAction.test(text) ||
+  hasQuestionAction(text) ||
   questionInvitation.test(text) ||
   /(?<!\p{L})(?:когда|почему|сколько|какая|какие|укажите|созвон\p{L}*|встреч\p{L}*|when|why|which)(?!\p{L})/iu.test(
     text

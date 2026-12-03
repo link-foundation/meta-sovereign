@@ -1,6 +1,7 @@
 import { chromium } from 'playwright';
 import { questionBrowserServer } from './question-browser-server.mjs';
 import {
+  templateAssessmentExample,
   templateBoundaryExample,
   templateContactExample,
   templateExample,
@@ -48,6 +49,7 @@ try {
   await fixture.send.readAnswerChoices({ source: 'hh', chat: '7' });
   const example =
     [
+      ['--assessment-guard', templateAssessmentExample],
       ['--link-guard', templateLinkExample],
       ['--request-guard', templateRequestExample],
       ['--boundary-guard', templateBoundaryExample],

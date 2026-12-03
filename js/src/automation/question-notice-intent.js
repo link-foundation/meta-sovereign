@@ -3,7 +3,7 @@ import { passiveNotice, noticeCore } from './question-notices.js';
 import { completedAnswerSummary } from './question-summary.js';
 import { textReviewTargets } from '../message-links.js';
 import {
-  questionAction,
+  hasQuestionAction,
   questionInvitation,
 } from './question-action-intent.js';
 
@@ -29,7 +29,7 @@ export const noticeIntent = (text) => {
     return 'invitations';
   }
   return passiveNotice(text) &&
-    !questionAction.test(text) &&
+    !hasQuestionAction(text) &&
     questionWords(text).length <= 80 &&
     ACKNOWLEDGEMENT.test(noticeCore(text).replace(/\s+/gu, ' '))
     ? 'acknowledgements'
@@ -38,7 +38,7 @@ export const noticeIntent = (text) => {
 
 export const noticeAddsTask = (text) =>
   asksQuestion(text) ||
-  questionAction.test(text) ||
+  hasQuestionAction(text) ||
   questionInvitation.test(text.replace(DECLINED_INVITATION, ''));
 
 export const noticeHasLink = ({ body, links }) =>
@@ -62,7 +62,7 @@ export const completedNotice = (text) =>
   completedAnswerSummary(text) || completedHandover(text);
 
 export const handoverAnswer = (text) =>
-  !questionAction.test(text) &&
+  !hasQuestionAction(text) &&
   !questionInvitation.test(text) &&
   /^(?:есть ли|есть у вас|был[аио]? ли|работали ли|можете ли|do you|are you|can you|have you)\s+[^\r\n?？]{3,480}[?？]\s*[:：]\s*(?:да|нет|yes|no)[.!。！\s]*$/iu.test(
     text.trim()

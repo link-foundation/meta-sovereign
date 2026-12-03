@@ -7,6 +7,7 @@ import {
   questionWords,
   questionSimilarity,
 } from './question-match.js';
+import { containsFollowUpRequest } from './question-action-intent.js';
 
 export const NO_NOTICE_REPLY = '[без ответа]';
 export const noticeRuleProperties = (
@@ -22,7 +23,9 @@ export const noticeRuleProperties = (
   }
   if (
     input.kind === 'notice' &&
-    [input.question, ...questions].some(asksQuestion)
+    [input.question, ...questions].some(
+      (text) => asksQuestion(text) || containsFollowUpRequest(text)
+    )
   ) {
     throw new Error('a notice rule cannot contain a question or request');
   }
@@ -93,7 +96,8 @@ export const passiveNotice = (text) =>
   questionWords(text).length > 0 &&
   !asksQuestion(text) &&
   !/https?:|www\.|tg:\/\//iu.test(text) &&
-  !ACTION.test(text);
+  !ACTION.test(text) &&
+  !containsFollowUpRequest(text);
 
 // Remove only a bounded greeting and an explicit last-line sign-off. Check
 // the original message first: a question in a signature must remain a blocker.

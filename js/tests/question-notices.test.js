@@ -28,6 +28,7 @@ test('notice approvals retain their kind without changing existing question reco
     { kind: 'script' },
     { question: 'Where do you live?' },
     { questions: ['Please send your passport.'] },
+    { questions: ['Please take the coding assessment.'] },
   ]) {
     assert.throws(() => normalizeAnswerRule(noticeRule(patch)));
   }
@@ -95,10 +96,16 @@ test('passive patterns and contained templates cannot consume new actionable tex
     ' Заполните анкету.',
     ' कृपया अपना नाम भेजें।',
     ' 请提供联系方式。',
+    ' Please take the coding assessment.',
+    ' DM your CV.',
+    ' Заодно решите практический кейс.',
+    ' कृपया यह परीक्षा दें।',
+    ' 烦请做一下笔试。',
   ]) {
     const result = planAnswer(noticeText + suffix, { rules: [noticeRule()] });
     assert.equal(result.text, '', suffix);
     assert.notEqual(result.noReply, true, suffix);
+    assert.equal(matchNotice(noticeText, noticeText + suffix), null, suffix);
   }
   assert.equal(matchNotice('…', noticeText), null);
   assert.equal(matchNotice(noticeText, 'x'.repeat(6001)), null);

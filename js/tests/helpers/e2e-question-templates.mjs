@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
+import { saveAnswerRule } from '../../src/automation/question-store.js';
 import { questionBrowserUi } from './question-browser-ui.mjs';
 import { openQuestionDisclosure } from './question-preview.mjs';
 import { decoded } from './e2e-form-review.mjs';
 import { assertViewportFits } from './e2e-viewport.mjs';
 import {
   templateExample as example,
+  templateAssessmentExample,
   templateBoundaryExample,
   templateContactExample,
   templateLinkExample,
@@ -136,8 +138,17 @@ const verifyTemplateGuard = async (
     await fixture.reset({ freeText: true });
     await fixture.send.readAnswerChoices({ source: 'hh', chat: '7' });
     await fixture.page.evaluate(mountTemplateQuestion, example.question);
+    if (kind === 'assessment') {
+      await saveAnswerRule(fixture.store, {
+        id: example.id,
+        question: example.pattern,
+        answers: [{ text: example.answer, approved: true, count: 0 }],
+      });
+    }
     await ui.open();
-    await saveQuestionTemplate(ui, example);
+    if (kind !== 'assessment') {
+      await saveQuestionTemplate(ui, example);
+    }
     await ui.run(
       `an additional native question ${kind} requires fresh review`,
       async () => {
@@ -151,7 +162,7 @@ const verifyTemplateGuard = async (
         const protectedMatch =
           kind === 'link' || kind === 'contact' ? 'approximate' : 'unanswered';
         assert.equal(review.plan.match, before ? 'template' : protectedMatch);
-        if (kind === 'boundary' || kind === 'prefix') {
+        if (['assessment', 'boundary', 'prefix'].includes(kind)) {
           const draft = ui.controls.locator('[data-browser-text-draft]');
           assert.equal(await draft.inputValue(), before ? example.answer : '');
           assert.equal(
@@ -180,6 +191,7 @@ const verifyTemplateGuard = async (
       }
     );
     const receipt = {
+      assessment: 'assessmentRequiresReview',
       boundary: 'separateQuestionRequiresReview',
       contact: 'bareEmailRequiresReview',
       link: 'newLinkRequiresReview',
@@ -205,6 +217,14 @@ export const verifyTemplateContactGuards = (browser, options) =>
 
 export const verifyTemplateRequestGuards = (browser, options) =>
   verifyTemplateGuard(browser, templateRequestExample, 'request', options);
+
+export const verifyTemplateAssessmentGuards = (browser, options) =>
+  verifyTemplateGuard(
+    browser,
+    templateAssessmentExample,
+    'assessment',
+    options
+  );
 
 export const verifyTemplateBoundaryGuards = (browser, options) =>
   verifyTemplateGuard(browser, templateBoundaryExample, 'boundary', options);

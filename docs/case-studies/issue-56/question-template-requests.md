@@ -58,3 +58,22 @@ RUN_BROWSER_E2E=1 E2E_EXECUTABLE_PATH=/usr/bin/google-chrome QUESTION_SCREENSHOT
 ![After, the full request remains visible with an empty reply and disabled Send](../../screenshots/issue-56-template-word-prefix/prefix-guard-after-phone.png)
 
 [Evidence archive](data/question-template-word-prefix.tar.gz) · [Entry hashes](data/question-template-word-prefix.tar.sha256.json). Authenticated provider contexts and exact hosted verification remain open for QA04.
+
+## An assessment or delivery request follows an approved question
+
+Save `Do you have experience? …` with the approved answer `Five years.` in **Automation → Questions and answers**. Inspect the synthetic HeadHunter conversation containing `Do you have experience? Please take the coding assessment.` On `ad4ec296`, the wildcard treats the assessment as extra wording. The old answer fills the reply and the saved rule still shows **Approved and complete**. The parent direct matcher, CLI and both Lino encodings reproduce the inherited approval. [Parent intent rules](https://github.com/link-foundation/meta-sovereign/blob/ad4ec2969cd63be1f8bf42db05cb564ad25c7674/js/src/automation/question-action-intent.js).
+
+The shared matcher recognizes bounded assessment, answer-delivery and meeting requests in skipped text. The same guard keeps these requests out of passive acknowledgement and rejection handling. Tests cover English, Russian, Hindi and Chinese. Ordinary wording such as `coding assessment experience` and assessment instructions already present in the saved pattern still qualify for the same match.
+
+Node and Deno each pass 71 focused checks. The provider planner produces zero drafts for the added assessment in its HeadHunter, Telegram, VK, email, Facebook and WhatsApp fixtures. The Chromium comparison retains the exact incoming question, leaves the reply blank and disables Send. An independent Playwright MCP run at 390 × 844 verifies a successful Save and Inspect, an empty reply and no horizontal overflow. Both fixtures record zero provider sends. The MCP console reports the fixture's missing favicon.
+
+```sh
+node --test --test-concurrency=1 js/tests/{question-template-workflows,question-template-links,question-notices,question-notice-policy,ci-contracts}.test.js
+RUN_BROWSER_E2E=1 E2E_BROWSER=chromium E2E_EXECUTABLE_PATH=/opt/google/chrome/chrome QUESTION_SCREENSHOT_DIR=docs/screenshots/issue-56-template-assessment node experiments/issue-56/question-template-request-browser.mjs --assessment
+```
+
+![Before, the old experience answer fills the reply after a coding assessment is added](../../screenshots/issue-56-template-assessment/assessment-guard-before-phone.png)
+
+![After, the assessment stays visible and the reply remains empty pending review](../../screenshots/issue-56-template-assessment/assessment-guard-after-phone.png)
+
+[Evidence archive](data/question-template-assessment.tar.gz) · [Entry hashes](data/question-template-assessment.tar.sha256.json). Authenticated provider contexts and exact hosted verification remain open for QA04.
