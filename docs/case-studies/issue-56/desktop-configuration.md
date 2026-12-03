@@ -65,3 +65,28 @@ Evidence: [archive](data/desktop-configuration.tar.gz),
 passing native TLS and staged runtime gates on `3a24c7a5`, preserving this
 original pending-state archive unchanged. Complete current-head acceptance
 and every remaining criterion are still required.
+
+## Appearance defaults after rolling `serve`
+
+Start a local server with theme, skin and language in `config.lino`. Update
+the file, run `serve` again for the same store and open Settings in a browser
+without saved appearance choices. On `bd842ed6`, the old defaults still came
+from `/api/ui/defaults` even after a worker upgrade. The host received the
+updated automation settings but omitted interface defaults from the replacement
+options.
+
+Both startup and replacement now use the same validated interface options. An
+empty configuration clears the previous defaults. The original host and port
+remain active through the worker replacement. The browser continues to prefer
+explicitly saved owner choices.
+
+The focused regression in `js/tests/rolling-cli.test.js` checks the same Lino
+endpoint before replacement, after changing and removing settings. Run
+`node experiments/issue-56/rolling-appearance-fixture.mjs` for a disposable
+local Settings page. The baseline screenshot has the old dark Signal theme
+and English after replacement. Playwright verifies the corrected page loads
+the light theme, Telegram skin and Hindi from the new worker.
+
+| Before | After |
+| --- | --- |
+| ![Settings still shows the old dark Signal appearance in English](../../screenshots/issue-56-rolling-appearance-before.png) | ![Settings shows the selected light Telegram appearance in Hindi](../../screenshots/issue-56-rolling-appearance-after.png) |

@@ -125,12 +125,16 @@ test('default serve owns a stable host; repeated serve reuses it and applies UI 
 });
 
 test(
-  'rolling serve replaces changed file defaults and clears removed defaults without saving policy',
+  'rolling serve replaces and clears file defaults without saving owner choices',
   { timeout: 30000 },
   async () =>
     automationDefaultsFixture(async (f) => {
       const dir = path.join(f.cwd, 'store');
-      await f.put('local', { vk: { online: { everyMinutes: 5 } } });
+      await f.put(
+        'local',
+        { vk: { online: { everyMinutes: 5 } } },
+        { theme: 'dark', skin: 'signal', language: 'en' }
+      );
       const config = `--app-config=${f.file('local')}`;
       const first = invoke(dir, [config]);
       const settings = async () => {
@@ -141,24 +145,44 @@ test(
           })
         );
       };
+      const appearance = async (port) =>
+        readWireResponse(
+          await fetch(`http://127.0.0.1:${port}/api/ui/defaults`, {
+            headers: { accept: LINO_TEXT },
+          })
+        );
       try {
         const initial = await statusWhenReady(dir);
         assert.equal((await settings()).settings.everyMinutes, 5);
+        assert.deepEqual(await appearance(initial.port), {
+          theme: 'dark',
+          skin: 'signal',
+          language: 'en',
+        });
         const repeated = await invoke(dir, [config]).ended;
         assert.equal(repeated.code, 0, repeated.output);
         assert.match(repeated.output, /already running/);
         assert.equal((await statusWhenReady(dir)).pid, initial.pid);
-        await f.put('local', { vk: { online: { everyMinutes: 2 } } });
+        await f.put(
+          'local',
+          { vk: { online: { everyMinutes: 2 } } },
+          { theme: 'light', language: 'ru' }
+        );
         const changed = await invoke(dir, [config]).ended;
         assert.equal(changed.code, 0, changed.output);
         assert.match(changed.output, /server upgraded/);
         assert.equal((await settings()).settings.everyMinutes, 2);
+        assert.deepEqual(await appearance(initial.port), {
+          theme: 'light',
+          language: 'ru',
+        });
         await f.put('local', {});
         const removed = await invoke(dir, [config]).ended;
         assert.equal(removed.code, 0, removed.output);
         assert.match(removed.output, /server upgraded/);
         assert.equal((await settings()).settings.everyMinutes, 14);
         assert.equal((await settings()).settings.enabled, false);
+        assert.deepEqual(await appearance(initial.port), {});
         const next = await statusWhenReady(dir);
         assert.equal(next.port, initial.port);
         assert.equal(

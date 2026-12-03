@@ -1,15 +1,13 @@
 import { recoveryFormats } from '../storage/recovery-formats.js';
 import { validateUiDefaults } from '../configuration/ui-defaults.js';
 
-const interfaceOptions = (args) => {
+export const serverInterfaceOptions = (args) => {
   const values = Object.fromEntries(
     ['theme', 'skin', 'language']
       .filter((key) => args[key] !== undefined)
       .map((key) => [key, args[key]])
   );
-  return Object.keys(values).length
-    ? { uiDefaults: validateUiDefaults(values) }
-    : {};
+  return { uiDefaults: validateUiDefaults(values) };
 };
 
 // Replacements inherit the stable host's environment. Keep the current CLI
@@ -20,7 +18,7 @@ export const serverVacancyOptions = (vacancyCacheDir) => ({
 
 // What `serve` passes to the server besides its port, store and log.
 export const serveOptions = (args, { defaultTls = true } = {}) => ({
-  ...interfaceOptions(args),
+  ...serverInterfaceOptions(args),
   ...serverVacancyOptions(args.vacancyCacheDir),
   ...(args.automationDefaults !== undefined
     ? { automationDefaults: args.automationDefaults }
