@@ -11,8 +11,8 @@ export const applicationResumeComparisonFixture = async (
       store: saved.store,
       artifactRoot: saved.artifactRoot,
       description: mixedRequirements
-        ? 'Requirements: PostgreSQL and React Native. Preferred: Docker.'
-        : 'Requirements:\nPostgreSQL and React Native\nPreferred:\nDocker',
+        ? 'Requirements: PostgreSQL (Postgres) and React Native. Preferred: Docker.'
+        : 'Requirements:\nPostgreSQL (Postgres) and React Native\nPreferred:\nDocker',
     });
     const close = fixture.close.bind(fixture);
     return {

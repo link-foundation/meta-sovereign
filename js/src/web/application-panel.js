@@ -19,7 +19,10 @@ import {
   ApplicationPreviewReceipt,
 } from './application-preview-view.js';
 import { ApplicationResumeView } from './application-resume-view.js';
-import { ApplicationResumeComparison } from './application-resume-comparison-view.js';
+import {
+  ApplicationResumeAliases,
+  ApplicationResumeComparison,
+} from './application-resume-comparison-view.js';
 import { ApplicationLetterSettings } from './application-letter-settings.js';
 import {
   ApplicationLimitView,
@@ -103,6 +106,14 @@ const Settings = ({ application, disabled, t }) => {
       t('application.compareResume'),
       options.compareResume !== false,
       (value) => update('compareResume', value),
+      options.vacancyInsights === false
+    ),
+    check(
+      'updateResumeAliases',
+      t('application.updateResumeAliases'),
+      options.updateResumeAliases !== false &&
+        options.vacancyInsights !== false,
+      (value) => update('updateResumeAliases', value),
       options.vacancyInsights === false
     ),
     check(
@@ -216,6 +227,11 @@ const Receipt = ({ receipt, t }) =>
     el(ApplicationResumeComparison, {
       key: 'resume-comparison',
       comparison: receipt.resumeComparison,
+      t,
+    }),
+    el(ApplicationResumeAliases, {
+      key: 'resume-aliases',
+      result: receipt.resumeAliases,
       t,
     }),
     el(ApplicationRouteReceipt, { key: 'route', receipt, t }),

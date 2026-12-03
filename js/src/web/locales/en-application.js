@@ -21,6 +21,10 @@ export const enApplication = {
   'application.vacancyPreviewPolicy':
     'Vacancy preview before entry: {seconds} seconds.',
   'application.compareResume': 'Compare with the résumé used in search',
+  'application.updateResumeAliases': 'Suggest alternate technology spellings',
+  'application.aliasesTitle': 'Suggested technology spellings · {title}',
+  'application.aliasesUnavailable':
+    'Save an export of the résumé used in search to review alternate technology spellings.',
   'application.comparisonTitle': 'Technology comparison · {title}',
   'application.comparisonUnavailable':
     'Save an export of the résumé used in search to view its technology comparison.',

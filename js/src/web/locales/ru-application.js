@@ -22,6 +22,11 @@ export const ruApplication = {
   'application.vacancyPreviewPolicy':
     'Просмотр вакансии перед откликом: {seconds} секунд.',
   'application.compareResume': 'Сравнивать с резюме из поиска',
+  'application.updateResumeAliases': 'Предлагать варианты написания технологий',
+  'application.aliasesTitle':
+    'Предлагаемые варианты написания технологий · {title}',
+  'application.aliasesUnavailable':
+    'Сохраните экспорт резюме из поиска, чтобы проверить варианты написания технологий.',
   'application.comparisonTitle': 'Сравнение технологий · {title}',
   'application.comparisonUnavailable':
     'Сохраните экспорт резюме из поиска, чтобы сравнить технологии.',

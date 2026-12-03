@@ -11,6 +11,7 @@ export const verifyNativeApplicationResumeComparison = async (
     before = false,
     mixedRequirements = !before,
     previousClassifier = false,
+    beforeAliases = false,
   } = {}
 ) => {
   const fixture = await applicationResumeComparisonFixture(browser, {
@@ -20,7 +21,11 @@ export const verifyNativeApplicationResumeComparison = async (
   const { page, panel, action } = controls;
   const shot = controls.screenshot(
     screenshots,
-    previousClassifier ? 'previous-classifier' : 'resume-comparison'
+    beforeAliases
+      ? 'resume-aliases'
+      : previousClassifier
+        ? 'previous-classifier'
+        : 'resume-comparison'
   );
   try {
     if (before) {
@@ -28,6 +33,16 @@ export const verifyNativeApplicationResumeComparison = async (
         'js/src/web/application-panel.js',
         'js/src/web/application-state.js',
       ]);
+    }
+    if (beforeAliases) {
+      await routePublishedWebBundle(
+        page,
+        '5e9e791ac3edf92d57861c331f5468ca61593e25',
+        [
+          'js/src/web/application-panel.js',
+          'js/src/web/application-resume-comparison-view.js',
+        ]
+      );
     }
     await controls.select();
     await panel
@@ -40,6 +55,7 @@ export const verifyNativeApplicationResumeComparison = async (
     const comparison = panel.locator(
       '[data-application-resume-comparison="compared"]'
     );
+    const aliases = panel.locator('[data-application-resume-aliases="review"]');
     const owned = nativeApplicationForm(browser, 'https://hh.ru/vacancy/123');
     await controls.phone();
     if (before) {
@@ -57,8 +73,17 @@ export const verifyNativeApplicationResumeComparison = async (
           ? ['None', 'React Native, Docker']
           : ['React Native', 'Docker']
       );
-      await shot('after', receipt);
-      await controls.locales('[data-application-resume-comparison="compared"]');
+      if (beforeAliases) {
+        assert.equal(await aliases.count(), 0);
+        await shot('before', receipt);
+      } else {
+        await aliases.waitFor();
+        assert.deepEqual(await aliases.locator('li').allTextContents(), [
+          'PostgreSQL (Postgres)',
+        ]);
+        await shot('after', receipt);
+        await controls.locales('[data-application-resume-aliases="review"]');
+      }
     }
     assert.deepEqual(
       await owned.evaluate(() => [

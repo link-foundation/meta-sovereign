@@ -1,9 +1,21 @@
-const names = ['collectVacancies', 'compareResume', 'vacancyInsights'];
+const names = [
+  'collectVacancies',
+  'compareResume',
+  'vacancyInsights',
+  'updateResumeAliases',
+];
 
 /** Leave unspecified settings absent so older saved review signatures still match. */
 export const applicationInsightSettings = (input) =>
   input.vacancyInsights === false
-    ? { collectVacancies: false, compareResume: false, vacancyInsights: false }
+    ? {
+        collectVacancies: false,
+        compareResume: false,
+        vacancyInsights: false,
+        ...(input.updateResumeAliases === undefined
+          ? {}
+          : { updateResumeAliases: false }),
+      }
     : Object.fromEntries(
         names
           .filter((name) => input[name] !== undefined)
@@ -15,7 +27,9 @@ export const matchingApplicationInsights = (actual, input = {}) => {
   return (
     Boolean(actual) &&
     (actual.vacancyInsights !== false ||
-      (actual.collectVacancies === false && actual.compareResume === false)) &&
+      (actual.collectVacancies === false &&
+        actual.compareResume === false &&
+        actual.updateResumeAliases !== true)) &&
     names.every(
       (name) =>
         (actual[name] === undefined || typeof actual[name] === 'boolean') &&

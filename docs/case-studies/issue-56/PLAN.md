@@ -6,6 +6,7 @@
 - [x] Refuse binding old or mixed bilingual artifacts after a confirmed Save. Verify fresh exports, no attach on refusal, and a readable historical review.
 - [x] Export the exact selected pair in one owned job and recover the new receipts after reload. Keep the saved review read-only until the owner builds a fresh draft.
 - [x] Derive alias spellings from the current private vacancy archive and catalog when building the bilingual review. Verify fresh archive changes and exclude ambiguous spellings.
+- [x] Surface alternate spellings for technologies already evidenced in the original search résumé before application entry. Treat the independent setting consistently across CLI, Lino, batches and the application panel.
 - [ ] Check the exact hosted revision and complete the application-driven alias orchestration and authenticated provider verification.
 
 ### 2026-12-03 HeadHunter private vacancy archive directory (HH03)

@@ -8,6 +8,42 @@ const sections = [
   'otherMissing',
 ];
 
+export const ApplicationResumeAliases = ({ result, t }) => {
+  if (!result || result.state === 'no-changes') {
+    return null;
+  }
+  const attributes = { 'data-application-resume-aliases': result.state };
+  if (result.state === 'unavailable') {
+    return el(
+      'p',
+      { className: 'meta', ...attributes },
+      t('application.aliasesUnavailable')
+    );
+  }
+  return el(
+    'details',
+    { open: true, style: { overflowWrap: 'anywhere' }, ...attributes },
+    [
+      el(
+        'summary',
+        { key: 'label' },
+        t('application.aliasesTitle', { title: result.resume.title })
+      ),
+      el(
+        'ul',
+        { key: 'aliases' },
+        result.aliases.map(({ canonical, spelling }) =>
+          el(
+            'li',
+            { key: JSON.stringify([canonical, spelling]) },
+            `${canonical} (${spelling})`
+          )
+        )
+      ),
+    ]
+  );
+};
+
 export const ApplicationResumeComparison = ({ comparison, t }) => {
   if (!comparison) {
     return null;

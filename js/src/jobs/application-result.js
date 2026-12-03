@@ -21,7 +21,10 @@ import { validApplicationAnswerContext } from './application-answer-context.js';
 import { applicationSalaryDecision } from './application-salary.js';
 import { validVacancyPreviewSeconds } from './application-preview-settings.js';
 import { matchingApplicationRoute } from './application-route-settings.js';
-import { validApplicationResumeComparison } from './application-resume-comparison-data.js';
+import {
+  validApplicationResumeAliases,
+  validApplicationResumeComparison,
+} from './application-resume-comparison-data.js';
 import { matchingApplicationInsights } from './application-insight-settings.js';
 
 export const applicationStates = [
@@ -265,7 +268,10 @@ export const applicationResult = (raw, input) => {
     if (!validReceiptContext(raw, input)) {
       fail();
     }
-    if (!validApplicationResumeComparison(raw)) {
+    if (
+      !validApplicationResumeComparison(raw) ||
+      !validApplicationResumeAliases(raw)
+    ) {
       fail();
     }
     applicationConfirmations(raw.confirmations);

@@ -31,6 +31,7 @@ const properties = [
   'code',
   'vacancy',
   'resumeComparison',
+  'resumeAliases',
   'resumeUrl',
   'popupReview',
   'resumePreference',
@@ -80,7 +81,10 @@ export const readApplicationJournal = (row, key) => {
     }
     assignmentVacancy(row.vacancy);
   }
-  if (row.resumeComparison && options.collectVacancies === false) {
+  if (
+    (row.resumeComparison || row.resumeAliases) &&
+    options.collectVacancies === false
+  ) {
     throw fail('journal');
   }
   const restored = {
@@ -104,7 +108,7 @@ export const saveApplicationJournal = async (store, record) => {
   const next = globalThis.structuredClone({
     ...snapshot(record),
     ...(record.options.collectVacancies === false
-      ? { vacancy: null, resumeComparison: null }
+      ? { vacancy: null, resumeComparison: null, resumeAliases: null }
       : {}),
     revision: globalThis.crypto.randomUUID(),
     id: record.id,
@@ -123,6 +127,7 @@ export const saveApplicationJournal = async (store, record) => {
       ...next,
       vacancy: record.vacancy ?? null,
       resumeComparison: record.resumeComparison ?? null,
+      resumeAliases: record.resumeAliases ?? null,
     });
   } catch (error) {
     // A pre-dispatch refusal must not expose unacknowledged intent. Once dispatch

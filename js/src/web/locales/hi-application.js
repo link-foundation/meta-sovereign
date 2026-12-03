@@ -21,6 +21,10 @@ export const hiApplication = {
     'आवेदन खोलने से पहले पद का पूर्वावलोकन: {seconds} सेकंड।',
   'application.compareResume':
     'खोज में इस्तेमाल किए गए रिज़्यूमे से तुलना करें',
+  'application.updateResumeAliases': 'तकनीक के नामों की वैकल्पिक वर्तनी सुझाएँ',
+  'application.aliasesTitle': 'तकनीक के नामों की सुझाई गई वर्तनी · {title}',
+  'application.aliasesUnavailable':
+    'वैकल्पिक वर्तनी की समीक्षा के लिए खोज में इस्तेमाल किए गए रिज़्यूमे का निर्यात सहेजें।',
   'application.comparisonTitle': 'तकनीक की तुलना · {title}',
   'application.comparisonUnavailable':
     'तकनीक की तुलना देखने के लिए खोज में इस्तेमाल किए गए रिज़्यूमे का निर्यात सहेजें।',

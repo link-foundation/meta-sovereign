@@ -97,6 +97,14 @@ export const applicationInsightConfiguration = (args, configuration) =>
     configuration
   );
 
+export const applicationAliasConfiguration = (args, configuration) =>
+  applicationBooleanConfiguration(
+    args,
+    'update-resume-aliases',
+    'UPDATE_RESUME_ALIASES',
+    configuration
+  );
+
 export const applicationPreviewConfiguration = async (
   args,
   { env = process.env, cwd = process.cwd() } = {}

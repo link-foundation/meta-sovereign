@@ -18,4 +18,14 @@ node experiments/issue-56/application-resume-comparison-browser.mjs docs/screens
 
 The focused check covers the matching export, tampered bytes, CLI opt-out, both Lino encodings and workspace recovery. The five related test files passed 41 checks each in Node and Deno. The Chromium scenario renders the published UI before the change and the corrected UI at phone width, reloads the result in all four locales and verifies zero native application entries or submissions. The screenshots use the same synthetic vacancy and export. An independent Playwright MCP run at 390 pixels recovered the same four technology labels after reload, reported no page exceptions or horizontal overflow, and closed the fixture with zero native clicks.
 
-HH03 remains open for its private cache-directory and master insight settings, the separate verified alias-update workflow and authenticated verification.
+## Alternate spellings from the vacancy
+
+Open the same fixture vacancy after adding `Postgres` to its description. Its export contains `PostgreSQL`. The previous application review had no spelling suggestion. The first run of the focused regression produced five failures, including through both Lino encodings and the foreground CLI. The review now proposes `PostgreSQL (Postgres)` and ties it to the original search hash, verified export digest and current technology catalog. Technologies absent from the export, ambiguous names, known typos and spellings already present are excluded.
+
+Use the application panel or `--update-resume-aliases`, `--no-update-resume-aliases`, `UPDATE_RESUME_ALIASES` or `updateResumeAliases` in `.lenv`. The setting defaults on and the master `vacancyInsights` option disables it. It can run with comparison disabled. The receipt is read-only and stays in memory with the vacancy when collection is disabled. Local suggestions do not prepare a native CV editor or confirm a provider Save.
+
+Forty-six focused tests passed on each of Node and Deno. Run `node experiments/issue-56/application-resume-aliases-browser.mjs docs/screenshots/issue-56-application-resume-aliases` with `RUN_BROWSER_E2E=1` for the preceding and changed phone views. Chromium checked all four locales and zero native application actions. Playwright MCP at 390 px separately confirmed the suggestion before and after reload, comparison disabled, all owned pages closed and zero clicks. Chromium's MCP instance logged one `ERR_CACHE_WRITE_FAILURE` for the bundle during this run. The review reloaded and no page exceptions or overflow were observed.
+
+[Before spelling suggestions](../../screenshots/issue-56-application-resume-aliases/resume-aliases-before.png) · [Suggested spelling for the selected CV](../../screenshots/issue-56-application-resume-aliases/resume-comparison-after.png)
+
+The separate application-driven native CV update workflow and authenticated provider verification remain required for HH03.

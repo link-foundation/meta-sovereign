@@ -25,6 +25,7 @@ const disabled = {
   vacancyInsights: false,
   collectVacancies: true,
   compareResume: true,
+  updateResumeAliases: true,
 };
 const archivedVacancies = (store) =>
   store.query((row) => row.id.startsWith('assignment-vacancy:'));
@@ -53,9 +54,11 @@ for (const type of [LINO_TEXT, LINO_BINARY]) {
         assert.equal(receipt.vacancyInsights, false);
         assert.equal(receipt.collectVacancies, false);
         assert.equal(receipt.compareResume, false);
+        assert.equal(receipt.updateResumeAliases, false);
         assert.equal(receipt.state, 'ready');
         assert.equal(receipt.vacancy.description, vacancy.description);
         assert.equal(receipt.resumeComparison, undefined);
+        assert.equal(receipt.resumeAliases, undefined);
         assert.deepEqual(await archivedVacancies(saved.store), []);
         assert.throws(
           () => applicationResult({ ...receipt, compareResume: true }, request),
@@ -89,6 +92,7 @@ for (const type of [LINO_TEXT, LINO_BINARY]) {
         assert.equal(start.batch.settings.vacancyInsights, false);
         assert.equal(start.batch.settings.collectVacancies, false);
         assert.equal(start.batch.settings.compareResume, false);
+        assert.equal(start.batch.settings.updateResumeAliases, false);
         assert.throws(
           () =>
             applicationBatchResult({
@@ -150,7 +154,11 @@ test('four localized panels disable child settings and keep the preview route av
       locale
     );
     assert.match(markup, /data-application-option="vacancyInsights"/u);
-    for (const option of ['collectVacancies', 'compareResume']) {
+    for (const option of [
+      'collectVacancies',
+      'compareResume',
+      'updateResumeAliases',
+    ]) {
       assert.match(
         markup,
         new RegExp(

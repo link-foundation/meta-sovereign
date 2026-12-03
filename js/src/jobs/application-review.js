@@ -18,7 +18,7 @@ import {
   applyApplicationRunPolicy,
 } from './application-run-modes.js';
 import { observeApplicationResume } from './application-resume-preference.js';
-import { compareApplicationResume } from './application-resume-comparison.js';
+import { applicationResumeInsights } from './application-resume-comparison.js';
 import {
   applicationLetterRequested,
   applicationLetterStatus,
@@ -215,11 +215,9 @@ export class ApplicationReview {
         );
       }
     }
-    record.resumeComparison = await compareApplicationResume(
-      this.service,
+    Object.assign(
       record,
-      snapshot,
-      signal
+      await applicationResumeInsights(this.service, record, snapshot, signal)
     );
     signal.throwIfAborted();
     record.vacancy = vacancy;
@@ -292,10 +290,11 @@ export class ApplicationReview {
       url: record.url,
     };
     if (
-      record.resumeComparison &&
+      (record.resumeComparison || record.resumeAliases) &&
       JSON.stringify(record.vacancy) !== JSON.stringify(updated)
     ) {
       record.resumeComparison = null;
+      record.resumeAliases = null;
     }
     record.vacancy = updated;
   }

@@ -59,6 +59,7 @@ const validateApplicationFlags = (input) => {
       'collectVacancies',
       'compareResume',
       'vacancyInsights',
+      'updateResumeAliases',
     ].some(
       (name) => input[name] !== undefined && typeof input[name] !== 'boolean'
     ) ||
@@ -251,9 +252,14 @@ export const applicationView = (record) => {
     ...(record.options.vacancyInsights === undefined
       ? {}
       : { vacancyInsights: record.options.vacancyInsights }),
+    ...(record.options.updateResumeAliases === undefined &&
+    !record.resumeAliases
+      ? {}
+      : { updateResumeAliases: record.options.updateResumeAliases !== false }),
     ...(record.resumeComparison
       ? { resumeComparison: record.resumeComparison }
       : {}),
+    ...(record.resumeAliases ? { resumeAliases: record.resumeAliases } : {}),
     applicationLimit: record.applicationLimit ?? null,
     limitWait: record.limitWait ?? null,
     dailyRejection: dailyRejectionView(record),

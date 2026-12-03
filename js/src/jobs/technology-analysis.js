@@ -24,7 +24,7 @@ const frequencies = (values) =>
   ]
     .map(([value, count]) => ({ value, count }))
     .sort((a, b) => b.count - a.count || a.value.localeCompare(b.value, 'en'));
-const cvFields = (cv) => [
+export const cvTechnologyFields = (cv) => [
   ['about', cv.about],
   ...cv.skills.map((value, index) => [`skills.${index}`, value]),
   ...cv.jobs.map((job, index) => [
@@ -143,7 +143,9 @@ export const analyzeTechnologies = async ({
     throw technologyFailure('limit');
   }
   const scan = technologyMatcher(catalog.entries);
-  const evidence = cvFields(cv).flatMap(([field, text]) => scan(text, field));
+  const evidence = cvTechnologyFields(cv).flatMap(([field, text]) =>
+    scan(text, field)
+  );
   if (evidence.length > 5000) {
     throw technologyFailure('limit');
   }

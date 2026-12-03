@@ -81,6 +81,12 @@ export const technologyNormalizer = (catalog) => {
     }
     return [normalize(raw)];
   };
+  const isAlternate = (term, canonical) =>
+    term.known &&
+    term.canonical === canonical &&
+    typo.get(technologyKey(term.cleaned)) !== canonical &&
+    !term.malformed &&
+    technologyKey(term.cleaned) !== technologyKey(canonical);
   const label = (item, observed, language) => {
     const aliases = new Set(
       (item.observed ?? []).filter(
@@ -92,11 +98,7 @@ export const technologyNormalizer = (catalog) => {
         const term = normalize(row.spelling);
         if (
           row.canonical === item.canonical &&
-          term.known &&
-          term.canonical === item.canonical &&
-          typo.get(technologyKey(term.cleaned)) !== item.canonical &&
-          !term.malformed &&
-          technologyKey(term.cleaned) !== technologyKey(item.canonical)
+          isAlternate(term, item.canonical)
         ) {
           aliases.add(
             technologyKey(term.cleaned) === 'k8s' ? 'k8s' : term.cleaned
@@ -135,5 +137,5 @@ export const technologyNormalizer = (catalog) => {
       })),
     ];
   };
-  return { normalize, expand, label, scan: evidence };
+  return { normalize, expand, label, isAlternate, scan: evidence };
 };
