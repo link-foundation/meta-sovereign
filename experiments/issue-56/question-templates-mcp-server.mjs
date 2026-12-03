@@ -2,6 +2,7 @@ import { chromium } from 'playwright';
 import { questionBrowserServer } from './question-browser-server.mjs';
 import {
   templateBoundaryExample,
+  templateContactExample,
   templateExample,
   templateLinkExample,
   templatePrefixExample,
@@ -50,6 +51,7 @@ try {
       ['--link-guard', templateLinkExample],
       ['--request-guard', templateRequestExample],
       ['--boundary-guard', templateBoundaryExample],
+      ['--contact-guard', templateContactExample],
       ['--prefix-guard', templatePrefixExample],
     ].find(([flag]) => process.argv.includes(flag))?.[1] ?? templateExample;
   if (hidden) {

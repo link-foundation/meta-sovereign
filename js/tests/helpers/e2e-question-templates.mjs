@@ -6,6 +6,7 @@ import { assertViewportFits } from './e2e-viewport.mjs';
 import {
   templateExample as example,
   templateBoundaryExample,
+  templateContactExample,
   templateLinkExample,
   templatePrefixExample,
   templateRequestExample,
@@ -147,7 +148,8 @@ const verifyTemplateGuard = async (
         const review = await decoded(await pending);
         assert.equal(review.plan.question, example.question);
         assert.equal(review.plan.requiresReview, !before);
-        const protectedMatch = kind === 'link' ? 'approximate' : 'unanswered';
+        const protectedMatch =
+          kind === 'link' || kind === 'contact' ? 'approximate' : 'unanswered';
         assert.equal(review.plan.match, before ? 'template' : protectedMatch);
         if (kind === 'boundary' || kind === 'prefix') {
           const draft = ui.controls.locator('[data-browser-text-draft]');
@@ -179,6 +181,7 @@ const verifyTemplateGuard = async (
     );
     const receipt = {
       boundary: 'separateQuestionRequiresReview',
+      contact: 'bareEmailRequiresReview',
       link: 'newLinkRequiresReview',
       prefix: 'suffixRequestRequiresReview',
       request: 'newRequestRequiresReview',
@@ -196,6 +199,9 @@ const verifyTemplateGuard = async (
 
 export const verifyTemplateLinkGuards = (browser, options) =>
   verifyTemplateGuard(browser, templateLinkExample, 'link', options);
+
+export const verifyTemplateContactGuards = (browser, options) =>
+  verifyTemplateGuard(browser, templateContactExample, 'contact', options);
 
 export const verifyTemplateRequestGuards = (browser, options) =>
   verifyTemplateGuard(browser, templateRequestExample, 'request', options);

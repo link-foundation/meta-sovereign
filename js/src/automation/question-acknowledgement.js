@@ -1,4 +1,4 @@
-import { textLinks } from '../message-links.js';
+import { textReviewTargets } from '../message-links.js';
 
 const RECEIVED_RU =
   /^(?:(?:мы )?получили ваш(?:е)? (?:отклик|резюме)|ваш отклик (?:мы )?получили|ваш(?:е)? (?:отклик|резюме) получен[оа]?)$/iu;
@@ -49,7 +49,7 @@ const GREETING =
   /^(?:(?:здравствуйте|добрый день|добрый вечер|доброе утро)(?:,\s*[\p{Lu}][\p{L}\p{M} -]{1,55})?|(?:[\p{Lu}][\p{L}\p{M}-]*(?:\s+[\p{Lu}][\p{L}\p{M}-]*){0,2}),\s*здравствуйте|(?:hello|hi|dear)(?:[,\s]+[\p{Lu}][\p{L}\p{M} -]{1,55})?)[!.](?:\s+|$)/iu;
 
 const optionalCompanyLink = (body, links, source) => {
-  const textual = textLinks(body, { includeFileNames: true });
+  const textual = textReviewTargets(body);
   if (!textual.length && !links?.length) {
     return '';
   }

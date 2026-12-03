@@ -2,11 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { matchQuestion } from '../src/automation/question-match.js';
 import { planAnswer } from '../src/automation/question-answers.js';
-import { textLinks, linkOf } from '../src/message-links.js';
+import { textLinks, linkOf, textReviewTargets } from '../src/message-links.js';
+import { noticeHasLink } from '../src/automation/question-notice-intent.js';
 import { planAutomation } from '../src/automation/automations.js';
 import {
   templateLinkExample as example,
   templateBoundaryExample,
+  templateContactExample,
   templatePrefixExample,
   templateRequestExample,
 } from '../../experiments/issue-56/question-template-fixture.mjs';
@@ -57,6 +59,45 @@ test('exact normalization cannot hide path case, scheme or query differences', (
   }
 });
 
+test('a wildcard cannot add a bare email destination', () => {
+  const { pattern, question } = templateContactExample;
+  assert.equal(matchQuestion(pattern, question), null);
+  assert.equal(
+    matchQuestion(pattern, 'Do you have Teamwork experience?'),
+    'template'
+  );
+});
+
+test('an exact saved question preserves email local parts and protocol-relative paths', () => {
+  assert.equal(
+    matchQuestion('Can we use Team@example.rs?', 'Can we use team@example.rs?'),
+    null
+  );
+  assert.equal(
+    matchQuestion('Can we use Team@EXAMPLE.rs?', 'Can we use Team@example.rs?'),
+    'exact'
+  );
+  assert.equal(
+    matchQuestion(
+      'Can we use //portal.example.test/Case?',
+      'Can we use //portal.example.test/case?'
+    ),
+    null
+  );
+  assert.equal(
+    matchQuestion(
+      'Can we use //portal.example.test/Case?',
+      'Can we use //portal.example.test/Case?'
+    ),
+    'exact'
+  );
+  const plan = planAnswer('Can we use //portal.example.test/case?', {
+    rules: [{ ...rule, question: 'Can we use //portal.example.test/Case?' }],
+  });
+  assert.equal(plan.requiresReview, true);
+  assert.notEqual(plan.match, 'exact');
+});
+
 test('unchanged targets and ordinary technical filenames retain matching', () => {
   assert.equal(
     matchQuestion(
@@ -88,6 +129,11 @@ for (const [sample, expectedDrafts, name] of [
   [templateRequestExample, 0, 'an added request holds the old answer'],
   [templateBoundaryExample, 0, 'a new question holds the old answer'],
   [templatePrefixExample, 0, 'a joined request holds the old answer'],
+  [
+    templateContactExample,
+    1,
+    'an added bare email address holds the old answer',
+  ],
 ]) {
   test(`shared provider plans: ${name}`, () => {
     for (const source of [
@@ -145,4 +191,15 @@ test('shared link scanning retains every target while HTTP previews skip action 
   assert.equal(linkOf('tg://join/abc notes.md'), null);
   assert.equal(linkOf('prefix_example.com'), null);
   assert.equal(linkOf('Пример: пример.рф/путь.'), 'пример.рф/путь');
+});
+
+test('review scans raw contact destinations without offering HTTP previews', () => {
+  assert.deepEqual(
+    textReviewTargets(
+      '<Иван+команда@пример.рф>, Team@example.rs? //portal.example.test/Case'
+    ),
+    ['Иван+команда@пример.рф', 'Team@example.rs', '//portal.example.test/Case']
+  );
+  assert.equal(linkOf('Team@example.rs //portal.example.test/Case'), null);
+  assert.equal(noticeHasLink({ body: 'Team@example.rs' }), true);
 });

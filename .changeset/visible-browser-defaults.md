@@ -268,6 +268,8 @@ Keep electron-builder 27's update feeds compatible with stable electron-updater 
 
 Run the checksum-verified Windows NSIS compiler directly so installer quoting survives the patched command runner.
 
+Require a fresh review when a saved answer template encounters a new bare email address or a changed scheme-relative link.
+
 Send live chat and multi-account notification events as single-line Lino records, require explicit JSON event compatibility, and keep reconnect, origin, filtering and backpressure behavior (R-AA16).
 
 Use negotiated text/binary Links Notation for JavaScript WebSocket sync, WebRTC signaling and data channels. Require explicit JSON compatibility, reject mismatched frames, and bound frames and pending queues (R-AA16).

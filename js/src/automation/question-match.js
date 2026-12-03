@@ -6,7 +6,7 @@ import {
 } from '../crm/question-recognition.js';
 import { splitQuestionBlocks } from './question-lists.js';
 import { sameQuestionSubjects } from './question-subjects.js';
-import { textLinks } from '../message-links.js';
+import { textReviewTargets } from '../message-links.js';
 import { weightedQuestionSimilarity } from './question-weighted.js';
 import {
   questionAction,
@@ -146,11 +146,15 @@ const advancePattern = (states, token, words, text, maxGap) => {
 // A bare name such as example.zip may be a file or a domain. Either added
 // interpretation needs review. Bare host casing is immaterial; paths are not.
 const questionLinks = (text) =>
-  textLinks(text, { includeFileNames: true }).map((link) =>
-    /^[a-z][a-z\d+.-]*:/iu.test(link)
-      ? link
-      : link.replace(/^[^/?#:]+/u, (host) => host.toLowerCase())
-  );
+  textReviewTargets(text).map((link) => {
+    if (/^[a-z][a-z\d+.-]*:/iu.test(link) || link.startsWith('//')) {
+      return link;
+    }
+    return link.replace(
+      /^([^/?#:@]+@)?([^/?#:]+)/u,
+      (_, mailbox, host) => `${mailbox ?? ''}${host.toLowerCase()}`
+    );
+  });
 const invalidInputs = (pattern, text) =>
   typeof pattern !== 'string' ||
   typeof text !== 'string' ||

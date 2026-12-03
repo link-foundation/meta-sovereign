@@ -620,6 +620,7 @@ Evidence archives can be reproduced with `experiments/issue-56/archive-evidence.
 - [Bounded CodeQL regression](ci-codeql-bounded-regression.md): exact-head all-job success, separate false-positive alert and verified audit evidence.
 - [Recruiter panel fixture and dependency audit](ci-recruiter-panel-audit.md) records the failed formatting and CodeQL jobs, the recovery-branch comparison, and the dependency fixes for both npm locks.
 - [Windows NSIS installer packaging](ci-windows-nsis.md) records the compiler argument failure and verifies the native toolset selection against the actual electron-builder bundle.
+- [Contact destinations in saved question templates](question-template-contact.md) verifies that an added bare email address and a changed scheme-relative path require review.
 
 - [Both salary tax bases](salary-both.md): independently resolved and labeled amounts, 26 focused checks, actual-server browser evidence and current-value delivery guards.
 

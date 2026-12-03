@@ -13,6 +13,13 @@ export const templateLinkExample = {
   answer: 'Five years.',
 };
 
+export const templateContactExample = {
+  id: 'experience-contact-template',
+  pattern: 'Do you have Team* experience?',
+  question: 'Do you have Team@example.test experience?',
+  answer: 'Five years.',
+};
+
 export const templateRequestExample = {
   id: 'experience-request-template',
   pattern: 'Do you have experience? …',

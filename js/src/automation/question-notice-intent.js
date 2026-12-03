@@ -1,7 +1,7 @@
 import { asksQuestion, questionWords } from './question-match.js';
 import { passiveNotice, noticeCore } from './question-notices.js';
 import { completedAnswerSummary } from './question-summary.js';
-import { textLinks } from '../message-links.js';
+import { textReviewTargets } from '../message-links.js';
 import {
   questionAction,
   questionInvitation,
@@ -42,8 +42,7 @@ export const noticeAddsTask = (text) =>
   questionInvitation.test(text.replace(DECLINED_INVITATION, ''));
 
 export const noticeHasLink = ({ body, links }) =>
-  Boolean(links?.length) ||
-  textLinks(body, { includeFileNames: true }).length > 0;
+  Boolean(links?.length) || textReviewTargets(body).length > 0;
 
 export const passiveRejection = (message) =>
   rejectionNotice(message.body) &&
