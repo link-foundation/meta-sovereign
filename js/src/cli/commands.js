@@ -80,6 +80,8 @@ import {
   importInto,
   pullLiveInto,
 } from '../sources/index.js';
+import { importWhatsAppPath } from '../sources/whatsapp-file.js';
+import { isWhatsAppCloudFile } from '../sources/whatsapp-cloud-archive.js';
 import { createEmailLive } from '../sources/email.js';
 import { createNodeEmailTransport } from '../sources/email-node-transport.js';
 import { createGithubLive } from '../sources/github.js';
@@ -111,12 +113,20 @@ const openReadOnly = (dir) => openDualStore(dir, { readOnly: true });
 
 const importCmd = async (args, log) => {
   const file = args.file;
-  const archive = await fs.readFile(file, 'utf8');
-  const parsed = file.endsWith('.json') ? JSON.parse(archive) : archive;
+  const cloudEvent = args.source === 'whatsapp' && isWhatsAppCloudFile(file);
+  const archive = cloudEvent ? null : await fs.readFile(file, 'utf8');
+  const parsed =
+    !cloudEvent && file.endsWith('.json') ? JSON.parse(archive) : archive;
   const store = await openStore(args.store ?? defaultStoreDir());
-  const n = await importInto(store, args.source, parsed);
-  log(`imported ${n} messages from ${args.source}`);
-  return 0;
+  try {
+    const n = cloudEvent
+      ? (await importWhatsAppPath(store, file, file)).imported
+      : await importInto(store, args.source, parsed);
+    log(`imported ${n} messages from ${args.source}`);
+    return 0;
+  } finally {
+    await store.close();
+  }
 };
 
 const exportCmd = async (args, log) => {

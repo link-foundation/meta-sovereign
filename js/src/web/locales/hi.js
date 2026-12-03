@@ -797,7 +797,7 @@ export const hi = {
   'connections.whatsapp.label': 'WhatsApp',
   'connections.whatsapp.archive.title': 'WhatsApp चैट निर्यात आयात करें',
   'connections.whatsapp.archive.hint':
-    'WhatsApp ऐप में, चैट खोलें -> ... -> अधिक -> चैट निर्यात (मीडिया के साथ या बिना)। परिणामी "WhatsApp Chat with NAME.txt" या .zip को आयात बॉक्स में डालें।',
+    'WhatsApp में चैट खोलें और अधिक → चैट निर्यात चुनें। .txt या .zip फ़ाइल, या सहेजी गई WhatsApp Business Cloud वेबहुक JSON फ़ाइल आयात करें।',
   'whatsapp.web.terms':
     'WhatsApp की शर्तें WhatsApp Web या अनौपचारिक क्लाइंट के स्वचालित या बड़े पैमाने पर उपयोग की अनुमति नहीं देतीं। यहाँ इसका उपयोग केवल आपकी अपनी चैट खोलने और आपके खुद पुष्टि किए संदेश भेजने के लिए होता है; अभिवादन और ऑटोमेशन कभी निजी WhatsApp पर नहीं भेजते।',
   'whatsapp.web.title': 'WhatsApp Web (निजी खाता)',
@@ -813,7 +813,7 @@ export const hi = {
   'whatsapp.web.failed': 'WhatsApp Web नहीं खुल सका: {error}',
   'whatsapp.web.zipFailed': 'zip पढ़ा नहीं जा सका: {error}',
   'whatsapp.web.zipImported': '{label}: {count} संदेश आयात हुए।',
-  'connections.whatsapp.archive.fileHint': 'WhatsApp Chat with *.txt',
+  'connections.whatsapp.archive.fileHint': '.txt, .json',
   'connections.whatsapp.api.title': 'WhatsApp Cloud API जोड़ें',
   'connections.whatsapp.api.hint':
     'Meta for Developers ऐप बनाएँ, WhatsApp उत्पाद जोड़ें, अस्थायी या सिस्टम-यूज़र एक्सेस टोकन कॉपी करें और फ़ोन नंबर ID (WHATSAPP_PHONE_NUMBER_ID) नोट करें।',

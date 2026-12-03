@@ -72,36 +72,47 @@ export const whatsappReferralQuestion = (url = whatsappTarget) =>
     },
   });
 
-export const whatsappContactCard = (phone = whatsappContactPhone) =>
-  whatsappQuestionMessage({
-    id: 'wamid.contact',
-    timestamp: '1795305599',
-    type: 'contacts',
-    contacts: [
-      {
-        name: { formatted_name: 'Fixture contact' },
-        urls: [{ url: whatsappTarget }],
-        emails: [{ email: whatsappContactEmail }],
-        phones: [{ phone, wa_id: 'opaque-fixture-id' }],
-      },
-    ],
+const contactFields = (phone = whatsappContactPhone) => ({
+  id: 'wamid.contact',
+  timestamp: '1795305599',
+  type: 'contacts',
+  contacts: [
+    {
+      name: { formatted_name: 'Fixture contact' },
+      urls: [{ url: whatsappTarget }],
+      emails: [{ email: whatsappContactEmail }],
+      phones: [{ phone, wa_id: 'opaque-fixture-id' }],
+    },
+  ],
+});
+
+export const whatsappContactCard = (phone) =>
+  whatsappQuestionMessage(contactFields(phone));
+
+export const whatsappContactWebhookFixture = () => {
+  const payload = whatsappWebhookFixture();
+  payload.entry[0].changes[0].value.messages.unshift({
+    from: whatsappChat,
+    ...contactFields(),
   });
+  return payload;
+};
+
+export const seedWhatsappImportLinks = async () => {
+  const store = createMemoryStore();
+  await store.putMany([whatsappQuestionRule, whatsappQuestionAutomation]);
+  return store;
+};
 
 export const seedWhatsappQuestionLinks = async () => {
-  const store = createMemoryStore();
-  await store.putMany([
-    whatsappQuestionRule,
-    whatsappQuestionAutomation,
-    await whatsappReferralQuestion(),
-  ]);
+  const store = await seedWhatsappImportLinks();
+  await store.put(await whatsappReferralQuestion());
   return store;
 };
 
 export const seedWhatsappContactLinks = async () => {
-  const store = createMemoryStore();
+  const store = await seedWhatsappImportLinks();
   await store.putMany([
-    whatsappQuestionRule,
-    whatsappQuestionAutomation,
     await whatsappContactCard(),
     await whatsappQuestionMessage(),
   ]);

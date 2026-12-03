@@ -18,6 +18,10 @@ import React, { useEffect, useState } from 'react';
 import { telegramConnectionState } from '../provider-live-state.js';
 import { RecommendedHeader } from './recommended.js';
 import { api } from '../dom.js';
+import {
+  checkWhatsAppCloudArchiveSize,
+  isWhatsAppCloudFile,
+} from '../../sources/whatsapp-cloud-archive.js';
 import { useLocaleContext, useT } from '../i18n.js';
 import {
   LocalServerHelp,
@@ -353,6 +357,43 @@ const archiveInput = (raw) => {
   return trimmed;
 };
 
+const whatsappArchiveInput = (raw, file) =>
+  (file ? isWhatsAppCloudFile(file.name) : /^\s*\{/.test(raw))
+    ? { text: raw, fileName: file?.name ?? 'event.json' }
+    : archiveInput(raw);
+
+// Use lightweight imports for parsers that also work in the offline app.
+const saveManualArchive = async (providerId, archive) => {
+  const messages =
+    providerId === 'hh'
+      ? parseHhArchive(archive)
+      : providerId === 'whatsapp'
+        ? await (
+            await import('../../sources/whatsapp.js')
+          ).whatsappSource.parseArchive(archive)
+        : await (
+            await import('../../sources/index.js')
+          )
+            .getSource(providerId)
+            .parseArchive(archive);
+  for (const message of messages ?? []) {
+    await api.put(message);
+  }
+  return messages?.length ?? 0;
+};
+
+const archiveUploadStatus = (t, answer, label, cloudEvent) => {
+  if (answer?.error) {
+    return cloudEvent
+      ? t('settings.importFailed', { message: answer.error })
+      : t('whatsapp.web.zipFailed', { error: answer.error });
+  }
+  return t(cloudEvent ? 'settings.importedCount' : 'whatsapp.web.zipImported', {
+    label,
+    count: answer.imported ?? 0,
+  });
+};
+
 const ProviderArchiveImport = ({ providerId, provider }) => {
   const t = useT();
   const [paste, setPaste] = useState('');
@@ -365,7 +406,24 @@ const ProviderArchiveImport = ({ providerId, provider }) => {
     }
     setStatus(working(t('settings.importing', { label })));
     try {
-      const archive = archiveInput(raw);
+      const archive =
+        providerId === 'whatsapp'
+          ? whatsappArchiveInput(raw, file)
+          : archiveInput(raw);
+      if (
+        providerId === 'whatsapp' &&
+        !file &&
+        isWhatsAppCloudFile(archive?.fileName) &&
+        (await api.isOnline())
+      ) {
+        await uploadArchive(
+          new globalThis.File([raw], 'event.json', {
+            type: 'application/json',
+          }),
+          label
+        );
+        return;
+      }
       if (providerId === 'hh' && isHhRecording(archive)) {
         await uploadArchive(
           file ??
@@ -375,21 +433,7 @@ const ProviderArchiveImport = ({ providerId, provider }) => {
         );
         return;
       }
-      // The legacy HH format needs only its parser. The full source registry
-      // loads native browser commands that cannot run under the browser CSP.
-      const messages =
-        providerId === 'hh'
-          ? parseHhArchive(archive)
-          : await (
-              await import('../../sources/index.js')
-            )
-              .getSource(providerId)
-              .parseArchive(archive);
-      let count = 0;
-      for (const message of messages ?? []) {
-        await api.put(message);
-        count += 1;
-      }
+      const count = await saveManualArchive(providerId, archive);
       setStatus(t('settings.importedCount', { label, count }));
     } catch (error) {
       setStatus(
@@ -400,27 +444,25 @@ const ProviderArchiveImport = ({ providerId, provider }) => {
 
   // Container exports and recordings with immutable edits use the server's
   // archive importer so the file is admitted with its history intact.
-  const uploadArchive = async (file) => {
-    setStatus(working(t('settings.importing', { label: file.name })));
+  const uploadArchive = async (file, label = file.name) => {
+    const cloudEvent =
+      providerId === 'whatsapp' && isWhatsAppCloudFile(file.name);
+    if (cloudEvent) {
+      checkWhatsAppCloudArchiveSize(file.size);
+    }
+    setStatus(working(t('settings.importing', { label })));
     const answer = await api.archiveUpload(providerId, file, {
       onProgress: (share) =>
         setStatus(
           working(
             t('settings.uploading', {
-              label: file.name,
+              label,
               percent: Math.round(share * 100),
             })
           )
         ),
     });
-    setStatus(
-      answer?.error
-        ? t('whatsapp.web.zipFailed', { error: answer.error })
-        : t('whatsapp.web.zipImported', {
-            label: file.name,
-            count: answer.imported ?? 0,
-          })
-    );
+    setStatus(archiveUploadStatus(t, answer, label, cloudEvent));
   };
 
   const onFile = async (event) => {
@@ -428,16 +470,29 @@ const ProviderArchiveImport = ({ providerId, provider }) => {
     if (!file) {
       return;
     }
-    if (/\.zip$/i.test(file.name)) {
-      await uploadArchive(file);
-      return;
-    }
     // Mail is read as bytes, so every part keeps its own charset (R-Z5).
-    const content =
-      providerId === 'email'
-        ? new Uint8Array(await file.arrayBuffer())
-        : await file.text();
-    await importPayload(content, file.name, file);
+    try {
+      if (/\.zip$/i.test(file.name)) {
+        await uploadArchive(file);
+        return;
+      }
+      if (providerId === 'whatsapp' && isWhatsAppCloudFile(file.name)) {
+        checkWhatsAppCloudArchiveSize(file.size);
+        if (await api.isOnline()) {
+          await uploadArchive(file);
+          return;
+        }
+      }
+      const content =
+        providerId === 'email'
+          ? new Uint8Array(await file.arrayBuffer())
+          : await file.text();
+      await importPayload(content, file.name, file);
+    } catch (error) {
+      setStatus(
+        t('settings.importFailed', { message: error.message ?? String(error) })
+      );
+    }
   };
 
   const onPaste = async () => {

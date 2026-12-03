@@ -107,3 +107,50 @@ The [contact-card verification archive](data/whatsapp-contact.tar.gz) and
 parent regression and browser receipts. Verification uses a synthetic
 Cloud payload passed through the production adapter. Live Cloud intake,
 authenticated provider confirmation and the rest of QA04 remain open.
+
+## Import a saved Cloud webhook event
+
+Save a WhatsApp Business Cloud messages event containing an inbound contact
+card and a separate question as event.json. At
+4a78be3adbee1b7927376a01b254cfd167e6b59c, Connections accepted the file but
+reported zero messages. The CLI and the two Lino encodings used the same
+text-export parser and also reported zero. A Cloud read without supplied
+event data looked like a successful empty inbox.
+
+Connections accepts Cloud JSON as a file or pasted text. An online import
+uses the existing archive upload so the shared Automation preview reads the
+same messages. The offline app imports into its device store and shows the
+messages in Chat. Use the existing CLI import or either Lino encoding to
+import the same saved event.
+
+```sh
+node experiments/issue-56/whatsapp-cloud-import-server.mjs --payload > /tmp/whatsapp-cloud-fixture.json
+npx meta-sovereign import --source=whatsapp --file=/tmp/whatsapp-cloud-fixture.json --store=/tmp/whatsapp-cloud-fixture-store
+node --test --test-concurrency=1 js/tests/whatsapp-cloud-import.test.js
+RUN_BROWSER_E2E=1 npm run test:e2e:whatsapp-cloud-import
+```
+
+The importer validates the envelope and message identities before writing.
+It preserves the contact destinations and supports native business-scoped
+sender IDs when the message omits the phone number. The same saved event can
+be replayed with stable message IDs. Status-only events report zero message
+imports. Cloud inbox reads without an event report the unavailable history
+capability. Import accepts files up to 4 MiB to fit provider events and
+whitespace from saving them as JSON. [Meta webhook overview](https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/overview/).
+[Message and sender fields](https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/reference/messages/).
+
+The published parent fails four focused regressions. The corrected revision
+passes 68 checks on Node and Bun and 51 Deno tests with 27 substeps. Chromium
+and WebKit verify file import, paste, the shared review and offline Chat.
+Playwright MCP confirms HTTP 200 on the import and Preview, all three
+destinations at 390 px, zero external requests and no page exceptions.
+
+![Parent Connections reports zero messages from the Cloud JSON file](../../screenshots/issue-56-whatsapp-import/before.png)
+![Connections reports two messages from the same Cloud JSON file](../../screenshots/issue-56-whatsapp-import/after.png)
+![The imported contact's three destinations appear on the phone-width Automation preview](../../screenshots/issue-56-whatsapp-import/after-phone.png)
+
+The [verification archive](data/whatsapp-cloud-import.tar.gz) and
+[hash manifest](data/whatsapp-cloud-import.tar.sha256.json) preserve the
+regressions, production browser checks and fixture receipts. The fixture
+sends zero messages. Authenticated webhook delivery, full provider history
+and the remaining QA02, QA04 and QA06 scopes are open.

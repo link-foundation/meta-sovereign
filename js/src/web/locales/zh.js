@@ -772,7 +772,7 @@ export const zh = {
   'connections.whatsapp.label': 'WhatsApp',
   'connections.whatsapp.archive.title': '导入 WhatsApp 聊天导出',
   'connections.whatsapp.archive.hint':
-    '在 WhatsApp 应用中,打开聊天 -> ... -> 更多 -> 导出聊天(含或不含媒体)。把生成的 "WhatsApp Chat with NAME.txt" 或 .zip 拖入导入框。',
+    '在 WhatsApp 中打开聊天，选择“更多”→“导出聊天”。可导入 .txt、.zip，或已保存的 WhatsApp Business Cloud webhook JSON 文件。',
   'whatsapp.web.terms':
     'WhatsApp 的条款不允许自动化或批量使用 WhatsApp Web 或非官方客户端。这里只用它打开你自己的聊天，并发送你亲自确认的消息；问候和自动化绝不会发送到个人 WhatsApp。',
   'whatsapp.web.title': 'WhatsApp Web（个人账号）',
@@ -786,7 +786,7 @@ export const zh = {
   'whatsapp.web.failed': '无法打开 WhatsApp Web：{error}',
   'whatsapp.web.zipFailed': '无法读取 zip：{error}',
   'whatsapp.web.zipImported': '{label}：已导入 {count} 条消息。',
-  'connections.whatsapp.archive.fileHint': 'WhatsApp Chat with *.txt',
+  'connections.whatsapp.archive.fileHint': '.txt, .json',
   'connections.whatsapp.api.title': '连接 WhatsApp Cloud API',
   'connections.whatsapp.api.hint':
     '在 Meta for Developers 创建应用,添加 WhatsApp 产品,复制临时或系统用户访问令牌以及电话号码 ID(WHATSAPP_PHONE_NUMBER_ID)。',

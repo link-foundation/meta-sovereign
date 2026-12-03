@@ -813,7 +813,7 @@ export const ru = {
   'connections.whatsapp.label': 'WhatsApp',
   'connections.whatsapp.archive.title': 'Импорт экспорта чата WhatsApp',
   'connections.whatsapp.archive.hint':
-    'В приложении WhatsApp откройте чат -> ... -> Ещё -> Экспорт чата (с медиа или без). Перетащите получившийся файл «WhatsApp Chat with NAME.txt» или .zip в окно импорта.',
+    'В WhatsApp откройте чат и выберите «Ещё» → «Экспорт чата». Импортируйте файл .txt или .zip либо сохранённый JSON вебхука WhatsApp Business Cloud.',
   'whatsapp.web.terms':
     'Условия WhatsApp не разрешают автоматическое или массовое использование WhatsApp Web и неофициальных клиентов. Здесь он нужен только чтобы открыть ваши чаты и отправить сообщение, которое вы подтвердили сами; приветствия и автоматизации никогда не пишут в личный WhatsApp.',
   'whatsapp.web.title': 'WhatsApp Web (личный аккаунт)',
@@ -828,7 +828,7 @@ export const ru = {
   'whatsapp.web.failed': 'Не удалось открыть WhatsApp Web: {error}',
   'whatsapp.web.zipFailed': 'Не удалось прочитать zip: {error}',
   'whatsapp.web.zipImported': '{label}: импортировано сообщений: {count}.',
-  'connections.whatsapp.archive.fileHint': 'WhatsApp Chat with *.txt',
+  'connections.whatsapp.archive.fileHint': '.txt, .json',
   'connections.whatsapp.api.title': 'Подключите WhatsApp Cloud API',
   'connections.whatsapp.api.hint':
     'Создайте приложение Meta for Developers, добавьте продукт WhatsApp, скопируйте временный или системный access token и идентификатор номера телефона (WHATSAPP_PHONE_NUMBER_ID).',

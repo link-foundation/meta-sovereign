@@ -2,11 +2,12 @@ import { startServer } from '../../src/server/index.js';
 
 /** Disposable question fixtures use an isolated port with live services disabled. */
 export const startQuestionFixtureServer = (
-  { store, send, runner, readVacancy, forms },
+  { store, storeDir, send, runner, readVacancy, forms },
   localUi = false
 ) =>
   startServer({
     store,
+    storeDir,
     port: 0,
     localUi,
     enableSync: false,

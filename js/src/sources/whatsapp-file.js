@@ -9,13 +9,18 @@
  * `mediaDir` the names are mapped but no bytes are kept.
  */
 
-import { promises as fs } from 'node:fs';
+import { createReadStream, promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createArchiveContext } from './archive/context.js';
 import { mediaSaver } from './archive/media-store.js';
 import { openZipFile } from './archive/zip-file.js';
 import { getSource, stampSourceLink } from './index.js';
+import {
+  checkWhatsAppCloudArchiveSize,
+  isWhatsAppCloudFile,
+  WHATSAPP_CLOUD_ARCHIVE_BYTES,
+} from './whatsapp-cloud-archive.js';
 
 const ZIP_LOCAL_HEADER = 0x04034b50;
 
@@ -101,6 +106,19 @@ const readText = async (name, bytes) => ({
   media: null,
 });
 
+const readCloudPath = async (name, file) => {
+  const chunks = [];
+  let length = 0;
+  for await (const chunk of createReadStream(file, {
+    end: WHATSAPP_CLOUD_ARCHIVE_BYTES,
+  })) {
+    length += chunk.length;
+    checkWhatsAppCloudArchiveSize(length);
+    chunks.push(chunk);
+  }
+  return readText(name, Buffer.concat(chunks, length));
+};
+
 const storeLinks = async (store, { links, media }) => {
   for (const link of links) {
     await store.put(stampSourceLink(link, 'whatsapp'));
@@ -117,13 +135,18 @@ export const importWhatsAppFile = async (
   name,
   bytes,
   { mediaDir = null } = {}
-) =>
-  storeLinks(
+) => {
+  if (isWhatsAppCloudFile(name)) {
+    checkWhatsAppCloudArchiveSize(bytes.length);
+    return storeLinks(store, await readText(name, bytes));
+  }
+  return storeLinks(
     store,
     isZip(name, bytes)
       ? await readZip(name, bytes, mediaDir)
       : await readText(name, bytes)
   );
+};
 
 /**
  * The same for a file already on disk (an upload streamed to a temp file,
@@ -135,6 +158,9 @@ export const importWhatsAppPath = async (
   file,
   { mediaDir = null } = {}
 ) => {
+  if (isWhatsAppCloudFile(name)) {
+    return storeLinks(store, await readCloudPath(name, file));
+  }
   const handle = await fs.open(file, 'r');
   const head = Buffer.alloc(4);
   try {

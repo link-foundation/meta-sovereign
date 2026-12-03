@@ -4,12 +4,16 @@ import {
   seedApiLinkStore,
 } from './question-api-links-fixture.mjs';
 
-export const questionApiLinksServer = async (seedStore = seedApiLinkStore) => {
+export const questionApiLinksServer = async (
+  seedStore = seedApiLinkStore,
+  { storeDir } = {}
+) => {
   const store = await seedStore();
   const sends = [];
   const server = await startQuestionFixtureServer(
     {
       store,
+      storeDir,
       send: async (draft) => {
         sends.push(draft);
         return { status: 'sent', messageId: '2' };

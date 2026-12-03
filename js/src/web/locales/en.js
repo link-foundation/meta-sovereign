@@ -799,7 +799,7 @@ export const en = {
   'connections.whatsapp.label': 'WhatsApp',
   'connections.whatsapp.archive.title': 'Import a WhatsApp chat export',
   'connections.whatsapp.archive.hint':
-    'In the WhatsApp app, open a chat -> ... -> More -> Export chat (with or without media). Drop the resulting "WhatsApp Chat with NAME.txt" or .zip into the import box.',
+    'In WhatsApp, open a chat and choose More → Export chat. Import the .txt or .zip export, or import a saved WhatsApp Business Cloud webhook JSON file.',
   'whatsapp.web.terms':
     "WhatsApp's terms do not allow automated or bulk use of WhatsApp Web or of unofficial clients. Here it is used only to open your own chats and to send a message you confirm yourself; greetings and automations never send to a personal WhatsApp.",
   'whatsapp.web.title': 'WhatsApp Web (personal account)',
@@ -814,7 +814,7 @@ export const en = {
   'whatsapp.web.failed': 'Could not open WhatsApp Web: {error}',
   'whatsapp.web.zipFailed': 'Could not read the zip: {error}',
   'whatsapp.web.zipImported': '{label}: {count} messages imported.',
-  'connections.whatsapp.archive.fileHint': 'WhatsApp Chat with *.txt',
+  'connections.whatsapp.archive.fileHint': '.txt, .json',
   'connections.whatsapp.api.title': 'Connect the WhatsApp Cloud API',
   'connections.whatsapp.api.hint':
     'Create a Meta for Developers app, add the WhatsApp product, copy the temporary or system-user access token and the phone number id (WHATSAPP_PHONE_NUMBER_ID).',

@@ -31,6 +31,12 @@ import { contentSticker } from './sticker.js';
 import { parseWhatsAppArchive } from './whatsapp-archive.js';
 import { sourceMessageLinkProperties } from './message-text-links.js';
 import { whatsappMessageBody } from './whatsapp-message-fields.js';
+import {
+  isWhatsAppCloudFile,
+  readWhatsAppCloudArchive,
+  validateWhatsAppCloudArchive,
+  whatsAppSender,
+} from './whatsapp-cloud-archive.js';
 
 const SOURCE = 'whatsapp';
 
@@ -123,7 +129,9 @@ const webhookAttachments = (message) => {
 };
 
 const findSenderName = (contacts, from) => {
-  const entry = (contacts ?? []).find((c) => c.wa_id === from);
+  const entry = contacts?.find(
+    (c) => from && [c?.wa_id, c?.user_id, c?.parent_user_id].includes(from)
+  );
   return entry?.profile?.name ?? null;
 };
 
@@ -133,6 +141,7 @@ const findSenderName = (contacts, from) => {
  * complexity below the project limit.
  */
 const buildWebhookLink = (message, value, businessPhone) => {
+  const sender = whatsAppSender(message);
   const forwardedFrom =
     message.context?.forwarded === true
       ? { id: message.context?.from ?? null }
@@ -143,14 +152,14 @@ const buildWebhookLink = (message, value, businessPhone) => {
     ...content,
     ...sourceMessageLinkProperties(content),
     externalId: String(message.id),
-    sender: String(message.from ?? 'unknown'),
-    chat: String(message.from ?? businessPhone),
+    sender: sender ?? 'unknown',
+    chat: sender ?? String(businessPhone),
     timestamp: message.timestamp ?? null,
     sticker: webhookSticker(message),
     replyTo: message.context?.id ?? null,
     forwardedFrom,
     attachments: webhookAttachments(message),
-    senderName: findSenderName(value.contacts, message.from),
+    senderName: findSenderName(value.contacts, sender),
     outgoing: false,
   });
 };
@@ -159,6 +168,9 @@ export const whatsappWebhookToLinks = (payload) => {
   const links = [];
   for (const entry of payload?.entry ?? []) {
     for (const change of entry.changes ?? []) {
+      if (change.field && change.field !== 'messages') {
+        continue;
+      }
       const value = change.value ?? {};
       const businessPhone = value.metadata?.phone_number_id ?? 'business';
       for (const message of value.messages ?? []) {
@@ -310,7 +322,12 @@ export const createWhatsAppCloudLive = ({
     async pullMessages(options = {}) {
       const payload =
         options.webhookPayload ?? options.payload ?? options.updates ?? null;
-      const links = payload ? whatsappWebhookToLinks(payload) : [];
+      if (!payload) {
+        throw unsupportedError(
+          'WhatsApp Cloud delivers messages by webhook. Import a saved webhook event or a chat export to add messages.'
+        );
+      }
+      const links = whatsappWebhookToLinks(payload);
       return {
         links,
         rawCount: links.length,
@@ -364,8 +381,16 @@ export const createWhatsAppCloudLive = ({
 
 export const whatsappSource = {
   name: SOURCE,
-  // Both export layouts, any date order, zip media names (R-Z9).
   async parseArchive(archive) {
+    if (archive?.object === 'whatsapp_business_account') {
+      return whatsappWebhookToLinks(validateWhatsAppCloudArchive(archive));
+    }
+    if (isWhatsAppCloudFile(archive?.fileName)) {
+      const { payload, textArchive } = readWhatsAppCloudArchive(archive.text);
+      return textArchive
+        ? parseWhatsAppArchive(textArchive)
+        : whatsappWebhookToLinks(payload);
+    }
     return parseWhatsAppArchive(archive);
   },
   live: createWhatsAppCloudLive(),

@@ -2226,3 +2226,10 @@ Native profile persistence follow-up:
 - [x] Preserve explicit website, mail and phone destinations, recover exact legacy website-only records from retained payloads and keep ambiguous destinations unverified. Present the card as shared review evidence without adding reply text.
 - [x] Verify the unchanged answer, zero-send review hold, stale confirmation after a phone edit, both Lino encodings, CLI and production desktop and phone previews. [Reproduction and screenshots](question-whatsapp-links.md#contact-card-email-and-phone-review).
 - [ ] Verify on the exact hosted revision and complete authenticated Cloud intake and the remaining QA04 provider cases.
+
+### Saved WhatsApp Cloud webhook events (QA02, QA04, QA06)
+
+- [x] Reproduce the zero-message import through the CLI, Lino and Connections, and the empty-success Cloud read without an event.
+- [x] Validate and import native JSON files and pasted events with the existing archive entry points. Preserve contact destinations and provider sender identifiers while reporting zero inbound messages for status-only events.
+- [x] Verify the online shared Preview and offline Chat, matching CLI and Lino records, malformed and oversized inputs, and the zero-send review hold. [Reproduction and screenshots](question-whatsapp-links.md#import-a-saved-cloud-webhook-event).
+- [ ] Verify the exact hosted revision and authenticated Cloud delivery. Complete the remaining provider history and automation requirements.

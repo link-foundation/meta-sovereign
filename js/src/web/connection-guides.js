@@ -236,10 +236,10 @@ export const providerCatalogue = {
     archive: {
       title: 'Import a WhatsApp chat export',
       titleKey: 'connections.whatsapp.archive.title',
-      hint: 'In the WhatsApp app, open a chat -> ... -> More -> Export chat (with or without media). Drop the resulting "WhatsApp Chat with NAME.txt" or .zip into the import box.',
+      hint: 'In WhatsApp, open a chat and choose More → Export chat. Import the .txt or .zip export, or import a saved WhatsApp Business Cloud webhook JSON file.',
       hintKey: 'connections.whatsapp.archive.hint',
-      fileHint: 'WhatsApp Chat with *.txt',
-      accept: '.txt,.zip,text/plain,application/zip',
+      fileHint: '.txt, .json',
+      accept: '.txt,.zip,.json,text/plain,application/zip,application/json',
     },
     apiCredentials: {
       title: 'Connect the WhatsApp Cloud API',

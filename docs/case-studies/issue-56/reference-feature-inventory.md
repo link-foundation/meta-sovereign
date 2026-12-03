@@ -73,6 +73,8 @@ Partial QA02 and QA06 include [edited answer history](question-archive-revisions
 
 [WhatsApp Cloud question destinations](question-whatsapp-links.md) preserve referral links, contact-card websites, emails and phone numbers, and nested media captions from supplied native payloads. Parent failures, the CLI, both Lino encodings and production browser receipts verify the shared review of a bodyless card followed by a question. Authenticated receipt and the complete QA04 scope remain open.
 
+[Saved WhatsApp Cloud webhook events](question-whatsapp-links.md#import-a-saved-cloud-webhook-event) import through the CLI, both Lino encodings and Connections. Online import feeds the shared Automation preview, and offline import remains available in the device’s Chat. QA02, QA04 and QA06 remain open for authenticated receipt and complete provider history.
+
 [Assignment vacancy from HeadHunter chat](assignment-chat-vacancy.md) uses the exact common-chat or negotiation vacancy with the verified form destination and redirect. [Native HeadHunter capture](assignment-native-chat-vacancy.md) also retains the vacancy from the verified browser pane through current-window capture, older history and owner watch. Chromium and independent phone Playwright verify the review without a manual vacancy override. Authenticated B20 and the complete QA24 scope remain open.
 
 [Explicit linked text attachments](assignment-source.md#linked-text-attachments) preserve owned download provenance for UTF-8 plain text and Markdown. Chromium, WebKit and the focused fixture verify source binding and unreadable refusal. Notification delivery and complete authenticated QA24 coverage remain open.
