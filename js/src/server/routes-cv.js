@@ -19,7 +19,6 @@
 
 import { json, readBody } from './util.js';
 import { confirmed, offerConfirmation } from './confirmations.js';
-import { handleCvExperienceRoutes } from './routes-cv-experience.js';
 import {
   compareAllCvs,
   cvPlatformCatalogue,
@@ -199,6 +198,11 @@ export const handleCvRoutes = async (store, req, res, p, url, ctx) => {
   if (!p.startsWith('/api/cv/')) {
     return false;
   }
+  if (p.startsWith('/api/cv/experience/')) {
+    const { handleCvExperienceRoutes } =
+      await import('./routes-cv-experience.js');
+    return handleCvExperienceRoutes(store, req, res, p, url, ctx);
+  }
   if (
     ctx.cloud &&
     req.method === 'POST' &&
@@ -212,7 +216,6 @@ export const handleCvRoutes = async (store, req, res, p, url, ctx) => {
     );
   }
   return (
-    (await handleCvExperienceRoutes(store, req, res, p, url, ctx)) ||
     (await handleCatalogue(store, req, res, p, url)) ||
     (await handleRead(store, req, res, p, ctx)) ||
     (await handleCompare(store, req, res, p)) ||

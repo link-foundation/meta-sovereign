@@ -63,6 +63,12 @@ export const exerciseDeferredRoutes = async (observe = () => {}, signal) => {
         assert.ok(body.some((platform) => platform.id === 'hh'));
       }
       observe('cv');
+      const experience = await request('/api/cv/experience/stored', {
+        headers: { accept: type },
+      });
+      assert.equal(experience.status, 200);
+      assert.deepEqual(experience.body, { entries: [], truncated: false });
+      observe('experience');
       const vacancy = await request('/api/vacancies/capabilities', {
         headers: { accept: type },
       });

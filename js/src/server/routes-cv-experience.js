@@ -29,7 +29,7 @@ import {
   createFormalExperienceReports,
   previewFormalExperienceReport,
 } from '../cv/formal-report-service.js';
-import { workspaceVacancies } from './routes-vacancies.js';
+import { workspaceVacancies } from './workspace-vacancies.js';
 
 const hhExportOptions = (store, ctx) => ({
   store,

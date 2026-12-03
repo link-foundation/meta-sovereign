@@ -54,6 +54,7 @@ test(
     const receipt = JSON.parse(output.trim());
     assert.match(diagnostics, /\[lifecycle\] close_finished/u);
     assert.deepEqual(receipt.loaded.sort(), [
+      'routes-cv-experience.js',
       'routes-cv.js',
       'routes-telegram.js',
       'routes-vacancies.js',
