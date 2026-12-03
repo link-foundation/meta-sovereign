@@ -4,6 +4,11 @@ import {
   assignmentSourceUrl,
   assignmentText,
 } from './validation.js';
+import {
+  assignmentInstructionLinks,
+  assignmentSourceSelection,
+  captureAssignmentSources,
+} from './source-links.js';
 export const PROVIDED_ASSIGNMENT_SCOPE = 'owner-provided-text';
 export const PDF_ASSIGNMENT_SCOPE = 'pdf-text-layer';
 export const DOCX_ASSIGNMENT_SCOPE = 'docx-body-text';
@@ -18,8 +23,20 @@ const validCapture = (value) =>
   value.length <= 40 &&
   Number.isFinite(Date.parse(value));
 
+export const additionalAssignmentSources = (source) =>
+  (source?.additional ?? []).map(({ document }) => document);
+
 export const assignmentOriginal = (assignment, source, vacancy) =>
-  [assignment.description, source?.title, source?.text, vacancy.description]
+  [
+    assignment.description,
+    source?.title,
+    source?.text,
+    ...additionalAssignmentSources(source).flatMap(({ title, text }) => [
+      title,
+      text,
+    ]),
+    vacancy.description,
+  ]
     .filter(Boolean)
     .join('\n');
 
@@ -28,6 +45,7 @@ export const assignmentSourceReceipt = async (value, requestedUrl) => {
   if (
     !value ||
     value.complete !== true ||
+    value.linksComplete === false ||
     value.blocked ||
     !isLinkedAssignmentScope(value.scope) ||
     value.requestedUrl !== assignmentSourceUrl(requestedUrl) ||
@@ -51,6 +69,12 @@ export const assignmentSourceReceipt = async (value, requestedUrl) => {
   const content = [source.url, source.title, source.text];
   if (source.scope !== 'visible-document-text') {
     content.unshift(source.scope);
+  }
+  if (value.instructionLinks !== undefined) {
+    source.instructionLinks = assignmentInstructionLinks(
+      value.instructionLinks
+    );
+    content.push(source.instructionLinks);
   }
   return {
     source,
@@ -85,10 +109,56 @@ const providedAssignmentSource = async (value, capturedAt) => {
   };
 };
 
-export const resolveAssignmentSource = async (
-  { readSource, signal },
-  input
-) => {
+const readAssignmentDocument =
+  ({ readSource, signal }, discover) =>
+  async (url) => {
+    signal.throwIfAborted();
+    const read = await readSource(url, { signal, discover });
+    signal.throwIfAborted();
+    return assignmentSourceReceipt(read, url);
+  };
+
+export const inspectAssignmentSource = async (context, input) => {
+  const selection = assignmentSourceSelection(
+    input.sourceUrl,
+    input.sourceLinks
+  );
+  const documents = await captureAssignmentSources(
+    selection,
+    readAssignmentDocument(context, true)
+  );
+  return {
+    ok: true,
+    state: 'source-inspected',
+    documents: documents.map(({ from, source, evidence }) => ({
+      ...(from === undefined ? {} : { from }),
+      evidence,
+      links: source.instructionLinks ?? [],
+    })),
+  };
+};
+
+const sourceWithLinks = ([root, ...additional]) => ({
+  source: {
+    ...root.source,
+    additional: additional.map(({ from, source }) => ({
+      from,
+      document: source,
+    })),
+  },
+  evidence: {
+    ...root.evidence,
+    additional: additional.map(({ from, evidence }) => ({
+      from,
+      document: evidence,
+    })),
+  },
+});
+
+export const resolveAssignmentSource = async (context, input) => {
+  if (input.sourceLinks !== undefined && input.sourceUrl === undefined) {
+    throw assignmentFailure('input', 'Select an instruction document first.');
+  }
   if (input.sourceText !== undefined) {
     if (!input.standalone || input.sourceUrl !== undefined) {
       throw assignmentFailure(
@@ -107,10 +177,58 @@ export const resolveAssignmentSource = async (
     }
     return null;
   }
-  const url = assignmentSourceUrl(input.sourceUrl);
-  const read = await readSource(url, { signal });
-  signal.throwIfAborted();
-  return assignmentSourceReceipt(read, url);
+  const selection = assignmentSourceSelection(
+    input.sourceUrl,
+    input.sourceLinks
+  );
+  if (selection.length === 1) {
+    return readAssignmentDocument(context, false)(selection[0].url);
+  }
+  return sourceWithLinks(
+    await captureAssignmentSources(
+      selection,
+      readAssignmentDocument(context, true)
+    )
+  );
+};
+
+const savedLinkEvidence = async (source, saved) => {
+  const documents = source?.additional;
+  if (
+    !Array.isArray(documents) ||
+    documents.length === 0 ||
+    !Array.isArray(saved?.additional)
+  ) {
+    throw assignmentFailure(
+      'source-changed',
+      'The saved instruction links changed.'
+    );
+  }
+  try {
+    const selection = assignmentSourceSelection(
+      source.requestedUrl,
+      documents.map(({ from, document }) => ({
+        from,
+        url: document?.requestedUrl,
+      }))
+    );
+    const captures = new Map(
+      [source, ...additionalAssignmentSources(source)].map((document) => [
+        document.requestedUrl,
+        document,
+      ])
+    );
+    return sourceWithLinks(
+      await captureAssignmentSources(selection, (url) =>
+        assignmentSourceReceipt(captures.get(url), url)
+      )
+    );
+  } catch {
+    throw assignmentFailure(
+      'source-changed',
+      'The saved instruction links changed.'
+    );
+  }
 };
 
 export const checkSavedAssignmentSource = async (record) => {
@@ -119,12 +237,14 @@ export const checkSavedAssignmentSource = async (record) => {
   }
   const saved = record.draft.sourceEvidence;
   const { evidence } =
-    record.source?.scope === PROVIDED_ASSIGNMENT_SCOPE
-      ? await providedAssignmentSource(
-          record.source.text,
-          record.source.capturedAt
-        )
-      : await assignmentSourceReceipt(record.source, saved?.requestedUrl);
+    record.source?.additional !== undefined || saved?.additional !== undefined
+      ? await savedLinkEvidence(record.source, saved)
+      : record.source?.scope === PROVIDED_ASSIGNMENT_SCOPE
+        ? await providedAssignmentSource(
+            record.source.text,
+            record.source.capturedAt
+          )
+        : await assignmentSourceReceipt(record.source, saved?.requestedUrl);
   if (
     !saved ||
     evidence.fingerprint !== saved.fingerprint ||
@@ -132,7 +252,8 @@ export const checkSavedAssignmentSource = async (record) => {
     evidence.url !== saved.url ||
     evidence.title !== saved.title ||
     evidence.capturedAt !== saved.capturedAt ||
-    evidence.scope !== saved.scope
+    evidence.scope !== saved.scope ||
+    JSON.stringify(evidence.additional) !== JSON.stringify(saved.additional)
   ) {
     throw assignmentFailure(
       'source-changed',

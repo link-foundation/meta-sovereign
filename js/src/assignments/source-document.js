@@ -1,5 +1,8 @@
 /** Serialized into an owned page: visible instruction text, never form values. */
-export const readAssignmentSourceDocument = () => {
+export const readAssignmentSourceDocument = ({
+  instructionPattern,
+  maxLinks,
+} = {}) => {
   const doc = globalThis.document;
   const excluded =
     'script,style,noscript,input,textarea,select,button,output,[contenteditable],[role="textbox"],[role="combobox"],.smart-captcha,[data-smartcaptcha],.g-recaptcha,.h-captcha,.cf-turnstile';
@@ -72,6 +75,10 @@ export const readAssignmentSourceDocument = () => {
       },
     }
   );
+  if (instructionPattern && doc.contentType === 'text/markdown') {
+    result.markdown = true;
+  }
+  const anchors = instructionPattern && !result.markdown ? new Map() : null;
   const chunks = [];
   let length = 0;
   let count = 0;
@@ -98,7 +105,46 @@ export const readAssignmentSourceDocument = () => {
       break;
     }
     chunks.push(value);
+    if (anchors) {
+      const anchor = node.parentElement.closest('a[href]');
+      if (anchor && root.contains(anchor)) {
+        anchors.set(
+          anchor,
+          `${anchors.get(anchor) ?? ''} ${value}`.trim().slice(0, 500)
+        );
+      }
+    }
   }
   result.text = chunks.join('\n');
+  if (anchors) {
+    const instructions = new RegExp(instructionPattern, 'iu');
+    const links = new Map();
+    const base = new globalThis.URL(result.url);
+    base.hash = '';
+    for (const [anchor, label] of anchors) {
+      if (
+        !instructions.test(label) ||
+        !globalThis.URL.canParse(anchor.href, base)
+      ) {
+        continue;
+      }
+      const url = new globalThis.URL(anchor.href, base);
+      url.hash = '';
+      if (
+        ['http:', 'https:'].includes(url.protocol) &&
+        !url.username &&
+        !url.password &&
+        url.href.length <= 4000 &&
+        url.href !== base.href
+      ) {
+        links.set(url.href, { label, url: url.href });
+      }
+      if (links.size > maxLinks) {
+        result.linksComplete = false;
+        return result;
+      }
+    }
+    result.instructionLinks = [...links.values()];
+  }
   return result;
 };

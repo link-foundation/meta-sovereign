@@ -31,6 +31,7 @@ const formCapabilities = async (availability) => {
     prefillScope: 'supported-empty-current-page-controls',
     submit: false,
     assignmentPublish: true,
+    assignmentSourceInspection: status.available,
     scope: 'visible-current-pages',
   };
 };
@@ -175,6 +176,7 @@ export const createFormReader = ({
   });
   return {
     registerAssignmentRepository: assignments.register,
+    inspectAssignmentSource: publisher.inspectSource,
     draftAssignment: publisher.draft,
     restoreAssignment: publisher.restore,
     publishAssignment: publisher.publish,

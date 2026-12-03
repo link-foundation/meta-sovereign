@@ -21,6 +21,7 @@ await seedAssignmentAnswers(store);
 const publication = await assignmentPublisherFixture();
 const fixture = await startFormsFixture();
 const chat = process.env.FORMS_ASSIGNMENT_CHAT_ONLY === '1';
+const graph = process.env.FORMS_ASSIGNMENT_GRAPH_ONLY === '1';
 const chatFormUrl = new URL('/assignment-chat-link', fixture.url).href;
 const vacancyReads = [];
 const owned = [];
@@ -112,7 +113,10 @@ try {
     'fixture',
     chat
       ? chatFormUrl
-      : new URL(`/assignment-linked${source ? `-${source}` : ''}`, fixture.url)
+      : new URL(
+          `/assignment-linked${graph ? '-graph' : source ? `-${source}` : ''}`,
+          fixture.url
+        )
   );
   if (source) {
     url.searchParams.set('source', source);
@@ -131,6 +135,11 @@ try {
       sources: sources.map(({ closed }) => closed),
       modelCalls: publication.state.modelCalls.length,
       ...(chat && { vacancyReads }),
+      ...(graph && {
+        sourceRequests: fixture.requests
+          .map(({ url }) => url)
+          .filter((url) => url.startsWith('/graph-')),
+      }),
       ...(nativeCapture && { nativeCapture }),
       externalWrites: Boolean(
         publication.state.repository || publication.state.issues.length

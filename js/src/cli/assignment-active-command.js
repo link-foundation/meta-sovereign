@@ -47,6 +47,21 @@ const serverRefusal = (answer) =>
     { code: answer?.code ?? 'assignment-unconfirmed' }
   );
 
+export const activeAssignmentSourceCommand = async (args, input) => {
+  const request = serverRequest(args, {});
+  const { ok, answer } = await request('/api/forms/assignment/sources', input);
+  if (
+    !ok ||
+    answer?.ok !== true ||
+    answer.state !== 'source-inspected' ||
+    !Array.isArray(answer.documents) ||
+    answer.documents[0]?.evidence?.requestedUrl !== input.sourceUrl
+  ) {
+    throw serverRefusal(answer);
+  }
+  return answer;
+};
+
 const requestDraft = async (request, input) => {
   const { ok, answer } = await request('/api/forms/assignment/draft', input);
   if (!ok || answer?.ok !== true) {

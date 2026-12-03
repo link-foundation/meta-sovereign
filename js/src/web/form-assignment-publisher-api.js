@@ -16,6 +16,10 @@ import {
 } from '../assignments/source.js';
 import { standaloneAssignmentId } from '../assignments/standalone.js';
 import { checkAssignmentVacancyEvidence } from '../assignments/vacancy-evidence.js';
+import {
+  assignmentInstructionLinks,
+  assignmentSourceSelection,
+} from '../assignments/source-links.js';
 
 const unconfirmed = () =>
   Object.assign(new Error('The assignment result was not confirmed.'), {
@@ -26,6 +30,7 @@ const draftRefusals = new Map([
   ['assignment-source-unreadable', 'assignment.instructions-unreadable'],
   ['assignment-source-unavailable', 'assignment.instructions-unavailable'],
   ['assignment-source-timeout', 'assignment.instructions-timeout'],
+  ['assignment-source-changed', 'assignment.instructions-links-changed'],
 ]);
 export const assignmentDraftRefusalKey = (code) => draftRefusals.get(code);
 const uuid = (value) =>
@@ -39,26 +44,50 @@ const validSourceBinding = (evidence) =>
   Number.isFinite(Date.parse(evidence.capturedAt)) &&
   typeof evidence.fingerprint === 'string' &&
   /^[a-f\d]{64}$/u.test(evidence.fingerprint);
-const validSource = async (evidence, { sourceUrl: url, sourceText: text }) => {
+const validLinkedSource = (evidence, url) =>
+  validSourceBinding(evidence) &&
+  evidence.requestedUrl === url &&
+  evidence.url === assignmentSourceUrl(evidence.url) &&
+  typeof evidence.title === 'string' &&
+  evidence.title.length <= 500 &&
+  isLinkedAssignmentScope(evidence.scope);
+
+const validAdditionalSources = (additional = [], selection) =>
+  Array.isArray(additional) &&
+  additional.length === selection.length &&
+  additional.every(
+    ({ from, document }, index) =>
+      from === selection[index].from &&
+      validLinkedSource(document, selection[index].url)
+  );
+
+const draftSourceLinks = (source) =>
+  source?.additional?.map(({ from, document }) => ({
+    from,
+    url: document.requestedUrl,
+  }));
+
+const validSource = async (
+  evidence,
+  { sourceUrl: url, sourceText: text, sourceLinks }
+) => {
   if (text !== undefined) {
     return (
       validSourceBinding(evidence) &&
       evidence.scope === PROVIDED_ASSIGNMENT_SCOPE &&
       evidence.url === undefined &&
       evidence.requestedUrl === undefined &&
+      evidence.additional === undefined &&
       evidence.fingerprint === (await providedAssignmentFingerprint(text))
     );
   }
   if (url === undefined) {
     return evidence === undefined;
   }
+  const [root, ...selection] = assignmentSourceSelection(url, sourceLinks);
   return (
-    validSourceBinding(evidence) &&
-    evidence.requestedUrl === assignmentSourceUrl(url) &&
-    evidence.url === assignmentSourceUrl(evidence.url) &&
-    typeof evidence.title === 'string' &&
-    evidence.title.length <= 500 &&
-    isLinkedAssignmentScope(evidence.scope)
+    validLinkedSource(evidence, root.url) &&
+    validAdditionalSources(evidence.additional, selection)
   );
 };
 const validLanguage = (draft, requested) =>
@@ -137,6 +166,40 @@ export const draftFormAssignment = async (report, input) => {
   };
   return confirmedDraft(await requestDraft(report, 'draft', request), request);
 };
+
+export const inspectFormAssignmentSource = async (report, input) => {
+  const selection = assignmentSourceSelection(
+    input.sourceUrl,
+    input.sourceLinks
+  );
+  const result = await requestDraft(report, 'sources', input);
+  if (
+    result?.ok !== true ||
+    result.state !== 'source-inspected' ||
+    !Array.isArray(result.documents) ||
+    result.documents.length !== selection.length
+  ) {
+    throw unconfirmed();
+  }
+  const prior = new Map();
+  const documents = result.documents.map(({ evidence, from, links }, index) => {
+    const expected = selection[index];
+    if (
+      from !== expected.from ||
+      !validLinkedSource(evidence, expected.url) ||
+      (from !== undefined &&
+        !prior.get(from)?.some((link) => link.url === expected.url)) ||
+      prior.has(evidence.url)
+    ) {
+      throw unconfirmed();
+    }
+    const candidates = assignmentInstructionLinks(links);
+    prior.set(evidence.url, candidates);
+    return { evidence, from, links: candidates };
+  });
+  return { ...result, documents };
+};
+
 export const restoreFormAssignment = async (report, input) => {
   const result = await requestDraft(report, 'restore', input);
   if (typeof result?.attempted !== 'boolean') {
@@ -156,6 +219,7 @@ export const restoreFormAssignment = async (report, input) => {
     visibility: result.draft?.visibility,
     sourceUrl: result.draft?.sourceEvidence?.requestedUrl,
     sourceText: result.sourceText,
+    sourceLinks: draftSourceLinks(result.draft?.sourceEvidence),
     languageOverride: result.draft?.languageOverride,
   });
 };

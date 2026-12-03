@@ -17,6 +17,12 @@ export const zhAssignment = {
   'assignment.instructions-required': '任务说明文档网址',
   'assignment.instructions-hint':
     '在单独的浏览器中打开 HTML、纯文本、Markdown、文字可选中的 PDF 或正文包含文本的 Word 文档。',
+  'assignment.instructions-inspect': '检查说明链接',
+  'assignment.instructions-inspecting': '正在检查说明链接…',
+  'assignment.instructions-no-more-links': '没有找到更多说明链接。',
+  'assignment.instructions-include-link': '阅读「{label}」',
+  'assignment.instructions-clear-links': '清除已选链接（{count}）',
+  'assignment.instructions-links-changed': '说明链接已更改。请重新检查文档。',
   'assignment.instructions-unreadable':
     '未能读取完整的任务说明。如果页面要求登录或验证，请先完成该步骤。也可以使用可读的文字版本。',
   'assignment.instructions-unavailable':

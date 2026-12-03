@@ -64,6 +64,7 @@ export const FormAssignmentControl = ({
   setBusy,
   onLinked,
   publishing,
+  sourceInspectionAvailable,
 }) => {
   const t = useT();
   const [repository, setRepository] = useState(
@@ -116,6 +117,7 @@ export const FormAssignmentControl = ({
       ? el(FormAssignmentPublisher, {
           key: 'publisher',
           api,
+          sourceInspectionAvailable,
           inspection,
           assignment,
           busy,

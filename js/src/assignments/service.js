@@ -6,6 +6,7 @@ import { debugQuestionTurn } from '../automation/question-turns.js';
 import { createAssignmentVacancyReader } from './vacancy-reader.js';
 import { createAssignmentSourceReader } from './source-reader.js';
 import { restoreAssignmentDraft } from './restore.js';
+import { inspectAssignmentSource } from './source.js';
 
 const owners = new WeakSet();
 export const createAssignmentPublisher = ({
@@ -59,6 +60,7 @@ export const createAssignmentPublisher = ({
   const draft = withReview(draftAssignment, 'draft');
   const restore = withReview(restoreAssignmentDraft, 'restore');
   return {
+    inspectSource: (input) => perform(inspectAssignmentSource, input),
     draft: (input) => perform(draft, input),
     restore: (input) => perform(restore, input),
     publish: (input) => perform(publishAssignment, input),

@@ -13,6 +13,14 @@ export const enAssignment = {
   'assignment.instructions-required': 'Instruction document URL',
   'assignment.instructions-hint':
     'Open HTML, plain text, Markdown, a PDF with selectable text or a Word document with body text in a separate browser.',
+  'assignment.instructions-inspect': 'Inspect instruction links',
+  'assignment.instructions-inspecting': 'Inspecting instruction links…',
+  'assignment.instructions-no-more-links':
+    'No further instruction links were found.',
+  'assignment.instructions-include-link': 'Read {label}',
+  'assignment.instructions-clear-links': 'Clear selected links ({count})',
+  'assignment.instructions-links-changed':
+    'The instruction links changed. Inspect the document again.',
   'assignment.instructions-unreadable':
     'The complete instructions could not be read. If the page asks you to sign in or verify, complete that step first. You can also use a readable text version.',
   'assignment.instructions-unavailable':

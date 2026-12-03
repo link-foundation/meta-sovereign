@@ -18,6 +18,13 @@ export const ruAssignment = {
   'assignment.instructions-required': 'URL документа с заданием',
   'assignment.instructions-hint':
     'В отдельном браузере можно открыть HTML, обычный текст, Markdown, PDF с выделяемым текстом или документ Word с текстом в основной части.',
+  'assignment.instructions-inspect': 'Проверить ссылки на инструкции',
+  'assignment.instructions-inspecting': 'Проверяем ссылки на инструкции…',
+  'assignment.instructions-no-more-links': 'Других ссылок на инструкции нет.',
+  'assignment.instructions-include-link': 'Прочитать «{label}»',
+  'assignment.instructions-clear-links': 'Очистить выбранные ссылки ({count})',
+  'assignment.instructions-links-changed':
+    'Ссылки на инструкции изменились. Проверьте документ ещё раз.',
   'assignment.instructions-unreadable':
     'Не удалось прочитать задание целиком. Если страница требует входа или проверки, сначала завершите этот шаг. Можно также указать читаемую текстовую версию.',
   'assignment.instructions-unavailable':

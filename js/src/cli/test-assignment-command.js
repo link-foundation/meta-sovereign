@@ -1,6 +1,9 @@
 import { createAssignmentPublisher } from '../assignments/service.js';
 import { createAssignmentGithub } from '../assignments/github.js';
-import { assignmentTarget } from '../assignments/validation.js';
+import {
+  assignmentSourceUrl,
+  assignmentTarget,
+} from '../assignments/validation.js';
 import { assignmentLanguageOverride } from '../assignments/templates.js';
 import { rememberFormAssignment } from '../forms/assignment-store.js';
 import { createFormReader } from '../forms/reader.js';
@@ -14,6 +17,7 @@ import {
 } from './assignment-command-source.js';
 import {
   activeAssignmentCommand,
+  activeAssignmentSourceCommand,
   usesActiveAssignmentServer,
 } from './assignment-active-command.js';
 
@@ -28,10 +32,16 @@ const booleanFlag = (args, key) => {
   }
   return [true, 'true'].includes(args[key]);
 };
+const sourceLinks = (args) =>
+  args['source-links'] === undefined
+    ? undefined
+    : decodeWire(args['source-links']);
+
 const assignmentOptions = (args, languageOverride) => ({
   visibility: args.visibility ?? 'private',
   vacancyUrl: args.vacancy,
   sourceUrl: args.source,
+  sourceLinks: sourceLinks(args),
   languageOverride,
   vacancy: args['vacancy-snapshot']
     ? decodeWire(args['vacancy-snapshot'])
@@ -134,16 +144,64 @@ const checkRecoveryOptions = (args, dryRun, languageOverride) => {
       'The saved assignment draft already fixes its vacancy context.'
     );
   }
-  if (args.from !== undefined || args.source !== undefined) {
+  if (
+    args.from !== undefined ||
+    args.source !== undefined ||
+    args['source-links'] !== undefined ||
+    args['inspect-source'] !== undefined
+  ) {
     throw new Error(
       'The saved assignment draft already fixes its instruction source.'
     );
   }
 };
 
+const inspectSource = async (args, openStore, readSource) => {
+  if (
+    args._?.length ||
+    args['draft-id'] !== undefined ||
+    args.from !== undefined ||
+    args.file !== undefined ||
+    args.url !== undefined ||
+    args.source !== undefined
+  ) {
+    throw new Error(
+      'Use --inspect-source separately from an assignment draft.'
+    );
+  }
+  const input = {
+    sourceUrl: assignmentSourceUrl(args['inspect-source']),
+    sourceLinks: sourceLinks(args),
+  };
+  if (args.server !== undefined) {
+    return activeAssignmentSourceCommand(args, input);
+  }
+  const store = await openStore(args.store ?? defaultStoreDir());
+  const publisher = createAssignmentPublisher({ store, readSource });
+  const stop = () => publisher.stop().catch(() => {});
+  process.once('SIGINT', stop);
+  process.once('SIGTERM', stop);
+  try {
+    return await publisher.inspectSource(input);
+  } finally {
+    process.removeListener('SIGINT', stop);
+    process.removeListener('SIGTERM', stop);
+    await publisher.stop();
+    await store.close?.();
+  }
+};
+
 export const testAssignmentCommand =
   ({ openStore, assignmentStdin, ...options }) =>
   async (args, log) => {
+    if (args['inspect-source'] !== undefined) {
+      log(
+        JSON.stringify(
+          await inspectSource(args, openStore, options.readAssignmentSource)
+        )
+      );
+      return 0;
+    }
     const dryRun = booleanFlag(args, 'dry-run');
     const languageOverride = assignmentLanguageOverride(args.language);
     const source = assignmentSourceArguments(args);

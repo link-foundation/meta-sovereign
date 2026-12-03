@@ -26,13 +26,25 @@ export const assignmentSourceHtml = `<!doctype html><html lang="en"><title>Wareh
 
 export const withAssignmentSourceModel = (model) => async (request) => {
   const result = await model(request);
-  const linked = JSON.parse(request.prompt).linkedInstructions;
+  const { linkedInstructions: linked, additionalInstructions = [] } =
+    JSON.parse(request.prompt);
   if (linked?.text.includes(PDF_INSTRUCTION_PAGES[0])) {
     return {
       ...result,
       deliverable: 'document',
       title: 'Greenhouse water use proposal',
       body: 'Prepare an irrigation plan for the greenhouse. Include water restrictions and a daily audit of consumption. Explain the validation approach and technology choices.',
+    };
+  }
+  if (
+    additionalInstructions.length === 2 &&
+    additionalInstructions[0].text.includes('weekly audit ledger') &&
+    additionalInstructions[1].text.includes('Friday')
+  ) {
+    return {
+      ...result,
+      deliverable: 'document',
+      body: 'Prepare an inventory design proposal covering damaged stock and end-of-day balancing. Limit the document to three pages. Attach a weekly stock audit table and run that check each Friday. Explain the validation approach and technology choices.',
     };
   }
   return linked

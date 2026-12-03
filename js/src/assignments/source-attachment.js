@@ -85,6 +85,7 @@ export const readAssignmentAttachment = async ({
         text: assignmentText(text, 30000, 'instruction text'),
         complete: true,
         scope,
+        ...(file.type === 'text/markdown' && { markdown: true }),
       };
     }
   } catch {

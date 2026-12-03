@@ -55,6 +55,20 @@ const simplePages = {
   '/instructions': assignmentSourceHtml,
   '/markdown-instructions': assignmentSourceMarkdown,
   '/assignment-section': assignmentSectionHtml(),
+  '/assignment-linked-graph': assignmentSectionHtml(
+    linkedTaskSection.replace('/source-redirect', '/graph-root')
+  ),
+  '/graph-root': assignmentSourceHtml.replace(
+    '</main>',
+    '<p><a href="/graph-appendix">Assignment instructions appendix</a></p>' +
+      '<p><a href="/graph-unselected">Task instructions example</a></p>' +
+      '<p hidden><a href="/graph-hidden">Task instructions hidden</a></p></main>'
+  ),
+  '/graph-appendix':
+    '<!doctype html><title>Audit appendix</title><main><h1>Audit appendix</h1><p>Include a weekly audit ledger.</p>' +
+    '<p><a href="/graph-detail">Task instructions for the audit</a></p></main>',
+  '/graph-detail':
+    '<!doctype html><title>Audit schedule</title><main><h1>Audit schedule</h1><p>Schedule verification for Friday.</p></main>',
   '/assignment-linked-markdown': assignmentSectionHtml(
     linkedTaskSection.replace('/source-redirect', '/markdown-source-redirect')
   ),

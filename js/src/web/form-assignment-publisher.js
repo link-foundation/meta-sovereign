@@ -7,6 +7,7 @@ import {
   PROVIDED_ASSIGNMENT_SCOPE,
 } from '../assignments/source.js';
 import { assignmentDraftRefusalKey } from './form-assignment-publisher-api.js';
+import { AssignmentSourceLinks } from './form-assignment-source-links.js';
 const el = React.createElement;
 const sourceLabels = {
   [DOCX_ASSIGNMENT_SCOPE]: 'assignment.instructions-docx-used',
@@ -87,6 +88,9 @@ const DraftReview = ({ draft }) => {
     draft.sourceEvidence
       ? el(SourceEvidence, { key: 'source', evidence: draft.sourceEvidence })
       : null,
+    ...(draft.sourceEvidence?.additional ?? []).map(({ document }) =>
+      el(SourceEvidence, { key: document.requestedUrl, evidence: document })
+    ),
     el('h3', { key: 'title' }, draft.title),
     el(
       'pre',
@@ -150,6 +154,7 @@ const PublisherFields = ({
   change,
   preview,
   working,
+  sourceOptions,
 }) => {
   const t = useT();
   const disabled = busy || attempted;
@@ -231,6 +236,14 @@ const PublisherFields = ({
       { key: 'source-hint', className: 'meta' },
       t('assignment.instructions-hint')
     ),
+    sourceOptions
+      ? el(AssignmentSourceLinks, {
+          key: 'source-links',
+          url: sourceUrl,
+          disabled,
+          ...sourceOptions,
+        })
+      : null,
     standalone
       ? el(PastedInstructions, {
           key: 'pasted',
@@ -379,6 +392,7 @@ const PublishAssignmentButton = ({ busy, publish, working, attempted }) => {
 
 export const FormAssignmentPublisher = ({
   api,
+  sourceInspectionAvailable,
   inspection,
   assignment,
   busy,
@@ -397,6 +411,8 @@ export const FormAssignmentPublisher = ({
   const [vacancyUrl, setVacancyUrl] = useState('');
   const [sourceUrl, setSourceUrl] = useState('');
   const [sourceText, setSourceText] = useState('');
+  const [selectedSources, setSelectedSources] = useState([]);
+  const [sourceDocuments, setSourceDocuments] = useState(null);
   const [employers, setEmployers] = useState('');
   const [refresh, setRefresh] = useState(false);
   const [draft, setDraft] = useState(null);
@@ -406,10 +422,15 @@ export const FormAssignmentPublisher = ({
     busy,
     setBusy
   );
+  const clearSourceLinks = () => {
+    setSelectedSources([]);
+    setSourceDocuments(null);
+  };
   useEffect(() => {
     setDraft(null);
     setAttempted(false);
     setError(null);
+    clearSourceLinks();
     if (assignment?.instructionLinks?.length) {
       setSourceUrl('');
     }
@@ -425,6 +446,23 @@ export const FormAssignmentPublisher = ({
       setResult(null);
       setError(null);
     };
+  const changeSource = (value) => {
+    setSourceUrl(value);
+    clearSourceLinks();
+  };
+  const inspectSource = (selection) =>
+    perform('inspecting-source', async () => {
+      const { documents } = await api.inspectFormAssignmentSource({
+        sourceUrl,
+        sourceLinks: selection,
+      });
+      setSourceDocuments(documents);
+      if (selection !== selectedSources) {
+        setSelectedSources(selection);
+        setDraft(null);
+        setResult(null);
+      }
+    });
   const preview = (event) => {
     event.preventDefault();
     return perform('drafting', async () => {
@@ -435,6 +473,7 @@ export const FormAssignmentPublisher = ({
         languageOverride: language || undefined,
         vacancyUrl: vacancyUrl || undefined,
         sourceUrl: sourceUrl || undefined,
+        ...(selectedSources.length ? { sourceLinks: selectedSources } : {}),
         sourceText: sourceText.trim() ? sourceText : undefined,
         employers: employers
           .split('\n')
@@ -482,6 +521,12 @@ export const FormAssignmentPublisher = ({
         setVacancyUrl(vacancy.source === 'url' ? vacancy.url : '');
         setRefresh(false);
         setSourceUrl(saved.sourceEvidence?.requestedUrl ?? '');
+        setSelectedSources(
+          (saved.sourceEvidence?.additional ?? []).map(
+            ({ from, document }) => ({ from, url: document.requestedUrl })
+          )
+        );
+        setSourceDocuments(null);
         setSourceText(text ?? '');
         setDraft(saved);
         setAttempted(issued);
@@ -501,7 +546,22 @@ export const FormAssignmentPublisher = ({
       vacancyUrl,
       setVacancyUrl,
       sourceUrl,
-      setSourceUrl,
+      setSourceUrl: changeSource,
+      sourceOptions:
+        sourceInspectionAvailable && api.inspectFormAssignmentSource
+          ? {
+              working: working === 'inspecting-source',
+              documents: sourceDocuments,
+              selection: selectedSources,
+              inspect: inspectSource,
+              clear: () => {
+                clearSourceLinks();
+                setDraft(null);
+                setResult(null);
+                setError(null);
+              },
+            }
+          : null,
       instructionLinks: assignment?.instructionLinks,
       standalone,
       sourceText,
@@ -533,6 +593,7 @@ export const StandaloneAssignmentPublisher = ({
   busy,
   setBusy,
   available,
+  sourceInspectionAvailable,
 }) => {
   const t = useT();
   const [opened, setOpened] = useState(false);
@@ -552,7 +613,13 @@ export const StandaloneAssignmentPublisher = ({
     [
       el('summary', { key: 'summary' }, t('assignment.standalone')),
       opened
-        ? el(FormAssignmentPublisher, { key: 'publisher', api, busy, setBusy })
+        ? el(FormAssignmentPublisher, {
+            key: 'publisher',
+            api,
+            busy,
+            setBusy,
+            sourceInspectionAvailable,
+          })
         : null,
     ]
   );

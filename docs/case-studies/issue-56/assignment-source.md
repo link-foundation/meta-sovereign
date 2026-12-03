@@ -78,3 +78,34 @@ The focused reader and standalone routes pass 49 checks each in Node and Deno. T
 ![After, the draft shows the resolved Word document](../../screenshots/issue-56-assignment-source-linked-docx-accepted-mobile.png)
 
 [Desktop before](../../screenshots/issue-56-assignment-source-linked-docx-refused-desktop.png) · [Desktop after](../../screenshots/issue-56-assignment-source-linked-docx-accepted-desktop.png)
+
+## Review additional instruction links
+
+Open the linked Forms fixture on the published parent `1350f87f` and choose its main instruction document. Drafting reads the main document and shows its source receipt. The visible appendix and its audit schedule are missing from the draft, and there is no control to select them. The original source-graph tests fail on the parent. The browser comparison uses the unchanged parent web bundle and the same isolated fixture.
+
+Forms now offers **Inspect instruction links** after selecting a document URL. Each visible instruction link shows its destination. Select the appendix, then its audit schedule, to include both. The private draft contains each selected source and its fingerprint. The review shows the approved documents with their resolved URLs and can restore the same draft without reopening the sources or calling the model again.
+
+The same read-only action is available on an owned CLI session. Its receipt gives the resolved parent URL and available destinations. Use the resolved parent in each `from` entry. The selections must be ordered from the root toward the last chosen document.
+
+```bash
+meta-sovereign test-assignment --inspect-source=https://instructions.example.test/main
+meta-sovereign test-assignment --inspect-source=https://instructions.example.test/main \
+  --source-links='((from "https://instructions.example.test/main" url "https://instructions.example.test/appendix"))'
+meta-sovereign test-assignment owner/task --dry-run \
+  --source=https://instructions.example.test/main \
+  --source-links='((from "https://instructions.example.test/main" url "https://instructions.example.test/appendix"))'
+```
+
+The service permits up to six additional documents and eight discovered links per document, with a combined 30,000-character limit. Each additional URL must appear among the instruction links in its already selected parent. Repeated URLs, redirect cycles, changed link provenance and incomplete reads stop before the model or GitHub. Supported discovery uses visible HTML instruction anchors and ordinary inline or reference links in verified Markdown. Examples in code and hidden HTML are excluded. Word and PDF text remains available as a selected source.
+
+The focused Chromium and WebKit scenarios use the production web bundle and isolated source browsers. They record the exact main document, appendix and audit schedule reads over the inspection and draft calls, then close the form and source browsers with zero submissions or GitHub writes. The visible unselected example and hidden link receive zero visits. Independent Playwright MCP verifies all five HTTP receipts at 390 pixels and restores all three sources after reopening the form. It records no page errors, one transient browser cache error and a missing favicon. Both reviews and all nine document sessions close after one model call. The focused service cases cover redirect cycles, combined overflow, changed private text, local and remote CLI inspection, both Lino encodings and restoration. [Browser regression](../../../js/tests/helpers/e2e-assignment-publication.mjs) · [Service regressions](../../../js/tests/assignment-source.test.js) · [CLI and Lino regressions](../../../js/tests/assignment-standalone.test.js) · [Run evidence](data/assignment-source-graph.tar.gz) · [Evidence checksums](data/assignment-source-graph.tar.sha256.json)
+
+![Before, the draft only shows the main instruction document](../../screenshots/issue-56-assignment-source-graph-before-mobile.png)
+
+![During review, the owner can inspect a visible instruction link](../../screenshots/issue-56-assignment-source-graph-inspected-mobile.png)
+
+![After, the private draft lists all three selected documents](../../screenshots/issue-56-assignment-source-graph-after-mobile.png)
+
+[Desktop before](../../screenshots/issue-56-assignment-source-graph-before-desktop.png) · [Desktop after](../../screenshots/issue-56-assignment-source-graph-after-desktop.png)
+
+QA24 still requires authenticated provider acceptance, image-only source handling and native notification verification on the remaining desktop platforms.

@@ -6,6 +6,7 @@ import {
   assignmentText,
 } from './validation.js';
 import { checkSavedAssignmentSource } from './source.js';
+import { MAX_ADDITIONAL_ASSIGNMENT_SOURCES } from './source-links.js';
 import { assignmentFormUrl } from '../forms/assignment-recognition.js';
 import { ASSIGNMENT_LANGUAGES } from './templates.js';
 import { standaloneAssignmentId } from './standalone.js';
@@ -102,7 +103,7 @@ export const readAssignmentDraft = async (store, id) => {
     record?.version !== 1 ||
     record.draft?.id !== id ||
     !Array.isArray(record.employers) ||
-    record.employers.length > 23 ||
+    record.employers.length > 23 + MAX_ADDITIONAL_ASSIGNMENT_SOURCES ||
     !validDraftBinding(record.draft) ||
     !(await validAssignmentIdentity(record.draft))
   ) {

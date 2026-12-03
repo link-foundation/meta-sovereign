@@ -420,6 +420,8 @@ export const FormsView = ({ api = defaultApi }) => {
       el(StandaloneAssignmentPublisher, {
         key: 'standalone-assignment',
         available: capability?.assignmentPublish === true,
+        sourceInspectionAvailable:
+          capability?.assignmentSourceInspection === true,
         api,
         busy,
         setBusy,
@@ -460,6 +462,8 @@ export const FormsView = ({ api = defaultApi }) => {
       el(AssignmentSection, {
         key: 'assignment',
         publishing: capability?.assignmentPublish === true,
+        sourceInspectionAvailable:
+          capability?.assignmentSourceInspection === true,
         api,
         report,
         plan,

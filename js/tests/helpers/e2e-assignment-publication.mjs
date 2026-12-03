@@ -64,6 +64,8 @@ const layouts = async (page, state, locator) => {
     if (
       process.env.ASSIGNMENT_PUBLICATION_SCREENSHOTS === '1' ||
       process.env.ASSIGNMENT_PUBLICATION_BEFORE === '1' ||
+      (process.env.FORMS_ASSIGNMENT_GRAPH_SCREENSHOTS === '1' &&
+        state.startsWith('graph-')) ||
       (process.env.ASSIGNMENT_VACANCY_SCREENSHOTS === '1' &&
         state.startsWith('vacancy-')) ||
       (process.env.ASSIGNMENT_LANGUAGE_SCREENSHOTS === '1' &&
@@ -103,6 +105,136 @@ const request = async (page, control, action) => {
 };
 const vacancyInput = (control) =>
   control.locator('[data-assignment-publish-input="vacancy"]');
+
+export const verifyLinkedAssignmentSourceGraph = async ({
+  page,
+  fixture,
+  store,
+  sourceReads,
+  publication,
+  until,
+}) => {
+  await seedAssignmentAnswers(store);
+  const url = (path) => new URL(path, fixture.url).href;
+  const root = url('/graph-root');
+  const appendix = url('/graph-appendix');
+  const detail = url('/graph-detail');
+  const baseModelCount = publication.state.modelCalls.length;
+  const baseSources = sourceReads.length;
+  const baseSubmissions = fixture.submits;
+  const baseRequests = fixture.requests.length;
+  await openFormPlan(
+    page,
+    url('/assignment-linked-graph'),
+    'qa-profile:forms-fixture'
+  );
+  const control = page.locator(
+    '[data-form-assignment] [data-assignment-publisher]'
+  );
+  await control
+    .locator('[data-assignment-publish-input="target"]')
+    .fill('fixture-owner/source-graph');
+  await control
+    .locator('[data-assignment-publish-input="detected-source"]')
+    .selectOption(root);
+  const inspect = control.locator('[data-action="inspect-assignment-source"]');
+  const choice = (destination) =>
+    control.locator(`[data-assignment-instruction-link="${destination}"]`);
+  const inspectWith = async (control, expected) => {
+    const pending = response(page, 'sources');
+    await control.click();
+    const inspected = await decoded(await pending);
+    assert(
+      inspected.ok && inspected.documents.length === expected,
+      `expected ${expected} inspected documents (${inspected.code ?? inspected.state})`
+    );
+    return inspected;
+  };
+  if (process.env.FORMS_ASSIGNMENT_GRAPH_BEFORE === '1') {
+    const draft = await request(page, control, 'draft');
+    assert(
+      draft.ok &&
+        !draft.draft.sourceEvidence.additional &&
+        !(await inspect.count()),
+      'parent offers no linked appendix selection'
+    );
+    await layouts(
+      page,
+      'graph-before',
+      control.locator('[data-assignment-source-evidence]')
+    );
+  } else {
+    await inspectWith(inspect, 1);
+    await choice(appendix).waitFor();
+    assert(
+      (await choice(url('/graph-unselected')).count()) === 1 &&
+        (await choice(url('/graph-hidden')).count()) === 0,
+      'only visible task links are offered'
+    );
+    await layouts(
+      page,
+      'graph-inspected',
+      control.locator('[data-assignment-instruction-links]')
+    );
+    const inspected = await inspectWith(choice(appendix), 2);
+    assert(
+      inspected.documents[1].links[0]?.url === detail,
+      'appendix offers the deeper task link'
+    );
+    await inspectWith(choice(detail), 3);
+    await choice(detail).waitFor({ state: 'detached' });
+    await inspect.waitFor();
+    assert(
+      publication.state.modelCalls.length === baseModelCount,
+      'inspection has no model or publication effect'
+    );
+    const draft = await request(page, control, 'draft');
+    assert(
+      draft.ok &&
+        draft.draft.sourceEvidence.additional
+          .map(({ document }) => document.url)
+          .join() === [appendix, detail].join(),
+      'draft evidence follows each explicitly chosen link'
+    );
+    const evidence = control.locator('[data-assignment-source-evidence]');
+    await evidence.nth(2).waitFor();
+    await layouts(page, 'graph-after', evidence.nth(1));
+    const prompt = JSON.parse(publication.state.modelCalls.at(-1).prompt);
+    assert(
+      prompt.additionalInstructions[0].text.includes('weekly audit ledger') &&
+        prompt.additionalInstructions[1].text.includes('Friday'),
+      'both selected details reach the model'
+    );
+    assert(
+      draft.draft.body.includes('weekly stock audit table') &&
+        draft.draft.body.includes('each Friday'),
+      'the draft returned by the fixture model includes both selected requirements'
+    );
+    const requests = fixture.requests
+      .slice(baseRequests)
+      .filter(({ url }) => url.startsWith('/graph-'))
+      .map(({ url }) => url);
+    assert(
+      requests.join() ===
+        '/graph-root,/graph-root,/graph-appendix,/graph-root,/graph-appendix,/graph-detail,/graph-root,/graph-appendix,/graph-detail',
+      'only owner-selected destinations were requested'
+    );
+  }
+  assert(
+    publication.state.modelCalls.length === baseModelCount + 1,
+    'one deliberate draft call'
+  );
+  assert(
+    sourceReads.slice(baseSources).every(({ closed }) => closed),
+    'all private source sessions closed'
+  );
+  assert(
+    fixture.submits === baseSubmissions &&
+      publication.state.issues.length === 0,
+    'no form submission or GitHub issues'
+  );
+  await closeFormReview(page, until, 'source graph review closes');
+};
 
 const captureLinkedSelection = async ({
   page,

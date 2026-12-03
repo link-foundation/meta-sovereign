@@ -35,6 +35,7 @@ for (const name of checks) {
         'forms-learning',
         'forms-answers',
         'forms-assignment',
+        'forms-assignment-source-graph',
       ].includes(name)
         ? name
         : '',

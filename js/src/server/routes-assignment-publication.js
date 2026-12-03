@@ -8,6 +8,7 @@ export const handleAssignmentPublicationRoutes = async (
   ctx
 ) => {
   const actions = {
+    '/api/forms/assignment/sources': 'inspectAssignmentSource',
     '/api/forms/assignment/draft': 'draftAssignment',
     '/api/forms/assignment/restore': 'restoreAssignment',
     '/api/forms/assignment/publish': 'publishAssignment',

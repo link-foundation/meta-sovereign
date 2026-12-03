@@ -306,7 +306,12 @@ test('inbox history and form inspection run in both mandatory browser lanes', ()
   assert.match(scripts['test:e2e:inbox-pull'], /e2e-inbox-pull-browser/);
   assert.match(scripts['test:e2e:inbox-pull:webkit'], /E2E_BROWSER=webkit/);
   assert.ok(checks.includes('forms-reader'));
-  for (const group of ['forms-learning', 'forms-answers', 'forms-assignment']) {
+  for (const group of [
+    'forms-learning',
+    'forms-answers',
+    'forms-assignment',
+    'forms-assignment-source-graph',
+  ]) {
     assert.ok(checks.includes(group));
     assert.match(scripts[`test:e2e:${group}`], /e2e-forms-reader-browser/);
   }

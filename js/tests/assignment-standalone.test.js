@@ -356,3 +356,135 @@ test(
     }
   }
 );
+
+test(
+  'instruction inspection and source graph restoration work over both Lino encodings and the CLI',
+  { timeout: 15000 },
+  async (t) => {
+    for (const media of [LINO_TEXT, LINO_BINARY]) {
+      const env = await assignmentPublisherFixture();
+      t.after(env.publisher.stop);
+      const appendix = new URL('/appendix', sourceUrl).href;
+      const sourceLinks = [{ from: sourceUrl, url: appendix }];
+      const visits = [];
+      const readAssignmentSource = async (url, { discover }) => {
+        visits.push(url);
+        return {
+          requestedUrl: url,
+          url,
+          scope: 'visible-document-text',
+          complete: true,
+          title:
+            url === sourceUrl ? 'Warehouse instructions' : 'Audit appendix',
+          text:
+            url === sourceUrl
+              ? sourceText
+              : 'Record the closing inventory daily.',
+          capturedAt: '2026-01-01T00:00:00Z',
+          ...(discover && {
+            instructionLinks:
+              url === sourceUrl
+                ? [{ label: 'Assignment instructions appendix', url: appendix }]
+                : [],
+          }),
+        };
+      };
+      const { server, base } = await formReviewHttp(
+        {
+          store: env.store,
+          assignmentGithub: env.github,
+          modelRunner: env.modelRunner,
+          readAssignmentSource,
+        },
+        media
+      );
+      try {
+        const report = async (path, body) =>
+          readWireResponse(
+            await fetch(base + path, {
+              method: 'POST',
+              headers: { 'content-type': media, accept: media },
+              body: encodeWire(body, media),
+            })
+          );
+        const api = createFormsApi({
+          report,
+          get: async () => null,
+          local: {},
+        });
+        const local = testAssignmentCommand({
+          openStore: async () => env.store,
+          readAssignmentSource,
+          modelRunner: env.modelRunner,
+          assignmentGithub: env.github,
+        });
+        const remote = testAssignmentCommand({
+          openStore: () =>
+            assert.fail('the remote CLI must not open a local store'),
+        });
+        const args = {
+          'inspect-source': sourceUrl,
+          'source-links': encodeWire(sourceLinks),
+        };
+        const receipts = [];
+        const record = (line) => receipts.push(JSON.parse(line));
+        assert.equal(await local(args, record), 0);
+        assert.equal(
+          await remote(
+            { ...args, server: base, binary: media === LINO_BINARY },
+            record
+          ),
+          0
+        );
+        assert.deepEqual(receipts[0], receipts[1]);
+        assert.deepEqual(
+          (
+            await api.inspectFormAssignmentSource({ sourceUrl, sourceLinks })
+          ).documents.map(({ evidence }) => evidence.url),
+          [sourceUrl, appendix]
+        );
+        const injected = new URL('/unselected', sourceUrl).href;
+        await assert.rejects(
+          api.inspectFormAssignmentSource({
+            sourceUrl,
+            sourceLinks: [{ from: sourceUrl, url: injected }],
+          }),
+          { code: 'assignment-source-changed' }
+        );
+        assert.deepEqual(visits, [
+          sourceUrl,
+          appendix,
+          sourceUrl,
+          appendix,
+          sourceUrl,
+          appendix,
+          sourceUrl,
+        ]);
+        assert.equal(env.state.modelCalls.length, 0);
+        assert.deepEqual(env.state.calls, []);
+        assert.equal(
+          await local(
+            {
+              _: [target],
+              source: sourceUrl,
+              'source-links': args['source-links'],
+              'dry-run': true,
+            },
+            record
+          ),
+          0
+        );
+        const { draft } = receipts.at(-1);
+        const reopened = await api.restoreFormAssignment(restore);
+        assert.deepEqual(reopened.draft, draft);
+        assert.ok(
+          env.state.modelCalls[0].prompt.includes('closing inventory daily')
+        );
+        assert.equal(events(env, 'create'), 0);
+        assert.deepEqual(visits.slice(-2), [sourceUrl, appendix]);
+      } finally {
+        await server.close();
+      }
+    }
+  }
+);

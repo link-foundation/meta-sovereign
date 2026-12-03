@@ -1385,3 +1385,8 @@ Allow HeadHunter application reviews and batches to switch off vacancy
 insights while retaining the native preview and application route (HH03).
 
 Support a configurable host-local HeadHunter vacancy archive through the foreground CLI and server, with legacy import and workspace fallback.
+
+Inspect instruction links from a selected assignment source and choose which
+additional documents belong in the private draft. Keep their verified URLs
+and evidence in the shared Forms review, CLI and Lino recovery (issue #56,
+QA24).

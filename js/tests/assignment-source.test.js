@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createAssignmentPublisher } from '../src/assignments/service.js';
 import { createAssignmentSourceReader } from '../src/assignments/source-reader.js';
+import { markdownAssignmentLinks } from '../src/assignments/source-markdown-links.js';
 import { assignmentSourceReceipt } from '../src/assignments/source.js';
 import { assignmentIssueMarker } from '../src/assignments/records.js';
 import { rememberFormAssignment } from '../src/forms/assignment-store.js';
@@ -12,6 +13,8 @@ import {
 } from '../../experiments/issue-56/assignment-publisher-fixture.mjs';
 
 const sourceUrl = 'https://instructions.example.test/task';
+const appendixUrl = 'https://instructions.example.test/appendix';
+const examplesUrl = 'https://instructions.example.test/examples';
 const text =
   'Design a warehouse inventory proposal. Account for damaged packages and describe a daily reconciliation process. Limit the written proposal to three pages and retain all validation requirements.';
 const source = () => ({
@@ -52,6 +55,184 @@ test('linked instructions reach private model context and frozen source proof', 
   assert.match(draft.sourceEvidence.fingerprint, /^[a-f\d]{64}$/u);
   assert.ok(!JSON.stringify(draft).includes(text));
   assert.equal((await env.store.get(draft.id)).source.text, text);
+  assert.ok(!env.state.calls.includes('create'));
+});
+
+test('inspection only reads explicitly selected instruction documents and exposes the next links', async (t) => {
+  const reads = [];
+  const env = await environment(t, {
+    readSource: async (url) => {
+      reads.push(url);
+      return {
+        ...source(),
+        requestedUrl: url,
+        url,
+        instructionLinks:
+          url === sourceUrl
+            ? [{ label: 'Assignment instructions', url: appendixUrl }]
+            : [{ label: 'Task examples', url: examplesUrl }],
+      };
+    },
+  });
+  const root = await env.publisher.inspectSource({ sourceUrl });
+  assert.deepEqual(reads, [sourceUrl]);
+  assert.equal(root.state, 'source-inspected');
+  assert.deepEqual(root.documents[0].links, [
+    { label: 'Assignment instructions', url: appendixUrl },
+  ]);
+  const selected = await env.publisher.inspectSource({
+    sourceUrl,
+    sourceLinks: [{ from: sourceUrl, url: appendixUrl }],
+  });
+  assert.deepEqual(reads, [sourceUrl, sourceUrl, appendixUrl]);
+  assert.deepEqual(
+    selected.documents.map(({ evidence }) => evidence.url),
+    [sourceUrl, appendixUrl]
+  );
+  assert.deepEqual(selected.documents[1].links, [
+    { label: 'Task examples', url: examplesUrl },
+  ]);
+  assert.ok(!JSON.stringify(selected).includes(text));
+  assert.equal(env.state.modelCalls.length, 0);
+  assert.deepEqual(env.state.calls, []);
+});
+
+test('inspection rejects a missing, repeated or out-of-order instruction link before visiting it', async (t) => {
+  const reads = [];
+  const env = await environment(t, {
+    readSource: async (url) => {
+      reads.push(url);
+      return {
+        ...source(),
+        instructionLinks: [
+          { label: 'Assignment instructions', url: appendixUrl },
+        ],
+      };
+    },
+  });
+  for (const [sourceLinks, code] of [
+    [[{ from: sourceUrl, url: examplesUrl }], 'assignment-source-changed'],
+    [[{ from: appendixUrl, url: examplesUrl }], 'assignment-source-changed'],
+    [[{ from: sourceUrl, url: sourceUrl }], 'assignment-input'],
+  ]) {
+    await assert.rejects(
+      env.publisher.inspectSource({ sourceUrl, sourceLinks }),
+      { code }
+    );
+  }
+  assert.deepEqual(reads, [sourceUrl, sourceUrl]);
+  assert.equal(env.state.modelCalls.length, 0);
+});
+
+test('Markdown source discovery exposes inline and referenced task links without code or hidden comments', async () => {
+  const markdown = [
+    '[Assignment instructions](/appendix#section)',
+    '[Task instructions for exports][export]',
+    '[export]: <./examples> "Export examples"',
+    '![Assignment instructions](/image)',
+    '<!-- [Assignment instructions](/comment) -->',
+    '`[Assignment instructions](/code)`',
+    '~~~~markdown',
+    '[Assignment instructions](/fence)',
+    '~~~~',
+    '    [Assignment instructions](/indented)',
+    '[Assignment instructions](javascript:alert)',
+    '[Regular site link](/footer)',
+  ].join('\n');
+  const links = [
+    { label: 'Assignment instructions', url: appendixUrl },
+    { label: 'Task instructions for exports', url: examplesUrl },
+  ];
+  assert.deepEqual(markdownAssignmentLinks(markdown, sourceUrl), {
+    instructionLinks: links,
+  });
+  const { read } = reader({
+    commander: {
+      evaluate: async () => ({ ...source(), markdown: true, text: markdown }),
+    },
+  });
+  assert.deepEqual(
+    (await read(sourceUrl, { discover: true })).instructionLinks,
+    links
+  );
+  assert.equal((await read(sourceUrl)).instructionLinks, undefined);
+  const expanded = [...Array(9).keys()]
+    .map((i) => `[Assignment instructions](/link-${i})`)
+    .join('\n');
+  assert.deepEqual(markdownAssignmentLinks(expanded, sourceUrl), {
+    linksComplete: false,
+  });
+});
+
+test('instruction graph refuses a redirect cycle and a combined text overflow', async (t) => {
+  for (const variant of ['cycle', 'text-limit']) {
+    const env = await environment(t, {
+      readSource: async (url) => ({
+        ...source(),
+        requestedUrl: url,
+        url: variant === 'cycle' ? sourceUrl : url,
+        text: 'a'.repeat(16000),
+        instructionLinks:
+          url === sourceUrl
+            ? [{ label: 'Assignment instructions', url: appendixUrl }]
+            : [],
+      }),
+    });
+    await assert.rejects(
+      env.publisher.draft({
+        ...env.input,
+        sourceUrl,
+        sourceLinks: [{ from: sourceUrl, url: appendixUrl }],
+      }),
+      {
+        code:
+          variant === 'cycle'
+            ? 'assignment-source-changed'
+            : 'assignment-source-unreadable',
+      }
+    );
+    assert.equal(env.state.modelCalls.length, 0);
+    assert.deepEqual(env.state.calls, []);
+  }
+});
+
+test('a selected appendix is part of the private model context and draft recovery', async (t) => {
+  const reads = [];
+  const appendix =
+    'Include a four-column incident triage table and justify the retention window.';
+  const env = await environment(t, {
+    readSource: async (url) => {
+      reads.push(url);
+      return {
+        ...source(),
+        requestedUrl: url,
+        url,
+        text: url === sourceUrl ? text : appendix,
+        instructionLinks:
+          url === sourceUrl
+            ? [{ label: 'Assignment instructions', url: appendixUrl }]
+            : [],
+      };
+    },
+  });
+  const { draft } = await env.publisher.draft({
+    ...env.input,
+    sourceUrl,
+    sourceLinks: [{ from: sourceUrl, url: appendixUrl }],
+  });
+  assert.deepEqual(reads, [sourceUrl, appendixUrl]);
+  assert.ok(env.state.modelCalls[0].prompt.includes(appendix));
+  assert.ok(!JSON.stringify(draft).includes(appendix));
+  assert.equal(draft.sourceEvidence.additional[0].from, sourceUrl);
+  assert.equal(draft.sourceEvidence.additional[0].document.url, appendixUrl);
+  assert.deepEqual((await env.publisher.restore(env.input)).draft, draft);
+  assert.deepEqual(reads, [sourceUrl, appendixUrl]);
+  const record = await env.store.get(draft.id);
+  record.source.additional[0].document.text += ' An unseen requirement.';
+  await env.store.put(record);
+  await assert.rejects(env.publisher.publish({ draftId: draft.id }), {
+    code: 'assignment-source-changed',
+  });
   assert.ok(!env.state.calls.includes('create'));
 });
 

@@ -2,6 +2,7 @@ import { verifyFormCaptchaUi } from './helpers/e2e-form-captcha.mjs';
 import {
   verifyAssignmentPublicationUi,
   verifyLinkedAssignmentInstructions,
+  verifyLinkedAssignmentSourceGraph,
   verifyLinkedMarkdownInstructions,
   verifyLinkedPdfInstructions,
   verifyLinkedTextAttachment,
@@ -405,6 +406,7 @@ const verifyLimits = async (page) => {
 };
 
 const formGroups = {
+  'forms-assignment-source-graph': [verifyLinkedAssignmentSourceGraph],
   'forms-assignment': [
     verifyFormAssignmentUi,
     verifyFormAssignmentSectionUi,
@@ -499,6 +501,7 @@ const verifyCustomOnly = async ({ page, until }) => {
     ['ASSIGNMENT_CHAT', verifyAssignmentChatVacancy],
     ['ASSIGNMENT_SECTION', verifyFormAssignmentSectionUi],
     ['ASSIGNMENT_LINKED', verifyLinkedAssignmentInstructions],
+    ['ASSIGNMENT_GRAPH', verifyLinkedAssignmentSourceGraph],
     ['ASSIGNMENT_MARKDOWN', verifyLinkedMarkdownInstructions],
     ['ASSIGNMENT_PDF', verifyLinkedPdfInstructions],
     ['ASSIGNMENT_ATTACHMENT', verifyLinkedTextAttachment],
