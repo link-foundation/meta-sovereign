@@ -4,7 +4,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 const sourcePath = 'js/src/jobs/read-search.js';
 const source = new URL(`../../${sourcePath}`, import.meta.url);
 const original = await readFile(source);
-const [screenshots, parent] = process.argv.slice(2);
+const [screenshots, parent, scenario] = process.argv.slice(2);
 try {
   if (parent) {
     await writeFile(
@@ -15,9 +15,13 @@ try {
     );
   }
   const { questionBrowserProbe } = await import('./question-browser-probe.mjs');
-  const { verifyVacancies } =
-    await import('../../js/tests/helpers/e2e-vacancies.mjs');
-  await questionBrowserProbe({ screenshots }, verifyVacancies);
+  const verify =
+    scenario === 'blank'
+      ? (await import('../../js/tests/helpers/e2e-vacancy-blank-search.mjs'))
+          .verifyBlankVacancySearch
+      : (await import('../../js/tests/helpers/e2e-vacancies.mjs'))
+          .verifyVacancies;
+  await questionBrowserProbe({ screenshots }, verify);
 } finally {
   if (parent) {
     await writeFile(source, original);

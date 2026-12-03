@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import { hhDiscoveryDocument } from './helpers/hh-discovery-document.mjs';
 import { readResumeListDocument } from '../src/jobs/read-resumes.js';
 import { readVacancySearchDocument } from '../src/jobs/read-search.js';
@@ -40,3 +41,50 @@ for (const reader of [
     }
   }
 }
+
+test('only the same still-blank vacancy search document can reload itself', () => {
+  const url = 'https://hh.ru/search/vacancy?resume=selected&page=2';
+  const documentId = 123;
+  for (const [scenario, changes, expected] of [
+    ['same blank page', {}, true],
+    [
+      'owner changed the filters',
+      { href: url.replace('selected', 'other') },
+      false,
+    ],
+    ['owner opened a new document', { timeOrigin: 124 }, false],
+    ['owner can edit a field', { marker: 'input, textarea, select' }, false],
+    ['empty result appeared', { marker: 'vacancy-serp__no-results' }, false],
+    ['verification appeared', { marker: 'input[name="captcha"]' }, false],
+    [
+      'page content appeared',
+      {
+        body: 'The vacancy search now contains visible content that the owner can inspect.',
+      },
+      false,
+    ],
+  ]) {
+    let reloads = 0;
+    const result = vm.runInNewContext(
+      `(${readVacancySearchDocument})(reload)`,
+      {
+        document: {
+          body: { innerText: changes.body ?? '' },
+          querySelectorAll: (selector) =>
+            changes.marker && selector.includes(changes.marker)
+              ? [{ getClientRects: () => [1] }]
+              : [],
+        },
+        location: {
+          href: changes.href ?? url,
+          reload: () => reloads++,
+        },
+        performance: { timeOrigin: changes.timeOrigin ?? documentId },
+        reload: { url, document: documentId },
+        URL,
+      }
+    );
+    assert.equal(Boolean(result.reloaded), expected, scenario);
+    assert.equal(reloads, Number(expected), scenario);
+  }
+});

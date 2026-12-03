@@ -6,6 +6,7 @@ await questionBrowserProbe({}, async (browser) => {
   const fixture = await vacancyBrowserFixture(browser);
   const stats = () => ({
     reads: fixture.records.map((record) => record.searchReads),
+    requests: fixture.records.map((record) => record.searchRequests),
     navigation: fixture.records.map((record) => record.navigation),
     providerClicks: fixture.records.reduce(
       (sum, record) => sum + record.clicks,
@@ -21,7 +22,9 @@ await questionBrowserProbe({}, async (browser) => {
   });
   try {
     await fixture.page.context().close();
-    fixture.mode('hydrating-search');
+    fixture.mode(
+      process.argv[2] === 'blank' ? 'blank-search' : 'hydrating-search'
+    );
     await new Promise((resolve) => control.listen(0, '127.0.0.1', resolve));
     console.log(
       JSON.stringify({

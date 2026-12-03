@@ -4,8 +4,8 @@ import { jobsFailure, sameSearch } from './options.js';
 import { validateVacancySearch } from './search-result.js';
 export { validateVacancySearch } from './search-result.js';
 
-export const readVacancySearchDocument = () => {
-  const { document, location } = globalThis;
+export const readVacancySearchDocument = (reload = null) => {
+  const { document, location, performance } = globalThis;
   const visible = (node) => Boolean(node?.getClientRects().length);
   const challenge = [
     ...document.querySelectorAll(
@@ -75,7 +75,7 @@ export const readVacancySearchDocument = () => {
   const destinations = [
     ...new Set([...next, ...numbered].map((link) => link.href)),
   ];
-  return {
+  const result = {
     url: location.href,
     cards,
     empty: [
@@ -91,6 +91,23 @@ export const readVacancySearchDocument = () => {
           ? destinations[0]
           : false,
   };
+  const isBlank = () =>
+    cards.length === 0 &&
+    result.empty === false &&
+    result.next === null &&
+    (document.body?.innerText ?? '').trim().length < 50 &&
+    ![...document.querySelectorAll('input, textarea, select')].some(visible);
+  if (isBlank()) {
+    result.blankDocument = performance.timeOrigin;
+    if (
+      reload?.url === result.url &&
+      reload.document === result.blankDocument
+    ) {
+      location.reload();
+      result.reloaded = true;
+    }
+  }
+  return result;
 };
 
 const searchLoading = (value, url) =>
@@ -105,6 +122,81 @@ const trace = (value) => {
   if (process.env.MS_JOBS_DISCOVERY_DEBUG === '1') {
     console.error(value);
   }
+};
+
+const reloadBlankSearch = async ({ page, commander }, blank, check) => {
+  // Arm the main frame before the guarded script issues a same-URL reload.
+  const navigation = page
+    .waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 10000 })
+    .catch(() => null);
+  check();
+  const result = await commander.evaluate({
+    fn: readVacancySearchDocument,
+    args: [{ url: blank.url, document: blank.blankDocument }],
+  });
+  check();
+  if (!result?.reloaded) {
+    return result;
+  }
+  trace({ event: 'vacancy-search-blank-reload' });
+  const response = await navigation;
+  check();
+  trace({ event: 'vacancy-search-blank-response', status: response?.status() });
+  if (
+    !response ||
+    response.status() >= 400 ||
+    !sameSearch(response.url(), blank.url) ||
+    !sameSearch(page.url(), blank.url)
+  ) {
+    throw jobsFailure(
+      'search-unavailable',
+      'The vacancy search reload failed.'
+    );
+  }
+  return undefined;
+};
+
+const readLoadedSearch = async (session, url, signal, check) => {
+  let blank;
+  const expired = jobsFailure(
+    'search-unavailable',
+    'The requested vacancy results did not finish loading.'
+  );
+  const read = () =>
+    readHydratedDocument(session, readVacancySearchDocument, {
+      loading: (value) => {
+        if (blank === undefined) {
+          blank = Number.isFinite(value?.blankDocument) ? value : null;
+        }
+        if (
+          blank &&
+          (blank.blankDocument !== value?.blankDocument ||
+            blank.url !== value?.url)
+        ) {
+          blank = null;
+        }
+        return searchLoading(value, url);
+      },
+      timeout: () => expired,
+      event: 'vacancy-search-wait',
+      signal,
+      check,
+      trace,
+    });
+  try {
+    return await read();
+  } catch (error) {
+    if (
+      error !== expired ||
+      !blank ||
+      !session.page ||
+      !sameSearch(blank.url, url)
+    ) {
+      throw error;
+    }
+  }
+  const result = await reloadBlankSearch(session, blank, check);
+  return result ?? read();
 };
 
 export const createVacancySearchReader =
@@ -122,17 +214,6 @@ export const createVacancySearchReader =
       kind: 'vacancy-search',
       read: readVacancySearchDocument,
       execute: (session, check) =>
-        readHydratedDocument(session, readVacancySearchDocument, {
-          loading: (value) => searchLoading(value, url),
-          timeout: () =>
-            jobsFailure(
-              'search-unavailable',
-              'The requested vacancy results did not finish loading.'
-            ),
-          event: 'vacancy-search-wait',
-          signal,
-          check,
-          trace,
-        }),
+        readLoadedSearch(session, url, signal, check),
       validate: (value) => validateVacancySearch(value, url),
     });

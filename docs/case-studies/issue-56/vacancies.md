@@ -18,6 +18,8 @@ Only exact native next-page evidence enables continuation. A changed filter,
 login/challenge or ambiguous identity refuses the read. The
 [search hydration follow-up](vacancy-search-hydration.md) waits on a
 transient blank in the requested page within the existing owned read.
+A [single guarded reload](vacancy-search-blank-recovery.md) can recover a
+persistently blank document without advancing filters or pagination.
 
 Collection retains complete visible employer prose, skills and optional salary,
 location, experience, employment, work format and publication text. Canonical HH

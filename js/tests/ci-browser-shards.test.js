@@ -60,19 +60,21 @@ test('HeadHunter waiting review shares the native chat choice browser group', ()
   );
 });
 
-test('vacancy selection has its own budget while retaining all ten scenarios', () => {
+test('vacancy selection has its own budget while retaining every native scenario', () => {
   const groups = registry.filter((name) =>
     [
       'vacancies',
       'vacancy-loading',
       'vacancy-discovery',
       'vacancy-selection',
+      'vacancy-blank-search',
     ].includes(name)
   );
   assert.deepEqual(
     registeredScenarios(groups).sort(),
     [
       'verifyVacancies',
+      'verifyBlankVacancySearch',
       'verifyVacancySelection',
       'verifyDiscoveryBatchHandoff',
       'verifyFilteredVacancyDiscovery',
@@ -89,9 +91,13 @@ test('vacancy selection has its own budget while retaining all ten scenarios', (
     'vacancy-loading',
     'vacancy-discovery',
     'vacancy-selection',
+    'vacancy-blank-search',
   ]);
   assert.deepEqual(registeredScenarios(['vacancy-selection']), [
     'verifyVacancySelection',
+  ]);
+  assert.deepEqual(registeredScenarios(['vacancy-blank-search']), [
+    'verifyBlankVacancySearch',
   ]);
 });
 

@@ -101,6 +101,50 @@ const descriptionHtml = (mode) => {
   }<span data-qa="skills-element">Python</span><span data-qa="skills-element">SQL</span><button data-qa="vacancy-response-link-top">Apply</button>`;
 };
 
+const searchFixtureBody = (html, mode, navigationCount) => {
+  if (mode === 'hydrating-search') {
+    return `<template id="pending-search">${html}</template>`;
+  }
+  return mode === 'blank-search' && navigationCount === 1 ? '' : html;
+};
+
+const routeVacancyFixture = async (
+  route,
+  mode,
+  exports,
+  record,
+  searchMode
+) => {
+  const url = new URL(route.request().url());
+  const exported = await exports?.route(route, mode);
+  if (exported) {
+    return;
+  }
+  if (url.origin !== 'https://hh.ru') {
+    return route.abort('blockedbyclient');
+  }
+  const html =
+    mode === 'challenge'
+      ? '<input name="captcha" aria-label="Challenge">'
+      : url.pathname === '/search/vacancy'
+        ? searchHtml(url.href)
+        : url.pathname === '/applicant/resumes'
+          ? resumeListHtml(mode)
+          : descriptionHtml(mode);
+  const search = url.pathname === '/search/vacancy';
+  if (search && route.request().isNavigationRequest()) {
+    (record.searchRequests ??= []).push(url.href);
+  }
+  const body = search
+    ? searchFixtureBody(html, searchMode, record.searchRequests?.length)
+    : html;
+  return route.fulfill({
+    status: 200,
+    contentType: 'text/html; charset=utf-8',
+    body: `<!doctype html><html><head><meta charset="utf-8"></head><body>${body}<script>globalThis.fixtureClicks=0;document.addEventListener('click',()=>globalThis.fixtureClicks++);</script></body></html>`,
+  });
+};
+
 /** Real DOM and commander navigation; provider traffic stays inside owned routes. */
 export const vacancyBrowserFixture = async (
   browser,
@@ -124,38 +168,14 @@ export const vacancyBrowserFixture = async (
     if (launchGate) {
       await launchGate.promise;
     }
-    const hydratingSearch = mode === 'hydrating-search';
+    const searchMode = mode;
     const context = await browser.newContext();
     await exports?.prepare?.(context);
     const page = await context.newPage();
     traceFocus(page, record);
-    await context.route('**/*', async (route) => {
-      const url = new URL(route.request().url());
-      const exported = await exports?.route(route, mode);
-      if (exported) {
-        return;
-      }
-      if (url.origin !== 'https://hh.ru') {
-        return route.abort('blockedbyclient');
-      }
-      const html =
-        mode === 'challenge'
-          ? '<input name="captcha" aria-label="Challenge">'
-          : url.pathname === '/search/vacancy'
-            ? searchHtml(url.href)
-            : url.pathname === '/applicant/resumes'
-              ? resumeListHtml(mode)
-              : descriptionHtml(mode);
-      const body =
-        hydratingSearch && url.pathname === '/search/vacancy'
-          ? `<template id="pending-search">${html}</template>`
-          : html;
-      return route.fulfill({
-        status: 200,
-        contentType: 'text/html; charset=utf-8',
-        body: `<!doctype html><html><body>${body}<script>globalThis.fixtureClicks=0;document.addEventListener('click',()=>globalThis.fixtureClicks++);</script></body></html>`,
-      });
-    });
+    await context.route('**/*', (route) =>
+      routeVacancyFixture(route, mode, exports, record, searchMode)
+    );
     const commander = makeBrowserCommander({
       page,
       enableNetworkTracking: false,
@@ -163,8 +183,21 @@ export const vacancyBrowserFixture = async (
       enableDialogManager: false,
     });
     traceNavigation(commander, record, navigationDelayMs);
-    if (hydratingSearch) {
+    if (searchMode === 'hydrating-search') {
       releaseSearchHydration(commander, page, record);
+    }
+    if (
+      searchMode === 'blank-search' &&
+      process.env.VACANCY_FIXTURE_DEBUG === '1'
+    ) {
+      const evaluate = commander.evaluate.bind(commander);
+      commander.evaluate = async (input) => {
+        const result = await evaluate(input);
+        if (result?.cards?.length) {
+          console.log('[blank-search-fixture]', JSON.stringify(result));
+        }
+        return result;
+      };
     }
     return {
       page,

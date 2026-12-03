@@ -19,6 +19,7 @@ export const hhDiscoveryDocument = (reader, marker, visible) => {
   const result = vm.runInNewContext(`(${reader.toString()})()`, {
     document,
     location: { href: 'https://hh.ru/search/vacancy?page=0' },
+    performance: { timeOrigin: 1 },
     URL,
   });
   return { result, queries };
