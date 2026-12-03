@@ -4,7 +4,14 @@ import { routePublishedWebBundle } from '../../../experiments/issue-56/published
 import { applicationPanelBrowser } from './application-panel-browser.mjs';
 import { nativeApplicationForm } from './application-native-request.mjs';
 
-const verifyAliasDraft = async (fixture, controls, aliases, owned, shots) => {
+const verifyAliasDraft = async (
+  fixture,
+  controls,
+  aliases,
+  owned,
+  shots,
+  separate
+) => {
   const { page, action } = controls;
   const { native } = fixture;
   const shot = controls.screenshot(shots, 'application-about');
@@ -14,20 +21,32 @@ const verifyAliasDraft = async (fixture, controls, aliases, owned, shots) => {
   const receipt = (state) =>
     draft.locator(`[data-cv-preparation-state="${state}"]`);
   await command('review').click();
-  await draft
-    .getByText('Close this application review before opening the CV editor.')
-    .waitFor();
+  await draft.getByText(/Close this application review or choose/u).waitFor();
   assert.equal(await command('prepare').isDisabled(), true);
   assert.equal(native.counters.attached, 0);
   assert.match(
     await draft.locator('pre').last().textContent(),
     /PostgreSQL \(Postgres\)/u
   );
-  await shot('review', aliases);
-  await controls.close(owned);
-  assert.equal(await action('close').isDisabled(), true);
+  if (separate) {
+    const slot = draft.locator('[data-application-alias-editor-slot]');
+    await slot.fill('jobs');
+    assert.equal(await command('prepare').isDisabled(), true);
+    await slot.fill('cv-editor');
+    await shot('review', aliases);
+  } else {
+    await shot('review', aliases);
+    await controls.close(owned);
+    assert.equal(await action('close').isDisabled(), true);
+  }
   await command('prepare').click();
   await receipt('awaiting-save').waitFor();
+  if (separate) {
+    assert.equal(await action('close').isEnabled(), true);
+    assert.equal(owned.isClosed(), false);
+    assert.match(await receipt('awaiting-save').innerText(), /cv-editor/u);
+    await shot('awaiting', aliases);
+  }
   assert.equal(
     await native.provider.evaluate(() => globalThis.fixtureSaves),
     0
@@ -47,6 +66,17 @@ const verifyAliasDraft = async (fixture, controls, aliases, owned, shots) => {
   );
   assert.equal(native.exportReads(), 1);
   assert.equal(native.counters.detached, 1);
+  if (separate) {
+    assert.equal(owned.isClosed(), false);
+    assert.deepEqual(
+      await owned.evaluate(() => [
+        globalThis.applicationEntries,
+        globalThis.applicationAttempts,
+      ]),
+      [0, 0]
+    );
+    await controls.close(owned);
+  }
   await page.reload();
   await page
     .locator('[data-cv-preparation] [data-cv-preparation-state="saved"]')
@@ -67,6 +97,8 @@ export const verifyNativeApplicationResumeComparison = async (
     aliasDraft = !before && !previousClassifier && !beforeAliases,
     aliasDraftBefore = false,
     aliasDraftScreenshots,
+    separateAliasEditor = true,
+    separateAliasEditorBefore = false,
   } = {}
 ) => {
   const fixture = await applicationResumeComparisonFixture(browser, {
@@ -84,6 +116,16 @@ export const verifyNativeApplicationResumeComparison = async (
         : 'resume-comparison'
   );
   try {
+    if (separateAliasEditorBefore) {
+      await routePublishedWebBundle(
+        page,
+        'cc84f0fa31522b797ac747fc08c327d8e57a0530',
+        [
+          'js/src/web/application-alias-review-view.js',
+          'js/src/web/locales/en-application.js',
+        ]
+      );
+    }
     if (before) {
       await routePublishedWebBundle(page, '80a5d5b2', [
         'js/src/web/application-panel.js',
@@ -168,13 +210,37 @@ export const verifyNativeApplicationResumeComparison = async (
         aliases
       );
     }
-    if (aliasDraft && !aliasDraftBefore) {
+    if (separateAliasEditorBefore) {
+      const alias = aliases.locator('[data-application-alias-review]');
+      await alias.locator('[data-application-alias-action="review"]').click();
+      await alias
+        .getByText(
+          'Close this application review before opening the CV editor.'
+        )
+        .waitFor();
+      assert.equal(
+        await alias.locator('[data-application-alias-editor-slot]').count(),
+        0
+      );
+      assert.equal(
+        await alias
+          .locator('[data-application-alias-action="prepare"]')
+          .isDisabled(),
+        true
+      );
+      await controls.screenshot(aliasDraftScreenshots, 'application-about')(
+        'before',
+        aliases
+      );
+      await controls.close(owned);
+    } else if (aliasDraft && !aliasDraftBefore) {
       await verifyAliasDraft(
         fixture,
         controls,
         aliases,
         owned,
-        aliasDraftScreenshots
+        aliasDraftScreenshots,
+        separateAliasEditor
       );
     } else {
       await controls.close(owned);

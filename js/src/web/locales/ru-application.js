@@ -27,7 +27,8 @@ export const ruApplication = {
   'application.aliasNoAboutChange':
     'Эти варианты написания не меняют текст «Обо мне».',
   'application.aliasCloseFirst':
-    'Закройте просмотр отклика, прежде чем открывать редактор резюме.',
+    'Закройте просмотр отклика или выберите отдельный, уже открытый слот браузера HeadHunter для резюме.',
+  'application.aliasEditorSlot': 'Отдельный слот браузера для редактора резюме',
   'application.aliasPrepare': 'Подготовить раздел «Обо мне» на HeadHunter',
   'application.aliasesTitle':
     'Предлагаемые варианты написания технологий · {title}',

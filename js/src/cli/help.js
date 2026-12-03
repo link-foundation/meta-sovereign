@@ -219,7 +219,7 @@ export const VACANCY_HELP = `${APPLICATION_HELP}
   vacancies-cv-prepare --fingerprint=<review-fingerprint> --change-id=<ru|en>:<about|jobs.N.description|workplace> [--review-kind=workplace] [--record-id=<existing-workplace-id>] [--request-id=<id>] [--target-id=<existing-tab-id>] [--browser-slot=jobs] [--store=<dir>]
     --observe-save=true waits for the owner to click native Save and verifies the fresh provider export for a selected technology change. Ctrl+C stops observing.
   vacancies-cv-prepare --operation=add --fingerprint=<review-fingerprint> --change-id=<ru|en>:workplace --review-kind=workplace [--request-id=<id>] [--target-id=<existing-tab-id>] [--browser-slot=jobs] [--store=<dir>]
-  vacancies-cv-prepare --review-kind=application-alias --application-url=<hh-vacancy-url> --application-request-id=<application-id> --fingerprint=<review-fingerprint> --change-id=<ru|en>:about --observe-save=true [--browser-slot=jobs] [--store=<dir>]
+  vacancies-cv-prepare --review-kind=application-alias --application-url=<hh-vacancy-url> --application-request-id=<application-id> --fingerprint=<review-fingerprint> --change-id=<ru|en>:about --observe-save=true [--browser-slot=jobs] [--editor-browser-slot=<separate-hh-slot>] [--store=<dir>]
   vacancies-cv-prepare-status [--request-id=<id>] [--browser-slot=jobs] [--store=<dir>]
   vacancies-cv-prepare-cancel --request-id=<id> [--browser-slot=jobs] [--store=<dir>]
   vacancies-cv-translate --file=<texts.json|texts.lino|texts.bin> --from=ru|en --to=en|ru [--providers=haiku,luna,formal-ai] [--haiku-model=<id>] [--luna-model=<id>] [--request-id=<id>] [--browser-slot=jobs] [--store=<dir>]

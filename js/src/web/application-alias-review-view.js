@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { CvChangeText } from './cv-technology-view.js';
 import { PreparationReceipt } from './cv-prepare-panel.js';
+import { browserName } from '../browser/policy.js';
 
 const el = React.createElement;
 const action = (key, label, onClick, disabled) =>
@@ -32,9 +33,41 @@ const AliasReviewStatus = ({ state, t }) => {
     : null;
 };
 
-const AboutDraft = ({ review, active, prepare, canPrepare, t }) =>
-  el(React.Fragment, null, [
+const separateEditor = (slot, browserSlot) => {
+  try {
+    return browserName(slot) !== browserSlot;
+  } catch {
+    return false;
+  }
+};
+
+const AboutDraft = ({
+  review,
+  active,
+  browserSlot,
+  prepare,
+  canPrepare,
+  t,
+}) => {
+  const [slot, setSlot] = useState('');
+  const separate = separateEditor(slot, browserSlot);
+  return el(React.Fragment, null, [
     el(CvChangeText, { key: 'text', change: review.change, t }),
+    el('label', { key: 'editor', className: 'chat-form-field' }, [
+      el('span', { key: 'label' }, t('application.aliasEditorSlot')),
+      el('input', {
+        key: 'input',
+        type: 'text',
+        value: slot,
+        maxLength: 64,
+        spellCheck: false,
+        autoCapitalize: 'none',
+        disabled: !canPrepare,
+        'data-application-alias-editor-slot': true,
+        'aria-invalid': Boolean(slot) && !separate,
+        onChange: (event) => setSlot(event.target.value),
+      }),
+    ]),
     active
       ? el(
           'p',
@@ -45,10 +78,11 @@ const AboutDraft = ({ review, active, prepare, canPrepare, t }) =>
     action(
       'prepare',
       t('application.aliasPrepare'),
-      () => prepare(review),
-      !canPrepare
+      () => prepare(review, slot || undefined),
+      !canPrepare || (active ? !separate : Boolean(slot) && !separate)
     ),
   ]);
+};
 
 export const ApplicationAliasReview = ({
   api,
@@ -86,7 +120,7 @@ export const ApplicationAliasReview = ({
     existing.applicationUrl === url
       ? existing
       : null;
-  const canPrepare = idle && !receipt.active && preparation.ready;
+  const canPrepare = idle && preparation.ready;
   return el(
     'div',
     { className: 'col', 'data-application-alias-review': true },
@@ -103,6 +137,7 @@ export const ApplicationAliasReview = ({
             key: 'diff',
             review: state.review,
             active: receipt.active,
+            browserSlot,
             prepare: preparation.prepareApplicationAliases,
             canPrepare,
             t,

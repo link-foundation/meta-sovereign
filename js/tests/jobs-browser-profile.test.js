@@ -1,6 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import {
+  mkdtemp,
+  mkdir,
+  readFile,
+  rm,
+  symlink,
+  writeFile,
+} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { jobBrowserProfile } from '../src/jobs/browser-profile.js';
@@ -99,6 +106,25 @@ test(
         'synthetic-cookie-owner'
       );
     }
+  }
+);
+
+test(
+  'an editor slot aliasing the application profile refuses attachment',
+  { timeout: 5000 },
+  async (t) => {
+    const f = await fixture(t);
+    await f.saved(f.canonical);
+    await symlink(
+      f.canonical,
+      path.join(path.dirname(f.canonical), 'cv-editor'),
+      'junction'
+    );
+    const { cvPrepare } = jobBrowserDependencies(f);
+    await assert.rejects(
+      cvPrepare.attach({ browserSlot: 'cv-editor', sourceBrowserSlot: 'jobs' }),
+      { code: 'jobs-cv-browser' }
+    );
   }
 );
 

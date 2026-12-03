@@ -74,6 +74,13 @@ export const PreparationReceipt = ({ result, t }) =>
               .filter(Boolean)
               .join(' · ')
           ),
+          result.editorBrowserSlot
+            ? el(
+                'p',
+                { key: 'editor', className: 'meta' },
+                `${t('application.aliasEditorSlot')} · ${result.editorBrowserSlot}`
+              )
+            : null,
           result.recordId
             ? el(
                 'p',

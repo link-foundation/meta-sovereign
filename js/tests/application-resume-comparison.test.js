@@ -20,6 +20,7 @@ import {
 import { LINO_TEXT, LINO_BINARY, decodeWire } from '../src/transport/lino.js';
 import { applicationResult } from '../src/jobs/application-result.js';
 import { createVacancyCommands } from '../src/cli/vacancy-commands.js';
+import { wirePost } from './helpers/vacancy-routes.mjs';
 
 const setup = async (t, options = {}) => {
   const saved = await technologyFixture({ vacancies: [], ...options });
@@ -268,18 +269,32 @@ test('the foreground CLI derives the same About draft by exact request identity'
 });
 
 for (const type of [LINO_TEXT, LINO_BINARY]) {
-  test(`an exact About review unlocks native preparation only after application Close via ${type}`, async (t) => {
+  test(`an exact About review can use a separate editor or wait for application Close via ${type}`, async (t) => {
     const { application, input, saved } = await setup(t);
     const attached = [];
+    const slots = [];
     let detached = 0;
     application.serviceOptions.cvPrepare = {
-      attach: async () => ({ detach: async () => detached++ }),
+      attach: async ({ browserSlot, sourceBrowserSlot }) => {
+        slots.push({ browserSlot, sourceBrowserSlot });
+        return { detach: async () => detached++ };
+      },
       prepare: async ({ change, phase, withPrepared }) => {
         await phase('opening');
         attached.push(change);
         return withPrepared({});
       },
-      observeSave: async () => ({ state: 'owner-cancelled' }),
+      observeSave: async ({ options, signal, update }) => {
+        if (!options.editorBrowserSlot) {
+          return { state: 'owner-cancelled' };
+        }
+        await update({ state: 'awaiting-save' });
+        signal.throwIfAborted();
+        await new Promise((resolve) =>
+          signal.addEventListener('abort', resolve, { once: true })
+        );
+        return { state: 'observation-stopped' };
+      },
     };
     await withApplicationRouteFixture(application, type, async (api, base) => {
       const opened = await api.vacancyApplicationOpen(input);
@@ -319,10 +334,56 @@ for (const type of [LINO_TEXT, LINO_BINARY]) {
       });
       assert.equal(busy.preparation.code, 'jobs-busy');
       assert.deepEqual(attached, []);
-      await api.vacancyApplicationClose({
+      await assert.rejects(
+        api.vacancyCvPrepare({
+          ...preparation,
+          requestId: 'same-editor',
+          editorBrowserSlot: identity.browserSlot,
+        }),
+        { code: 'jobs-cv-options' }
+      );
+      const separate = {
+        ...preparation,
+        requestId: 'separate-editor',
+        editorBrowserSlot: 'cv-editor',
+      };
+      const wrongOwner = await api.vacancyCvPrepare({
+        ...separate,
+        requestId: 'wrong-owner',
+        applicationRequestId: 'other-application',
+      });
+      assert.equal(wrongOwner.preparation.code, 'jobs-busy');
+      const armed = await api.vacancyCvPrepare(separate);
+      assert.equal(armed.preparation.state, 'awaiting-save');
+      assert.equal(armed.preparation.editorBrowserSlot, 'cv-editor');
+      assert.deepEqual(slots, [
+        { browserSlot: 'cv-editor', sourceBrowserSlot: identity.browserSlot },
+      ]);
+      assert.deepEqual(
+        await api.vacancyCvPrepareStatus({ browserSlot: identity.browserSlot }),
+        armed
+      );
+      const current = await api.vacancyApplicationRead({
         ...identity,
         revision: opened.revision,
       });
+      assert.equal(current.active, true);
+      await api.vacancyApplicationClose({
+        ...identity,
+        revision: current.revision,
+      });
+      const competing = await wirePost(
+        base,
+        'application-open',
+        { ...input, requestId: 'other-application' },
+        type
+      );
+      assert.equal(competing.status, 409);
+      assert.equal(competing.value.code, 'jobs-busy');
+      const stopped = await api.vacancyCvPrepareCancel(separate);
+      assert.equal(stopped.preparation.state, 'observation-stopped');
+      assert.equal(stopped.preparation.editorBrowserSlot, 'cv-editor');
+      assert.equal(detached, 1);
       await assert.rejects(
         api.vacancyCvPrepare({
           ...preparation,
@@ -344,7 +405,7 @@ for (const type of [LINO_TEXT, LINO_BINARY]) {
         fingerprint: '0'.repeat(64),
       });
       assert.equal(changed.preparation.code, 'jobs-cv-conflict');
-      assert.deepEqual(attached, []);
+      assert.deepEqual(attached, [review.change]);
       const exact = await api.vacancyCvPrepare({
         ...preparation,
         requestId: 'exact-about-diff',
@@ -353,8 +414,8 @@ for (const type of [LINO_TEXT, LINO_BINARY]) {
       assert.equal(exact.preparation.applicationRequestId, identity.requestId);
       assert.equal(exact.preparation.providerSaved, false);
       assert.equal(exact.preparation.hash, saved.receipt.hash);
-      assert.deepEqual(attached, [review.change]);
-      assert.equal(detached, 1);
+      assert.deepEqual(attached, [review.change, review.change]);
+      assert.equal(detached, 2);
       const status = await api.vacancyCvPrepareStatus({
         browserSlot: identity.browserSlot,
       });

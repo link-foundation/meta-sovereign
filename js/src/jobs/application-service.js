@@ -57,6 +57,18 @@ import {
 
 const owners = new WeakMap();
 export const applicationOwned = (store) => owners.has(store);
+export const applicationOwnsReview = (store, options, expectedOwner) => {
+  const owner = owners.get(store);
+  const record = owner?.current;
+  return Boolean(
+    record?.browser &&
+    (!expectedOwner || owner === expectedOwner) &&
+    !owner.batch.runtime &&
+    record.url === options.applicationUrl &&
+    record.requestId === options.applicationRequestId &&
+    record.browserSlot === options.browserSlot
+  );
+};
 
 const applicationArtifactRoot = (storeDir) =>
   storeDir ? path.join(storeDir, 'resume-exports') : undefined;
@@ -544,6 +556,7 @@ export const createApplicationService = (options) => {
   const service = new ApplicationService(options);
   return {
     batchOwned: () => Boolean(service.batch.runtime),
+    ownsReview: (input) => applicationOwnsReview(service.store, input, service),
     retryWaiting: (input) => service.retries.waiting(input),
     skipContext: () => service.skipContext,
     operations: {

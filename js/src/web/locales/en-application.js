@@ -26,7 +26,8 @@ export const enApplication = {
   'application.aliasNoAboutChange':
     'No About text can be updated with these spellings.',
   'application.aliasCloseFirst':
-    'Close this application review before opening the CV editor.',
+    'Close this application review or choose an already open, separate HeadHunter browser slot for the CV.',
+  'application.aliasEditorSlot': 'Separate CV editor browser slot',
   'application.aliasPrepare': 'Prepare About in HeadHunter',
   'application.aliasesTitle': 'Suggested technology spellings · {title}',
   'application.aliasesUnavailable':

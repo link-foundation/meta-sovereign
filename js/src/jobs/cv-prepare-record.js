@@ -18,7 +18,8 @@ const applicationReviewOptions = (input) => {
   if (input.reviewKind !== 'application-alias') {
     if (
       input.applicationUrl !== undefined ||
-      input.applicationRequestId !== undefined
+      input.applicationRequestId !== undefined ||
+      input.editorBrowserSlot !== undefined
     ) {
       throw cvPrepareFailure('options');
     }
@@ -27,10 +28,18 @@ const applicationReviewOptions = (input) => {
   if (input.observeSave !== true || !input.changeId?.endsWith(':about')) {
     throw cvPrepareFailure('options');
   }
+  const editorBrowserSlot =
+    input.editorBrowserSlot === undefined
+      ? undefined
+      : browserName(input.editorBrowserSlot);
+  if (editorBrowserSlot === (input.browserSlot ?? 'jobs')) {
+    throw cvPrepareFailure('options');
+  }
   return {
     reviewKind: 'application-alias',
     applicationUrl: assignmentVacancyUrl(input.applicationUrl),
     applicationRequestId: resumeExportRequestId(input.applicationRequestId),
+    ...(editorBrowserSlot && { editorBrowserSlot }),
   };
 };
 export const cvPrepareOptions = (input, { stored = false } = {}) => {
@@ -194,6 +203,7 @@ const preparedResult = (raw, input) => {
       'reviewKind',
       'applicationUrl',
       'applicationRequestId',
+      'editorBrowserSlot',
     ].some((key) => input[key] !== undefined && input[key] !== options[key]) ||
     (input.operation !== undefined && input.operation !== raw.operation) ||
     (input.observeSave !== undefined &&

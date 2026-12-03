@@ -6,12 +6,15 @@ const browser = await chromium.launch({
 });
 try {
   const aliasDraftScreenshots = process.argv[2];
+  const separateAliasEditor = process.argv.includes('--separate-editor');
   await verifyNativeApplicationResumeComparison(browser, {
-    aliasDraftBefore: true,
+    aliasDraftBefore: !separateAliasEditor,
+    separateAliasEditorBefore: separateAliasEditor,
     aliasDraftScreenshots,
   });
   await verifyNativeApplicationResumeComparison(browser, {
     aliasDraft: true,
+    separateAliasEditor,
     aliasDraftScreenshots,
   });
 } finally {

@@ -40,11 +40,15 @@ import { applicationAliasReview } from './application-alias-review.js';
 import {
   createApplicationService,
   applicationOwned,
+  applicationOwnsReview,
 } from './application-service.js';
 
 const owners = new WeakSet();
-const workspaceOwned = (store, owner) =>
+// A named CV editor may overlap only with the exact source application review.
+const editors = new WeakMap();
+const workspaceOwned = (store, owner, ownsEditorSource) =>
   owners.has(store) ||
+  (editors.has(store) && !ownsEditorSource?.(editors.get(store))) ||
   (owner !== 'application' && applicationOwned(store)) ||
   (owner !== 'login' && jobLoginOwned(store));
 const loginControl = ({ store, openSession, login }, run) =>
@@ -85,19 +89,29 @@ const createWorkspaceVacancyService = ({
   login = {},
 }) => {
   let active;
+  let editor;
   let stopping;
-  const run = (operation, owner = null) => {
+  const run = (operation, owner = null, editorOptions, ownsEditorSource) => {
     if (stopping) {
       return Promise.reject(
         jobsFailure('stopped', 'Vacancy reading has stopped.')
       );
     }
-    if (workspaceOwned(store, owner)) {
+    if (
+      workspaceOwned(store, owner, ownsEditorSource) ||
+      (editorOptions &&
+        applicationOwned(store) &&
+        !applicationOwnsReview(store, editorOptions))
+    ) {
       return Promise.reject(
         jobsFailure('busy', 'Another vacancy read owns this workspace.')
       );
     }
-    owners.add(store);
+    if (editorOptions) {
+      editors.set(store, editorOptions);
+    } else {
+      owners.add(store);
+    }
     const controller = new AbortController();
     const task = Promise.resolve()
       .then(() => {
@@ -105,25 +119,39 @@ const createWorkspaceVacancyService = ({
         return operation(controller.signal);
       })
       .finally(() => {
-        active = null;
-        owners.delete(store);
+        if (editorOptions) {
+          editor = null;
+          editors.delete(store);
+        } else {
+          active = null;
+          owners.delete(store);
+        }
       });
-    active = { controller, task };
+    if (editorOptions) {
+      editor = { controller, task };
+    } else {
+      active = { controller, task };
+    }
     return task;
   };
   const cancel = async () => {
-    const owned = active;
-    owned?.controller.abort();
-    await owned?.task.catch(() => {});
+    await drain();
     await applications.cancel();
     await manualLogin.cancel();
     return { stopped: true };
+  };
+  const drain = async () => {
+    const jobs = [active, editor].filter(Boolean);
+    for (const job of jobs) {
+      job.controller.abort();
+    }
+    await Promise.allSettled(jobs.map((job) => job.task));
   };
   const exports = createResumeExportControl({
     store,
     run,
     read: readResumeExports,
-    occupied: () => owners.has(store),
+    occupied: () => owners.has(store) || editors.has(store),
   });
   const applicationArtifactRoot = application.artifactRoot ?? artifactRoot;
   const preparation = createCvPrepareService({
@@ -131,6 +159,8 @@ const createWorkspaceVacancyService = ({
     artifactRoot,
     applicationArtifactRoot,
     run,
+    runWithEditor: (operation, options) =>
+      run(operation, 'application', options),
     ...cvPrepare,
   });
   const applications = createApplicationService({
@@ -138,7 +168,8 @@ const createWorkspaceVacancyService = ({
     storeDir,
     artifactRoot,
     openSession,
-    run: (operation) => run(operation, 'application'),
+    run: (operation) =>
+      run(operation, 'application', undefined, applications.ownsReview),
     ...application,
   });
   const manualLogin = loginControl({ store, openSession, login }, run);
@@ -196,8 +227,7 @@ const createWorkspaceVacancyService = ({
     stop() {
       return (stopping ??= Promise.resolve().then(async () => {
         const drained = preparation.stop();
-        active?.controller.abort();
-        await active?.task.catch(() => {});
+        await drain();
         await manualLogin.stop();
         await applications.stop();
         await discoveries.stop();

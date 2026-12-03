@@ -191,6 +191,7 @@ export const createVacancyCommands = ({
                       reviewKind: args['review-kind'],
                       applicationUrl: args['application-url'],
                       applicationRequestId: args['application-request-id'],
+                      editorBrowserSlot: args['editor-browser-slot'],
                       ...(operation === 'resume-export' &&
                         args.resumes !== undefined && {
                           resumes: String(args.resumes)

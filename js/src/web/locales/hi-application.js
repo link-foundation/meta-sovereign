@@ -25,7 +25,8 @@ export const hiApplication = {
   'application.aliasReview': 'परिचय का मसौदा देखें',
   'application.aliasNoAboutChange': 'इन वर्तनियों से परिचय का पाठ नहीं बदलता।',
   'application.aliasCloseFirst':
-    'रिज़्यूमे संपादक खोलने से पहले आवेदन समीक्षा बंद करें।',
+    'आवेदन समीक्षा बंद करें या रिज़्यूमे के लिए पहले से खुला अलग HeadHunter ब्राउज़र स्लॉट चुनें।',
+  'application.aliasEditorSlot': 'रिज़्यूमे संपादक के लिए अलग ब्राउज़र स्लॉट',
   'application.aliasPrepare': 'HeadHunter में परिचय तैयार करें',
   'application.aliasesTitle': 'तकनीक के नामों की सुझाई गई वर्तनी · {title}',
   'application.aliasesUnavailable':

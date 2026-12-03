@@ -79,6 +79,7 @@ export const createCvPrepareService = ({
   artifactRoot,
   applicationArtifactRoot,
   run,
+  runWithEditor = run,
   attach = attachCvWatchBrowser,
   prepare = prepareNativeCvChange,
   observeSave = observeCvPreparationSave,
@@ -174,64 +175,78 @@ export const createCvPrepareService = ({
           id: `jobs-cv-prepare-latest:${options.browserSlot}`,
           requestId: options.requestId,
         });
-        await run(async (workerSignal) => {
-          const signal = observation
-            ? globalThis.AbortSignal.any([
-                workerSignal,
-                observation.controller.signal,
-              ])
-            : workerSignal;
-          signal.throwIfAborted();
-          const change = await cvPrepareSource(
-            { store, artifactRoot, applicationArtifactRoot },
-            options
-          );
-          record = {
-            ...record,
-            hash: change.hash,
-            ...(change.plan?.operation === 'copy' ? { operation: 'copy' } : {}),
-          };
-          signal.throwIfAborted();
-          try {
-            session = await attach(options);
+        const runPreparation = options.editorBrowserSlot ? runWithEditor : run;
+        await runPreparation(
+          async (workerSignal) => {
+            const signal = observation
+              ? globalThis.AbortSignal.any([
+                  workerSignal,
+                  observation.controller.signal,
+                ])
+              : workerSignal;
             signal.throwIfAborted();
-            const result = await prepare({
-              session,
-              change,
-              check: () => signal.throwIfAborted(),
-              phase: save,
-              ...(observation && {
-                withPrepared: (prepared) =>
-                  observeSave({
-                    store,
-                    options,
-                    session,
-                    change,
-                    prepared,
-                    signal,
-                    update: saveState,
-                  }),
-              }),
-            });
-            if (observation) {
-              await saveState(
-                result ?? {
-                  state: 'save-unconfirmed',
-                  code: 'jobs-cv-observer',
-                }
-              );
-            } else {
-              signal.throwIfAborted();
-              await save('prepared');
-            }
-          } finally {
+            const change = await cvPrepareSource(
+              { store, artifactRoot, applicationArtifactRoot },
+              options
+            );
+            record = {
+              ...record,
+              hash: change.hash,
+              ...(change.plan?.operation === 'copy'
+                ? { operation: 'copy' }
+                : {}),
+            };
+            signal.throwIfAborted();
             try {
-              await session?.detach();
+              session = await attach(
+                options.editorBrowserSlot
+                  ? {
+                      ...options,
+                      sourceBrowserSlot: options.browserSlot,
+                      browserSlot: options.editorBrowserSlot,
+                    }
+                  : options
+              );
+              signal.throwIfAborted();
+              const result = await prepare({
+                session,
+                change,
+                check: () => signal.throwIfAborted(),
+                phase: save,
+                ...(observation && {
+                  withPrepared: (prepared) =>
+                    observeSave({
+                      store,
+                      options,
+                      session,
+                      change,
+                      prepared,
+                      signal,
+                      update: saveState,
+                    }),
+                }),
+              });
+              if (observation) {
+                await saveState(
+                  result ?? {
+                    state: 'save-unconfirmed',
+                    code: 'jobs-cv-observer',
+                  }
+                );
+              } else {
+                signal.throwIfAborted();
+                await save('prepared');
+              }
             } finally {
-              session = null;
+              try {
+                await session?.detach();
+              } finally {
+                session = null;
+              }
             }
-          }
-        });
+          },
+          options.editorBrowserSlot ? options : undefined
+        );
       } catch (error) {
         const code = /^jobs-[a-z\d-]+$/u.test(error.code ?? '')
           ? error.code
