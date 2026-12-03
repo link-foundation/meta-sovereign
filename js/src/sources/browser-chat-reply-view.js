@@ -2,7 +2,10 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { browserFrameVisible } from './browser-choice-document.js';
 import { browserChatScrollRoot } from './browser-chat-list-state.js';
-import { revealChoiceReply } from './browser-choice-visibility.js';
+import {
+  revealBrowserMessage,
+  revealChoiceReply,
+} from './browser-choice-visibility.js';
 import { createBrowserScanControl } from './browser-scan-control.js';
 import { releaseBrowserConversation } from './browser-conversation-history.js';
 
@@ -101,6 +104,7 @@ const replyView = ({ operation, token, inactiveToken, ui, reply }) => {
 export const browserChatReplyView = new Function(`return (input) => {
   const browserFrameVisible = (${browserFrameVisible.toString()});
   const browserChatScrollRoot = (${browserChatScrollRoot.toString()});
+  const revealBrowserMessage = (${revealBrowserMessage.toString()});
   const revealChoiceReply = (${revealChoiceReply.toString()});
   const browserChatReplyNode = (${browserChatReplyNode.toString()});
   const browserChatReplyVisible = (${browserChatReplyVisible.toString()});
