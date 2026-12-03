@@ -110,9 +110,13 @@ export const verifyAssignmentChatVacancy = async ({
       'draft leaves the native form untouched'
     );
     const reads = vacancyReads.slice(priorReads);
+    const alreadyCaptured = vacancyReads
+      .slice(0, priorReads)
+      .includes(vacancyUrl);
     assert(
-      JSON.stringify(reads) === JSON.stringify(before ? [] : [vacancyUrl]),
-      'only the associated vacancy may be read'
+      JSON.stringify(reads) ===
+        JSON.stringify(before || alreadyCaptured ? [] : [vacancyUrl]),
+      `only the associated vacancy may be read (${JSON.stringify(reads)})`
     );
     assert(
       !chatPublication.state.repository && !chatPublication.state.issues.length,

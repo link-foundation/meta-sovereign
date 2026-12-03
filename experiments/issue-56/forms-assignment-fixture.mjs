@@ -1,5 +1,8 @@
 import { saveAnswerRule } from '../../js/src/automation/question-store.js';
-import { saveAnswerModel } from '../../js/src/automation/answer-model-config.js';
+import {
+  readAnswerModel,
+  saveAnswerModel,
+} from '../../js/src/automation/answer-model-config.js';
 import {
   formModelField,
   formModelInspection,
@@ -81,11 +84,14 @@ export const seedAssignmentAnswers = async (store) => {
       },
     ],
   });
-  await saveAnswerModel(store, {
-    revision: null,
-    enabled: true,
-    model: 'fixture-model',
-  });
+  const { revision, enabled, model } = await readAnswerModel(store);
+  if (!enabled || model !== 'fixture-model') {
+    await saveAnswerModel(store, {
+      revision,
+      enabled: true,
+      model: 'fixture-model',
+    });
+  }
 };
 export const assignmentFixtureHtml = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Application</title>
 <style>body{font:16px system-ui;max-width:640px;margin:24px auto;padding:12px}label,input,button{display:block;margin:12px 0}input{padding:8px;max-width:95%}</style>

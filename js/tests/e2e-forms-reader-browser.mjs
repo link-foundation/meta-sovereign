@@ -129,6 +129,14 @@ const assignmentGithub = Object.fromEntries(
           : target === standaloneTarget
             ? standalonePublication
             : publication;
+      if (
+        operation === 'repository' &&
+        env === publication &&
+        target !== publication.input.target &&
+        !target.startsWith('fixture-templates/')
+      ) {
+        return null;
+      }
       return env.github[operation](first, ...rest);
     },
   ])
