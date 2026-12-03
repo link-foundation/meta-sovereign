@@ -209,3 +209,22 @@ The [source evidence](data/desktop-config-review-d2a3011c.tar.gz) and its
 the full comparison and exact revision. Links, Pages, Desktop release and the
 security audit passed for this revision. Checks and release still requires its
 full hosted results. VD07 remains open.
+
+## Source review through `47deb6cf`
+
+The audit rehashed 1,137 entries from 19 archives and compared 103 changed
+source pairs across 39 files to `b3364503`. The 352-line comparison to
+`d2a3011c` contains 11 audited paths. CLI and Electron use the same validated
+vacancy archive selection. Rolling replacement can remove an inherited archive
+selection and carries the current appearance and backup defaults. Saved owner
+values retain precedence. Legacy numeric VK configuration resolves per layer
+and known receiver kind. Ambiguous, unresolved or wrong-kind references fail
+before store use, and existing owner records retain their contents. Fresh VK
+wall invitations and birthday greetings use 9 and 1,380 minutes respectively,
+with schedules initially paused.
+
+All seven contradictory review inputs still fail validation. The
+[source evidence](data/desktop-config-review-47deb6cf.tar.gz) and
+[hash manifest](data/desktop-config-review-47deb6cf.tar.sha256.json) bind this
+review to the exact source. VD07 still requires the selected hosted tests and
+packaged Electron receipts on one revision.
