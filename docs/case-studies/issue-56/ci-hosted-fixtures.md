@@ -1,5 +1,9 @@
 # Browser fixture and capability assertions
 
+## HeadHunter vacancy identity and answer text
+
+The Windows Deno shard on `b3a1ffeb` expected a short vacancy card to have no answer context. Since `cd0c7b25`, a verified numeric vacancy ID is kept as evidence for matching the assignment link. The older test expected the entire object to disappear. The regression reproduces locally on Node, and the updated expectation verifies that a short or oversized card retains only vacancy identity and supplies no description or pay. Missing IDs still carry no evidence. The vacancy and question-context checks pass 24 tests each in Node and Deno. [CI failure](https://github.com/link-foundation/meta-sovereign/actions/runs/47180322290/job/144524203152)
+
 ## HeadHunter profile identity across temporary directory aliases
 
 At `b3a1ffeb`, the Deno jobs on macOS and Windows both failed in the managed alias profile fixture. The opener resolves the physical workspace before selecting the source Jobs profile. The mock compared the physical path with the original spelling, threw before cookie collection, and the fixture later failed with an empty cookie handoff. A local temporary directory alias reproduces the same assertion. Comparing the physical profile and entering through a deliberate workspace alias preserves the exact cookie, navigation and cleanup assertions. Eleven focused checks each pass in Node and Deno. [macOS job](https://github.com/link-foundation/meta-sovereign/actions/runs/47180322290/job/144524203356) · [Windows job](https://github.com/link-foundation/meta-sovereign/actions/runs/47180322290/job/144524203152)

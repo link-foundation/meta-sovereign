@@ -220,15 +220,23 @@ test('hh attaches only actual bounded vacancy text and excludes HTML attributes 
     negotiations: [{ id: '2', vacancy, text: question }],
   });
   assert.deepEqual(archived.answerContext, message.answerContext);
-  for (const invalid of [
-    undefined,
-    { id: '12' },
-    { id: '12', description: 'x'.repeat(60001) },
-    { salary: { currency: 'USD' } },
-  ]) {
+  for (const invalid of [undefined, { salary: { currency: 'USD' } }]) {
     const [row] = hhNegotiationsToLinks({
       items: [{ id: '1', text: question, vacancy: invalid }],
     });
     assert.equal(row.answerContext, undefined);
+  }
+  for (const incomplete of [
+    { id: '12' },
+    { id: '12', description: 'x'.repeat(60001) },
+  ]) {
+    const [row] = hhNegotiationsToLinks({
+      items: [{ id: '1', text: question, vacancy: incomplete }],
+    });
+    assert.deepEqual(row.answerContext, {
+      pay: '',
+      description: '',
+      evidence: 'vacancy:hh:12',
+    });
   }
 });
