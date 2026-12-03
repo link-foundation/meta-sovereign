@@ -1220,6 +1220,9 @@ main[data-view='chat'] > .web-mode-banner {
   color: inherit;
   opacity: 1;
 }
+:root[data-skin] .bubble.out .bubble-status.read[data-cloud-receipt] {
+  color: color-mix(in srgb, var(--chat-accent) 70%, currentColor);
+}
 .bubble-edited {
   font-style: italic;
 }

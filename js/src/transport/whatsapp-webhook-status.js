@@ -15,6 +15,8 @@ export const isWhatsAppCloudStatus = (value) => {
       (typeof latest?.at === 'string' &&
         Number.isFinite(Date.parse(latest.at)) &&
         Number.isSafeInteger(latest.imported) &&
-        latest.imported >= 0))
+        latest.imported >= 0 &&
+        (latest.updated === undefined ||
+          (Number.isSafeInteger(latest.updated) && latest.updated > 0))))
   );
 };

@@ -3,6 +3,10 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { whatsappSignedBrowserFixture } from '../../experiments/issue-56/whatsapp-signed-server.mjs';
 import {
+  outgoingId,
+  outgoingText,
+} from '../../experiments/issue-56/whatsapp-delivery-fixture.mjs';
+import {
   whatsappChat,
   whatsappContactTargets,
   whatsappQuestion,
@@ -20,6 +24,21 @@ const capture = async (page, file) => {
     await mkdir(directory, { recursive: true });
     await page.screenshot({ path: join(directory, file) });
   }
+};
+
+const setupPage = async (context) => {
+  const page = await context.newPage();
+  await page.addInitScript(
+    ({ key, version }) => {
+      globalThis.localStorage.setItem(
+        key,
+        JSON.stringify({ off: true, v: version })
+      );
+      globalThis.localStorage.setItem('metaSovereignLocale', 'en');
+    },
+    { key: TUTORIAL_STORAGE_KEY, version: TUTORIAL_VERSION }
+  );
+  return page;
 };
 
 const reviewAnswer = async (page, base) => {
@@ -61,17 +80,7 @@ const verifyWhatsappWebhook = async (browser) => {
   const errors = [];
   watchFixturePages(context, browser, fixture.base, errors);
   try {
-    const page = await context.newPage();
-    await page.addInitScript(
-      ({ key, version }) => {
-        globalThis.localStorage.setItem(
-          key,
-          JSON.stringify({ off: true, v: version })
-        );
-        globalThis.localStorage.setItem('metaSovereignLocale', 'en');
-      },
-      { key: TUTORIAL_STORAGE_KEY, version: TUTORIAL_VERSION }
-    );
+    const page = await setupPage(context);
     const provider = `${fixture.base}/#conn-whatsapp/manual`;
     await page.goto(provider);
     const panel = page.locator('[data-whatsapp-cloud="configured"]');
@@ -133,4 +142,101 @@ const verifyWhatsappWebhook = async (browser) => {
   }
 };
 
-await runBrowserScenarios('whatsapp-webhook', [verifyWhatsappWebhook]);
+const verifyWhatsappDelivery = async (browser) => {
+  const fixture = await whatsappSignedBrowserFixture({ mockDelivery: true });
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    serviceWorkers: 'block',
+  });
+  const errors = [];
+  watchFixturePages(context, browser, fixture.base, errors);
+  try {
+    const imported = await fixture.deliver();
+    assert.equal(imported.status, 200);
+    await imported.text();
+    const page = await setupPage(context);
+    const chat = `${fixture.base}/#chat=${encodeURIComponent(`whatsapp:${whatsappChat}`)}`;
+    await page.goto(chat);
+    await page
+      .locator('[data-message]')
+      .filter({ hasText: whatsappQuestion })
+      .waitFor();
+    const composer = page.locator('.chat-composer textarea');
+    await composer.fill(outgoingText);
+    await composer.press('Enter');
+    const message = page.locator(`[data-message="msg:whatsapp:${outgoingId}"]`);
+    await message.getByRole('img', { name: /Accepted by WhatsApp/ }).waitFor();
+    await capture(page, 'delivery-accepted.png');
+
+    const observe = async (state, label) => {
+      const event = await fixture.sendStatus({
+        id: outgoingId,
+        status: state,
+        timestamp: '1795305610',
+        recipient_id: whatsappChat,
+        biz_opaque_callback_data:
+          fixture.requests[0].body.biz_opaque_callback_data,
+      });
+      assert.equal(event.status, 200);
+      await event.text();
+      await page.reload();
+      await message.getByRole('img', { name: label, exact: true }).waitFor();
+      await assertViewportFits(page);
+    };
+    await observe('failed', 'WhatsApp reported a delivery failure');
+    const failure = message
+      .getByRole('alert')
+      .filter({ hasText: 'WhatsApp reported a delivery failure' });
+    const footer = message.locator('.bubble-time');
+    const failureBox = await failure.boundingBox();
+    const footerBox = await footer.boundingBox();
+    assert.ok(
+      failureBox && footerBox && footerBox.y + footerBox.height <= failureBox.y
+    );
+    assert.equal(await message.locator('[data-action="retry"]').count(), 0);
+    await capture(page, 'delivery-failed.png');
+    await observe('delivered', 'Delivered');
+    await capture(page, 'delivery-delivered.png');
+    const deliveryColor = () =>
+      message
+        .locator('.bubble-status')
+        .evaluate((icon) => globalThis.getComputedStyle(icon).color);
+    const deliveredColor = await deliveryColor();
+    await observe('read', 'Read');
+    assert.notEqual(await deliveryColor(), deliveredColor);
+    await capture(page, 'delivery-read.png');
+    assert.equal(
+      await page
+        .locator('[data-message]')
+        .filter({ hasText: outgoingText })
+        .count(),
+      1
+    );
+    await page.goto(`${fixture.base}/#conn-whatsapp/manual`);
+    const receipt = page
+      .locator('[data-whatsapp-cloud]')
+      .getByRole('status')
+      .getByText(/Delivery states updated \(1\)/);
+    await receipt.scrollIntoViewIfNeeded();
+    await capture(page, 'delivery-connections.png');
+    assert.deepEqual(errors, []);
+    assert.equal(fixture.requests.length, 1);
+    assert.equal(fixture.browserSends(), 0);
+    return {
+      accepted: true,
+      failed: true,
+      delivered: true,
+      read: true,
+      graphRequests: 1,
+      liveProvider: false,
+    };
+  } finally {
+    await context.close();
+    await fixture.close();
+  }
+};
+
+await runBrowserScenarios('whatsapp-webhook', [
+  verifyWhatsappWebhook,
+  verifyWhatsappDelivery,
+]);

@@ -387,10 +387,11 @@ const sendResponseLink = ({ vc: _clock, [SYNC_STAMP]: _assignment, ...link }) =>
 
 const currentDelivery = async (store, sent) => {
   let links = sent.links;
-  if (sent.edited && sent.link) {
-    // A replay may follow another edit. Reply with the current link.
+  if ((sent.edited || sent.link?.whatsappCloud) && sent.link) {
+    // An edit or a delivery event can arrive before the send response.
     const latest = await store.get(sent.link.id).catch(() => null);
-    links = latest && !latest.deleted ? [latest] : [];
+    links =
+      latest && !latest.deleted ? [latest] : sent.stored === false ? links : [];
   }
   const messages = links.map(sendResponseLink);
   return { ...sent, link: messages.at(-1) ?? null, links: messages };

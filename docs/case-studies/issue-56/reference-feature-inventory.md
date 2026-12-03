@@ -75,7 +75,9 @@ Partial QA02 and QA06 include [edited answer history](question-archive-revisions
 
 [Saved WhatsApp Cloud webhook events](question-whatsapp-links.md#import-a-saved-cloud-webhook-event) import through the CLI, both Lino encodings and Connections. Online import feeds the shared Automation preview, and offline import remains available in the device’s Chat. QA02, QA04 and QA06 remain open for authenticated receipt and complete provider history.
 
-[Signed WhatsApp Business Cloud intake](whatsapp-signed-webhook.md) accepts messages for one configured local business account and phone. Synthetic raw signatures, durable idempotency, Connections receipts, Chat and shared Automation review cover local intake. QA02, QA04 and QA06 remain open for authenticated receipt, delivery-state reconciliation and complete provider history.
+[WhatsApp Cloud delivery receipts](whatsapp-delivery-receipts.md) preserve Meta's outgoing message ID and move the same Chat message from API acceptance through matching signed delivery events. Replays produce one provider request, and acceptance or failure supplies no learned answer. Authenticated delivery and historical retrieval remain open for QA02 and QA06.
+
+[Signed WhatsApp Business Cloud intake](whatsapp-signed-webhook.md) accepts messages for one configured local business account and phone. Synthetic raw signatures, durable idempotency, Connections receipts, Chat and shared Automation review cover local intake. QA02, QA04 and QA06 remain open for authenticated receipt and complete provider history.
 
 [Assignment vacancy from HeadHunter chat](assignment-chat-vacancy.md) uses the exact common-chat or negotiation vacancy with the verified form destination and redirect. [Native HeadHunter capture](assignment-native-chat-vacancy.md) also retains the vacancy from the verified browser pane through current-window capture, older history and owner watch. Chromium and independent phone Playwright verify the review without a manual vacancy override. Authenticated B20 and the complete QA24 scope remain open.
 

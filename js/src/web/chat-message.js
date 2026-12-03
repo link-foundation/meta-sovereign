@@ -873,8 +873,9 @@ export const ForwardPicker = ({ chats, onClose, onForward }) => {
 // ---- Main message bubble ------------------------------------------------
 
 // The time sits in the text's last line when the text is the bubble's end.
-const inlineTime = (parts) =>
+const inlineTime = (parts, message) =>
   Boolean(parts.text) &&
+  !(message.whatsappCloud && message.delivery === 'failed') &&
   parts.media?.kind !== 'webpage' &&
   !(parts.reactions?.length > 0) &&
   !parts.paidReaction;
@@ -891,7 +892,7 @@ const makeBubbleClass = (mine, message, parts) =>
     mine ? 'out' : 'in',
     message.pending ? 'pending' : null,
     message.delivery === 'failed' ? 'failed' : null,
-    inlineTime(parts) ? 'inline-time' : null,
+    inlineTime(parts, message) ? 'inline-time' : null,
     bare(parts) ? 'bare' : null,
     visual(message, parts) ? 'has-visual' : null,
     visual(message, parts) && !parts.text ? 'media-only' : null,
@@ -1060,7 +1061,7 @@ const BubbleContent = ({
   parts.text
     ? el('span', { key: 'body', className: 'bubble-body' }, [
         el(ShownText, { key: 'x', parts, message, api }),
-        inlineTime(parts)
+        inlineTime(parts, message)
           ? el(BubbleFooter, {
               key: 'sp',
               parts,
@@ -1385,6 +1386,13 @@ const rowProps = (
 // Retry / Delete for failed or waiting outbox messages.
 const BubbleActionsInner = ({ message, composer }) => {
   const t = useT();
+  if (message.whatsappCloud && message.delivery === 'failed') {
+    return el(
+      'div',
+      { className: 'bubble-failed', role: 'alert' },
+      t('chat.delivery.whatsappFailed')
+    );
+  }
   if (message.delivery === 'failed') {
     return el('div', { className: 'bubble-failed', role: 'alert' }, [
       el('span', { key: 'why' }, failureText(t, message)),

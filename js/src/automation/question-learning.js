@@ -73,7 +73,7 @@ const reusable = (text) =>
   !privateUrl(text);
 
 const undelivered = (message) =>
-  ['pending', 'sending', 'failed', 'unknown'].includes(
+  ['accepted', 'pending', 'sending', 'failed', 'unknown'].includes(
     message.delivery ?? message.status
   ) ||
   (message.source === 'hh' &&

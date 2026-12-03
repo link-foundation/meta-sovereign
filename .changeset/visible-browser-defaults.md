@@ -1398,3 +1398,7 @@ QA24).
 Receive signed WhatsApp Cloud messages on an opt-in private server and show
 the latest saved receipt in Connections and the CLI. Keep replies in shared
 review until the owner chooses a destination (issue #56, QA02, QA04, QA06).
+
+Keep the native WhatsApp Cloud message ID and show API acceptance, delivery,
+read status and failures from matching signed events in Chat and the CLI
+(issue #56, QA02, QA06).

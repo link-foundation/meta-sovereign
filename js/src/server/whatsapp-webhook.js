@@ -4,7 +4,13 @@ import { mediaType } from '../transport/lino.js';
 import { validateWhatsAppCloudArchive } from '../sources/whatsapp-cloud-archive.js';
 import { whatsappWebhookToLinks } from '../sources/whatsapp.js';
 import { stampSourceLink } from '../sources/index.js';
+import {
+  applyWhatsAppCloudStatus,
+  recentWhatsAppCallback,
+  whatsAppCloudStatuses,
+} from '../sources/whatsapp-send-receipt.js';
 import { importMessageVersions } from '../storage/message-version-id.js';
+import { syncRecords } from '../storage/sync-deletions.js';
 import { BodyError, bodyFailure, readBytes, text } from './util.js';
 
 const MAX_EVENT_BYTES = 3_000_000;
@@ -67,7 +73,7 @@ const belongsTo = (payload, { accountId, phoneId }) =>
       )
   );
 
-const saveMessages = async (store, payload, flush) => {
+const saveMessages = async (store, payload) => {
   const links = whatsappWebhookToLinks(payload).map((link) =>
     stampSourceLink(link, 'whatsapp')
   );
@@ -75,9 +81,40 @@ const saveMessages = async (store, payload, flush) => {
   // deletes at admission. A new event has no earlier texts to record.
   const originalTexts = new Map(links.map(({ id }) => [id, []]));
   const saved = await store[importMessageVersions](links, originalTexts);
-  // An earlier attempt may have admitted rows in memory before flush failed.
-  await flush();
   return saved.length;
+};
+
+const unchanged = new Error('Already observed or unrelated delivery receipt');
+const waitingForSend = new Error('Waiting for the local send receipt');
+
+const saveCloudStatuses = async (store, payload) => {
+  let updated = 0;
+  for (const status of whatsAppCloudStatuses(payload)) {
+    let found = false;
+    try {
+      await store.update(status.id, (before) => {
+        found = Boolean(before);
+        const next = applyWhatsAppCloudStatus(before, status);
+        if (!next) {
+          throw unchanged;
+        }
+        return next;
+      });
+      updated++;
+    } catch (error) {
+      if (error !== unchanged) {
+        throw error;
+      }
+      if (
+        !found &&
+        recentWhatsAppCallback(status.callback) &&
+        !(await store[syncRecords]?.has(status.id))
+      ) {
+        throw waitingForSend;
+      }
+    }
+  }
+  return updated;
 };
 
 const readStream = async (body, signal) => {
@@ -152,16 +189,26 @@ const receive = async (req, res, config, signature, save, passcode) => {
     return text(res, 423, 'Store is locked');
   }
   try {
-    const imported = await save(payload);
-    return { at: new Date().toISOString(), imported };
-  } catch {
+    const counts = await save(payload);
+    return { at: new Date().toISOString(), ...counts };
+  } catch (error) {
+    if (error === waitingForSend) {
+      res.setHeader('retry-after', '1');
+      return text(res, 503, 'Local send receipt pending');
+    }
     return text(res, 503, 'Event could not be saved');
   }
 };
 
 export const createWhatsAppWebhook = ({ cloud, store, flush }) => {
   const config = cloud ? null : whatsAppWebhookConfig();
-  const save = (payload) => saveMessages(store, payload, flush);
+  const save = async (payload) => {
+    const imported = await saveMessages(store, payload);
+    const updated = await saveCloudStatuses(store, payload);
+    // A prior attempt may have admitted rows in memory before flush failed.
+    await flush();
+    return { imported, ...(updated ? { updated } : {}) };
+  };
   let receiving = false;
   let latest = null;
   const refuse = (req, res, status, message) => {

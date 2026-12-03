@@ -14,8 +14,10 @@ and admits only new inbound message IDs. The message-version queue excludes
 replayed, concurrently written and locally deleted IDs. Acknowledgment follows
 the store flush. Invalid signatures, foreign batches, oversized or interrupted
 bodies and a locked store cannot add messages. Receipt status is limited to
-the current worker and counts newly saved messages. A status-only event
-changes neither the stored message nor its delivery state.
+the current worker and counts newly saved messages. This intake test includes
+status-only events for unknown, inbound and deleted messages. A later
+[delivery receipt update](whatsapp-delivery-receipts.md) handles statuses for
+the exact outgoing message.
 
 Connections shows a configured callback waiting for its first signed event,
 the most recent accepted event and the new message count. A failed refresh
@@ -46,9 +48,9 @@ width, one failed status refresh followed by recovery, and zero sends.
 An independent Chromium browser session captured the three states below and
 observed no runtime exceptions or requests outside the disposable fixture.
 
-The fixture proves the server and browser behavior. Meta account registration,
-a real provider delivery, outgoing delivery-state reconciliation and complete
-history coverage still require verification. QA02, QA04 and QA06 stay open.
+The fixture verifies the server and browser behavior. Meta account
+registration, a real provider delivery and complete history coverage still
+require verification. QA02, QA04 and QA06 stay open.
 
 ![Published parent with archive import only](../../screenshots/issue-56-whatsapp-webhook/before.png)
 ![Connections shows the signed event and two saved messages](../../screenshots/issue-56-whatsapp-webhook/after.png)

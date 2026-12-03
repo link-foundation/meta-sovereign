@@ -56,10 +56,12 @@ export const BubbleFooter = ({
 
 // Delivery icon (clock, ✓, ✓✓, !).
 const DELIVERY_ICON = {
+  accepted: 'clock',
   sending: 'clock',
   waiting: 'clock',
   stored: 'clock',
   sent: 'check',
+  delivered: 'check-double',
   read: 'check-double',
   failed: 'alert',
   unknown: 'help',
@@ -73,6 +75,7 @@ const DeliveryIcon = ({ status, message }) => {
     {
       className: `bubble-status ${status}`,
       'data-delivery': status,
+      'data-cloud-receipt': message.whatsappCloud ? '' : undefined,
       title: label,
       role: 'img',
       'aria-label': label,

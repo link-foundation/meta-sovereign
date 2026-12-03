@@ -67,7 +67,11 @@ export const deliveryLabel = (t, message, status = message.delivery) =>
     'send-in-doubt',
   ].includes(message.code)
     ? failureText(t, message)
-    : t(`chat.delivery.${status}`);
+    : t(
+        status === 'failed' && message.whatsappCloud
+          ? 'chat.delivery.whatsappFailed'
+          : `chat.delivery.${status}`
+      );
 
 /** A message that will be tried again by itself: why, and when. */
 export const waitingText = (t, message, now = Date.now()) => {

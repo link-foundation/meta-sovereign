@@ -4,7 +4,7 @@ import { encodeWire, LINO_TEXT } from '../transport/lino.js';
 import { cliServerClient, localOrSecureOrigin } from './server-lino-client.js';
 
 const usage =
-  'Use chat read --id=<saved-message> or chat send --source=<provider> --chat=<address> (--text=<message> | --text-file=<path>) --confirm [--reference=<saved-hh-message>] [--client-id=<id>] [--url=<server-origin>] [--binary]';
+  'Use chat read|delivery --id=<saved-message> or chat send --source=<provider> --chat=<address> (--text=<message> | --text-file=<path>) --confirm [--reference=<saved-hh-message>] [--client-id=<id>] [--url=<server-origin>] [--binary]';
 
 const commonOptions = ['_', 'store', 'url', 'binary'];
 const readOptions = [...commonOptions, 'id'];
@@ -73,6 +73,29 @@ const readChat = async (id, request, log) => {
   });
 };
 
+const readDelivery = async (id, request, log) => {
+  const { ok, answer } = await request(`/links/${encodeURIComponent(id)}`);
+  const saved =
+    ok &&
+    answer?.id === id &&
+    !answer.deleted &&
+    (answer.outgoing === true || answer.sender === 'me');
+  const states = ['accepted', 'sent', 'delivered', 'read', 'failed', 'unknown'];
+  return resultOf(
+    log,
+    saved,
+    saved
+      ? {
+          id,
+          delivery: states.includes(answer.delivery)
+            ? answer.delivery
+            : 'unknown',
+          via: answer.via,
+        }
+      : { id, code: 'outgoing-message-unavailable' }
+  );
+};
+
 const sendChat = async (draft, request, log) => {
   const { status, answer: preview } = await request('/api/send', draft);
   const token = preview?.confirm?.token;
@@ -95,14 +118,19 @@ const sendChat = async (draft, request, log) => {
     confirmToken: token,
   });
   const sent = ok && answer?.status === 'sent';
+  const { id, delivery } = answer?.link ?? {};
   return resultOf(log, sent, {
-    status: sent ? 'sent' : 'unconfirmed',
+    status: sent
+      ? delivery === 'accepted'
+        ? 'accepted'
+        : 'sent'
+      : 'unconfirmed',
     clientId: draft.clientId,
     ...(sent
       ? {
-          id: answer.link?.id,
+          id,
           via: answer.via,
-          delivery: answer.link?.delivery,
+          delivery,
           stored: answer.stored,
         }
       : { code: codeOf(answer, 'send-unconfirmed') }),
@@ -110,12 +138,14 @@ const sendChat = async (draft, request, log) => {
 };
 
 const validOptions = (action, args) => {
-  const allowed = action === 'read' ? readOptions : sendOptions;
+  const allowed = action === 'send' ? sendOptions : readOptions;
   return (
-    ['read', 'send'].includes(action) &&
+    ['read', 'delivery', 'send'].includes(action) &&
     Object.keys(args).every((key) => allowed.includes(key)) &&
     (args.binary === undefined || switches.includes(args.binary)) &&
-    (action !== 'read' || hasText(args.id))
+    (action === 'send' || hasText(args.id)) &&
+    (action !== 'delivery' ||
+      (args.id.startsWith('msg:') && args.id.length <= 640))
   );
 };
 
@@ -145,6 +175,9 @@ export const chatCmd = async (args, log) => {
       return 1;
     }
     const request = cliServerClient(origin, switches.includes(args.binary));
+    if (action === 'delivery') {
+      return await readDelivery(args.id, request, log);
+    }
     return await (action === 'read'
       ? readChat(args.id, request, log)
       : sendChat(draft, request, log));

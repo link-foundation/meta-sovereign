@@ -78,7 +78,7 @@ installation certificate.
 In Meta's app dashboard, register that HTTPS URL and the matching verification
 token, then subscribe to the `messages` field for the configured business
 account. A valid verification response echoes the challenge. A POST succeeds
-once its accepted inbound messages are in storage. The callback rejects
+once its inbound messages and matching delivery updates are in storage. The callback rejects
 events when the store is locked. Use Connections → WhatsApp or the local
 Lino status to check the latest signed event observed by the current worker.
 
@@ -87,5 +87,9 @@ npx meta-sovereign whatsapp-cloud-status --url=http://127.0.0.1:8787
 ```
 
 Use the server's actual local port and HTTPS when enabled. The status shows
-how many new messages the callback saved. Cloud status updates, reactions and
-history have separate provider contracts. See [Meta's webhook overview](https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/overview/).
+how many new messages and delivery updates the latest processed event saved.
+Cloud API sends begin in the accepted state and retain Meta's message ID.
+The signed status event must match the configured phone and the saved
+recipient. Use `meta-sovereign chat delivery --id=msg:whatsapp:<message-id>`
+against the same private server to look up that message. Reactions and
+provider history have separate contracts. See [Meta's webhook overview](https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/overview/) and [message status reference](https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/reference/messages/status/).

@@ -2246,4 +2246,11 @@ Native profile persistence follow-up:
 - [x] Reproduce the missing handshake and signed ingestion on the published parent and compare Meta's callback contract.
 - [x] Verify raw signatures, configured account and phone scoping, durable inbound admission, replay and deletion handling, and scoped failure with both Lino status encodings.
 - [x] Verify the status receipt and retry, new message in Chat, and exact shared destination review on desktop and phone. [Reproduction and evidence](whatsapp-signed-webhook.md).
-- [ ] Verify on the exact hosted revision and with an authenticated Meta business application and live phone delivery. Complete provider history and delivery-state reconciliation.
+- [ ] Verify on the exact hosted revision and with an authenticated Meta business application and live phone delivery. Complete provider history.
+
+### WhatsApp Business Cloud delivery receipts (QA02 and QA06)
+
+- [x] Reproduce the local outgoing ID and the false sent indicator using the published adapter and bundle.
+- [x] Keep the native message ID and API acceptance, bind signed statuses to the exact phone and recipient, and preserve newer confirmed states through duplicate or out-of-order receipts.
+- [x] Verify shared Chat, Connections, CLI and both Lino encodings with one mock provider request. [Reproduction and evidence](whatsapp-delivery-receipts.md).
+- [ ] Verify exact hosted workflows and live authenticated delivery, and complete the remaining provider history and question cases.

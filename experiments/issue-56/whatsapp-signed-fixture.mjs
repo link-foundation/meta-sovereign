@@ -21,6 +21,14 @@ export const eventFixture = () => {
   return event;
 };
 
+export const statusFixture = (...statuses) => {
+  const event = eventFixture();
+  const { value } = event.entry[0].changes[0];
+  delete value.messages;
+  value.statuses = statuses;
+  return event;
+};
+
 export const signedWhatsappServer = async ({
   enabled = true,
   localUi = false,

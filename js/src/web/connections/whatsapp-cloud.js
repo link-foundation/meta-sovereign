@@ -16,10 +16,16 @@ const statusMessage = (t, locale, data, busy) => {
   if (!data.latest) {
     return t('whatsapp.cloud.waiting', { path: data.callbackPath });
   }
-  return t('whatsapp.cloud.received', {
-    at: formatDateTime(data.latest.at, locale),
-    count: data.latest.imported,
-  });
+  return t(
+    data.latest.updated
+      ? 'whatsapp.cloud.reconciled'
+      : 'whatsapp.cloud.received',
+    {
+      at: formatDateTime(data.latest.at, locale),
+      count: data.latest.imported,
+      updated: data.latest.updated,
+    }
+  );
 };
 
 const loadStatus = async () => {

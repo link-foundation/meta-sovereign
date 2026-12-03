@@ -27,6 +27,10 @@ import {
   resolveOption,
   unsupportedError,
 } from './http.js';
+import {
+  newWhatsAppCallbackData,
+  whatsAppSendReceipt,
+} from './whatsapp-send-receipt.js';
 import { contentSticker } from './sticker.js';
 import { parseWhatsAppArchive } from './whatsapp-archive.js';
 import { sourceMessageLinkProperties } from './message-text-links.js';
@@ -352,7 +356,20 @@ export const createWhatsAppCloudLive = ({
             sticker: sticker.id ? { id: sticker.id } : { link: sticker.url },
           }
         : { type: 'text', text: { body: text } };
-      return sendMessages({ to, ...message }, options);
+      const callback = newWhatsAppCallbackData();
+      const phoneId = resolvedPhone(options.phoneNumberId);
+      const result = await sendMessages(
+        { to, ...message, biz_opaque_callback_data: callback },
+        { ...options, phoneNumberId: phoneId }
+      );
+      return whatsAppSendReceipt(result, {
+        to,
+        chat: content?.chat,
+        phoneId,
+        text,
+        sticker,
+        callback,
+      });
     },
     async syncProfile(profile, options = {}) {
       const phone = resolvedPhone(options.phoneNumberId);

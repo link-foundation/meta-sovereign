@@ -14,7 +14,9 @@ export const chatAnswerAction = (action) => ({
 const pending = (message) =>
   message.pending ||
   message.failed ||
-  ['unknown', 'failed', 'pending'].includes(message.delivery ?? message.status);
+  ['accepted', 'unknown', 'failed', 'pending'].includes(
+    message.delivery ?? message.status
+  );
 export const outgoingQuestionMessage = (message, owners = ['me']) =>
   owners.includes(String(message.sender)) ||
   message.out === true ||
@@ -83,6 +85,9 @@ export const chatQuestionTurn = (input, ownerIds = []) => {
   }
   const messages = input.toSorted(historyOrder);
   const latest = messages.at(-1);
+  if (latest?.delivery === 'accepted') {
+    return unavailable();
+  }
   if (!latest || outgoingQuestionMessage(latest, owners)) {
     return { reason: 'question-already-answered' };
   }

@@ -519,6 +519,7 @@ export const cloudDraft = (links = [], key) => {
 const ON_THE_WAY = new Set(['queued', 'sending', 'waiting']);
 const AS_IS = new Set(['failed', 'stored']);
 const NETWORK_DELIVERY = new Map([
+  ['accepted', 'accepted'],
   ['sent', 'sent'],
   ['delivered', 'sent'],
   ['read', 'read'],
@@ -538,7 +539,10 @@ export const deliveryStatus = (message, readMax = 0) => {
     return null;
   }
   // A network that reports it (WhatsApp, Messenger) says it outright.
-  const reported = NETWORK_DELIVERY.get(message.delivery);
+  const reported =
+    message.source === 'whatsapp' && message.delivery === 'delivered'
+      ? 'delivered'
+      : NETWORK_DELIVERY.get(message.delivery);
   if (reported && !message.status) {
     return reported;
   }
