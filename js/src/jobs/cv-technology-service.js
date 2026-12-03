@@ -15,6 +15,7 @@ import {
   confirmedCvTechnologyReview,
   fingerprintTechnologyReview,
 } from './cv-technology-result.js';
+import { bilingualRefreshAfter } from './cv-watch-record.js';
 import { saveTechnologyRecord } from './technology-storage.js';
 
 const storedReview = async (store, input) => {
@@ -92,7 +93,17 @@ export const createCvTechnologyService = ({
   };
   return {
     'technology-review-stored': (input) =>
-      read(() => storedReview(store, input)),
+      read(async () => {
+        const { review } = await storedReview(store, input);
+        const refreshAfter =
+          review &&
+          (await bilingualRefreshAfter(
+            store,
+            review.sources[0].identity.browserSlot,
+            review.sources
+          ));
+        return { review, ...(refreshAfter && { refreshAfter }) };
+      }),
     'technology-review': (input) =>
       write(async (signal) => {
         const browserSlot = browserName(input.browserSlot ?? 'jobs');

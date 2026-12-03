@@ -207,6 +207,11 @@ export const hiVacancy = {
   'cvTechnology.en': 'अंग्रेज़ी निर्यात',
   'cvTechnology.generate': 'स्थानीय समीक्षा बनाएँ',
   'cvTechnology.reload': 'सहेजी गई समीक्षा फिर लोड करें',
+  'cvTechnology.refreshRequired':
+    'HeadHunter ने सेव की पुष्टि की। नई समीक्षा बनाने के लिए चुने गए दोनों CV फिर से एक्सपोर्ट करें।',
+  'cvTechnology.refreshReady':
+    'दोनों नए एक्सपोर्ट तैयार हैं। जारी रखने के लिए नई समीक्षा बनाएं।',
+  'cvTechnology.refreshPair': 'चुने गए दोनों CV एक्सपोर्ट करें',
   'cvTechnology.loadError':
     'सहेजी गई समीक्षा लोड नहीं हुई। मौजूदा समीक्षा सुरक्षित है।',
   'cvTechnology.before': 'मूल पाठ',

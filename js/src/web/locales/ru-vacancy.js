@@ -212,6 +212,11 @@ export const ruVacancy = {
   'cvTechnology.en': 'Английский экспорт',
   'cvTechnology.generate': 'Подготовить локальную проверку',
   'cvTechnology.reload': 'Загрузить сохранённую проверку',
+  'cvTechnology.refreshRequired':
+    'HeadHunter подтвердил сохранение. Экспортируйте оба выбранных резюме заново, чтобы создать новую проверку.',
+  'cvTechnology.refreshReady':
+    'Оба свежих экспорта готовы. Создайте новую проверку, чтобы продолжить.',
+  'cvTechnology.refreshPair': 'Экспортировать оба выбранных резюме',
   'cvTechnology.loadError':
     'Не удалось загрузить проверку. Текущая проверка сохранена на экране.',
   'cvTechnology.before': 'Исходный текст',

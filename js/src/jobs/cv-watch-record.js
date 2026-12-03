@@ -150,3 +150,23 @@ export const storedCvSnapshots = async (store, browserSlot) => {
     browserSlot,
   });
 };
+
+export const bilingualRefreshAfter = async (store, browserSlot, sources) => {
+  const { snapshots } = await storedCvSnapshots(store, browserSlot);
+  const firstCapture = Math.min(
+    ...sources.map(({ identity }) => Date.parse(identity.capturedAt))
+  );
+  const hashes = new Set(sources.map(({ identity }) => identity.hash));
+  let latest = null;
+  for (const { hash, savedAt } of snapshots) {
+    const time = Date.parse(savedAt);
+    if (
+      hashes.has(hash) &&
+      time >= firstCapture &&
+      (!latest || time > Date.parse(latest))
+    ) {
+      latest = savedAt;
+    }
+  }
+  return latest;
+};

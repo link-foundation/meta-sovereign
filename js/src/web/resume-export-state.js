@@ -101,6 +101,28 @@ export const useResumeExports = ({ api, values, run }) => {
       globalThis.clearTimeout(timer);
     };
   }, [api, job?.requestId, job?.state, statusLost]);
+  const start = (selection) =>
+    run('resume-export', async () => {
+      const id = globalThis.crypto.randomUUID();
+      setJob(null);
+      setRequestId(id);
+      setStatusLost(true);
+      try {
+        globalThis.localStorage?.setItem(requestKey(values.browserSlot), id);
+      } catch {
+        // The in-memory request remains recoverable for this mounted view.
+      }
+      const answer = await api.vacancyResumeExport({
+        requestId: id,
+        ...selection,
+        browserSlot: values.browserSlot,
+        headless:
+          values.mode === 'inherit' ? undefined : values.mode === 'headless',
+      });
+      setJob(answer);
+      setStatusLost(false);
+      return answer;
+    });
   return {
     job,
     requestId,
@@ -111,28 +133,15 @@ export const useResumeExports = ({ api, values, run }) => {
     setFormats,
     exports: visibleExports(job, catalog, values.browserSlot),
     start: () =>
-      run('resume-export', async () => {
-        const id = globalThis.crypto.randomUUID();
-        setJob(null);
-        setRequestId(id);
-        setStatusLost(true);
-        try {
-          globalThis.localStorage?.setItem(requestKey(values.browserSlot), id);
-        } catch {
-          // The in-memory request remains recoverable for this mounted view.
-        }
-        const answer = await api.vacancyResumeExport({
-          requestId: id,
-          formats,
-          all: scope === 'all',
-          resume: scope === 'selected' ? values.resume : undefined,
-          browserSlot: values.browserSlot,
-          headless:
-            values.mode === 'inherit' ? undefined : values.mode === 'headless',
-        });
-        setJob(answer);
-        setStatusLost(false);
-        return answer;
+      start({
+        formats,
+        all: scope === 'all',
+        resume: scope === 'selected' ? values.resume : undefined,
+      }),
+    refreshPair: (sources) =>
+      start({
+        resumes: sources.map(({ identity }) => identity.hash),
+        formats: ['html'],
       }),
     recover: () =>
       run('resume-export-recover', async () => {

@@ -205,6 +205,11 @@ export const enVacancy = {
   'cvTechnology.en': 'English export',
   'cvTechnology.generate': 'Build local review',
   'cvTechnology.reload': 'Reload saved review',
+  'cvTechnology.refreshRequired':
+    'HeadHunter confirmed a Save. Export both selected CVs again to build a new review.',
+  'cvTechnology.refreshReady':
+    'Both fresh exports are ready. Build a new review to continue.',
+  'cvTechnology.refreshPair': 'Export both selected CVs',
   'cvTechnology.loadError':
     'Saved review could not be loaded. Your current review is retained.',
   'cvTechnology.before': 'Original text',

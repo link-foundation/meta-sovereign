@@ -1,12 +1,52 @@
 import React from 'react';
 import { CvTechnologyPlanView } from './cv-technology-view.js';
 import { CvPreparation } from './cv-prepare-panel.js';
+import { canStartResumeExport } from './resume-exports.js';
 
 const el = React.createElement;
+const exportKey = ({ exportId, hash }) => `${exportId}:${hash}`;
+const languageChoices = ['ru', 'en'];
+
+const selectableExports = ({ cvTechnology: review, resumeExports, values }) => {
+  const refreshAfter = Date.parse(review.refreshAfter);
+  const needsRefresh = Boolean(review.refreshAfter);
+  const pair = review.review?.sources;
+  const exports = (resumeExports?.exports ?? []).filter(
+    (item) =>
+      item.browserSlot === values.browserSlot &&
+      (!needsRefresh ||
+        !pair.some(({ identity }) => identity.hash === item.hash) ||
+        Date.parse(item.capturedAt) > refreshAfter)
+  );
+  const fresh = (identity) =>
+    exports.find(
+      (item) =>
+        item.hash === identity.hash && item.language === identity.language
+    );
+  const chosen = languageChoices.map((language) => {
+    const choice = review.choices[language];
+    const explicit = exports.find(
+      (item) => item.language === language && exportKey(item) === choice
+    );
+    const source =
+      needsRefresh &&
+      pair.find(({ identity }) => identity.language === language);
+    return explicit ?? (source ? fresh(source.identity) : undefined);
+  });
+  return {
+    exports,
+    chosen,
+    pair,
+    needsRefresh,
+    showRefresh: needsRefresh && !pair.every(({ identity }) => fresh(identity)),
+  };
+};
+
 export const CvTechnologyReview = ({ state, t }) => {
   const review = state.cvTechnology;
   const idle = !state.busy;
-  const exports = state.resumeExports?.exports ?? [];
+  const { exports, chosen, pair, needsRefresh, showRefresh } =
+    selectableExports(state);
   return el(
     'section',
     {
@@ -17,14 +57,29 @@ export const CvTechnologyReview = ({ state, t }) => {
     [
       el('h3', { key: 'title' }, t('cvTechnology.title')),
       el('p', { key: 'hint', className: 'meta' }, t('cvTechnology.hint')),
-      ...['ru', 'en'].map((language) =>
+      needsRefresh
+        ? el(
+            'p',
+            {
+              key: 'refresh-hint',
+              role: 'status',
+              'data-cv-technology-refresh-required': true,
+            },
+            t(
+              showRefresh
+                ? 'cvTechnology.refreshRequired'
+                : 'cvTechnology.refreshReady'
+            )
+          )
+        : null,
+      ...languageChoices.map((language, index) =>
         el('label', { key: language, className: 'chat-form-field' }, [
           el('span', { key: 'title' }, t(`cvTechnology.${language}`)),
           el(
             'select',
             {
               key: 'select',
-              value: review.choices[language],
+              value: chosen[index] ? exportKey(chosen[index]) : '',
               disabled: !idle,
               onChange: (event) => review.choose(language, event.target.value),
               'data-cv-technology-export': language,
@@ -32,17 +87,13 @@ export const CvTechnologyReview = ({ state, t }) => {
             [
               el('option', { key: 'none', value: '' }, t('technology.choose')),
               ...exports
-                .filter(
-                  (item) =>
-                    item.language === language &&
-                    item.browserSlot === state.values.browserSlot
-                )
+                .filter((item) => item.language === language)
                 .map((item) =>
                   el(
                     'option',
                     {
-                      key: `${item.exportId}:${item.hash}`,
-                      value: `${item.exportId}:${item.hash}`,
+                      key: exportKey(item),
+                      value: exportKey(item),
                     },
                     `${item.title} · ${item.hash} · ${item.exportId}`
                   )
@@ -52,6 +103,20 @@ export const CvTechnologyReview = ({ state, t }) => {
         ])
       ),
       el('div', { key: 'actions', className: 'row' }, [
+        showRefresh
+          ? el(
+              'button',
+              {
+                key: 'refresh',
+                type: 'button',
+                disabled:
+                  !canStartResumeExport(state) || !review.preparation?.ready,
+                onClick: () => state.resumeExports.refreshPair(pair),
+                'data-cv-technology-action': 'refresh',
+              },
+              t('cvTechnology.refreshPair')
+            )
+          : null,
         el(
           'button',
           {
@@ -61,9 +126,8 @@ export const CvTechnologyReview = ({ state, t }) => {
               !idle ||
               !state.technology.catalog ||
               state.technology.dirty ||
-              !review.choices.ru ||
-              !review.choices.en,
-            onClick: () => review.generate(exports),
+              chosen.some((item) => !item),
+            onClick: () => review.generate(chosen),
             'data-cv-technology-action': 'generate',
           },
           t('cvTechnology.generate')
@@ -88,7 +152,7 @@ export const CvTechnologyReview = ({ state, t }) => {
             key: review.review.fingerprint,
             state: review,
             catalog: state.technology.catalog,
-            idle: idle && !state.technology.dirty,
+            idle: idle && !needsRefresh && !state.technology.dirty,
             t,
           })
         : null,
@@ -98,6 +162,7 @@ export const CvTechnologyReview = ({ state, t }) => {
             state: review.preparation,
             review: review.review,
             idle: idle && !state.technology.dirty,
+            readOnly: needsRefresh,
             t,
           })
         : null,

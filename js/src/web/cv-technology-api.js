@@ -1,4 +1,5 @@
 import { confirmedCvTechnologyReview } from '../jobs/cv-technology-result.js';
+import { bilingualRefreshAfter } from '../jobs/cv-watch-record.js';
 
 export const createCvTechnologyApi = ({ get, report, local }) => ({
   vacancyCvTechnologyReview: async (input) =>
@@ -21,16 +22,18 @@ export const createCvTechnologyApi = ({ get, report, local }) => ({
     const value = await get(
       `/api/vacancies/technology-review-stored?${new URLSearchParams({ browserSlot })}`
     );
-    return confirmedCvTechnologyReview(
-      value ?? {
-        review:
-          (
-            await (
-              await local()
-            ).get(`jobs-cv-technology-review:${browserSlot}`)
-          )?.review ?? null,
-      },
+    if (value) {
+      return confirmedCvTechnologyReview(value, { browserSlot });
+    }
+    const store = await local();
+    const row = await store.get(`jobs-cv-technology-review:${browserSlot}`);
+    const { review } = await confirmedCvTechnologyReview(
+      { review: row?.review ?? null },
       { browserSlot }
     );
+    const refreshAfter =
+      review &&
+      (await bilingualRefreshAfter(store, browserSlot, review.sources));
+    return { review, ...(refreshAfter && { refreshAfter }) };
   },
 });

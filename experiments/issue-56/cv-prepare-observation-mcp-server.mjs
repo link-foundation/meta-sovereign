@@ -9,7 +9,7 @@ const browser = await chromium.launch({
   handleSIGINT: false,
   handleSIGTERM: false,
 });
-const fixture = await cvPrepareBrowserFixture(browser);
+const fixture = await cvPrepareBrowserFixture(browser, { refreshPair: true });
 const control = http.createServer(async (req, res) => {
   try {
     if (req.method === 'POST' && req.url === '/owner-save') {
@@ -25,7 +25,11 @@ const control = http.createServer(async (req, res) => {
     );
     res.setHeader('content-type', 'application/json');
     res.end(
-      JSON.stringify({ nativeSaves, exportReads: fixture.exportReads() })
+      JSON.stringify({
+        nativeSaves,
+        exportReads: fixture.exportReads(),
+        refreshedPairs: fixture.pairReads.length,
+      })
     );
   } catch (error) {
     res.writeHead(500).end(error.message);

@@ -109,7 +109,7 @@ export const PreparationReceipt = ({ result, t }) =>
       )
     : null;
 
-export const CvPreparation = ({ state, review, idle, t }) => {
+export const CvPreparation = ({ state, review, idle, readOnly, t }) => {
   const [limit, setLimit] = React.useState(10);
   const [observeSave, setObserveSave] = React.useState(false);
   const saved = review?.status === 'reviewed';
@@ -120,6 +120,7 @@ export const CvPreparation = ({ state, review, idle, t }) => {
     : [];
   const cancellation = cancelledPreparation(state);
   const result = cancellation ? null : state.preparation;
+  const editable = idle && !readOnly;
   return el(
     'section',
     {
@@ -146,7 +147,7 @@ export const CvPreparation = ({ state, review, idle, t }) => {
               key: 'checkbox',
               type: 'checkbox',
               checked: observeSave,
-              disabled: !idle || !state.ready,
+              disabled: !editable || !state.ready,
               'data-cv-prepare-observe-save': true,
               onChange: (event) => setObserveSave(event.target.checked),
             }),
@@ -162,7 +163,7 @@ export const CvPreparation = ({ state, review, idle, t }) => {
               {
                 key: change.id,
                 type: 'button',
-                disabled: !idle || !state.ready,
+                disabled: !editable || !state.ready,
                 onClick: () => state.prepare(review, change, { observeSave }),
                 'data-cv-prepare-change': change.id,
               },
@@ -208,7 +209,7 @@ export const CvPreparation = ({ state, review, idle, t }) => {
             review,
             state,
             observeSave,
-            idle,
+            idle: editable,
             t,
           })
         ),

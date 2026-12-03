@@ -183,8 +183,22 @@ export const useVacancies = (api, workplaceSelection) => {
   application.discoveryRunning = discovering;
   const resumeExports = useResumeExports({ api, values, run });
   const technology = useTechnologyAnalysis({ api, values, run });
-  const cvTechnology = useCvTechnologyReview({ api, values, run, technology });
-  cvTechnology.preparation = useCvPreparation({ api, values, run });
+  const preparation = useCvPreparation({ api, values, run });
+  const cvSaveWatch = useCvSaveWatch({ api, values, run });
+  const receipt = preparation.preparation;
+  const refreshKey =
+    receipt?.providerSaved || receipt?.code === 'jobs-technology-cv-refresh'
+      ? receipt.requestId
+      : null;
+  const cvTechnology = useCvTechnologyReview({
+    api,
+    values,
+    run,
+    technology,
+    refreshKey,
+    lastSavedAt: cvSaveWatch.watch?.lastSavedAt,
+  });
+  cvTechnology.preparation = preparation;
   const cvWorkplace = useCvWorkplaceReview({
     api,
     values,
@@ -198,7 +212,6 @@ export const useVacancies = (api, workplaceSelection) => {
     preparation: cvTechnology.preparation,
     selection: workplaceSelection,
   });
-  const cvSaveWatch = useCvSaveWatch({ api, values, run });
   const cvTranslation = useCvTranslation({ api, values, run });
   const choices = useVacancyChoices({ api, values, run });
   const skips = useVacancySkips({ api, values, run });

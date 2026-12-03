@@ -2,11 +2,14 @@ import React from 'react';
 import { useDates } from './i18n.js';
 
 const el = React.createElement;
-const canStart = (state, exports) =>
+export const canStartResumeExport = (state) =>
   !state.busy &&
-  !exports.statusLost &&
+  !state.resumeExports?.statusLost &&
   state.capabilities?.resumeExport === true &&
-  state.browserValid &&
+  state.browserValid;
+
+const canStart = (state, exports) =>
+  canStartResumeExport(state) &&
   (exports.scope !== 'selected' ||
     /^[a-zA-Z0-9_-]{1,100}$/u.test(state.values.resume));
 const ExportSettings = ({ exports, idle, t }) =>

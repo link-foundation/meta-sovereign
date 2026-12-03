@@ -189,6 +189,10 @@ export const zhVacancy = {
   'cvTechnology.en': '英语导出',
   'cvTechnology.generate': '生成本地审阅',
   'cvTechnology.reload': '重新加载已保存的审阅',
+  'cvTechnology.refreshRequired':
+    'HeadHunter 已确认保存。请重新导出选中的两份简历，再生成新的审阅。',
+  'cvTechnology.refreshReady': '两份最新导出均已就绪。请生成新的审阅以继续。',
+  'cvTechnology.refreshPair': '导出选中的两份简历',
   'cvTechnology.loadError': '无法加载已保存的审阅。当前审阅仍保留。',
   'cvTechnology.before': '原始文本',
   'cvTechnology.after': '建议文本',

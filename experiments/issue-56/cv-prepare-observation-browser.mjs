@@ -6,6 +6,11 @@ await runBrowserScenarios('cv-prepare-observation', [
   (browser) =>
     verifyCvPreparationObservation(browser, {
       before,
-      screenshots: 'docs/screenshots/issue-56-cv-observe-save',
+      ...(process.argv.includes('--refresh')
+        ? {
+            freshnessBefore: process.argv.includes('--previous-bundle'),
+            reviewScreenshots: 'docs/screenshots/issue-56-cv-refresh-review',
+          }
+        : { screenshots: 'docs/screenshots/issue-56-cv-observe-save' }),
     }),
 ]);

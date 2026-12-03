@@ -110,9 +110,32 @@ const expectedAcknowledgement = (review, input) => {
     fail();
   }
 };
+const confirmedRefreshAfter = (review, refreshAfter, input) => {
+  if (refreshAfter === undefined) {
+    return {};
+  }
+  const time = Date.parse(refreshAfter);
+  if (
+    input?.exports ||
+    input?.fingerprint ||
+    typeof refreshAfter !== 'string' ||
+    !Number.isFinite(time) ||
+    review.sources.every(
+      ({ identity }) => Date.parse(identity.capturedAt) > time
+    )
+  ) {
+    fail();
+  }
+  return { refreshAfter };
+};
+
 export const confirmedCvTechnologyReview = async (value, input) => {
   if (value?.review === null) {
-    if (input?.revision || input?.fingerprint) {
+    if (
+      input?.revision ||
+      input?.fingerprint ||
+      value.refreshAfter !== undefined
+    ) {
       fail();
     }
     return value;
@@ -140,5 +163,8 @@ export const confirmedCvTechnologyReview = async (value, input) => {
   if (fingerprint !== (await modelFingerprint(content))) {
     fail();
   }
-  return { review };
+  return {
+    review,
+    ...confirmedRefreshAfter(review, value.refreshAfter, input),
+  };
 };

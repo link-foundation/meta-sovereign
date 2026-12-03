@@ -3,11 +3,65 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { cvPrepareBrowserFixture } from '../../../experiments/issue-56/cv-prepare-browser-fixture.mjs';
 
+const verifyNewReview = async ({
+  f,
+  edited,
+  reviewScreenshots,
+  freshnessBefore,
+}) => {
+  const { page } = f;
+  const section = page.locator('[data-cv-technology-review]');
+  const notice = section.locator('[data-cv-technology-refresh-required]');
+  const prepare = section.locator('[data-cv-prepare-change="en:about"]');
+  const refresh = section.locator('[data-cv-technology-action="refresh"]');
+  const build = section.locator('[data-cv-technology-action="generate"]');
+  const shot = async (name) => {
+    if (reviewScreenshots) {
+      await mkdir(reviewScreenshots, { recursive: true });
+      await section.evaluate((node) => {
+        node.style.scrollMarginTop = '60px';
+        node.scrollIntoView({ block: 'start' });
+      });
+      await page.screenshot({ path: join(reviewScreenshots, `${name}.png`) });
+    }
+  };
+  await prepare.waitFor();
+  if (freshnessBefore) {
+    assert.equal(await notice.count(), 0);
+    await shot('before');
+    return;
+  }
+  await notice.waitFor();
+  assert.equal(await prepare.isDisabled(), true);
+  assert.equal(await build.isDisabled(), true);
+  await shot('refresh-required');
+  await refresh.click();
+  await page.waitForFunction(() =>
+    globalThis.document.querySelector('[data-resume-export-state="completed"]')
+  );
+  await shot('exports-ready');
+  await build.click();
+  await notice.waitFor({ state: 'detached' });
+  const row = await f.runtimeStore.get('jobs-cv-technology-review:jobs');
+  assert.equal(row.review.status, 'draft');
+  assert.notEqual(row.review.fingerprint, f.data.review.fingerprint);
+  assert.equal(
+    row.review.sources.find(({ cv }) => cv.language === 'en').cv.about,
+    edited
+  );
+  assert.equal(f.pairReads.length, 1);
+};
+
 export const verifyCvPreparationObservation = async (
   browser,
-  { before = false, screenshots } = {}
+  {
+    before = false,
+    screenshots,
+    reviewScreenshots,
+    freshnessBefore = false,
+  } = {}
 ) => {
-  const f = await cvPrepareBrowserFixture(browser);
+  const f = await cvPrepareBrowserFixture(browser, { refreshPair: true });
   const { page, provider } = f;
   const panel = page.locator('[data-cv-preparation]');
   const state = (value) =>
@@ -70,12 +124,7 @@ export const verifyCvPreparationObservation = async (
     await shot('after');
 
     const attachments = f.counters.attached;
-    await start();
-    await state('failed').waitFor({ timeout: 8000 });
-    assert.match(
-      await state('failed').textContent(),
-      /jobs-technology-cv-refresh/u
-    );
+    await verifyNewReview({ f, edited, reviewScreenshots, freshnessBefore });
     assert.equal(f.counters.attached, attachments);
     assert.equal(await count(), 1);
     assert.equal(f.counters.attached, f.counters.detached);

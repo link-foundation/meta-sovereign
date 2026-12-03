@@ -1,24 +1,32 @@
 import { useEffect, useRef, useState } from 'react';
 
-export const useCvTechnologyReview = ({ api, values, run, technology }) => {
-  const [review, setReview] = useState(null);
+export const useCvTechnologyReview = ({
+  api,
+  values,
+  run,
+  technology,
+  refreshKey,
+  lastSavedAt,
+}) => {
+  const [{ review, refreshAfter }, setRecord] = useState({ review: null });
   const [choices, setChoices] = useState({ ru: '', en: '' });
   const [selected, setSelected] = useState([]);
   const [loadError, setLoadError] = useState(false);
   const generation = useRef(0);
   const browserSlot = values.browserSlot;
-  const load = async (current) => {
-    const answer = await api.vacancyCvTechnologyReviewStored({ browserSlot });
+  const accept = (answer, current) => {
     if (current === generation.current) {
-      setReview(answer.review);
+      setRecord(answer);
       setSelected(answer.review?.selected ?? []);
       setLoadError(false);
     }
     return answer;
   };
+  const load = async (current) =>
+    accept(await api.vacancyCvTechnologyReviewStored({ browserSlot }), current);
   useEffect(() => {
     const current = ++generation.current;
-    setReview(null);
+    setRecord({ review: null });
     setChoices({ ru: '', en: '' });
     setSelected([]);
     setLoadError(false);
@@ -31,16 +39,19 @@ export const useCvTechnologyReview = ({ api, values, run, technology }) => {
       generation.current++;
     };
   }, [api, browserSlot]);
-  const accept = (answer, current) => {
-    if (current === generation.current) {
-      setReview(answer.review);
-      setSelected(answer.review?.selected ?? []);
-      setLoadError(false);
+  useEffect(() => {
+    if (refreshKey || lastSavedAt) {
+      const current = ++generation.current;
+      void load(current).catch(() => {
+        if (current === generation.current) {
+          setLoadError(true);
+        }
+      });
     }
-    return answer;
-  };
+  }, [api, browserSlot, refreshKey, lastSavedAt]);
   return {
     review,
+    refreshAfter,
     choices,
     selected,
     loadError,
@@ -52,17 +63,9 @@ export const useCvTechnologyReview = ({ api, values, run, technology }) => {
           ? [...new Set([...old, id])]
           : old.filter((value) => value !== id)
       ),
-    generate: (exports) =>
+    generate: (chosen) =>
       run('technology-review', async () => {
         const current = generation.current;
-        const chosen = ['ru', 'en'].map((language) =>
-          exports.find(
-            (item) =>
-              item.language === language &&
-              `${item.exportId}:${item.hash}` === choices[language] &&
-              item.browserSlot === browserSlot
-          )
-        );
         if (chosen.some((item) => !item) || technology.dirty) {
           throw new Error('jobs-technology-resume');
         }

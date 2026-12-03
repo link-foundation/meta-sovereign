@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { cvPrepareFixture } from '../../experiments/issue-56/cv-prepare-fixture.mjs';
 import { saveFreshReviewExport } from '../../experiments/issue-56/experience-review-fixture.mjs';
+import { createVacancyApi } from '../src/web/vacancy-api.js';
 
 const savedAt = '2026-11-13T00:00:00.000Z';
 
@@ -33,9 +34,15 @@ test(
     const [ru, en] = f.review.sources;
     const revision = f.review.catalog.revision;
     await recordSave(f, en);
+    const stored = await f.service['technology-review-stored'](f.input);
+    assert.deepEqual(stored, { review: f.review, refreshAfter: savedAt });
+    const api = createVacancyApi({
+      get: async () => null,
+      local: async () => f.store,
+    });
     assert.deepEqual(
-      (await f.service['technology-review-stored'](f.input)).review,
-      f.review
+      await api.vacancyCvTechnologyReviewStored(f.input),
+      stored
     );
     await assert.rejects(
       f.service['technology-review-save']({

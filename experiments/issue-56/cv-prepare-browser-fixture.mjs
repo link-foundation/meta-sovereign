@@ -1,4 +1,5 @@
 import React from 'react';
+import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { renderToString } from 'react-dom/server';
 import { build } from 'esbuild';
@@ -21,7 +22,7 @@ import {
 let bundle;
 export const cvPrepareBrowserFixture = async (
   browser,
-  { flush, reviewAbout = false, reviewQueue = false } = {}
+  { flush, reviewAbout = false, reviewQueue = false, refreshPair = false } = {}
 ) => {
   const data = await cvPrepareFixture();
   const queue = reviewQueue && (await experienceReviewFixtureData(data));
@@ -47,6 +48,7 @@ export const cvPrepareBrowserFixture = async (
   let about;
   let acquisitionReads = 0;
   let exportReads = 0;
+  const pairReads = [];
   const counters = { attached: 0, detached: 0, navigations: 0 };
   await native.route('**/*', async (route) => {
     const url = new URL(route.request().url());
@@ -165,6 +167,33 @@ export const cvPrepareBrowserFixture = async (
                 await progress({ total: 1, result });
               },
             }),
+            ...(refreshPair && {
+              readResumeExports: async (
+                { resumes, signal, formats },
+                progress
+              ) => {
+                assert.deepEqual(
+                  resumes,
+                  data.review.sources.map(({ identity }) => identity.hash)
+                );
+                assert.deepEqual(formats, ['html']);
+                pairReads.push([...resumes]);
+                const snapshots = await store.get('jobs-cv-snapshots:jobs');
+                await progress({ total: resumes.length });
+                for (const { identity, cv } of data.review.sources) {
+                  signal.throwIfAborted();
+                  const saved = snapshots?.snapshots.find(
+                    ({ hash }) => hash === identity.hash
+                  );
+                  const result = await saveFreshReviewExport(
+                    { ...data, store },
+                    identity.hash,
+                    saved?.cv ?? cv
+                  );
+                  await progress({ result });
+                }
+              },
+            }),
             cvPrepare: {
               attach,
               observeSave: (input) =>
@@ -210,6 +239,7 @@ export const cvPrepareBrowserFixture = async (
       open,
       acquisitionReads: () => acquisitionReads,
       exportReads: () => exportReads,
+      pairReads,
       seedReviewAcquisition: async (autoRequestId) => {
         const requestId = 'recover-cv-acquisition';
         const row = newExperienceReview(
