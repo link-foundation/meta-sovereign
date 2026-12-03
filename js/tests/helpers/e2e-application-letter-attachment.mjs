@@ -11,10 +11,18 @@ const attachment = (panel, status) =>
   panel.locator(`[data-application-letter-attachment="${status}"]`);
 const nativeCounts = (page) =>
   page.evaluate(() => ({
-    applications: globalThis.applicationEntries,
-    ordinarySubmissions: globalThis.applicationAttempts,
-    popupOpens: globalThis.fixtureAttachmentOpens,
-    attachmentSends: globalThis.fixtureAttachmentSends,
+    applications: Number(
+      globalThis.sessionStorage.getItem('fixture-application-entries')
+    ),
+    ordinarySubmissions: Number(
+      globalThis.sessionStorage.getItem('fixture-application-sends')
+    ),
+    popupOpens: Number(
+      globalThis.sessionStorage.getItem('fixture-letter-opens')
+    ),
+    attachmentSends: Number(
+      globalThis.sessionStorage.getItem('fixture-letter-sends')
+    ),
   }));
 const shot = async (page, target, directory, name) => {
   if (directory) {
@@ -105,7 +113,9 @@ export const verifyNativeLetterAttachment = async (
     await sent.waitFor();
     assert.equal(await action('letter-send').count(), 0);
     assert.equal(
-      await owned.evaluate(() => globalThis.fixtureAttachedLetter),
+      await owned.evaluate(() =>
+        globalThis.sessionStorage.getItem('fixture-attached-letter')
+      ),
       letter
     );
     await shot(page, sent, screenshots, 'after');

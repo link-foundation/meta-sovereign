@@ -34,8 +34,14 @@ export const applicationNativeHtml = ({
       globalThis.fixtureAttachmentSends=0;
       globalThis.fixtureClicks=0;
       document.addEventListener('click',()=>globalThis.fixtureClicks++);
+      function recordEffect(key) {
+        sessionStorage.setItem(key, String(Number(sessionStorage.getItem(key) ?? 0) + 1));
+      }
       function openApplication(recordEntry = true) {
-        if (recordEntry) globalThis.applicationEntries++;
+        if (recordEntry) {
+          globalThis.applicationEntries++;
+          recordEffect('fixture-application-entries');
+        }
         document.querySelector('[data-qa="vacancy-response-link-top"]').remove();
         if (${instantApplication}) {
           const root=document.querySelector('#application');
@@ -44,6 +50,7 @@ export const applicationNativeHtml = ({
           if (!offer) return;
           offer.onclick=()=>{
             globalThis.fixtureAttachmentOpens++;
+            recordEffect('fixture-letter-opens');
             offer.hidden=true;
             offer.insertAdjacentHTML('afterend','<form aria-label="Separate cover letter"><label>Cover letter<textarea data-qa="vacancy-response-popup-form-letter-input"></textarea></label><button type="submit" data-qa="vacancy-response-letter-submit" disabled>Send letter</button></form>');
             const form=root.querySelector('form');
@@ -51,8 +58,9 @@ export const applicationNativeHtml = ({
             form.onsubmit=(event)=>{
               event.preventDefault();
               globalThis.fixtureAttachmentSends++;
-              sessionStorage.setItem('fixture-letter-sends', String(Number(sessionStorage.getItem('fixture-letter-sends') ?? 0) + 1));
+              recordEffect('fixture-letter-sends');
               globalThis.fixtureAttachedLetter=form.querySelector('textarea').value;
+              sessionStorage.setItem('fixture-attached-letter', globalThis.fixtureAttachedLetter);
               form.remove();
               offer.remove();
             };
@@ -64,7 +72,7 @@ export const applicationNativeHtml = ({
         document.querySelector('#native-form').onsubmit=(event)=>{
           event.preventDefault();
           globalThis.applicationAttempts++;
-          sessionStorage.setItem('fixture-application-sends', String(Number(sessionStorage.getItem('fixture-application-sends') ?? 0) + 1));
+          recordEffect('fixture-application-sends');
           globalThis.deliveredLetter=document.querySelector('[data-qa="vacancy-response-form-letter-input"]')?.value;
           if (globalThis.deliveredLetter !== undefined) sessionStorage.setItem('fixture-application-letter', globalThis.deliveredLetter);
           document.querySelector('#application').innerHTML='<a data-qa="vacancy-response-link-view-topic">Application delivered</a>';
