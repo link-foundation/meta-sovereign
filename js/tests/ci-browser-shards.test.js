@@ -111,6 +111,35 @@ test('technology draft Save verification has mandatory native browser coverage',
   );
 });
 
+test('all résumé preparation scenarios run once within separate browser budgets', () => {
+  const groups = [
+    'cv-translation',
+    'cv-linkedin-experience',
+    'cv-experience-preparation',
+    'cv-about-and-reports',
+  ];
+  assert.deepEqual(
+    registeredScenarios(registry.filter((name) => groups.includes(name))),
+    [
+      'verifyCvTranslation',
+      'verifyCvExperience',
+      'verifyCvExperienceDocuments',
+      'verifyHhAcquisition',
+      'verifyCvLinkedinExperience',
+      'verifyCvExperiencePlans',
+      'verifyCvExperienceAuto',
+      'verifyCvExperienceReview',
+      'verifyHhAboutJob',
+      'verifyCvLinkedinAbout',
+      'verifyCvLinkedinAddAbout',
+      'verifyCvFormalReports',
+    ]
+  );
+  assert.deepEqual(registeredScenarios(['cv-linkedin-experience']), [
+    'verifyCvLinkedinExperience',
+  ]);
+});
+
 test('native application scenarios remain registered once in bounded groups', () => {
   const scenarios = registeredScenarios(
     registry.filter((name) => name.startsWith('job-application'))
