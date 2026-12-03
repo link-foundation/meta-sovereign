@@ -1,6 +1,6 @@
 # Cold Windows Deno worker startup
 
-[Checks and release 47217546834](https://github.com/link-foundation/meta-sovereign/actions/runs/47217546834/job/144659048879) ran commit `b32edc48231619ef117dd4bd151b73a91985b4b2` at 22:27:30 UTC on 2026-12-03. Windows Deno shard 2 passed 2,795 tests and 57 steps and failed the default rolling CLI host test. Its ten-second readiness probe still received `ENOENT` from the host's named pipe. The original log is saved as `ci-logs/hosted-b32edc48-144659048879.log`.
+[Checks and release 47217546834](https://github.com/link-foundation/meta-sovereign/actions/runs/47217546834/job/144659048879) ran commit `b32edc48231619ef117dd4bd151b73a91985b4b2` at 22:27:30 UTC on 2026-12-03. Windows Deno shard 2 passed 2,795 tests and 57 steps and failed the default rolling CLI host test. Its ten-second readiness probe still received `ENOENT` from the host's named pipe. The original log and focused replays are preserved in the [evidence archive](data/ci-windows-worker-start.tar.gz) with a [SHA-256 manifest](data/ci-windows-worker-start.tar.sha256.json).
 
 | Log lines   | Observation                                                                       |
 | ----------- | --------------------------------------------------------------------------------- |
