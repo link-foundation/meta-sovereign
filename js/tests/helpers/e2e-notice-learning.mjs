@@ -60,7 +60,8 @@ export const verifyNoticeLearning = async ({
 }) => {
   await seedNoticeLearning(store, patterns);
   await page.setViewportSize({ width: 1180, height: 950 });
-  await page.goto(`${base}/?notice-learning=1#/automation`);
+  const scenario = patterns ? 'patterns' : 'notices';
+  await page.goto(`${base}/?notice-learning=${scenario}#/automation`);
   const panel = page.locator('[data-question-controls]');
   await openQuestionDisclosure(panel);
   const summary = panel.getByText('Learn from conversations', { exact: true });
