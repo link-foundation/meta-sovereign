@@ -10,6 +10,7 @@ import {
 import { verifyHhAssignmentVacancyCapture } from './helpers/e2e-hh-assignment-vacancy.mjs';
 import { verifyHhManualChat } from './helpers/e2e-hh-manual-send.mjs';
 import { verifyXQuestionLinks } from '../../experiments/issue-56/question-x-links-browser.mjs';
+import { verifyLinkedinQuestionLinks } from '../../experiments/issue-56/question-linkedin-links-browser.mjs';
 import { verifyPublicXChat } from '../../experiments/issue-56/x-public-chat-browser.mjs';
 
 await runBrowserScenarios('question-providers', [
@@ -22,5 +23,6 @@ await runBrowserScenarios('question-providers', [
   verifyChoiceVisibility,
   verifyEmailQuestionLinks,
   verifyXQuestionLinks,
+  verifyLinkedinQuestionLinks,
   verifyPublicXChat,
 ]);

@@ -1,4 +1,7 @@
-import { messageLinkProperties } from '../message-link-targets.js';
+import {
+  httpMessageTarget,
+  messageLinkProperties,
+} from '../message-link-targets.js';
 import { textReviewTargets } from '../message-links.js';
 import { metaMessageTargets } from './meta-message-links.js';
 import { vkMessageTargets } from './vk-message-links.js';
@@ -261,6 +264,21 @@ const hhAssessmentLinks = (raw, body) => {
   return links;
 };
 
+const linkedinLinks = ({ attachments, raw }) => {
+  if (raw?.content?.article !== undefined) {
+    return [httpMessageTarget(raw.content.article?.source)];
+  }
+  if (attachments === undefined) {
+    return undefined;
+  }
+  return bounded(attachments).map((attachment) => {
+    if (attachment?.kind !== 'file') {
+      invalid();
+    }
+    return httpMessageTarget(attachment.url);
+  });
+};
+
 const sourceLinks = (message) => {
   if (message.source === 'telegram') {
     return telegramLinks(message.raw, message.body);
@@ -279,6 +297,9 @@ const sourceLinks = (message) => {
   }
   if (message.source === 'x') {
     return xMessageTargets(message.raw);
+  }
+  if (message.source === 'linkedin') {
+    return linkedinLinks(message);
   }
   return message.source === 'email' ? emailLinks(message.bodyTree) : undefined;
 };

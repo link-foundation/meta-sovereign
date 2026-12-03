@@ -42,6 +42,12 @@ if "--x" in sys.argv:
     PARENT = "f53a3303af786931d7bee167b95866f276ea9293"
     FILES = [f"js/src/sources/{name}.js" for name in [
         "message-text-links", "archive/x-dms", "x"]]
+if "--linkedin" in sys.argv:
+    kind = "linkedin"
+    PARENT = "01832a0f0615d7ac8e2a176871203b792f7bbdb4"
+    FILES = ["js/src/message-link-targets.js", *[
+        f"js/src/sources/{name}.js" for name in [
+            "linkedin", "message-text-links", "x-message-links"]]]
 stem = "question-hh-assessment" if kind == "hh-assessment" else f"question-{kind}-links"
 if "--browser" in sys.argv:
     FILES.append("js/src/web/app.min.js")

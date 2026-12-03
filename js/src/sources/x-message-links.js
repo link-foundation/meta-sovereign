@@ -1,28 +1,9 @@
+import { httpMessageTarget } from '../message-link-targets.js';
+
 const invalid = () => {
   throw Object.assign(new Error('X message link metadata is unverified.'), {
     code: 'question-links-invalid',
   });
-};
-
-const httpTarget = (value) => {
-  if (
-    typeof value !== 'string' ||
-    value.length > 2000 ||
-    !/^https?:\/\/[^/?#@\s\\]+(?:[/?#][^\s\\]*)?$/iu.test(value) ||
-    [...value].some((character) => character < ' ' || character === '\x7F')
-  ) {
-    invalid();
-  }
-  let parsed;
-  try {
-    parsed = new URL(value);
-  } catch {
-    invalid();
-  }
-  if (parsed.username || parsed.password) {
-    invalid();
-  }
-  return value;
 };
 
 const fields = (rows, destinationFields) => {
@@ -39,11 +20,11 @@ const fields = (rows, destinationFields) => {
     const short =
       row.url === null || row.url === undefined
         ? undefined
-        : httpTarget(row.url);
+        : httpMessageTarget(row.url);
     const destinations = destinationFields
       .map((field) => row[field])
       .filter((value) => value !== null && value !== undefined)
-      .map(httpTarget);
+      .map(httpMessageTarget);
     if (!destinations.length && !short) {
       invalid();
     }

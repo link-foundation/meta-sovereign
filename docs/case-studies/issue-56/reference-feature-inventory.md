@@ -81,6 +81,8 @@ Partial QA02 and QA06 include [edited answer history](question-archive-revisions
 
 [X expanded destinations](question-x-links.md) reach the shared reviewer from archive and API inputs, including exact confirmation, private-link learning refusal and phone-width screenshots. QA04 remains open.
 
+[LinkedIn attachment and article destinations](question-linkedin-links.md) now reach the same question review. The Chromium comparison and phone-width Playwright MCP verify the exact attachment URL and required review. QA04 remains open.
+
 [HeadHunter assessment destinations](question-hh-assessment.md) protect imported negotiation questions and invalidate approvals after action-only changes. Chromium, WebKit and Playwright MCP verify an exact saved answer stays in review. QA04 remains open.
 
 QA19/QA20 also include [Stop during sender preparation](dispatch-stop.md):

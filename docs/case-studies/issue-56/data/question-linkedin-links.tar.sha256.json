@@ -1,0 +1,15 @@
+{
+  "archive": "question-linkedin-links.tar.gz",
+  "files": {
+    "logs/before.log": "9b02454bd70e7e2887409e78a516d0a07272cd331d53fdf2063dffa3571b92ca",
+    "logs/node-final.log": "6865eaada49861c545e8236a55afd5d1c0c1a22aa88c19481dbfdb90673d45f0",
+    "logs/deno-final.log": "fe94b9b5cbf4ccf0dc7eeeb1c16c0073fb7d519dede9d9dc115e7a9706788396",
+    "logs/browser-before.log": "b1b1d58bfa6d432ee1d924f7870646bad01dbde73f5af37c7aa35e30c31352d9",
+    "logs/browser-after.log": "c9202a33499269f5544c23de4b0f6a6e5d02ae9bf907f70022179d03767551b9",
+    "mcp-receipt.json": "eddeb0c4c0ff34949c7603a2df0527fd6d4b38f2674d12bbb5648d014427a05f",
+    "docs/screenshots/issue-56-question-linkedin-links/before-phone.png": "94493902a3e09dec3b64b1a31b39b6ac35f70b9467324f58d76b1cb70f0fef15",
+    "docs/screenshots/issue-56-question-linkedin-links/after-phone.png": "7e9ed4d5023742ee5ec6002b1e3558814878cb078a8e8791cd2fbed3885b814d",
+    "docs/screenshots/issue-56-question-linkedin-links/after.png": "6cc255e61a32421c416f8134a48dbce04c1a871ca1a9ee6d6f21a40bebd43b10",
+    "docs/screenshots/issue-56-question-linkedin-links/before.png": "0d5102577af7699abd133a7414e4ff59a2b589889daf2310480dee666fc35027"
+  }
+}
