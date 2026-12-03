@@ -24,7 +24,10 @@ const draft = {
   clientId: 'reviewed-hh-reply',
 };
 
-const withRestart = async (verify, { onIssue, configureStore } = {}) => {
+const withRestart = async (
+  verify,
+  { onIssue, configureStore, accountForStore } = {}
+) => {
   const folder = await mkdtemp(join(tmpdir(), 'ms-hh-send-restart-'));
   const file = join(folder, 'messages.lino');
   const attempts = [];
@@ -43,19 +46,27 @@ const withRestart = async (verify, { onIssue, configureStore } = {}) => {
     server = await startServer({
       store,
       storeDir: folder,
-      telegramAccount: false,
+      telegramAccount: accountForStore?.(store) ?? false,
       enableSync: false,
       enableHandlers: false,
       automations: {
         scheduler: false,
-        send: async ({ chat, text }) => {
-          attempts.push({ chat, text });
-          await onIssue?.();
+        send: async (outgoing) => {
+          const { source, chat, text } = outgoing;
+          const linkChat = source === 'hh' ? message.chat : chat;
+          attempts.push(outgoing);
+          const outcome = await onIssue?.(outgoing);
+          if (outcome) {
+            return outcome;
+          }
           return {
-            via: 'browser',
+            via: source === 'hh' ? 'browser' : 'api',
             link: {
               ...message,
-              id: 'msg:hh:7:102',
+              id: `msg:${source}:${linkChat}:102`,
+              tokens: ['message', source, linkChat],
+              source,
+              chat: linkChat,
               sender: 'me',
               outgoing: true,
               body: text,
@@ -218,6 +229,160 @@ test(
               options
             );
         },
+      }
+    );
+  }
+);
+
+const providerDraft = (source, fields) => ({
+  source,
+  chat: '7',
+  text: 'A reviewed answer for this chat.',
+  clientId: 'reviewed-provider-reply',
+  ...fields,
+});
+
+test(
+  'confirmed Telegram and VK messages replay by send ID across restart without dispatch',
+  { timeout: 15000 },
+  async () => {
+    const telegram = providerDraft('telegram');
+    const vk = providerDraft('vk');
+    await withRestart(async ({ send, reopen, attempts, store }) => {
+      const first = await send(telegram);
+      const other = await send(vk, true);
+      assert.equal(first.answer.link.source, 'telegram');
+      assert.equal(other.answer.link.source, 'vk');
+      await reopen();
+      const known = await send(telegram, true);
+      assert.equal(known.status, 200);
+      assert.equal(known.answer.link.id, first.answer.link.id);
+      assert.equal((await send(vk)).answer.link.id, other.answer.link.id);
+      assert.equal(attempts.length, 2);
+      const conflict = await send({
+        ...vk,
+        text: 'Different reviewed answer.',
+      });
+      assert.equal(conflict.status, 409);
+      assert.equal(conflict.answer.code, 'send-id-conflict');
+      const receipts = await store.query(
+        (link) => link.tokens?.[0] === 'chat-send'
+      );
+      assert.equal(receipts.length, 2);
+      assert.equal(JSON.stringify(receipts).includes(vk.text), false);
+    });
+  }
+);
+
+test(
+  'an uncertain VK message stays reserved while a definite Telegram refusal can be retried',
+  { timeout: 15000 },
+  async () => {
+    const vk = providerDraft('vk');
+    const telegram = providerDraft('telegram');
+    let refuseTelegram = true;
+    await withRestart(
+      async ({ send, reopen, attempts }) => {
+        assert.equal((await send(vk)).answer.code, 'send-unknown');
+        assert.equal((await send(telegram)).answer.code, 'flood-wait');
+        await reopen();
+        assert.equal((await send(vk, true)).answer.code, 'send-unknown');
+        assert.equal(attempts.length, 2);
+        refuseTelegram = false;
+        assert.equal(
+          (await send(telegram, true)).answer.link.source,
+          'telegram'
+        );
+        assert.deepEqual(
+          attempts.map(({ source }) => source),
+          ['vk', 'telegram', 'telegram']
+        );
+      },
+      {
+        onIssue: ({ source }) => {
+          if (source === 'vk') {
+            throw Object.assign(new Error('The peer stopped responding.'), {
+              code: 'network-unknown',
+              ambiguous: true,
+            });
+          }
+          if (refuseTelegram) {
+            throw Object.assign(new Error('Provider confirmed a rate limit.'), {
+              code: 'flood-wait',
+              retryAfter: 15,
+            });
+          }
+        },
+      }
+    );
+  }
+);
+
+test(
+  'a provider-scheduled Telegram message retains its receipt after restart',
+  { timeout: 15000 },
+  async () => {
+    const input = providerDraft('telegram', {
+      scheduleDate: Math.floor(Date.now() / 1000) + 3600,
+    });
+    await withRestart(
+      async ({ send, reopen, attempts }) => {
+        const first = await send(input, true);
+        assert.equal(first.answer.scheduled, true);
+        assert.deepEqual(first.answer.links, []);
+        await reopen();
+        const replay = await send(input);
+        assert.equal(replay.answer.scheduled, true);
+        assert.deepEqual(replay.answer.links, []);
+        assert.equal(attempts.length, 1);
+      },
+      { onIssue: () => ({ via: 'api', scheduled: true }) }
+    );
+  }
+);
+
+test(
+  'a confirmed Telegram continuation returns the current edit without editing again after restart',
+  { timeout: 15000 },
+  async () => {
+    const input = providerDraft('telegram', {
+      continueLast: true,
+      chat: '-1007',
+    });
+    let edits = 0;
+    await withRestart(
+      async ({ send, reopen, attempts }) => {
+        const first = await send(input);
+        assert.equal(first.answer.edited, true);
+        assert.equal(first.answer.link.body, input.text);
+        const store = await reopen();
+        await store.put({
+          ...first.answer.link,
+          body: 'A later deliberate edit.',
+        });
+        const replay = await send(input, true);
+        assert.equal(replay.answer.edited, true);
+        assert.equal(replay.answer.link.body, 'A later deliberate edit.');
+        assert.equal(edits, 1);
+        assert.equal(attempts.length, 0);
+      },
+      {
+        accountForStore: (store) => ({
+          status: async () => ({ connected: true, kind: 'user' }),
+          stop: async () => {},
+          continueMessage: async ({ source, chat, text }) => {
+            edits++;
+            const link = {
+              id: `msg:${source}:${chat}:501`,
+              tokens: ['message', source, chat],
+              source,
+              chat,
+              body: text,
+            };
+            await store.put(link);
+            return { edited: true, link };
+          },
+        }),
       }
     );
   }

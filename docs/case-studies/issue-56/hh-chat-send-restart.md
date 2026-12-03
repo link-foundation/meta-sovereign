@@ -21,3 +21,11 @@ E2E_EXECUTABLE_PATH=/opt/google/chrome/chrome node --max-old-space-size=384 expe
 The two baseline tests in the [archive](data/hh-chat-send-restart.tar.gz) show two dispatches at the same client ID after reopening the parent. The corrected server passes all four restart and failure tests plus the nine existing Automations and CLI regressions in each runtime. The shared Chromium import scenario exercises a captured native conversation and the actual Chat composer, read acknowledgement, both Lino formats and CLI. It records one provider send for an exact CLI retry and zero sends for an unconfirmed or changed request.
 
 This verifies restart recovery in one authoritative workspace for HeadHunter sends with a stable client ID. Authenticated HeadHunter use, remaining web message actions and coordination across independent writable workspaces remain open under HH09 and HH11.
+
+## Shared receipts across providers
+
+At `c63286fe`, the same confirmed Telegram and VK sends dispatched twice when the route reopened the text log. The scheduled Telegram case also queued a second operation, and an ambiguous VK response left the same client ID available for immediate retry.
+
+The shared send endpoint now uses the same durable reservation for each provider when the client supplies an ID. The reservation binds the entire normalized draft to its provider and conversation. A known receipt returns the current saved message, including an edited continuation. It preserves provider scheduling and local storage status. An ambiguous dispatch holds its reservation across restart and requires checking the conversation. These receipts contain no message text.
+
+The same `hh-chat-send-restart.test.js` now reopens an isolated Lino store for Telegram and VK and checks the original HeadHunter cases. It verifies both request encodings, exactly one provider call per draft, refusal to reuse a send ID with different content, recovery of an accepted scheduled send and recovery of a Telegram edit without a second edit. Node and Deno each passed 64 focused route, restart and sender-safety checks. The fixtures use synthetic provider acknowledgements. QA20 remains open for broader provider verification and coordination across independently writable stores.
