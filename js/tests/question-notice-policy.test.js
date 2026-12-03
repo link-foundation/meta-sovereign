@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createMemoryStore } from '../src/storage/universal.js';
-import { normalizeNoticePolicy } from '../src/automation/question-notice-policy.js';
+import {
+  normalizeNoticePolicy,
+  noticePolicyFor,
+} from '../src/automation/question-notice-policy.js';
 import {
   readAnswerPolicy,
   saveAnswerPolicy,
@@ -54,6 +57,54 @@ const recognizedFixture = async (body, mode = 'reply-recognized') => {
   await saveAnswerPolicy(input.store, { notices: { acknowledgements: mode } });
   return input;
 };
+
+test('HH notice overrides match equivalent web chat IDs without affecting API chats or other providers', () => {
+  const notices = normalizeNoticePolicy({
+    acknowledgements: 'reply',
+    overrides: [
+      { source: 'hh', chat: '7', acknowledgements: 'ignore' },
+      { source: 'hh', chat: 'chat:7', invitations: 'ignore' },
+      { source: 'vk', chat: '7', invitations: 'ignore' },
+    ],
+  });
+  assert.equal(
+    noticePolicyFor(notices, 'hh', 'web:7').acknowledgements,
+    'ignore'
+  );
+  assert.equal(noticePolicyFor(notices, 'hh', 'web:7').invitations, 'review');
+  assert.equal(
+    noticePolicyFor(notices, 'hh', 'chat:7').acknowledgements,
+    'reply'
+  );
+  assert.equal(noticePolicyFor(notices, 'vk', 'web:7').invitations, 'review');
+});
+
+test('conflicting saved HH overrides hold the disputed reply for review from either view', () => {
+  const notices = normalizeNoticePolicy({
+    rejections: 'reply',
+    overrides: [
+      {
+        source: 'hh',
+        chat: '7',
+        acknowledgements: 'reply',
+        invitations: 'ignore',
+        rejectionReply: 'First answer',
+      },
+      {
+        source: 'hh',
+        chat: 'web:7',
+        acknowledgements: 'ignore',
+        rejectionReply: 'Different answer',
+      },
+    ],
+  });
+  for (const chat of ['7', 'web:7']) {
+    const policy = noticePolicyFor(notices, 'hh', chat);
+    assert.equal(policy.acknowledgements, 'review');
+    assert.equal(policy.rejections, 'review');
+    assert.equal(policy.invitations, 'ignore');
+  }
+});
 
 test('recognized review and screening notices reuse same-language saved thanks only in the selected mode', async () => {
   for (const body of [

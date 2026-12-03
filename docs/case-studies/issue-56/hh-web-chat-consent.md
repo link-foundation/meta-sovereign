@@ -25,3 +25,22 @@ deno test -A js/tests/consent-browser-answer.test.js js/tests/consent-browser-se
 Node and Deno passed 118 focused checks each. The native fixture exercises
 the production guard and sender adapter with a simulated browser. QA19 and
 QA20 remain open for the full provider audit.
+
+## Notice policy overrides
+
+The separate notice policy had the same mismatch. On `670fbd58`, a queued
+native acknowledgement sent after the owner changed that chat to review in
+common Chat. Both ID spellings now resolve to the same web-chat policy.
+Nonconflicting saved fields carry through from either spelling. When older
+records disagree on a decision, that decision returns to review. Two different
+rejection texts also hold automatic rejection replies for review.
+
+Three focused checks fail on the parent. The watcher fixture records the
+unwanted acknowledgement in the failure. Node and Deno each pass 117 focused
+checks on the fixed source, including zero sends after the policy change,
+slot release, conflicting saved records and separate provider and API IDs.
+
+```sh
+node --test --test-concurrency=1 js/tests/question-notice-policy.test.js js/tests/question-notice-policy-controls.test.js js/tests/question-notice-watch.test.js js/tests/question-unread-notices.test.js js/tests/question-notices.test.js js/tests/consent-browser-answer.test.js js/tests/safety-person.test.js
+deno test -A --no-check js/tests/question-notice-policy.test.js js/tests/question-notice-policy-controls.test.js js/tests/question-notice-watch.test.js js/tests/question-unread-notices.test.js js/tests/question-notices.test.js js/tests/consent-browser-answer.test.js js/tests/safety-person.test.js
+```

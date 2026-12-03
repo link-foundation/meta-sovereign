@@ -11,7 +11,7 @@
 
 import { saveAcknowledgedRecord } from '../storage/acknowledged-record.js';
 import { createStoreQueue } from '../storage/serialized.js';
-import { isHhWebTarget } from '../sources/hh-web-ui.js';
+import { hhWebChatKey } from '../sources/hh-web-ui.js';
 
 export const SETTINGS_ID = 'automation-settings:global';
 
@@ -125,10 +125,8 @@ export const saveSettings = (store, input) => {
   });
 };
 
-// HeadHunter's native watcher uses numeric IDs. Imported browser chats use
-// the same IDs with a web prefix. The provider API has a separate namespace.
 const consentChat = (source, chat) =>
-  source === 'hh' && isHhWebTarget(chat) ? chat.slice(4) : chat;
+  source === 'hh' ? hhWebChatKey(chat) : chat;
 
 /** The opt-out entry covering this chat or person, or null. */
 export const optOutEntry = (settings, { source, chat, contact } = {}) => {

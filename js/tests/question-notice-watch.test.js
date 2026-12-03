@@ -160,9 +160,11 @@ const refuseQueuedPolicyChange = (notices) => {
         await queued.promise;
         await saveAnswerPolicy(env.store, { notices });
         release.release();
-        const paused = await env.until((s) => s.state === 'paused' && !s.owned);
-        assert.equal(paused.reason, 'question-watch-plan-changed');
+        const paused = await env.until(
+          (s) => (s.state === 'paused' && !s.owned) || s.phase === 'sent'
+        );
         assert.deepEqual(env.state.sends, []);
+        assert.equal(paused.reason, 'question-watch-plan-changed');
         assert.equal(env.state.closes, 1);
       } finally {
         release.release();
@@ -178,6 +180,12 @@ test('a queued acknowledgement is refused when its exact chat opts out', () =>
   refuseQueuedPolicyChange({
     ...acknowledgement,
     overrides: [{ source: 'hh', chat: '7', acknowledgements: 'review' }],
+  }));
+
+test('a queued HH acknowledgement honors a review override saved from common Chat', () =>
+  refuseQueuedPolicyChange({
+    ...acknowledgement,
+    overrides: [{ source: 'hh', chat: 'web:7', acknowledgements: 'review' }],
   }));
 
 test('failed reservation flush cannot issue a rejection', () =>

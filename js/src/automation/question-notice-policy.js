@@ -1,3 +1,5 @@
+import { hhWebChatKey } from '../sources/hh-web-ui.js';
+
 export const noticePolicyModes = {
   acknowledgements: ['review', 'ignore', 'reply', 'reply-recognized'],
   rejections: ['review', 'ignore', 'reply'],
@@ -101,19 +103,33 @@ export const repliesAutomatically = (mode) =>
 
 export const noticePolicyFor = (notices, source, chat) => {
   const { overrides = [], ...defaults } = notices;
-  const decisionsFor = (id) => {
-    const {
-      source: _source,
-      chat: _chat,
-      ...decisions
-    } = overrides.find(
-      (entry) => entry.source === source && entry.chat === id
-    ) ?? {};
-    return decisions;
-  };
-  return {
-    ...defaults,
-    ...decisionsFor(undefined),
-    ...(chat !== undefined && decisionsFor(chat)),
-  };
+  const provider = overrides.filter((entry) => entry.source === source);
+  const { source: _source, ...providerDefaults } =
+    provider.find((entry) => entry.chat === undefined) ?? {};
+  const inherited = { ...defaults, ...providerDefaults };
+  if (chat === undefined) {
+    return inherited;
+  }
+  const key = (id) => (source === 'hh' ? hhWebChatKey(id) : id);
+  const chatKey = key(chat);
+  const [first = {}, second = {}] = provider
+    .filter((entry) => key(entry.chat) === chatKey)
+    .map(({ source: _source, chat: _chat, ...decisions }) => decisions);
+  const result = { ...inherited, ...first, ...second };
+  const conflict = (field) =>
+    Object.hasOwn(first, field) &&
+    Object.hasOwn(second, field) &&
+    first[field] !== second[field];
+  for (const kind of Object.keys(noticePolicyModes)) {
+    if (conflict(kind)) {
+      result[kind] = 'review';
+    }
+  }
+  if (conflict('rejectionReply')) {
+    result.rejectionReply = inherited.rejectionReply;
+    if (repliesAutomatically(result.rejections)) {
+      result.rejections = 'review';
+    }
+  }
+  return result;
 };
