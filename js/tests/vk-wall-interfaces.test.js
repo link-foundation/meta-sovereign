@@ -5,6 +5,7 @@ import { wallPolicy } from '../src/automation/vk-wall-settings.js';
 import { createVkWallApi } from '../src/web/vk-wall-api.js';
 import { createVkWallCommands } from '../src/cli/vk-wall-commands.js';
 import { LINO_TEXT, LINO_BINARY } from '../src/transport/lino.js';
+import { dictionaries } from '../src/web/locales/index.js';
 import { createWirePost } from './helpers/http-wire.mjs';
 import {
   assertReviewedVkPlan,
@@ -73,11 +74,19 @@ test('offline wall settings and all four languages retain server-required delive
   assert.deepEqual((await api.saveVkWall(settings)).settings, settings);
   assert.equal((await api.vkWall()).canRun, false);
   assert.equal((await api.planVkWall()).ok, false);
+  assert.equal(
+    dictionaries.en['vkWall.limit'],
+    'Maximum invitations per run (0–100)'
+  );
+  for (const dictionary of Object.values(dictionaries)) {
+    assert.notEqual(dictionary['vkWall.limit'], dictionary['vkGreet.limit']);
+  }
   assertVkTranslations(
     'vkWall',
     [
       'title',
       'hint',
+      'limit',
       'communities',
       'messages',
       'attachments',

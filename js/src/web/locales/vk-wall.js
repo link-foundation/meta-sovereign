@@ -2,6 +2,7 @@ import { vkGreetLocale } from './vk-greet.js';
 const keys = [
   'title',
   'hint',
+  'limit',
   'communities',
   'messages',
   'marker',
@@ -35,6 +36,7 @@ const words = {
   en: [
     'VK community invitations',
     'Scheduling and old-post replacement start off. Review each destination, exact text, native attachments and owned old posts. A positively acknowledged new post must be retained before any reviewed old post is deleted. Partial replacement requires a fresh manual review; unknown delivery is never replayed.',
+    'Maximum invitations per run (0–100)',
     'Community IDs, separated by commas (up to 100)',
     'Invitation variants (one per line, up to 20)',
     'Marker present in every invitation',
@@ -67,6 +69,7 @@ const words = {
   ru: [
     'Приглашения в сообщества ВКонтакте',
     'Расписание и замена старых записей выключены. Проверьте адрес, точный текст, вложения и свои старые записи. Подтверждённая новая запись сохраняется до удаления старых. Частичная замена требует новой ручной проверки; неизвестная отправка не повторяется.',
+    'Максимум приглашений за запуск (0–100)',
     'ID сообществ через запятую (до 100)',
     'Варианты приглашения (по строке, до 20)',
     'Метка в каждом приглашении',
@@ -99,6 +102,7 @@ const words = {
   hi: [
     'VK समुदाय आमंत्रण',
     'शेड्यूल और पुरानी पोस्ट बदलना बंद हैं। हर गंतव्य, सटीक पाठ, मूल अटैचमेंट और अपनी पुरानी पोस्ट जाँचें। पुरानी पोस्ट हटाने से पहले नई पोस्ट की पुष्टि सहेजी जाती है। आंशिक बदलाव को नई मैन्युअल समीक्षा चाहिए; अज्ञात भेजना दोहराया नहीं जाता।',
+    'हर रन में अधिकतम आमंत्रण (0–100)',
     'समुदाय ID, कॉमा से अलग (अधिकतम 100)',
     'आमंत्रण विकल्प (हर पंक्ति पर एक, अधिकतम 20)',
     'हर आमंत्रण में मौजूद चिह्न',
@@ -131,6 +135,7 @@ const words = {
   zh: [
     'VK 社区邀请',
     '自动计划和旧帖替换默认关闭。审核每个目标、原文、原生附件和自己的旧帖。必须先保存新帖的明确确认，才能删除已审核的旧帖。部分替换需要重新手动审核；结果未知时绝不重发。',
+    '每次运行最多发布的邀请数（0–100）',
     '社区 ID，以逗号分隔（最多 100 个）',
     '邀请选项（每行一个，最多 20 个）',
     '每条邀请中包含的标记',

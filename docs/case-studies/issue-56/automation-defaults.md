@@ -42,6 +42,8 @@ The [pinned desktop defaults](https://github.com/konard/vk-bot-desktop/blob/8fbf
 
 The shared readers now return the reference intervals with all six policies paused in an empty workspace. The regression also saves a 60-minute interval for both policies and verifies that the owner values are read back exactly. All 35 focused checks passed in each of Node, Deno and Bun, including the existing CLI and both Lino transport tests. The browser bundle was rebuilt from the corrected shared settings. [Regression](../../../js/tests/automation-defaults.test.js) · [Evidence](data/vk-native-intervals.tar.gz) · [File hashes](data/vk-native-intervals.tar.sha256.json)
 
+Phone-width browser verification showed the wall limit inherited the label “Maximum greetings” from the greeting policy. The wall planner applies this limit to eligible community invitations in a single run. All four locales now label the actual limit, and the localized interface regression reproduces the previous English label and verifies distinct wall and greeting labels. Playwright MCP verified the accessible label, the default limit of 10, the 9-minute interval and the cleared automation checkbox. It also verified the birthday default of 1380 minutes with scheduling paused. The isolated fixture closed with zero provider writes. [Before](../../screenshots/issue-56-vk-wall-limit-before-phone.png) · [Wall after](../../screenshots/issue-56-vk-wall-interval-phone.png) · [Birthday](../../screenshots/issue-56-vk-birthday-interval-phone.png)
+
 ## Implementation and precedence
 
 Optional `automations.vk` file defaults now support `online`, `friends`, `cleanup`,
