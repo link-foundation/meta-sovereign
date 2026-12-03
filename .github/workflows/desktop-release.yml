@@ -60,6 +60,7 @@ on: # zizmor: ignore[dangerous-triggers]
       - 'js/electron/**'
       - 'experiments/issue-56/vk-token-electron.mjs'
       - 'js/scripts/build-desktop.mjs'
+      - 'js/scripts/desktop-provenance.mjs'
       - 'js/scripts/desktop-release-gate.mjs'
       - 'js/scripts/command-process.mjs'
       - 'js/scripts/prepare-desktop.mjs'
@@ -409,9 +410,19 @@ jobs:
         run: node experiments/issue-56/desktop-provenance-version.mjs
 
       - name: Checksums and provenance
-        shell: ${{ runner.os == 'Windows' && 'pwsh' || 'bash' }}
+        if: matrix.os != 'windows'
         env:
           MAC_SIGNING: ${{ steps.macsign.outputs.mode }}
+          META_SOVEREIGN_ELECTRON_VERSION: ${{ steps.electron.outputs.version }}
+          BUILD_NAME: ${{ matrix.name }}
+          BUILD_RUNNER: ${{ matrix.runner }}
+          BUILD_REF: ${{ needs.resolve.outputs.ref }}
+        run: node js/scripts/desktop-provenance.mjs
+
+      - name: Checksums and provenance (Windows)
+        if: matrix.os == 'windows'
+        shell: pwsh
+        env:
           META_SOVEREIGN_ELECTRON_VERSION: ${{ steps.electron.outputs.version }}
           BUILD_NAME: ${{ matrix.name }}
           BUILD_RUNNER: ${{ matrix.runner }}

@@ -28,9 +28,8 @@ test(
             { encoding: 'utf8' }
           ).stdout
         : await readFile('.github/workflows/desktop-release.yml', 'utf8');
-    const step = yaml
-      .parse(source)
-      .jobs.build.steps.find(({ name }) => name === 'Checksums and provenance');
+    const steps = yaml.parse(source).jobs.build.steps;
+    const step = steps.find(({ name }) => name === 'Checksums and provenance');
     const directory = await mkdtemp(join(tmpdir(), 'ms-provenance-'));
     try {
       for (const name of [
@@ -65,8 +64,14 @@ test(
       );
       await writeFile(join(release, 'latest.yml'), 'version: 1.2.0\n');
       if (!before && !beforeChecksums) {
+        const windows = steps.find(
+          ({ name }) => name === 'Checksums and provenance (Windows)'
+        );
         assert.equal(step.run, 'node js/scripts/desktop-provenance.mjs');
-        assert.match(step.shell, /Windows.*pwsh/u);
+        assert.equal(step.if, "matrix.os != 'windows'");
+        assert.equal(windows.if, "matrix.os == 'windows'");
+        assert.equal(windows.shell, 'pwsh');
+        assert.equal(windows.run, step.run);
       }
       const legacy = before || beforeChecksums;
       const script = fileURLToPath(
