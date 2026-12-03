@@ -176,10 +176,22 @@ export const verifyManualLoginAttention = async (browser) => {
   };
   try {
     await page.goto(`${base}/#/cv`);
+    const panel = page.locator('[data-job-login]');
+    await panel.locator('[data-job-login-state="none"]').waitFor();
     const slot = page.locator('[data-vacancy-field=browserSlot]');
+    const selected = page.waitForResponse((response) => {
+      const { pathname, searchParams } = new URL(response.url());
+      return (
+        pathname === '/api/vacancies/login-status' &&
+        searchParams.get('browserSlot') === 'manual-account' &&
+        response.ok()
+      );
+    });
     await slot.fill('manual-account');
-    await page.locator('[data-job-login-action=open]').click();
-    await page.locator('[data-job-login-state="browser-open"]').waitFor();
+    await selected;
+    await panel.locator('[data-job-login-action=open]').click();
+    await panel.locator('[data-job-login-state="browser-open"]').waitFor();
+    assert.equal(fixture.records[0].options.slot, 'manual-account');
     const owner = fixture.providerPages[0];
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`${base}/#/settings`);

@@ -3,6 +3,7 @@
 import { createMemoryStore } from '../src/storage/universal.js';
 import { assert, fulfil, openChatApp } from './helpers/e2e-chat.mjs';
 import { decodeWire, LINO_BINARY, LINO_TEXT } from '../src/transport/lino.js';
+import { DISCOVERY_PATH } from '../src/web/discovery-constants.js';
 
 const policyResponse = (page, method) =>
   page.waitForResponse(
@@ -76,8 +77,8 @@ const verifyLinoPreference = async ({ page, base }) => {
   await policy.locator('[data-browser-status="saved"]').waitFor();
 
   const reload = policyResponse(page, 'GET');
-  const discovery = page.waitForResponse((response) =>
-    response.url().endsWith('/api/status?probe=1')
+  const discovery = page.waitForResponse(
+    (response) => response.url() === `${base}${DISCOVERY_PATH}`
   );
   await page.reload();
   await assertRepresentation(await discovery, LINO_BINARY);
@@ -217,6 +218,19 @@ const verifyArchiveUpload = async (page, type) => {
 };
 
 await finish(async () => {
+  // WebKit can reject a probe before it reaches Playwright's routing layer.
+  await page.addInitScript(
+    ({ origin, probe }) => {
+      const request = globalThis.fetch.bind(globalThis);
+      globalThis.fetch = (target, options) =>
+        typeof target === 'string' &&
+        target.endsWith(probe) &&
+        new URL(target, origin).origin !== origin
+          ? Promise.resolve(new globalThis.Response(null, { status: 503 }))
+          : request(target, options);
+    },
+    { origin: base, probe: DISCOVERY_PATH }
+  );
   if (process.env.LINO_HTTP_ONLY !== '1') {
     await verifyBrowserPolicies();
   }

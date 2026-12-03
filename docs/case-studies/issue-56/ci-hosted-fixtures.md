@@ -57,6 +57,14 @@ The [December 3 hosted run](https://github.com/link-foundation/meta-sovereign/ac
 
 The desktop and send regressions pass 33 focused cases in each of Node, Deno and Bun. The browser regressions use a synthetic archive and mock messenger transport. [LinkedIn comparison](question-linkedin-links.md#long-destinations-at-phone-width) [Evidence archive](data/ci-fixtures-1350f87f.tar.gz) · [File hashes](data/ci-fixtures-1350f87f.tar.sha256.json)
 
+## WebKit discovery and manual-login slot selection
+
+Two scenarios failed in the [macOS WebKit shard 4 on `1350f87f`](https://github.com/link-foundation/meta-sovereign/actions/runs/47196344046/job/144578758583). At lines 1135–1138, WebKit rejected discovery probes to other loopback endpoints before Playwright request interception could isolate them. The browser-preferences fixture now supplies unavailable responses to those probes in the test page and waits for the real, successful discovery response from its own server. The test still checks the binary Lino request, response and saved value after reload.
+
+At lines 1187–1214, the manual-login fixture opened the default `jobs` slot while it was selecting `manual-account`. The scenario now waits for the initial status and the successful status request for `manual-account` before opening the browser. It then asserts that the native opener received that slot and that Settings and Operator can focus the exact window without private reads, writes or submits.
+
+The discovery failure also reproduced on Linux WebKit with request interception alone. The earlier manual-login case passed there, so the slot mismatch is evidenced by the hosted run. Both corrected scenarios pass in Linux Chromium and WebKit. [Evidence archive](data/ci-webkit-navigation-1350f87f.tar.gz) · [File hashes](data/ci-webkit-navigation-1350f87f.tar.sha256.json)
+
 ## Remote runner fixture paths on Windows
 
 The Windows Deno shard on `b3a1ffeb` rejected a native temporary path in the server runner profile. The profile correctly requires POSIX paths for the SSH host, so the API returned 503 and the preparation tests failed during profile validation. The fixture now supplies a POSIX destination and translates that exact destination to its owned temporary checkout only at the simulated transport. Graph verification still starts real Node. The native installation cases require POSIX ownership and permission checks and run on POSIX hosts. Windows still runs the graph, profile, API and Docker contract checks. The local verification passes 19 Node checks and 16 Deno checks with three substeps. [CI failure](https://github.com/link-foundation/meta-sovereign/actions/runs/47180322290/job/144524203152) · [Evidence archive](data/ci-platform-fixtures-b3a1ffe.tar.gz) · [File hashes](data/ci-platform-fixtures-b3a1ffe.tar.sha256.json)
