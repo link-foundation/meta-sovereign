@@ -404,10 +404,10 @@ export const createApplicationCommands = ({
                     }),
                     requestId: args['request-id'],
                   };
-        const vacancyCacheDir = await vacancyArchiveConfiguration(
-          args,
-          applicationConfiguration
-        );
+        const vacancyCacheDir =
+          operation === 'application' || operation === 'application-batch'
+            ? await vacancyArchiveConfiguration(args, applicationConfiguration)
+            : undefined;
         const storeDir = args.store ?? defaultStoreDir();
         const store = await openStore(storeDir);
         const forms =
