@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { applicationNativeFixture } from '../../../experiments/issue-56/application-native-fixture.mjs';
 import { applicationPanelBrowser } from './application-panel-browser.mjs';
-import { nativeApplicationForm } from './application-native-request.mjs';
+import {
+  nativeApplicationForm,
+  nativeApplicationSubmission,
+} from './application-native-request.mjs';
 import { applicationInput } from '../../../experiments/issue-56/application-fixture.mjs';
 
 export const verifyNativeApplicationPopup = async (
@@ -100,10 +103,10 @@ export const verifyNativeApplicationPopup = async (
     await panel
       .locator('[data-application-delivery="provider-confirmed"]')
       .waitFor();
-    assert.equal(
-      await recovered.evaluate(() => globalThis.applicationAttempts),
-      1
-    );
+    assert.deepEqual(await nativeApplicationSubmission(recovered), {
+      attempts: 1,
+      letter: 'Actual edited owner letter.',
+    });
     await controls.close(recovered);
     return {
       originalEntry: 1,
