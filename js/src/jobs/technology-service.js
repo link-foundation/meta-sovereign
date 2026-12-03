@@ -60,6 +60,7 @@ export const createTechnologyService = ({
   store,
   artifactRoot,
   run,
+  runApplicationReview,
   cvPrepare = {},
 }) => ({
   ...createCvWorkplaceReviewService({
@@ -74,6 +75,10 @@ export const createTechnologyService = ({
     artifactRoot,
     readVacancies: async () => (await storedVacancies(store)).entries,
     write: (operation) => acknowledgedWrite(store, run, operation),
+    writeApproval: (operation, input) =>
+      input.applicationExport === undefined
+        ? acknowledgedWrite(store, run, operation)
+        : runApplicationReview(operation, input),
     read: (operation) => acknowledgedRead(store, operation),
   }),
   'technology-catalog': () =>

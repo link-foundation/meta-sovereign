@@ -232,7 +232,20 @@ const createWorkspaceVacancyService = ({
       ),
     ...createVacancyChoiceService({ store, run }),
     ...createVacancySkipService({ store, run }),
-    ...createTechnologyService({ store, artifactRoot, run, cvPrepare }),
+    ...createTechnologyService({
+      store,
+      artifactRoot,
+      run,
+      cvPrepare,
+      runApplicationReview: async (operation, input) => {
+        const scope = await exports.approvalScope(input);
+        return acknowledgedWrite(
+          store,
+          (task) => run(task, 'application', scope),
+          operation
+        );
+      },
+    }),
     ...createCvWatchService({ store, run, ...cvWatch }),
     ...createCvPublicationService({
       store,

@@ -7,6 +7,7 @@ import {
   invalidResumeExport,
 } from './resume-export-result.js';
 import { jobsFailure } from './options.js';
+import { technologyFailure } from './technology-catalog.js';
 
 const jobId = (id) => `jobs-resume-request:${resumeExportRequestId(id)}`;
 const validTotals = (raw) =>
@@ -43,7 +44,15 @@ const refreshReceipt = (raw) => {
       /^[a-f0-9]{64}$/u.test(receipt.fingerprint ?? '')
     ) {
       return {
-        reviewRefresh: { state: 'rebuilt', fingerprint: receipt.fingerprint },
+        reviewRefresh: {
+          state: 'rebuilt',
+          fingerprint: receipt.fingerprint,
+          ...(receipt.applicationRequestId !== undefined && {
+            applicationRequestId: resumeExportRequestId(
+              receipt.applicationRequestId
+            ),
+          }),
+        },
       };
     }
     if (
@@ -88,9 +97,15 @@ export const resumeExportJob = (raw) => {
   };
 };
 
-const rebuildReview = async (rebuild, results) => {
+const rebuildReview = async (rebuild, results, application) => {
   try {
-    return { state: 'rebuilt', fingerprint: await rebuild(results) };
+    return {
+      state: 'rebuilt',
+      fingerprint: await rebuild(results),
+      ...(application && {
+        applicationRequestId: application.applicationRequestId,
+      }),
+    };
   } catch (error) {
     const code = /^jobs-[a-z\d-]+$/u.test(error?.code ?? '')
       ? error.code
@@ -125,7 +140,11 @@ export const createResumeExportControl = ({
       );
     }
     const job = resumeExportJob(raw);
-    const { waitingForLogin: _waitingForLogin, ...settled } = job;
+    const {
+      waitingForLogin: _waitingForLogin,
+      reviewRefresh: _reviewRefresh,
+      ...settled
+    } = job;
     if (uncertain.has(requestId)) {
       return {
         ...settled,
@@ -234,7 +253,11 @@ export const createResumeExportControl = ({
         signal.throwIfAborted();
         requireExportPair(pair, job.results, job.total, true);
         if (rebuild) {
-          job.reviewRefresh = await rebuildReview(rebuild, job.results);
+          job.reviewRefresh = await rebuildReview(
+            rebuild,
+            job.results,
+            application
+          );
         }
         job.state = 'completed';
       } catch (error) {
@@ -244,7 +267,12 @@ export const createResumeExportControl = ({
           : 'jobs-export-unavailable';
       }
       delete job.waitingForLogin;
-      await save();
+      try {
+        await save();
+      } catch (error) {
+        uncertain.add(requestId);
+        throw error;
+      }
     });
     owned.task = task;
     task.catch(rejected).finally(() => {
@@ -257,6 +285,42 @@ export const createResumeExportControl = ({
   return {
     status,
     start: (input) => enqueue(() => start(input)),
+    approvalScope: async ({ applicationExport, fingerprint, browserSlot }) => {
+      const requestId = resumeExportRequestId(applicationExport);
+      const id = jobId(requestId);
+      const raw = await store.get(id);
+      if (
+        raw?.version !== 1 ||
+        raw.id !== id ||
+        raw.state !== 'completed' ||
+        typeof raw.signature !== 'string'
+      ) {
+        throw technologyFailure('conflict');
+      }
+      if (current?.requestId === requestId) {
+        await current.task;
+      }
+      const { reviewRefresh } = await status({ requestId });
+      if (
+        reviewRefresh?.state !== 'rebuilt' ||
+        !reviewRefresh.applicationRequestId ||
+        reviewRefresh.fingerprint !== fingerprint
+      ) {
+        throw technologyFailure('conflict');
+      }
+      const options = resumeExportOptions(JSON.parse(raw.signature));
+      if (
+        !options.applicationPreparation ||
+        options.browserSlot !== (browserSlot ?? 'jobs')
+      ) {
+        throw technologyFailure('conflict');
+      }
+      const scope = await openApplicationEditor.scope(options);
+      if (scope.applicationRequestId !== reviewRefresh.applicationRequestId) {
+        throw technologyFailure('conflict');
+      }
+      return scope;
+    },
     cancel: (input) =>
       enqueue(async () => {
         const requestId = resumeExportRequestId(input.requestId);

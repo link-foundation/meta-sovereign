@@ -81,7 +81,7 @@ export const useCvTechnologyReview = ({
           current
         );
       }),
-    save: () =>
+    save: (applicationExport) =>
       run('technology-review-save', async () => {
         const current = generation.current;
         return accept(
@@ -89,6 +89,7 @@ export const useCvTechnologyReview = ({
             browserSlot,
             fingerprint: review.fingerprint,
             selected,
+            ...(applicationExport && { applicationExport }),
           }),
           current
         );

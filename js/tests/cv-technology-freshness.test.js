@@ -154,6 +154,52 @@ for (const type of [LINO_TEXT, LINO_BINARY]) {
           assert.equal(job.value.waitingForLogin, undefined);
           assert.equal(job.value.reviewRefresh.state, 'rebuilt');
           assert.equal(
+            job.value.reviewRefresh.applicationRequestId,
+            opened.requestId
+          );
+          const fingerprint = job.value.reviewRefresh.fingerprint;
+          const selected = ['ru:about'];
+          const scope = {
+            fingerprint,
+            selected,
+            applicationExport: job.value.requestId,
+          };
+          for (const invalid of [
+            { ...scope, applicationExport: 'other-export' },
+            { ...scope, fingerprint: f.review.fingerprint },
+          ]) {
+            const refusal = await wirePost(
+              base,
+              'technology-review-save',
+              invalid,
+              type
+            );
+            assert.equal(refusal.status, 409);
+          }
+          const approved = await wirePost(
+            base,
+            'technology-review-save',
+            scope,
+            type
+          );
+          assert.equal(approved.status, 200);
+          assert.equal(approved.value.review.previousFingerprint, fingerprint);
+          assert.deepEqual(approved.value.review.selected, selected);
+          const replay = await wirePost(
+            base,
+            'technology-review-save',
+            scope,
+            type
+          );
+          assert.deepEqual(replay, approved);
+          const replacedSelection = await wirePost(
+            base,
+            'technology-review-save',
+            { ...scope, selected: ['en:about'] },
+            type
+          );
+          assert.equal(replacedSelection.status, 409);
+          assert.equal(
             (
               await api.vacancyApplicationStatus({
                 url: opened.url,

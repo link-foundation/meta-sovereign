@@ -120,6 +120,7 @@ export const createCvTechnologyService = ({
   artifactRoot,
   readVacancies,
   write,
+  writeApproval,
   read,
 }) => ({
   'technology-review-stored': (input) =>
@@ -150,17 +151,27 @@ export const createCvTechnologyService = ({
       return save(store, next);
     }),
   'technology-review-save': (input) =>
-    write(async (signal) => {
+    writeApproval(async (signal) => {
       const browserSlot = browserName(input.browserSlot ?? 'jobs');
       const { review } = await storedReview(store, { browserSlot });
       const catalog = await storedTechnologyCatalog(store);
+      const scoped = input.applicationExport !== undefined;
+      const replay =
+        scoped &&
+        review?.status === 'reviewed' &&
+        review.previousFingerprint === input.fingerprint;
       if (
         !review ||
-        review.fingerprint !== input.fingerprint ||
+        (!replay &&
+          (review.fingerprint !== input.fingerprint ||
+            (scoped && review.status !== 'draft'))) ||
         catalog.revision !== review.catalog.revision ||
         !Array.isArray(input.selected) ||
         !input.selected.length ||
-        review.report.blockers.length
+        review.report.blockers.length ||
+        (replay &&
+          JSON.stringify(review.selected.slice().sort()) !==
+            JSON.stringify(input.selected.slice().sort()))
       ) {
         throw technologyFailure('conflict');
       }
@@ -177,6 +188,12 @@ export const createCvTechnologyService = ({
       ) {
         throw technologyFailure('conflict');
       }
+      if (replay) {
+        return confirmedCvTechnologyReview(
+          { review },
+          { ...input, revision: catalog.revision }
+        );
+      }
       const { fingerprint: _old, ...content } = review;
       const next = await fingerprintTechnologyReview({
         ...content,
@@ -191,5 +208,5 @@ export const createCvTechnologyService = ({
       );
       signal.throwIfAborted();
       return save(store, next);
-    }),
+    }, input),
 });

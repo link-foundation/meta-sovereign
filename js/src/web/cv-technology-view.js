@@ -62,7 +62,13 @@ const Change = ({ change, state, idle, t }) =>
     ]),
     el(CvChangeText, { key: 'text', change, t }),
   ]);
-export const CvTechnologyPlanView = ({ state, catalog, idle, t }) => {
+export const CvTechnologyPlanView = ({
+  state,
+  catalog,
+  idle,
+  applicationExport,
+  t,
+}) => {
   const review = state.review;
   const [changeLimit, setChangeLimit] = useState(10);
   const [evidenceLimit, setEvidenceLimit] = useState(10);
@@ -187,7 +193,7 @@ export const CvTechnologyPlanView = ({ state, catalog, idle, t }) => {
             !state.selected.length ||
             review.report.blockers.length > 0 ||
             review.catalog.revision !== catalog?.revision,
-          onClick: state.save,
+          onClick: () => state.save(applicationExport),
           'data-cv-technology-action': 'save',
         },
         t('cvTechnology.save')

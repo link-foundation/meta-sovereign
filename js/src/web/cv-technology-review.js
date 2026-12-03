@@ -55,11 +55,20 @@ export const CvTechnologyReview = ({ state, t }) => {
     application.resumeAliases?.state === 'review';
   const { exports, chosen, pair, needsRefresh, showRefresh } =
     selectableExports(state);
-  const refreshResult = state.resumeExports?.job?.reviewRefresh;
+  const exportJob = state.resumeExports?.job;
+  const refreshResult = exportJob?.reviewRefresh;
   const showRefreshResult =
     refreshResult?.state === 'rebuilt'
       ? refreshResult.fingerprint === review.review?.fingerprint
       : refreshResult && needsRefresh;
+  const applicationExport =
+    canEditDuringApplication &&
+    refreshResult?.state === 'rebuilt' &&
+    refreshResult.applicationRequestId === application.requestId &&
+    refreshResult.fingerprint === review.review?.fingerprint &&
+    review.review.status === 'draft'
+      ? exportJob.requestId
+      : undefined;
   const exporting = state.resumeExports?.job?.state === 'running';
   const canRefresh =
     canStartResumeExport(state) && review.preparation?.ready && !exporting;
@@ -215,7 +224,11 @@ export const CvTechnologyReview = ({ state, t }) => {
             key: review.review.fingerprint,
             state: review,
             catalog: state.technology.catalog,
-            idle: idle && !needsRefresh && !state.technology.dirty,
+            applicationExport,
+            idle:
+              (idle || Boolean(applicationExport)) &&
+              !needsRefresh &&
+              !state.technology.dirty,
             t,
           })
         : null,
