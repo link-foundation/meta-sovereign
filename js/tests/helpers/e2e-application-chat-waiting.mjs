@@ -5,7 +5,7 @@ import { withNativeApplicationChats } from './application-chats-browser-fixture.
 import { applicationPanelBrowser } from './application-panel-browser.mjs';
 import { applicationRouteApi } from './application-controls.mjs';
 import { nativeApplicationForm } from './application-native-request.mjs';
-import { wirePost } from './vacancy-routes.mjs';
+import { submitBatchApplication } from './application-chat-submit.mjs';
 import { LINO_TEXT } from '../../src/transport/lino.js';
 
 const waitForFirstPass = async (child) => {
@@ -21,26 +21,6 @@ const waitForFirstPass = async (child) => {
     await delay(100);
   }
   assert.fail('The first application chat pass did not settle.');
-};
-
-const acceptSend = async (base, api) => {
-  for (let attempt = 0; attempt < 100; attempt++) {
-    const { application } = await api.vacancyApplicationBatchStatus({});
-    const { url, browserSlot, requestId, revision } = application;
-    const response = await wirePost(
-      base,
-      'application-continue',
-      { url, browserSlot, requestId, revision, step: 'send', confirm: true },
-      LINO_TEXT
-    );
-    if (response.status === 409 && response.value.code === 'jobs-busy') {
-      await delay(100);
-      continue;
-    }
-    assert.equal(response.status, 200, JSON.stringify(response.value));
-    return response.value;
-  }
-  assert.fail('The application writer did not become available.');
 };
 
 const submitWithWaitingChat = async ({ application, chat, base, api }) => {
@@ -68,8 +48,8 @@ const submitWithWaitingChat = async ({ application, chat, base, api }) => {
       { once: true }
     );
   });
-  const sent = await acceptSend(base, api);
-  assert.equal(sent.delivery, 'provider-confirmed');
+  const { application: expected } = await api.vacancyApplicationBatchStatus({});
+  await submitBatchApplication(base, api, expected);
   const watchdog = new AbortController();
   return Promise.race([
     deliveredChat.promise,

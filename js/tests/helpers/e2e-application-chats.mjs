@@ -8,6 +8,7 @@ import { applicationPanelBrowser } from './application-panel-browser.mjs';
 import { applicationRouteApi } from './application-controls.mjs';
 import { nativeApplicationForm } from './application-native-request.mjs';
 import { LINO_TEXT } from '../../src/transport/lino.js';
+import { submitBatchApplication } from './application-chat-submit.mjs';
 
 const stopApplicationChatBatch = async ({ page, button, batch, api, logs }) => {
   const path = '/api/vacancies/application-batch-stop';
@@ -172,7 +173,7 @@ export const verifyNativeApplicationChats = async (
       await controls.panel
         .locator('[data-application-continuation="send"]')
         .waitFor({ timeout: 60000 });
-      let receipt = await api.vacancyApplicationBatchStatus({});
+      const receipt = await api.vacancyApplicationBatchStatus({});
       const pid = receipt.batch.chatWorker.pid;
       assert(pid > 0 && pid !== process.pid);
       const heldChat = parentChoice ? '9' : '8';
@@ -255,16 +256,7 @@ export const verifyNativeApplicationChats = async (
         await shot('phone');
       }
       // Owner-approved native delivery releases the first application only.
-      receipt = await api.vacancyApplicationBatchStatus({});
-      const current = receipt.application;
-      await api.vacancyApplicationContinue({
-        url: current.url,
-        browserSlot: current.browserSlot,
-        requestId: current.requestId,
-        revision: current.revision,
-        step: 'send',
-        confirm: true,
-      });
+      await submitBatchApplication(fixture.base, api, receipt.application);
       await controls.page.waitForFunction(
         () =>
           document.querySelector('[data-application-batch-current]')
