@@ -25,3 +25,9 @@ The CV panel keeps the old selection available for inspection and disables furth
 Run the paired export from the CLI with `vacancies-resume-export --resumes=<russian-hash>,<english-hash> --formats=html`. The two hashes are resolved against the same freshly observed account list before either download. A missing CV refuses the whole selection before any download. The native Chromium route checks exercise a missing hash in text Lino and the selected two downloads in binary Lino. The separate CV browser test uses a stub for the paired export transport, performs a trusted Save in the native editor fixture, and verifies that the new review uses the edited biography. Independent Playwright MCP verifies the same workflow through reload on a 390 px viewport.
 
 [Before refresh controls](../../screenshots/issue-56-cv-refresh-review/before.png) · [Refresh required](../../screenshots/issue-56-cv-refresh-review/refresh-required.png) · [New exports ready](../../screenshots/issue-56-cv-refresh-review/exports-ready.png)
+
+## Vacancy evidence in a new review
+
+Building a review reads the current private vacancy archive and applies the current technology catalog to the saved descriptions and skill tags. A separate technology analysis run is optional. Only spellings with one catalog match enter the review. The previous stored review keeps its fingerprint and evidence when opened for inspection.
+
+Run `node --test --test-concurrency=1 js/tests/cv-technology-review.test.js`. The previous service omitted `Postgres` from a first review and refused to build a new review after the catalog changed while an older analysis existed. The regression checks both cases, a newly saved spelling, and the exclusion of `NPM` as ambiguous. The Chromium CV scenario builds a review with the archive seeded and no standalone analysis receipt. These cases use local artifacts and make no provider requests.

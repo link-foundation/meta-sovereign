@@ -103,6 +103,8 @@ export const verifyCvTechnologies = async (
         await view.locator('[data-cv-technology-plan]').waitFor();
         const { review } = await store.get('jobs-cv-technology-review:jobs');
         assert.deepEqual(review.report.blockers, []);
+        assert.ok(review.observed.some((row) => row.spelling === 'Postgres'));
+        assert.ok(!(await store.get('jobs-technology-analysis:jobs')));
         assert.match(
           await view.textContent(),
           /Keep this final narrative unchanged/u

@@ -32,6 +32,45 @@ const cvFields = (cv) => [
     job.description,
   ]),
 ];
+const vacancyMentions = (scan, { description, skills }) => [
+  ...scan(description, 'description', true),
+  ...skills.flatMap((skill, index) => scan(skill, `skills.${index}`)),
+];
+
+export const observedVacancySpellings = ({ catalog, vacancies, signal }) => {
+  const scan = technologyMatcher(catalog.entries);
+  const observed = new Map();
+  let scanned = 0;
+  let count = 0;
+  for (const vacancy of vacancies) {
+    signal.throwIfAborted();
+    scanned += vacancy.skills.reduce(
+      (size, skill) => size + skill.length,
+      vacancy.description.length
+    );
+    if (scanned > 4 * 1024 * 1024) {
+      throw technologyFailure('limit');
+    }
+    const mentions = vacancyMentions(scan, vacancy);
+    count += mentions.length;
+    if (mentions.length > 2000 || count > 10000) {
+      throw technologyFailure('limit');
+    }
+    for (const { candidates, spelling } of mentions) {
+      if (candidates.length === 1) {
+        const [canonical] = candidates;
+        observed.set(JSON.stringify([canonical, spelling]), {
+          canonical,
+          spelling,
+        });
+      }
+    }
+    if (observed.size > 2048) {
+      throw technologyFailure('limit');
+    }
+  }
+  return [...observed.keys()].sort().map((key) => observed.get(key));
+};
 const compare = (mentions, evidence, catalog, skills) => {
   const known = terms(evidence);
   const required = terms(
@@ -112,12 +151,7 @@ export const analyzeTechnologies = async ({
   let totalMentions = evidence.length;
   for (const snapshot of snapshots) {
     signal?.throwIfAborted();
-    const mentions = [
-      ...scan(snapshot.description, 'description', true),
-      ...snapshot.skills.flatMap((skill, index) =>
-        scan(skill, `skills.${index}`)
-      ),
-    ];
+    const mentions = vacancyMentions(scan, snapshot);
     totalMentions += mentions.length;
     if (mentions.length > 2000 || totalMentions > 10000) {
       throw technologyFailure('limit');

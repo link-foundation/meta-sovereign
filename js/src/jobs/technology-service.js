@@ -72,6 +72,7 @@ export const createTechnologyService = ({
   ...createCvTechnologyService({
     store,
     artifactRoot,
+    readVacancies: async () => (await storedVacancies(store)).entries,
     write: (operation) => acknowledgedWrite(store, run, operation),
     read: (operation) => acknowledgedRead(store, operation),
   }),

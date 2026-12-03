@@ -5,6 +5,7 @@
 - [x] Record the isolated Chromium and Playwright MCP results. See [draft Save verification](cv-prepare-observation.md).
 - [x] Refuse binding old or mixed bilingual artifacts after a confirmed Save. Verify fresh exports, no attach on refusal, and a readable historical review.
 - [x] Export the exact selected pair in one owned job and recover the new receipts after reload. Keep the saved review read-only until the owner builds a fresh draft.
+- [x] Derive alias spellings from the current private vacancy archive and catalog when building the bilingual review. Verify fresh archive changes and exclude ambiguous spellings.
 - [ ] Check the exact hosted revision and complete the application-driven alias orchestration and authenticated provider verification.
 
 ### 2026-12-03 HeadHunter private vacancy archive directory (HH03)

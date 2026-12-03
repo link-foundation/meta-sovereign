@@ -9,7 +9,7 @@ import {
   requireFreshBilingualSources,
   verifiedTechnologyCv,
 } from './technology-cv.js';
-import { confirmedTechnologyAnalysis } from './technology-result.js';
+import { observedVacancySpellings } from './technology-analysis.js';
 import { buildCvTechnologyReview } from './cv-technology-review.js';
 import {
   confirmedCvTechnologyReview,
@@ -28,31 +28,6 @@ const storedReview = async (store, input) => {
     throw technologyFailure('cache');
   }
   return confirmedCvTechnologyReview({ review: row.review }, { browserSlot });
-};
-const observedSpellings = async (store, browserSlot, revision) => {
-  const row = await store.get(`jobs-technology-analysis:${browserSlot}`);
-  if (!row) {
-    return [];
-  }
-  const { analysis } = await confirmedTechnologyAnalysis({
-    analysis: row.analysis,
-  });
-  if (
-    analysis.resume.browserSlot !== browserSlot ||
-    analysis.catalogRevision !== revision
-  ) {
-    throw technologyFailure('conflict');
-  }
-  const observed = analysis.statistics.flatMap((term) =>
-    term.spellings.map((item) => ({
-      canonical: term.canonical,
-      spelling: item.value,
-    }))
-  );
-  if (observed.length > 2048) {
-    throw technologyFailure('limit');
-  }
-  return observed;
 };
 const currentSources = async (options, input) => {
   if (!Array.isArray(input.exports) || input.exports.length !== 2) {
@@ -79,6 +54,7 @@ const currentSources = async (options, input) => {
 export const createCvTechnologyService = ({
   store,
   artifactRoot,
+  readVacancies,
   write,
   read,
 }) => {
@@ -115,11 +91,11 @@ export const createCvTechnologyService = ({
           { store, artifactRoot },
           { ...input, browserSlot }
         );
-        const observed = await observedSpellings(
-          store,
-          browserSlot,
-          catalog.revision
-        );
+        const observed = observedVacancySpellings({
+          catalog,
+          vacancies: await readVacancies(),
+          signal,
+        });
         const report = buildCvTechnologyReview({ sources, catalog, observed });
         signal.throwIfAborted();
         return save(

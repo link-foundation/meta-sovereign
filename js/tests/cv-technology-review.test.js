@@ -383,29 +383,61 @@ test('catalog changes and duplicate or same-language selections preserve the las
     );
   });
 });
-test('cached vacancy spelling evidence reaches each relevant position and remains catalog-bound', async () => {
-  await withCvTechnologyFixture(async ({ service, input, catalog }) => {
-    await service['technology-analyze']({
-      ...input.exports[1],
-      browserSlot: 'jobs',
-      revision: catalog.revision,
-    });
+test('bilingual review derives current spellings directly from the saved vacancies', async () => {
+  await withCvTechnologyFixture(async ({ service, input, store }) => {
     const { review } = await service['technology-review'](input);
     assert.ok(review.observed.some((row) => row.spelling === 'Postgres'));
-    for (const change of review.report.changes.filter((row) =>
-      row.field.startsWith('jobs.')
-    )) {
-      assert.match(change.after, /PostgreSQL \(Postgres\)/u);
-    }
-    const changed = await service['technology-catalog-save']({
-      ...catalog,
-      entries: catalog.entries.filter((row) => row.canonical !== 'Docker'),
-    });
-    await assert.rejects(
-      service['technology-review']({ ...input, revision: changed.revision }),
-      { code: 'jobs-technology-conflict' }
+    assert.equal(
+      review.observed.some((row) => row.spelling === 'NPM'),
+      false
     );
+    assert.ok(!(await store.get('jobs-technology-analysis:jobs')));
   });
+});
+
+test('cached vacancy spelling evidence reaches each relevant position and remains catalog-bound', async () => {
+  await withCvTechnologyFixture(
+    async ({ service, input, catalog, store, rows }) => {
+      await service['technology-analyze']({
+        ...input.exports[1],
+        browserSlot: 'jobs',
+        revision: catalog.revision,
+      });
+      const { review } = await service['technology-review'](input);
+      assert.ok(review.observed.some((row) => row.spelling === 'Postgres'));
+      for (const change of review.report.changes.filter((row) =>
+        row.field.startsWith('jobs.')
+      )) {
+        assert.match(change.after, /PostgreSQL \(Postgres\)/u);
+      }
+      const updatedVacancy = rows.find((row) =>
+        row.id.startsWith('assignment-vacancy:')
+      );
+      await store.put({
+        ...updatedVacancy,
+        skills: [...updatedVacancy.skills, 'POSTGRES'],
+      });
+      const changed = await service['technology-catalog-save']({
+        ...catalog,
+        entries: catalog.entries.filter((row) => row.canonical !== 'Docker'),
+      });
+      const newer = await service['technology-review']({
+        ...input,
+        revision: changed.revision,
+      });
+      assert.equal(newer.review.catalog.revision, changed.revision);
+      assert.equal(
+        newer.review.observed.some((row) => row.canonical === 'Docker'),
+        false
+      );
+      assert.ok(
+        newer.review.observed.some((row) => row.spelling === 'Postgres')
+      );
+      assert.ok(
+        newer.review.observed.some((row) => row.spelling === 'POSTGRES')
+      );
+    }
+  );
 });
 test('Stop drains an issued durable local write before releasing shared ownership', async () => {
   await withCvTechnologyFixture(async ({ service, input, store }) => {
