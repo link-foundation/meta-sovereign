@@ -90,7 +90,7 @@ export const wallPolicy = createVkPersonalSettings('wall', {
   }),
   defaults: {
     enabled: false,
-    everyMinutes: 60,
+    everyMinutes: 9,
     limit: 10,
     cooldownDays: 1,
     communities: '',

@@ -86,8 +86,11 @@ before enabling an automation. Objects use named references as in the example.
 | `wall`                | `limit`, `cooldownDays`, `communities`, `messages`, `marker`, `attachments`, `restrictedCommunities`, `restrictedMessage`, `replaceOwned`, `activeAvatar`, `randomAttachment`, `holdAnyVisible`, `priorityIds` |
 | `birthday`            | `limit`, `scanLimit`, `timeZone`, `messages`, `stickers`, `attachments`, `onlineOnly`, `priorityIds`                                                                                                           |
 
-Other intervals are 1–1440 minutes. The same native validation, limits and refusal
-rules apply as in the automation controls. In particular, wall invitations need
+The other intervals accept 1–1440 minutes. Fresh workspaces default to 14 minutes
+for online status, 20 for friend requests, 30 for deactivated-friend cleanup,
+8 for outgoing requests, 9 for wall invitations and 23 hours for birthday
+greetings. The same native validation, limits and refusal rules apply as in the
+automation controls. In particular, wall invitations need
 configured destinations before enabling and a marker in every invitation text.
 See [friends](VK-FRIEND-REQUESTS.md), [maintenance](VK-FRIEND-MAINTENANCE.md),
 [invitations](VK-COMMUNITY-INVITATIONS.md) and [birthdays](VK-BIRTHDAY-GREETINGS.md).

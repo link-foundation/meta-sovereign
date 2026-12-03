@@ -2,6 +2,10 @@
 'meta-sovereign': minor
 ---
 
+Use the desktop reference intervals for wall invitations and birthday greetings
+in fresh workspaces. Keep all six VK policies paused by default and honor any
+saved schedule (issue #56, VD07).
+
 Prepare and separately confirm a cover letter when a delivered HeadHunter
 vacancy offers an attachment. Keep the application delivery and the
 letter's acknowledged outcome separate across CLI, Lino and CV Sync.

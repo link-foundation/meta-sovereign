@@ -36,6 +36,12 @@ each passed 66 targeted cases. No provider request was made.
 [Evidence](data/vk-legacy-numeric-config.tar.gz)
 [File hashes](data/vk-legacy-numeric-config.tar.sha256.json)
 
+## Fresh workspace intervals
+
+The [pinned desktop defaults](https://github.com/konard/vk-bot-desktop/blob/8fbf3b7c42fd8e995ef137cab9b9653a7dc9b1a1/src/bot/config.js) specify 9 minutes for wall invitations and 23 hours for birthday greetings. At `e47aa545`, the native settings readers returned 60 minutes for both policies on an empty workspace. The same regression confirmed the four other intervals already matched the reference.
+
+The shared readers now return the reference intervals with all six policies paused in an empty workspace. The regression also saves a 60-minute interval for both policies and verifies that the owner values are read back exactly. All 35 focused checks passed in each of Node, Deno and Bun, including the existing CLI and both Lino transport tests. The browser bundle was rebuilt from the corrected shared settings. [Regression](../../../js/tests/automation-defaults.test.js) · [Evidence](data/vk-native-intervals.tar.gz) · [File hashes](data/vk-native-intervals.tar.sha256.json)
+
 ## Implementation and precedence
 
 Optional `automations.vk` file defaults now support `online`, `friends`, `cleanup`,

@@ -319,6 +319,53 @@ const serverOptions = {
 };
 
 test(
+  'fresh workspaces use the six desktop intervals and retain saved schedules',
+  { timeout: 15000 },
+  async () => {
+    const store = createMemoryStore();
+    const readers = {
+      online: readVkOnlineSettings,
+      friends: readVkFriendSettings,
+      cleanup: (store) => readVkMaintenanceSettings(store, 'cleanup'),
+      outgoing: (store) => readVkMaintenanceSettings(store, 'outgoing'),
+      wall: wallPolicy.settings,
+      birthday: vkBirthdaySettings.settings,
+    };
+    const readSettings = async (name) => {
+      const { enabled, everyMinutes } = await readers[name](store);
+      assert.equal(enabled, false, name);
+      return everyMinutes;
+    };
+    const intervals = Object.fromEntries(
+      await Promise.all(
+        Object.keys(readers).map(async (name) => [
+          name,
+          await readSettings(name),
+        ])
+      )
+    );
+    assert.deepEqual(intervals, {
+      online: 14,
+      friends: 20,
+      cleanup: 30,
+      outgoing: 8,
+      wall: 9,
+      birthday: 23 * 60,
+    });
+    for (const [name, policy] of [
+      ['wall', wallPolicy],
+      ['birthday', vkBirthdaySettings],
+    ]) {
+      await policy.save(store, {
+        ...(await policy.settings(store)),
+        everyMinutes: 60,
+      });
+      assert.equal(await readSettings(name), 60);
+    }
+  }
+);
+
+test(
   'actual server exposes all six defaults in both Lino formats and retains owner edits after restart',
   { timeout: 15000 },
   async () => {

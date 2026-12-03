@@ -1,0 +1,15 @@
+{
+  "archive": "vk-native-intervals.tar.gz",
+  "files": {
+    "local/vk-native-intervals-after-bun.log": "eade5b307750903d3ac8c737b5976b19fba082fdae8a3819a5e33cab8e2e926f",
+    "local/vk-native-intervals-after-deno.log": "3bd8d95c02c0876e715312add67d47d79afbb7ca9cb8ae2223eb442739706909",
+    "local/vk-native-intervals-after-node.log": "e67113e353ce7046e4d349aa21fa59b197f7b5b561da2c263a3cf49139619a04",
+    "local/vk-native-intervals-before-node.log": "1e5844096c9c96569c23b06ef77b4b49b94f9bc33d698502086635d086b43c80",
+    "local/vk-native-intervals-build.log": "5e1c166fe69a8e62cd91bff320d43509ac6e35be7b96252d7df9f333b3bcd25e",
+    "local/vk-native-intervals-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "reference/intervals.txt": "993c8620507a012955f4c320dbdf7e5b1c99be66aa48555919ced19babde75eb",
+    "js/src/automation/vk-wall-settings.js": "3caf7c467145b1c8b10a209f00e4538b5b56e360f5e7d333284fa9629ca58a2d",
+    "js/src/automation/vk-birthday-settings.js": "50490dfe1a2a2673cc45f829cfd4f5d2d98693dbd6048c803d062476b667384f",
+    "js/tests/automation-defaults.test.js": "9abeb95857cb189d8e74d86c5fce8f2d1ce79e6338c77b10940b32fb7aa0e796"
+  }
+}

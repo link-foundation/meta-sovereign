@@ -60,7 +60,7 @@ export const vkBirthdaySettings = createVkPersonalSettings('birthday', {
   messageDefaults: { messages: birthdayMessages.join('\n') },
   defaults: {
     enabled: false,
-    everyMinutes: 60,
+    everyMinutes: 23 * 60,
     limit: 10,
     scanLimit: 100,
     timeZone: 'UTC',
