@@ -4,6 +4,7 @@ import {
   mkdtemp,
   mkdir,
   readFile,
+  realpath,
   rm,
   symlink,
   writeFile,
@@ -135,6 +136,11 @@ test(
   async (t) => {
     const f = await fixture(t);
     await f.saved(f.canonical);
+    // Managed editors resolve the workspace before attaching to the Jobs slot.
+    // Match the physical profile even when the temporary workspace has an alias.
+    const workspaceAlias = path.join(f.storeDir, 'workspace-alias');
+    await symlink(f.storeDir, workspaceAlias, 'junction');
+    const sourceProfile = await realpath(f.canonical);
     const cookie = {
       name: 'fixture',
       value: 'synthetic',
@@ -174,7 +180,7 @@ test(
       },
     };
     await withHhAliasEditor({
-      storeDir: f.storeDir,
+      storeDir: workspaceAlias,
       sourceSlot: 'jobs',
       language: 'en',
       hash: 'owned-cv',
@@ -182,7 +188,7 @@ test(
       phase: () =>
         assert.fail('an authenticated fixture cannot wait for login'),
       attach: async ({ profileDir }) => {
-        assert.equal(profileDir, f.canonical);
+        assert.equal(profileDir, sourceProfile);
         return { page: source, detach: async () => detached++ };
       },
       open: async (options) => {
@@ -194,7 +200,7 @@ test(
     assert.equal(launched.slot, 'cv-aliases');
     assert.equal(launched.useCase, 'cv');
     assert.equal(launched.persistent, true);
-    assert.notEqual(launched.profileDir, f.canonical);
+    assert.notEqual(launched.profileDir, sourceProfile);
     assert.equal(detached, 2);
   }
 );

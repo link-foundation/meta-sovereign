@@ -1,5 +1,9 @@
 # Browser fixture and capability assertions
 
+## HeadHunter profile identity across temporary directory aliases
+
+At `b3a1ffeb`, the Deno jobs on macOS and Windows both failed in the managed alias profile fixture. The opener resolves the physical workspace before selecting the source Jobs profile. The mock compared the physical path with the original spelling, threw before cookie collection, and the fixture later failed with an empty cookie handoff. A local temporary directory alias reproduces the same assertion. Comparing the physical profile and entering through a deliberate workspace alias preserves the exact cookie, navigation and cleanup assertions. Eleven focused checks each pass in Node and Deno. [macOS job](https://github.com/link-foundation/meta-sovereign/actions/runs/47180322290/job/144524203356) · [Windows job](https://github.com/link-foundation/meta-sovereign/actions/runs/47180322290/job/144524203152)
+
 The [Checks and release run](https://github.com/link-foundation/meta-sovereign/actions/runs/45171286722) was created at 12:07:18 UTC on November 23, 2026, for `4d0a2f5dd6e7843a1959543ba50f7011b5c1c3a5`. Windows Node, Deno and Bun reported five distinct failed assertions across four files.
 
 | Hosted evidence                                                                                                                                                                                                                                                    | Cause                                                                                                                                                                                             | Correction                                                                                                                                                                 |
