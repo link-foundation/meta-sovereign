@@ -69,6 +69,23 @@ export const enVacancy = {
   'technology.stale':
     'This report used a different catalog revision. Run analysis again to use the saved catalog.',
   'technology.statistics': 'Corpus statistics (distinct vacancies)',
+  'technology.applied': 'Confirmed applications',
+  'technology.requirementCategories': 'Requirement categories',
+  'technology.requirementLines': 'Required lines',
+  'technology.requirementCategory.english': 'English',
+  'technology.requirementCategory.commercialExperience':
+    'Commercial experience',
+  'technology.requirementCategory.education': 'Higher education',
+  'technology.requirementCategory.testing': 'Automated testing',
+  'technology.requirementCategory.microservices': 'Microservices',
+  'technology.requirementCategory.architecture':
+    'System design and architecture',
+  'technology.requirementCategory.distributedSystems': 'Distributed systems',
+  'technology.requirementCategory.algorithms': 'Algorithms and data structures',
+  'technology.requirementCategory.leadership': 'Team leadership',
+  'technology.requirementCategory.review': 'Code review',
+  'technology.requirementCategory.documentation': 'Documentation',
+  'technology.requirementCategory.delivery': 'CI/CD',
   'technology.evidence': 'Resume mention evidence (20 per page)',
   'technology.vacancy': 'Saved vacancy to review',
   'technology.mentioned': 'Mentioned in resume',

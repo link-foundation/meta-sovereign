@@ -204,6 +204,8 @@
 
 - [Telegram contact destinations](telegram-contact-links.md) bring native phone and email entities into the shared answer review, with adapter regressions and before and after browser evidence.
 
+- [Cached vacancy requirement statistics](vacancy-requirement-summary.md) count employer requirements and confirmed applications in the shared report. The CLI, both Lino encodings and the CV view use the same saved evidence.
+
 - [Selection fixture midnight failure](ci-selection-clock.md): the actual hosted screenshot and finite native reproduction identify a date divider inside a clock-dependent adjacent-row sample; fixed UTC fixture data preserves every rendering assertion.
 
 - [Native question link destinations](question-hidden-links.md): actual href-only mutation, bounded full-target capture, fresh review and frozen native actions, with focused parent failures and native/MCP evidence. QA04 remains incomplete.

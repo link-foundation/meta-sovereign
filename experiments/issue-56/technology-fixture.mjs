@@ -39,6 +39,7 @@ export const technologyCv = () => {
 export const technologyFixture = async ({
   cv = technologyCv(),
   receipt = resumeExportReceipt(),
+  vacancies = technologyVacancies(),
 } = {}) => {
   const artifactRoot = await mkdtemp(join(tmpdir(), 'hh-technology-'));
   const store = createMemoryStore();
@@ -63,7 +64,7 @@ export const technologyFixture = async ({
     },
     { id: `jobs-resume-export:jobs:${receipt.hash}`, version: 1, ...receipt },
   ];
-  for (const vacancy of technologyVacancies()) {
+  for (const vacancy of vacancies) {
     rows.push({
       id: `assignment-vacancy:${await modelFingerprint(vacancy.url)}`,
       version: 1,

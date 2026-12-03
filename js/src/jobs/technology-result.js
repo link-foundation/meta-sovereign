@@ -5,6 +5,7 @@ import { resumeHash } from './resume-list.js';
 import { browserName } from '../browser/policy.js';
 import { vacancyContent } from '../assignments/vacancy-content.js';
 import { technologyEvidenceShape } from './technology-shape.js';
+import { vacancyRequirementSummary } from './vacancy-requirement-summary.js';
 
 const digest = (value) =>
   typeof value === 'string' && /^[a-f0-9]{64}$/u.test(value);
@@ -70,6 +71,15 @@ export const confirmedTechnologyAnalysis = async (value, input) => {
     ) {
       throw technologyFailure('unconfirmed');
     }
+  }
+  if (
+    analysis.requirementSummary !== undefined &&
+    (new Set(analysis.vacancies.map((vacancy) => vacancy.url)).size !==
+      analysis.vacancies.length ||
+      JSON.stringify(analysis.requirementSummary) !==
+        JSON.stringify(vacancyRequirementSummary(analysis.vacancies)))
+  ) {
+    throw technologyFailure('unconfirmed');
   }
   const { fingerprint, capturedAt: _capturedAt, ...content } = analysis;
   if (fingerprint !== (await modelFingerprint(content))) {

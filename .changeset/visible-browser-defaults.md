@@ -1371,3 +1371,6 @@ Report observed rejection candidates and recover the original provider receipt.
 
 Preserve Telegram phone and email contact destinations for shared question
 review across Bot API, MTProto and Desktop exports (QA04).
+
+Count confirmed applications and repeated required vacancy lines and categories
+in the shared HeadHunter corpus report (HH03).

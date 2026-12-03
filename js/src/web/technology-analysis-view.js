@@ -4,6 +4,66 @@ import { useDates } from './i18n.js';
 const el = React.createElement;
 const list = (key, values, t) =>
   el('p', { key }, `${t(`technology.${key}`)}: ${values.join(' · ') || '—'}`);
+const RequirementSummary = ({ summary, t }) => {
+  const [offset, setOffset] = useState(0);
+  const end = Math.min(offset + 20, summary.lines.length);
+  return el('div', { 'data-vacancy-requirement-summary': true }, [
+    el(
+      'p',
+      { key: 'applied' },
+      `${t('technology.applied')}: ${summary.applied}`
+    ),
+    list(
+      'requirementCategories',
+      summary.categories.map(
+        ({ value, count }) =>
+          `${t(`technology.requirementCategory.${value}`)} (${count})`
+      ),
+      t
+    ),
+    el('details', { key: 'lines' }, [
+      el('summary', { key: 'heading' }, t('technology.requirementLines')),
+      el(
+        'ul',
+        { key: 'list' },
+        summary.lines
+          .slice(offset, end)
+          .map(({ value, count }) =>
+            el('li', { key: value }, `${value} (${count})`)
+          )
+      ),
+      summary.lines.length > 20
+        ? el('div', { key: 'pages', className: 'row' }, [
+            el(
+              'button',
+              {
+                key: 'prev',
+                type: 'button',
+                disabled: offset === 0,
+                onClick: () => setOffset(offset - 20),
+              },
+              t('vacancy.previous')
+            ),
+            el(
+              'span',
+              { key: 'count', className: 'meta' },
+              `${offset + 1}–${end} / ${summary.lines.length}`
+            ),
+            el(
+              'button',
+              {
+                key: 'next',
+                type: 'button',
+                disabled: end === summary.lines.length,
+                onClick: () => setOffset(end),
+              },
+              t('vacancy.next')
+            ),
+          ])
+        : null,
+    ]),
+  ]);
+};
 const Evidence = ({ analysis, t }) => {
   const [offset, setOffset] = useState(0);
   const evidence = analysis.evidence;
@@ -141,6 +201,13 @@ export const TechnologyAnalysisView = ({ analysis, catalog, t }) => {
           { key: 'summary' },
           `${t('technology.statistics')} (${analysis.vacancies.length})`
         ),
+        analysis.requirementSummary
+          ? el(RequirementSummary, {
+              key: analysis.fingerprint,
+              summary: analysis.requirementSummary,
+              t,
+            })
+          : null,
         ...analysis.statistics.map((item) =>
           el(
             'p',

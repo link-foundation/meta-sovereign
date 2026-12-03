@@ -5,37 +5,57 @@ import {
 
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
 const word = (text) => /[\p{L}\p{N}_+#]/u.test(text);
-const requirement = (line, previous) => {
-  const plain = line.replace(/^\s*[-*•\d.)]+\s*/u, '').trim();
-  if (
-    /^(?:requirements?|required|must have|what you bring|требования|обязательно|ожидаем|необходимо)(?=$|[\s:—-])/iu.test(
-      plain
-    )
-  ) {
-    return 'required';
+const headings = [
+  [
+    'required',
+    /^(?:requirements?|required|qualifications|must[ -]have|what you (?:bring|need)|(?:основные )?требования|обязательно|ожидаем|необходимо)(?=$|[\s:：—-])/iu,
+  ],
+  [
+    'preferred',
+    /^(?:preferred|nice[ -]to[ -]have|bonus|desirable|будет плюсом|желательно|преимуществом)(?=$|[\s:：—-])/iu,
+  ],
+  [
+    'unspecified',
+    /^(?:responsibilities|benefits|(?:what )?we offer|duties|about us|обязанности|условия|мы предлагаем|задачи|о компании)(?=$|[\s:：—-])/iu,
+  ],
+];
+const unbullet = (line) =>
+  line.replace(/^\s*(?:[-–*•]\s*|\d+[.)]\s+)?/u, '').trim();
+const requirementHeading = (plain) => {
+  for (const [section, pattern] of headings) {
+    const [heading] = pattern.exec(plain) ?? [];
+    if (heading) {
+      return { section, rest: plain.slice(heading.length).trim() };
+    }
   }
-  if (
-    /^(?:preferred|nice[ -]to[ -]have|bonus|desirable|будет плюсом|желательно|преимуществом)(?=$|[\s:—-])/iu.test(
-      plain
-    )
-  ) {
-    return 'preferred';
-  }
-  if (
-    /^(?:responsibilities|benefits|we offer|duties|обязанности|условия|мы предлагаем|задачи)(?=$|[\s:—-])/iu.test(
-      plain
-    )
-  ) {
-    return 'unspecified';
-  }
-  return previous;
+  return null;
 };
+const requirementSection = (line, previous) =>
+  requirementHeading(unbullet(line))?.section ?? previous;
 const inlineRequirement = (line, section) =>
   /(?:^|[^\p{L}\p{N}_])(?:nice[ -]to[ -]have|preferred|bonus|would be a plus|будет плюсом|желательно)(?=$|[^\p{L}\p{N}_])/iu.test(
     line
   )
     ? 'preferred'
     : section;
+
+/** Classify employer text after explicit headings and keep its original spelling. */
+export const vacancyRequiredLines = (description) => {
+  let section = 'unspecified';
+  const required = [];
+  for (const line of description.split('\n')) {
+    let plain = unbullet(line);
+    const heading = requirementHeading(plain);
+    if (heading && (!heading.rest || /^[:：—]/u.test(heading.rest))) {
+      section = heading.section;
+      plain = heading.rest.replace(/^[:：—]\s*/u, '');
+    }
+    if (plain && inlineRequirement(plain, section) === 'required') {
+      required.push(plain);
+    }
+  }
+  return required;
+};
 const ordinaryBasic = (spelling, following) =>
   spelling === 'Basic' &&
   /^\s+(?:knowledge|understanding|skills?|concepts?|principles?|requirements?|experience)\b/iu.test(
@@ -72,7 +92,7 @@ export const technologyMatcher = (input) => {
     let offset = 0;
     for (const line of text.split('\n')) {
       if (classify) {
-        section = requirement(line, section);
+        section = requirementSection(line, section);
       }
       for (const match of line.matchAll(regex)) {
         const start = match.index;

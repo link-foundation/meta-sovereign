@@ -1,3 +1,10 @@
+### 2026-12-03 Requirement frequencies in the cached HeadHunter report (HH03)
+
+- [x] Compare the pinned vacancy statistics and reproduce the missing corpus counts in the published CV view.
+- [x] Count required lines and categories once per vacancy and include confirmed application evidence through CLI, both Lino encodings and CV.
+- [x] Verify legacy report compatibility, changed-summary refusal, native Chromium and independent phone recovery. [Reproduction and screenshots](vacancy-requirement-summary.md).
+- [ ] Inspect exact-head hosted results and complete the remaining HH03 cache and application-time insight coverage.
+
 ### 2026-12-03 Telegram contact destinations in shared question review (QA04)
 
 - [x] Reproduce missing Bot API, MTProto and Desktop-export contact destinations on the published parent.
