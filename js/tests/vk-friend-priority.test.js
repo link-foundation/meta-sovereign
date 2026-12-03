@@ -139,7 +139,7 @@ test('seed merges owner priorities, clear is acknowledged and neither issues fri
   }
 });
 
-test('only persisted legacy empty and singleton priorities normalize; new writes stay strict', async () => {
+test('persisted legacy priorities normalize only for reads; new writes stay strict', async () => {
   const store = createMemoryStore();
   const defaults = (await loadVkFriends(store)).settings;
   for (const [value, expected] of [
@@ -147,8 +147,14 @@ test('only persisted legacy empty and singleton priorities normalize; new writes
     ['', []],
     [undefined, []],
     [7, [7]],
+    ['7', [7]],
+    [
+      [7, '8'],
+      [7, 8],
+    ],
   ]) {
     await store.put({ id: VK_FRIENDS_JOB, ...defaults, priorityIds: value });
+    const stored = await store.get(VK_FRIENDS_JOB);
     assert.deepEqual(
       (await loadVkFriends(store)).settings.priorityIds,
       expected
@@ -157,8 +163,9 @@ test('only persisted legacy empty and singleton priorities normalize; new writes
       saveVkFriends(store, { ...defaults, priorityIds: value }),
       /priorityIds/
     );
+    assert.deepEqual(await store.get(VK_FRIENDS_JOB), stored);
   }
-  for (const value of ['7', 0, -1, [0], [7, '8']]) {
+  for (const value of [0, -1, [0], [7, 'club8'], [7, 'unresolved']]) {
     await store.put({ id: VK_FRIENDS_JOB, ...defaults, priorityIds: value });
     await assert.rejects(loadVkFriends(store), /priorityIds/);
   }

@@ -1,0 +1,14 @@
+{
+  "archive": "ci-vk-legacy-shards-72fece5e.tar.gz",
+  "files": {
+    "before.log": "e3a84bd58c3fb5fce626a6ee71522c5cfeb9722b43792354e21a45b12156b628",
+    "bun.log": "72080f2252a41dbe953f9dd2d0b1525a320bf72157ab88c584968e7a1fbf405d",
+    "deno.log": "4de74e4ce80d5bf16e62fea58f9d5f15dc2df625f043ec960d7e6c3daedbe44c",
+    "job-144578761434-excerpt.log": "b12e74125f89949dcb8baed6ca9a28ffc956870ac0ef22fe4c9f93b21f1f0e2c",
+    "job-144602369535-excerpt.log": "03b369f2a3478865536c55f9deacc7cb9d96d50263cff58b9e101e25ee075fe6",
+    "job-144602369898-excerpt.log": "7e466a175fc0eb49c36b30b668c35df5562c9a1c72f0072848ff27fd5ee9b4a0",
+    "node.log": "58d208b3238998cfed2b464fa3611ed679f01d3054f0675ed66e76ee1e07b19d",
+    "vk-friend-priority.test.js": "9ac37185250602981221a5a854abd802fa66ce1822ac4167be4893f2de359739",
+    "vk-legacy-catalogs.test.js": "3b1712285dd9b9818edeb3996e1699a38178cfefdd2729114307243d0552697b"
+  }
+}

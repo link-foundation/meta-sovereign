@@ -17,7 +17,9 @@ import {
 
 const cases = [
   [wallPolicy, 'communities', [42, 43], '42,43'],
+  [wallPolicy, 'communities', [-42], '42'],
   [wallPolicy, 'restrictedCommunities', 42, '42'],
+  [wallPolicy, 'restrictedCommunities', [-42], '42'],
   [wallPolicy, 'attachments', ['photo1_2', 'audio-2_3'], 'photo1_2,audio-2_3'],
   [
     wallPolicy,
@@ -126,7 +128,8 @@ test(
   async () => {
     const store = createMemoryStore();
     for (const [policy, patch] of [
-      [wallPolicy, { communities: [-42] }],
+      [wallPolicy, { communities: ['id42'] }],
+      [wallPolicy, { restrictedCommunities: ['unresolved-community'] }],
       [wallPolicy, { communities: {}, enabled: true }],
       [wallPolicy, { messages: ['Missing required marker'] }],
       [vkBirthdaySettings, { stickers: [0] }],
