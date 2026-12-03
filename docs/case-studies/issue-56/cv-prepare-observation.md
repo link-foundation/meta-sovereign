@@ -1,0 +1,15 @@
+# Confirm a reviewed HeadHunter CV draft after Save
+
+Open the CV named in a saved technology review and select **Verify the native Save** before preparing its About text or an exact workplace description. The preparation receipt shows that the draft is ready while the original editor is held for review. Edit the text if needed, then choose Save or Cancel in HeadHunter. The foreground CLI accepts `vacancies-cv-prepare --observe-save=true` and emits the armed and terminal receipts in order.
+
+The observer listens for the trusted native event on the original editor. It reuses HeadHunter's saved CV export and workplace readback verification, compares the actual click-time fields, and records the admitted CV hashes and export digests. The receipt distinguishes the reviewed proposal from text the owner edited before saving. Cancellation, observer shutdown, a closed editor without an observed Save, a changed identity and mismatched readback retain an unconfirmed state. Reload recovers the receipt by request ID. Repeating the same request returns the existing result.
+
+## Reproduction and verification
+
+The parent review could prepare About and report **Draft prepared**. The first automated regression expected `awaiting-save` and got `uncertain` when the service ignored the observation option. The parent Chromium screenshot uses the same reviewed draft on the previous built bundle.
+
+- `js/tests/cv-prepare-owner-save.test.js` verifies admission, duplicate and conflict handling, stored evidence, refusal, cancellation, both Lino encodings and the foreground CLI. The focused run includes the existing CV preparation, cancellation and watch clock tests. Node and Deno each pass 39 checks.
+- `node experiments/issue-56/cv-prepare-observation-browser.mjs` verifies trusted native Save, exact readback after an owner edit, reload recovery and native Cancel through the production bundle. The isolated provider records zero Save clicks and zero export reads before owner action, then one Save and one fresh export. The retained-text path also passes independently through Playwright MCP at 390 px with no page exceptions or panel overflow.
+- [Parent preparation](../../screenshots/issue-56-cv-observe-save/before.png), [awaiting the owner](../../screenshots/issue-56-cv-observe-save/awaiting.png), and [confirmed readback after reload](../../screenshots/issue-56-cv-observe-save/after.png) use the same local reviewed CV and synthetic provider.
+
+HH03 and HH19 retain the remaining pinned bilingual alias orchestration, staged per-field replanning and authenticated verification. Native evidence in this case study comes from an isolated fixture.

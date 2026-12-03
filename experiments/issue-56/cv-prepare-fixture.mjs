@@ -5,6 +5,7 @@ import { createVacancyService } from '../../js/src/jobs/service.js';
 export const cvPrepareFixture = async ({
   selected = ['en:about', 'ru:about'],
   emptyWorkplaces,
+  observeSave,
 } = {}) => {
   const data = await cvTechnologyFixture({ emptyWorkplaces });
   const calls = { attached: 0, detached: 0, prepared: 0 };
@@ -15,6 +16,7 @@ export const cvPrepareFixture = async ({
     calls.prepared++;
   };
   const cvPrepare = {
+    ...(observeSave && { observeSave }),
     attach: async () => {
       calls.attached++;
       return {

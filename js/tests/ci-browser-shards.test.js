@@ -104,6 +104,13 @@ test('durable question deferrals retain an independent mandatory native browser 
   );
 });
 
+test('technology draft Save verification has mandatory native browser coverage', () => {
+  assert.deepEqual(
+    registeredScenarios(registry.filter((name) => name === 'cv-technologies')),
+    ['verifyCvTechnologies', 'verifyCvPreparationObservation']
+  );
+});
+
 test('native application scenarios remain registered once in bounded groups', () => {
   const scenarios = registeredScenarios(
     registry.filter((name) => name.startsWith('job-application'))

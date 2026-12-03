@@ -3,6 +3,7 @@ import {
   cvPrepareResult,
   cvPrepareReply,
   cvPrepareIdentity,
+  cvPreparationActive,
 } from '../jobs/cv-prepare-record.js';
 
 export const createCvPrepareApi = ({ get, report, local }) => ({
@@ -46,9 +47,7 @@ export const createCvPrepareApi = ({ get, report, local }) => ({
       ? await store.get(`jobs-cv-prepare:${requestId}`)
       : null;
     const answer = cvPrepareResult(row ?? null, input);
-    if (
-      ['starting', 'opening', 'preparing'].includes(answer.preparation?.state)
-    ) {
+    if (cvPreparationActive(answer.preparation?.state)) {
       answer.preparation = {
         ...answer.preparation,
         state: 'interrupted',

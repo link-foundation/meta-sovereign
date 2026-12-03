@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { typedFlag } from './lino-args.js';
 import { foregroundResumeExport } from './resume-export-command.js';
 import { technologyCommandInput } from './technology-command.js';
+import { foregroundCvPreparation } from './cv-prepare-command.js';
 import { foregroundCvWatch } from './cv-watch-command.js';
 import { foregroundJobLogin } from './job-login-command.js';
 import { cvTranslationCommandInput } from './cv-translation-command.js';
@@ -29,7 +30,8 @@ const vacancyCommandExit = (operation, result) =>
   (operation === 'resume-export' && result.state !== 'completed') ||
   (operation === 'cv-publish' &&
     !['published', 'unchanged'].includes(result.publication?.state)) ||
-  (operation === 'cv-prepare' && result.preparation?.state !== 'prepared') ||
+  (operation === 'cv-prepare' &&
+    !['prepared', 'saved'].includes(result.preparation?.state)) ||
   (operation === 'cv-translate' && translationIncomplete(result))
     ? 1
     : 0;
@@ -183,6 +185,7 @@ export const createVacancyCommands = ({
                       targetId: args['target-id'],
                       fingerprint: args.fingerprint,
                       changeId: args['change-id'],
+                      observeSave: typedFlag(args, 'observe-save', 'boolean'),
                       recordId: args['record-id'],
                       reviewKind: args['review-kind'],
                       ...(operation === 'cv-prepare' &&
@@ -209,6 +212,11 @@ export const createVacancyCommands = ({
             vacancyCacheDir: vacancyCacheDir ?? options.vacancyCacheDir,
           });
           try {
+            if (operation === 'cv-prepare' && input.observeSave) {
+              const result = await foregroundCvPreparation(service, input, log);
+              log(encodeWire(result));
+              return vacancyCommandExit(operation, result);
+            }
             const result = ['cv-publish', 'cv-publish-plan'].includes(operation)
               ? await foregroundCvPublication(service, operation, input)
               : operation === 'discovery-start'

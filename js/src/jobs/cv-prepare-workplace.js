@@ -113,7 +113,7 @@ export const prepareNativeCvWorkplace = async ({
   if (!(await unchanged(before.description))) {
     throw cvPrepareFailure('draft');
   }
-  await prepareCvControlledText({
+  return prepareCvControlledText({
     page: session.page,
     selector,
     before: before.description,
@@ -134,6 +134,31 @@ export const prepareNativeCvWorkplace = async ({
     check,
     phase,
     settleMs,
+    withPrepared: async () => {
+      traceCvWatch('workplace-prepared', { state: 'prepared' });
+      if (!withPrepared) {
+        return;
+      }
+      const raw = await session.commander.evaluate({
+        fn: readCvEditorDocument,
+        args: [],
+      });
+      check();
+      const after = cvSaveAttempt(raw);
+      if (!sameCvWorkplace({ ...before, description: change.after }, after)) {
+        throw cvPrepareFailure('draft');
+      }
+      const anchor = await session.page
+        .locator('input[name="company"]')
+        .elementHandle();
+      if (!anchor) {
+        throw cvPrepareFailure('draft');
+      }
+      try {
+        return await withPrepared({ raw, after, anchor });
+      } finally {
+        await anchor.dispose();
+      }
+    },
   });
-  traceCvWatch('workplace-prepared', { state: 'prepared' });
 };

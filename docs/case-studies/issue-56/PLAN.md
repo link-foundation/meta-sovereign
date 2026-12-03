@@ -1,3 +1,10 @@
+### 2026-12-03 HeadHunter technology draft native Save verification (HH03 and HH19)
+
+- [x] Reproduce the missing terminal native Save receipt on the previous bundle and through the service.
+- [x] Add an opt-in observer bound to the exact prepared editor. Verify both Lino encodings, the foreground CLI and trusted native operation with fresh export readback and cancellation.
+- [x] Record the isolated Chromium and Playwright MCP results. See [draft Save verification](cv-prepare-observation.md).
+- [ ] Check the exact hosted revision and complete the bilingual alias orchestration and authenticated provider verification.
+
 ### 2026-12-03 HeadHunter private vacancy archive directory (HH03)
 
 - [x] Reproduce the ignored directory configuration in CLI and continued writes to the original workspace.

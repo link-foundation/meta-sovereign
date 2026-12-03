@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { cvPreparationActive } from '../jobs/cv-prepare-record.js';
 
 export const useCvPreparation = ({ api, values, run }) => {
   const [preparation, setPreparation] = useState(null);
@@ -7,14 +8,13 @@ export const useCvPreparation = ({ api, values, run }) => {
   const [ready, setReady] = useState(false);
   const pending = useRef(null);
   const permitted = useRef(false);
+  const cancelling = useRef(null);
   const generation = useRef(0);
   const revision = useRef(0);
   const browserSlot = values.browserSlot;
   const key = `meta-sovereign:cv-preparation:${browserSlot}`;
   const accept = (answer, requestId) => {
-    const terminal = !['starting', 'opening', 'preparing'].includes(
-      answer.preparation?.state
-    );
+    const terminal = !cvPreparationActive(answer.preparation?.state);
     const cancelled = answer.preparation?.state === 'cancelled';
     const known = !requestId || Boolean(answer.preparation);
     setPreparation(answer.preparation);
@@ -57,6 +57,28 @@ export const useCvPreparation = ({ api, values, run }) => {
       generation.current++;
     };
   }, [api, browserSlot]);
+  const observing =
+    preparation?.observeSave === true && cvPreparationActive(preparation.state);
+  useEffect(() => {
+    if (!observing) {
+      return;
+    }
+    let timer;
+    let disposed = false;
+    const poll = async () => {
+      if (preparation.requestId !== cancelling.current) {
+        await load(preparation.requestId).catch(() => {});
+      }
+      if (!disposed) {
+        timer = globalThis.setTimeout(poll, 1000);
+      }
+    };
+    timer = globalThis.setTimeout(poll, 1000);
+    return () => {
+      disposed = true;
+      globalThis.clearTimeout(timer);
+    };
+  }, [api, browserSlot, observing, preparation?.requestId]);
   const prepare = (review, change, options = {}) =>
     run('cv-prepare', async () => {
       if (!permitted.current) {
@@ -83,6 +105,7 @@ export const useCvPreparation = ({ api, values, run }) => {
         ...(options.recordId ? { recordId: options.recordId } : {}),
         ...(options.reviewKind ? { reviewKind: options.reviewKind } : {}),
         ...(options.operation ? { operation: options.operation } : {}),
+        ...(options.observeSave ? { observeSave: true } : {}),
       });
       if (current === generation.current) {
         accept(answer, requestId);
@@ -114,14 +137,21 @@ export const useCvPreparation = ({ api, values, run }) => {
         const read = ++revision.current;
         permitted.current = false;
         setReady(false);
-        const answer = await api.vacancyCvPrepareCancel({
-          browserSlot,
-          requestId,
-        });
-        if (current === generation.current && read === revision.current) {
-          accept(answer, requestId);
+        cancelling.current = requestId;
+        try {
+          const answer = await api.vacancyCvPrepareCancel({
+            browserSlot,
+            requestId,
+          });
+          if (current === generation.current && read === revision.current) {
+            accept(answer, requestId);
+          }
+          return answer;
+        } finally {
+          if (cancelling.current === requestId) {
+            cancelling.current = null;
+          }
         }
-        return answer;
       }),
     reload: () => run('cv-prepare-status', () => load(pending.current)),
   };

@@ -268,9 +268,20 @@ export const enVacancy = {
   'cvWatch.empty': 'No verified owner save has been captured.',
   'cvWatch.loadError':
     'The connection or saved state could not be confirmed. Existing snapshots are retained; reload before starting again.',
+  'cvPrepare.observeSave': 'Verify the native Save',
+  'cvPrepare.awaiting-save':
+    'Draft is ready. Click Save in HeadHunter to confirm the change.',
+  'cvPrepare.verifying': 'Checking the fresh HeadHunter export…',
+  'cvPrepare.saved': 'Save confirmed in a fresh HeadHunter export.',
+  'cvPrepare.retained': 'The reviewed technology text was saved.',
+  'cvPrepare.ownerEdits': 'The export contains your final edits.',
+  'cvPrepare.save-unconfirmed': 'A native Save could not be confirmed.',
+  'cvPrepare.observation-stopped': 'Stopped waiting for a native Save.',
+  'cvPrepare.owner-cancelled': 'You cancelled the draft in HeadHunter.',
+  'cvPrepare.stopObservation': 'Stop waiting',
   'cvPrepare.title': 'Prepare a native CV draft',
   'cvPrepare.hint':
-    'Select a saved About change and open that CV in the existing HH slot. Stop any observation first. Preparation refuses an open editor and leaves Save or Cancel to you. After preparation, start observation before saving if you want verified snapshots.',
+    'Open the matching CV in the HeadHunter browser slot with its editor closed. To confirm your Save in a fresh export, select verification before preparing the draft. You choose Save or Cancel in HeadHunter.',
   'cvPrepare.choose':
     'Save a selected About or workplace description change in the local review first.',
   'cvPrepare.prepare': 'Prepare About',

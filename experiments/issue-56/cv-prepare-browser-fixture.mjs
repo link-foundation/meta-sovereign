@@ -10,6 +10,7 @@ import { vacancyBrowserFixture } from './vacancy-browser-fixture.mjs';
 import { seedHhAboutExperience } from './cv-hh-about-fixture.mjs';
 import { prepareNativeCvAbout } from '../../js/src/jobs/cv-prepare-browser.js';
 import { verifyOwnerCvSave } from '../../js/src/jobs/cv-save-cycle.js';
+import { observeCvPreparationSave } from '../../js/src/jobs/cv-prepare-observation.js';
 import { experienceAutoOptions } from '../../js/src/cv/experience-auto-record.js';
 import { newExperienceReview } from '../../js/src/cv/experience-review-record.js';
 import {
@@ -45,6 +46,7 @@ export const cvPrepareBrowserFixture = async (
   let app;
   let about;
   let acquisitionReads = 0;
+  let exportReads = 0;
   const counters = { attached: 0, detached: 0, navigations: 0 };
   await native.route('**/*', async (route) => {
     const url = new URL(route.request().url());
@@ -58,6 +60,7 @@ export const cvPrepareBrowserFixture = async (
       });
     }
     if (url.pathname === '/resume_converter/resume.txt') {
+      exportReads++;
       const about = await provider.evaluate(() => globalThis.fixtureSavedAbout);
       return route.fulfill({
         contentType: 'text/html; charset=utf-8',
@@ -162,7 +165,20 @@ export const cvPrepareBrowserFixture = async (
                 await progress({ total: 1, result });
               },
             }),
-            cvPrepare: { attach },
+            cvPrepare: {
+              attach,
+              observeSave: (input) =>
+                observeCvPreparationSave({
+                  ...input,
+                  durationMs: 20000,
+                  verify: (attempt) =>
+                    verifyOwnerCvSave({
+                      ...attempt,
+                      pollMs: 50,
+                      verificationMs: 2000,
+                    }),
+                }),
+            },
             cvWatch: {
               attach,
               verification: { pollMs: 50, verificationMs: 1500 },
@@ -193,6 +209,7 @@ export const cvPrepareBrowserFixture = async (
       queue,
       open,
       acquisitionReads: () => acquisitionReads,
+      exportReads: () => exportReads,
       seedReviewAcquisition: async (autoRequestId) => {
         const requestId = 'recover-cv-acquisition';
         const row = newExperienceReview(

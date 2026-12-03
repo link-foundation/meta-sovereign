@@ -242,9 +242,20 @@ export const zhVacancy = {
   'cvWatch.empty': '尚未捕获已验证的所有者保存。',
   'cvWatch.loadError':
     '无法确认连接或保存状态。保留现有快照；再次开始前请重新加载。',
+  'cvPrepare.observeSave': '验证在 HeadHunter 中的保存',
+  'cvPrepare.awaiting-save':
+    '草稿已准备好。请在 HeadHunter 中点击保存以确认更改。',
+  'cvPrepare.verifying': '正在核对 HeadHunter 的最新导出…',
+  'cvPrepare.saved': 'HeadHunter 的最新导出已确认保存。',
+  'cvPrepare.retained': '已保存审核过的技术文本。',
+  'cvPrepare.ownerEdits': '导出包含你的最终修改。',
+  'cvPrepare.save-unconfirmed': '无法确认在 HeadHunter 中的保存。',
+  'cvPrepare.observation-stopped': '已停止等待保存确认。',
+  'cvPrepare.owner-cancelled': '你已在 HeadHunter 中取消草稿。',
+  'cvPrepare.stopObservation': '停止等待',
   'cvPrepare.title': '准备原生简历草稿',
   'cvPrepare.hint':
-    '选择已保存的自我介绍更改，并在现有 HH 槽位中打开该简历。请先停止观察。准备操作会拒绝已打开的编辑器，由你决定保存或取消。若需要经核验的快照，请在保存前开始观察。',
+    '在 HeadHunter 浏览器槽位中打开对应简历，并关闭编辑器。如需通过最新导出确认保存，请在准备草稿前选择验证。在 HeadHunter 中由你选择保存或取消。',
   'cvPrepare.choose': '请先在本地审核中保存所选的自我介绍或工作经历描述更改。',
   'cvPrepare.prepare': '准备自我介绍',
   'cvPrepare.recordId': '现有工作经历记录 ID',

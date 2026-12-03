@@ -1,0 +1,220 @@
+import { randomUUID } from 'node:crypto';
+import { hhExperienceWorkplaceControls } from './cv-experience-workplace-controls.js';
+import { monitorCvSaves } from './cv-watch-monitor.js';
+import { cvSaveAttempt } from './cv-watch-verification.js';
+import { readCvSavedExports } from './cv-watch-export.js';
+import { verifyOwnerCvSave } from './cv-save-cycle.js';
+import { captureWorkplaceBaseline } from './cv-watch-workplace-baseline.js';
+import { publishCvSave } from './cv-watch-publication.js';
+import { cvWatchUrl } from './cv-watch-browser.js';
+import { cvPrepareFailure } from './cv-prepare-record.js';
+
+const sameTarget = (before, after) =>
+  before.kind === after.kind &&
+  (before.kind === 'about'
+    ? before.hash === after.hash
+    : before.recordId === after.recordId);
+
+const watchedDecision = ({ raw, check, capture, finish }) => {
+  let editor;
+  let save;
+  let changed = false;
+  const preventConfirmation = (state = 'save-unconfirmed') => {
+    changed = true;
+    finish({ state });
+  };
+  return {
+    receive({ event, form, formId }) {
+      const sameEditor = Boolean(editor) && editor === formId;
+      const sameUrl = form?.url === raw.url;
+      switch (event) {
+        case `${raw.kind}-opened`:
+          if (!editor && sameUrl) {
+            editor = formId;
+            return capture(form);
+          }
+          break;
+        case 'save':
+          if (!save && sameEditor && sameUrl) {
+            save = cvSaveAttempt(form);
+            finish({ attempt: save });
+          } else {
+            preventConfirmation();
+          }
+          break;
+        case 'overflow':
+          preventConfirmation();
+          break;
+        case 'cancel':
+          preventConfirmation(sameEditor ? 'owner-cancelled' : undefined);
+          break;
+        case `${raw.kind}-closed`:
+          if (!save && sameEditor) {
+            preventConfirmation();
+          }
+          break;
+        case 'edit':
+          if (save) {
+            preventConfirmation();
+          }
+          break;
+      }
+    },
+    relocated() {
+      if (!save) {
+        finish({ state: 'save-unconfirmed' });
+      }
+    },
+    armed: () => Boolean(editor),
+    confirm() {
+      check();
+      if (changed) {
+        throw cvPrepareFailure('draft');
+      }
+    },
+  };
+};
+
+/** The owner is the only sender. Record the values at their trusted native click. */
+export const observeCvPreparationSave = async ({
+  store,
+  options,
+  session,
+  change,
+  prepared,
+  signal,
+  update,
+  readExports = readCvSavedExports,
+  verify = verifyOwnerCvSave,
+  monitor = monitorCvSaves,
+  durationMs = 30 * 60000,
+}) => {
+  const { page } = session;
+  const { raw, after, anchor } = prepared;
+  const check = () => signal.throwIfAborted();
+  const controls = await hhExperienceWorkplaceControls({
+    page,
+    anchor,
+    raw,
+    hash: change.hash,
+    check,
+  });
+  const result = Promise.withResolvers();
+  let baseline;
+  const watcher = watchedDecision({
+    raw,
+    check,
+    capture: async (initial) => {
+      if (initial.kind === 'workplace') {
+        baseline = await captureWorkplaceBaseline({
+          session,
+          store,
+          initial,
+          signal,
+          readExports,
+        });
+      }
+      return true;
+    },
+    finish: result.resolve,
+  });
+  const closed = () => result.resolve({ state: 'save-unconfirmed' });
+  const navigated = (frame) => {
+    if (frame === page.mainFrame()) {
+      watcher.relocated();
+    }
+  };
+  const stopped = () => result.resolve({ state: 'observation-stopped' });
+  let observer;
+  let deadline;
+  try {
+    page.once('close', closed);
+    page.on('framenavigated', navigated);
+    signal.addEventListener('abort', stopped, { once: true });
+    check();
+    observer = await monitor({
+      page,
+      identityKey: controls.identityKey,
+      receive: (value, actualUrl) => {
+        cvWatchUrl(actualUrl);
+        return watcher.receive(value);
+      },
+      failed: closed,
+    });
+    check();
+    if (!watcher.armed()) {
+      throw cvPrepareFailure('draft');
+    }
+    await update({ state: 'awaiting-save' });
+    deadline = globalThis.setTimeout(stopped, durationMs);
+    const decision = await result.promise;
+    if (!decision.attempt) {
+      return decision;
+    }
+    await update({ state: 'verifying' });
+    const attempt = decision.attempt;
+    if (!sameTarget(after, attempt)) {
+      throw cvPrepareFailure('draft');
+    }
+    watcher.confirm();
+    const verified = await verify({
+      session,
+      store,
+      attempt,
+      check: watcher.confirm,
+      signal,
+      readExports,
+      workplaceMembership: baseline?.membership,
+    });
+    watcher.confirm();
+    return await publishConfirmed({
+      store,
+      options,
+      change,
+      attempt,
+      result: verified,
+      check: watcher.confirm,
+    });
+  } finally {
+    globalThis.clearTimeout(deadline);
+    page.off('close', closed);
+    page.off('framenavigated', navigated);
+    signal.removeEventListener('abort', stopped);
+    try {
+      await observer?.stop();
+    } finally {
+      await controls.close();
+    }
+  }
+};
+
+const publishConfirmed = async ({
+  store,
+  options,
+  change,
+  attempt,
+  result,
+  check,
+}) => {
+  let savedAt;
+  await publishCvSave({
+    store,
+    options,
+    result,
+    attemptId: randomUUID(),
+    check,
+    save: (receipt) => {
+      savedAt = receipt.savedAt;
+    },
+  });
+  return {
+    state: 'saved',
+    ownerSave: {
+      savedAt,
+      proposalRetained:
+        (attempt.kind === 'about' ? attempt.about : attempt.description) ===
+        change.after,
+      exports: result.exports.map(({ hash, sha256 }) => ({ hash, sha256 })),
+    },
+  };
+};

@@ -5,7 +5,14 @@ const el = React.createElement;
 const cancelledPreparation = (state) =>
   state.cancellation ??
   (state.preparation?.state === 'cancelled' ? state.preparation : null);
-const WorkplacePreparation = ({ change, review, state, idle, t }) => {
+const WorkplacePreparation = ({
+  change,
+  review,
+  state,
+  observeSave,
+  idle,
+  t,
+}) => {
   const [recordId, setRecordId] = React.useState('');
   return el(
     'div',
@@ -34,7 +41,8 @@ const WorkplacePreparation = ({ change, review, state, idle, t }) => {
           key: 'prepare',
           type: 'button',
           disabled: !idle || !state.ready || !/^\d{1,100}$/u.test(recordId),
-          onClick: () => state.prepare(review, change, { recordId }),
+          onClick: () =>
+            state.prepare(review, change, { recordId, observeSave }),
           'data-cv-prepare-change': change.id,
         },
         t('cvPrepare.description')
@@ -79,6 +87,21 @@ export const PreparationReceipt = ({ result, t }) =>
                   t('cvWorkplace.add')
                 )
               : null,
+          result.ownerSave
+            ? el(
+                'p',
+                {
+                  key: 'verification',
+                  className: 'meta',
+                  'data-cv-prepare-verified': true,
+                },
+                t(
+                  result.ownerSave.proposalRetained
+                    ? 'cvPrepare.retained'
+                    : 'cvPrepare.ownerEdits'
+                )
+              )
+            : null,
           result.code
             ? el('p', { key: 'code', className: 'meta' }, result.code)
             : null,
@@ -88,6 +111,7 @@ export const PreparationReceipt = ({ result, t }) =>
 
 export const CvPreparation = ({ state, review, idle, t }) => {
   const [limit, setLimit] = React.useState(10);
+  const [observeSave, setObserveSave] = React.useState(false);
   const saved = review?.status === 'reviewed';
   const changes = saved
     ? review.report.changes.filter((change) =>
@@ -116,6 +140,19 @@ export const CvPreparation = ({ state, review, idle, t }) => {
           )
         : null,
       !changes.length ? el('p', { key: 'none' }, t('cvPrepare.choose')) : null,
+      changes.length
+        ? el('label', { key: 'observe', className: 'row' }, [
+            el('input', {
+              key: 'checkbox',
+              type: 'checkbox',
+              checked: observeSave,
+              disabled: !idle || !state.ready,
+              'data-cv-prepare-observe-save': true,
+              onChange: (event) => setObserveSave(event.target.checked),
+            }),
+            el('span', { key: 'label' }, t('cvPrepare.observeSave')),
+          ])
+        : null,
       el('div', { key: 'actions', className: 'row' }, [
         ...changes
           .filter((change) => change.field === 'about')
@@ -126,7 +163,7 @@ export const CvPreparation = ({ state, review, idle, t }) => {
                 key: change.id,
                 type: 'button',
                 disabled: !idle || !state.ready,
-                onClick: () => state.prepare(review, change),
+                onClick: () => state.prepare(review, change, { observeSave }),
                 'data-cv-prepare-change': change.id,
               },
               `${t('cvPrepare.prepare')} · ${change.language.toUpperCase()}`
@@ -153,7 +190,11 @@ export const CvPreparation = ({ state, review, idle, t }) => {
                 onClick: state.cancel,
                 'data-cv-prepare-cancel': true,
               },
-              t('cvPrepare.cancel')
+              t(
+                result?.observeSave
+                  ? 'cvPrepare.stopObservation'
+                  : 'cvPrepare.cancel'
+              )
             )
           : null,
       ]),
@@ -166,6 +207,7 @@ export const CvPreparation = ({ state, review, idle, t }) => {
             change,
             review,
             state,
+            observeSave,
             idle,
             t,
           })
@@ -181,13 +223,13 @@ export const CvPreparation = ({ state, review, idle, t }) => {
             t('cvTechnology.moreChanges')
           )
         : null,
-      !state.ready
+      !state.ready && !result?.observeSave
         ? el('p', { key: 'recovery', role: 'status' }, t('cvPrepare.recovery'))
         : null,
-      state.canCancel
+      state.canCancel && !result?.observeSave
         ? el('p', { key: 'cancel-hint' }, t('cvPrepare.cancelHint'))
         : null,
-      state.pendingId
+      state.pendingId && state.pendingId !== result?.requestId
         ? el('p', { key: 'pending', className: 'meta' }, state.pendingId)
         : null,
       cancellation

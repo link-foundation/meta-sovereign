@@ -1,0 +1,235 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { cvPrepareFixture } from '../../experiments/issue-56/cv-prepare-fixture.mjs';
+import { createVacancyCommands } from '../src/cli/vacancy-commands.js';
+import { decodeWire, LINO_BINARY, LINO_TEXT } from '../src/transport/lino.js';
+import { withRoutes, wirePost } from './helpers/vacancy-routes.mjs';
+import { cvPrepareResult } from '../src/jobs/cv-prepare-record.js';
+
+const setup = async (t, observeSave) => {
+  const fixture = await cvPrepareFixture({ observeSave });
+  t.after(() => fixture.close());
+  fixture.prepare(async ({ phase, withPrepared }) => {
+    await phase('preparing');
+    return withPrepared({ raw: { kind: 'about' } });
+  });
+  return { ...fixture, input: { ...fixture.input, observeSave: true } };
+};
+
+test(
+  'technology preparation can wait for an owner Save and report fresh native evidence',
+  { timeout: 5000 },
+  async (t) => {
+    const ownerSave = Promise.withResolvers();
+    const readback = Promise.withResolvers();
+    const f = await setup(t, async ({ change, update, signal }) => {
+      await update({ state: 'awaiting-save' });
+      await Promise.race([
+        ownerSave.promise,
+        new Promise((resolve) =>
+          signal.addEventListener('abort', resolve, { once: true })
+        ),
+      ]);
+      signal.throwIfAborted();
+      await update({ state: 'verifying' });
+      return await Promise.race([
+        readback.promise.then(() => ({
+          state: 'saved',
+          ownerSave: {
+            savedAt: '2026-12-03T12:00:00Z',
+            proposalRetained: true,
+            exports: [{ hash: change.hash, sha256: 'a'.repeat(64) }],
+          },
+        })),
+        new Promise((resolve) =>
+          signal.addEventListener('abort', resolve, { once: true })
+        ),
+      ]);
+    });
+    const result = await f.service['cv-prepare'](f.input);
+    assert.equal(result.preparation.state, 'awaiting-save');
+    assert.equal(result.preparation.providerSaved, false);
+    assert.deepEqual(await f.service['cv-prepare'](f.input), result);
+    await assert.rejects(
+      f.service['cv-prepare']({ ...f.input, observeSave: false }),
+      { code: 'jobs-cv-conflict' }
+    );
+    assert.equal(f.calls.attached, 1);
+    ownerSave.resolve();
+    readback.resolve();
+    const saved = await f.service['cv-prepare-drain'](f.input);
+    assert.equal(saved.preparation.state, 'saved');
+    assert.equal(saved.preparation.providerSaved, true);
+    assert.equal(saved.preparation.ownerSave.proposalRetained, true);
+    assert.equal(
+      saved.preparation.ownerSave.exports[0].hash,
+      saved.preparation.hash
+    );
+    assert.deepEqual(await f.service['cv-prepare-status'](f.input), saved);
+    assert.deepEqual(await f.service['cv-prepare'](f.input), saved);
+    assert.equal(f.calls.attached, 1);
+    assert.equal(f.calls.detached, 1);
+    assert.throws(
+      () =>
+        cvPrepareResult({
+          ...saved.preparation,
+          ownerSave: {
+            ...saved.preparation.ownerSave,
+            exports: [{ hash: 'another-cv', sha256: 'a'.repeat(64) }],
+          },
+        }),
+      { code: 'jobs-cv-state' }
+    );
+  }
+);
+
+const stopOnly = async ({ signal, update }) => {
+  await update({ state: 'awaiting-save' });
+  if (!signal.aborted) {
+    await new Promise((resolve) =>
+      signal.addEventListener('abort', resolve, { once: true })
+    );
+  }
+  return { state: 'observation-stopped' };
+};
+
+for (const type of [LINO_TEXT, LINO_BINARY]) {
+  test(
+    `HTTP observation status and cancellation retain the exact selection in ${type}`,
+    { timeout: 5000 },
+    async (t) => {
+      const f = await setup(t, stopOnly);
+      await withRoutes(async (base) => {
+        const armed = await wirePost(base, 'cv-prepare', f.input, type);
+        assert.equal(armed.status, 200);
+        assert.equal(armed.value.preparation.state, 'awaiting-save');
+        assert.equal(armed.value.preparation.providerSaved, false);
+        const response = await fetch(
+          `${base}/api/vacancies/cv-prepare-status?browserSlot=jobs&requestId=${f.input.requestId}`,
+          { headers: { accept: type } }
+        );
+        assert.equal(response.status, 200);
+        assert.deepEqual(
+          decodeWire(
+            await response.arrayBuffer(),
+            response.headers.get('content-type')
+          ),
+          armed.value
+        );
+        assert.equal(
+          (await fetch(`${base}/api/vacancies/cv-prepare-drain`)).status,
+          404
+        );
+        const cancelled = await wirePost(
+          base,
+          'cv-prepare-cancel',
+          f.input,
+          type
+        );
+        assert.equal(cancelled.status, 200);
+        assert.equal(cancelled.value.preparation.state, 'observation-stopped');
+        assert.equal(cancelled.value.preparation.providerSaved, false);
+        assert.equal(f.calls.detached, 1);
+      }, f.routeOptions);
+    }
+  );
+}
+
+test(
+  'foreground CLI prints the armed receipt and exits after verified owner Save',
+  { timeout: 5000 },
+  async (t) => {
+    const clicked = Promise.withResolvers();
+    const f = await setup(t, async ({ change, update, signal }) => {
+      await update({ state: 'awaiting-save' });
+      if (!signal.aborted) {
+        await Promise.race([
+          clicked.promise,
+          new Promise((resolve) =>
+            signal.addEventListener('abort', resolve, { once: true })
+          ),
+        ]);
+      }
+      signal.throwIfAborted();
+      await update({ state: 'verifying' });
+      return {
+        state: 'saved',
+        ownerSave: {
+          savedAt: '2026-12-03T12:00:00Z',
+          proposalRetained: false,
+          exports: [{ hash: change.hash, sha256: 'b'.repeat(64) }],
+        },
+      };
+    });
+    const output = [];
+    const commands = createVacancyCommands({
+      openStore: async () => f.store,
+      ...f.routeOptions.service,
+    });
+    assert.equal(
+      await commands['vacancies-cv-prepare'](
+        {
+          fingerprint: f.input.fingerprint,
+          'change-id': f.input.changeId,
+          'request-id': f.input.requestId,
+          'observe-save': 'true',
+        },
+        (value) => {
+          const { preparation } = decodeWire(value);
+          output.push(preparation);
+          if (preparation.state === 'awaiting-save') {
+            clicked.resolve();
+          }
+        }
+      ),
+      0
+    );
+    assert.deepEqual(
+      output.map(({ state }) => state),
+      ['awaiting-save', 'saved']
+    );
+    assert.equal(output[1].ownerSave.proposalRetained, false);
+    assert.equal(f.calls.detached, 1);
+  }
+);
+
+test(
+  'stopping an owner Save observation drains the browser and leaves the provider draft unconfirmed',
+  { timeout: 5000 },
+  async (t) => {
+    const f = await setup(t, async ({ signal, update }) => {
+      await update({ state: 'awaiting-save' });
+      await new Promise((resolve) =>
+        signal.addEventListener('abort', resolve, { once: true })
+      );
+      return { state: 'observation-stopped' };
+    });
+    const result = await f.service['cv-prepare'](f.input);
+    assert.equal(result.preparation.state, 'awaiting-save');
+    const stopped = await f.service['cv-prepare-cancel'](f.input);
+    assert.equal(stopped.preparation.state, 'observation-stopped');
+    assert.equal(stopped.preparation.providerSaved, false);
+    assert.equal(f.calls.detached, 1);
+    assert.deepEqual(await f.service['cv-prepare'](f.input), stopped);
+  }
+);
+
+test(
+  'a verification refusal never produces an owner Save receipt',
+  { timeout: 5000 },
+  async (t) => {
+    const f = await setup(t, async ({ update }) => {
+      await update({ state: 'awaiting-save' });
+      await update({ state: 'verifying' });
+      throw Object.assign(new Error('Fresh export did not match'), {
+        code: 'jobs-cv-mismatch',
+      });
+    });
+    await f.service['cv-prepare'](f.input);
+    const closed = await f.service['cv-prepare-drain'](f.input);
+    assert.equal(closed.preparation.state, 'save-unconfirmed');
+    assert.equal(closed.preparation.providerSaved, false);
+    assert.equal(closed.preparation.ownerSave, undefined);
+    assert.equal(closed.preparation.code, 'jobs-cv-mismatch');
+  }
+);

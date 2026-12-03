@@ -19,6 +19,9 @@ export const cvPrepareOptions = (input, { stored = false } = {}) => {
     ? /^(?:ru|en):workplace$/u
     : /^(?:ru|en):(?:about|jobs\.(?:0|[1-9]\d{0,2})\.description)$/u;
   if (
+    (input.observeSave !== undefined &&
+      typeof input.observeSave !== 'boolean') ||
+    (input.observeSave === true && workplace) ||
     (input.reviewKind !== undefined && !workplace) ||
     (input.operation !== undefined &&
       (!workplace ||
@@ -37,15 +40,34 @@ export const cvPrepareOptions = (input, { stored = false } = {}) => {
     fingerprint: input.fingerprint,
     changeId: input.changeId,
     ...(workplace ? { reviewKind: 'workplace' } : {}),
+    ...(input.observeSave ? { observeSave: true } : {}),
     ...(input.operation === 'add' ? { operation: 'add' } : {}),
     ...(input.recordId ? { recordId: input.recordId } : {}),
     ...(input.targetId ? { targetId: input.targetId } : {}),
   };
 };
-const states = [
+const activeStates = [
   'starting',
   'opening',
   'preparing',
+  'awaiting-save',
+  'verifying',
+];
+export const cvPreparationActive = (state) => activeStates.includes(state);
+const completedObservationStates = [
+  'saved',
+  'save-unconfirmed',
+  'observation-stopped',
+  'owner-cancelled',
+];
+const observationStates = new Set([
+  'awaiting-save',
+  'verifying',
+  ...completedObservationStates,
+]);
+const states = [
+  ...activeStates,
+  ...completedObservationStates,
   'prepared',
   'failed',
   'uncertain',
@@ -57,7 +79,7 @@ const preparationHash = (raw) =>
     : resumeHash(raw.hash);
 const validReceipt = (raw) =>
   raw.version === 1 &&
-  raw.providerSaved === false &&
+  raw.providerSaved === (raw.state === 'saved') &&
   Number.isFinite(Date.parse(raw.startedAt)) &&
   Number.isFinite(Date.parse(raw.updatedAt));
 const cancelledPreparation = (raw, input) => {
@@ -66,6 +88,7 @@ const cancelledPreparation = (raw, input) => {
     !validReceipt(raw) ||
     raw.hash !== null ||
     raw.language !== null ||
+    raw.ownerSave !== undefined ||
     raw.code !== 'jobs-cv-cancelled' ||
     ['requestId', 'browserSlot'].some(
       (key) => input[key] !== undefined && input[key] !== identity[key]
@@ -87,11 +110,50 @@ const cancelledPreparation = (raw, input) => {
     },
   };
 };
+const confirmedOwnerSave = (raw) => {
+  const receipt = raw.ownerSave;
+  if (raw.state !== 'saved') {
+    if (receipt !== undefined) {
+      throw cvPrepareFailure('state');
+    }
+    return {};
+  }
+  if (
+    !receipt ||
+    typeof receipt.savedAt !== 'string' ||
+    !Number.isFinite(Date.parse(receipt.savedAt)) ||
+    typeof receipt.proposalRetained !== 'boolean' ||
+    !Array.isArray(receipt.exports) ||
+    !receipt.exports.length ||
+    receipt.exports.length > 100
+  ) {
+    throw cvPrepareFailure('state');
+  }
+  const exports = receipt.exports.map(({ hash, sha256 }) => {
+    if (!/^[a-f0-9]{64}$/u.test(sha256 ?? '')) {
+      throw cvPrepareFailure('state');
+    }
+    return { hash: resumeHash(hash), sha256 };
+  });
+  const hashes = new Set(exports.map(({ hash }) => hash));
+  if (hashes.size !== exports.length || !hashes.has(raw.hash)) {
+    throw cvPrepareFailure('state');
+  }
+  return {
+    ownerSave: {
+      savedAt: receipt.savedAt,
+      proposalRetained: receipt.proposalRetained,
+      exports,
+    },
+  };
+};
+
 const preparedResult = (raw, input) => {
   const options = cvPrepareOptions(raw ?? {}, { stored: true });
   if (
     !validReceipt(raw) ||
     !states.includes(raw.state) ||
+    (observationStates.has(raw.state) && !options.observeSave) ||
     !['ru', 'en'].includes(raw.language) ||
     !raw.changeId.startsWith(`${raw.language}:`) ||
     (raw.code !== null && !/^jobs-[a-z\d-]+$/u.test(raw.code))
@@ -108,7 +170,9 @@ const preparedResult = (raw, input) => {
       'recordId',
       'reviewKind',
     ].some((key) => input[key] !== undefined && input[key] !== options[key]) ||
-    (input.operation !== undefined && input.operation !== raw.operation)
+    (input.operation !== undefined && input.operation !== raw.operation) ||
+    (input.observeSave !== undefined &&
+      input.observeSave !== Boolean(options.observeSave))
   ) {
     throw cvPrepareFailure('state');
   }
@@ -121,7 +185,8 @@ const preparedResult = (raw, input) => {
       language: raw.language,
       state: raw.state,
       code: raw.code,
-      providerSaved: false,
+      providerSaved: raw.providerSaved,
+      ...confirmedOwnerSave(raw),
       startedAt: raw.startedAt,
       updatedAt: raw.updatedAt,
     },

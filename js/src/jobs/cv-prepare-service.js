@@ -2,11 +2,13 @@ import { attachCvWatchBrowser } from './cv-watch-browser.js';
 import { prepareNativeCvAbout } from './cv-prepare-browser.js';
 import { prepareNativeCvWorkplace } from './cv-prepare-workplace.js';
 import { cvPrepareSource } from './cv-prepare-source.js';
+import { observeCvPreparationSave } from './cv-prepare-observation.js';
 import {
   cvPrepareOptions,
   cvPrepareResult,
   cvPrepareFailure,
   cvPrepareIdentity,
+  cvPreparationActive,
 } from './cv-prepare-record.js';
 import { saveTechnologyRecord } from './technology-storage.js';
 import { browserName } from '../browser/policy.js';
@@ -78,9 +80,11 @@ export const createCvPrepareService = ({
   run,
   attach = attachCvWatchBrowser,
   prepare = prepareNativeCvChange,
+  observeSave = observeCvPreparationSave,
 }) => {
   const lane = preparationLane(store);
   let stopped = false;
+  let ownedObservation;
   const enqueue = (operation) => enqueuePreparation(lane, operation);
   const status = async (input) => {
     const browserSlot = browserName(input.browserSlot ?? 'jobs');
@@ -106,8 +110,7 @@ export const createCvPrepareService = ({
     }
     return {
       preparation:
-        ['starting', 'opening', 'preparing'].includes(preparation.state) &&
-        lane.current !== requestId
+        cvPreparationActive(preparation.state) && lane.current !== requestId
           ? {
               ...preparation,
               state: 'interrupted',
@@ -116,9 +119,8 @@ export const createCvPrepareService = ({
           : preparation,
     };
   };
-  const start = async (input) => {
+  const start = async (options, observation) => {
     assertRunning(stopped);
-    const options = cvPrepareOptions(input);
     const previous = await store.get(recordId(options.requestId));
     if (previous) {
       if (previous.state === 'cancelled') {
@@ -146,17 +148,23 @@ export const createCvPrepareService = ({
         updatedAt: startedAt,
         code: null,
       };
-      const save = async (state, code = null) => {
+      const saveState = async ({ state, code = null, ownerSave }) => {
         const next = {
           ...record,
           state,
           code,
+          providerSaved: state === 'saved',
+          ...(ownerSave && { ownerSave }),
           updatedAt: new Date().toISOString(),
         };
-        cvPrepareResult(next);
+        const receipt = cvPrepareResult(next);
         await saveTechnologyRecord(store, next);
         record = next;
+        if (state === 'awaiting-save') {
+          observation.admission.resolve(receipt);
+        }
       };
+      const save = (state, code) => saveState({ state, code });
       let session;
       lane.current = options.requestId;
       try {
@@ -165,7 +173,14 @@ export const createCvPrepareService = ({
           id: `jobs-cv-prepare-latest:${options.browserSlot}`,
           requestId: options.requestId,
         });
-        await run(async (signal) => {
+        await run(async (workerSignal) => {
+          const signal = observation
+            ? globalThis.AbortSignal.any([
+                workerSignal,
+                observation.controller.signal,
+              ])
+            : workerSignal;
+          signal.throwIfAborted();
           const change = await cvPrepareSource(
             { store, artifactRoot },
             options
@@ -179,14 +194,35 @@ export const createCvPrepareService = ({
           try {
             session = await attach(options);
             signal.throwIfAborted();
-            await prepare({
+            const result = await prepare({
               session,
               change,
               check: () => signal.throwIfAborted(),
               phase: save,
+              ...(observation && {
+                withPrepared: (prepared) =>
+                  observeSave({
+                    store,
+                    options,
+                    session,
+                    change,
+                    prepared,
+                    signal,
+                    update: saveState,
+                  }),
+              }),
             });
-            signal.throwIfAborted();
-            await save('prepared');
+            if (observation) {
+              await saveState(
+                result ?? {
+                  state: 'save-unconfirmed',
+                  code: 'jobs-cv-observer',
+                }
+              );
+            } else {
+              signal.throwIfAborted();
+              await save('prepared');
+            }
           } finally {
             try {
               await session?.detach();
@@ -199,7 +235,9 @@ export const createCvPrepareService = ({
         const code = /^jobs-[a-z\d-]+$/u.test(error.code ?? '')
           ? error.code
           : 'jobs-cv-prepare';
-        await save(record.state === 'starting' ? 'failed' : 'uncertain', code);
+        const failed = record.state === 'starting' ? 'failed' : 'uncertain';
+        const watching = ['awaiting-save', 'verifying'].includes(record.state);
+        await save(watching ? 'save-unconfirmed' : failed, code);
       } finally {
         try {
           await session?.detach();
@@ -211,19 +249,81 @@ export const createCvPrepareService = ({
     }
   };
 
+  const admit = async (input) => {
+    const options = cvPrepareOptions(input);
+    const previous = lane.observation;
+    if (previous?.options.requestId === options.requestId) {
+      if (JSON.stringify(previous.options) !== JSON.stringify(options)) {
+        throw cvPrepareFailure('conflict');
+      }
+      await previous.admission.promise;
+      return status(options);
+    }
+    if (!options.observeSave) {
+      return enqueue(() => start(options));
+    }
+    if (previous) {
+      throw cvPrepareFailure('busy');
+    }
+    const observation = {
+      options,
+      controller: new AbortController(),
+      admission: Promise.withResolvers(),
+    };
+    lane.observation = observation;
+    ownedObservation = observation;
+    observation.task = enqueue(() => start(options, observation));
+    void observation.task
+      .then(observation.admission.resolve, observation.admission.reject)
+      .finally(() => {
+        if (lane.observation === observation) {
+          lane.observation = null;
+        }
+        if (ownedObservation === observation) {
+          ownedObservation = undefined;
+        }
+      });
+    return observation.admission.promise;
+  };
+
+  const cancel = async (input) => {
+    const { requestId, browserSlot } = cvPrepareIdentity(input);
+    const observation = lane.observation;
+    if (
+      observation?.options.requestId === requestId &&
+      observation.options.browserSlot === browserSlot
+    ) {
+      observation.controller.abort();
+      await observation.task;
+      return status(input);
+    }
+    return enqueue(() => {
+      assertRunning(stopped);
+      return cancelPreparation({ store, lane, status }, input);
+    });
+  };
+
   return {
     stop: () => {
       stopped = true;
+      ownedObservation?.controller.abort();
       return lane.tail;
     },
     operations: {
-      'cv-prepare': (input) => enqueue(() => start(input)),
-      'cv-prepare-cancel': (input) =>
-        enqueue(() => {
-          assertRunning(stopped);
-          return cancelPreparation({ store, lane, status }, input);
-        }),
+      'cv-prepare': admit,
+      'cv-prepare-cancel': cancel,
       'cv-prepare-status': status,
+      'cv-prepare-drain': async (input) => {
+        const { requestId, browserSlot } = cvPrepareIdentity(input);
+        const observation = lane.observation;
+        if (
+          observation?.options.requestId === requestId &&
+          observation.options.browserSlot === browserSlot
+        ) {
+          await observation.task;
+        }
+        return status(input);
+      },
     },
   };
 };
