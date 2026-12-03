@@ -148,6 +148,8 @@ test(
       );
       const config = `--app-config=${f.file('local')}`;
       const first = invoke(dir, [config]);
+      const started = globalThis.performance.now();
+      let phase = 'configured host readiness';
       const settings = async () => {
         const { port } = await statusWhenReady(dir);
         return readWireResponse(
@@ -170,6 +172,11 @@ test(
         );
       try {
         const initial = await statusWhenReady(dir);
+        if (process.env.MS_LIFECYCLE_DEBUG === '1') {
+          console.error(
+            `[rolling-cli] configured host ready after ${Math.round(globalThis.performance.now() - started)} ms`
+          );
+        }
         assert.equal((await settings()).settings.everyMinutes, 5);
         assert.deepEqual(await appearance(initial.port), {
           theme: 'dark',
@@ -182,6 +189,7 @@ test(
           keep: 7,
           formats: ['text'],
         });
+        phase = 'reuse with unchanged configuration';
         const repeated = await invoke(dir, [config]).ended;
         assert.equal(repeated.code, 0, repeated.output);
         assert.match(repeated.output, /already running/);
@@ -211,6 +219,7 @@ test(
             recoveryFormats: 'binary',
           }
         );
+        phase = 'replacement with changed configuration';
         const changed = await invoke(dir, [config]).ended;
         assert.equal(changed.code, 0, changed.output);
         assert.match(changed.output, /server upgraded/);
@@ -225,6 +234,7 @@ test(
           keep: 9,
           formats: ['binary'],
         });
+        phase = 'replacement after removing defaults';
         await f.put('local', {});
         const removed = await invoke(dir, [config]).ended;
         assert.equal(removed.code, 0, removed.output);
@@ -243,6 +253,11 @@ test(
             .hostPid,
           first.child.pid
         );
+      } catch (error) {
+        console.error(
+          `[rolling-cli] ${phase} after ${Math.round(globalThis.performance.now() - started)} ms: ${error.stack}\n${first.output().slice(-8192)}`
+        );
+        throw error;
       } finally {
         first.child.kill('SIGTERM');
         await first.ended;

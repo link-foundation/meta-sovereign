@@ -56,10 +56,12 @@ const legacy = [
   ['', []],
   [{}, []],
   [7, [7]],
+  ['7', [7]],
   [
-    [7, 8, 7],
+    [7, '8', 7],
     [7, 8],
   ],
+  ['@id7; https://m.vk.com/id8', [7, 8]],
 ];
 
 test(
@@ -101,17 +103,17 @@ test(
     const store = createMemoryStore();
     for (const policy of policies) {
       const defaults = await policy.read(store);
-      for (const [priorityIds] of legacy.slice(0, 5)) {
+      for (const [priorityIds] of legacy) {
         assert.throws(
           () => policy.normalize({ ...defaults, priorityIds }),
           /priority/i
         );
       }
       for (const priorityIds of [
-        '7',
+        'club7',
         0,
         -1,
-        [7, '8'],
+        [7, 'unresolved-priority'],
         { protected: 7 },
         { 7: null },
       ]) {
@@ -140,7 +142,7 @@ test(
       writes++;
       return put(...args);
     };
-    for (const [priorityIds] of legacy.slice(0, 5)) {
+    for (const [priorityIds] of legacy) {
       await assert.rejects(
         policy.save(store, { enabled: false, priorityIds }),
         /priority/i
