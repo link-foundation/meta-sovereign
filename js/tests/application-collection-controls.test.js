@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import {
   applicationFixture,
   applicationInput,
@@ -145,6 +148,32 @@ test(
         () => {}
       ),
       /must be true or false/u
+    );
+  }
+);
+
+test(
+  'foreground application freezes the selected Lino collection configuration',
+  options,
+  async (t) => {
+    const cwd = await mkdtemp(join(tmpdir(), 'application-collection-'));
+    t.after(() => rm(cwd, { recursive: true, force: true }));
+    await writeFile(join(cwd, '.lenv'), 'COLLECT_VACANCIES: true\n');
+    await writeFile(join(cwd, 'selected.lenv'), 'collectVacancies: false\n');
+    const f = applicationFixture();
+    t.after(() => f.close());
+    const output = await successfulApplicationFixtureCommand(
+      f,
+      async function* () {
+        yield 'quit';
+      },
+      { configuration: 'selected.lenv' },
+      { applicationConfiguration: { cwd, env: {} } }
+    );
+    assert.equal(output[0].collectVacancies, false);
+    assert.deepEqual(
+      await f.store.query((row) => row.id.startsWith('assignment-vacancy:')),
+      []
     );
   }
 );

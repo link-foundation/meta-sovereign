@@ -11,6 +11,7 @@ import { foregroundJobLogin } from './job-login-command.js';
 import { cvTranslationCommandInput } from './cv-translation-command.js';
 import { cvWorkplaceCommandInput } from './cv-workplace-command.js';
 import { foregroundVacancyDiscovery } from './discovery-command.js';
+import { vacancyCollectionConfiguration } from './application-configuration.js';
 import {
   cvPublicationCommandInput,
   foregroundCvPublication,
@@ -32,11 +33,11 @@ const vacancyCommandExit = (operation, result) =>
 
 export { VACANCY_HELP } from './help.js';
 
-const salaryDiscoveryInput = (args) => ({
+const discoveryCommandSettings = async (operation, args, configuration) => ({
   collectVacancies:
-    args['no-collect-vacancies'] === undefined
-      ? undefined
-      : !typedFlag(args, 'no-collect-vacancies', 'boolean'),
+    operation === 'discovery-start'
+      ? await vacancyCollectionConfiguration(args, configuration)
+      : undefined,
   salaryConfig: args['salary-config']
     ? decodeWire(args['salary-config'])
     : undefined,
@@ -96,10 +97,15 @@ const vacancyOperations = [
 export const createVacancyCommands = ({
   openStore,
   readLoginInput,
+  applicationConfiguration,
   ...options
 }) =>
   Object.assign(
-    createApplicationCommands({ openStore, ...options }),
+    createApplicationCommands({
+      openStore,
+      applicationConfiguration,
+      ...options,
+    }),
     Object.fromEntries(
       vacancyOperations.map((operation) => [
         `vacancies-${operation}`,
@@ -142,7 +148,11 @@ export const createVacancyCommands = ({
                         ])
                       ),
                       salary: typedFlag(args, 'salary', 'number'),
-                      ...salaryDiscoveryInput(args),
+                      ...(await discoveryCommandSettings(
+                        operation,
+                        args,
+                        applicationConfiguration
+                      )),
                       skipResponded: typedFlag(
                         args,
                         'skip-responded',

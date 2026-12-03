@@ -9,12 +9,13 @@ const configurationArgv = (args) => {
   return argv;
 };
 
-/** Resolve the native survey policy without mutating the host environment. */
+/** Resolve a start policy without mutating the host environment. */
 const applicationBooleanConfiguration = async (
   args,
   name,
   environment,
-  { env = process.env, cwd = process.cwd() } = {}
+  { env = process.env, cwd = process.cwd() } = {},
+  fallback
 ) => {
   const positive = args[name];
   const negative = args[`no-${name}`];
@@ -26,7 +27,9 @@ const applicationBooleanConfiguration = async (
     explicit !== undefined &&
     ![true, false, 'true', 'false'].includes(explicit)
   ) {
-    throw new Error(`--${name} must be true or false.`);
+    throw new Error(
+      `--${negative === undefined ? name : `no-${name}`} must be true or false.`
+    );
   }
   const argv = configurationArgv(args);
   if (explicit !== undefined) {
@@ -42,12 +45,12 @@ const applicationBooleanConfiguration = async (
       yargs.option(name, {
         type: 'boolean',
         env: environment,
-        default: true,
       }),
   });
-  return config[
-    name.replace(/-([a-z])/gu, (_, letter) => letter.toUpperCase())
-  ];
+  return (
+    config[name.replace(/-([a-z])/gu, (_, letter) => letter.toUpperCase())] ??
+    fallback
+  );
 };
 
 export const applicationSurveyConfiguration = (args, configuration) =>
@@ -55,7 +58,8 @@ export const applicationSurveyConfiguration = (args, configuration) =>
     args,
     'auto-answer-viewed-vacancy',
     'AUTO_ANSWER_VIEWED_VACANCY',
-    configuration
+    configuration,
+    true
   );
 
 export const applicationRouteConfiguration = (args, configuration) =>
@@ -63,6 +67,15 @@ export const applicationRouteConfiguration = (args, configuration) =>
     args,
     'apply-from-vacancy-page',
     'APPLY_FROM_VACANCY_PAGE',
+    configuration,
+    true
+  );
+
+export const vacancyCollectionConfiguration = (args, configuration) =>
+  applicationBooleanConfiguration(
+    args,
+    'collect-vacancies',
+    'COLLECT_VACANCIES',
     configuration
   );
 

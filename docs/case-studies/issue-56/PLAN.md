@@ -1,3 +1,10 @@
+### 2026-12-03 HeadHunter vacancy collection settings (HH03)
+
+- [x] Reproduce the ignored selected configuration and environment toggle in the real foreground commands with isolated provider fixtures.
+- [x] Share positive and negative flags, environment and Lino configuration precedence across discovery, single applications and file/discovery-backed batches. Keep saved batch inheritance when no setting is present.
+- [x] Verify private storage, invalid input and frozen settings in 55 focused Node and Deno tests each. See [collection settings](vacancy-collection-configuration.md).
+- [ ] Verify hosted exact-head checks and finish the application-time comparison, alias review, private cache-directory and authenticated HH03 work.
+
 ### 2026-12-03 Requirement frequencies in the cached HeadHunter report (HH03)
 
 - [x] Compare the pinned vacancy statistics and reproduce the missing corpus counts in the published CV view.

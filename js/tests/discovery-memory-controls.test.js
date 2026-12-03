@@ -107,6 +107,43 @@ for (const value of [true, false]) {
   );
 }
 test(
+  'foreground discovery resolves the environment and lets the positive flag override it',
+  options,
+  async (t) => {
+    for (const [collectFlag, expected] of [
+      [{}, false],
+      [{ 'collect-vacancies': 'true' }, true],
+    ]) {
+      const f = discoveryFixture(t);
+      const output = [];
+      const commands = createVacancyCommands({
+        ...f.serviceOptions,
+        openStore: async () => f.store,
+        applicationConfiguration: { env: { COLLECT_VACANCIES: 'false' } },
+      });
+      assert.equal(
+        await commands['vacancies-discovery-start'](
+          {
+            ...collectFlag,
+            query: 'Python',
+            resume: 'fixture_cv',
+            'request-id': `cli-collection-${expected}`,
+            'max-pages': '1',
+          },
+          (line) => output.push(decodeWire(line))
+        ),
+        0
+      );
+      assert.equal(output.at(-1).discovery.options.collectVacancies, expected);
+      assert.equal(
+        (await f.store.query((row) => row.id.startsWith('assignment-vacancy:')))
+          .length,
+        Number(expected)
+      );
+    }
+  }
+);
+test(
   'invalid CLI collection input is rejected before opening storage',
   options,
   async () => {
@@ -118,7 +155,14 @@ test(
         { 'no-collect-vacancies': 'sometimes' },
         () => {}
       ),
-      /must be a boolean/u
+      /--no-collect-vacancies must be true or false/u
+    );
+    await assert.rejects(
+      commands['vacancies-discovery-start'](
+        { 'collect-vacancies': true, 'no-collect-vacancies': true },
+        () => {}
+      ),
+      /Use one --collect-vacancies option/u
     );
   }
 );

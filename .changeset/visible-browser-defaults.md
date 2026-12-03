@@ -1374,3 +1374,6 @@ review across Bot API, MTProto and Desktop exports (QA04).
 
 Count confirmed applications and repeated required vacancy lines and categories
 in the shared HeadHunter corpus report (HH03).
+
+Configure private vacancy description caching from either CLI flag,
+COLLECT_VACANCIES or the selected Lino settings file (HH03).

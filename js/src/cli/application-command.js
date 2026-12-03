@@ -13,6 +13,7 @@ import {
   applicationSurveyConfiguration,
   applicationPreviewConfiguration,
   applicationRouteConfiguration,
+  vacancyCollectionConfiguration,
 } from './application-configuration.js';
 import {
   applicationBatchCommand,
@@ -58,10 +59,7 @@ const commandInput = async (args, configuration) => {
     autoSendExactAnswers: boolean(args, 'auto-send-exact-answers'),
     autoReuseAnswers: boolean(args, 'auto-reuse-answers'),
     testMode: boolean(args, 'test-mode'),
-    collectVacancies:
-      args['no-collect-vacancies'] === undefined
-        ? undefined
-        : !boolean(args, 'no-collect-vacancies'),
+    collectVacancies: await vacancyCollectionConfiguration(args, configuration),
     supervised: boolean(args, 'supervised'),
     confirmations:
       args.confirm === undefined

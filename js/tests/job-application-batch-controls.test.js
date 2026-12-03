@@ -175,6 +175,10 @@ test(
       ...f.serviceOptions,
       openStore: async () => f.store,
       applicationInput: input,
+      applicationConfiguration: {
+        cwd: directory,
+        env: { COLLECT_VACANCIES: 'false' },
+      },
     });
     const output = [];
     const result = await commands['vacancies-application-batch'](
@@ -186,7 +190,6 @@ test(
         'job-application-interval': '2',
         'review-delay-ms': '0',
         'no-auto-select-resume-language': true,
-        'no-collect-vacancies': true,
         confirm: 'none',
       },
       (line) => output.push(decodeWire(line))
