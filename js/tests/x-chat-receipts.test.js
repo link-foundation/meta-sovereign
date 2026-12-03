@@ -5,7 +5,10 @@ import { recordOutcome } from '../src/automation/record-outcome.js';
 import { saveSettings } from '../src/automation/safety.js';
 import { cliServerClient } from '../src/cli/server-lino-client.js';
 import { createDefaultSender } from '../src/sources/browser-sender.js';
+import { pullLiveInto } from '../src/sources/index.js';
 import { createXLive } from '../src/sources/x.js';
+import { withCausalWrites } from '../src/storage/causal-writes.js';
+import { withMessageVersions } from '../src/storage/message-versions.js';
 import { createMemoryStore } from '../src/storage/universal.js';
 import { startQuestionFixtureServer } from './helpers/question-fixture-server.mjs';
 
@@ -97,6 +100,55 @@ test('X uses the provider message ID in Chat and automated history', async () =>
   } finally {
     await server.close();
   }
+});
+
+test('X refresh retains the verified send and imports other message direction as unknown', async () => {
+  const owned = fixture(receipt);
+  const store = withMessageVersions(withCausalWrites(owned.store));
+  const result = await owned.send(draft);
+  const automation = normalizeAutomation({ id: 'automation:x-refresh' });
+  await recordOutcome({
+    store,
+    automation,
+    draft,
+    outcome: { status: 'sent', result },
+    nowIso: () => '2026-03-20T12:00:00Z',
+    log: () => {},
+  });
+  const events = [
+    { id: '412', sender_id: '11', text: draft.text },
+    { id: '413', sender_id: '22', text: 'Reply from the other person.' },
+  ].map((event) => ({
+    ...event,
+    event_type: 'MessageCreate',
+    dm_conversation_id: draft.chat,
+    created_at: '2026-03-20T12:00:12Z',
+  }));
+  const live = createXLive({
+    accessToken: 'fixture-token',
+    baseUrl: 'https://x.example',
+    fetchImpl: async () => globalThis.Response.json({ data: events }),
+  });
+  const pull = await pullLiveInto(store, 'x', { live });
+  assert.equal(pull.imported, 2);
+  const sent = await store.get(result.link.id);
+  assert.equal(sent.outgoing, true);
+  assert.equal(sent.delivery, 'sent');
+  assert.equal(sent.automation, automation.id);
+  assert.equal(sent.sender, '11');
+  assert.equal(sent.timestamp, events[0].created_at);
+  assert.deepEqual(sent.raw, events[0]);
+  const received = await store.get('msg:x:413');
+  assert.equal(received.outgoing, undefined);
+  assert.equal(received.delivery, undefined);
+  assert.equal(received.sender, '22');
+
+  events[0].dm_conversation_id = '33-55';
+  await pullLiveInto(store, 'x', { live });
+  const moved = await store.get(result.link.id);
+  assert.equal(moved.chat, '33-55');
+  assert.equal(moved.outgoing, undefined);
+  assert.equal(moved.delivery, undefined);
 });
 
 test('missing or contradictory X DM receipts are uncertain and never fall back', async () => {

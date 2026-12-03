@@ -210,7 +210,7 @@ The same Connections job can explicitly [capture older HeadHunter messages](hh-c
 
 The [Chat CLI](hh-common-history.md#using-the-same-receipts-from-the-cli) confirms exact saved read boundaries and plain send drafts through both Lino encodings. The shared send endpoint refuses reuse of a send ID with changed content. Native Chromium and a separate VK fixture verify the bounded CLI behavior. [Shared durable send receipts](hh-chat-send-restart.md#shared-receipts-across-providers) also recover accepted Telegram and VK results, scheduling and an edited continuation after reopening the authoritative log. Ambiguous dispatches hold their reservations. HH09 and QA20 remain open for wider actions, authenticated provider verification and coordination across independent stores.
 
-[X direct message receipts](x-dm-receipts.md) verify provider identity, consent at dispatch and uncertain delivery without retries through both encodings and automated history. Full QA20 remains open.
+[X direct message receipts](x-dm-receipts.md) verify provider identity, consent at dispatch and uncertain delivery without retries through both encodings and automated history. The exact delivery status survives provider history refresh. Full QA20 remains open.
 
 [Public X history](x-public-chat.md) uses read-only thread capabilities and blocks both new and historical public addresses from private sending. Full QA17 and QA20 remain open.
 

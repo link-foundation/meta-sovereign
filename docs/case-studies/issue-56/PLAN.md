@@ -2198,4 +2198,5 @@ Native profile persistence follow-up:
 - [x] Preserve X URL entities from archive and API messages, require shared review and invalidate stale confirmation. [Reproduction and screenshots](question-x-links.md).
 - [x] Verify X message receipts in text and binary Lino and automated history. Keep unknown delivery reserved and recheck saved consent before the transport write. [Reproduction and tests](x-dm-receipts.md).
 - [x] Distinguish public X threads from private groups and guard stored legacy public addresses. Verify read-only history and ordinary private composition in the browser. [Reproduction and screenshots](x-public-chat.md).
+- [x] Keep exact verified X delivery through live history refresh. Check current provider metadata, unrelated events and conflicting conversations through the normal storage wrappers. [Reproduction and tests](x-dm-receipts.md#refresh-an-acknowledged-message).
 - [ ] Check the exact hosted revision and finish the unchecked authenticated and platform criteria in the [inventory](reference-feature-inventory.md).
