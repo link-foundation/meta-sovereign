@@ -1,5 +1,28 @@
 # Browser fixture and capability assertions
 
+## Popup submission and assignment browser registration
+
+The `1350f87f` popup scenario confirmed delivery, then found its former page
+counter missing after navigation. This reproduced in Chromium, WebKit and the
+local Chromium fixture. The assertion now reads the same-origin synthetic
+submission receipt and checks the exact owner-edited letter and a single
+submission. Local Chromium passed the full popup recovery and closed all owned
+browsers. Local Linux WebKit timed out earlier while collecting the first
+fixture vacancy. Hosted WebKit previously reached the receipt assertion.
+[Chromium, lines 1271–1302](https://github.com/link-foundation/meta-sovereign/actions/runs/47196344046/job/144578759898)
+[WebKit, lines 1018–1044](https://github.com/link-foundation/meta-sovereign/actions/runs/47196344046/job/144578759349)
+
+On `aa6df6d9`, the distinct linked-source graph case brought the browser
+registry to 169 checks across eight shards. The largest shard now has 22 checks.
+The contract verifies exact coverage and uniqueness for both mandatory engines
+with the same eight shards, 35-minute jobs and 180-second case timeout. The
+LinkedIn screenshot driver also now qualifies two browser globals for lint.
+Fourteen focused workflow checks and scoped ESLint passed.
+[Workflow contract, lines 655–669](https://github.com/link-foundation/meta-sovereign/actions/runs/47201368703/job/144594170069)
+[ESLint, lines 552–554](https://github.com/link-foundation/meta-sovereign/actions/runs/47201368703/job/144594170815)
+[Evidence](data/ci-fixtures-aa6df6d9.tar.gz)
+[File hashes](data/ci-fixtures-aa6df6d9.tar.sha256.json)
+
 ## Successor documentation format failure
 
 The [Lint and Format Check job](https://github.com/link-foundation/meta-sovereign/actions/runs/47193571881/job/144565947565) for `ad4ec2969cd63be1f8bf42db05cb564ad25c7674` reported zero ESLint errors. Lines 945–948 identify two files rejected by Prettier, `ci-hosted-fixtures.md` and `desktop-configuration.md`. The formatting correction changes only the affected Markdown layout. Scoped Prettier passed on both documents. Repository links, GitHub Pages and the scheduled security audit had passed on that SHA at 20:25 UTC. The main runtime and browser checks still require a hosted run through the formatting gate. [Hosted log](data/ci-ad4ec296-format.log.gz)

@@ -1,0 +1,19 @@
+{
+  "archive": "ci-fixtures-aa6df6d9.tar.gz",
+  "files": {
+    "logs/ci-browser-budget-before.log": "5bebbf881cbf2749de1fe3d0776c0b9893b4355908f4c7435e0ac4a227a416d2",
+    "logs/ci-browser-budget-after.log": "0fc08fa2f2cd1341a14441f932cb6c8e8e2178a8bcdc143936821aae1cdf1216",
+    "logs/popup-navigation-before-chromium.log": "2368625c04d14459e53567cfbca64c67f91b7ca90101f22ca951a4cd09e9363d",
+    "logs/popup-navigation-after-chromium.log": "24dac98a870bbe4039ff56f3b5b1eef207c7da6413cb941eb372654a02444e38",
+    "logs/popup-navigation-after-webkit.log": "8f5a5005f1ab32a9d42b2afcb9bd1cc5816a5c7e4c230394e553de8644cd6b27",
+    "logs/issue56-ci-popup-vk-eslint-final.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "sources/js/tests/ci-browser-shards.test.js": "25c14826e6bbdc8da4b59c48691e8e73876177529b372a30817cec1e74e64377",
+    "sources/js/tests/helpers/e2e-application-popup.mjs": "9446c544f8a9106bba10d77e8dafb3a10f650a5cfa3a7796d9e7b8b837850864",
+    "sources/experiments/issue-56/question-linkedin-wrap-mcp.mjs": "3dcb481da996eed22554d93516b3af7fc6e82d8e27a7c7e1e1b090f8dc36402c",
+    "hosted/pr-57-1350-144578759898.log": "a2b8aa6ea31bf0c2e0d822f1af2b683c7897a465d3fd9e2ddbe3c2817e946767",
+    "hosted/pr-57-1350-144578759349.log": "4f28d6c85bfb04b8838ef17247b82c3ab4bdb099a852637c58ec44c54b023d53",
+    "hosted/pr-57-aa6d-144594170069.log": "ad81aa2ec1b5872961b4b4fb11d6b91e8e3933eb7530dbdddb696db57581f40a",
+    "hosted/pr-57-aa6d-144594170815.log": "a07e30838da82af8b7535155edd59663f920d8a29bdd9bf078167b9d469af81a",
+    "metadata.json": "2008bea9e2020c7316af0f03bc4bfd7625a7e25773fe2f2e2b3ce7a05e58845d"
+  }
+}
