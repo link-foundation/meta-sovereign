@@ -105,3 +105,9 @@ override restores the saved owner preference. The focused rolling test saves
 a private fixture preference, checks the partial override, then removes all
 file settings and confirms the preference through `/api/backups/settings`.
 The scheduler and backup/restore checks cover the actual dumps and shutdown.
+
+## Vacancy archive at desktop startup
+
+Open the desktop with `--vacancy-cache-dir=private-vacancies` from an app directory. The earlier Electron entry point forwarded an explicit empty archive even when the owner supplied a path. This kept the vacancy snapshots in the default store and also hid the archive selection from `.lenv` and `VACANCY_CACHE_DIR`.
+
+The desktop now uses the same archive resolver as `serve`. An explicit CLI path takes precedence over the environment and `.lenv`. Relative paths resolve from the launch directory. With no override, Electron keeps vacancies in the default store. The startup fixture checks the exact resolved path passed to the server together with the existing backup and interface defaults. [Hosted failure and focused regressions](ci-hosted-fixtures.md#desktop-archive-selection-and-repeated-send-receipts-on-1350f87f)

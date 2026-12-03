@@ -74,19 +74,38 @@ test(
   { timeout: 5000 },
   async () =>
     fixture(async (f) => {
-      const empty = await desktopConfiguration([], f);
+      const empty = await desktopConfiguration([], { ...f, env: {} });
       assert.equal(empty.port, 0);
       assert.equal(empty.localUi, true);
       assert.equal(empty.tls, false);
-      await f.put('global', { port: 8787, verbose: true, backupKeep: 5 });
+      assert.deepEqual(empty.uiDefaults, {});
+      assert.deepEqual(empty.vacancies, { vacancyCacheDir: null });
+      await f.put('global', {
+        port: 8787,
+        verbose: true,
+        backupKeep: 5,
+        theme: 'dark',
+        language: 'en',
+      });
       await f.put('local', {
         verbose: false,
         backupIntervalHours: 0.5,
         recoveryFormats: 'text,binary',
         jsonCompatibility: false,
+        language: 'ru',
       });
-      const argv = ['--port=9001', '--store=private-fixture-store'];
-      const result = await desktopConfiguration(argv, f);
+      await writeFile(
+        join(f.cwd, '.lenv'),
+        'VACANCY_CACHE_DIR: file-archive\n'
+      );
+      const argv = [
+        '--port=9001',
+        '--store=private-fixture-store',
+        '--language=zh',
+        '--vacancy-cache-dir=explicit-archive',
+      ];
+      const original = [...argv];
+      const result = await desktopConfiguration(argv, { ...f, env: {} });
       assert.deepEqual(result, {
         port: 9001,
         localUi: true,
@@ -95,8 +114,21 @@ test(
         backups: { intervalHours: 0.5, keep: 5, formats: ['text', 'binary'] },
         jsonCompatibility: false,
         storeDir: 'private-fixture-store',
+        uiDefaults: { theme: 'dark', language: 'zh' },
+        vacancies: { vacancyCacheDir: join(f.cwd, 'explicit-archive') },
       });
-      assert.deepEqual(argv, ['--port=9001', '--store=private-fixture-store']);
+      assert.deepEqual(argv, original);
+      const file = await desktopConfiguration([], { ...f, env: {} });
+      assert.deepEqual(file.uiDefaults, { theme: 'dark', language: 'ru' });
+      assert.equal(file.vacancies.vacancyCacheDir, join(f.cwd, 'file-archive'));
+      const environment = await desktopConfiguration([], {
+        ...f,
+        env: { VACANCY_CACHE_DIR: 'environment-archive' },
+      });
+      assert.equal(
+        environment.vacancies.vacancyCacheDir,
+        join(f.cwd, 'environment-archive')
+      );
     })
 );
 
@@ -135,8 +167,8 @@ test(
       const s = shell();
       const lifecycle = await startDesktop({
         ...s,
-        argv: ['--port=9001'],
-        configuration: f,
+        argv: ['--port=9001', '--vacancy-cache-dir=runtime-archive'],
+        configuration: { ...f, env: {} },
       });
       try {
         assert.equal(s.calls.options.port, 9001);
@@ -144,6 +176,9 @@ test(
         assert.equal(s.calls.options.backups.keep, 0);
         assert.equal(s.calls.options.localUi, true);
         assert.equal(s.calls.options.tls, false);
+        assert.deepEqual(s.calls.options.vacancies, {
+          vacancyCacheDir: join(f.cwd, 'runtime-archive'),
+        });
         assert.equal(s.calls.url, 'http://127.0.0.1:4321/');
       } finally {
         await lifecycle.close();
