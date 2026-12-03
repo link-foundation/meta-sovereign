@@ -1,10 +1,13 @@
-const MAX_PDF_BYTES = 2 * 1024 * 1024;
+export const ASSIGNMENT_ATTACHMENT_LIMITS = {
+  'application/pdf': 2 * 1024 * 1024,
+  'text/plain': 96 * 1024,
+  'text/markdown': 96 * 1024,
+};
 
-export const isAssignmentPdf = (headers) =>
-  headers['content-type']?.split(';', 1)[0].trim().toLowerCase() ===
-  'application/pdf';
+export const assignmentAttachmentType = (headers) =>
+  headers['content-type']?.split(';', 1)[0].trim().toLowerCase();
 
-const readPdfResponse = async ({ url, token, maxBytes }) => {
+const readAttachmentResponse = async ({ url, token, limits }) => {
   if (globalThis.document.title !== token) {
     return null;
   }
@@ -21,14 +24,27 @@ const readPdfResponse = async ({ url, token, maxBytes }) => {
   }
   const reader = response.body.getReader();
   try {
-    const type = response.headers.get('content-type')?.split(';', 1)[0];
-    if (
-      response.status !== 200 ||
-      response.url !== url ||
-      type?.trim().toLowerCase() !== 'application/pdf' ||
-      Number(response.headers.get('content-length')) > maxBytes ||
-      response.headers.has('content-range')
-    ) {
+    const [media, ...parameters] = (response.headers.get('content-type') ?? '')
+      .toLowerCase()
+      .split(';');
+    const type = media.trim();
+    const maxBytes = Object.hasOwn(limits, type) ? limits[type] : 0;
+    const compatibleText = () =>
+      parameters
+        .map((parameter) => parameter.trim())
+        .every(
+          (parameter) =>
+            !/^charset\s*=/u.test(parameter) ||
+            /^charset\s*=\s*(?:utf-8|"utf-8")$/u.test(parameter)
+        );
+    const readable = () =>
+      response.status === 200 &&
+      response.url === url &&
+      maxBytes > 0 &&
+      (!type.startsWith('text/') || compatibleText()) &&
+      !(Number(response.headers.get('content-length')) > maxBytes) &&
+      !response.headers.has('content-range');
+    if (!readable()) {
       return null;
     }
     const chunks = [];
@@ -54,15 +70,20 @@ const readPdfResponse = async ({ url, token, maxBytes }) => {
     for (let index = 0; index < total; index += 8192) {
       binary += String.fromCharCode(...bytes.subarray(index, index + 8192));
     }
-    return globalThis.btoa(binary);
+    return { type, base64: globalThis.btoa(binary) };
   } finally {
     await reader.cancel().catch(() => {});
     reader.releaseLock();
   }
 };
 
-/** Fetch the observed PDF in its browser profile, without retaining a download. */
-export const readAssignmentPdfBytes = async (session, url, check) => {
+/** Fetch the observed attachment in its profile without retaining a download. */
+export const readAssignmentAttachmentBytes = async (
+  session,
+  url,
+  check,
+  limits
+) => {
   const context = session.page.context();
   const page = await context.newPage();
   const token = globalThis.crypto.randomUUID();
@@ -90,12 +111,14 @@ export const readAssignmentPdfBytes = async (session, url, check) => {
     if (!fulfilled || page.url() !== marker) {
       return null;
     }
-    const data = await page.evaluate(readPdfResponse, {
+    const data = await page.evaluate(readAttachmentResponse, {
       url,
       token,
-      maxBytes: MAX_PDF_BYTES,
+      limits,
     });
-    return data ? Uint8Array.fromBase64(data) : null;
+    return data
+      ? { type: data.type, bytes: Uint8Array.fromBase64(data.base64) }
+      : null;
   } finally {
     await page.close();
   }

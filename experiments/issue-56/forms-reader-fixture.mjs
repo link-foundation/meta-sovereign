@@ -57,6 +57,9 @@ const simplePages = {
   '/assignment-linked-pdf': assignmentSectionHtml(
     linkedTaskSection.replace('/source-redirect', '/pdf-source-redirect')
   ),
+  '/assignment-linked-attachment': assignmentSectionHtml(
+    linkedTaskSection.replace('/source-redirect', '/attachment-source-redirect')
+  ),
   '/assignment-linked': assignmentSectionHtml(linkedTaskSection),
   '/assignment': assignmentFixtureHtml,
   '/captcha': captchaFixtureHtml,
@@ -75,6 +78,8 @@ const assignmentRedirects = new Map([
   ['/markdown-source-redirect', '/markdown-instructions'],
   ['/pdf-source-redirect', '/pdf-instructions'],
   ['/pdf-empty-redirect', '/pdf-instructions-empty'],
+  ['/attachment-source-redirect', '/attachment-instructions'],
+  ['/attachment-invalid-redirect', '/attachment-instructions-invalid'],
 ]);
 const pdf = assignmentPdfFixture();
 const unreadablePdf = assignmentPdfFixture(['Visible instructions.', '']);
@@ -92,6 +97,22 @@ const servePdf = (req, res) => {
     })
     .end(data);
 };
+const serveTextAttachment = (req, res) => {
+  if (!req.headers.cookie?.includes('assignment-fixture=owner')) {
+    res.writeHead(403).end('Sign in');
+    return;
+  }
+  const data = req.url.endsWith('-invalid')
+    ? Buffer.from([255, 254, 0, 0])
+    : Buffer.from(assignmentSourceMarkdown);
+  res
+    .writeHead(200, {
+      'content-type': 'text/markdown; charset=utf-8',
+      'content-disposition': 'attachment; filename="instructions.md"',
+      'content-length': data.length,
+    })
+    .end(data);
+};
 const formsFixtureMediaType = (url) =>
   url.startsWith('/markdown-instructions')
     ? 'text/markdown; charset=utf-8'
@@ -100,7 +121,7 @@ const formsFixtureMediaType = (url) =>
 const serveAssignmentDocument = (req, res) => {
   const redirect = assignmentRedirects.get(req.url.split('?')[0]);
   if (redirect) {
-    if (redirect.startsWith('/pdf-instructions')) {
+    if (/^\/(?:pdf|attachment)-instructions/u.test(redirect)) {
       res.setHeader('set-cookie', 'assignment-fixture=owner; HttpOnly; Path=/');
     }
     res.writeHead(302, { location: redirect }).end();
@@ -108,6 +129,10 @@ const serveAssignmentDocument = (req, res) => {
   }
   if (req.url.startsWith('/pdf-instructions')) {
     servePdf(req, res);
+    return true;
+  }
+  if (req.url.startsWith('/attachment-instructions')) {
+    serveTextAttachment(req, res);
     return true;
   }
   return false;

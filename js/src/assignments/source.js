@@ -6,8 +6,11 @@ import {
 } from './validation.js';
 export const PROVIDED_ASSIGNMENT_SCOPE = 'owner-provided-text';
 export const PDF_ASSIGNMENT_SCOPE = 'pdf-text-layer';
+export const TEXT_ATTACHMENT_SCOPE = 'downloaded-document-text';
 export const isLinkedAssignmentScope = (scope) =>
-  scope === 'visible-document-text' || scope === PDF_ASSIGNMENT_SCOPE;
+  scope === 'visible-document-text' ||
+  scope === PDF_ASSIGNMENT_SCOPE ||
+  scope === TEXT_ATTACHMENT_SCOPE;
 const validCapture = (value) =>
   typeof value === 'string' &&
   value.length <= 40 &&
@@ -44,7 +47,7 @@ export const assignmentSourceReceipt = async (value, requestedUrl) => {
   };
   const { text: _text, complete: _complete, ...evidence } = source;
   const content = [source.url, source.title, source.text];
-  if (source.scope === PDF_ASSIGNMENT_SCOPE) {
+  if (source.scope !== 'visible-document-text') {
     content.unshift(source.scope);
   }
   return {

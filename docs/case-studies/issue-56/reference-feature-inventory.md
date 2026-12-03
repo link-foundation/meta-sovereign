@@ -73,6 +73,8 @@ Partial QA02 and QA06 include [edited answer history](question-archive-revisions
 
 [Assignment vacancy from HeadHunter chat](assignment-chat-vacancy.md) uses the exact common-chat or negotiation vacancy with the verified form destination and redirect. [Native HeadHunter capture](assignment-native-chat-vacancy.md) also retains the vacancy from the verified browser pane through current-window capture, older history and owner watch. Chromium and independent phone Playwright verify the review without a manual vacancy override. Authenticated B20 and the complete QA24 scope remain open.
 
+[Explicit linked text attachments](assignment-source.md#linked-text-attachments) preserve owned download provenance for UTF-8 plain text and Markdown. Chromium, WebKit and the focused fixture verify source binding and unreadable refusal. Notification delivery and complete authenticated QA24 coverage remain open.
+
 QA19/QA20 also include [Stop during sender preparation](dispatch-stop.md):
 forty-five actual-parent failures and 383 focused passes cover separate dispatch
 ownership, native queues and real autopilot drainage while preserving issued

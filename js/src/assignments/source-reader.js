@@ -1,6 +1,6 @@
 import { readAssignmentPage } from './read-page.js';
 import { readAssignmentSourceDocument } from './source-document.js';
-import { readAssignmentPdf } from './source-pdf.js';
+import { readAssignmentAttachment } from './source-attachment.js';
 import { assignmentSourceUrl } from './validation.js';
 import { assignmentSourceReceipt } from './source.js';
 
@@ -19,7 +19,7 @@ export const createAssignmentSourceReader =
       kind: 'source',
       redirects: true,
       read: readAssignmentSourceDocument,
-      readResponse: readAssignmentPdf,
+      readResponse: readAssignmentAttachment,
       validate: async (read) =>
         (
           await assignmentSourceReceipt(

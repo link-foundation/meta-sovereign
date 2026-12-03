@@ -12,7 +12,7 @@ export const enAssignment = {
   'assignment.instructions-select': 'Choose a link or enter a URL',
   'assignment.instructions-required': 'Instruction document URL',
   'assignment.instructions-hint':
-    'Open HTML, plain text, inline Markdown or a PDF with selectable text in a separate browser.',
+    'Open HTML, plain text, Markdown or a PDF with selectable text in a separate browser.',
   'assignment.instructions-unreadable':
     'The complete instructions could not be read. If the page asks you to sign in or verify, complete that step first. You can also use a readable text version.',
   'assignment.instructions-unavailable':

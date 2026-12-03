@@ -1,0 +1,80 @@
+import {
+  ASSIGNMENT_ATTACHMENT_LIMITS,
+  assignmentAttachmentType,
+  readAssignmentAttachmentBytes,
+} from './source-attachment-bytes.js';
+import { parseAssignmentPdf } from './source-pdf.js';
+import { PDF_ASSIGNMENT_SCOPE, TEXT_ATTACHMENT_SCOPE } from './source.js';
+import {
+  assignmentFailure,
+  assignmentSourceUrl,
+  assignmentText,
+} from './validation.js';
+
+const pdf = 'application/pdf';
+
+const observedAttachment = (response, downloadUrl) => {
+  const url = response?.url?.();
+  const headers = response?.headers?.() ?? {};
+  const type = assignmentAttachmentType(headers);
+  const attachment = /^attachment(?:\s*;|\s*$)/i.test(
+    headers['content-disposition'] ?? ''
+  );
+  const limits = ASSIGNMENT_ATTACHMENT_LIMITS;
+  if (
+    response?.status() === 200 &&
+    Object.hasOwn(limits, type) &&
+    (type === pdf || downloadUrl === url || attachment)
+  ) {
+    return { url, limits: { [type]: limits[type] } };
+  }
+  // Some engines report the download while the response event still refers
+  // to the redirect. In that case the download itself supplies the final URL.
+  if (downloadUrl && downloadUrl !== url) {
+    return { url: downloadUrl, limits };
+  }
+  return null;
+};
+
+/** Match a successful main-frame response or the exact owned download event. */
+export const readAssignmentAttachment = async ({
+  session,
+  response,
+  downloadUrl,
+  signal,
+  check,
+}) => {
+  const observed = observedAttachment(response, downloadUrl);
+  if (!observed) {
+    return undefined;
+  }
+  try {
+    const url = assignmentSourceUrl(observed.url);
+    const file = await readAssignmentAttachmentBytes(
+      session,
+      url,
+      check,
+      observed.limits
+    );
+    if (file) {
+      const isPdf = file.type === pdf;
+      const parsed = isPdf
+        ? await parseAssignmentPdf(file.bytes, signal)
+        : new TextDecoder('utf-8', { fatal: true }).decode(file.bytes);
+      const text = assignmentText(parsed, 30000, 'instruction text');
+      return {
+        url,
+        title: '',
+        text,
+        complete: true,
+        scope: isPdf ? PDF_ASSIGNMENT_SCOPE : TEXT_ATTACHMENT_SCOPE,
+      };
+    }
+  } catch {
+    check();
+  }
+  throw assignmentFailure(
+    'source-unreadable',
+    'The complete instruction attachment could not be read.'
+  );
+};

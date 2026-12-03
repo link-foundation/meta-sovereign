@@ -291,6 +291,15 @@ test(
           store: env.store,
           assignmentGithub: env.github,
           modelRunner: env.modelRunner,
+          readAssignmentSource: async (url) => ({
+            requestedUrl: url,
+            url,
+            scope: 'downloaded-document-text',
+            complete: true,
+            title: '',
+            text: sourceText,
+            capturedAt: '2026-01-01T00:00:00Z',
+          }),
         },
         media
       );
@@ -320,6 +329,17 @@ test(
         const result = await api.publishFormAssignment(draft);
         assert.equal(result.state, 'verified');
         assert.equal(result.assignment, undefined);
+        const { draft: linked } = await api.draftFormAssignment({
+          ...restore,
+          visibility: 'private',
+          sourceUrl,
+        });
+        assert.equal(linked.sourceEvidence.scope, 'downloaded-document-text');
+        assert.equal(linked.sourceEvidence.url, sourceUrl);
+        const reopened = await api.restoreFormAssignment(restore);
+        assert.deepEqual(reopened.draft, linked);
+        assert.equal(reopened.sourceText, undefined);
+        assert.equal(events(env, 'create'), 1);
       } finally {
         await server.close();
         await env.publisher.stop();

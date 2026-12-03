@@ -16,7 +16,7 @@ export const zhAssignment = {
   'assignment.instructions-select': '选择链接或输入网址',
   'assignment.instructions-required': '任务说明文档网址',
   'assignment.instructions-hint':
-    '在单独的浏览器中打开 HTML、纯文本、直接显示的 Markdown 或文字可选中的 PDF。',
+    '在单独的浏览器中打开 HTML、纯文本、Markdown 或文字可选中的 PDF。',
   'assignment.instructions-unreadable':
     '未能读取完整的任务说明。如果页面要求登录或验证，请先完成该步骤。也可以使用可读的文字版本。',
   'assignment.instructions-unavailable':

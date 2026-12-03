@@ -104,9 +104,10 @@ try {
     },
   });
   const url = new URL(`http://127.0.0.1:${server.port}/`);
-  const pdf = process.env.FORMS_ASSIGNMENT_PDF_ONLY === '1';
-  const markdown = process.env.FORMS_ASSIGNMENT_MARKDOWN_ONLY === '1';
-  const source = pdf ? 'pdf' : markdown ? 'markdown' : '';
+  const source = ['pdf', 'markdown', 'attachment'].find(
+    (format) =>
+      process.env[`FORMS_ASSIGNMENT_${format.toUpperCase()}_ONLY`] === '1'
+  );
   url.searchParams.set(
     'fixture',
     chat

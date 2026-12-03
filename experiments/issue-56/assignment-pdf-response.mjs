@@ -2,7 +2,10 @@
 import { createServer } from 'node:http';
 import assert from 'node:assert/strict';
 import { chromium, webkit } from 'playwright';
-import { readAssignmentPdfBytes } from '../../js/src/assignments/source-pdf-bytes.js';
+import {
+  ASSIGNMENT_ATTACHMENT_LIMITS,
+  readAssignmentAttachmentBytes,
+} from '../../js/src/assignments/source-attachment-bytes.js';
 
 const engine = process.argv.includes('--webkit') ? webkit : chromium;
 const browser = await engine.launch({
@@ -116,8 +119,12 @@ try {
   ownerRequests.length = 0;
   const context = await browser.newContext();
   const page = await context.newPage();
-  const read = (path) =>
-    readAssignmentPdfBytes({ page }, base + path, () => {});
+  const read = async (path) =>
+    (
+      await readAssignmentAttachmentBytes({ page }, base + path, () => {}, {
+        'application/pdf': ASSIGNMENT_ATTACHMENT_LIMITS['application/pdf'],
+      })
+    )?.bytes ?? null;
   assert.equal(await read('/private'), null);
   await page
     .context()

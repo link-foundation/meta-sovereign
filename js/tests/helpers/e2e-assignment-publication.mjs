@@ -69,7 +69,7 @@ const layouts = async (page, state, locator) => {
         state.startsWith('language-')) ||
       (process.env.ASSIGNMENT_ACTIVE_REVIEW_SCREENSHOTS === '1' &&
         state.startsWith('active-review-')) ||
-      (['markdown', 'pdf'].includes(
+      (['markdown', 'pdf', 'attachment'].includes(
         process.env.FORMS_ASSIGNMENT_LINKED_SCREENSHOTS
       ) &&
         state.startsWith(
@@ -189,6 +189,15 @@ const linkedFormats = {
     expected: PDF_INSTRUCTION_PAGES.join('\n\n'),
     unreadable: '/pdf-empty-redirect',
   },
+  attachment: {
+    paths: [
+      '/assignment-linked-attachment',
+      '/attachment-source-redirect',
+      '/attachment-instructions',
+    ],
+    expected: assignmentSourceMarkdown,
+    unreadable: '/attachment-invalid-redirect',
+  },
 };
 
 const checkLinkedRead = ({ result, sourceUrl, resolved, receipt, added }) => {
@@ -201,6 +210,17 @@ const checkLinkedRead = ({ result, sourceUrl, resolved, receipt, added }) => {
     'real redirect is recorded'
   );
   assert(added === 1 && receipt.closed, 'one owned document browser closes');
+};
+
+const checkAttachmentEvidence = async (control, source, resolved, format) => {
+  const evidence = control.locator('[data-assignment-source-evidence] a');
+  const isPdf = format === 'pdf';
+  assert(
+    source.scope === (isPdf ? 'pdf-text-layer' : 'downloaded-document-text') &&
+      (!isPdf || (await evidence.textContent()).includes('PDF text used')) &&
+      (await evidence.getAttribute('href')) === resolved,
+    `draft links to the verified ${format} source (${source.scope})`
+  );
 };
 
 export const verifyLinkedAssignmentInstructions = async ({
@@ -288,13 +308,12 @@ export const verifyLinkedAssignmentInstructions = async ({
       ),
       'Markdown examples stay literal without loading their targets'
     );
-    if (format === 'pdf') {
-      const evidence = control.locator('[data-assignment-source-evidence] a');
-      assert(
-        result.draft.sourceEvidence.scope === 'pdf-text-layer' &&
-          (await evidence.textContent()).includes('PDF text used') &&
-          (await evidence.getAttribute('href')) === resolved,
-        'draft links the positively read PDF text layer'
+    if (['pdf', 'attachment'].includes(format)) {
+      await checkAttachmentEvidence(
+        control,
+        result.draft.sourceEvidence,
+        resolved,
+        format
       );
     }
     if (unreadable) {
@@ -339,6 +358,9 @@ export const verifyLinkedMarkdownInstructions = (options) =>
 
 export const verifyLinkedPdfInstructions = (options) =>
   verifyLinkedAssignmentInstructions({ ...options, format: 'pdf' });
+
+export const verifyLinkedTextAttachment = (options) =>
+  verifyLinkedAssignmentInstructions({ ...options, format: 'attachment' });
 
 const verifyPendingPlan = async (page, { sessionId, id }) => {
   const response = await page.request.post(

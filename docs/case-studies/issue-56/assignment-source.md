@@ -52,3 +52,15 @@ The parent fails all four PDF regressions. The corrected reader passes 32 focuse
 ![After, the draft shows the resolved PDF text source](../../screenshots/issue-56-assignment-source-linked-pdf-accepted-mobile.png)
 
 Other non-text formats, complete notification delivery and authenticated provider verification remain required for QA24.
+
+## Linked text attachments
+
+Open the fixture's linked Markdown assignment, select the instruction link and request a draft. The link redirects to a cookie-protected UTF-8 attachment. Chromium on `0e12c4e1` returned `assignment-source-unavailable` after the browser initiated the download. WebKit displayed the same response and initially treated it as ordinary page text. The reader now captures attachment provenance from the owned download event or a successful main-frame response with attachment headers.
+
+The reader fetches the exact observed URL through the same browser context. It requires HTTP 200 without a fresh redirect or range response. Plain text and Markdown inputs must be valid UTF-8 and fit both the 96 KiB byte limit and the 30,000-character document limit. The saved draft retains the original and resolved URLs and a fingerprint. The source text stays private, Markdown examples stay literal, and the owned browser closes without retaining a download. [Attachment source test](../../../js/tests/assignment-pdf.test.js) · [Both Lino encodings and draft recovery](../../../js/tests/assignment-standalone.test.js)
+
+The focused Chromium and WebKit scenario uses `RUN_BROWSER_E2E=1 FORMS_ASSIGNMENT_ATTACHMENT_ONLY=1 node js/tests/e2e-forms-reader-browser.mjs`. Both verify one source read and one model call, the resolved link, rejection of malformed UTF-8, browser cleanup and zero form submissions. The existing Chromium PDF scenario passes separately. Independent Playwright MCP verifies draft creation and refusal at phone width, with no external writes. It uses only isolated fixture credentials and documents. The console records a favicon 404, a transient cache-write error and the expected 400 for malformed UTF-8. [Browser regression](../../../js/tests/helpers/e2e-assignment-publication.mjs)
+
+![Before, Forms cannot read the linked Markdown attachment](../../screenshots/issue-56-assignment-source-linked-attachment-refused-mobile.png)
+
+![After, the private draft shows the resolved attachment](../../screenshots/issue-56-assignment-source-linked-attachment-accepted-mobile.png)
