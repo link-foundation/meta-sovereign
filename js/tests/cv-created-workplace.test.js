@@ -181,6 +181,10 @@ test('Stop or owner changes during new-identity reads invalidate the result befo
 test('an About Save never resolves workplace identity or changes its final text verification', async () => {
   const f = cvCreatedWorkplaceFixture();
   f.options.attempt = { kind: 'about', hash: 'english', about: '' };
+  await assert.rejects(verifyOwnerCvSave(f.options), {
+    code: 'jobs-cv-mismatch',
+  });
+  f.exports[0].cv.aboutObserved = true;
   const result = await verifyOwnerCvSave(f.options);
   assert.equal(result.exports.length, 2);
   assert.equal(f.state.lists, 0);
