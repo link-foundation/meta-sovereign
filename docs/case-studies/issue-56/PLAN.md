@@ -2233,3 +2233,10 @@ Native profile persistence follow-up:
 - [x] Validate and import native JSON files and pasted events with the existing archive entry points. Preserve contact destinations and provider sender identifiers while reporting zero inbound messages for status-only events.
 - [x] Verify the online shared Preview and offline Chat, matching CLI and Lino records, malformed and oversized inputs, and the zero-send review hold. [Reproduction and screenshots](question-whatsapp-links.md#import-a-saved-cloud-webhook-event).
 - [ ] Verify the exact hosted revision and authenticated Cloud delivery. Complete the remaining provider history and automation requirements.
+
+### Overlap cold Windows Deno worker startup with release preparation
+
+- [x] Preserve the exact failed Windows Deno shard and trace the 2,935 ms release preparation and 5,064 ms wait for the worker's first output.
+- [x] Start the idle interpreter after binding the listener and load the accepted release through private IPC. Retain the snapshot verification, store ownership, and readiness budget.
+- [x] Reproduce both regressions on the published parent and verify startup and teardown on Node, Deno and Bun. [Trace and replay](ci-windows-worker-start.md).
+- [ ] Verify the exact hosted Windows Deno shard and full workflow.

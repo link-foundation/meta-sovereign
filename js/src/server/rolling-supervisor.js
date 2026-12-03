@@ -38,8 +38,9 @@ export class RollingSupervisor {
     this.recoverAt = 0;
     this.stopping = new AbortController();
   }
-  async boot(release, checkpoints, options = this.options) {
-    const client = spawnWorker({ entry: release.entry, log: this.log });
+  async boot(release, checkpoints, options = this.options, preparedWorker) {
+    const client =
+      preparedWorker ?? spawnWorker({ entry: release.entry, log: this.log });
     const worker = {
       client,
       release,
@@ -52,6 +53,9 @@ export class RollingSupervisor {
     this.workers.add(worker);
     client.onExit((info) => this.exited(worker, info));
     try {
+      if (preparedWorker) {
+        await client.call('load', { entry: release.entry });
+      }
       await client.call('init', {
         storeDir: this.storeDir,
         options,
@@ -88,8 +92,13 @@ export class RollingSupervisor {
       this.recover();
     }
   }
-  async start(release) {
-    this.current = await this.boot(release);
+  async start(release, preparedWorker) {
+    this.current = await this.boot(
+      release,
+      undefined,
+      this.options,
+      preparedWorker
+    );
     this.target.publish(this.current);
     return this.status();
   }

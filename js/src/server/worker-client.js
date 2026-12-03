@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { setTimeout, clearTimeout } from 'node:timers';
+import { fileURLToPath } from 'node:url';
 
 // Workers, including immutable release snapshots, share the installed modules.
 // Auto mode with --no-lock would resolve newer ranges and install them at startup.
@@ -20,6 +21,9 @@ const workerLifecycleLog = (log) => {
   };
   phase('spawning');
   const report = (entry) => {
+    if (entry?.event === 'server_worker_bootstrap_ready') {
+      phase('bootstrap_ready');
+    }
     if (
       entry?.phase === 'importing' &&
       [
@@ -51,6 +55,14 @@ const workerLifecycleLog = (log) => {
   };
   return { phase, report };
 };
+
+export const prestartWorker = (log) =>
+  spawnWorker({
+    entry: fileURLToPath(
+      new URL('../../bin/server-worker-bootstrap.js', import.meta.url)
+    ),
+    log,
+  });
 
 const readWorkerMessages = (input, receive, log) => {
   const lines = createInterface({ input });

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import net from 'node:net';
 import { fileURLToPath } from 'node:url';
 import { startRollingServer } from '../src/server/rolling-host.js';
+import { prestartWorker } from '../src/server/worker-client.js';
 import { rollingWorkerOptions as options } from './helpers/rolling-options.mjs';
 import { temporaryDirectory } from './helpers/temporary-directory.mjs';
 
@@ -30,6 +31,7 @@ test(
         port,
         storeDir: await directory(t),
         options: { tls: false },
+        prepareWorker: () => assert.fail('must not launch on a busy port'),
         prepareRelease: async () => {
           prepared++;
           throw new Error('must not prepare');
@@ -108,5 +110,81 @@ test(
     } finally {
       await host?.close();
     }
+  }
+);
+
+test(
+  'the interpreter starts during staging and initializes only the accepted release',
+  { timeout: 30000 },
+  async (t) => {
+    let client;
+    let host;
+    const operations = [];
+    const ready = Promise.withResolvers();
+    try {
+      host = await startRollingServer({
+        port: 0,
+        storeDir: await directory(t),
+        options,
+        prepareWorker: (log) => (client = prestartWorker(log)),
+        log: (event) => {
+          if (event.event === 'server_worker_bootstrap_ready') {
+            ready.resolve();
+          }
+          if (event.event === 'server_worker_operation') {
+            operations.push(event);
+          }
+        },
+        prepareRelease: async () => {
+          assert.ok(client?.pid, 'worker must be launched before staging');
+          await ready.promise;
+          assert.deepEqual(operations, []);
+          return {
+            build: 'fixture-bootstrap',
+            entry: fileURLToPath(
+              new URL('../bin/server-worker.js', import.meta.url)
+            ),
+          };
+        },
+      });
+      assert.equal(host.status().pid, client.pid);
+      assert.equal(host.status().build, 'fixture-bootstrap');
+      assert.equal(
+        operations.filter(
+          ({ operation, phase }) => operation === 'init' && phase === 'started'
+        ).length,
+        1
+      );
+    } finally {
+      await host?.close();
+    }
+    assert.equal(client.exited, true);
+  }
+);
+
+test(
+  'a staged release failure drains the waiting interpreter before returning',
+  { timeout: 6000 },
+  async (t) => {
+    const refused = new Error('fixture snapshot refused');
+    let client;
+    let publicPort;
+    await assert.rejects(
+      startRollingServer({
+        port: 0,
+        storeDir: await directory(t),
+        options: { tls: false },
+        prepareWorker: (log) => (client = prestartWorker(log)),
+        prepareRelease: ({ port }) => {
+          publicPort = port;
+          throw refused;
+        },
+      }),
+      (error) => error === refused
+    );
+    assert.equal(client?.exited, true);
+    const replacement = net.createServer();
+    assert.equal(await listen(replacement, publicPort), publicPort);
+    await close(replacement);
   }
 );

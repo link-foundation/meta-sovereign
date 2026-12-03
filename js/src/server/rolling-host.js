@@ -11,6 +11,7 @@ export const startRollingServer = async ({
   options = {},
   release,
   prepareRelease,
+  prepareWorker,
   log = () => {},
   standbyMs,
 }) => {
@@ -50,19 +51,22 @@ export const startRollingServer = async ({
     log,
     standbyMs,
   });
+  let preparedWorker;
   try {
     // Claim the public listener before any snapshot work. A busy port cannot
     // consume a cold package copy or start an application worker.
+    preparedWorker = prepareWorker?.(log);
     const initial = prepareRelease
       ? await prepareRelease({ port: boundPort })
       : release;
-    await supervisor.start(initial);
+    await supervisor.start(initial, preparedWorker);
   } catch (error) {
     target.close();
     sockets.forEach((socket) => socket.destroy());
     listening.listener.close();
     proxy.server.close();
     proxy.close();
+    await preparedWorker?.discard();
     throw error;
   }
   return {

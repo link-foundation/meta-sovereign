@@ -5,6 +5,7 @@ import {
   requestServerControl,
 } from '../server/rolling-control.js';
 import { startRollingServer } from '../server/rolling-host.js';
+import { prestartWorker } from '../server/worker-client.js';
 
 const changesFrom = (args) => {
   const { backups, uiDefaults, vacancies } = serveOptions(args);
@@ -74,6 +75,12 @@ export const startRollingCliServer = async ({
     storeDir,
     port,
     options: { automationDefaults: {}, ...options },
+    // A cold Deno start on Windows can spend several seconds before running
+    // JavaScript. Overlap that process startup with the verified snapshot.
+    prepareWorker:
+      process.platform === 'win32' && process.versions.deno
+        ? prestartWorker
+        : undefined,
     prepareRelease: async () => {
       phase('staging');
       const release = await stageServerRelease({ storeDir });
