@@ -32,24 +32,29 @@ export const PEOPLE = 'first_name,last_name,domain,screen_name';
 // Codes after which a retry is pointless for a while: the token is refused.
 const AUTH_CODES = new Set([5, 7, 15, 17, 27, 28]);
 
-// An idle wait never keeps the process alive, and `stop` cancels it.
-const pauses = new Map();
-const pause = (ms) =>
-  new Promise((resolve) => {
-    const timer = globalThis.setTimeout(() => {
-      pauses.delete(timer);
-      resolve();
-    }, ms);
-    timer.unref?.();
-    pauses.set(timer, resolve);
-  });
-// Waiting loops wake up and see `looping` is off.
-const cancelPauses = () => {
-  for (const [timer, resolve] of pauses) {
-    globalThis.clearTimeout(timer);
-    resolve();
-  }
-  pauses.clear();
+// Idle waits are unreferenced and only their own poll may cancel them.
+const createPollWait = (sleep) => {
+  const pending = new Map();
+  return {
+    pause:
+      sleep ??
+      ((ms) =>
+        new Promise((resolve) => {
+          const timer = globalThis.setTimeout(() => {
+            pending.delete(timer);
+            resolve();
+          }, ms);
+          timer.unref?.();
+          pending.set(timer, resolve);
+        })),
+    cancel() {
+      for (const [timer, resolve] of pending) {
+        globalThis.clearTimeout(timer);
+        resolve();
+      }
+      pending.clear();
+    },
+  };
 };
 
 export const stamp = (links) =>
@@ -243,7 +248,7 @@ export const createVkLongPoll = ({
   fetchImpl = globalThis.fetch,
   wait = 25,
   log = null,
-  sleep = pause,
+  sleep,
   now = Date.now,
   idleMs = 30_000,
   // The first poll waits a little after the server starts listening.
@@ -258,6 +263,7 @@ export const createVkLongPoll = ({
   let generation = 0;
   let loopDone = Promise.resolve();
   let abort = new AbortController();
+  const { pause, cancel: cancelWait } = createPollWait(sleep);
 
   const request = (state, seconds) =>
     timedRequest(
@@ -341,19 +347,23 @@ export const createVkLongPoll = ({
   const loop = async (gen) => {
     let fails = 0;
     const live = () => looping && gen === generation;
-    await sleep(startDelayMs);
+    await pause(startDelayMs);
     while (live()) {
       try {
-        if (await ready()) {
+        const connected = await ready();
+        if (!live()) {
+          return;
+        }
+        if (connected) {
           const started = now();
           const done = await step();
           fails = 0;
           // A poll that came back at once with nothing is not repeated at once.
-          if (!done.updates && now() - started < 1000) {
-            await sleep(1000);
+          if (live() && !done.updates && now() - started < 1000) {
+            await pause(1000);
           }
         } else {
-          await sleep(idleMs);
+          await pause(idleMs);
         }
       } catch (error) {
         if (!live()) {
@@ -362,7 +372,9 @@ export const createVkLongPoll = ({
         fails += 1;
         session = null;
         await recordFailure(store, error, log, now);
-        await sleep(failureDelay(error, fails));
+        if (live()) {
+          await pause(failureDelay(error, fails));
+        }
       }
     }
   };
@@ -384,7 +396,7 @@ export const createVkLongPoll = ({
     stop() {
       looping = false;
       abort.abort();
-      cancelPauses();
+      cancelWait();
       return loopDone;
     },
   };

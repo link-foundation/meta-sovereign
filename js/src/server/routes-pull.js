@@ -26,6 +26,7 @@ import { createHhLive } from '../sources/hh.js';
 import { createGithubService } from './github-service.js';
 import { handleVkRoutes } from './routes-vk.js';
 import { emailConfigured } from '../sources/email-store.js';
+import { traceShutdown } from './shutdown-trace.js';
 import { fail, json, readBody } from './util.js';
 
 const MINUTE = 60_000;
@@ -118,7 +119,11 @@ export const createPullServices = (store, log, options = {}, github = null) => {
       vkInbox.start();
     },
     // Resolves once the pulls in flight have stored what they fetched.
-    stop: () => Promise.all([vkInbox.stop(), pullRunner.stop()]).then(() => {}),
+    stop: () =>
+      Promise.all([
+        traceShutdown('vkInbox', vkInbox.stop()),
+        traceShutdown('pullRunner', pullRunner.stop()),
+      ]).then(() => {}),
   };
 };
 
