@@ -22,6 +22,11 @@ export const hiApplication = {
   'application.compareResume':
     'खोज में इस्तेमाल किए गए रिज़्यूमे से तुलना करें',
   'application.updateResumeAliases': 'तकनीक के नामों की वैकल्पिक वर्तनी सुझाएँ',
+  'application.aliasReview': 'परिचय का मसौदा देखें',
+  'application.aliasNoAboutChange': 'इन वर्तनियों से परिचय का पाठ नहीं बदलता।',
+  'application.aliasCloseFirst':
+    'रिज़्यूमे संपादक खोलने से पहले आवेदन समीक्षा बंद करें।',
+  'application.aliasPrepare': 'HeadHunter में परिचय तैयार करें',
   'application.aliasesTitle': 'तकनीक के नामों की सुझाई गई वर्तनी · {title}',
   'application.aliasesUnavailable':
     'वैकल्पिक वर्तनी की समीक्षा के लिए खोज में इस्तेमाल किए गए रिज़्यूमे का निर्यात सहेजें।',

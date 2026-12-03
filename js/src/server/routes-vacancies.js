@@ -93,6 +93,7 @@ const replyVacancy = (res, result, file, operation) => {
   }
   if (
     ['login-attention', 'application-attention'].includes(operation) ||
+    operation === 'application-alias-review' ||
     operation.startsWith('cv-workplace-')
   ) {
     res.setHeader('cache-control', 'no-store');
@@ -111,6 +112,7 @@ export const handleVacancyRoutes = async (store, req, res, path, ctx) => {
       'login-status',
       'login-attention',
       'application-status',
+      'application-alias-review',
       'application-attention',
       'application-batch-status',
       'discovery-status',
@@ -194,7 +196,10 @@ export const handleVacancyRoutes = async (store, req, res, path, ctx) => {
   if (refusal) {
     return json(res, refusal[0], { code: refusal[1] }) ?? true;
   }
-  if (file && !fromApp(req, ctx.allowOrigins)) {
+  if (
+    (file || operation === 'application-alias-review') &&
+    !fromApp(req, ctx.allowOrigins)
+  ) {
     return json(res, 403, { code: 'forbidden' }) ?? true;
   }
   try {

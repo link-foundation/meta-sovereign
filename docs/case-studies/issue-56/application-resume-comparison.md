@@ -29,3 +29,20 @@ Forty-six focused tests passed on each of Node and Deno. Run `node experiments/i
 [Before spelling suggestions](../../screenshots/issue-56-application-resume-aliases/resume-aliases-before.png) · [Suggested spelling for the selected CV](../../screenshots/issue-56-application-resume-aliases/resume-comparison-after.png)
 
 The separate application-driven native CV update workflow and authenticated provider verification remain required for HH03.
+
+## Prepare a reviewed About spelling change
+
+Open the isolated vacancy with spelling suggestions and select **Review About draft**. Revision `80cf520f` showed the suggestion but offered no draft review. The new action derives the original and proposed text from the acknowledged application request, exact private export and current catalog. It adds the evidenced alternate spelling alongside an existing technology in About, preserving the surrounding prose. Read-only comparisons and test-mode applications remain available without admission to the native editor.
+
+Review both texts, close the application review to release its workspace, then select **Prepare About in HeadHunter**. The server rechecks the application request, catalog, export digest, proposal fingerprint and any newer verified CV Save before opening the native editor. The owner can edit or cancel the draft. A verified receipt requires the owner’s native Save and a fresh export containing the final text. The CV panel recovers that receipt on reload. Selecting the vacancy again also recovers the matching receipt in the application panel.
+
+```sh
+node --test --test-concurrency=1 js/tests/application-resume-comparison.test.js
+node experiments/issue-56/application-alias-review-browser.mjs docs/screenshots/issue-56-application-alias-review
+```
+
+The foreground CLI exposes `vacancies-application-alias-review` for the exact vacancy URL and application request ID. Pass the resulting fingerprint and change ID to `vacancies-cv-prepare` with `--review-kind=application-alias`, `--application-url`, `--application-request-id` and `--observe-save=true`. The two Lino encodings use the same source and preparation guard. The independent browser-slot workflow, authenticated provider verification, and the remaining HH03 and HH19 requirements are still open.
+
+Fifty-one focused tests passed on each of Node and Deno. Chromium verified that the application opened and submitted zero forms, a trusted Save preserved the owner’s final About edits in the fresh export, and the matching receipt survived reload. At 390 px, an independent Playwright MCP run confirmed one native Save, one fresh read, four application fixture sessions closed and zero application clicks, with no overflow or page exceptions. Its console recorded a missing fixture favicon and one bundle cache-write error. The page reloaded and recovered the receipt. Both runs used synthetic provider pages.
+
+[Previous spelling suggestion](../../screenshots/issue-56-application-alias-review/application-about-before.png) · [About preview](../../screenshots/issue-56-application-alias-review/application-about-review.png) · [Confirmed Save](../../screenshots/issue-56-application-alias-review/application-about-saved.png)

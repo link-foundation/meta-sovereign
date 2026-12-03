@@ -94,6 +94,7 @@ export const applicationNativeFixture = async (
     questionLabel,
     store,
     artifactRoot,
+    cvPrepare,
     vacancyIds = ['123'],
     onApplicationClose,
     salary,
@@ -199,6 +200,7 @@ export const applicationNativeFixture = async (
             }
           : application,
         ...(artifactRoot ? { artifactRoot } : {}),
+        ...(cvPrepare ? { cvPrepare } : {}),
       }),
     },
   });

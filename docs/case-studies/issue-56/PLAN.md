@@ -2179,3 +2179,9 @@ Native profile persistence follow-up:
 - [x] Verify selection order, read state, retained review, draft preservation and zero sends in the routed browser. Cover stale preview and mixed pending turns in focused checks. [Reproduction and evidence](application-chat-rejections.md).
 - [x] Add a standalone candidate-only HeadHunter sweep to Automation, Chat, Operator and CLI. Verify native candidate counts, one configured reply, preservation of other unread chats and the owner draft, and restoration and receipt recovery through both Lino encodings. [Reproduction and evidence](unread-rejection-sweep.md).
 - [ ] Verify the current hosted checks and complete authenticated HeadHunter acceptance.
+
+### Application spelling review and native About preparation (HH03, HH19)
+
+- [x] Derive a local About diff from the exact acknowledged vacancy request, verified private résumé export and current catalog. Refuse stale evidence and require the application to release its browser before native preparation.
+- [x] Connect the CLI, both Lino encodings and shared four-language application panel to the same guarded preparation and owner Save verification. [Reproduction and screenshots](application-resume-comparison.md#prepare-a-reviewed-about-spelling-change).
+- [ ] Verify on the exact hosted revision and authenticated provider. Complete the independent-slot application workflow and the remaining HH03 and HH19 requirements.

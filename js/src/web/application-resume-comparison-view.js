@@ -8,7 +8,7 @@ const sections = [
   'otherMissing',
 ];
 
-export const ApplicationResumeAliases = ({ result, t }) => {
+export const ApplicationResumeAliases = ({ result, t, children }) => {
   if (!result || result.state === 'no-changes') {
     return null;
   }
@@ -40,6 +40,7 @@ export const ApplicationResumeAliases = ({ result, t }) => {
           )
         )
       ),
+      children,
     ]
   );
 };

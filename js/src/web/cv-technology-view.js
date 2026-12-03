@@ -19,6 +19,29 @@ const provenance = (review, dateTime) =>
         `${source.identity.language.toUpperCase()} · ${source.identity.title} · ${source.identity.hash} · ${source.identity.exportId} · ${dateTime(source.identity.capturedAt)} · ${source.identity.sha256}`
     )
     .join('\n');
+export const CvChangeText = ({ change, t }) =>
+  el(
+    React.Fragment,
+    null,
+    ['before', 'after'].map((key) =>
+      el('details', { key, open: key === 'after' }, [
+        el('summary', { key: 'label' }, t(`cvTechnology.${key}`)),
+        el(
+          'pre',
+          {
+            key: 'text',
+            className: key === 'before' ? 'cv-technology-prose' : undefined,
+            style: {
+              whiteSpace: 'pre-wrap',
+              overflowWrap: 'anywhere',
+              fontFamily: 'inherit',
+            },
+          },
+          change[key]
+        ),
+      ])
+    )
+  );
 const Change = ({ change, state, idle, t }) =>
   el('article', { className: 'col', 'data-cv-technology-change': change.id }, [
     el('label', { key: 'choice', className: 'check' }, [
@@ -37,37 +60,7 @@ const Change = ({ change, state, idle, t }) =>
         `${change.language.toUpperCase()} · ${cvTechnologyFieldLabel(state.review, change, t)}`
       ),
     ]),
-    el('details', { key: 'before' }, [
-      el('summary', { key: 'label' }, t('cvTechnology.before')),
-      el(
-        'pre',
-        {
-          key: 'text',
-          className: 'cv-technology-prose',
-          style: {
-            whiteSpace: 'pre-wrap',
-            overflowWrap: 'anywhere',
-            fontFamily: 'inherit',
-          },
-        },
-        change.before
-      ),
-    ]),
-    el('details', { key: 'after', open: true }, [
-      el('summary', { key: 'label' }, t('cvTechnology.after')),
-      el(
-        'pre',
-        {
-          key: 'text',
-          style: {
-            whiteSpace: 'pre-wrap',
-            overflowWrap: 'anywhere',
-            fontFamily: 'inherit',
-          },
-        },
-        change.after
-      ),
-    ]),
+    el(CvChangeText, { key: 'text', change, t }),
   ]);
 export const CvTechnologyPlanView = ({ state, catalog, idle, t }) => {
   const review = state.review;

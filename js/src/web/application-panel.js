@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { ApplicationAliasReview } from './application-alias-review-view.js';
 import { ApplicationSalaryReceipt } from './application-salary-view.js';
 import { ApplicationDraftView } from './application-draft-view.js';
 import { FormInspectionReport } from './forms-view.js';
@@ -219,7 +220,7 @@ const FeedbackReceipt = ({ receipt, t }) =>
           : 'application.feedbackManual'
     )
   );
-const Receipt = ({ receipt, t }) =>
+const Receipt = ({ receipt, api, preparation, idle, t }) =>
   el('div', { className: 'col' }, [
     el(FeedbackReceipt, { key: 'feedback', receipt, t }),
     el(ApplicationCollectionReceipt, { key: 'collection', receipt, t }),
@@ -233,6 +234,14 @@ const Receipt = ({ receipt, t }) =>
       key: 'resume-aliases',
       result: receipt.resumeAliases,
       t,
+      children: el(ApplicationAliasReview, {
+        key: `review:${receipt.requestId}:${receipt.resumeAliases?.resume?.exportId}:${receipt.resumeAliases?.catalogRevision}`,
+        api,
+        receipt,
+        preparation,
+        idle,
+        t,
+      }),
     }),
     el(ApplicationRouteReceipt, { key: 'route', receipt, t }),
     el(ApplicationSalaryReceipt, { key: 'salary', receipt }),
@@ -624,7 +633,7 @@ const Context = ({ application, supported, t }) =>
       ? el('p', { key: 'bound', role: 'note' }, t('application.bound'))
       : null,
   ]);
-const Status = ({ application, t }) =>
+const Status = ({ application, preparation, idle, t }) =>
   el(React.Fragment, null, [
     !application.known && (application.target || application.intent)
       ? el(
@@ -651,7 +660,14 @@ const Status = ({ application, t }) =>
       ? el('p', { key: 'busy', role: 'status' }, t('application.working'))
       : null,
     application.receipt
-      ? el(Receipt, { key: 'receipt', receipt: application.receipt, t })
+      ? el(Receipt, {
+          key: 'receipt',
+          receipt: application.receipt,
+          api: application.api,
+          preparation,
+          idle,
+          t,
+        })
       : null,
   ]);
 const RecoveryControls = ({
@@ -737,7 +753,13 @@ export const ApplicationPanel = ({ state, t }) => {
         disabled: !idle || Boolean(application.intent) || !supported,
       }),
       el(ApplicationLimitView, { key: 'limit', application, t }),
-      el(Status, { key: 'status', application, t }),
+      el(Status, {
+        key: 'status',
+        application,
+        preparation: state.cvTechnology?.preparation,
+        idle: idle && supported,
+        t,
+      }),
       el(ApplicationAnswerReceipt, {
         key: 'answer-context',
         receipt: application.receipt,

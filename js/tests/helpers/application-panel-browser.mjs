@@ -85,7 +85,7 @@ export const applicationPanelBrowser = (fixture) => {
           !document.querySelector('[data-application-unknown]')
       );
     },
-    async select() {
+    async select(expected = '[data-application-missing]') {
       await page.goto(`${fixture.base}/#/cv`);
       const vacancies = page.locator('[data-vacancies]');
       await vacancies.locator('[data-vacancy-field="query"]').fill('Python');
@@ -94,7 +94,7 @@ export const applicationPanelBrowser = (fixture) => {
         .locator('[data-vacancy-action="collect"]')
         .first()
         .click();
-      await panel.locator('[data-application-missing]').waitFor();
+      await panel.locator(expected).waitFor();
       const languagePolicy = panel.locator(
         '[data-application-option="autoSelectResumeLanguage"]'
       );

@@ -144,6 +144,7 @@ export const ordinaryCommandNames = new Set([
   'vacancies-cv-prepare',
   'vacancies-cv-prepare-cancel',
   'vacancies-cv-prepare-status',
+  'vacancies-application-alias-review',
   'vacancies-cv-snapshots',
   'vacancies-cv-publish-plan',
   'vacancies-cv-publish',

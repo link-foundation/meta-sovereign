@@ -77,6 +77,7 @@ const cancelPreparation = async ({ store, lane, status }, input) => {
 export const createCvPrepareService = ({
   store,
   artifactRoot,
+  applicationArtifactRoot,
   run,
   attach = attachCvWatchBrowser,
   prepare = prepareNativeCvChange,
@@ -182,7 +183,7 @@ export const createCvPrepareService = ({
             : workerSignal;
           signal.throwIfAborted();
           const change = await cvPrepareSource(
-            { store, artifactRoot },
+            { store, artifactRoot, applicationArtifactRoot },
             options
           );
           record = {

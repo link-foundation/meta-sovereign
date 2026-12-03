@@ -95,6 +95,7 @@ const vacancyOperations = [
   'cv-prepare',
   'cv-prepare-status',
   'cv-prepare-cancel',
+  'application-alias-review',
   'cv-translate',
   'cv-translation-status',
   'cv-translation-cancel',
@@ -188,6 +189,8 @@ export const createVacancyCommands = ({
                       observeSave: typedFlag(args, 'observe-save', 'boolean'),
                       recordId: args['record-id'],
                       reviewKind: args['review-kind'],
+                      applicationUrl: args['application-url'],
+                      applicationRequestId: args['application-request-id'],
                       ...(operation === 'resume-export' &&
                         args.resumes !== undefined && {
                           resumes: String(args.resumes)

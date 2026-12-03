@@ -2,6 +2,7 @@ import { browserName } from '../browser/policy.js';
 import { resumeExportRequestId } from './resume-export-options.js';
 import { resumeHash } from './resume-list.js';
 import { jobsFailure } from './options.js';
+import { assignmentVacancyUrl } from '../assignments/validation.js';
 
 export const cvPrepareFailure = (code) =>
   jobsFailure(`cv-${code}`, 'Native CV preparation was not confirmed.');
@@ -13,6 +14,25 @@ const recordMatchesChange = (input) =>
   input.changeId?.endsWith(':about') || input.operation === 'add'
     ? input.recordId === undefined
     : typeof input.recordId === 'string' && /^\d{1,100}$/u.test(input.recordId);
+const applicationReviewOptions = (input) => {
+  if (input.reviewKind !== 'application-alias') {
+    if (
+      input.applicationUrl !== undefined ||
+      input.applicationRequestId !== undefined
+    ) {
+      throw cvPrepareFailure('options');
+    }
+    return {};
+  }
+  if (input.observeSave !== true || !input.changeId?.endsWith(':about')) {
+    throw cvPrepareFailure('options');
+  }
+  return {
+    reviewKind: 'application-alias',
+    applicationUrl: assignmentVacancyUrl(input.applicationUrl),
+    applicationRequestId: resumeExportRequestId(input.applicationRequestId),
+  };
+};
 export const cvPrepareOptions = (input, { stored = false } = {}) => {
   const workplace = input.reviewKind === 'workplace';
   const changePattern = workplace
@@ -22,7 +42,9 @@ export const cvPrepareOptions = (input, { stored = false } = {}) => {
     (input.observeSave !== undefined &&
       typeof input.observeSave !== 'boolean') ||
     (input.observeSave === true && workplace) ||
-    (input.reviewKind !== undefined && !workplace) ||
+    (input.reviewKind !== undefined &&
+      !workplace &&
+      input.reviewKind !== 'application-alias') ||
     (input.operation !== undefined &&
       (!workplace ||
         (input.operation !== 'add' &&
@@ -40,6 +62,7 @@ export const cvPrepareOptions = (input, { stored = false } = {}) => {
     fingerprint: input.fingerprint,
     changeId: input.changeId,
     ...(workplace ? { reviewKind: 'workplace' } : {}),
+    ...applicationReviewOptions(input),
     ...(input.observeSave ? { observeSave: true } : {}),
     ...(input.operation === 'add' ? { operation: 'add' } : {}),
     ...(input.recordId ? { recordId: input.recordId } : {}),
@@ -169,6 +192,8 @@ const preparedResult = (raw, input) => {
       'targetId',
       'recordId',
       'reviewKind',
+      'applicationUrl',
+      'applicationRequestId',
     ].some((key) => input[key] !== undefined && input[key] !== options[key]) ||
     (input.operation !== undefined && input.operation !== raw.operation) ||
     (input.observeSave !== undefined &&

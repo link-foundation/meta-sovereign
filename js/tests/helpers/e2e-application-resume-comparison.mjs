@@ -4,6 +4,58 @@ import { routePublishedWebBundle } from '../../../experiments/issue-56/published
 import { applicationPanelBrowser } from './application-panel-browser.mjs';
 import { nativeApplicationForm } from './application-native-request.mjs';
 
+const verifyAliasDraft = async (fixture, controls, aliases, owned, shots) => {
+  const { page, action } = controls;
+  const { native } = fixture;
+  const shot = controls.screenshot(shots, 'application-about');
+  const draft = aliases.locator('[data-application-alias-review]');
+  const command = (name) =>
+    draft.locator(`[data-application-alias-action="${name}"]`);
+  const receipt = (state) =>
+    draft.locator(`[data-cv-preparation-state="${state}"]`);
+  await command('review').click();
+  await draft
+    .getByText('Close this application review before opening the CV editor.')
+    .waitFor();
+  assert.equal(await command('prepare').isDisabled(), true);
+  assert.equal(native.counters.attached, 0);
+  assert.match(
+    await draft.locator('pre').last().textContent(),
+    /PostgreSQL \(Postgres\)/u
+  );
+  await shot('review', aliases);
+  await controls.close(owned);
+  assert.equal(await action('close').isDisabled(), true);
+  await command('prepare').click();
+  await receipt('awaiting-save').waitFor();
+  assert.equal(
+    await native.provider.evaluate(() => globalThis.fixtureSaves),
+    0
+  );
+  assert.equal(native.exportReads(), 0);
+  const text = native.provider.locator('textarea');
+  const edited = `${await text.inputValue()}\nThe owner revised this text.`;
+  assert.match(edited, /PostgreSQL \(Postgres\)/u);
+  await text.fill(edited);
+  await native.provider.locator('[data-qa="resume-partial-edit-save"]').click();
+  await receipt('saved').waitFor();
+  const snapshots = await fixture.store.get('jobs-cv-snapshots:jobs');
+  assert.equal(snapshots.snapshots[0].cv.about, edited);
+  assert.equal(
+    await native.provider.evaluate(() => globalThis.fixtureSaves),
+    1
+  );
+  assert.equal(native.exportReads(), 1);
+  assert.equal(native.counters.detached, 1);
+  await page.reload();
+  await page
+    .locator('[data-cv-preparation] [data-cv-preparation-state="saved"]')
+    .waitFor();
+  await controls.select('[data-application-resume-aliases="review"]');
+  await receipt('saved').waitFor();
+  await shot('saved', aliases);
+};
+
 export const verifyNativeApplicationResumeComparison = async (
   browser,
   {
@@ -12,10 +64,14 @@ export const verifyNativeApplicationResumeComparison = async (
     mixedRequirements = !before,
     previousClassifier = false,
     beforeAliases = false,
+    aliasDraft = !before && !previousClassifier && !beforeAliases,
+    aliasDraftBefore = false,
+    aliasDraftScreenshots,
   } = {}
 ) => {
   const fixture = await applicationResumeComparisonFixture(browser, {
     mixedRequirements,
+    aliasDraft: aliasDraft && !aliasDraftBefore,
   });
   const controls = applicationPanelBrowser(fixture);
   const { page, panel, action } = controls;
@@ -38,6 +94,16 @@ export const verifyNativeApplicationResumeComparison = async (
       await routePublishedWebBundle(
         page,
         '5e9e791ac3edf92d57861c331f5468ca61593e25',
+        [
+          'js/src/web/application-panel.js',
+          'js/src/web/application-resume-comparison-view.js',
+        ]
+      );
+    }
+    if (aliasDraftBefore) {
+      await routePublishedWebBundle(
+        page,
+        '80cf520fbbb5c6f713650b825465393d554cd4bb',
         [
           'js/src/web/application-panel.js',
           'js/src/web/application-resume-comparison-view.js',
@@ -92,7 +158,27 @@ export const verifyNativeApplicationResumeComparison = async (
       ]),
       [0, 0]
     );
-    await controls.close(owned);
+    if (aliasDraftBefore) {
+      assert.equal(
+        await aliases.locator('[data-application-alias-review]').count(),
+        0
+      );
+      await controls.screenshot(aliasDraftScreenshots, 'application-about')(
+        'before',
+        aliases
+      );
+    }
+    if (aliasDraft && !aliasDraftBefore) {
+      await verifyAliasDraft(
+        fixture,
+        controls,
+        aliases,
+        owned,
+        aliasDraftScreenshots
+      );
+    } else {
+      await controls.close(owned);
+    }
     return {
       comparison: !before,
       entries: 0,

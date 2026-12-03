@@ -36,6 +36,7 @@ import { vacancySelectionOptions } from './vacancy-selection.js';
 import { reviewVacancySearch } from './vacancy-selection-service.js';
 import { acknowledgedRead, acknowledgedWrite } from './acknowledged-store.js';
 import { createVacancyDiscovery } from './discovery.js';
+import { applicationAliasReview } from './application-alias-review.js';
 import {
   createApplicationService,
   applicationOwned,
@@ -124,9 +125,11 @@ const createWorkspaceVacancyService = ({
     read: readResumeExports,
     occupied: () => owners.has(store),
   });
+  const applicationArtifactRoot = application.artifactRoot ?? artifactRoot;
   const preparation = createCvPrepareService({
     store,
     artifactRoot,
+    applicationArtifactRoot,
     run,
     ...cvPrepare,
   });
@@ -153,6 +156,13 @@ const createWorkspaceVacancyService = ({
     ...discoveries.operations,
     ...createResumeListControl({ store, read: readResumes, artifactRoot, run }),
     ...applications.operations,
+    'application-alias-review': (input) =>
+      acknowledgedRead(store, () =>
+        applicationAliasReview(
+          { store, artifactRoot: applicationArtifactRoot },
+          input
+        )
+      ),
     ...createVacancyChoiceService({ store, run }),
     ...createVacancySkipService({ store, run }),
     ...createTechnologyService({ store, artifactRoot, run, cvPrepare }),

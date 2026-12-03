@@ -32,7 +32,7 @@ export const cvTechnologyFields = (cv) => [
     job.description,
   ]),
 ];
-const vacancyMentions = (scan, { description, skills }) => [
+export const vacancyMentions = (scan, { description, skills }) => [
   ...scan(description, 'description', true),
   ...skills.flatMap((skill, index) => scan(skill, `skills.${index}`)),
 ];

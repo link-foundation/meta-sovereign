@@ -106,6 +106,12 @@ export const useCvPreparation = ({ api, values, run }) => {
         ...(options.reviewKind ? { reviewKind: options.reviewKind } : {}),
         ...(options.operation ? { operation: options.operation } : {}),
         ...(options.observeSave ? { observeSave: true } : {}),
+        ...(options.reviewKind === 'application-alias'
+          ? {
+              applicationUrl: review.url,
+              applicationRequestId: review.requestId,
+            }
+          : {}),
       });
       if (current === generation.current) {
         accept(answer, requestId);
@@ -119,6 +125,11 @@ export const useCvPreparation = ({ api, values, run }) => {
     canCancel: Boolean(pendingId && !ready),
     ready,
     prepare,
+    prepareApplicationAliases: (review) =>
+      prepare(review, review.change, {
+        reviewKind: 'application-alias',
+        observeSave: true,
+      }),
     prepareWorkplace: (plan) =>
       prepare(
         plan,

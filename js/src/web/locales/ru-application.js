@@ -23,6 +23,12 @@ export const ruApplication = {
     'Просмотр вакансии перед откликом: {seconds} секунд.',
   'application.compareResume': 'Сравнивать с резюме из поиска',
   'application.updateResumeAliases': 'Предлагать варианты написания технологий',
+  'application.aliasReview': 'Проверить черновик «Обо мне»',
+  'application.aliasNoAboutChange':
+    'Эти варианты написания не меняют текст «Обо мне».',
+  'application.aliasCloseFirst':
+    'Закройте просмотр отклика, прежде чем открывать редактор резюме.',
+  'application.aliasPrepare': 'Подготовить раздел «Обо мне» на HeadHunter',
   'application.aliasesTitle':
     'Предлагаемые варианты написания технологий · {title}',
   'application.aliasesUnavailable':

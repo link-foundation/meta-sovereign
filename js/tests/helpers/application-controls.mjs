@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { createApplicationApi } from '../../src/web/application-api.js';
+import { createVacancyApi } from '../../src/web/vacancy-api.js';
 import { ApplicationPanel } from '../../src/web/application-panel.js';
 import { translate } from '../../src/web/i18n.js';
 import { decodeWire } from '../../src/transport/lino.js';
@@ -71,7 +71,7 @@ export const closedApplicationFixtureCommand = async (t, args) => {
 
 /** Exercise production API decoding and actual route admission in each format. */
 export const applicationRouteApi = (base, type) =>
-  createApplicationApi({
+  createVacancyApi({
     get: async (path) => {
       const response = await fetch(`${base}${path}`, {
         headers: { accept: type },

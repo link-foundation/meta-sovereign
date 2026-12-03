@@ -1,11 +1,32 @@
 import { applicationResumeComparisonFixture } from './application-resume-comparison-fixture.mjs';
 import { serveNativeMcpFixture } from './application-native-mcp-server.mjs';
 
+const aliasDraft = process.argv.includes('--alias-draft');
 let fixture;
 await serveNativeMcpFixture(
   async (browser) =>
     (fixture = await applicationResumeComparisonFixture(browser, {
       mixedRequirements: process.argv.includes('--mixed-requirements'),
+      aliasDraft,
     })),
-  () => ({ searchUrl: fixture.searchUrl })
+  async (req) => {
+    if (!aliasDraft) {
+      return { searchUrl: fixture.searchUrl };
+    }
+    const { native } = fixture;
+    if (req.method === 'POST' && req.url === '/owner-save') {
+      await native.provider
+        .locator('[data-qa="resume-partial-edit-save"]')
+        .click({ timeout: 5000 });
+    }
+    return {
+      searchUrl: fixture.searchUrl,
+      nativeSaves: await native.provider.evaluate(
+        () => globalThis.fixtureSaves
+      ),
+      exportReads: native.exportReads(),
+      attached: native.counters.attached,
+      detached: native.counters.detached,
+    };
+  }
 );

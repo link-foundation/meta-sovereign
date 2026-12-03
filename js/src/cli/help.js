@@ -12,6 +12,7 @@ export const APPLICATION_HELP = `  vacancies-application-batch (--vacancies-file
     Before entry or full-form navigation: scroll to the reviewed full description and show it for 3 seconds. --vacancy-preview-seconds=0 removes this pause; finite values up to 30 seconds, VACANCY_PREVIEW_SECONDS and the selected .lenv are supported (CLI > environment > file > default). Stop and changed documents refuse entry without a dispatch reservation. This is separate from --review-delay-ms before automatic submission. Status, recovery and test mode do not replay preview or entry.
     --auto-send-exact-answers=true permits a saved, approved reply when the recruiter question matches word for word and any native button exactly matches the saved answer. Default: off. Test and supervised review leave it off.
     --auto-reuse-answers=true permits a native choice on HeadHunter reuse offers when all earlier answers match, or an earlier answer differs from a saved approved answer. Default: off. Test and supervised review leave it off.
+  vacancies-application-alias-review --url=<hh-vacancy-url> --request-id=<application-id> [--browser-slot=jobs] [--store=<dir>]
   vacancies-application-status --url=<hh-vacancy-url> [--request-id=<id>] [--browser-slot=jobs] [--store=<dir>]
                 shared answer context (single or batch): [--profile-id=<saved-profile-id>] [--salary=<lino>] [--no-salary-ladder=true|false] [--salary-floor-rub=<amount> --form-url=<same-vacancy-native-form>]; targets are frozen for this review, named contact values are resolved on each plan; assembled answers require review
                 survey start setting: [--auto-answer-viewed-vacancy=true|false] [--configuration=<file.lenv>]
@@ -218,6 +219,7 @@ export const VACANCY_HELP = `${APPLICATION_HELP}
   vacancies-cv-prepare --fingerprint=<review-fingerprint> --change-id=<ru|en>:<about|jobs.N.description|workplace> [--review-kind=workplace] [--record-id=<existing-workplace-id>] [--request-id=<id>] [--target-id=<existing-tab-id>] [--browser-slot=jobs] [--store=<dir>]
     --observe-save=true waits for the owner to click native Save and verifies the fresh provider export for a selected technology change. Ctrl+C stops observing.
   vacancies-cv-prepare --operation=add --fingerprint=<review-fingerprint> --change-id=<ru|en>:workplace --review-kind=workplace [--request-id=<id>] [--target-id=<existing-tab-id>] [--browser-slot=jobs] [--store=<dir>]
+  vacancies-cv-prepare --review-kind=application-alias --application-url=<hh-vacancy-url> --application-request-id=<application-id> --fingerprint=<review-fingerprint> --change-id=<ru|en>:about --observe-save=true [--browser-slot=jobs] [--store=<dir>]
   vacancies-cv-prepare-status [--request-id=<id>] [--browser-slot=jobs] [--store=<dir>]
   vacancies-cv-prepare-cancel --request-id=<id> [--browser-slot=jobs] [--store=<dir>]
   vacancies-cv-translate --file=<texts.json|texts.lino|texts.bin> --from=ru|en --to=en|ru [--providers=haiku,luna,formal-ai] [--haiku-model=<id>] [--luna-model=<id>] [--request-id=<id>] [--browser-slot=jobs] [--store=<dir>]

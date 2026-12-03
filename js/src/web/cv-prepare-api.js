@@ -5,8 +5,45 @@ import {
   cvPrepareIdentity,
   cvPreparationActive,
 } from '../jobs/cv-prepare-record.js';
+import { modelFingerprint } from '../automation/answer-model-context.js';
+
+const matchesAbout = (change, { hash, language }) =>
+  change?.id === `${language}:about` &&
+  change.field === 'about' &&
+  change.hash === hash &&
+  change.language === language &&
+  [change.before, change.after].every(
+    (text) => typeof text === 'string' && text.length <= 24000
+  ) &&
+  change.before !== change.after;
+
+const confirmedAliasReview = async (result, input, aliases) => {
+  if (result?.review === null) {
+    return result;
+  }
+  const { fingerprint, ...review } = result?.review ?? {};
+  const { change } = review;
+  if (
+    !Object.entries(input).every(([key, value]) => review[key] === value) ||
+    review.catalogRevision !== aliases.catalogRevision ||
+    JSON.stringify(review.resume) !== JSON.stringify(aliases.resume) ||
+    !matchesAbout(change, aliases.resume) ||
+    fingerprint !== (await modelFingerprint(review))
+  ) {
+    throw new Error(result?.code ?? 'jobs-cv-state');
+  }
+  return { review: result.review };
+};
 
 export const createCvPrepareApi = ({ get, report, local }) => ({
+  vacancyApplicationAliasReview: async (input, aliases) =>
+    confirmedAliasReview(
+      await get(
+        `/api/vacancies/application-alias-review?${new URLSearchParams(input)}`
+      ),
+      input,
+      aliases
+    ),
   vacancyCvPrepare: async (input) => {
     cvPrepareOptions(input);
     const raw = await report('/api/vacancies/cv-prepare', input, {

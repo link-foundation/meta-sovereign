@@ -17,8 +17,9 @@ import {
   successfulApplicationFixtureCommand,
   withApplicationRouteFixture,
 } from './helpers/application-controls.mjs';
-import { LINO_TEXT, LINO_BINARY } from '../src/transport/lino.js';
+import { LINO_TEXT, LINO_BINARY, decodeWire } from '../src/transport/lino.js';
 import { applicationResult } from '../src/jobs/application-result.js';
+import { createVacancyCommands } from '../src/cli/vacancy-commands.js';
 
 const setup = async (t, options = {}) => {
   const saved = await technologyFixture({ vacancies: [], ...options });
@@ -208,3 +209,158 @@ test('a spelling already present in the selected résumé creates no suggestion'
   assert.deepEqual(receipt.resumeAliases.aliases, []);
   assert.equal(application.state.entered, 0);
 });
+
+test('a saved vacancy alias suggestion provides an exact About diff without opening a native editor', async (t) => {
+  const { application, input, saved } = await setup(t);
+  await application.service['application-open'](input);
+  const { review } =
+    await application.service['application-alias-review'](input);
+  assert.equal(review.change.hash, saved.receipt.hash);
+  assert.equal(review.change.id, 'en:about');
+  assert.equal(review.change.before, saved.cv.about);
+  assert.equal(
+    review.change.after,
+    saved.cv.about.replace('PostgreSQL', 'PostgreSQL (Postgres)')
+  );
+  assert.match(review.fingerprint, /^[a-f0-9]{64}$/u);
+  assert.deepEqual(
+    await application.service['application-alias-review'](input),
+    { review }
+  );
+  await assert.rejects(
+    application.service['application-alias-review']({
+      ...input,
+      requestId: 'stale-request',
+    }),
+    { code: 'jobs-application-conflict' }
+  );
+  assert.equal(application.state.opened, 1);
+  assert.equal(application.state.entered, 0);
+});
+
+test('the foreground CLI derives the same About draft by exact request identity', async (t) => {
+  const { application, input, saved } = await setup(t);
+  const opened = await application.service['application-open'](input);
+  await application.service['application-close']({
+    ...input,
+    revision: opened.revision,
+  });
+  const commands = createVacancyCommands({
+    ...application.serviceOptions,
+    openStore: async () => application.store,
+  });
+  const receipts = [];
+  assert.equal(
+    await commands['vacancies-application-alias-review'](
+      {
+        url: opened.url,
+        'request-id': opened.requestId,
+        'browser-slot': opened.browserSlot,
+      },
+      (line) => receipts.push(decodeWire(line))
+    ),
+    0
+  );
+  assert.equal(receipts[0].review.change.before, saved.cv.about);
+  assert.match(receipts[0].review.change.after, /PostgreSQL \(Postgres\)/u);
+  assert.equal(receipts[0].review.requestId, opened.requestId);
+  assert.equal(application.state.opened, 1);
+});
+
+for (const type of [LINO_TEXT, LINO_BINARY]) {
+  test(`an exact About review unlocks native preparation only after application Close via ${type}`, async (t) => {
+    const { application, input, saved } = await setup(t);
+    const attached = [];
+    let detached = 0;
+    application.serviceOptions.cvPrepare = {
+      attach: async () => ({ detach: async () => detached++ }),
+      prepare: async ({ change, phase, withPrepared }) => {
+        await phase('opening');
+        attached.push(change);
+        return withPrepared({});
+      },
+      observeSave: async () => ({ state: 'owner-cancelled' }),
+    };
+    await withApplicationRouteFixture(application, type, async (api, base) => {
+      const opened = await api.vacancyApplicationOpen(input);
+      const identity = {
+        url: opened.url,
+        requestId: opened.requestId,
+        browserSlot: opened.browserSlot,
+      };
+      const path = `/api/vacancies/application-alias-review?${new URLSearchParams(identity)}`;
+      const foreign = await fetch(`${base}${path}`, {
+        headers: {
+          origin: 'https://other.invalid',
+          'sec-fetch-site': 'cross-site',
+        },
+      });
+      assert.equal(foreign.status, 403);
+      await foreign.arrayBuffer();
+      const own = await fetch(`${base}${path}`, { headers: { accept: type } });
+      assert.equal(own.headers.get('cache-control'), 'no-store');
+      await own.arrayBuffer();
+      const { review } = await api.vacancyApplicationAliasReview(
+        identity,
+        opened.resumeAliases
+      );
+      const preparation = {
+        reviewKind: 'application-alias',
+        applicationUrl: identity.url,
+        applicationRequestId: identity.requestId,
+        browserSlot: identity.browserSlot,
+        fingerprint: review.fingerprint,
+        changeId: review.change.id,
+        observeSave: true,
+      };
+      const busy = await api.vacancyCvPrepare({
+        ...preparation,
+        requestId: 'application-owns-browser',
+      });
+      assert.equal(busy.preparation.code, 'jobs-busy');
+      assert.deepEqual(attached, []);
+      await api.vacancyApplicationClose({
+        ...identity,
+        revision: opened.revision,
+      });
+      await assert.rejects(
+        api.vacancyCvPrepare({
+          ...preparation,
+          requestId: 'no-native-observation',
+          observeSave: false,
+        }),
+        { code: 'jobs-cv-options' }
+      );
+      const stale = await api.vacancyCvPrepare({
+        ...preparation,
+        requestId: 'unknown-application',
+        applicationRequestId: 'old-application',
+      });
+      assert.equal(stale.preparation.state, 'failed');
+      assert.equal(stale.preparation.code, 'jobs-application-conflict');
+      const changed = await api.vacancyCvPrepare({
+        ...preparation,
+        requestId: 'altered-fingerprint',
+        fingerprint: '0'.repeat(64),
+      });
+      assert.equal(changed.preparation.code, 'jobs-cv-conflict');
+      assert.deepEqual(attached, []);
+      const exact = await api.vacancyCvPrepare({
+        ...preparation,
+        requestId: 'exact-about-diff',
+      });
+      assert.equal(exact.preparation.state, 'owner-cancelled');
+      assert.equal(exact.preparation.applicationRequestId, identity.requestId);
+      assert.equal(exact.preparation.providerSaved, false);
+      assert.equal(exact.preparation.hash, saved.receipt.hash);
+      assert.deepEqual(attached, [review.change]);
+      assert.equal(detached, 1);
+      const status = await api.vacancyCvPrepareStatus({
+        browserSlot: identity.browserSlot,
+      });
+      assert.deepEqual(status, exact);
+      assert.equal(application.state.entered, 0);
+      assert.equal(application.state.submitted, 0);
+    });
+  });
+}

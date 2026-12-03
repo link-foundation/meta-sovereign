@@ -8,6 +8,7 @@ import { modelFingerprint } from '../automation/answer-model-context.js';
 import { sanitizedResumeCv } from './resume-cv.js';
 import { cvPrepareFailure } from './cv-prepare-record.js';
 import { cvWorkplacePreparationSource } from './cv-workplace-review-service.js';
+import { applicationAliasReview } from './application-alias-review.js';
 
 const selectedChange = (review, input) => {
   const change = review.report.changes.find(
@@ -30,7 +31,28 @@ const selectedChange = (review, input) => {
 };
 
 /** Revalidate the approved plan and its exact private source before touching a tab. */
-export const cvPrepareSource = async ({ store, artifactRoot }, input) => {
+export const cvPrepareSource = async (
+  { store, artifactRoot, applicationArtifactRoot = artifactRoot },
+  input
+) => {
+  if (input.reviewKind === 'application-alias') {
+    const { review } = await applicationAliasReview(
+      { store, artifactRoot: applicationArtifactRoot },
+      {
+        url: input.applicationUrl,
+        requestId: input.applicationRequestId,
+        browserSlot: input.browserSlot,
+      }
+    );
+    if (
+      !review ||
+      review.fingerprint !== input.fingerprint ||
+      review.change.id !== input.changeId
+    ) {
+      throw cvPrepareFailure('conflict');
+    }
+    return review.change;
+  }
   if (input.reviewKind === 'workplace') {
     return cvWorkplacePreparationSource({ store, artifactRoot }, input);
   }

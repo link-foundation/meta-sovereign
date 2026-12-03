@@ -16,6 +16,10 @@ export const zhApplication = {
   'application.vacancyPreviewPolicy': '打开申请前预览职位：{seconds} 秒。',
   'application.compareResume': '与搜索时使用的简历比较',
   'application.updateResumeAliases': '建议技术名称的其他写法',
+  'application.aliasReview': '查看个人简介草稿',
+  'application.aliasNoAboutChange': '这些拼写无需修改个人简介。',
+  'application.aliasCloseFirst': '打开简历编辑器前，请关闭当前申请审核。',
+  'application.aliasPrepare': '在 HeadHunter 中准备个人简介',
   'application.aliasesTitle': '建议的技术名称写法 · {title}',
   'application.aliasesUnavailable':
     '请先保存搜索所用简历的导出文件，再查看建议的技术名称写法。',
