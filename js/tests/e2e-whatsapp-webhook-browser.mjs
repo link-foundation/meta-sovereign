@@ -167,6 +167,8 @@ const verifyWhatsappDelivery = async (browser) => {
     const message = page.locator(`[data-message="msg:whatsapp:${outgoingId}"]`);
     await message.getByRole('img', { name: /Accepted by WhatsApp/ }).waitFor();
     await capture(page, 'delivery-accepted.png');
+    const unsent = 'Keep this draft during live receipts.';
+    await composer.fill(unsent);
 
     const observe = async (state, label) => {
       const event = await fixture.sendStatus({
@@ -179,8 +181,8 @@ const verifyWhatsappDelivery = async (browser) => {
       });
       assert.equal(event.status, 200);
       await event.text();
-      await page.reload();
       await message.getByRole('img', { name: label, exact: true }).waitFor();
+      assert.equal(await composer.inputValue(), unsent);
       await assertViewportFits(page);
     };
     await observe('failed', 'WhatsApp reported a delivery failure');
@@ -204,6 +206,8 @@ const verifyWhatsappDelivery = async (browser) => {
     const deliveredColor = await deliveryColor();
     await observe('read', 'Read');
     assert.notEqual(await deliveryColor(), deliveredColor);
+    await page.reload();
+    await message.getByRole('img', { name: 'Read', exact: true }).waitFor();
     await capture(page, 'delivery-read.png');
     assert.equal(
       await page

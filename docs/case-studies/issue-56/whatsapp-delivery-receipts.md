@@ -32,9 +32,10 @@ RUN_BROWSER_E2E=1 npm run test:e2e:whatsapp-webhook
 The parent lacks the native link and treats an ambiguous receipt as a
 successful send. Both are covered by failing parent assertions. The
 corrected focused runs pass 45 tests on Node, 45 on Bun and 28 Deno tests
-with 27 steps. Chromium and WebKit reload the same Chat after each signed
-status and verify acceptance, failure, delivery, read, and one mock Graph
-request. An independent Playwright MCP run confirms the message ID, one
+with 27 steps. Chromium and WebKit verify that signed receipts update the
+open Chat and preserve the unsent draft. A reload retains the read status,
+and the fixture records one mock Graph request. An independent Playwright
+MCP run confirms the message ID, one
 bubble, the Connections receipt, no uncaught browser errors and no requests
 outside the disposable fixture.
 
