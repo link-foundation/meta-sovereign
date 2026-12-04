@@ -263,3 +263,39 @@ test(
     assert.equal(application, null);
   }
 );
+
+test(
+  'stop during durable suggestion admission prevents discovery from starting',
+  { timeout: 5000 },
+  async (t) => {
+    const reached = Promise.withResolvers();
+    const write = Promise.withResolvers();
+    const f = fixture(t);
+    const put = f.store.put.bind(f.store);
+    f.store.put = async (record) => {
+      if (
+        record.id ===
+        `secret:jobs-suggested-application:${input.browserSlot}:${input.requestId}`
+      ) {
+        reached.resolve();
+        await write.promise;
+      }
+      return put(record);
+    };
+    const starting = f.service['application-suggested-start'](input);
+    await reached.promise;
+    const stopping = f.service['application-suggested-stop'](input);
+    write.resolve();
+    const stopped = await stopping;
+    const { suggested } = stopped;
+    assert.equal(suggested.phase, 'stopped');
+    assert.equal(suggested.active, false);
+    assert.deepEqual(await starting, stopped);
+    assert.deepEqual(
+      await f.service['application-suggested-start'](input),
+      stopped
+    );
+    assert.equal(f.searches.length, 0);
+    assert.equal((await f.service['discovery-status'](input)).discovery, null);
+  }
+);

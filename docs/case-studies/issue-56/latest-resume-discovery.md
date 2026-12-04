@@ -121,6 +121,27 @@ failing parent and focused results.
 [Combined controls](../../screenshots/issue-56-suggested-search-settings/suggested-application-after.png)
 and [restored phone preview](../../screenshots/issue-56-suggested-search-settings/suggested-application-mcp-phone.png).
 
+## Stop while the first receipt is saving
+
+The regression holds the private suggestion record write open, sends Stop for
+the same request and releases the write. On `f8a430ad`, Stop returned
+`discovering`. Start previously assigned the request owner only after writing
+both records, so Stop missed it if the first write was still pending.
+
+Start now assigns the request owner before saving. Stop aborts that request and
+waits for its receipt. Both calls return `stopped`, discovery has no receipt
+and no search starts. Repeating Start with the same ID returns the same
+stopped result. Node and Deno each passed 35 focused checks, including the
+existing Stop checks during search and batch admission.
+
+```sh
+node --test --test-concurrency=1 --test-name-pattern='stop during durable suggestion admission' \
+  js/tests/suggested-application-interfaces.test.js
+```
+
+[Parent failure, focused results and exact sources](data/suggested-application-admission.tar.gz) ·
+[File hashes](data/suggested-application-admission.tar.sha256.json).
+
 ## Reproduce the change
 
 In the baseline CV Sync panel, enter `russian-new` as the search résumé and

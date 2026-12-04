@@ -118,37 +118,43 @@ export class SuggestedApplicationService {
       }
       return this.status(key);
     }
+    if (this.current || generation !== this.generation) {
+      throw refused('busy');
+    }
     const intent = { id: key.id, version: 1, signature, phase: 'discovering' };
     const owned = { key, intent, controller: new AbortController() };
-    await acknowledgedWrite(this.store, this.run, async (signal) => {
-      if (this.current || generation !== this.generation) {
-        throw refused('busy');
+    this.current = owned;
+    const admission = acknowledgedWrite(
+      this.store,
+      this.run,
+      async (signal) => {
+        const reserved = await Promise.all([
+          this.store.get(key.id),
+          this.store.get(discoveryKey(key).id),
+          this.store.get(applicationBatchKey(key).id),
+        ]);
+        if (reserved.some(Boolean)) {
+          throw refused('conflict');
+        }
+        await saveAcknowledgedRecord(this.store, intent);
+        await saveAcknowledgedRecord(this.store, {
+          id: latest(key.browserSlot),
+          requestId: key.requestId,
+        });
+        signal.throwIfAborted();
       }
-      const reserved = await Promise.all([
-        this.store.get(key.id),
-        this.store.get(discoveryKey(key).id),
-        this.store.get(applicationBatchKey(key).id),
-      ]);
-      if (reserved.some(Boolean)) {
-        throw refused('conflict');
-      }
-      await saveAcknowledgedRecord(this.store, intent);
-      await saveAcknowledgedRecord(this.store, {
-        id: latest(key.browserSlot),
-        requestId: key.requestId,
-      });
-      signal.throwIfAborted();
-      if (generation !== this.generation) {
-        throw refused('stopped');
-      }
-      this.current = owned;
-    });
-    owned.work = this.handoff(owned, options).finally(() => {
-      if (this.current === owned) {
+    );
+    owned.work = admission
+      .then(() => this.handoff(owned, options))
+      .finally(() => {
         this.current = null;
-      }
-    });
+      });
     owned.work.catch(() => {});
+    await admission;
+    if (owned.controller.signal.aborted) {
+      await owned.work;
+      return this.status(key);
+    }
     return view({
       browserSlot: key.browserSlot,
       requestId: key.requestId,
@@ -158,12 +164,14 @@ export class SuggestedApplicationService {
       code: null,
     });
   }
-  async handoff({ controller, key, intent }, { discovery, batch }) {
+  async handoff(owned, { discovery, batch }) {
+    const { controller, key, intent } = owned;
     const signal = controller.signal;
     let phase;
     let code;
     try {
       signal.throwIfAborted();
+      owned.discoveryStarted = true;
       await this.discoveries['discovery-start']({
         ...discovery,
         confirm: true,
@@ -171,6 +179,7 @@ export class SuggestedApplicationService {
       await this.discoveries['discovery-drain'](key);
       const { discovery: receipt } =
         await this.discoveries['discovery-status'](key);
+      owned.discoveryStarted = false;
       signal.throwIfAborted();
       if (receipt?.phase === 'stopped') {
         phase = 'stopped';
@@ -199,7 +208,9 @@ export class SuggestedApplicationService {
   async interrupt(owned) {
     owned.controller.abort();
     try {
-      await this.discoveries['discovery-stop'](owned.key);
+      if (owned.discoveryStarted) {
+        await this.discoveries['discovery-stop'](owned.key);
+      }
     } finally {
       await owned.work;
     }
