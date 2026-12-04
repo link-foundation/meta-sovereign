@@ -47,3 +47,10 @@ fixture now uses the production script path for the shared groups and verifies
 that unrelated checks clear an inherited `FORMS_GROUP` value. The focused
 contract replay reproduced both failures and passed after the fixes.
 [Hosted contract log](https://github.com/link-foundation/meta-sovereign/actions/runs/47255298873/job/144781518632)
+
+The `8a5fd8e0` workflow passed those contracts. Its lint job failed at
+`js/tests/ci-browser-shards.test.js:342` (job log line 885) because the
+assertion concatenated the literal GitHub matrix expression. The test now
+escapes the matrix expression in a template literal and still interpolates
+the number of shards. The same lint rule reproduced locally, then passed
+with the corrected source. [Hosted lint job](https://github.com/link-foundation/meta-sovereign/actions/runs/47257246315/job/144788221590)

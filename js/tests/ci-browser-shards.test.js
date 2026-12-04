@@ -339,7 +339,7 @@ test('both mandatory browser engines run every check once with bounded shards an
   assert.deepEqual(job.strategy.matrix.browser, ['chromium', 'webkit']);
   const shards = job.strategy.matrix.shard;
   assert.deepEqual(shards, [1, 2, 3, 4, 5, 6, 7, 8, 9]);
-  const shardLabel = '${{ matrix.shard }}/' + shards.length;
+  const shardLabel = `\${{ matrix.shard }}/${shards.length}`;
   assert.equal(job.strategy['fail-fast'], false);
   assert.equal(job['timeout-minutes'], 35);
   assert.equal(job.env.E2E_SHARD, shardLabel);
