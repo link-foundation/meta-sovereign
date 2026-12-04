@@ -1,16 +1,22 @@
-"""Preserve the finite Telegram question button regressions and phone review."""
-from pathlib import Path
+"""Preserve the finite Telegram question destination regressions and phone review."""
+import json
 import re
 import subprocess
+import sys
 
 from evidence_bundle import evidence_context, write_entries_archive
 
 
-root, _, read = evidence_context(__file__, 'local-telegram-buttons')
+rich = '--rich' in sys.argv
+prefix = 'local-telegram-rich' if rich else 'local-telegram-buttons'
+screenshots = 'telegram-rich-questions' if rich else 'telegram-question-buttons'
+parent = '84fd7500' if rich else 'cc22643a'
+failed, passed = (3, 21) if rich else (6, 16)
+root, _, read = evidence_context(__file__, prefix)
 expected = {
-    'node-before': 'ℹ fail 6',
-    'node-after': 'ℹ pass 16',
-    'deno-after': '16 passed | 0 failed',
+    'node-before': f'ℹ fail {failed}',
+    'node-after': f'ℹ pass {passed}',
+    'deno-after': f'{passed} passed | 0 failed',
     'browser-before': '"requiresReview":false',
     'browser-after': '"requiresReview":true',
     'webkit-after': '"requiresReview":true',
@@ -34,20 +40,33 @@ paths = [
     'experiments/issue-56/telegram-question-buttons-browser.mjs',
     'experiments/issue-56/collect-telegram-question-buttons.py',
 ]
-paths += [f'ci-logs/local-telegram-buttons-{key}.log'
+if rich:
+    receipt = f'ci-logs/{prefix}-mcp-receipt.json'
+    assessment = json.loads((root / receipt).read_text())
+    assert assessment['status'] == 200 and assessment['preview']
+    assert assessment['sizes'] == [390, 390] and assessment['clickable'] == 0
+    assert not assessment['errors'] and not assessment['sends']
+    assert len(assessment['destinations']) == 1
+    paths += [
+        'js/src/sources/telegram-rich-targets.js',
+        'js/tests/question-telegram-rich-links.test.js',
+        'experiments/issue-56/question-telegram-rich-fixture.mjs',
+        receipt,
+    ]
+paths += [f'ci-logs/{prefix}-{key}.log'
           for key in (*expected, 'eslint', 'secretlint')]
 paths += [
     str(path.relative_to(root))
     for path in sorted(
-        (root / 'docs/screenshots/issue-56-telegram-question-buttons').glob('*.png')
+        (root / f'docs/screenshots/issue-56-{screenshots}').glob('*.png')
     )
 ]
 entries = {path: (root / path).read_bytes() for path in paths}
 previous_path = 'js/src/sources/message-text-links.js'
 entries[f'before/{previous_path}'] = subprocess.check_output(
-    ['git', 'show', f'cc22643a:{previous_path}'], cwd=root
+    ['git', 'show', f'{parent}:{previous_path}'], cwd=root
 )
 write_entries_archive(
-    root / 'docs/case-studies/issue-56/data/telegram-question-buttons.tar.gz',
+    root / f'docs/case-studies/issue-56/data/{screenshots}.tar.gz',
     entries,
 )

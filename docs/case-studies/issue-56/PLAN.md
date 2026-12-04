@@ -6,6 +6,14 @@
 - [ ] Check the exact hosted revision.
 - [ ] Verify authenticated receipt and the remaining QA04 contexts.
 
+### December 4 Telegram native rich destinations (QA04)
+
+- [x] Reproduce the omitted anchors and buttons through the native message adapter.
+- [x] Verify exact prepared-answer invalidation, bounded rich metadata, the CLI and both Lino encodings. See [Telegram rich review](telegram-rich-questions.md).
+- [x] Preserve the Chromium comparison and verify WebKit and Playwright MCP.
+- [ ] Inspect exact hosted CI.
+- [ ] Verify rich Desktop archive imports, authenticated receipt and remaining QA04 contexts.
+
 ### December 4 linked still GIF assignment instructions (QA24)
 
 - [x] Reproduce the refusal on the linked, cookie-protected GIF fixture

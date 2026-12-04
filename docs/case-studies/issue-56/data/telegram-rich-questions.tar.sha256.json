@@ -1,0 +1,32 @@
+{
+  "archive": "telegram-rich-questions.tar.gz",
+  "files": {
+    "js/src/sources/message-text-links.js": "05de8487a17af3fba76b72e09ee60300b40798c65c1486fecb82bb87c57d9bcf",
+    "js/src/sources/telegram-button-targets.js": "65812da40451ee36347f8e2443fdc8ef8778ec2e24be17ea0c6110a5e4be5ff7",
+    "js/tests/question-telegram-buttons.test.js": "5e8689960a069a564398098c2be5b46b36aedbe768a2eb22a1a35db18d4c6ad8",
+    "js/tests/helpers/e2e-question-api-links.mjs": "45b385ceb36e0b6c6fc0bff6e34ee70e5df948056964b607c4dcd9f7104cfef5",
+    "js/tests/e2e-question-templates-browser.mjs": "5bcbdf19ad20eee7f11ec206ce32f0afb5dcccb4660376bfbd04aff846594236",
+    "experiments/issue-56/question-telegram-buttons-fixture.mjs": "bbfed7af657a5af9d2a06178140ceca7b2d020d2be6308dc642f60167ffb1053",
+    "experiments/issue-56/question-api-links-server.mjs": "56ccb716f019ab60f48a05b03b0fc232fc632fa6f53c1513de9e587051263a5a",
+    "experiments/issue-56/telegram-question-buttons-browser.mjs": "4ac97792d42519b98fb95d83d87a4a514334d30a0703854c9b44cea6a67b7b53",
+    "experiments/issue-56/collect-telegram-question-buttons.py": "ac2e927e4e66b78aceb119a45b5481d128437e5c8b4fb3749a094442fba1b033",
+    "js/src/sources/telegram-rich-targets.js": "4f3c2f3ec035e56390e225538fa33de16233960588599a26347283c4b3c40dfd",
+    "js/tests/question-telegram-rich-links.test.js": "f6450a64c5ebab4f4b19772e23aae55214a6d54ce841f40e203b0ad80a132534",
+    "experiments/issue-56/question-telegram-rich-fixture.mjs": "db232252b3d5a7e5a4ce5bc9707adc39c227e7f4e7a00e31c70e754ba68873d5",
+    "ci-logs/local-telegram-rich-mcp-receipt.json": "0a8d0d22777f327382c3ce2de5dfe930f90268a0b359d4c768c78abda4d5939d",
+    "ci-logs/local-telegram-rich-node-before.log": "0365cd74f52cac6463b7d66a6a0419d78e84db194fe14713f395197abd64052c",
+    "ci-logs/local-telegram-rich-node-after.log": "821c1743bb9a7f6748b36e9ff21444547816fcb2fdfccd969520a33868727abe",
+    "ci-logs/local-telegram-rich-deno-after.log": "ccb49fcbf1064b0822291d913c44939c7b3e91264a913e978f3d2f8ccd132644",
+    "ci-logs/local-telegram-rich-browser-before.log": "0f909551f7a0aa104d7c6b743e09bfed0958be1d64dafd00346910b90abaa26f",
+    "ci-logs/local-telegram-rich-browser-after.log": "6fe9a0ccaadb4985ec6f0d9994162445c4910a6240ed34f6f409cdf31a23d21c",
+    "ci-logs/local-telegram-rich-webkit-after.log": "ab5bb0722897e1fc1807c489adc0b87c166fb0281851a399debefd2caef718a1",
+    "ci-logs/local-telegram-rich-mcp-server.log": "bd7ca9204ec3288221f470fd618a0d20c1fce3321b79c34f5df55f96d40a56ba",
+    "ci-logs/local-telegram-rich-eslint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ci-logs/local-telegram-rich-secretlint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docs/screenshots/issue-56-telegram-rich-questions/after-phone.png": "2af9057cf00bb8f91dfbbea462dd7461df80b3af21cea82f8b26aaed2bd76ab7",
+    "docs/screenshots/issue-56-telegram-rich-questions/after.png": "c99a6a67bb4705e1f9b16d446df37bd58d3e8fc5af63a30ea6d0a57386a04a54",
+    "docs/screenshots/issue-56-telegram-rich-questions/before-phone.png": "694f0d98a2f24f5305fec61aca7929a1e43fee87dfeea46d06078e66db027a14",
+    "docs/screenshots/issue-56-telegram-rich-questions/before.png": "5d0a926b92e785e2601cc7fecaf759f98439f421c68f6299eb7bbfeea930184d",
+    "before/js/src/sources/message-text-links.js": "b8d3e4343e19562a8c9b530c90500bf499c11db6fa966c5a4086957be7d29a1c"
+  }
+}

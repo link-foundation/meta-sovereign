@@ -13,6 +13,7 @@ import {
   verifyApiQuestionContact,
   verifyApiQuestionLinks,
   verifyTelegramQuestionButtons,
+  verifyTelegramRichLinks,
 } from './helpers/e2e-question-api-links.mjs';
 import { verifyMetaQuestionLinks } from './helpers/e2e-question-meta-links.mjs';
 import { verifyVkQuestionLinks } from './helpers/e2e-question-vk-links.mjs';
@@ -29,6 +30,7 @@ await runBrowserScenarios('question-templates', [
   verifyApiQuestionLinks,
   verifyApiQuestionContact,
   verifyTelegramQuestionButtons,
+  verifyTelegramRichLinks,
   verifyVkQuestionLinks,
   verifyMetaQuestionLinks,
   verifyWhatsappQuestionLinks,

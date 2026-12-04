@@ -9,7 +9,7 @@ const invalid = () => {
   );
 };
 
-const buttonTarget = (value) => {
+export const telegramUrlTarget = (value) => {
   // Telegram URL buttons also support the literal tg:// form.
   if (
     typeof value === 'string' &&
@@ -51,7 +51,7 @@ const botTarget = (button, inline) => {
   }
   switch (actions[0]) {
     case 'url':
-      return buttonTarget(button.url);
+      return telegramUrlTarget(button.url);
     case 'login_url':
       return httpMessageTarget(button.login_url?.url);
     case 'web_app':
@@ -85,7 +85,7 @@ const mtprotoTarget = (button) => {
     invalid();
   }
   if (mtprotoUrlTypes.has(type.className)) {
-    return buttonTarget(type.url);
+    return telegramUrlTarget(type.url);
   }
   if (Object.hasOwn(type, 'url') || type.className === 'KeyboardInlineButton') {
     invalid();
@@ -112,12 +112,15 @@ const archiveOpaqueTypes = new Set([
 
 const archiveTarget = (button) => {
   if (archiveUrlTypes.has(button.type)) {
-    return buttonTarget(button.data);
+    return telegramUrlTarget(button.data);
   }
   if (!archiveOpaqueTypes.has(button.type) || Object.hasOwn(button, 'url')) {
     invalid();
   }
 };
+
+const isButton = (value) =>
+  value && typeof value === 'object' && !Array.isArray(value);
 
 const keyboardTargets = (
   rows,
@@ -143,7 +146,7 @@ const keyboardTargets = (
       if (plainText && typeof button === 'string') {
         continue;
       }
-      if (!button || typeof button !== 'object' || Array.isArray(button)) {
+      if (!isButton(button)) {
         invalid();
       }
       const link = getTarget(button);

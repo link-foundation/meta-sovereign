@@ -1,11 +1,17 @@
 import { runBrowserScenarios } from '../../js/tests/helpers/e2e-browser-scenarios.mjs';
-import { verifyTelegramQuestionButtons } from '../../js/tests/helpers/e2e-question-api-links.mjs';
+import {
+  verifyTelegramQuestionButtons,
+  verifyTelegramRichLinks,
+} from '../../js/tests/helpers/e2e-question-api-links.mjs';
 
-await runBrowserScenarios('telegram-question-buttons', [
+const rich = process.argv.includes('--rich');
+const group = rich ? 'telegram-rich-questions' : 'telegram-question-buttons';
+const verify = rich ? verifyTelegramRichLinks : verifyTelegramQuestionButtons;
+await runBrowserScenarios(group, [
   (browser) =>
-    verifyTelegramQuestionButtons(browser, {
+    verify(browser, {
       screenshots: process.argv.includes('--screenshots')
-        ? 'docs/screenshots/issue-56-telegram-question-buttons'
+        ? `docs/screenshots/issue-56-${group}`
         : undefined,
       before: process.argv.includes('--before'),
     }),

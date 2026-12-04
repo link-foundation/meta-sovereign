@@ -7,6 +7,7 @@ import {
 } from '../../../experiments/issue-56/question-api-links-fixture.mjs';
 import { verifyStoredQuestionLinks } from './e2e-stored-question-links.mjs';
 import { seedTelegramButtonStore } from '../../../experiments/issue-56/question-telegram-buttons-fixture.mjs';
+import { seedTelegramRichStore } from '../../../experiments/issue-56/question-telegram-rich-fixture.mjs';
 
 export const verifyApiQuestionLinks = (browser, options = {}) =>
   verifyStoredQuestionLinks(browser, {
@@ -28,6 +29,14 @@ export const verifyTelegramQuestionButtons = (browser, options = {}) =>
   verifyStoredQuestionLinks(browser, {
     ...options,
     fixtureFactory: () => questionApiLinksServer(seedTelegramButtonStore),
+    automation: apiLinkAutomation.id,
+    target: apiLink.first,
+  });
+
+export const verifyTelegramRichLinks = (browser, options = {}) =>
+  verifyStoredQuestionLinks(browser, {
+    ...options,
+    fixtureFactory: () => questionApiLinksServer(seedTelegramRichStore),
     automation: apiLinkAutomation.id,
     target: apiLink.first,
   });

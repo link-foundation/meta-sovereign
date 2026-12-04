@@ -6,6 +6,7 @@ import {
 import { metaMessageTargets } from './meta-message-links.js';
 import { telegramButtonTargets } from './telegram-button-targets.js';
 import { telegramContactTargets } from './telegram-contact-targets.js';
+import { telegramRichTargets } from './telegram-rich-targets.js';
 import { vkMessageTargets } from './vk-message-links.js';
 import { whatsappMessageTargets } from './whatsapp-message-fields.js';
 import { xMessageTargets } from './x-message-links.js';
@@ -159,12 +160,7 @@ const archiveLinks = (raw, body) => {
   return links;
 };
 
-/** Telegram API offsets are UTF-16; Desktop exports carry rich text segments. */
-const telegramLinks = (raw, body) => {
-  if (!raw || typeof raw !== 'object') {
-    return undefined;
-  }
-  const text = raw.message ?? raw.text ?? raw.caption;
+const telegramTextLinks = (raw, text, body) => {
   const entities =
     raw.message !== undefined || raw.text !== undefined
       ? raw.entities
@@ -174,17 +170,34 @@ const telegramLinks = (raw, body) => {
       ? archiveLinks(raw, body)
       : entityLinks(entities, text, body);
   const contacts = telegramContactTargets(raw);
-  const textLinks = contacts
-    ? [...new Set([...(links ?? []), ...contacts])]
-    : links;
+  return contacts ? [...new Set([...(links ?? []), ...contacts])] : links;
+};
+
+/** Telegram API offsets are UTF-16; Desktop exports carry rich text segments. */
+const telegramLinks = (raw, body) => {
+  if (!raw || typeof raw !== 'object') {
+    return undefined;
+  }
+  const text = raw.message ?? raw.text ?? raw.caption;
+  const links = telegramTextLinks(raw, text, body);
   const buttons = telegramButtonTargets(raw);
+  if (raw.richMessage !== undefined) {
+    if (text && text !== body) {
+      invalid();
+    }
+    return [
+      ...(links ?? []),
+      ...telegramRichTargets(raw.richMessage, body),
+      ...(buttons ?? []),
+    ];
+  }
   if (!buttons?.length) {
-    return textLinks;
+    return links;
   }
   if (typeof text === 'string' && text !== body) {
     invalid();
   }
-  return [...(textLinks ?? []), ...buttons];
+  return [...(links ?? []), ...buttons];
 };
 
 const emailNodeTarget = (node) => {
