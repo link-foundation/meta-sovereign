@@ -178,10 +178,14 @@ const optionalStoriesSteps = async () => {
   await choice.uncheck();
   const count = storiesRequested;
   const profiles = profileStoriesRequested;
-  await page.locator('button[data-view="chat"]').click();
   await traceBrowserScenario('chat-loading', 'stories-disabled-reload', () =>
     page.reload()
   );
+  if (!(await choice.isVisible())) {
+    await page.locator('button[data-view="settings"]').click();
+  }
+  assert(!(await choice.isChecked()), 'Stories setting stays off after reload');
+  await page.locator('button[data-view="chat"]').click();
   await page.locator('.chat-composer').waitFor();
   assert(
     (await page.locator('[data-stories]').count()) === 0,

@@ -26,3 +26,26 @@ The [checked evidence archive](data/ci-webkit-reload.tar.gz) and
 metadata, the failed-job log, downloaded failure screenshot, both focused
 browser logs, diagnostic tests and source changes. Fresh hosted verification
 and all 40 unchecked issue criteria remain required.
+
+## December 3 recurrence at the Stories setting
+
+The macOS WebKit shard 6 job for `d6891b2ab4dea45ca1e95b8e846c69b49b294265`
+reported the same main-frame HTTPS error after 304 ms. The same run passed the
+earlier column-resize reload over HTTP/2. The
+[complete job log](https://github.com/link-foundation/meta-sovereign/actions/runs/47228076954/job/144695442639)
+records the resize at line 1640, cancellations for Chat reads and the application
+bundle at lines 1654–1662, and the navigation failure at lines 1664–1671.
+
+The original sequence passed in a bounded Linux WebKit replay. The hosted
+transport failure remains unconfirmed outside macOS. The test switched to
+Chat immediately before reloading, starting new Chat reads that the reload
+could cancel. The revised sequence reloads while viewing the Stories setting,
+checks that the switch is still off, opens Chat, and checks that Chat and the
+profile send no new Stories requests. The initial HTTP/2 assertion and the
+independent column-resize reload still run. Chromium and WebKit pass this
+sequence locally. The macOS hosted job remains the deciding check for the
+reported environment.
+
+The [recurrence archive](data/ci-webkit-stories-reload.tar.gz) and
+[manifest](data/ci-webkit-stories-reload.tar.sha256.json) preserve the full
+failing job and the three finite replay logs.

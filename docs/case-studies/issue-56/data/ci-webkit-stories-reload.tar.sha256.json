@@ -1,0 +1,12 @@
+{
+  "archive": "ci-webkit-stories-reload.tar.gz",
+  "files": {
+    "hosted/js/tests/e2e-chat-loading-browser.mjs": "be15e1b2f9d696d215f5fdf8ccce516dc27980ffc30e87a13072bbd6af36809b",
+    "js/tests/e2e-chat-loading-browser.mjs": "b1240ffacbb5c4188dcee18015f9dfbc5c3bdd4cf7960dceb976bd7e84c59ac4",
+    "experiments/issue-56/collect-webkit-stories-reload.py": "0f9fc7eaac6e1a3c316a2ee86ff878d70f97816bb215f31602cb5dbbe662c12f",
+    "ci-logs/hosted-d6891b2a-144695442639.log": "45f692b71a5f9c012c8a70188df1b8b80ba3517a5aabd080a7c61ec84efa044c",
+    "ci-logs/local-chat-loading-webkit-baseline.log": "1707c1589d617e385f2c0eb6cdf7b3cb672f46dc020e0342ca01089b4e4a8d1c",
+    "ci-logs/local-chat-loading-webkit-settings-reload.log": "438963ee3ca6168884d06447b2863d924136169eb1c83d4df307e14eb20079ce",
+    "ci-logs/local-chat-loading-chromium-settings-reload.log": "088c2bd3c53be290f1b820e1608df97e554398ec7ac88ae580c57cc816ea95ba"
+  }
+}
