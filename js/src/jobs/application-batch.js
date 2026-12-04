@@ -109,10 +109,11 @@ export class ApplicationBatch {
     runtime.controller.signal.throwIfAborted();
     runtime.record = record;
   }
-  async start(input) {
+  async start(input, admissionSignal) {
     if (input.confirm !== true) {
       throw fail('confirmation');
     }
+    admissionSignal?.throwIfAborted();
     const key = applicationBatchKey(input);
     const discoveryId = input.discoveryRequestId;
     if (discoveryId !== undefined && input.urls !== undefined) {
@@ -144,7 +145,9 @@ export class ApplicationBatch {
       }
       return this.status(options);
     }
+    admissionSignal?.throwIfAborted();
     await this.service.operate(async (signal) => {
+      admissionSignal?.throwIfAborted();
       if (owners.has(this.service.store) || this.service.current) {
         throw fail('busy');
       }
@@ -187,6 +190,7 @@ export class ApplicationBatch {
         requestId: options.requestId,
       });
       signal.throwIfAborted();
+      admissionSignal?.throwIfAborted();
       if (options.review.testMode) {
         return;
       }

@@ -121,6 +121,20 @@ export const ruApplication = {
   'application.batch.confirm':
     'Разрешаю продолжать и отправлять отклики по сохранённым настройкам подтверждения.',
   'application.batch.start': 'Запустить пакет',
+  'application.batch.startSuggested': 'Найти рекомендации и запустить пакет',
+  'application.batch.stopSuggested': 'Остановить поиск и пакет',
+  'application.batch.suggested.discovering':
+    'Поиск рекомендованных вакансий по последнему резюме.',
+  'application.batch.suggested.empty': 'Подходящие вакансии не найдены.',
+  'application.batch.suggested.stopped': 'Поиск и запуск пакета остановлены.',
+  'application.batch.suggested.failed':
+    'Не удалось найти вакансии или запустить пакет.',
+  'application.batch.suggested.batch': 'Пакет откликов запущен.',
+  'application.batch.suggested.interrupted': 'Поиск или запуск пакета прерван.',
+  'application.batch.suggestedSourceOne':
+    'Резюме {resume} · {count} подходящая вакансия',
+  'application.batch.suggestedSource':
+    'Резюме {resume} · подходящих вакансий {count}',
   'application.batch.status': 'Прочитать статус пакета',
   'application.batch.stop': 'Остановить пакет; оставить форму',
   'application.batch.follow': 'Открыть проверку текущей вакансии',

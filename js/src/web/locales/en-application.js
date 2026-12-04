@@ -115,6 +115,22 @@ export const enApplication = {
   'application.batch.confirm':
     'I authorize this batch to continue and send according to the saved confirmation settings.',
   'application.batch.start': 'Start batch',
+  'application.batch.startSuggested': 'Find suggestions and start batch',
+  'application.batch.stopSuggested': 'Stop suggested vacancy run',
+  'application.batch.suggested.discovering':
+    'Finding suggested vacancies for the latest résumé.',
+  'application.batch.suggested.empty':
+    'The search found no eligible vacancies.',
+  'application.batch.suggested.stopped': 'Suggested vacancy run stopped.',
+  'application.batch.suggested.failed':
+    'Suggested vacancy search or batch admission failed.',
+  'application.batch.suggested.batch': 'The paced batch has started.',
+  'application.batch.suggested.interrupted':
+    'The suggested vacancy run was interrupted.',
+  'application.batch.suggestedSourceOne':
+    'Résumé {resume} · {count} eligible vacancy',
+  'application.batch.suggestedSource':
+    'Résumé {resume} · {count} eligible vacancies',
   'application.batch.status': 'Read batch status',
   'application.batch.stop': 'Stop batch; keep form',
   'application.batch.follow': 'Review current vacancy',

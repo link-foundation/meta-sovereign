@@ -6,6 +6,7 @@ export const useWorkspaceJob = ({
   slot,
   prefix,
   member,
+  enabled = true,
   fallback = 'server-required',
 }) => {
   const [state, setState] = useState({
@@ -15,12 +16,24 @@ export const useWorkspaceJob = ({
     known: false,
   });
   const scope = useRef(null);
-  if (scope.current?.slot !== slot || scope.current?.api !== api) {
-    scope.current = { slot, api, busy: false, polling: false, sequence: 0 };
+  if (
+    scope.current?.slot !== slot ||
+    scope.current?.api !== api ||
+    scope.current?.enabled !== enabled
+  ) {
+    scope.current = {
+      slot,
+      api,
+      enabled,
+      busy: false,
+      polling: false,
+      sequence: 0,
+    };
   }
   const context = scope.current;
   const execute = async (name, input, background = false) => {
     if (
+      !context.enabled ||
       context.busy ||
       scope.current !== context ||
       (background && context.polling)
@@ -67,7 +80,7 @@ export const useWorkspaceJob = ({
     return () => {
       context.sequence++;
     };
-  }, [slot, api, prefix]);
+  }, [slot, api, prefix, enabled]);
   const job = state.context === context ? state.receipt?.[member] : null;
   const active = job?.active === true || job?.phase === 'running';
   useEffect(() => {

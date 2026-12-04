@@ -572,6 +572,8 @@
     "test:e2e:vacancy-loading": "node js/tests/e2e-vacancy-loading-browser.mjs",
     "test:e2e:vacancy-loading:webkit": "E2E_BROWSER=webkit node js/tests/e2e-vacancy-loading-browser.mjs",
     "test:e2e:vacancy-discovery": "node js/tests/e2e-vacancy-discovery-browser.mjs",
+    "test:e2e:vacancy-discovery-settings": "node js/tests/e2e-vacancy-discovery-settings-browser.mjs",
+    "test:e2e:vacancy-suggestions": "node js/tests/e2e-vacancy-suggestions-browser.mjs",
     "test:e2e:vacancy-discovery:webkit": "E2E_BROWSER=webkit node js/tests/e2e-vacancy-discovery-browser.mjs",
     "test:e2e:cv-technologies": "node js/tests/e2e-cv-technologies-browser.mjs",
     "test:e2e:cv-technologies:webkit": "E2E_BROWSER=webkit node js/tests/e2e-cv-technologies-browser.mjs",

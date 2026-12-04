@@ -463,8 +463,11 @@ export const createVacancyDiscovery = (options) => {
       'discovery-start': (input) => service.enqueue(() => service.start(input)),
       'discovery-status': (input) => service.status(input),
       'discovery-stop': (input) => service.enqueue(() => service.stop(input)),
-      'discovery-drain': async () => {
-        await service.current?.work;
+      'discovery-drain': async (input) => {
+        const owned = service.current;
+        if (owned && (!input || discoveryKey(input).id === owned.key.id)) {
+          await owned.work;
+        }
       },
     },
     stop: async () => {

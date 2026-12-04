@@ -46,6 +46,7 @@ export const ApplicationBatchView = ({ application, supported, t }) => {
   const [draft, setDraft] = useState(batchDraftDefaults);
   const [confirmed, setConfirmed] = useState(false);
   const batch = state?.receipt?.batch;
+  const suggested = state?.suggestions?.receipt?.suggested;
   const discovery = application.discovery?.receipt?.discovery;
   const eligible = discoveryBatchUrls(discovery);
   const slot = state?.slot;
@@ -53,12 +54,18 @@ export const ApplicationBatchView = ({ application, supported, t }) => {
     draft.source?.browserSlot === slot ? draft.source : null;
   useEffect(
     () => setConfirmed(false),
-    [slot, batch?.requestId, JSON.stringify(application.options)]
+    [
+      slot,
+      batch?.requestId,
+      suggested?.requestId,
+      JSON.stringify(application.options),
+    ]
   );
   if (!state || !supported) {
     return null;
   }
-  const frozen = state.busy || batch?.active;
+  const frozen =
+    state.busy || batch?.active || state.suggestions?.busy || suggested?.active;
   const update = (name, value) => {
     setDraft({
       ...draft,
@@ -155,6 +162,14 @@ export const ApplicationBatchView = ({ application, supported, t }) => {
         () => state.start({ ...draft, source: selectedSource }),
         batchStartDisabled(state, frozen, confirmed, draft, application)
       ),
+      state.suggestedSupported
+        ? action(
+            'start-suggested',
+            'application.batch.startSuggested',
+            () => state.startSuggested(draft),
+            suggestedStartDisabled(state, frozen, confirmed, draft, application)
+          )
+        : null,
       action('status', 'application.batch.status', state.refresh, state.busy),
       action(
         'stop',
@@ -162,6 +177,14 @@ export const ApplicationBatchView = ({ application, supported, t }) => {
         state.stop,
         state.busy || !batch?.active
       ),
+      suggested?.active && !batch?.active
+        ? action(
+            'stop-suggested',
+            'application.batch.stopSuggested',
+            state.stopSuggested,
+            state.suggestions.busy
+          )
+        : null,
       action(
         'follow',
         'application.batch.follow',
@@ -169,16 +192,54 @@ export const ApplicationBatchView = ({ application, supported, t }) => {
         state.busy || !state.receipt?.application
       ),
     ]),
-    state.error
+    state.error || state.suggestions?.error
       ? el(
           'p',
           { key: 'error', role: 'alert' },
-          `${t('application.failed')} (${state.error})`
+          `${t('application.failed')} (${state.error ?? state.suggestions.error})`
         )
       : null,
+    suggested ? el(SuggestedReceipt, { key: 'suggested', suggested, t }) : null,
     batch ? el(BatchReceipt, { key: 'receipt', batch, state, t, check }) : null,
   ]);
 };
+
+const SuggestedReceipt = ({ suggested, t }) =>
+  el(
+    'div',
+    {
+      className: 'col',
+      role: 'status',
+      'data-application-suggested-phase': suggested.phase,
+    },
+    [
+      el(
+        'p',
+        { key: 'phase' },
+        t(`application.batch.suggested.${suggested.phase}`)
+      ),
+      suggested.discovery?.phase === 'completed'
+        ? el(
+            'p',
+            {
+              key: 'resume',
+              className: 'meta',
+              style: { overflowWrap: 'anywhere' },
+            },
+            t(
+              suggested.discovery.eligible === 1
+                ? 'application.batch.suggestedSourceOne'
+                : 'application.batch.suggestedSource',
+              {
+                resume: suggested.discovery.resume,
+                count: suggested.discovery.eligible,
+              }
+            )
+          )
+        : null,
+      suggested.code ? el('p', { key: 'code' }, suggested.code) : null,
+    ]
+  );
 
 const BatchUrls = ({ selectedSource, draft, frozen, update, t }) =>
   el(React.Fragment, null, [
@@ -382,15 +443,33 @@ const batchCheck = (t, key, label, checked, onChange, disabled) =>
     t(label),
   ]);
 
-const batchStartDisabled = (state, frozen, confirmed, draft, application) =>
+const sharedStartDisabled = (state, frozen, confirmed, application) =>
   frozen ||
   !state.known ||
   !confirmed ||
-  !draft.urls.trim() ||
-  Boolean(draft.source && draft.source.browserSlot !== state.slot) ||
   application.occupied ||
   Boolean(application.options.formUrl) ||
   application.discoveryRunning;
+
+const batchStartDisabled = (state, frozen, confirmed, draft, application) =>
+  sharedStartDisabled(state, frozen, confirmed, application) ||
+  !draft.urls.trim() ||
+  Boolean(draft.source && draft.source.browserSlot !== state.slot);
+
+const suggestedStartDisabled = (state, frozen, confirmed, draft, application) =>
+  sharedStartDisabled(state, frozen, confirmed, application) ||
+  !state.suggestions.known ||
+  Boolean(
+    draft.urls.trim() ||
+    draft.source ||
+    application.options.applicationSearchUrl
+  ) ||
+  !(
+    application.options.coverLetter?.trim() ||
+    Object.values(application.options.standardLetters ?? {}).some((letter) =>
+      letter.trim()
+    )
+  );
 
 export const discoveredReviewUrls = (state) =>
   discoveryBatchUrls(state?.receipt?.discovery);

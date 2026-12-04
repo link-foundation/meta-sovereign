@@ -113,6 +113,22 @@ export const hiApplication = {
   'application.batch.confirm':
     'मैं सहेजी गई पुष्टि सेटिंग के अनुसार इस बैच को आगे बढ़ने और भेजने की अनुमति देता हूँ।',
   'application.batch.start': 'बैच शुरू करें',
+  'application.batch.startSuggested': 'सुझाव खोजें और बैच शुरू करें',
+  'application.batch.stopSuggested': 'सुझाव और बैच रोकें',
+  'application.batch.suggested.discovering':
+    'नवीनतम रिज़्यूमे के लिए सुझाई गई नौकरियाँ खोज रहे हैं।',
+  'application.batch.suggested.empty': 'कोई पात्र नौकरी नहीं मिली।',
+  'application.batch.suggested.stopped': 'सुझाव और बैच रोक दिए गए।',
+  'application.batch.suggested.failed':
+    'सुझाव खोजना या बैच शुरू करना विफल रहा।',
+  'application.batch.suggested.batch':
+    'निर्धारित अंतराल वाला बैच शुरू हो गया है।',
+  'application.batch.suggested.interrupted':
+    'सुझाव या बैच की प्रक्रिया बाधित हुई।',
+  'application.batch.suggestedSourceOne':
+    'रिज़्यूमे {resume} · {count} पात्र नौकरी',
+  'application.batch.suggestedSource':
+    'रिज़्यूमे {resume} · {count} पात्र नौकरियाँ',
   'application.batch.status': 'बैच की स्थिति पढ़ें',
   'application.batch.stop': 'बैच रोकें; फ़ॉर्म खुला रखें',
   'application.batch.follow': 'वर्तमान रिक्ति की समीक्षा करें',

@@ -561,6 +561,7 @@ export const createApplicationService = (options) => {
       applicationOwnsReview(service.store, input, service),
     retryWaiting: (input) => service.retries.waiting(input),
     skipContext: () => service.skipContext,
+    startBatch: (input, signal) => service.batch.start(input, signal),
     operations: {
       // Foreground CLI signals only: the HTTP route allowlist does not expose
       // this interruption channel. It changes RAM policy without waiting behind

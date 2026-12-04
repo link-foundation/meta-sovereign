@@ -5,7 +5,13 @@ import {
 } from './application-session.js';
 import { useApplicationBatch } from './application-batch-state.js';
 
-export const useApplication = ({ api, values, selected, run }) => {
+export const useApplication = ({
+  api,
+  values,
+  selected,
+  run,
+  suggestedSupported,
+}) => {
   const session = useMemo(() => new ApplicationSession(api), [api]);
   const [state, setState] = useState(session.state);
   const [options, setOptions] = useState({
@@ -24,7 +30,13 @@ export const useApplication = ({ api, values, selected, run }) => {
     confirmations: ['send'],
     reviewDelayMs: 3000,
   });
-  const batch = useApplicationBatch({ api, values, options, session });
+  const batch = useApplicationBatch({
+    api,
+    values,
+    options,
+    session,
+    suggestedSupported,
+  });
   useEffect(() => {
     const unsubscribe = session.subscribe(setState);
     setState(session.state);

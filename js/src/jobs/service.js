@@ -41,6 +41,7 @@ import { vacancySelectionOptions } from './vacancy-selection.js';
 import { reviewVacancySearch } from './vacancy-selection-service.js';
 import { acknowledgedRead, acknowledgedWrite } from './acknowledged-store.js';
 import { createVacancyDiscovery } from './discovery.js';
+import { SuggestedApplicationService } from './suggested-application-service.js';
 import {
   applicationAliasEvidence,
   applicationAliasReview,
@@ -161,9 +162,12 @@ const createWorkspaceVacancyService = ({
     return task;
   };
   const cancel = async () => {
-    await drain();
-    await applications.cancel();
-    await manualLogin.cancel();
+    try {
+      await Promise.all([suggested.cancel(), drain()]);
+    } finally {
+      await applications.cancel();
+      await manualLogin.cancel();
+    }
     return { stopped: true };
   };
   const drain = async () => {
@@ -264,11 +268,21 @@ const createWorkspaceVacancyService = ({
     skipContext: applications.skipContext,
     ...discovery,
   });
+  const suggested = new SuggestedApplicationService({
+    store,
+    run: (operation) => run(operation, 'browse'),
+    discoveries: discoveries.operations,
+    applications: applications.operations,
+    startBatch: applications.startBatch,
+  });
   return {
     ...manualLogin.operations,
     ...discoveries.operations,
     ...createResumeListControl({ store, read: readResumes, artifactRoot, run }),
     ...applications.operations,
+    'application-suggested-start': (input) => suggested.start(input),
+    'application-suggested-status': (input) => suggested.status(input),
+    'application-suggested-stop': (input) => suggested.stop(input),
     'application-alias-review': (input) =>
       acknowledgedRead(store, () =>
         applicationAliasReview(
@@ -366,11 +380,14 @@ const createWorkspaceVacancyService = ({
     stop() {
       return (stopping ??= Promise.resolve().then(async () => {
         const drained = preparation.stop();
-        await drain();
-        await manualLogin.stop();
-        await applications.stop();
-        await discoveries.stop();
-        await drained;
+        try {
+          await Promise.all([suggested.cancel(), drain()]);
+        } finally {
+          await manualLogin.stop();
+          await applications.stop();
+          await discoveries.stop();
+          await drained;
+        }
       }));
     },
   };
@@ -421,6 +438,7 @@ const vacancyCapabilities = (browser) => ({
   cvSaveWatch: browser.available === true,
   cvSnapshotPublication: true,
   applicationReview: browser.available === true,
+  suggestedApplications: browser.available === true,
   applicationAttention: true,
   apply: false,
 });

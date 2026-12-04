@@ -97,6 +97,18 @@ export const zhApplication = {
   'application.batch.confirm':
     '我授权此批次按照已保存的确认设置继续并发送申请。',
   'application.batch.start': '启动批次',
+  'application.batch.startSuggested': '查找推荐并启动批次',
+  'application.batch.stopSuggested': '停止推荐搜索和批次',
+  'application.batch.suggested.discovering': '正在查找适合最新简历的推荐职位。',
+  'application.batch.suggested.empty': '未找到符合条件的职位。',
+  'application.batch.suggested.stopped': '推荐搜索和批次已停止。',
+  'application.batch.suggested.failed': '推荐搜索或批次启动失败。',
+  'application.batch.suggested.batch': '定时投递批次已启动。',
+  'application.batch.suggested.interrupted': '推荐搜索或批次启动已中断。',
+  'application.batch.suggestedSourceOne':
+    '简历 {resume} · {count} 个符合条件的职位',
+  'application.batch.suggestedSource':
+    '简历 {resume} · {count} 个符合条件的职位',
   'application.batch.status': '读取批次状态',
   'application.batch.stop': '停止批次并保留表单',
   'application.batch.follow': '查看当前职位',

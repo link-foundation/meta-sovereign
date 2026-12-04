@@ -1,20 +1,43 @@
 import { applicationBatchResult } from '../jobs/application-batch-data.js';
 import { vacancyChoiceSlot } from '../jobs/vacancy-choice.js';
 import { sameUnreadSkip } from '../automation/question-unread-polling-state.js';
+import { suggestedApplicationResult } from '../jobs/suggested-application-receipt.js';
+
+const statusPath = (operation, input) => {
+  const { requestId } = input;
+  const query = {
+    browserSlot: vacancyChoiceSlot(input),
+    ...(requestId === undefined ? {} : { requestId }),
+  };
+  return `/api/vacancies/${operation}-status?${new URLSearchParams(query)}`;
+};
 
 export const createApplicationBatchApi = ({ get, report }) => ({
-  vacancyApplicationBatchStatus: async (input = {}) => {
-    const query = {
-      browserSlot: vacancyChoiceSlot(input),
-      ...(input.requestId === undefined ? {} : { requestId: input.requestId }),
-    };
-    return applicationBatchResult(
-      await get(
-        `/api/vacancies/application-batch-status?${new URLSearchParams(query)}`
-      ),
+  vacancyApplicationBatchStatus: async (input = {}) =>
+    applicationBatchResult(
+      await get(statusPath('application-batch', input)),
       input
-    );
-  },
+    ),
+  vacancyApplicationSuggestedStatus: async (input = {}) =>
+    suggestedApplicationResult(
+      await get(statusPath('application-suggested', input)),
+      input
+    ),
+  ...Object.fromEntries(
+    ['Start', 'Stop'].map((action) => [
+      `vacancyApplicationSuggested${action}`,
+      async (input) =>
+        suggestedApplicationResult(
+          await report(
+            `/api/vacancies/application-suggested-${action.toLowerCase()}`,
+            input,
+            { network: true, read: false }
+          ),
+          input,
+          action === 'Start'
+        ),
+    ])
+  ),
   vacancyApplicationBatchChatSkip: async (input) => {
     const receipt = applicationBatchResult(
       await report('/api/vacancies/application-batch-chat-skip', input, {

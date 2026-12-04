@@ -175,7 +175,13 @@ export const useVacancies = (api, workplaceSelection) => {
       setBusy('');
     }
   };
-  const application = useApplication({ api, values, selected, run });
+  const application = useApplication({
+    api,
+    values,
+    selected,
+    run,
+    suggestedSupported: capabilities?.suggestedApplications === true,
+  });
   const jobLogin = useJobLogin({ api, values, remember: persistSettings });
   const discovery = useVacancyDiscovery({ api, values });
   const discovering = discovery.receipt?.discovery?.phase === 'running';
@@ -713,6 +719,10 @@ const workspaceBusy = (
   activeVacancyOperation(busy, resumeExports, cvTranslation) ||
   (discovering ? 'discovery' : '') ||
   (application.batch.receipt?.batch?.active ? 'application-batch' : '') ||
+  (application.batch.suggestions.busy ||
+  application.batch.suggestions.receipt?.suggested?.active
+    ? 'discovery'
+    : '') ||
   (application.occupied ? 'application-owned' : '');
 
 const readSearchResumes = ({ api, values, run, setResumeLists }) =>

@@ -21,7 +21,7 @@ export const foregroundVacancyDiscovery = async (
   }
   try {
     log(await service['discovery-start']({ ...input, confirm: true }));
-    await service['discovery-drain']();
+    await service['discovery-drain'](input);
     await cancelling;
     return service['discovery-status'](input);
   } finally {
