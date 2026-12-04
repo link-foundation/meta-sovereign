@@ -34,6 +34,17 @@ export const verifyApplicationAttentionChime = async (browser) => {
   const { fixture, owner, receipt, action } =
     await openApplicationVerification(browser);
   const { page, base } = fixture;
+  const mediaResponses = [];
+  page.on('response', (response) => {
+    if (response.url() === `${base}/notification-chime.wav`) {
+      mediaResponses.push({
+        status: response.status(),
+        range: response.request().headers().range,
+        contentRange: response.headers()['content-range'],
+        mime: response.headers()['content-type'],
+      });
+    }
+  });
   try {
     await page.addInitScript(watchRealAudio);
     await page.goto(`${base}/#/settings`);
@@ -58,12 +69,17 @@ export const verifyApplicationAttentionChime = async (browser) => {
     assert.equal(
       events.some((row) => ['blocked', 'error'].includes(row.event)),
       false,
-      `real notification chime must pass the media policy: ${JSON.stringify(events)}`
+      `real notification chime must decode: ${JSON.stringify({ events, mediaResponses })}`
     );
     assert.ok(ready);
     assert.equal(new URL(ready.source, base).origin, base);
     assert.ok(ready.duration > 0.35 && ready.duration < 0.37);
-    return { systemNotifications: false, duration: ready.duration, events };
+    return {
+      systemNotifications: false,
+      duration: ready.duration,
+      events,
+      mediaResponses,
+    };
   } finally {
     await fixture.close();
   }

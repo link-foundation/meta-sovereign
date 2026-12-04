@@ -115,6 +115,35 @@ const rangeOf = (header, size) => {
     : { unsatisfiable: true };
 };
 
+// Some media loaders probe a resource with a two-byte request before decoding.
+export const sendStaticAudio = (req, res, bytes, cacheHeaders) => {
+  const validator = req.headers['if-range'];
+  const range =
+    req.method === 'GET' && (!validator || validator === cacheHeaders.etag)
+      ? rangeOf(req.headers.range, bytes.length)
+      : null;
+  const headers = { ...cacheHeaders, 'accept-ranges': 'bytes' };
+  if (range?.unsatisfiable) {
+    res.writeHead(416, {
+      ...headers,
+      'content-range': `bytes */${bytes.length}`,
+      'content-length': 0,
+    });
+    res.end();
+    return true;
+  }
+  const payload = range ? bytes.subarray(range.start, range.end + 1) : bytes;
+  res.writeHead(range ? 206 : 200, {
+    ...headers,
+    'content-length': payload.length,
+    ...(range && {
+      'content-range': `bytes ${range.start}-${range.end}/${bytes.length}`,
+    }),
+  });
+  res.end(req.method === 'HEAD' ? undefined : payload);
+  return true;
+};
+
 const send = ({ req, res, file, ext, size }) => {
   const inline = ext in INLINE;
   const headers = {

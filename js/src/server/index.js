@@ -163,7 +163,7 @@ import { handleMarketplaceRoutes } from './routes-marketplaces.js';
 import { profileDirIn } from '../sources/whatsapp-web-signin.js';
 import { handleMessageRoutes } from './routes-messages.js';
 import { handleEmailGets } from './routes-email.js';
-import { handleMediaGets } from './routes-media.js';
+import { handleMediaGets, sendStaticAudio } from './routes-media.js';
 import {
   handleArchiveUpload,
   UPLOAD_TIMEOUT_MS,
@@ -275,6 +275,12 @@ const serveStatic = async (req, res, filePath) => {
     }
     const buf = await fs.readFile(filePath);
     const ext = path.extname(filePath).toLowerCase();
+    if (ext === '.wav') {
+      return sendStaticAudio(req, res, buf, {
+        ...headers,
+        'content-type': MIME[ext],
+      });
+    }
     res.writeHead(200, {
       ...headers,
       'content-type': MIME[ext] ?? 'application/octet-stream',
@@ -299,6 +305,12 @@ const BROWSER_MOUNTS = [
 ];
 
 const handleStatic = async (req, res, p, cloud) => {
+  if (
+    p === '/notification-chime.wav' &&
+    (req.method === 'GET' || req.method === 'HEAD')
+  ) {
+    return serveStatic(req, res, path.join(webRoot, p.slice(1)));
+  }
   if (req.method !== 'GET') {
     return false;
   }
@@ -313,10 +325,7 @@ const handleStatic = async (req, res, p, cloud) => {
     }
     return serveStatic(req, res, path.join(webRoot, 'index.html'));
   }
-  if (
-    p === '/notification-chime.wav' ||
-    /^\/[a-zA-Z0-9._-]+\.(js|css|svg|wasm)$/.test(p)
-  ) {
+  if (/^\/[a-zA-Z0-9._-]+\.(js|css|svg|wasm)$/.test(p)) {
     return serveStatic(req, res, path.join(webRoot, p.slice(1)));
   }
   for (const [prefix, dir] of BROWSER_MOUNTS) {
