@@ -5,12 +5,13 @@ import { cvPrepareBrowserFixture } from '../../../experiments/issue-56/cv-prepar
 
 export const verifyAutomaticStandaloneAlias = async (
   browser,
-  { stop = false, screenshot } = {}
+  { stop = false, screenshot, recoverOwnerAlias = false, before = false } = {}
 ) => {
   const f = await cvPrepareBrowserFixture(browser, {
     refreshPair: true,
     managedEditor: true,
     automaticAliases: true,
+    recoverOwnerAlias,
   });
   const { page, provider } = f;
   try {
@@ -21,11 +22,14 @@ export const verifyAutomaticStandaloneAlias = async (
     const awaiting = preparation.locator(
       '[data-cv-preparation-state="awaiting-save"]'
     );
-    await awaiting.waitFor();
     if (screenshot) {
-      await awaiting.scrollIntoViewIfNeeded();
+      const state = before
+        ? preparation.locator('[data-cv-preparation-state="interrupted"]')
+        : awaiting;
+      await state.scrollIntoViewIfNeeded({ timeout: 10000 });
       await page.screenshot({ path: screenshot });
     }
+    await awaiting.waitFor(recoverOwnerAlias ? { timeout: 10000 } : {});
     assert.equal(f.pairReads.length, 0);
     assert.equal(await provider.evaluate(() => globalThis.fixtureSaves), 0);
     if (stop) {
@@ -43,7 +47,22 @@ export const verifyAutomaticStandaloneAlias = async (
       return { stopped: true, saves: 0, pairedExports: 0 };
     }
     const ownerAbout = `${f.change.after}\nOwner reviewed this biography.`;
-    await provider.locator('textarea').fill(ownerAbout);
+    if (recoverOwnerAlias) {
+      const { requestId } = await f.runtimeStore.get(
+        'jobs-cv-prepare-latest:jobs'
+      );
+      const observation = await f.runtimeStore.get(
+        `jobs-cv-prepare:${requestId}`
+      );
+      assert.notEqual(requestId, f.data.input.requestId);
+      assert.equal(observation.refreshExportId, f.originalExportId);
+      assert.equal(observation.observeExisting, true);
+      assert.deepEqual(f.editorConnections, { opened: 0, connected: 1 });
+      assert.equal(f.counters.navigations, 1);
+      assert.equal(await provider.locator('textarea').inputValue(), ownerAbout);
+    } else {
+      await provider.locator('textarea').fill(ownerAbout);
+    }
     await provider.locator('[data-qa="resume-partial-edit-save"]').click();
     await review
       .locator('[data-cv-technology-action="refresh-receipt"]')
@@ -72,6 +91,9 @@ export const verifyAutomaticStandaloneAlias = async (
 
 export const verifyAutomaticStandaloneAliasStop = (browser) =>
   verifyAutomaticStandaloneAlias(browser, { stop: true });
+
+export const verifyOwnerAliasObserverRecovery = (browser) =>
+  verifyAutomaticStandaloneAlias(browser, { recoverOwnerAlias: true });
 
 export const verifyStandaloneCvSaveRefresh = async (
   browser,

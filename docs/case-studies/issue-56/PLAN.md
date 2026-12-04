@@ -2367,3 +2367,10 @@ Native profile persistence follow-up:
 - [x] Derive a local About diff from the exact acknowledged vacancy request, verified private résumé export and current catalog. Refuse stale evidence and require the application to release its browser before native preparation.
 - [x] Connect the CLI, both Lino encodings and shared four-language application panel to the same guarded preparation and owner Save verification. [Reproduction and screenshots](application-resume-comparison.md#prepare-a-reviewed-about-spelling-change).
 - [ ] Verify on the exact hosted revision and authenticated provider. Complete the independent-slot application workflow and the remaining HH03 and HH19 requirements.
+
+### Restore the owner-started Save observer (HH19)
+
+- [x] Reproduce the interrupted receipt after restart with an owner-supplied request ID, a preexisting About draft and a reviewed bilingual pair.
+- [x] Attach to the exact existing editor and keep the original refresh request. Retain the reviewed workplace ID where present and reject superseded reviews.
+- [x] Verify preserved draft text, one owner Save and one paired export in isolated Chromium and WebKit fixtures. [Reproduction and screenshots](cv-prepare-observation.md#restore-an-owner-started-save-observer-before-refreshing).
+- [ ] Verify exact-source hosted checks, authenticated provider recovery and the remaining HH19 requirements.

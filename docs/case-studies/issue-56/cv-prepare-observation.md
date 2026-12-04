@@ -805,8 +805,21 @@ review. The workplace test checks exact record identity and rejects an unselecte
 field, superseded review, missing résumé or export, application review, and an
 observation already attempted. These checks use isolated fixtures.
 
+The 390-pixel browser fixture seeds an owner-edited About draft and a persisted
+Save observation. Before recovery, CV Sync shows the interrupted preparation
+and no observer attaches. After recovery, it shows that it is watching for Save.
+Chromium and WebKit verify one attachment to the existing tab, zero editor
+launches or navigations by the observer, one owner Save and one paired export
+under the original export ID. The rebuilt review keeps the owner's biography.
+The fixture header declares a search input so it can also exercise new editor
+preparation with the production draft guard enabled.
+
+[Before recovery](../../screenshots/issue-56-cv-owner-observer/before.png) and
+[while observing the recovered editor](../../screenshots/issue-56-cv-owner-observer/after.png).
+
 ```sh
 node --test --test-concurrency=1 --test-name-pattern='explicitly armed standalone workplace|recover-owner-with-new-evidence' js/tests/cv-alias-audit.test.js js/tests/cv-technology-freshness.test.js
+RUN_BROWSER_E2E=1 node experiments/issue-56/cv-owner-observer-browser.mjs
 ```
 
 ## Retain verified Save after observer cleanup fails

@@ -21,7 +21,11 @@ export const NativeCvAbout = ({
     el(
       'form',
       { key: 'search' },
-      el('input', { 'aria-label': 'Header search', placeholder: 'Search' })
+      el('input', {
+        type: 'search',
+        'aria-label': 'Header search',
+        placeholder: 'Search',
+      })
     ),
     open
       ? el(

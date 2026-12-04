@@ -26,6 +26,7 @@ export const cvPrepareBrowserFixture = async (
     refreshPair,
     managedEditor,
     automaticAliases,
+    recoverOwnerAlias,
   } = {}
 ) => {
   const data = await cvPrepareFixture();
@@ -38,6 +39,7 @@ export const cvPrepareBrowserFixture = async (
   let about;
   let acquisitionReads = 0;
   const pairReads = [];
+  const editorConnections = { opened: 0, connected: 0 };
   try {
     if (managedEditor) {
       await mkdir(
@@ -52,6 +54,12 @@ export const cvPrepareBrowserFixture = async (
       managed: managedEditor,
     });
     const { attach, counters, provider, open } = native;
+    const ownerDraft = `${change.after}\nOwner reviewed this biography.`;
+    if (recoverOwnerAlias) {
+      await open({ about: change.before, initialOpen: true });
+      await provider.waitForFunction(() => globalThis.fixtureHydrated);
+      await provider.locator('textarea').fill(ownerDraft);
+    }
     app = await vacancyBrowserFixture(browser, {
       ...((reviewAbout || queue) && {
         cv: {
@@ -156,8 +164,14 @@ export const cvPrepareBrowserFixture = async (
                   withHhAliasEditor({
                     ...options,
                     storeDir: data.artifactRoot,
-                    open: attach,
-                    connect: attach,
+                    open: (...args) => {
+                      editorConnections.opened++;
+                      return attach(...args);
+                    },
+                    connect: (...args) => {
+                      editorConnections.connected++;
+                      return attach(...args);
+                    },
                   }),
               }),
             },
@@ -169,6 +183,28 @@ export const cvPrepareBrowserFixture = async (
         },
       },
     });
+    const originalExportId = 'export-after-owner-edits';
+    if (recoverOwnerAlias) {
+      const { requestId } = data.input;
+      const startedAt = new Date().toISOString();
+      await app.store.put({
+        ...data.input,
+        id: `jobs-cv-prepare:${requestId}`,
+        version: 1,
+        refreshExportId: originalExportId,
+        observeSave: true,
+        openEditor: true,
+        state: 'awaiting-save',
+        code: null,
+        hash: data.review.sources.find(({ cv }) => cv.language === 'en')
+          .identity.hash,
+        language: 'en',
+        providerSaved: false,
+        startedAt,
+        updatedAt: startedAt,
+      });
+      await app.store.put({ id: 'jobs-cv-prepare-latest:jobs', requestId });
+    }
     for (const row of data.rows) {
       await app.store.put(row);
     }
@@ -193,6 +229,8 @@ export const cvPrepareBrowserFixture = async (
       acquisitionReads: () => acquisitionReads,
       exportReads: native.exportReads,
       pairReads,
+      editorConnections,
+      ...(recoverOwnerAlias && { originalExportId }),
       seedReviewAcquisition: async (autoRequestId) => {
         const requestId = 'recover-cv-acquisition';
         const row = newExperienceReview(
