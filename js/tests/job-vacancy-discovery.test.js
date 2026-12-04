@@ -67,6 +67,20 @@ test('discovery pins the latest observed same-slot résumé across pages and ret
   const output = await f.status(input);
   assert.equal(output.discovery.phase, 'completed');
   assert.equal(output.discovery.options.search.resume, 'english');
+  assert.deepEqual(output.discovery.resumeChoice, {
+    hash: 'english',
+    reason: 'updated',
+    languagePreference: 'any',
+    languageEvidence: 'unknown',
+  });
+  const legacy = globalThis.structuredClone(output);
+  delete legacy.discovery.resumeChoice;
+  assert.deepEqual(discoveryResult(legacy, input), legacy);
+  const inconsistent = globalThis.structuredClone(output);
+  inconsistent.discovery.resumeChoice.hash = 'russian-new';
+  assert.throws(() => discoveryResult(inconsistent, input), {
+    code: 'jobs-discovery-unconfirmed',
+  });
   assert.deepEqual(reads, [{ browserSlot: slot, headless: true }]);
   assert.equal(f.searches.length, 2);
   for (const { url } of f.searches) {

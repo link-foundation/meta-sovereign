@@ -2414,6 +2414,13 @@ Native profile persistence follow-up:
 - [x] Verify focused runtime checks, the Chromium and WebKit discovery receipt, and an independent Playwright MCP browser. [Reproduction and evidence](vacancy-search-adaptive-backoff.md).
 - [ ] Verify exact hosted workflows and authenticated HeadHunter parity.
 
+### Explain the observed résumé choice (HH02, HH08)
+
+- [x] Reproduce the title-hint choice when an acknowledged native export in the same slot proves the preferred language.
+- [x] Apply revision-matched native language proofs and preserve the explanation in discovery and suggested batch receipts.
+- [x] Record focused transport and browser results for receipt explanation, legacy replay and confirmed proof. [Verification](latest-resume-discovery.md#explain-which-résumé-was-selected).
+- [ ] Verify exact hosted workflows and authenticated HeadHunter parity.
+
 ### Acknowledged Forms closure during list refresh (QA24)
 
 - [x] Preserve the hosted WebKit timeout and reproduce the visible open slot by holding the session list request after a real Close acknowledgement.

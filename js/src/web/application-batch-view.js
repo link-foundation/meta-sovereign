@@ -7,6 +7,7 @@ import {
 } from '../jobs/application-batch-discovery.js';
 import { ApplicationAnswerReceipt } from './application-answer-settings.js';
 import { ApplicationCollectionReceipt } from './application-collection-view.js';
+import { DiscoveryResumeChoice } from './discovery-resume-choice.js';
 import {
   ApplicationChatControls,
   ApplicationChatReceipt,
@@ -245,6 +246,11 @@ const SuggestedReceipt = ({ suggested, t }) =>
             )
           )
         : null,
+      el(DiscoveryResumeChoice, {
+        key: 'resume-choice',
+        choice: suggested.discovery?.resumeChoice,
+        t,
+      }),
       suggested.code ? el('p', { key: 'code' }, suggested.code) : null,
     ]
   );

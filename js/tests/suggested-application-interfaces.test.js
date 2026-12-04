@@ -97,6 +97,12 @@ for (const type of [LINO_TEXT, LINO_BINARY]) {
             phase: 'completed',
             resume: 'russian-new',
             eligible: 1,
+            resumeChoice: {
+              hash: 'russian-new',
+              reason: 'updated',
+              languagePreference: 'ru',
+              languageEvidence: 'title-hint',
+            },
           });
           assert.equal(saved.phase, 'batch');
           const search = new URL(f.searches[0].url).searchParams;

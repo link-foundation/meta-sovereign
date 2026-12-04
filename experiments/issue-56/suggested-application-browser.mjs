@@ -84,6 +84,10 @@ export const verifySuggestedApplicationBatch = async (
       await suggested.innerText(),
       /russian-new · 1 eligible vacancy/u
     );
+    assert.match(
+      await suggested.locator('[data-discovery-resume-reason]').innerText(),
+      /latest observed update · language inferred from résumé title/u
+    );
     const [saved] = await store.query((row) =>
       row.id.startsWith('secret:jobs-application-batch:')
     );

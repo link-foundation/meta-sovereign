@@ -64,6 +64,36 @@ parent failure, fixtures, logs and screenshots.
 | ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | ![English résumé in the parent preview](../../screenshots/issue-56-suggested-resume-language/suggested-application-before-phone.png) | ![Latest Russian résumé in the fixed preview](../../screenshots/issue-56-suggested-resume-language/suggested-application-after-phone.png) |
 
+## Explain which résumé was selected
+
+The latest-résumé path reads the current slot inventory. On `ab5d2c37`, it
+sent those browser observations straight to the chooser. A Russian export with
+a Latin title therefore lost to a Cyrillic title even when its native export
+was already verified in the same slot. The focused regression reproduces that
+selection with saved synthetic exports and no live account.
+
+Discovery rechecks revision-matched native exports with the existing résumé
+language verifier before it applies a Russian or English preference. An
+explicit **Any** uses the dated list directly. The saved receipt includes
+`resumeChoice` with the selected hash, the preference, the selection reason,
+and the source of language evidence. The CLI and both Lino encodings expose
+the same fields. CV Sync displays the reason, with an explicit résumé-title
+hint when it had no matching native export. Earlier receipts still replay
+with their original hash and omit the explanation.
+
+Node, Deno and Bun each passed 52 focused tests. Chromium and WebKit showed
+the selection reason and the language hint after a suggested run. Chromium
+also verified the standalone **Any** receipt. Independent Playwright MCP
+restored the explanation after reload at 390 pixels with no page exceptions or
+overflow and zero provider clicks. Its console recorded a missing favicon and
+a cache-write error during the run. The [archive](data/discovery-verified-language.tar.gz)
+and [hash manifest](data/discovery-verified-language.tar.sha256.json) preserve
+the focused results and browser evidence.
+
+| Before                                                                                                                                               | After                                                                                                                                                  |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| ![Saved receipt shows the résumé hash and vacancy count](../../screenshots/issue-56-suggested-resume-language/suggested-application-after-phone.png) | ![Saved receipt shows the selection reason and title language hint](../../screenshots/issue-56-discovery-choice/suggested-application-after-phone.png) |
+
 ## Run a paced batch from suggested vacancies
 
 The CLI can discover and apply in one foreground invocation. Choose a cover

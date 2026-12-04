@@ -1,6 +1,7 @@
 import React from 'react';
 import { vacancyDiscoveryDefaults } from './discovery-state.js';
 import { SalaryFields } from './question-salary-fields.js';
+import { DiscoveryResumeChoice } from './discovery-resume-choice.js';
 import {
   salaryLadderSettings,
   salaryTierFloor,
@@ -249,6 +250,11 @@ const DiscoveryReceipt = ({ job, t }) =>
           maximum: job.options.maxVacancies,
         })
       ),
+      el(DiscoveryResumeChoice, {
+        key: 'resume-choice',
+        choice: job.resumeChoice,
+        t,
+      }),
       ...job.entries.map((row) =>
         el(
           'article',

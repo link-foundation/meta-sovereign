@@ -58,6 +58,12 @@ export const verifyLatestResumeDiscovery = async (
     }
     const completed = discovery.locator('[data-discovery-phase="completed"]');
     await completed.waitFor();
+    if (!before) {
+      assert.equal(
+        await discovery.locator('[data-discovery-resume-reason]').innerText(),
+        'latest observed update'
+      );
+    }
     const expected = before ? 'russian-new' : 'english';
     const [saved] = await fixture.store.query((row) =>
       row.id.startsWith('secret:jobs-discovery:')

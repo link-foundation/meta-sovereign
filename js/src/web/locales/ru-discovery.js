@@ -3,6 +3,8 @@ export const ruDiscovery = {
   'discovery.hint':
     'Прочитать ограниченное число страниц и полные описания подходящих карточек. Настройки поиска фиксируются на время запуска. Проверьте сохранённые результаты перед использованием в пакете откликов.',
   'discovery.bounds': 'Ограничения поиска',
+  'discovery.resumeEvidence.native-export': 'проверенный экспорт резюме',
+  'discovery.resumeEvidence.title-hint': 'язык определён по названию резюме',
   'discovery.latestResume':
     'Использовать последнее резюме в этом профиле браузера с учётом выбранного языка',
   'discovery.latestResumeConflict':

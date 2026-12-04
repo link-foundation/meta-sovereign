@@ -6,6 +6,8 @@ Current acceptance: **88 of 118 criteria verified; 30 remain unchecked**.
 
 [Résumé language in latest and suggested discovery](latest-resume-discovery.md#honor-the-résumé-language-in-suggested-discovery) applies the existing Russian default and the English and Any choices across CLI, both Lino encodings and CV Sync. Existing receipts retain their original selection on replay. This advances HH02 and HH08.
 
+[Résumé selection evidence](latest-resume-discovery.md#explain-which-résumé-was-selected) checks same-slot native exports before title hints and saves the observed reason with the chosen résumé. Both Lino encodings, the CLI and CV Sync restore the same receipt. HH02 and HH08 still require authenticated verification.
+
 [Pending workplace withdrawal](cv-prepare-observation.md#withdraw-a-pending-workplace-edit) releases the next edit, retains earlier native Save receipts, and verifies paired withdrawal across CLI, both Lino encodings and CV Sync. HH17 and HH19 still require broader batch and authenticated verification.
 
 [Observer cleanup recovery](cv-prepare-observation.md#retain-verified-save-after-observer-cleanup-fails) preserves the exact verified Save receipt when observer release fails. HH17 and HH18 still require authenticated provider verification.

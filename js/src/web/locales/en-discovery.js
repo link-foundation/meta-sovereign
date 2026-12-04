@@ -3,6 +3,8 @@ export const enDiscovery = {
   'discovery.hint':
     'Read a finite search and collect full descriptions for eligible cards. Search settings stay fixed for this run. Review the saved results before using them in an application batch.',
   'discovery.bounds': 'Discovery limits',
+  'discovery.resumeEvidence.native-export': 'verified résumé export',
+  'discovery.resumeEvidence.title-hint': 'language inferred from résumé title',
   'discovery.latestResume':
     'Use the latest résumé in this browser slot, with the selected language preference',
   'discovery.latestResumeConflict':

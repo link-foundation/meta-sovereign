@@ -256,6 +256,22 @@ const validateLifetime = (raw, options) => {
     fail();
   }
 };
+const validateResumeChoice = (choice, options) => {
+  if (
+    choice === undefined ||
+    (options.latestResume &&
+      choice?.hash === options.search.resume &&
+      choice.languagePreference === (options.resumeLanguage ?? 'ru') &&
+      ['updated', 'latest', 'list-order'].includes(choice.reason) &&
+      ['native-export', 'title-hint', 'unknown'].includes(
+        choice.languageEvidence
+      ) &&
+      Object.keys(choice).length === 4)
+  ) {
+    return;
+  }
+  fail();
+};
 export const discoveryRecord = (raw, key) => {
   const options = discoveryOptions(raw?.options ?? {}, true);
   if (
@@ -270,6 +286,7 @@ export const discoveryRecord = (raw, key) => {
     fail();
   }
   validateProgress(raw, options);
+  validateResumeChoice(raw.resumeChoice, options);
   const entries = raw.entries.map((entry) => discoveryEntry(entry, options));
   if (entries.some((entry) => entry.pay && entry.pay.tier > raw.salaryTier)) {
     fail();

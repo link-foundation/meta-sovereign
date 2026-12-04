@@ -3,6 +3,8 @@ export const zhDiscovery = {
   'discovery.hint':
     '读取有限的搜索页，并保存符合条件的职位完整描述。本次运行固定搜索设置。在申请批次中使用搜索结果前，请先检查已保存的结果。',
   'discovery.bounds': '发现范围',
+  'discovery.resumeEvidence.native-export': '已验证的简历导出',
+  'discovery.resumeEvidence.title-hint': '根据简历标题推断语言',
   'discovery.latestResume': '按所选语言偏好使用此浏览器配置中的最新简历',
   'discovery.latestResumeConflict': '清除粘贴的搜索链接即可使用最新简历。',
   'discovery.collectionHint':

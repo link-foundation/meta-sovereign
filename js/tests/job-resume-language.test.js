@@ -7,6 +7,8 @@ import { chooseSearchResume, resumeList } from '../src/jobs/resume-list.js';
 import { createVacancyApi } from '../src/web/vacancy-api.js';
 import { resumeLanguageFixture } from '../../experiments/issue-56/resume-language-fixture.mjs';
 import { resumeListFixture } from '../../experiments/issue-56/resume-list-fixture.mjs';
+import { validateVacancySearch } from '../src/jobs/search-result.js';
+import { searchFixture } from '../../experiments/issue-56/vacancy-fixture.mjs';
 
 const fixture = async (work) => {
   const evidence = await resumeLanguageFixture();
@@ -14,6 +16,8 @@ const fixture = async (work) => {
   const service = createVacancyService({
     ...evidence,
     readResumes: async () => raw,
+    readSearch: async (url) =>
+      validateVacancySearch(searchFixture(url, []), url),
   });
   try {
     await work({
@@ -28,6 +32,28 @@ const fixture = async (work) => {
     await evidence.close();
   }
 };
+
+test('latest vacancy discovery applies same-slot export proof before title hints', () =>
+  fixture(async ({ service }) => {
+    const input = {
+      requestId: 'native-language-discovery',
+      latestResume: true,
+      resumeLanguage: 'ru',
+      maxPages: 1,
+      confirm: true,
+    };
+    await service['discovery-start'](input);
+    await service['discovery-drain']();
+    const { discovery } = await service['discovery-status'](input);
+    assert.equal(discovery.phase, 'completed');
+    assert.equal(discovery.options.search.resume, 'english');
+    assert.deepEqual(discovery.resumeChoice, {
+      hash: 'english',
+      reason: 'updated',
+      languagePreference: 'ru',
+      languageEvidence: 'native-export',
+    });
+  }));
 
 test('checked native export language outranks Latin titles without provider mutation', () =>
   fixture(async ({ service, store }) => {

@@ -3,6 +3,8 @@ export const hiDiscovery = {
   'discovery.hint':
     'सीमित खोज पढ़ें और योग्य कार्डों के पूरे विवरण सहेजें। इस रन में खोज की सेटिंग स्थिर रहती हैं। आवेदन बैच में इस्तेमाल करने से पहले सहेजे नतीजे जाँचें।',
   'discovery.bounds': 'खोज की सीमाएँ',
+  'discovery.resumeEvidence.native-export': 'सत्यापित रिज़्यूमे एक्सपोर्ट',
+  'discovery.resumeEvidence.title-hint': 'रिज़्यूमे के शीर्षक से अनुमानित भाषा',
   'discovery.latestResume':
     'चुनी गई भाषा की प्राथमिकता के अनुसार इस ब्राउज़र प्रोफ़ाइल का नवीनतम रिज़्यूमे इस्तेमाल करें',
   'discovery.latestResumeConflict':

@@ -260,6 +260,7 @@ const createWorkspaceVacancyService = ({
   const manualLogin = loginControl({ store, openSession, login }, run);
   const discoveries = createVacancyDiscovery({
     store,
+    artifactRoot,
     run: discoveryRun(run, applications),
     readSearch,
     readVacancy,

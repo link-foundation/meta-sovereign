@@ -51,6 +51,7 @@ const discoverySummary = (discovery) =>
     phase: discovery.phase,
     resume: discovery.options.search.resume,
     eligible: discoveryBatchUrls(discovery).length,
+    ...(discovery.resumeChoice ? { resumeChoice: discovery.resumeChoice } : {}),
   };
 
 /** Own only the discovery-to-batch handoff. The batch keeps its native writer. */

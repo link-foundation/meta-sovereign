@@ -18,6 +18,7 @@ import {
   matchesDiscoveryRequest,
 } from './discovery-data.js';
 import { chooseSearchResume, resumeList } from './resume-list.js';
+import { withResumeLanguages } from './resume-language-files.js';
 import { confirmedVacancySearch } from './search-result.js';
 import {
   freshSalaryLadder,
@@ -65,6 +66,7 @@ const pageProgress = (record, options, result) => {
 class VacancyDiscovery {
   constructor({
     store,
+    artifactRoot,
     run,
     readSearch,
     readVacancy,
@@ -76,6 +78,7 @@ class VacancyDiscovery {
   }) {
     Object.assign(this, {
       store,
+      artifactRoot,
       run,
       readSearch,
       readVacancy,
@@ -311,12 +314,16 @@ class VacancyDiscovery {
       owned.controller.signal,
     ]);
     const began = this.now();
-    const options = await this.resolveSearch(owned.options, signal);
+    const { options, resumeChoice } = await this.resolveSearch(
+      owned.options,
+      signal
+    );
     const ladder = freshSalaryLadder(options, began);
     await this.save(owned, {
       id: options.id,
       version: 1,
       options,
+      ...(resumeChoice ? { resumeChoice } : {}),
       signature: JSON.stringify(options),
       phase: 'running',
       reason: null,
@@ -361,7 +368,7 @@ class VacancyDiscovery {
   }
   async resolveSearch(options, signal) {
     if (!options.latestResume) {
-      return options;
+      return { options };
     }
     const lookupSignal = globalThis.AbortSignal.any([
       signal,
@@ -375,16 +382,32 @@ class VacancyDiscovery {
       signal: lookupSignal,
     });
     lookupSignal.throwIfAborted();
-    const { hash } = chooseSearchResume(resumeList(raw, browserSlot), {
+    const observed = resumeList(raw, browserSlot);
+    const list =
+      options.resumeLanguage === 'any'
+        ? observed
+        : await acknowledgedRead(this.store, () =>
+            withResumeLanguages(
+              { store: this.store, artifactRoot: this.artifactRoot },
+              observed,
+              lookupSignal
+            )
+          );
+    lookupSignal.throwIfAborted();
+    const resumeChoice = chooseSearchResume(list, {
       resumeLanguage: options.resumeLanguage,
     });
+    const { hash } = resumeChoice;
     if (!hash) {
       throw jobsFailure(
         'resume-missing',
         'No résumé was observed in this slot.'
       );
     }
-    return { ...options, search: { ...options.search, resume: hash } };
+    return {
+      options: { ...options, search: { ...options.search, resume: hash } },
+      resumeChoice,
+    };
   }
   async finish(owned, signal, error) {
     try {
