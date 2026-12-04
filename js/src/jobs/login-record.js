@@ -1,5 +1,9 @@
 import { browserName } from '../browser/policy.js';
-import { jobsFailure, jobsSearchBrowserOptions } from './options.js';
+import {
+  isBrowserIdleTimeoutMs,
+  jobsFailure,
+  jobsSearchBrowserOptions,
+} from './options.js';
 
 export const JOB_LOGIN_DURATION = 30 * 60 * 1000;
 export const loginRequestId = (value) => {
@@ -58,8 +62,6 @@ const activeStates = [
   'close-failed',
   'handoff-failed',
 ];
-const validIdleTimeout = (ms) =>
-  Number.isInteger(ms) && ms >= 60000 && ms <= 1440 * 60000 && ms % 60000 === 0;
 const validLoginTimes = (raw) => {
   const duration = Date.parse(raw.expiresAt) - Date.parse(raw.startedAt);
   return (
@@ -88,7 +90,7 @@ export const loginResult = (raw, identity = {}) => {
     raw.authentication !== 'unverified' ||
     raw.active !== activeStates.includes(raw.state) ||
     ((raw.state === 'retained' || raw.canRetainBrowser === true) &&
-      !validIdleTimeout(
+      !isBrowserIdleTimeoutMs(
         raw.browserIdleTimeoutMs ?? raw.retainedIdleTimeoutMs
       )) ||
     !validLoginTimes(raw) ||

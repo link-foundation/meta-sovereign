@@ -136,8 +136,9 @@ const verify = async () => {
       ...input,
     });
   try {
-    if (process.argv.includes('--login-handoff')) {
-      await verifyLoginHandoff(service, search);
+    const reuse = process.argv.includes('--reuse-login-handoff');
+    if (reuse || process.argv.includes('--login-handoff')) {
+      await verifyLoginHandoff(service, search, reuse);
       return;
     }
     const first = await search();
@@ -232,6 +233,8 @@ const verifyLoginVisibility = async (service, search, initial) => {
   assert.equal(loginNavigations, 0);
   assert(records.at(-1).detached);
   assert(!records.at(-1).closed);
+  const afterRefusal = await readMetadata();
+  assert.equal(afterRefusal.idleTimeoutMs, initial.idleTimeoutMs);
   const next = await search();
   assert.equal(next.browser.headless, true);
   const retained = await readMetadata();
@@ -242,6 +245,7 @@ const verifyLoginVisibility = async (service, search, initial) => {
       login: login.state,
       sameSearchProcess: true,
       sameSearchTarget: true,
+      retainedIdleTimeoutMs: afterRefusal.idleTimeoutMs,
       authentication: login.authentication,
       loginNavigations,
       providerRequests: 0,
@@ -249,7 +253,12 @@ const verifyLoginVisibility = async (service, search, initial) => {
   );
 };
 
-const verifyLoginHandoff = async (service, search) => {
+const verifyLoginHandoff = async (service, search, reuse) => {
+  let existing;
+  if (reuse) {
+    await search({ headless: false, browserIdleTimeout: 2 });
+    existing = await readMetadata();
+  }
   const input = {
     requestId: 'native-login-handoff',
     headless: false,
@@ -257,18 +266,27 @@ const verifyLoginHandoff = async (service, search) => {
     browserIdleTimeout: 1,
   };
   const { login } = await service['login-open'](input);
+  const loginController = records.at(-1);
+  const expectedIdleMs = reuse ? 120000 : 60000;
   assert.equal(login.canRetainBrowser, true);
+  assert.equal(login.browserIdleTimeoutMs, expectedIdleMs);
   assert.equal(loginNavigations, 1);
   await assert.rejects(service['login-release'](input), {
     code: 'jobs-login-handoff-page',
   });
   const initial = await readMetadata();
+  assert.equal(initial.idleTimeoutMs, expectedIdleMs);
+  if (existing) {
+    assert.equal(initial.pid, existing.pid);
+    assert.equal(initial.targetId, existing.targetId);
+  }
   await loginPage.goto('https://hh.ru/search/vacancy');
   const { login: retained } = await service['login-release'](input);
   assert.equal(retained.state, 'retained');
   assert.equal(retained.authentication, 'unverified');
+  assert.equal(retained.retainedIdleTimeoutMs, expectedIdleMs);
   assert.deepEqual(service['login-attention']().attention, []);
-  assert(records[0].detached);
+  assert(loginController.detached);
   const next = await search();
   assert.equal(next.browser.headless, false);
   const reused = await readMetadata();
@@ -284,6 +302,7 @@ const verifyLoginHandoff = async (service, search) => {
       sameProcess: true,
       sameTarget: true,
       idleTimeoutMs: reused.idleTimeoutMs,
+      loginIdleTimeoutMs: expectedIdleMs,
       authentication: retained.authentication,
       loginNavigations,
       defaultClosed: true,

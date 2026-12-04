@@ -367,6 +367,40 @@ test(
 );
 
 test(
+  'sign-in handoff reports the effective idle interval of an existing browser',
+  { timeout: 5000 },
+  async (t) => {
+    const storeDir = await mkdtemp(path.join(os.tmpdir(), 'job-sign-in-'));
+    const f = jobLoginFixture({ storeDir });
+    t.after(async () => {
+      await f.service.stop();
+      await rm(storeDir, { recursive: true, force: true });
+    });
+    const profileDir = await jobBrowserProfile({
+      storeDir,
+      browserSlot: input.browserSlot,
+    });
+    await mkdir(profileDir, { recursive: true });
+    await writeFile(
+      path.join(profileDir, '.browser-commander-session.json'),
+      JSON.stringify({ idleTimeoutMs: 90000 })
+    );
+    const configured = {
+      ...input,
+      keepBrowserOpen: true,
+      browserIdleTimeout: 1,
+    };
+    const { login } = await f.service['login-open'](configured);
+    assert.equal(f.calls.launches[0].idleMs, 90000);
+    assert.equal(login.browserIdleTimeoutMs, 90000);
+    f.returnToVacancies();
+    const ended = await f.service['login-release'](input);
+    assert.equal(ended.login.retainedIdleTimeoutMs, 90000);
+    assert.deepEqual(await f.service['login-open'](configured), ended);
+  }
+);
+
+test(
   'an unconfirmed browser handoff preserves the slot until Close',
   { timeout: 5000 },
   async (t) => {
@@ -757,7 +791,7 @@ test(
     await mkdir(profileDir, { recursive: true });
     await writeFile(
       path.join(profileDir, '.browser-commander-session.json'),
-      '{}'
+      JSON.stringify({ idleTimeoutMs: 60000 })
     );
     const f = jobLoginFixture({ storeDir });
     f.page.url = () => 'about:blank';
@@ -779,6 +813,7 @@ test(
         code: 'jobs-login-retained-headless',
       });
       assert.equal(f.calls.launches[0].headless, false);
+      assert.equal(f.calls.launches[0].idleMs, 60000);
       assert.equal(f.calls.navigations.length, 0);
       assert.equal(f.calls.closes, 0);
       assert.equal(detaches, 1);

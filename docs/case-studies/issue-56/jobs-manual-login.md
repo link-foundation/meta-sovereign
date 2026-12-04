@@ -219,6 +219,32 @@ xvfb-run -a node --max-old-space-size=384 \
 [Focused checks and browser receipts](data/manual-login-handoff.tar.gz) ·
 [File hashes](data/manual-login-handoff.tar.sha256.json).
 
+## Preserve the retained browser's idle setting
+
+On `b47d6b96`, attempting sign-in with a retained headless search changed
+its configured interval from 60 seconds to 30 minutes before sign-in was
+refused. Browser Commander records the supplied idle setting when it attaches.
+Sign-in now carries the saved interval through the attachment while the profile
+is leased. A handoff from an existing headed browser reports that effective
+interval. A fresh sign-in uses the requested interval, and a later read can
+choose its own setting.
+
+Chromium retained the original process, tab and 60-second idle value after
+the headless refusal. The headed handoff retained a previously configured
+120-second interval and reported it in both receipts. Fresh handoff reported
+60 seconds. All three fixtures recorded zero provider requests. The focused
+checks passed on Node (68), Deno (54) and Bun (54).
+
+```sh
+node --max-old-space-size=384 experiments/issue-56/search-retention-native.mjs \
+  --login-visibility
+xvfb-run -a node --max-old-space-size=384 \
+  experiments/issue-56/search-retention-native.mjs --reuse-login-handoff
+```
+
+[Before and after logs and focused checks](data/manual-login-retained-timeout.tar.gz) ·
+[File hashes](data/manual-login-retained-timeout.tar.sha256.json).
+
 ## Return to the current sign-in window
 
 The original CV controls showed the held window only in CV. Switching to a

@@ -279,7 +279,11 @@ class JobLogin {
         state: 'browser-open',
         ...(options.browserIdleTimeoutMs &&
           this.current.browser.persistent &&
-          this.current.browser.detach && { canRetainBrowser: true }),
+          this.current.browser.detach && {
+            canRetainBrowser: true,
+            browserIdleTimeoutMs:
+              this.current.browser.idleMs ?? options.browserIdleTimeoutMs,
+          }),
       });
       this.assertOpening(signal, expires, expired);
       const { browserSlot, requestId, startedAt, expiresAt } =

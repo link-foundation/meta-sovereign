@@ -227,4 +227,5 @@ checks still enforce the same limit and verify the required documents.
 - [x] Refuse manual sign-in when the slot already has a headless browser and leave the existing search intact. [Evidence](jobs-manual-login.md#refuse-sign-in-in-an-existing-headless-browser)
 - [x] Bind delayed Close to the original sign-in across both Lino encodings, preserving the replacement window and draft. [Evidence](jobs-manual-login.md#bind-delayed-close-to-its-original-sign-in)
 - [x] Verify explicit handoff from held visible sign-in to a subsequent read in the same process and tab. [Evidence](jobs-manual-login.md#keep-the-visible-browser-after-manual-sign-in)
+- [x] Preserve a retained browser's configured idle interval when sign-in attaches. [Evidence](jobs-manual-login.md#preserve-the-retained-browsers-idle-setting)
 - [ ] Integrate the remaining HeadHunter workflows and verify with an authenticated account.

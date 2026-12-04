@@ -1,13 +1,16 @@
-import { access, mkdir, realpath } from 'node:fs/promises';
+import { access, mkdir, readFile, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { acquireStoreLock } from '../storage/store-lock.js';
 import { assignmentVacancyUrl } from '../assignments/validation.js';
-import { jobsFailure } from './options.js';
+import { isBrowserIdleTimeoutMs, jobsFailure } from './options.js';
 import { HH_RESUMES_URL } from './resume-list.js';
 import { hhSearchBase } from './search-url.js';
 
+const sessionMetadata = (profileDir) =>
+  path.join(profileDir, '.browser-commander-session.json');
+
 export const hasRetainedBrowser = (profileDir) =>
-  access(path.join(profileDir, '.browser-commander-session.json')).then(
+  access(sessionMetadata(profileDir)).then(
     () => true,
     (error) => {
       if (error.code === 'ENOENT') {
@@ -16,6 +19,26 @@ export const hasRetainedBrowser = (profileDir) =>
       throw error;
     }
   );
+
+const savedIdleTimeout = async (profileDir) => {
+  const data = await readFile(sessionMetadata(profileDir), 'utf8').catch(
+    (error) => {
+      if (error.code !== 'ENOENT') {
+        throw error;
+      }
+      return '';
+    }
+  );
+  try {
+    const { idleTimeoutMs } = JSON.parse(data) ?? {};
+    if (isBrowserIdleTimeoutMs(idleTimeoutMs)) {
+      return idleTimeoutMs;
+    }
+  } catch {
+    // The browser driver validates and recovers stale metadata.
+  }
+  return undefined;
+};
 
 const claim = async (profileDir) => {
   await mkdir(profileDir, { recursive: true, mode: 0o700 });
@@ -173,15 +196,23 @@ export const openJobBrowserSlot = async (
   const lease = await claim(profileDir);
   try {
     options.signal?.throwIfAborted();
+    const existingIdleMs = requireVisible
+      ? await savedIdleTimeout(profileDir)
+      : undefined;
     const persistent = Boolean(
-      retention || options.persistent || (await hasRetainedBrowser(profileDir))
+      retention ||
+      options.persistent ||
+      existingIdleMs ||
+      (await hasRetainedBrowser(profileDir))
     );
+    const idleMs =
+      retention?.idleMs ?? existingIdleMs ?? options.idleMs ?? 30 * 60000;
     const session = await open({
       ...options,
       profileDir,
       ...(persistent && {
         persistent,
-        idleMs: retention?.idleMs ?? options.idleMs ?? 30 * 60000,
+        idleMs,
       }),
     });
     try {
@@ -209,6 +240,7 @@ export const openJobBrowserSlot = async (
     const preserve = session.reused && Boolean(retention);
     return {
       ...session,
+      ...(persistent && { idleMs }),
       close: () =>
         finish(
           () => (preserve ? session.detach() : session.close()),

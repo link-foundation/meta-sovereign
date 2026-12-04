@@ -11,6 +11,9 @@ import {
 
 export const jobsFailure = (code, message) =>
   Object.assign(new Error(message), { code: `jobs-${code}` });
+const maxBrowserIdleMinutes = 1440;
+export const isBrowserIdleTimeoutMs = (ms) =>
+  Number.isSafeInteger(ms) && ms > 0 && ms <= maxBrowserIdleMinutes * 60000;
 const invalid = () => {
   throw jobsFailure('input', 'Use valid vacancy search and browser settings.');
 };
@@ -43,7 +46,7 @@ export const jobsSearchBrowserOptions = (input) => {
     typeof keepBrowserOpen !== 'boolean' ||
     !Number.isInteger(browserIdleTimeout) ||
     browserIdleTimeout < 1 ||
-    browserIdleTimeout > 1440 ||
+    browserIdleTimeout > maxBrowserIdleMinutes ||
     typeof singleTab !== 'boolean'
   ) {
     invalid();
