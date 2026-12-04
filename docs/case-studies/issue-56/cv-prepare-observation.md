@@ -111,3 +111,21 @@ In the foreground prompt, use `cv-draft <ru-export-id> <ru-hash> <en-export-id> 
 | Earlier read-only controls                                                                                                           | Explicit pair ready for review                                                                                                  |
 | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
 | ![Both exports and the build action are disabled](../../screenshots/issue-56-application-bilingual-draft/bilingual-draft-before.png) | ![The selected pair enables the build action](../../screenshots/issue-56-application-bilingual-draft/bilingual-draft-ready.png) |
+
+## Observe the owner's already-open About draft
+
+Open the reviewed CV's About editor in HeadHunter and make any intended edits. In CV Sync, enable native Save verification, select the matching browser and use **Observe Save in open About draft** for the approved language. With the dedicated editor selected, the application attaches to the saved tab in that profile. The application-specific alias panel also accepts a named separate slot. The earlier preparation stopped with `jobs-cv-draft` when it found the open field.
+
+Run `vacancies-cv-prepare` with the selected About change and both `--observe-save=true` and `--observe-existing=true`. Add `--open-editor=true` to attach to the dedicated editor. During a foreground application or paused batch, use `cv-observe-existing <review-fingerprint> <ru|en>:about`. The selection and browser scope are checked before observation. The observer retains the original native field and leaves focus, text and browser navigation under the owner's control. Stop waiting to release observation while leaving the draft open.
+
+Chromium and WebKit refused a different CV, armed and stopped the exact draft through both Lino formats, then confirmed the final owner text in a fresh export after one trusted native Save. Reload recovered the receipt. Node, Bun and Deno each passed 16 focused checks. An independent Playwright MCP run at 390 px observed the same outcome, including zero navigation, Save or export read before the owner clicked. MCP reported a loopback asset cache-write error during reload. Authenticated HeadHunter and the remaining orchestration stay open under HH03 and HH19. [Pinned reference behavior](https://github.com/konard/hh-job-application-automation/blob/fa0991b8c2d0896fb3b4be6c69947f0590094b15/src/cv-alias-sync.mjs#L65) · [Run and source archive](data/cv-existing-about.tar.gz) · [SHA-256 manifest](data/cv-existing-about.tar.sha256.json)
+
+```sh
+RUN_BROWSER_E2E=1 E2E_BROWSER=chromium node experiments/issue-56/cv-existing-about-browser.mjs /tmp/cv-existing-before --before
+RUN_BROWSER_E2E=1 E2E_BROWSER=chromium node experiments/issue-56/cv-existing-about-browser.mjs /tmp/cv-existing-after
+node --test --test-concurrency=1 js/tests/application-cv-command.test.js js/tests/cv-prepare-owner-save.test.js js/tests/cv-prepare-controls.test.js
+```
+
+| Earlier preparation                                                                         | Waiting for the owner's Save                                                                        | Verified fresh export                                                                             |
+| ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| ![Existing draft refused](../../screenshots/issue-56-cv-existing-about/existing-before.png) | ![Existing draft observed](../../screenshots/issue-56-cv-existing-about/existing-awaiting-save.png) | ![Owner's final edits confirmed](../../screenshots/issue-56-cv-existing-about/existing-saved.png) |

@@ -54,13 +54,16 @@ for (const batch of [false, true]) {
         openEditor: ({ run }) => run({}),
         observeSave: async ({ update, signal }) => {
           await update({ state: 'awaiting-save' });
-          signal.addEventListener('abort', ownerSave.resolve, { once: true });
+          const stopped = Promise.withResolvers();
+          signal.addEventListener('abort', stopped.resolve, { once: true });
           try {
-            await ownerSave.promise;
+            await Promise.race([ownerSave.promise, stopped.promise]);
           } finally {
-            signal.removeEventListener('abort', ownerSave.resolve);
+            signal.removeEventListener('abort', stopped.resolve);
           }
-          signal.throwIfAborted();
+          if (signal.aborted) {
+            return { state: 'observation-stopped' };
+          }
           return afterOwnerSave(cv, english);
         },
       });
@@ -128,6 +131,11 @@ for (const batch of [false, true]) {
         const approved = last().review.fingerprint;
         yield 'cv-status unrelated';
         assert.equal(last().code, 'jobs-cv-conflict');
+        yield `cv-observe-existing ${approved} en:about`;
+        assert.equal(last().preparation.state, 'awaiting-save');
+        assert.equal(last().preparation.observeExisting, true);
+        yield `cv-stop ${last().preparation.requestId}`;
+        assert.equal(last().preparation.state, 'observation-stopped');
         yield `cv-prepare ${approved} en:about`;
         const { preparation } = last();
         assert.equal(preparation.state, 'awaiting-save');

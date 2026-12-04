@@ -189,6 +189,11 @@ export const createVacancyCommands = ({
                       fingerprint: args.fingerprint,
                       changeId: args['change-id'],
                       observeSave: typedFlag(args, 'observe-save', 'boolean'),
+                      observeExisting: typedFlag(
+                        args,
+                        'observe-existing',
+                        'boolean'
+                      ),
                       recordId: args['record-id'],
                       reviewKind: args['review-kind'],
                       applicationUrl: args['application-url'],

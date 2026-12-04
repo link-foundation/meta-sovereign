@@ -228,7 +228,7 @@ for (const type of [LINO_TEXT, LINO_BINARY]) {
 }
 
 test(
-  'foreground CLI prints the armed receipt and exits after verified owner Save',
+  'foreground CLI observes an existing draft and exits after verified owner Save',
   { timeout: 5000 },
   async (t) => {
     const clicked = Promise.withResolvers();
@@ -265,6 +265,7 @@ test(
           'change-id': f.input.changeId,
           'request-id': f.input.requestId,
           'observe-save': 'true',
+          'observe-existing': 'true',
         },
         (value) => {
           const { preparation } = decodeWire(value);
@@ -281,6 +282,7 @@ test(
       ['awaiting-save', 'saved']
     );
     assert.equal(output[1].ownerSave.proposalRetained, false);
+    assert.equal(output[0].observeExisting, true);
     assert.equal(f.calls.detached, 1);
   }
 );

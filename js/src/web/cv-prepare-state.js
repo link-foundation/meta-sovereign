@@ -106,6 +106,7 @@ export const useCvPreparation = ({ api, values, run }) => {
         ...(options.reviewKind ? { reviewKind: options.reviewKind } : {}),
         ...(options.operation ? { operation: options.operation } : {}),
         ...(options.observeSave ? { observeSave: true } : {}),
+        ...(options.observeExisting ? { observeExisting: true } : {}),
         ...(options.openEditor && { openEditor: true }),
         ...(options.reviewKind === 'application-alias' ||
         options.reviewKind === 'application-bilingual'

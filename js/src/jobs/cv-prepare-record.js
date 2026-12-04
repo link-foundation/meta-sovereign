@@ -75,9 +75,14 @@ export const cvPrepareOptions = (input, { stored = false } = {}) => {
     ? /^(?:ru|en):workplace$/u
     : /^(?:ru|en):(?:about|jobs\.(?:0|[1-9]\d{0,2})\.description)$/u;
   if (
+    typeof input.changeId !== 'string' ||
     (input.observeSave !== undefined &&
       typeof input.observeSave !== 'boolean') ||
     (input.observeSave === true && workplace) ||
+    (input.observeExisting !== undefined &&
+      typeof input.observeExisting !== 'boolean') ||
+    (input.observeExisting === true &&
+      (input.observeSave !== true || !input.changeId?.endsWith(':about'))) ||
     (input.openEditor === true && input.observeSave !== true) ||
     (input.reviewKind !== undefined &&
       !workplace &&
@@ -103,6 +108,7 @@ export const cvPrepareOptions = (input, { stored = false } = {}) => {
     ...applicationReviewOptions(input),
     ...editorOptions(input),
     ...(input.observeSave ? { observeSave: true } : {}),
+    ...(input.observeExisting ? { observeExisting: true } : {}),
     ...(input.operation === 'add' ? { operation: 'add' } : {}),
     ...(input.recordId ? { recordId: input.recordId } : {}),
     ...(input.targetId ? { targetId: input.targetId } : {}),
@@ -241,7 +247,9 @@ const preparedResult = (raw, input) => {
       input.openEditor !== Boolean(options.openEditor)) ||
     (input.operation !== undefined && input.operation !== raw.operation) ||
     (input.observeSave !== undefined &&
-      input.observeSave !== Boolean(options.observeSave))
+      input.observeSave !== Boolean(options.observeSave)) ||
+    (input.observeExisting !== undefined &&
+      input.observeExisting !== Boolean(options.observeExisting))
   ) {
     throw cvPrepareFailure('state');
   }

@@ -56,7 +56,15 @@ export const PreparationReceipt = ({ result, t }) =>
           'data-cv-preparation-request': result.requestId,
         },
         [
-          el('p', { key: 'state' }, t(`cvPrepare.${result.state}`)),
+          el(
+            'p',
+            { key: 'state' },
+            t(
+              result.observeExisting && result.state === 'awaiting-save'
+                ? 'cvPrepare.observingExisting'
+                : `cvPrepare.${result.state}`
+            )
+          ),
           el(
             'p',
             { key: 'identity', className: 'meta' },
@@ -223,7 +231,7 @@ export const CvPreparation = ({
       el('div', { key: 'actions', className: 'row' }, [
         ...changes
           .filter((change) => change.field === 'about')
-          .map((change) =>
+          .flatMap((change) => [
             el(
               'button',
               {
@@ -234,8 +242,25 @@ export const CvPreparation = ({
                 'data-cv-prepare-change': change.id,
               },
               `${t('cvPrepare.prepare')} · ${change.language.toUpperCase()}`
-            )
-          ),
+            ),
+            editor.observeSave
+              ? el(
+                  'button',
+                  {
+                    key: `observe:${change.id}`,
+                    type: 'button',
+                    disabled: !editable || !state.ready,
+                    onClick: () =>
+                      state.prepare(review, change, {
+                        ...editor,
+                        observeExisting: true,
+                      }),
+                    'data-cv-observe-existing': change.id,
+                  },
+                  `${t('cvPrepare.observeExisting')} · ${change.language.toUpperCase()}`
+                )
+              : null,
+          ]),
         el(
           'button',
           {

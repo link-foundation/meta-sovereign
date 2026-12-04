@@ -279,6 +279,9 @@ export const enVacancy = {
   'cvWatch.loadError':
     'The connection or saved state could not be confirmed. Existing snapshots are retained; reload before starting again.',
   'cvPrepare.observeSave': 'Verify the native Save',
+  'cvPrepare.observeExisting': 'Observe Save in open About draft',
+  'cvPrepare.observingExisting':
+    'Watching for Save in the open HeadHunter draft.',
   'cvPrepare.awaiting-save':
     'Draft is ready. Click Save in HeadHunter to confirm the change.',
   'cvPrepare.verifying': 'Checking the fresh HeadHunter export…',

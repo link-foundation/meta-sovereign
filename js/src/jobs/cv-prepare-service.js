@@ -1,5 +1,8 @@
 import { attachCvWatchBrowser } from './cv-watch-browser.js';
-import { prepareNativeCvAbout } from './cv-prepare-browser.js';
+import {
+  observeNativeCvAbout,
+  prepareNativeCvAbout,
+} from './cv-prepare-browser.js';
 import { prepareNativeCvWorkplace } from './cv-prepare-workplace.js';
 import { cvPrepareSource } from './cv-prepare-source.js';
 import { observeCvPreparationSave } from './cv-prepare-observation.js';
@@ -16,9 +19,11 @@ import { resumeExportRequestId } from './resume-export-options.js';
 
 const recordId = (id) => `jobs-cv-prepare:${resumeExportRequestId(id)}`;
 const prepareNativeCvChange = (input) =>
-  input.change.field === 'about'
-    ? prepareNativeCvAbout(input)
-    : prepareNativeCvWorkplace(input);
+  input.observeExisting
+    ? observeNativeCvAbout(input)
+    : input.change.field === 'about'
+      ? prepareNativeCvAbout(input)
+      : prepareNativeCvWorkplace(input);
 const admissions = new WeakMap();
 const assertRunning = (stopped) => {
   if (stopped) {
@@ -204,6 +209,7 @@ export const createCvPrepareService = ({
                 change,
                 check: () => signal.throwIfAborted(),
                 phase: save,
+                ...(options.observeExisting && { observeExisting: true }),
                 ...(observation && {
                   withPrepared: (prepared) =>
                     observeSave({
@@ -237,6 +243,7 @@ export const createCvPrepareService = ({
                 language: record.language,
                 signal,
                 phase: save,
+                ...(options.observeExisting && { observeExisting: true }),
                 run: async (session) => {
                   await cvPrepareSource(sources, options);
                   await prepareSession(session);

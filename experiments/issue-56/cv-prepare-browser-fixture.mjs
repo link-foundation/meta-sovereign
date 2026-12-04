@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
+import { mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
 import { cvPrepareFixture } from './cv-prepare-fixture.mjs';
 import { vacancyBrowserFixture } from './vacancy-browser-fixture.mjs';
 import { seedHhAboutExperience } from './cv-hh-about-fixture.mjs';
@@ -30,6 +32,14 @@ export const cvPrepareBrowserFixture = async (
   let acquisitionReads = 0;
   const pairReads = [];
   try {
+    if (managedEditor) {
+      await mkdir(
+        join(data.artifactRoot, 'browser-profiles', 'cv-aliases', 'cv-aliases'),
+        {
+          recursive: true,
+        }
+      );
+    }
     native = await nativeAboutFixture(browser, {
       ...change,
       managed: managedEditor,
@@ -133,6 +143,7 @@ export const cvPrepareBrowserFixture = async (
                     ...options,
                     storeDir: data.artifactRoot,
                     open: attach,
+                    connect: attach,
                   }),
               }),
             },

@@ -278,6 +278,9 @@ export const hiVacancy = {
   'cvWatch.loadError':
     'कनेक्शन या सहेजी स्थिति की पुष्टि नहीं हुई। स्नैपशॉट सुरक्षित हैं; फिर शुरू करने से पहले पुनः लोड करें।',
   'cvPrepare.observeSave': 'HeadHunter में सहेजने की पुष्टि करें',
+  'cvPrepare.observeExisting': 'खुले परिचय के मसौदे को सहेजने पर नज़र रखें',
+  'cvPrepare.observingExisting':
+    'HeadHunter पर खुले मसौदे को सहेजे जाने की प्रतीक्षा है।',
   'cvPrepare.awaiting-save':
     'ड्राफ़्ट तैयार है। बदलाव की पुष्टि करने के लिए HeadHunter में सहेजें।',
   'cvPrepare.verifying': 'HeadHunter से मिले नए निर्यात की जाँच हो रही है…',

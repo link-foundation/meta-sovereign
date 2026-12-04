@@ -88,6 +88,16 @@ const AboutDraft = ({
       () => prepare(review, { openEditor: true }),
       !canPrepare || browserSlot === HH_ALIAS_EDITOR_SLOT
     ),
+    action(
+      'observe-existing',
+      t('cvPrepare.observeExisting'),
+      () =>
+        prepare(review, {
+          observeExisting: true,
+          ...(slot ? { editorBrowserSlot: slot } : { openEditor: true }),
+        }),
+      !canPrepare || (slot ? !separate : browserSlot === HH_ALIAS_EDITOR_SLOT)
+    ),
   ]);
 };
 

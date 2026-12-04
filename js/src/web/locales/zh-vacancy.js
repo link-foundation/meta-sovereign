@@ -251,6 +251,8 @@ export const zhVacancy = {
   'cvWatch.loadError':
     '无法确认连接或保存状态。保留现有快照；再次开始前请重新加载。',
   'cvPrepare.observeSave': '验证在 HeadHunter 中的保存',
+  'cvPrepare.observeExisting': '观察已打开的自我介绍草稿的保存操作',
+  'cvPrepare.observingExisting': '正在等待保存 HeadHunter 中已打开的草稿。',
   'cvPrepare.awaiting-save':
     '草稿已准备好。请在 HeadHunter 中点击保存以确认更改。',
   'cvPrepare.verifying': '正在核对 HeadHunter 的最新导出…',

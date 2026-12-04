@@ -5,7 +5,10 @@ import { defaultStoreDir } from '../storage/app-directory.js';
 import { acquireStoreLock } from '../storage/store-lock.js';
 import { openBrowserSession } from '../cv/browser.js';
 import { jobBrowserProfile } from './browser-profile.js';
-import { attachHhExperienceCookieSource } from './cv-watch-browser.js';
+import {
+  attachCvWatchBrowser,
+  attachHhExperienceCookieSource,
+} from './cv-watch-browser.js';
 import { cvPrepareFailure, HH_ALIAS_EDITOR_SLOT } from './cv-prepare-record.js';
 import { traceCvWatch } from './cv-watch-trace.js';
 import { HH_EXPERIENCE_SLOT } from '../cv/experience-hh-workplace-receipt.js';
@@ -211,7 +214,9 @@ const withHhCvBrowser = async ({
   signal,
   phase,
   run,
+  observeExisting = false,
   open = openBrowserSession,
+  connect = attachCvWatchBrowser,
   attach = attachHhExperienceCookieSource,
   wait = (ms, signal) => delay(ms, undefined, { signal }),
   now = Date.now,
@@ -226,7 +231,9 @@ const withHhCvBrowser = async ({
     profileGroup,
     slot
   );
-  await mkdir(profileDir, { recursive: true, mode: 0o700 });
+  if (!observeExisting) {
+    await mkdir(profileDir, { recursive: true, mode: 0o700 });
+  }
   if ((await realpath(profileDir)) !== profileDir) {
     throw cvPrepareFailure('conflict');
   }
@@ -234,6 +241,11 @@ const withHhCvBrowser = async ({
   let session;
   try {
     check();
+    if (observeExisting) {
+      session = await connect({ profileDir });
+      check();
+      return await run(session, check);
+    }
     session = await open({
       store,
       platform: 'hh',

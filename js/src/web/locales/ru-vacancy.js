@@ -289,6 +289,10 @@ export const ruVacancy = {
   'cvWatch.loadError':
     'Не удалось подтвердить соединение или состояние. Снимки сохранены; загрузите состояние перед новым запуском.',
   'cvPrepare.observeSave': 'Проверить сохранение на HeadHunter',
+  'cvPrepare.observeExisting':
+    'Отследить сохранение открытого черновика «О себе»',
+  'cvPrepare.observingExisting':
+    'Ожидаем сохранения открытого черновика на HeadHunter.',
   'cvPrepare.awaiting-save':
     'Черновик готов. Нажмите «Сохранить» на HeadHunter, чтобы подтвердить изменение.',
   'cvPrepare.verifying': 'Проверяем свежую выгрузку HeadHunter…',

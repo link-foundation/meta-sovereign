@@ -9,6 +9,7 @@ export const APPLICATION_CV_COMMANDS = [
   'cv-draft <ru-export-id> <ru-hash> <en-export-id> <en-hash>',
   'cv-approve-draft <review-fingerprint> <change-id>[,<change-id>...]',
   'cv-prepare <review-fingerprint> <change-id> [record-id]',
+  'cv-observe-existing <review-fingerprint> <ru|en>:about',
   'cv-status <preparation-id>',
   'cv-stop <preparation-id>',
   'cv-export-pair <preparation-id>',
@@ -48,6 +49,22 @@ export const applicationCvControl = (service) => {
   const exports = new Map();
   const readReview = (receipt) =>
     service['technology-review-stored']({ browserSlot: receipt.browserSlot });
+  const prepare = (
+    [fingerprint, changeId, recordId],
+    receipt,
+    observeExisting
+  ) =>
+    service['cv-prepare']({
+      ...applicationScope(receipt),
+      requestId: randomUUID(),
+      reviewKind: 'application-bilingual',
+      fingerprint,
+      changeId,
+      recordId,
+      openEditor: true,
+      observeSave: true,
+      ...(observeExisting && { observeExisting: true }),
+    });
   const preparationStatus = async (requestId, receipt) => {
     const scope = applicationScope(receipt);
     const result = await service['cv-prepare-status']({
@@ -113,20 +130,11 @@ export const applicationCvControl = (service) => {
           selected: selected.split(','),
         }),
     ],
-    'cv-prepare': [
+    'cv-prepare': [2, 3, (args, receipt) => prepare(args, receipt, false)],
+    'cv-observe-existing': [
       2,
-      3,
-      ([fingerprint, changeId, recordId], receipt) =>
-        service['cv-prepare']({
-          ...applicationScope(receipt),
-          requestId: randomUUID(),
-          reviewKind: 'application-bilingual',
-          fingerprint,
-          changeId,
-          recordId,
-          openEditor: true,
-          observeSave: true,
-        }),
+      2,
+      (args, receipt) => prepare(args, receipt, true),
     ],
     'cv-status': [
       1,

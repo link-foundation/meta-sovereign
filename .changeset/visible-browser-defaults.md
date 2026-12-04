@@ -1454,3 +1454,7 @@ background session list refreshes (issue #56).
 Choose English or Russian for local transcription suggestions from exact
 assignment image captures. The same choice is available in Forms, the CLI and
 both Lino encodings (issue #56, QA24).
+
+Observe an already-open HeadHunter About draft from a selected CV review.
+Keep the owner's text and focus intact and verify the owner Save against a
+fresh export through CV Sync, the CLI and both Lino encodings (issue #56, HH19).

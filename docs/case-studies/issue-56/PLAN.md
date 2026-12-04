@@ -1,3 +1,9 @@
+### December 4 owner About draft observation (HH03 and HH19)
+
+- [x] Reproduce the earlier rejection of an open editor and retain the draft in the before fixture.
+- [x] Attach passively to the exact approved About draft and verify the trusted Save with a fresh export. Cover the CLI, both Lino encodings and the phone-width control. [Case and verification](cv-prepare-observation.md#observe-the-owners-already-open-about-draft)
+- [ ] Verify on the exact hosted revision and complete authenticated HeadHunter and the remaining orchestration.
+
 ### December 4 existing About aliases (HH19 and HH20)
 
 - [x] Reproduce the nested alias in the earlier vacancy review and preserve the parent Chromium screenshot.

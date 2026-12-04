@@ -7,11 +7,59 @@ import { traceCvWatch } from './cv-watch-trace.js';
 import { readCvEditorDocument } from './cv-watch-document.js';
 import { cvSaveAttempt } from './cv-watch-verification.js';
 
+const aboutField = 'textarea[data-qa="resume-editor-about"]';
 const normalized = (text) =>
   text
     .replace(/\r/gu, '')
     .replace(/[^\S\n]+/gu, ' ')
     .trim();
+
+/** Arm trusted Save observation on the owner's existing controlled field. */
+export const observeNativeCvAbout = async ({
+  session,
+  change,
+  check,
+  withPrepared,
+}) => {
+  const { page, commander } = session;
+  check();
+  const url = cvWatchUrl(page.url()).href;
+  const [anchor, ...others] = await page.locator(aboutField).elementHandles();
+  try {
+    if (!anchor || others.length) {
+      throw cvPrepareFailure('draft');
+    }
+    const state = await commander.evaluate({
+      fn: readCvAboutPreparation,
+      args: [],
+    });
+    const raw = await commander.evaluate({
+      fn: readCvEditorDocument,
+      args: [],
+    });
+    check();
+    if (
+      page.url() !== url ||
+      state.challenge ||
+      state.foreign ||
+      state.aboutCount !== 1 ||
+      !state.controlled ||
+      !state.writable ||
+      state.hash !== change.hash ||
+      raw?.kind !== 'about' ||
+      raw.url !== url ||
+      raw.hash !== change.hash ||
+      raw.about !== state.about ||
+      state.about !== state.controlledValue
+    ) {
+      throw cvPrepareFailure('draft');
+    }
+    return await withPrepared({ raw, after: cvSaveAttempt(raw), anchor });
+  } finally {
+    await Promise.all([anchor, ...others].map((handle) => handle?.dispose()));
+  }
+};
+
 /** Exact existing CV only. No navigation, cancellation or provider Save. */
 export const prepareNativeCvAbout = async ({
   session,
@@ -79,7 +127,7 @@ export const prepareNativeCvAbout = async ({
   }
   return await prepareCvControlledText({
     page,
-    selector: 'textarea[data-qa="resume-editor-about"]',
+    selector: aboutField,
     before: before.about,
     after: change.after,
     maxLength: before.maxLength,
