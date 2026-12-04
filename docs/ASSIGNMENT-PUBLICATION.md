@@ -12,7 +12,7 @@ When Forms finds an instruction link in the task section, choose it from **Instr
 
 PDF capture supports selectable text on every page, including PDF attachments, within 2 MiB, 20 pages and 30,000 characters. The review labels the source **PDF text used**. For image-only scans, embedded documents, blocked or oversized sources, supply a readable text version before drafting.
 
-For a linked static PNG, choose **Inspect instruction links** and transcribe the captured preview before drafting. This also works for a PNG you select from another instruction document. Review the resolved link beside the draft. The private draft keeps your text and the hash of the image. If the image or its final URL changes, inspect it again before reusing the text. PNGs must fit within 512 KiB, 4,096 pixels on either side and eight million pixels total.
+For a linked static PNG or JPEG, choose **Inspect instruction links** and transcribe the captured preview before drafting. This also works for an image you select from another instruction document. Review the resolved link beside the draft. The private draft keeps your text and the hash of the image. If the image or its final URL changes, inspect it again before reusing the text. Images must fit within 512 KiB, 4,096 pixels on either side and eight million pixels total.
 
 The current primary **Recommended CI/CD Templates** table in Hive Mind is read before the built-in fallback. The preview identifies fallback use. An explicitly named role language takes precedence over incidental technologies. Actual GitHub templates use `gh repo create --template`; other template repositories are cloned with their history and pushed. Existing target files are preserved while missing workflows and template history are added. A target that already has a pipeline retains it. Reruns update the uniquely marked assignment issue and repair a missing pipeline after a fresh preview.
 
@@ -42,7 +42,7 @@ A bare name resolves the authenticated owner, or accepts `--owner`. Private visi
 
 `--from=<form-url>` is an alias for `--url`. A local file or piped `--from=-` accepts UTF-8 instructions up to 30,000 characters. An instruction `--source` used alone selects a standalone document. A `--source` used with a form records the linked document alongside the form instructions.
 
-For a linked PNG, run `test-assignment --inspect-source=<instruction-url>` first. The inspection returns private JSON with the captured PNG as base64 in `documents[].preview` and the matching `evidence.requestedUrl` and `evidence.fingerprint`. Review the captured image and use those two values in a local Lino file with your transcription. Keep the receipt and transcription file private.
+For a linked PNG or JPEG, run `test-assignment --inspect-source=<instruction-url>` first. The inspection returns private JSON with the captured image as base64 in `documents[].preview` and the matching `evidence.requestedUrl` and `evidence.fingerprint`. Review the captured image and use those two values in a local Lino file with your transcription. Keep the receipt and transcription file private.
 
 ```lino
 (

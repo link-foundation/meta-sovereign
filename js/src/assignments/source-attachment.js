@@ -6,8 +6,8 @@ import {
 import { parseAssignmentPdf } from './source-pdf.js';
 import { DOCX_ATTACHMENT_TYPE, parseAssignmentDocx } from './source-docx.js';
 import {
-  ASSIGNMENT_IMAGE_TYPE,
   inspectAssignmentImage,
+  isAssignmentImageType,
 } from './source-image.js';
 import {
   DOCX_ASSIGNMENT_SCOPE,
@@ -50,7 +50,7 @@ const observedAttachment = (response, downloadUrl) => {
     response?.status() === 200 &&
     Object.hasOwn(limits, type) &&
     (type === pdf ||
-      type === ASSIGNMENT_IMAGE_TYPE ||
+      isAssignmentImageType(type) ||
       downloadUrl === url ||
       attachment)
   ) {
@@ -86,10 +86,10 @@ export const readAssignmentAttachment = async ({
       observed.limits
     );
     if (file) {
-      if (file.type === ASSIGNMENT_IMAGE_TYPE) {
+      if (isAssignmentImageType(file.type)) {
         return {
           url,
-          image: await inspectAssignmentImage(file.bytes),
+          image: await inspectAssignmentImage(file.bytes, file.type),
           ...(preview && { preview: file.bytes.toBase64() }),
         };
       }

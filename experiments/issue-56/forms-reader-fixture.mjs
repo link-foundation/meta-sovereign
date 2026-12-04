@@ -12,7 +12,10 @@ import {
   assignmentSourceMarkdown,
 } from './assignment-source-fixture.mjs';
 import { assignmentPdfFixture } from './assignment-pdf-fixture.mjs';
-import { readAssignmentImageFixture } from './assignment-image-fixture.mjs';
+import {
+  readAssignmentImageFixture,
+  readAssignmentPhotoFixture,
+} from './assignment-image-fixture.mjs';
 import {
   assignmentDocxFixture,
   DOCX_TYPE,
@@ -85,6 +88,9 @@ const simplePages = {
   '/assignment-linked-image': assignmentSectionHtml(
     linkedTaskSection.replace('/source-redirect', '/image-source-redirect')
   ),
+  '/assignment-linked-photo': assignmentSectionHtml(
+    linkedTaskSection.replace('/source-redirect', '/photo-source-redirect')
+  ),
   '/assignment-linked': assignmentSectionHtml(linkedTaskSection),
   '/assignment': assignmentFixtureHtml,
   '/captcha': captchaFixtureHtml,
@@ -108,6 +114,7 @@ const assignmentRedirects = new Map([
   ['/docx-source-redirect', '/docx-instructions'],
   ['/docx-invalid-redirect', '/docx-instructions-invalid'],
   ['/image-source-redirect', '/image-instructions.png'],
+  ['/photo-source-redirect', '/photo-instructions.jpg'],
 ]);
 const pdf = assignmentPdfFixture();
 const unreadablePdf = assignmentPdfFixture(['Visible instructions.', '']);
@@ -164,10 +171,10 @@ const formsFixtureMediaType = (url) =>
     ? 'text/markdown; charset=utf-8'
     : 'text/html';
 
-const serveAssignmentDocument = (req, res, image) => {
+const serveAssignmentDocument = (req, res, images) => {
   const redirect = assignmentRedirects.get(req.url.split('?')[0]);
   if (redirect) {
-    if (/^\/(?:pdf|attachment|docx|image)-instructions/u.test(redirect)) {
+    if (/^\/(?:pdf|attachment|docx|image|photo)-instructions/u.test(redirect)) {
       res.setHeader('set-cookie', 'assignment-fixture=owner; HttpOnly; Path=/');
     }
     res.writeHead(302, { location: redirect }).end();
@@ -185,17 +192,18 @@ const serveAssignmentDocument = (req, res, image) => {
     serveDocx(req, res);
     return true;
   }
-  if (req.url === '/image-instructions.png') {
+  const image = images.get(req.url);
+  if (image) {
     if (!req.headers.cookie?.includes('assignment-fixture=owner')) {
       res.writeHead(403).end('Sign in');
     } else {
       res
         .writeHead(200, {
-          'content-type': 'image/png',
-          'content-length': image.length,
+          'content-type': image.type,
+          'content-length': image.bytes.length,
           'cache-control': 'no-store',
         })
-        .end(image);
+        .end(image.bytes);
     }
     return true;
   }
@@ -204,7 +212,22 @@ const serveAssignmentDocument = (req, res, image) => {
 
 export const startFormsFixture = async () => {
   const requests = [];
-  let image = await readAssignmentImageFixture();
+  const images = new Map([
+    [
+      '/image-instructions.png',
+      {
+        type: 'image/png',
+        bytes: await readAssignmentImageFixture(),
+      },
+    ],
+    [
+      '/photo-instructions.jpg',
+      {
+        type: 'image/jpeg',
+        bytes: await readAssignmentPhotoFixture(),
+      },
+    ],
+  ]);
   let submits = 0;
   const child = createServer((req, res) => {
     requests.push({ server: 'child', method: req.method, url: req.url });
@@ -247,7 +270,7 @@ export const startFormsFixture = async () => {
       submits++;
     }
     res.setHeader('content-type', formsFixtureMediaType(req.url));
-    if (serveAssignmentDocument(req, res, image)) {
+    if (serveAssignmentDocument(req, res, images)) {
       return;
     }
     if (req.url.startsWith('/automatic')) {
@@ -341,8 +364,8 @@ for(const name of ['password','resume'])Object.defineProperty(document.querySele
     get submits() {
       return submits;
     },
-    setAssignmentImage(bytes) {
-      image = bytes;
+    setAssignmentImage(bytes, path = '/image-instructions.png') {
+      images.get(path).bytes = bytes;
     },
     async close() {
       await Promise.all([

@@ -129,3 +129,23 @@ RUN_BROWSER_E2E=1 FORMS_ASSIGNMENT_IMAGE_ONLY=1 E2E_BROWSER=chromium node js/tes
 ![After, the private draft shows the reviewed image source](../../screenshots/issue-56-assignment-image-after.png)
 
 Automatic recognition, additional image formats, image-only PDFs and drawings in Word remain open. The [offline OCR trial](assignment-image-feasibility.md) records feasibility on a synthetic fixture. [CLI and Lino guide](../../ASSIGNMENT-PUBLICATION.md) · [Browser regression](../../../js/tests/helpers/e2e-assignment-image.mjs) · [Tests and source snapshot](data/assignment-image-review.tar.gz) · [File hashes](data/assignment-image-review.tar.sha256.json)
+
+### Review a linked JPEG
+
+At `f0341eed`, plan the form in the isolated linked-photo fixture and select the cookie-protected JPEG instruction link. Drafting reports `assignment-source-unreadable` after the redirect. With JPEG review, choose **Inspect instruction links** and transcribe the captured photo. The private draft keeps the same hash and redirect evidence as the PNG workflow. A later change to the JPEG header invalidates the transcription even if the image still looks the same.
+
+The reader checks the actual format, single frame, byte count and dimensions before returning a preview. It refuses truncated files, empty scans, multi-picture and concatenated JPEGs. The browser decodes the captured preview before the transcription field becomes available. A JPEG whose orientation swaps its displayed width and height can still match the captured dimensions.
+
+The exact-parent unit regression failed with `assignment-source-unreadable`. The corrected Node, Deno and Bun runs each passed 33 focused cases. The JPEG browser regression runs with the existing source-graph group in both hosted browser lanes. Local Chromium and WebKit each recorded two refusals, one model call, four closed source reads and zero submissions. Independent Playwright MCP verified the disabled draft control and the resolved JPEG link at 390 pixels, with no page exceptions or external writes. It recorded two favicon 404s. The local progressive-JPEG probe verified the decoded frame dimensions from a separate encoding of the fixture.
+
+```sh
+RUN_BROWSER_E2E=1 FORMS_ASSIGNMENT_PHOTO_ONLY=1 E2E_BROWSER=chromium node js/tests/e2e-forms-reader-browser.mjs
+```
+
+![Before, the linked JPEG produces an unreadable-instructions refusal](../../screenshots/issue-56-assignment-photo-before.png)
+
+![The captured JPEG and its transcription field](../../screenshots/issue-56-assignment-photo-review.png)
+
+![After, the private draft shows the reviewed JPEG source](../../screenshots/issue-56-assignment-photo-after.png)
+
+[Tests and source snapshot](data/assignment-photo-review.tar.gz) · [File hashes](data/assignment-photo-review.tar.sha256.json)

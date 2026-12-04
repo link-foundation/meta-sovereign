@@ -12,7 +12,7 @@ export const enAssignment = {
   'assignment.instructions-select': 'Choose a link or enter a URL',
   'assignment.instructions-required': 'Instruction document URL',
   'assignment.instructions-hint':
-    'Open HTML, plain text, Markdown, a PDF with selectable text or a Word document with body text. Inspect a static PNG before transcribing it.',
+    'Open HTML, plain text, Markdown, a PDF with selectable text or a Word document with body text. Inspect a static PNG or JPEG before transcribing it.',
   'assignment.instructions-inspect': 'Inspect instruction links',
   'assignment.instructions-inspecting': 'Inspecting instruction links…',
   'assignment.instructions-no-more-links':

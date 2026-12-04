@@ -87,7 +87,7 @@ Partial QA02 and QA06 include [edited answer history](question-archive-revisions
 
 [Explicit linked Word documents](assignment-source.md#linked-word-documents) extract bounded Word body text with the same owned download evidence. Chromium and WebKit verify the resolved source, exact instructions and refusal before another model call. QA24 remains open.
 
-[Linked static PNGs](assignment-source.md#review-a-linked-image) support owner-reviewed transcriptions tied to the exact capture in Forms, CLI and both Lino encodings. QA24 remains open.
+[Linked static PNG and JPEG images](assignment-source.md#review-a-linked-image) support owner-reviewed transcriptions tied to the exact capture in Forms, CLI and both Lino encodings. QA24 remains open.
 
 [Held assignment notices](forms-assignment-prerequisite.md#owner-attention-for-a-held-assignment) reach the shared attention panel, foreground Forms console and desktop notification dispatcher. Both Lino encodings, Chromium and phone Playwright MCP exercise the exact plan and verification cleanup. Authenticated and native platform acceptance remain open for QA24.
 

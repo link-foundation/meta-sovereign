@@ -3,6 +3,7 @@ import { chromium } from 'playwright';
 import {
   assignmentImageFixture,
   assignmentImageText,
+  assignmentPhotoFixture,
 } from './assignment-image-fixture.mjs';
 
 const browser = await chromium.launch({
@@ -15,6 +16,10 @@ try {
   <h1 style="font-size:23px;margin:0 0 12px">Warehouse assignment</h1>
   <p style="margin:0">${assignmentImageText}</p></main>`);
   await page.screenshot({ path: fileURLToPath(assignmentImageFixture) });
+  await page.screenshot({
+    path: fileURLToPath(assignmentPhotoFixture),
+    quality: 90,
+  });
 } finally {
   await browser.close();
 }

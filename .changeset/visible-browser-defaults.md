@@ -1395,8 +1395,8 @@ additional documents belong in the private draft. Keep their verified URLs
 and evidence in the shared Forms review, CLI and Lino recovery (issue #56,
 QA24).
 
-Review a captured PNG assignment and keep the owner's transcription tied to
-the exact image and final URL across Forms, CLI and both Lino encodings.
+Review a captured PNG or JPEG assignment and keep the owner's transcription
+tied to the exact image and final URL across Forms, CLI and both Lino encodings.
 Refuse changed sources before drafting and preserve the private review for
 recovery (issue #56, QA24).
 

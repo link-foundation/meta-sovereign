@@ -23,6 +23,7 @@ import { assignmentPublisherFixture } from '../../experiments/issue-56/assignmen
 import {
   assignmentImageText,
   readAssignmentImageFixture,
+  readAssignmentPhotoFixture,
 } from '../../experiments/issue-56/assignment-image-fixture.mjs';
 
 const sourceUrl = 'https://instructions.example.test/assignment';
@@ -40,6 +41,56 @@ const capture = {
 const readImage = async (_url, { preview }) => ({
   ...capture,
   ...(preview && { preview: png.toString('base64') }),
+});
+
+test('a linked JPEG yields the exact bounded image metadata and preview', async () => {
+  const photo = await readAssignmentPhotoFixture();
+  const image = await inspectAssignmentImage(photo, 'image/jpeg');
+  assert.deepEqual(image, {
+    type: 'image/jpeg',
+    sha256: createHash('sha256').update(photo).digest('hex'),
+    width: 420,
+    height: 190,
+  });
+  const preview = photo.toString('base64');
+  assert.equal(await assignmentImagePreview(preview, image), preview);
+  await assert.rejects(inspectAssignmentImage(photo, 'image/png'), {
+    code: 'assignment-source-unreadable',
+  });
+});
+
+test('JPEG review rejects truncated, oversized and multi-picture captures', async () => {
+  const photo = await readAssignmentPhotoFixture();
+  const frame = photo.indexOf(Buffer.from([0xff, 0xc0]));
+  assert.ok(frame > 0);
+  const scan = photo.indexOf(Buffer.from([0xff, 0xda]));
+  assert.ok(scan > frame);
+  const emptyScan = Buffer.concat([
+    photo.subarray(0, scan + 2 + photo.readUInt16BE(scan + 2)),
+    photo.subarray(-2),
+  ]);
+  const tooWide = Buffer.from(photo);
+  tooWide.writeUInt16BE(4097, frame + 7);
+  const invalidComponents = Buffer.from(photo);
+  invalidComponents[frame + 9] = 0;
+  const multiPicture = Buffer.concat([
+    photo.subarray(0, 2),
+    Buffer.from([0xff, 0xe2, 0, 6, 0x4d, 0x50, 0x46, 0]),
+    photo.subarray(2),
+  ]);
+  for (const invalid of [
+    photo.subarray(0, -2),
+    emptyScan,
+    tooWide,
+    invalidComponents,
+    multiPicture,
+    Buffer.concat([photo, photo]),
+    new Uint8Array(512 * 1024 + 1),
+  ]) {
+    await assert.rejects(inspectAssignmentImage(invalid, 'image/jpeg'), {
+      code: 'assignment-source-unreadable',
+    });
+  }
 });
 
 test('the image reader refuses oversized, animated, truncated and mislabeled bytes', async () => {

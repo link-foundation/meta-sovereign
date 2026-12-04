@@ -8,7 +8,10 @@ import {
   verifyLinkedTextAttachment,
   verifyLinkedDocx,
 } from './helpers/e2e-assignment-publication.mjs';
-import { verifyLinkedAssignmentImage } from './helpers/e2e-assignment-image.mjs';
+import {
+  verifyLinkedAssignmentImage,
+  verifyLinkedAssignmentPhoto,
+} from './helpers/e2e-assignment-image.mjs';
 import {
   verifyStandaloneAssignmentUi,
   standaloneTarget,
@@ -407,7 +410,10 @@ const verifyLimits = async (page) => {
 };
 
 const formGroups = {
-  'forms-assignment-source-graph': [verifyLinkedAssignmentSourceGraph],
+  'forms-assignment-source-graph': [
+    verifyLinkedAssignmentSourceGraph,
+    verifyLinkedAssignmentPhoto,
+  ],
   'forms-assignment': [
     verifyFormAssignmentUi,
     verifyFormAssignmentSectionUi,
@@ -509,6 +515,7 @@ const verifyCustomOnly = async ({ page, until }) => {
     ['ASSIGNMENT_ATTACHMENT', verifyLinkedTextAttachment],
     ['ASSIGNMENT_DOCX', verifyLinkedDocx],
     ['ASSIGNMENT_IMAGE', verifyLinkedAssignmentImage],
+    ['ASSIGNMENT_PHOTO', verifyLinkedAssignmentPhoto],
     ['CAPTCHA', verifyFormCaptchaUi],
     ['AUTOMATIC', verifyFormAutomaticUi],
     ['MATCHING', verifyFormMatchingUi],

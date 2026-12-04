@@ -1,7 +1,10 @@
 import React, { useId, useState } from 'react';
 import { useT } from './i18n.js';
 import { MAX_ADDITIONAL_ASSIGNMENT_SOURCES } from '../assignments/source-links.js';
-import { REVIEWABLE_IMAGE_SCOPE } from '../assignments/source-image.js';
+import {
+  JPEG_IMAGE_TYPE,
+  REVIEWABLE_IMAGE_SCOPE,
+} from '../assignments/source-image.js';
 
 const el = React.createElement;
 const readableUrl = (value) => {
@@ -36,9 +39,13 @@ const ImageTranscription = ({
       height: evidence.image.height,
       style: { maxWidth: '100%', height: 'auto', alignSelf: 'start' },
       onLoad: ({ currentTarget }) => {
+        const { type, width, height } = evidence.image;
+        const { naturalWidth, naturalHeight } = currentTarget;
         const valid =
-          currentTarget.naturalWidth === evidence.image.width &&
-          currentTarget.naturalHeight === evidence.image.height;
+          (naturalWidth === width && naturalHeight === height) ||
+          (type === JPEG_IMAGE_TYPE &&
+            naturalWidth === height &&
+            naturalHeight === width);
         setLoaded(valid);
         setFailed(!valid);
       },

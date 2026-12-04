@@ -4,9 +4,10 @@ async (page) => {
   const format = location.searchParams.get('source');
   const prefix = format ? `${format}-` : '';
   const url = new URL(`/${prefix}source-redirect`, form).href;
-  const image = format === 'image';
-  const finalUrl = new URL(`/${prefix}instructions${image ? '.png' : ''}`, form)
-    .href;
+  const image = format === 'image' || format === 'photo';
+  const extension = { image: '.png', photo: '.jpg' }[format] ?? '';
+  const imageType = format === 'photo' ? 'image/jpeg' : 'image/png';
+  const finalUrl = new URL(`/${prefix}instructions${extension}`, form).href;
   const requests = [];
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
@@ -60,9 +61,11 @@ async (page) => {
     const picture = preview.locator('img');
     await picture.waitFor();
     if (
-      !(await picture.getAttribute('src')).startsWith('data:image/png;base64,')
+      !(await picture.getAttribute('src')).startsWith(
+        `data:${imageType};base64,`
+      )
     ) {
-      throw new Error('Review did not use the captured PNG');
+      throw new Error('Review did not use the captured image');
     }
     disabledBeforeTranscription = await draft.isDisabled();
     await preview

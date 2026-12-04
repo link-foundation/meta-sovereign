@@ -5,9 +5,17 @@ import {
   assignmentText,
 } from './validation.js';
 import { MAX_ADDITIONAL_ASSIGNMENT_SOURCES } from './source-links.js';
+import { jpegDimensions } from './source-image-jpeg.js';
 
-export const ASSIGNMENT_IMAGE_TYPE = 'image/png';
-export const ASSIGNMENT_IMAGE_LIMIT = 512 * 1024;
+const PNG_IMAGE_TYPE = 'image/png';
+export const JPEG_IMAGE_TYPE = 'image/jpeg';
+const ASSIGNMENT_IMAGE_LIMIT = 512 * 1024;
+export const ASSIGNMENT_IMAGE_LIMITS = {
+  [PNG_IMAGE_TYPE]: ASSIGNMENT_IMAGE_LIMIT,
+  [JPEG_IMAGE_TYPE]: ASSIGNMENT_IMAGE_LIMIT,
+};
+export const isAssignmentImageType = (type) =>
+  Object.hasOwn(ASSIGNMENT_IMAGE_LIMITS, type);
 export const REVIEWABLE_IMAGE_SCOPE = 'image-transcription-required';
 export const REVIEWED_IMAGE_SCOPE = 'reviewed-image-text';
 const PNG_SIGNATURE = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
@@ -27,7 +35,7 @@ const validDimensions = (width, height) =>
 export const assignmentImageMetadata = (image) => {
   const { type, sha256, width, height } = image ?? {};
   if (
-    type !== ASSIGNMENT_IMAGE_TYPE ||
+    !isAssignmentImageType(type) ||
     typeof sha256 !== 'string' ||
     !/^[a-f\d]{64}$/u.test(sha256) ||
     !validDimensions(width, height)
@@ -43,7 +51,6 @@ export const assignmentImageMetadata = (image) => {
 const pngDimensions = (bytes) => {
   if (
     bytes.length < 45 ||
-    bytes.length > ASSIGNMENT_IMAGE_LIMIT ||
     !PNG_SIGNATURE.every((byte, index) => byte === bytes[index])
   ) {
     return null;
@@ -81,12 +88,22 @@ const pngDimensions = (bytes) => {
   return null;
 };
 
-export const inspectAssignmentImage = async (bytes) => {
-  const dimensions = pngDimensions(bytes);
+const dimensionsByType = {
+  [PNG_IMAGE_TYPE]: pngDimensions,
+  [JPEG_IMAGE_TYPE]: jpegDimensions,
+};
+
+export const inspectAssignmentImage = async (bytes, type = PNG_IMAGE_TYPE) => {
+  const dimensions =
+    isAssignmentImageType(type) && bytes.length <= ASSIGNMENT_IMAGE_LIMITS[type]
+      ? dimensionsByType[type](bytes)
+      : null;
   const digest =
-    dimensions && (await globalThis.crypto.subtle.digest('SHA-256', bytes));
+    dimensions &&
+    validDimensions(dimensions.width, dimensions.height) &&
+    (await globalThis.crypto.subtle.digest('SHA-256', bytes));
   return assignmentImageMetadata({
-    type: ASSIGNMENT_IMAGE_TYPE,
+    type,
     sha256:
       digest &&
       Array.from(new Uint8Array(digest), (byte) =>
@@ -125,7 +142,7 @@ export const assignmentImagePreview = async (value, image) => {
       'The instruction image preview was not readable.'
     );
   }
-  const actual = await inspectAssignmentImage(bytes);
+  const actual = await inspectAssignmentImage(bytes, image.type);
   if (
     actual.sha256 !== image.sha256 ||
     actual.width !== image.width ||

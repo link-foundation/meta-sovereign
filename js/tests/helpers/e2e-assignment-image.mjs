@@ -4,15 +4,16 @@ import { closeFormReview, decoded, openFormPlan } from './e2e-form-review.mjs';
 import {
   assignmentImageText,
   readAssignmentImageFixture,
+  readAssignmentPhotoFixture,
 } from '../../../experiments/issue-56/assignment-image-fixture.mjs';
 import { seedAssignmentAnswers } from '../../../experiments/issue-56/forms-assignment-fixture.mjs';
 
 const before = process.env.FORMS_ASSIGNMENT_IMAGE_SCREENSHOTS === 'before';
 const screenshots = process.env.FORMS_ASSIGNMENT_IMAGE_SCREENSHOTS === 'after';
-const capture = async (page, locator, state) => {
+const capture = async (page, locator, format, state) => {
   await locator.scrollIntoViewIfNeeded();
   await page.screenshot({
-    path: `docs/screenshots/issue-56-assignment-image-${state}.png`,
+    path: `docs/screenshots/issue-56-assignment-${format}-${state}.png`,
   });
 };
 const click = async (page, button, action) => {
@@ -23,19 +24,41 @@ const click = async (page, button, action) => {
   return decoded(await pending);
 };
 
-export const verifyLinkedAssignmentImage = async ({
-  page,
-  store,
-  fixture,
-  owned,
-  sourceReads,
-  publication,
-  until,
-}) => {
+const images = {
+  image: {
+    type: 'image/png',
+    extension: 'png',
+    read: readAssignmentImageFixture,
+    replacement: () =>
+      readFile(
+        new URL(
+          '../../../docs/screenshots/issue-56-workplace-alias/phone.png',
+          import.meta.url
+        )
+      ),
+  },
+  photo: {
+    type: 'image/jpeg',
+    extension: 'jpg',
+    read: readAssignmentPhotoFixture,
+    replacement: async () => {
+      const jpeg = await readAssignmentPhotoFixture();
+      jpeg[14] ^= 1; // Change only the horizontal density of the generated JFIF.
+      return jpeg;
+    },
+  },
+};
+
+const verifyImage = async (
+  { page, store, fixture, owned, sourceReads, publication, until },
+  format
+) => {
   await seedAssignmentAnswers(store);
-  const url = new URL('/assignment-linked-image', fixture.url).href;
-  const sourceUrl = new URL('/image-source-redirect', fixture.url).href;
-  const resolved = new URL('/image-instructions.png', fixture.url).href;
+  const image = images[format];
+  const path = `/${format}-instructions.${image.extension}`;
+  const url = new URL(`/assignment-linked-${format}`, fixture.url).href;
+  const sourceUrl = new URL(`/${format}-source-redirect`, fixture.url).href;
+  const resolved = new URL(path, fixture.url).href;
   await openFormPlan(page, url, 'qa-profile:forms-fixture');
   const owner = owned.at(-1);
   const control = page.locator(
@@ -49,7 +72,7 @@ export const verifyLinkedAssignmentImage = async ({
   try {
     await control
       .locator('[data-assignment-publish-input="target"]')
-      .fill('fixture-owner/image-task');
+      .fill(`fixture-owner/${format}-task`);
     await control
       .locator('[data-assignment-publish-input="detected-source"]')
       .selectOption(sourceUrl);
@@ -68,7 +91,7 @@ export const verifyLinkedAssignmentImage = async ({
     await error.waitFor();
     if (before) {
       await page.setViewportSize({ width: 390, height: 844 });
-      await capture(page, error, 'before');
+      await capture(page, error, format, 'before');
       return;
     }
     const result = await click(page, inspect, 'sources');
@@ -76,7 +99,8 @@ export const verifyLinkedAssignmentImage = async ({
     assert(
       result.ok &&
         evidence.requestedUrl === sourceUrl &&
-        evidence.url === resolved,
+        evidence.url === resolved &&
+        evidence.image.type === image.type,
       'exact redirect evidence'
     );
     const review = control.locator('[data-assignment-image-review]');
@@ -92,7 +116,7 @@ export const verifyLinkedAssignmentImage = async ({
     );
     assert(
       (await review.locator('img').getAttribute('src')) ===
-        `data:image/png;base64,${preview}`,
+        `data:${image.type};base64,${preview}`,
       'owned preview uses the exact attachment bytes'
     );
     assert(
@@ -101,23 +125,17 @@ export const verifyLinkedAssignmentImage = async ({
     );
     if (screenshots) {
       await page.setViewportSize({ width: 390, height: 844 });
-      await capture(page, review, 'review');
+      await capture(page, review, format, 'review');
     }
     await field.fill(assignmentImageText);
-    const replacement = await readFile(
-      new URL(
-        '../../../docs/screenshots/issue-56-workplace-alias/phone.png',
-        import.meta.url
-      )
-    );
-    fixture.setAssignmentImage(replacement);
+    fixture.setAssignmentImage(await image.replacement(), path);
     const changed = await click(page, draft, 'draft');
     assert(
       changed.code === 'assignment-source-changed' &&
         publication.state.modelCalls.length === modelCalls,
       'changed image cannot reuse the reviewed text'
     );
-    fixture.setAssignmentImage(await readAssignmentImageFixture());
+    fixture.setAssignmentImage(await image.read(), path);
     const accepted = await click(page, draft, 'draft');
     const saved = accepted.draft?.sourceEvidence;
     assert(
@@ -142,7 +160,7 @@ export const verifyLinkedAssignmentImage = async ({
       'draft receipt excludes image bytes'
     );
     if (screenshots) {
-      await capture(page, link, 'after');
+      await capture(page, link, format, 'after');
     }
     assert(
       await page.evaluate(
@@ -162,7 +180,7 @@ export const verifyLinkedAssignmentImage = async ({
       'all four source sessions close'
     );
     console.log(
-      '[assignment-image]',
+      `[assignment-${format}]`,
       JSON.stringify({
         modelCalls: 1,
         refusals: 2,
@@ -176,3 +194,8 @@ export const verifyLinkedAssignmentImage = async ({
     assert(owner.closed, 'the owned form browser closes');
   }
 };
+
+export const verifyLinkedAssignmentImage = (context) =>
+  verifyImage(context, 'image');
+export const verifyLinkedAssignmentPhoto = (context) =>
+  verifyImage(context, 'photo');
