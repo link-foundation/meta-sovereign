@@ -153,6 +153,7 @@ export const createVacancyApi = ({ get, report, local, fileUrl }) => ({
     (await get('/api/vacancies/capabilities')) ?? {
       available: false,
       manualLogin: false,
+      manualLoginRetention: false,
       search: false,
       discovery: false,
       collect: false,

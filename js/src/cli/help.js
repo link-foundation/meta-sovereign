@@ -170,8 +170,9 @@ export const CV_HELP = `  cv-platforms  [--json]
   cv-telemetry  [--run=<id>] [--platform=<id>] [--type=<event>] [--limit=<n>] [--json] [--store=<dir>]`;
 
 export const VACANCY_HELP = `${APPLICATION_HELP}
-  vacancies-login-open [--request-id=<id>] [--browser-slot=jobs] [--headless=false] [--duration-ms=1800000] [--store=<dir>]
+  vacancies-login-open [--request-id=<id>] [--browser-slot=jobs] [--headless=false] [--duration-ms=1800000] [--keep-browser-open] [--browser-idle-timeout=30] [--store=<dir>]
       In a terminal, type attention, status, focus <wait-id>, or quit while the browser is open.
+      With --keep-browser-open, return to an HH vacancy, search or résumé list and type keep to leave the browser open for a later read in the same slot.
     Keep a visible browser open for manual HH login/CAPTCHA. Ctrl+C closes it. Authentication is not verified.
   vacancies-login-status [--request-id=<id>] [--browser-slot=jobs] [--store=<dir>]
   vacancies-login-close [--request-id=<id>] [--browser-slot=jobs] [--store=<dir>]

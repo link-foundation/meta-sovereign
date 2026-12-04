@@ -18,23 +18,28 @@ export const jobLoginFixture = ({
     launches: [],
     navigations: [],
     closes: 0,
+    detaches: 0,
     focuses: 0,
     traces: [],
   };
   let pageClosed = false;
+  let pageUrl = 'about:blank';
   page.isClosed = () => pageClosed;
+  page.url = () => pageUrl;
+  page.evaluate = async () => false;
   page.bringToFront = async () => {
     calls.focuses++;
   };
   const timers = new Map();
   let time = Date.parse('2026-11-17T17:00:00Z');
-  let launch, navigation, closing;
+  let launch, navigation, closing, detaching;
   const browser = {
     page,
     context,
     commander: {
       goto: async (options) => {
         calls.navigations.push(options);
+        pageUrl = options.url;
         return navigation?.(options);
       },
     },
@@ -52,7 +57,17 @@ export const jobLoginFixture = ({
       calls.launches.push(input);
       await launch?.(input);
       pageClosed = false;
-      return browser;
+      pageUrl = 'about:blank';
+      return input.persistent
+        ? {
+            ...browser,
+            persistent: { targetId: 'fixture' },
+            detach: async () => {
+              calls.detaches++;
+              await detaching?.();
+            },
+          }
+        : browser;
     },
     login: {
       now: () => time,
@@ -82,6 +97,12 @@ export const jobLoginFixture = ({
     },
     beforeClose: (value) => {
       closing = value;
+    },
+    beforeDetach: (value) => {
+      detaching = value;
+    },
+    returnToVacancies: () => {
+      pageUrl = 'https://hh.ru/search/vacancy';
     },
     closeNativePage: () => {
       pageClosed = true;

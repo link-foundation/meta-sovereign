@@ -306,6 +306,127 @@ test(
 );
 
 test(
+  'an explicit handoff retains the sign-in browser without claiming authentication',
+  { timeout: 5000 },
+  async (t) => {
+    const storeDir = await mkdtemp(path.join(os.tmpdir(), 'job-sign-in-'));
+    const f = jobLoginFixture({ storeDir });
+    t.after(async () => {
+      await f.service.stop();
+      await rm(storeDir, { recursive: true, force: true });
+    });
+    const configured = {
+      ...input,
+      keepBrowserOpen: true,
+      browserIdleTimeout: 2,
+    };
+    const { login } = await f.service['login-open'](configured);
+    assert.equal(f.calls.launches[0].persistent, true);
+    assert.equal(f.calls.launches[0].idleMs, 120000);
+    assert.equal(login.canRetainBrowser, true);
+    assert.equal(f.calls.detaches, 0);
+    await assert.rejects(
+      f.service['login-release']({ browserSlot: input.browserSlot }),
+      {
+        code: 'jobs-login-input',
+      }
+    );
+    await assert.rejects(
+      f.service['login-release']({ ...input, requestId: 'stale-handoff' }),
+      {
+        code: 'jobs-login-handoff',
+      }
+    );
+
+    await assert.rejects(f.service['login-release'](input), {
+      code: 'jobs-login-handoff-page',
+    });
+    assert.equal(f.calls.detaches, 0);
+    f.returnToVacancies();
+    f.page.evaluate = async () => true;
+    await assert.rejects(f.service['login-release'](input), {
+      code: 'jobs-login-handoff-page',
+    });
+    f.page.evaluate = async () => false;
+
+    const ended = await f.service['login-release'](input);
+    assert.equal(ended.login.state, 'retained');
+    assert.equal(ended.login.active, false);
+    assert.equal(ended.login.authentication, 'unverified');
+    assert.equal(ended.login.retainedIdleTimeoutMs, 120000);
+    assert.equal(f.calls.detaches, 1);
+    assert.equal(f.calls.closes, 0);
+    assert.equal(f.page.isClosed(), false);
+    assert.deepEqual(f.service['login-attention']().attention, []);
+    assert.deepEqual(await f.service['login-release'](input), ended);
+    assert.deepEqual(await f.service['login-open'](configured), ended);
+    await f.service.cancel();
+    assert.equal(f.calls.detaches, 1);
+    assert.equal(f.calls.closes, 0);
+  }
+);
+
+test(
+  'an unconfirmed browser handoff preserves the slot until Close',
+  { timeout: 5000 },
+  async (t) => {
+    const storeDir = await mkdtemp(path.join(os.tmpdir(), 'job-sign-in-'));
+    const f = jobLoginFixture({ storeDir });
+    t.after(async () => {
+      await f.service.stop();
+      await rm(storeDir, { recursive: true, force: true });
+    });
+    await f.service['login-open']({ ...input, keepBrowserOpen: true });
+    f.returnToVacancies();
+    f.beforeDetach(() => {
+      throw new Error('injected detach refusal');
+    });
+    await assert.rejects(f.service['login-release'](input), {
+      code: 'jobs-login-handoff',
+    });
+    const { login } = await f.service['login-status'](input);
+    assert.equal(login.state, 'handoff-failed');
+    assert.equal(login.active, true);
+    assert.equal(login.canRetainBrowser, undefined);
+    await assert.rejects(f.service.resumes({}), { code: 'jobs-busy' });
+    assert.equal((await f.service['login-close'](input)).login.state, 'closed');
+    assert.equal(f.calls.closes, 1);
+    assert.equal(f.calls.detaches, 1);
+  }
+);
+
+test(
+  'an unacknowledged retained receipt can be saved without detaching twice',
+  { timeout: 5000 },
+  async (t) => {
+    const storeDir = await mkdtemp(path.join(os.tmpdir(), 'job-sign-in-'));
+    const f = jobLoginFixture({ storeDir });
+    t.after(async () => {
+      await f.service.stop();
+      await rm(storeDir, { recursive: true, force: true });
+    });
+    await f.service['login-open']({ ...input, keepBrowserOpen: true });
+    f.returnToVacancies();
+    f.store.flush = async () => {
+      throw new Error('injected disk write refusal');
+    };
+    try {
+      await assert.rejects(f.service['login-release'](input));
+      const { login } = await f.service['login-status'](input);
+      assert.equal(login.state, 'handoff-failed');
+      assert.equal(login.canRetainBrowser, undefined);
+      assert.equal(f.calls.detaches, 1);
+    } finally {
+      f.store.flush = async () => {};
+    }
+    const { login } = await f.service['login-close'](input);
+    assert.equal(login.state, 'retained');
+    assert.equal(f.calls.closes, 0);
+    assert.equal(f.calls.detaches, 1);
+  }
+);
+
+test(
   'manual login attention focuses only the exact current workspace owner',
   { timeout: 5000 },
   async (t) => {

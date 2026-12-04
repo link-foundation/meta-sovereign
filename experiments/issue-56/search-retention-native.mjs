@@ -16,6 +16,7 @@ const store = createMemoryStore();
 const defaultOptions = { profileDir, headless: true, persistent: true };
 const records = [];
 let loginNavigations = 0;
+let loginPage;
 const html = `<!doctype html><article data-qa="vacancy-serp__vacancy">
 <a data-qa="serp-item__title" href="https://hh.ru/vacancy/123">Python engineer</a>
 <span data-qa="vacancy-serp__vacancy-employer">Fixture employer</span>
@@ -58,6 +59,7 @@ const controlledLaunch = (settings) => ({
     '--disable-dev-shm-usage',
     '--disable-background-networking',
     '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost',
+    '--no-proxy-server',
   ],
 });
 const openNative = async (options) => {
@@ -79,6 +81,9 @@ const openNative = async (options) => {
 };
 const openSession = async (options) => {
   const session = await openNative(options);
+  if (options.headless === false) {
+    loginPage = session.page;
+  }
   const record = {
     native: true,
     reused: session.reused === true,
@@ -131,6 +136,10 @@ const verify = async () => {
       ...input,
     });
   try {
+    if (process.argv.includes('--login-handoff')) {
+      await verifyLoginHandoff(service, search);
+      return;
+    }
     const first = await search();
     assert.equal(first.browser?.state, 'retained');
     assert.equal(first.browser.idleTimeoutMs, 60000);
@@ -235,6 +244,49 @@ const verifyLoginVisibility = async (service, search, initial) => {
       sameSearchTarget: true,
       authentication: login.authentication,
       loginNavigations,
+      providerRequests: 0,
+    })
+  );
+};
+
+const verifyLoginHandoff = async (service, search) => {
+  const input = {
+    requestId: 'native-login-handoff',
+    headless: false,
+    keepBrowserOpen: true,
+    browserIdleTimeout: 1,
+  };
+  const { login } = await service['login-open'](input);
+  assert.equal(login.canRetainBrowser, true);
+  assert.equal(loginNavigations, 1);
+  await assert.rejects(service['login-release'](input), {
+    code: 'jobs-login-handoff-page',
+  });
+  const initial = await readMetadata();
+  await loginPage.goto('https://hh.ru/search/vacancy');
+  const { login: retained } = await service['login-release'](input);
+  assert.equal(retained.state, 'retained');
+  assert.equal(retained.authentication, 'unverified');
+  assert.deepEqual(service['login-attention']().attention, []);
+  assert(records[0].detached);
+  const next = await search();
+  assert.equal(next.browser.headless, false);
+  const reused = await readMetadata();
+  assert.equal(reused.pid, initial.pid);
+  assert.equal(reused.targetId, initial.targetId);
+  assert.equal(reused.idleTimeoutMs, 60000);
+  await search({ keepBrowserOpen: false });
+  assert(records.at(-1).closed);
+  await assert.rejects(readMetadata(), { code: 'ENOENT' });
+  console.log(
+    JSON.stringify({
+      retained: true,
+      sameProcess: true,
+      sameTarget: true,
+      idleTimeoutMs: reused.idleTimeoutMs,
+      authentication: retained.authentication,
+      loginNavigations,
+      defaultClosed: true,
       providerRequests: 0,
     })
   );
@@ -438,7 +490,21 @@ const serve = async () => {
     automations: { scheduler: false },
     vacancies: { ...browser, availability: async () => ({ available: true }) },
   });
-  console.log(JSON.stringify({ base: `http://127.0.0.1:${server.port}` }));
+  console.log(
+    JSON.stringify({
+      base: `http://127.0.0.1:${server.port}`,
+      pid: process.pid,
+    })
+  );
+  const returnToSearch = () => {
+    void loginPage?.goto('https://hh.ru/search/vacancy').then(
+      () => console.log(JSON.stringify({ fixturePage: 'search' })),
+      (error) => console.error(error)
+    );
+  };
+  if (process.argv.includes('--login-handoff')) {
+    process.on('SIGUSR2', returnToSearch);
+  }
   await new Promise((resolve) => {
     process.once('SIGINT', resolve);
     process.once('SIGTERM', resolve);
@@ -446,6 +512,7 @@ const serve = async () => {
   try {
     await server.close();
   } finally {
+    process.off('SIGUSR2', returnToSearch);
     await cleanup();
   }
   console.log(

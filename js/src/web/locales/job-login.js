@@ -1,7 +1,15 @@
 const entries = {
   en: {
     title: 'HH sign-in browser',
-    hint: 'Use the selected slot to sign in or complete CAPTCHA yourself. Close this window before reading vacancies. Login is not verified automatically; cookies stay in this workspace’s private browser profile. The window closes after 30 minutes.',
+    hint: 'Use the selected slot to sign in or complete CAPTCHA yourself. End manual sign-in before reading vacancies. Login is not verified automatically; cookies stay in this workspace’s private browser profile. The window closes after 30 minutes.',
+    keepOption: 'Offer to keep this sign-in browser open for reuse',
+    release: 'End sign-in and keep browser open',
+    handoffPage:
+      'Return to an HH vacancy, search or résumé list with any forms and verification prompts closed before keeping the browser open.',
+    retained:
+      'The browser was left open for reuse in this slot. Authentication remains unverified.',
+    'handoff-failed':
+      'Browser handoff is unconfirmed. The slot remains reserved. Use Close to recover.',
     open: 'Open sign-in browser',
     close: 'Close sign-in browser',
     reload: 'Check browser state',
@@ -28,14 +36,22 @@ const entries = {
       'A headless browser already uses this slot. Choose another slot or wait for that browser to close.',
     error:
       'This operation was not confirmed. Check browser state; opening is never replayed.',
-    'attention.waiting':
-      'Finish HeadHunter sign-in in {slot}, then close the browser.',
+    'attention.waiting': 'Finish manual HeadHunter sign-in in {slot}.',
     'attention.notification':
       'A HeadHunter browser is open for manual sign-in.',
   },
   ru: {
     title: 'Браузер входа HH',
-    hint: 'Войдите или пройдите CAPTCHA самостоятельно в выбранном слоте. Закройте это окно перед чтением вакансий. Вход автоматически не проверяется; cookies хранятся в личном профиле браузера этого рабочего пространства. Окно закроется через 30 минут.',
+    hint: 'Войдите или пройдите CAPTCHA самостоятельно в выбранном слоте. Завершите ручной вход перед чтением вакансий. Вход автоматически не проверяется; cookies хранятся в личном профиле браузера этого рабочего пространства. Окно закроется через 30 минут.',
+    keepOption:
+      'Разрешить оставить браузер входа открытым для повторного использования',
+    release: 'Завершить вход и оставить браузер открытым',
+    handoffPage:
+      'Вернитесь к вакансии, поиску или списку резюме HH и закройте формы и окна проверки.',
+    retained:
+      'Браузер оставлен открытым для повторного использования в этом слоте. Авторизация остаётся непроверенной.',
+    'handoff-failed':
+      'Передача браузера не подтверждена. Слот остаётся занят. Нажмите «Закрыть браузер входа».',
     open: 'Открыть браузер входа',
     close: 'Закрыть браузер входа',
     reload: 'Проверить состояние браузера',
@@ -61,13 +77,19 @@ const entries = {
       'Этот слот уже занят браузером без окна. Выберите другой слот или дождитесь закрытия браузера.',
     error:
       'Операция не подтверждена. Проверьте состояние браузера; открытие не повторяется автоматически.',
-    'attention.waiting':
-      'Завершите вход в HeadHunter в слоте {slot}, затем закройте браузер.',
+    'attention.waiting': 'Завершите ручной вход в HeadHunter в слоте {slot}.',
     'attention.notification': 'Открыт браузер для ручного входа в HeadHunter.',
   },
   zh: {
     title: 'HH 登录浏览器',
-    hint: '请在所选槽位中自行登录或完成验证码。读取职位前请关闭此窗口。系统不会自动验证登录；Cookie 保留在此工作区的私有浏览器配置中。窗口将在 30 分钟后关闭。',
+    hint: '请在所选槽位中自行登录或完成验证码。读取职位前请结束手动登录。系统不会自动验证登录；Cookie 保留在此工作区的私有浏览器配置中。窗口将在 30 分钟后关闭。',
+    keepOption: '允许保留登录浏览器以便复用',
+    release: '结束手动登录并保持浏览器开启',
+    handoffPage:
+      '请返回 HH 职位、搜索或简历列表，并关闭表单及验证提示，然后再保留浏览器。',
+    retained: '浏览器已保持开启，可在此槽位复用。身份验证仍未确认。',
+    'handoff-failed':
+      '浏览器交接尚未确认。槽位仍被保留，请选择关闭登录浏览器。',
     open: '打开登录浏览器',
     close: '关闭登录浏览器',
     reload: '检查浏览器状态',
@@ -87,13 +109,20 @@ const entries = {
     retainedHeadless:
       '此槽位已被无头浏览器占用。请选择其他槽位，或等待该浏览器关闭。',
     error: '操作尚未确认。请检查浏览器状态；系统不会重放打开请求。',
-    'attention.waiting':
-      '请在 {slot} 槽位完成 HeadHunter 登录，然后关闭浏览器。',
+    'attention.waiting': '请在 {slot} 槽位完成 HeadHunter 手动登录。',
     'attention.notification': '已打开浏览器，可手动登录 HeadHunter。',
   },
   hi: {
     title: 'HH साइन-इन ब्राउज़र',
-    hint: 'चुने स्लॉट में स्वयं साइन इन करें या CAPTCHA पूरा करें। रिक्तियाँ पढ़ने से पहले यह विंडो बंद करें। लॉगिन अपने आप सत्यापित नहीं होता; कुकी इस कार्यक्षेत्र की निजी ब्राउज़र प्रोफ़ाइल में रहती हैं। विंडो 30 मिनट बाद बंद होगी।',
+    hint: 'चुने स्लॉट में स्वयं साइन इन करें या CAPTCHA पूरा करें। रिक्तियाँ पढ़ने से पहले मैन्युअल साइन-इन समाप्त करें। लॉगिन अपने आप सत्यापित नहीं होता; कुकी इस कार्यक्षेत्र की निजी ब्राउज़र प्रोफ़ाइल में रहती हैं। विंडो 30 मिनट बाद बंद होगी।',
+    keepOption: 'दोबारा उपयोग के लिए साइन-इन ब्राउज़र खुला रखने की अनुमति दें',
+    release: 'साइन-इन समाप्त करें और ब्राउज़र खुला रखें',
+    handoffPage:
+      'ब्राउज़र खुला रखने से पहले किसी HH रिक्ति, खोज या रिज़्यूमे सूची पर लौटें और फ़ॉर्म तथा सत्यापन संदेश बंद करें।',
+    retained:
+      'इस स्लॉट में दोबारा उपयोग के लिए ब्राउज़र खुला रखा गया। प्रमाणीकरण अभी अपुष्ट है।',
+    'handoff-failed':
+      'ब्राउज़र सौंपने की पुष्टि नहीं हुई। स्लॉट आरक्षित है। साइन-इन ब्राउज़र बंद करें।',
     open: 'साइन-इन ब्राउज़र खोलें',
     close: 'साइन-इन ब्राउज़र बंद करें',
     reload: 'ब्राउज़र स्थिति जाँचें',
@@ -120,7 +149,7 @@ const entries = {
     error:
       'कार्रवाई अपुष्ट है। ब्राउज़र स्थिति जाँचें; खोलने का अनुरोध दोहराया नहीं जाएगा।',
     'attention.waiting':
-      '{slot} स्लॉट में HeadHunter साइन-इन पूरा करें, फिर ब्राउज़र बंद करें।',
+      '{slot} स्लॉट में मैन्युअल HeadHunter साइन-इन पूरा करें।',
     'attention.notification':
       'HeadHunter में मैन्युअल साइन-इन के लिए ब्राउज़र खुला है।',
   },

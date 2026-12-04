@@ -1,5 +1,5 @@
 import { browserName } from '../browser/policy.js';
-import { jobsBrowserOptions, jobsFailure, jobsObject } from './options.js';
+import { jobsFailure, jobsSearchBrowserOptions } from './options.js';
 
 export const JOB_LOGIN_DURATION = 30 * 60 * 1000;
 export const loginRequestId = (value) => {
@@ -15,7 +15,7 @@ export const loginIdentity = (input = {}) => ({
     : { requestId: loginRequestId(input.requestId) }),
 });
 export const loginOptions = (input) => {
-  jobsObject(input);
+  const { retention, ...browser } = jobsSearchBrowserOptions(input);
   const durationMs = input.durationMs ?? JOB_LOGIN_DURATION;
   if (
     !Number.isSafeInteger(durationMs) ||
@@ -28,9 +28,10 @@ export const loginOptions = (input) => {
     );
   }
   return {
-    ...jobsBrowserOptions(input),
+    ...browser,
     requestId: loginRequestId(input.requestId),
     durationMs,
+    ...(retention && { browserIdleTimeoutMs: retention.idleMs }),
   };
 };
 export const loginKey = (requestId) =>
@@ -41,7 +42,9 @@ const states = [
   'opening',
   'browser-open',
   'close-failed',
+  'handoff-failed',
   'closed',
+  'retained',
   'crashed',
   'disconnected',
   'expired',
@@ -49,6 +52,14 @@ const states = [
   'failed',
   'interrupted',
 ];
+const activeStates = [
+  'opening',
+  'browser-open',
+  'close-failed',
+  'handoff-failed',
+];
+const validIdleTimeout = (ms) =>
+  Number.isInteger(ms) && ms >= 60000 && ms <= 1440 * 60000 && ms % 60000 === 0;
 const validLoginTimes = (raw) => {
   const duration = Date.parse(raw.expiresAt) - Date.parse(raw.startedAt);
   return (
@@ -75,8 +86,11 @@ export const loginResult = (raw, identity = {}) => {
     typeof raw.active !== 'boolean' ||
     raw.manual !== true ||
     raw.authentication !== 'unverified' ||
-    raw.active !==
-      ['opening', 'browser-open', 'close-failed'].includes(raw.state) ||
+    raw.active !== activeStates.includes(raw.state) ||
+    ((raw.state === 'retained' || raw.canRetainBrowser === true) &&
+      !validIdleTimeout(
+        raw.browserIdleTimeoutMs ?? raw.retainedIdleTimeoutMs
+      )) ||
     !validLoginTimes(raw) ||
     (raw.code !== null && !/^jobs-login-[a-z-]{1,40}$/u.test(raw.code)) ||
     !matchesIdentity(raw, identity)
@@ -98,6 +112,15 @@ export const loginResult = (raw, identity = {}) => {
       startedAt: raw.startedAt,
       expiresAt: raw.expiresAt,
       code: raw.code,
+      ...(raw.state === 'browser-open' &&
+        raw.canRetainBrowser === true && {
+          canRetainBrowser: true,
+          browserIdleTimeoutMs: raw.browserIdleTimeoutMs,
+        }),
+      ...(raw.state === 'retained' && {
+        retainedIdleTimeoutMs:
+          raw.browserIdleTimeoutMs ?? raw.retainedIdleTimeoutMs,
+      }),
     },
   };
 };

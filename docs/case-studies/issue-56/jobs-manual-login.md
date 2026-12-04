@@ -180,6 +180,45 @@ HH_LOGIN_STALE_CLOSE_CHECK=1 xvfb-run -a node --max-old-space-size=384 \
 [Before and after logs and source snapshots](data/manual-login-stale-close.tar.gz) ·
 [File hashes](data/manual-login-stale-close.tar.sha256.json).
 
+## Keep the visible browser after manual sign-in
+
+The CV sign-in controls can offer an explicit handoff with a 1–1,440 minute
+idle timeout. In the foreground CLI, pass `--keep-browser-open` and
+`--browser-idle-timeout=1`, then type `keep`. Finish sign-in yourself and return
+to an HH vacancy, search or résumé list with any forms and verification prompts
+closed. The exact sign-in request then detaches its controller and releases
+the slot for a subsequent read. Ordinary Close, cancellation and expiry still
+close the browser. The held profile remains private.
+
+On `54f95ad7`, text Lino, binary Lino and the service could open sign-in but
+could not offer handoff. The regression checks exercise an exact trusted
+request, refusal on sign-in or a protected page, the unchanged Close action,
+and recovery after failures in detaching or saving the receipt. A repeated
+handoff returns the saved receipt. Authentication remains unverified.
+
+The isolated Chromium probe used the same headed process and tab to read
+vacancies after handoff. It observed a 60-second idle timeout and no provider
+requests. A subsequent read with ordinary closure removed the retained browser.
+Playwright MCP confirmed that CV refused handoff from the sign-in page,
+then accepted it from the search fixture and recovered the receipt on a
+390-pixel viewport without horizontal overflow.
+
+```sh
+node --test --test-concurrency=1 js/tests/jobs-manual-login.test.js \
+  js/tests/jobs-manual-login-controls.test.js js/tests/vacancy-search.test.js
+xvfb-run -a node --max-old-space-size=384 \
+  experiments/issue-56/search-retention-native.mjs --login-handoff
+```
+
+| Before                                                                              | Opted-in sign-in controls                                                                        |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| ![Active sign-in with Close as its only exit](data/manual-login-handoff-before.png) | ![Active sign-in with a handoff action and an idle timeout](data/manual-login-handoff-after.png) |
+
+![Retained receipt recovered at phone width](data/manual-login-handoff-recovered.png)
+
+[Focused checks and browser receipts](data/manual-login-handoff.tar.gz) ·
+[File hashes](data/manual-login-handoff.tar.sha256.json).
+
 ## Return to the current sign-in window
 
 The original CV controls showed the held window only in CV. Switching to a

@@ -3,6 +3,7 @@ import { resolveBrowserPolicy } from '../browser/policy.js';
 import { saveAcknowledgedRecord } from '../storage/acknowledged-record.js';
 import { jobsFailure } from './options.js';
 import { bindAttentionPage } from '../automation/attention-foreground.js';
+import { canReturnToJobRead } from './browser-slot-owner.js';
 import {
   loginIdentity,
   loginKey,
@@ -70,8 +71,29 @@ class JobLogin {
         },
       };
     }
+    if (
+      result.login.state === 'browser-open' &&
+      current.browserEnded === 'retained'
+    ) {
+      return loginResult(
+        {
+          ...result.login,
+          state: 'handoff-failed',
+          code: 'jobs-login-handoff',
+          canRetainBrowser: false,
+        },
+        identity
+      );
+    }
     if (result.login.state === 'browser-open' && !current.notice) {
-      return { login: { ...result.login, state: 'opening' } };
+      return loginResult(
+        {
+          ...result.login,
+          state: 'opening',
+          canRetainBrowser: false,
+        },
+        identity
+      );
     }
     return result;
   }
@@ -84,7 +106,7 @@ class JobLogin {
       this.closing ||
       this.finishing ||
       current.terminalEvent ||
-      current.browserClosed ||
+      current.browserEnded ||
       current.browser.page.isClosed?.() ||
       Date.parse(current.notice.expiresAt) <= this.now()
     ) {
@@ -231,6 +253,10 @@ class JobLogin {
         headless: false,
         retryableClose: true,
         requireVisible: true,
+        ...(options.browserIdleTimeoutMs && {
+          persistent: true,
+          idleMs: options.browserIdleTimeoutMs,
+        }),
         signal,
       });
       signal.throwIfAborted();
@@ -249,7 +275,12 @@ class JobLogin {
         this.assertOpening(signal, expires, expired);
         throw jobsFailure('login-navigation', 'The sign-in page did not load.');
       }
-      await this.save({ state: 'browser-open' });
+      await this.save({
+        state: 'browser-open',
+        ...(options.browserIdleTimeoutMs &&
+          this.current.browser.persistent &&
+          this.current.browser.detach && { canRetainBrowser: true }),
+      });
       this.assertOpening(signal, expires, expired);
       const { browserSlot, requestId, startedAt, expiresAt } =
         this.current.record;
@@ -389,22 +420,38 @@ class JobLogin {
       source?.off?.(event, listener);
     }
     try {
-      if (!current.browserClosed) {
-        await current.browser?.close();
-        current.browserClosed = true;
+      if (!current.browserEnded) {
+        if (state === 'retained') {
+          const browser = current.browser;
+          await (browser.handoff ?? browser.detach).call(browser);
+        } else {
+          await current.browser?.close();
+        }
+        current.browserEnded = state;
       }
-      await this.save({ state, code, active: false });
+      if (current.browserEnded === 'retained') {
+        await this.save({ state: 'retained', code: null, active: false });
+      } else {
+        await this.save({ state, code, active: false });
+      }
     } catch (error) {
       if (!current.browser) {
         this.release();
         throw error;
       }
-      // Keep login ownership until both close and its receipt are acknowledged.
+      // Keep login ownership until browser cleanup and its receipt are acknowledged.
+      const handingOff = state === 'retained';
       await this.save({
-        state: 'close-failed',
-        code: 'jobs-login-close',
+        state: handingOff ? 'handoff-failed' : 'close-failed',
+        code: handingOff ? 'jobs-login-handoff' : 'jobs-login-close',
         active: true,
       });
+      if (handingOff) {
+        throw jobsFailure(
+          'login-handoff',
+          'Browser handoff was not confirmed.'
+        );
+      }
       throw jobsFailure(
         'login-close',
         'The login browser closure was not confirmed.'
@@ -430,6 +477,36 @@ class JobLogin {
       return this.status(identity);
     }
     return owner.closeCurrent(current, identity, state);
+  }
+  async handoff(input = {}) {
+    const identity = loginIdentity(input);
+    if (!identity.requestId) {
+      throw jobsFailure('login-input', 'Choose the active login request.');
+    }
+    const { login } = await this.status(identity);
+    if (login?.state === 'retained') {
+      return { login };
+    }
+    const owner = owners.get(this.store);
+    const current = owner?.current;
+    if (
+      !login?.canRetainBrowser ||
+      current?.record.requestId !== identity.requestId ||
+      !owner.currentNotice()
+    ) {
+      throw jobsFailure('login-handoff', 'This login cannot be handed off.');
+    }
+    const allowed = await canReturnToJobRead(current.browser.page);
+    if (owner.current !== current || !owner.currentNotice()) {
+      return this.status(identity);
+    }
+    if (!allowed) {
+      throw jobsFailure(
+        'login-handoff-page',
+        'Return to a HeadHunter vacancy, search or résumé list before handing off.'
+      );
+    }
+    return owner.closeCurrent(current, identity, 'retained');
   }
   closeCurrent(current, identity, state) {
     if (!this.closing) {
@@ -477,6 +554,7 @@ export const createJobLoginService = (options) => {
       'login-open': (input) => service.start(input),
       'login-status': (input) => service.status(input),
       'login-close': (input) => service.close(input),
+      'login-release': (input) => service.handoff(input),
       'login-attention': () => service.attention(),
       'login-attention-focus': (input) => service.focus(input),
     },

@@ -203,7 +203,12 @@ export const useVacancies = (api, workplaceSelection) => {
     suggestedSupported: capabilities?.suggestedApplications === true,
     suggestedSettings: discovery.suggested,
   });
-  const jobLogin = useJobLogin({ api, values, remember: persistSettings });
+  const jobLogin = useJobLogin({
+    api,
+    values,
+    remember: persistSettings,
+    retentionSupported: capabilities?.manualLoginRetention === true,
+  });
   const discovering = discovery.receipt?.discovery?.phase === 'running';
   application.discovery = discovery;
   application.discoveryRunning = discovering;

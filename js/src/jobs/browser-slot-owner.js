@@ -31,10 +31,9 @@ const claim = async (profileDir) => {
   }
 };
 
+const blankTabs = ['about:blank', 'chrome://newtab/', 'chrome://whats-new/'];
 const isSearchPage = (url) => {
-  if (
-    ['about:blank', 'chrome://newtab/', 'chrome://whats-new/'].includes(url)
-  ) {
+  if (blankTabs.includes(url)) {
     return true;
   }
   try {
@@ -101,6 +100,11 @@ const allReplaceable = async (tabs, signal) => {
     deadline.removeEventListener('abort', interrupted);
   }
 };
+
+export const canReturnToJobRead = async (page) =>
+  !blankTabs.includes(page.url()) &&
+  (await allReplaceable([page])) &&
+  !blankTabs.includes(page.url());
 
 const checkVisibility = (session, requireVisible) => {
   if (requireVisible && session.policy?.headless === true) {
@@ -211,6 +215,9 @@ export const openJobBrowserSlot = async (
           retryableClose
         ),
       ...(session.detach && {
+        ...(retryableClose && {
+          handoff: () => finish(() => session.detach(), true),
+        }),
         detach: () =>
           finish(async () => {
             try {

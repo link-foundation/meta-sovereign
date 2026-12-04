@@ -470,6 +470,7 @@ const vacancyCapabilities = (browser) => ({
   collectionBrowserRetention: browser.available === true,
   discoveryBrowserRetention: browser.available === true,
   manualLogin: browser.available === true,
+  manualLoginRetention: browser.available === true,
   manualLoginAttention: true,
   discovery: browser.available === true,
   collect: browser.available === true,

@@ -25,7 +25,15 @@ const readLoginControls = async (stream, service, receipt, log, close) => {
   const { requestId, browserSlot } = receipt;
   const identity = { requestId, browserSlot };
   log(
-    encodeWire({ commands: ['attention', 'status', 'focus <wait-id>', 'quit'] })
+    encodeWire({
+      commands: [
+        'attention',
+        'status',
+        'focus <wait-id>',
+        ...(receipt.canRetainBrowser ? ['keep'] : []),
+        'quit',
+      ],
+    })
   );
   for await (const line of stream) {
     const action = line.trim();
@@ -35,7 +43,14 @@ const readLoginControls = async (stream, service, receipt, log, close) => {
     }
     if (action) {
       try {
-        log(encodeWire(await loginControl(action, service, identity)));
+        const answer =
+          action === 'keep'
+            ? await service['login-release'](identity)
+            : await loginControl(action, service, identity);
+        log(encodeWire(answer));
+        if (action === 'keep' && answer.login?.active === false) {
+          return;
+        }
       } catch (error) {
         log(
           encodeWire({

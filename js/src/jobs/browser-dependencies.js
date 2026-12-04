@@ -58,6 +58,7 @@ export const jobBrowserDependencies = (input) => {
       };
       return input.openSession &&
         !options.retention &&
+        !options.persistent &&
         !(await hasRetainedBrowser(browser.profileDir))
         ? open(browser)
         : openJobBrowserSlot(open, browser);

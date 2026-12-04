@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import React from 'react';
 import {
   createVacancyCommands,
@@ -22,7 +25,67 @@ import {
   jobLoginInput,
 } from '../../experiments/issue-56/job-login-fixture.mjs';
 
+const retentionFixture = async (t) => {
+  const storeDir = await mkdtemp(join(tmpdir(), 'job-sign-in-controls-'));
+  const f = jobLoginFixture({ storeDir });
+  t.after(async () => {
+    await f.service.stop();
+    await rm(storeDir, { recursive: true, force: true });
+  });
+  return f;
+};
+
 for (const type of [LINO_TEXT, LINO_BINARY]) {
+  test(
+    `manual login handoff requires a trusted exact request in ${type}`,
+    { timeout: 5000 },
+    async (t) => {
+      const f = await retentionFixture(t);
+      const input = jobLoginInput({
+        keepBrowserOpen: true,
+        browserIdleTimeout: 1,
+      });
+      await withRoutes(
+        async (base) => {
+          const api = createJobLoginApi({
+            report: async (path, value) =>
+              (await wirePost(base, path.split('/').at(-1), value, type)).value,
+          });
+          assert.equal(
+            (await api.vacancyLoginOpen(input)).login.canRetainBrowser,
+            true
+          );
+          assert.equal(
+            (await fetch(`${base}/api/vacancies/login-release`)).status,
+            405
+          );
+          assert.equal(
+            (
+              await wirePost(base, 'login-release', input, type, {
+                origin: 'https://untrusted.test',
+              })
+            ).status,
+            403
+          );
+          assert.equal(
+            (await wirePost(base, 'login-release', input, type)).status,
+            409
+          );
+          await assert.rejects(api.vacancyLoginRelease(input), {
+            code: 'jobs-login-handoff-page',
+          });
+          f.returnToVacancies();
+          const { login } = await api.vacancyLoginRelease(input);
+          assert.equal(login.state, 'retained');
+          assert.equal(login.authentication, 'unverified');
+          assert.equal(login.retainedIdleTimeoutMs, 60000);
+          assert.equal(f.calls.detaches, 1);
+          assert.equal(f.calls.closes, 0);
+        },
+        { store: f.store, service: f.options }
+      );
+    }
+  );
   test(
     `manual login Lino routes protect open/close and status never launches in ${type}`,
     { timeout: 5000 },
@@ -327,6 +390,43 @@ test(
 );
 
 test(
+  'foreground manual login CLI keeps a browser only after its explicit command',
+  { timeout: 5000 },
+  async (t) => {
+    const f = await retentionFixture(t);
+    const output = [];
+    const commands = createVacancyCommands({
+      openStore: async () => f.store,
+      readLoginInput: () => ({
+        async *[Symbol.asyncIterator]() {
+          yield 'keep';
+          f.returnToVacancies();
+          yield 'keep';
+          assert.fail('keep must end the foreground login controls');
+        },
+      }),
+      ...f.options,
+    });
+    const exit = await commands['vacancies-login-open'](
+      {
+        'request-id': 'cli-handoff',
+        'browser-slot': 'account-two',
+        'keep-browser-open': 'true',
+        'browser-idle-timeout': '1',
+      },
+      (text) => output.push(decodeWire(text))
+    );
+    assert.equal(exit, 0);
+    assert(output[1].commands.includes('keep'));
+    assert.equal(output[2].code, 'jobs-login-handoff-page');
+    assert.equal(output.at(-1).login.state, 'retained');
+    assert.equal(output.at(-1).login.retainedIdleTimeoutMs, 60000);
+    assert.equal(f.calls.detaches, 1);
+    assert.equal(f.calls.closes, 0);
+  }
+);
+
+test(
   'foreground manual login CLI Stop during launch drains before store closure',
   { timeout: 5000 },
   async (t) => {
@@ -446,6 +546,32 @@ for (const locale of ['en', 'ru', 'zh', 'hi']) {
       });
       assert.ok(active.includes(translate(locale, 'jobLogin.browser-open')));
       assert.doesNotMatch(active, /disabled="" data-job-login-action="close"/u);
+      assert.doesNotMatch(active, /data-job-login-action="release"/u);
+      const optedIn = renderInLocale(
+        locale,
+        React.createElement(JobLoginPanel, {
+          state: {
+            ...base,
+            capabilities: { ...base.capabilities, manualLoginRetention: true },
+            jobLogin: {
+              ...base.jobLogin,
+              keep: true,
+              validTimeout: true,
+              idleMinutes: '1',
+              receipt: {
+                login: {
+                  state: 'browser-open',
+                  active: true,
+                  canRetainBrowser: true,
+                },
+              },
+            },
+          },
+          t: (key) => translate(locale, key),
+        })
+      );
+      assert.match(optedIn, /data-job-login-action="release"/u);
+      assert.ok(optedIn.includes(translate(locale, 'jobLogin.handoffPage')));
       const failure = render({
         receipt: { login: { state: 'close-failed', active: true } },
       });

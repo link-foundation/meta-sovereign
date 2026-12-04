@@ -11,6 +11,8 @@ const checked = (value, input) => {
       'jobs-login-visible',
       'jobs-login-retained-headless',
       'jobs-login-close',
+      'jobs-login-handoff',
+      'jobs-login-handoff-page',
       'jobs-login-conflict',
       'jobs-busy',
       'jobs-stopped',
@@ -59,6 +61,16 @@ export const createJobLoginApi = ({ get, report }) => ({
     const identity = loginIdentity(input);
     return checked(
       await report('/api/vacancies/login-close', identity, {
+        network: true,
+        read: false,
+      }),
+      identity
+    );
+  },
+  vacancyLoginRelease: async (input) => {
+    const identity = loginIdentity(input);
+    return checked(
+      await report('/api/vacancies/login-release', identity, {
         network: true,
         read: false,
       }),
