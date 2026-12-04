@@ -1,0 +1,21 @@
+{
+  "archive": "vacancy-search-composed-boundaries.tar.gz",
+  "files": {
+    "before/js/src/jobs/search-url.js": "0c6469f8cd93af966f1a3f0ff87dd140a058d952323d3dd0f0c78e14969e43ed",
+    "ci-logs/vacancy-search-composed-boundaries-before.log": "5ab2cfec95151168d3577475a1a0e47d2531a92123159a4f9ed4bcf42bca51a7",
+    "ci-logs/vacancy-search-composed-boundaries-bun.log": "bd886d18d85b1d73dc9b8a546701ba37781e6a1d33e27cb9f53e4510c48b3c46",
+    "ci-logs/vacancy-search-composed-boundaries-deno.log": "adde0ead96bcf43db1a110452e44278338593bb14110931354e3bdc275a74bc0",
+    "ci-logs/vacancy-search-composed-boundaries-diff.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ci-logs/vacancy-search-composed-boundaries-format.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+    "ci-logs/vacancy-search-composed-boundaries-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ci-logs/vacancy-search-composed-boundaries-node.log": "5435d59b5011f86c47ef8f59ac04c8c16795d6f643bf04dc4a437198db88d147",
+    "ci-logs/vacancy-search-composed-boundaries-secrets.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docs/case-studies/issue-56/PLAN.md": "79cfd488d7bccdc853315ed9c71a6f7cbf17941340434767b98a4bb3c3618b4f",
+    "docs/case-studies/issue-56/vacancy-search-url.md": "9227b5e742e3105da81f3989ff4a04878befadff8633be3166f6ff3dbbb4ae8a",
+    "experiments/issue-56/archive-evidence.py": "23f160d291f56617115191c7af8faa17485051893bf84a4b77203043a5422a7f",
+    "experiments/issue-56/evidence_bundle.py": "8aa39f36205717af9e62c8c8c1d324061952752c34d7517b11e0513878d9dc03",
+    "js/src/jobs/search-url.js": "46e0f29f41a910e4f9116ca82bea3579dc88900d1c2ad79ec3fb316c627761e9",
+    "js/tests/vacancy-search-url.test.js": "fd9973aa17d50f3efe2e5283b4b1125e566213858761357506b737588322e803",
+    "metadata.json": "19f773150cb3d76abbbdab68d2e6cee3125686b9c88797f7313fa5ce2e44ec4f"
+  }
+}

@@ -182,3 +182,52 @@ test('typed searches without a URL retain their original defaults', () => {
   assert.equal(parsed.searchParams.get('page'), '0');
   assert.equal(parsed.searchParams.get('order_by'), 'salary_desc');
 });
+
+test('adding typed filters cannot exceed the validated native filter count', () => {
+  const nativeFilters = new URLSearchParams(
+    Array.from({ length: 97 }, (_, index) => ['experience', String(index)])
+  );
+  const url = `https://hh.ru/search/vacancy?${nativeFilters}`;
+  const search = hhSearchUrl({ url });
+  assert.equal(new URL(search).searchParams.size, 100);
+  assert.equal(hhSearchUrl({ url: search }), search);
+  assert.throws(() => hhSearchUrl({ url, resume: 'chosen' }), {
+    code: 'jobs-input',
+  });
+});
+
+test('expanded search URLs are refused before browser admission or acknowledgement', async () => {
+  const nativeFilters = new URLSearchParams(
+    Array.from({ length: 6 }, (_, index) => [`filter${index}`, 'x'.repeat(880)])
+  );
+  const url = `https://hh.ru/search/vacancy?${nativeFilters}`;
+  const store = createMemoryStore();
+  let browserReads = 0;
+  const service = createVacancyService({
+    store,
+    readSearch: async (target) => {
+      browserReads++;
+      return validateVacancySearch(searchFixture(target), target);
+    },
+  });
+  const request = { requestId: 'expanded-url', confirm: true, url };
+  try {
+    const search = hhSearchUrl({ url, query: 'hello world' });
+    assert.equal(hhSearchUrl({ url: search }), search);
+    await assert.rejects(
+      service['discovery-start']({ ...request, query: 'я'.repeat(250) }),
+      { code: 'jobs-input' }
+    );
+    await assert.rejects(
+      async () => service.search({ url, query: 'я'.repeat(250) }),
+      { code: 'jobs-input' }
+    );
+    assert.equal(browserReads, 0);
+    assert.equal(
+      await store.get('secret:jobs-discovery:jobs:expanded-url'),
+      null
+    );
+  } finally {
+    await service.stop();
+  }
+});

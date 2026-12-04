@@ -1,4 +1,6 @@
 /** Preserve an owner's native HH filters without accepting another destination. */
+const MAX_SEARCH_URL_LENGTH = 6000;
+const MAX_SEARCH_PARAMETERS = 100;
 const invalid = () => {
   throw Object.assign(new Error('Use a valid HH vacancy search URL.'), {
     code: 'jobs-input',
@@ -15,7 +17,7 @@ export const hhSearchBase = (value) => {
   }
   if (
     typeof value !== 'string' ||
-    value.length > 6000 ||
+    value.length > MAX_SEARCH_URL_LENGTH ||
     controls(value, true)
   ) {
     invalid();
@@ -27,6 +29,7 @@ export const hhSearchBase = (value) => {
     invalid();
   }
   validateDestination(url);
+  validateSize(url);
   validateParameters(url);
   return url;
 };
@@ -36,8 +39,15 @@ const validateDestination = (url) => {
     url.pathname !== '/search/vacancy' ||
     url.username ||
     url.password ||
-    url.hash ||
-    [...url.searchParams].length > 100
+    url.hash
+  ) {
+    invalid();
+  }
+};
+const validateSize = (url) => {
+  if (
+    url.href.length > MAX_SEARCH_URL_LENGTH ||
+    url.searchParams.size > MAX_SEARCH_PARAMETERS
   ) {
     invalid();
   }
@@ -71,8 +81,9 @@ export const searchFieldKeys = Object.freeze({
   work_format: 'remote',
 });
 
-/** Critical identities and numeric controls have the same limits as typed fields. */
+/** The final search must remain admissible after adding typed controls. */
 export const validateSearchBase = (url) => {
+  validateSize(url);
   const one = (key, expression) => {
     const value = url.searchParams.get(key);
     if (value !== null && !expression.test(value)) {

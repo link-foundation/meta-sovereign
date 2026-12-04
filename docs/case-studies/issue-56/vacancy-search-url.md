@@ -57,3 +57,27 @@ parent, corrected sources, pinned reference, focused/native/MCP logs and
 screenshots. Exact-source hosted verification is still required. HH02 and all
 unfinished criteria remain open in
 [PR57](https://github.com/link-foundation/meta-sovereign/pull/57).
+
+## Validate the final URL after adding filters
+
+The original parser bounded the pasted URL. Adding a résumé to a search with
+97 native filters produced 101 parameters after the three standard defaults.
+Adding a 250-letter Cyrillic query could also cross the 6,000-character limit
+after percent encoding. A direct search still attempted the browser read in
+that case, even though its resulting URL could not be accepted as an input
+again.
+
+The shared parser checks both bounds again on the final serialized URL before
+browser admission. The regressions retain native filters at exactly 100
+parameters, round-trip a valid expanded search, and require zero browser reads
+and no saved discovery request for the oversized search.
+
+```sh
+node --max-old-space-size=384 --test --test-concurrency=1 js/tests/vacancy-search-url.test.js
+```
+
+Both regressions fail on `fac77ded` before the correction. The four focused
+search and discovery suites pass all 48 checks separately on Node, Deno and
+Bun. The [source and runtime evidence](data/vacancy-search-composed-boundaries.tar.gz)
+preserves the before failures, corrected source and passing logs. Authenticated
+HeadHunter verification remains open.

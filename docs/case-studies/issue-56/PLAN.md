@@ -1,5 +1,10 @@
 See the [HeadHunter CV verification plan](cv-verification-plan.md) for the application, queue, coverage and native Save checklists.
 
+### December 4 composed HeadHunter search URLs (HH02)
+
+- [x] Reproduce the excess filter count and browser admission for an oversized percent-encoded search. Check final URL bounds through direct search and discovery with 48 focused checks per runtime. [Search URL evidence](vacancy-search-url.md#validate-the-final-url-after-adding-filters)
+- [ ] Complete authenticated search and exact hosted verification.
+
 ### December 4 application draft retries (HH19 and HH20)
 
 - [x] Reproduce the changed fingerprint in both Lino encodings and the cleared checkbox at phone width.
