@@ -1,8 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 import { setImmediate as nextTurn } from 'node:timers/promises';
 import { createVacancyService } from '../src/jobs/service.js';
 import { saveBrowserPolicy } from '../src/browser/policy.js';
+import { jobBrowserProfile } from '../src/jobs/browser-profile.js';
 import { loginKey, loginResult } from '../src/jobs/login-record.js';
 import {
   jobLoginFixture,
@@ -523,6 +527,55 @@ test(
     f.beforeClose(null);
     assert.equal((await f.service['login-close'](input)).login.active, false);
     assert.equal(f.calls.closes, 2);
+  }
+);
+
+test(
+  'an unconfirmed sign-in closure holds the profile lease until its retry succeeds',
+  { timeout: 5000 },
+  async () => {
+    const storeDir = await mkdtemp(path.join(os.tmpdir(), 'job-sign-in-'));
+    const profileDir = await jobBrowserProfile({
+      storeDir,
+      browserSlot: input.browserSlot,
+    });
+    await mkdir(profileDir, { recursive: true });
+    await writeFile(
+      path.join(profileDir, '.browser-commander-session.json'),
+      '{}'
+    );
+    const owner = jobLoginFixture({ storeDir });
+    const other = jobLoginFixture({ storeDir });
+    try {
+      await owner.service['login-open'](input);
+      owner.beforeClose(() => {
+        throw new Error('injected close refusal');
+      });
+      await assert.rejects(owner.service['login-close'](input), {
+        code: 'jobs-login-close',
+      });
+      await assert.rejects(other.service['login-open'](input), {
+        code: 'jobs-busy',
+      });
+      assert.equal(other.calls.launches.length, 0);
+
+      owner.beforeClose(null);
+      assert.equal(
+        (await owner.service['login-close'](input)).login.state,
+        'closed'
+      );
+      assert.equal(owner.calls.closes, 2);
+      const next = { ...input, requestId: 'other-owner' };
+      assert.equal(
+        (await other.service['login-open'](next)).login.active,
+        true
+      );
+      assert.equal(other.calls.launches.length, 1);
+    } finally {
+      owner.beforeClose(null);
+      await Promise.allSettled([owner.service.stop(), other.service.stop()]);
+      await rm(storeDir, { recursive: true, force: true });
+    }
   }
 );
 

@@ -8,7 +8,9 @@ export const jobLoginInput = (extra = {}) => ({
   requestId: 'manual-login',
   ...extra,
 });
-export const jobLoginFixture = () => {
+export const jobLoginFixture = ({
+  storeDir = '/synthetic/login-workspace',
+} = {}) => {
   const store = createMemoryStore();
   const page = new EventEmitter();
   const context = new EventEmitter();
@@ -44,7 +46,7 @@ export const jobLoginFixture = () => {
   };
   const options = {
     store,
-    storeDir: '/synthetic/login-workspace',
+    storeDir,
     availability: async () => ({ available: true }),
     openSession: async (input) => {
       calls.launches.push(input);

@@ -154,7 +154,7 @@ export const retainJobReadBrowser = (slot, retention) => async (session) => {
 /** Hold the account profile until the active browser controller settles. */
 export const openJobBrowserSlot = async (
   open,
-  { profileDir, retention, ...options }
+  { profileDir, retention, retryableClose = false, ...options }
 ) => {
   options.signal?.throwIfAborted();
   const lease = await claim(profileDir);
@@ -178,13 +178,28 @@ export const openJobBrowserSlot = async (
       throw error;
     }
     let release;
-    const finish = (action) =>
-      (release ??= Promise.resolve().then(action).finally(lease.release));
+    const finish = (action, keepLeaseOnFailure = false) => {
+      release ??= Promise.resolve()
+        .then(action)
+        .then(lease.release, (error) => {
+          if (keepLeaseOnFailure) {
+            // Held workflows can retry cleanup on the same live session.
+            release = undefined;
+          } else {
+            lease.release();
+          }
+          throw error;
+        });
+      return release;
+    };
     const preserve = session.reused && Boolean(retention);
     return {
       ...session,
       close: () =>
-        finish(() => (preserve ? session.detach() : session.close())),
+        finish(
+          () => (preserve ? session.detach() : session.close()),
+          retryableClose
+        ),
       ...(session.detach && {
         detach: () =>
           finish(async () => {

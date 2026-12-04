@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { setImmediate as nextTurn } from 'node:timers/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { jobBrowserProfile } from '../src/jobs/browser-profile.js';
 import { createMemoryStore } from '../src/storage/universal.js';
 import { createVacancyService } from '../src/jobs/service.js';
 import {
@@ -13,6 +17,74 @@ const advance = (receipt) => ({
   action: 'enter',
   confirm: true,
 });
+
+test(
+  'an unconfirmed application closure holds the profile lease until its retry succeeds',
+  { timeout: 5000 },
+  async () => {
+    const storeDir = await mkdtemp(path.join(os.tmpdir(), 'job-application-'));
+    const browserSlot = 'jobs';
+    const profileDir = await jobBrowserProfile({ storeDir, browserSlot });
+    await mkdir(profileDir, { recursive: true });
+    await writeFile(
+      path.join(profileDir, '.browser-commander-session.json'),
+      '{}'
+    );
+    const fixture = applicationFixture();
+    const options = { ...fixture.serviceOptions, storeDir };
+    let refuseClose = true;
+    const owner = createVacancyService({
+      ...options,
+      openSession: async (input) => {
+        const session = await options.openSession(input);
+        return {
+          ...session,
+          close: async () => {
+            if (refuseClose) {
+              throw Object.assign(new Error('Fixture shutdown refused'), {
+                code: 'fixture-close',
+              });
+            }
+            await session.close();
+          },
+        };
+      },
+    });
+    const other = createVacancyService({
+      ...options,
+      store: createMemoryStore(),
+    });
+    const input = { ...applicationInput, browserSlot };
+    const next = { ...input, requestId: 'other-owner' };
+    try {
+      const opened = await owner['application-open'](input);
+      const active = { ...input, revision: opened.revision };
+      await assert.rejects(owner['application-close'](active), {
+        code: 'fixture-close',
+      });
+      await assert.rejects(other['application-open'](next), {
+        code: 'jobs-busy',
+      });
+      assert.equal(fixture.state.opened, 1);
+      assert.equal(fixture.state.closed, 0);
+
+      refuseClose = false;
+      assert.equal((await owner['application-close'](active)).state, 'closed');
+      assert.equal(fixture.state.closed, 1);
+      const reopened = await other['application-open']({
+        ...next,
+        requestId: 'next-owner',
+      });
+      assert.equal(reopened.active, true);
+      assert.equal(fixture.state.opened, 2);
+    } finally {
+      refuseClose = false;
+      await Promise.allSettled([owner.stop(), other.stop()]);
+      await fixture.close();
+      await rm(storeDir, { recursive: true, force: true });
+    }
+  }
+);
 
 for (const stage of ['put', 'flush']) {
   test(

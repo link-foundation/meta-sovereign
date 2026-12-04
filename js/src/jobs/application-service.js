@@ -483,6 +483,7 @@ class ApplicationService {
         useCase: 'jobs',
         slot: options.browserSlot,
         headless: options.headless,
+        retryableClose: true,
         signal,
       });
       signal.throwIfAborted();

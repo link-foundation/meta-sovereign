@@ -96,6 +96,31 @@ receipts. Scoped lint, formatting, secrets, source limits and the unchanged
 6.5% duplication gate pass (6.49% duplication). New-head hosted matrices remain
 required.
 
+## Keep the profile reserved until browser closure is confirmed
+
+Held sign-in and application review now keep the named profile lease if the
+browser driver rejects close. An explicit retry reaches the same session.
+Once the driver confirms closure, another service can take the slot. Finite
+vacancy reads keep their existing terminal cleanup behavior.
+
+The two regressions use separate stores and the same private profile directory.
+At `01654f89`, both allowed a second service to open the slot after an injected
+close refusal. The corrected owner refuses the second launch, retries closure
+and lets a new owner start only after closure succeeds. Focused checks passed
+on Node (56), Deno (39) and Bun (39).
+
+The existing headed Chromium probe still closes both owned windows and carries
+the synthetic session across reopen. Authentication remains unverified, with
+zero provider submissions.
+
+```sh
+node --test --test-concurrency=1 --test-name-pattern='holds the profile lease' \
+  js/tests/jobs-manual-login.test.js js/tests/job-application-ownership.test.js
+```
+
+[Before and after logs and source snapshots](data/jobs-held-profile-close.tar.gz) ·
+[File hashes](data/jobs-held-profile-close.tar.sha256.json).
+
 ## Return to the current sign-in window
 
 The original CV controls showed the held window only in CV. Switching to a

@@ -225,6 +225,7 @@ class JobLogin {
         useCase: 'jobs',
         slot: options.browserSlot,
         headless: false,
+        retryableClose: true,
         signal,
       });
       signal.throwIfAborted();
@@ -389,7 +390,7 @@ class JobLogin {
         this.release();
         throw error;
       }
-      // The profile stays owned until both close and its receipt are acknowledged.
+      // Keep login ownership until both close and its receipt are acknowledged.
       await this.save({
         state: 'close-failed',
         code: 'jobs-login-close',
