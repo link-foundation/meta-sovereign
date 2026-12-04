@@ -294,6 +294,10 @@ export const useVacancies = (api, workplaceSelection) => {
     error,
     loaded,
     valid: browserValid && validSearch(values),
+    validLatestResumeSearch:
+      browserValid &&
+      !values.searchUrl &&
+      validSearch({ ...values, resume: '' }),
     browserValid,
     search,
     collect,

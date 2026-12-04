@@ -29,6 +29,7 @@ export const VacancyDiscoveryView = ({ state, t }) => {
     maxVacancies: 100,
     durationMs: 900000,
     refresh: false,
+    latestResume: false,
     collectVacancies: true,
     salaryLadder: true,
   });
@@ -57,12 +58,13 @@ export const VacancyDiscoveryView = ({ state, t }) => {
       setBounds,
       t,
       api: state.application?.api,
+      pastedSearch: Boolean(state.values?.searchUrl),
     }),
     el('div', { key: 'actions', className: 'row' }, [
       button(
         'start',
         () => discovery.start(bounds),
-        discoveryStartDisabled(state, frozen, valid),
+        discoveryStartDisabled(state, frozen, valid, bounds.latestResume),
         t
       ),
       button('status', discovery.refresh, discovery.busy, t),
@@ -92,12 +94,30 @@ const validSalarySettings = (input) => {
     return false;
   }
 };
-const DiscoveryBounds = ({ frozen, bounds, setBounds, t, api }) =>
+const DiscoveryBounds = ({ frozen, bounds, setBounds, t, api, pastedSearch }) =>
   el(
     'fieldset',
     { key: 'bounds', disabled: frozen, className: 'automation-fieldset' },
     [
       el('legend', { key: 'legend' }, t('discovery.bounds')),
+      el('label', { key: 'latestResume', className: 'row' }, [
+        el('input', {
+          key: 'input',
+          type: 'checkbox',
+          checked: bounds.latestResume,
+          'data-discovery-field': 'latestResume',
+          onChange: (event) =>
+            setBounds({ ...bounds, latestResume: event.target.checked }),
+        }),
+        t('discovery.latestResume'),
+      ]),
+      bounds.latestResume && pastedSearch
+        ? el(
+            'p',
+            { key: 'latestResumeConflict', className: 'meta' },
+            t('discovery.latestResumeConflict')
+          )
+        : null,
       el('label', { key: 'collect', className: 'row' }, [
         el('input', {
           key: 'input',
@@ -281,10 +301,10 @@ const DiscoveryReceipt = ({ job, t }) =>
     ]
   );
 
-const discoveryStartDisabled = (state, frozen, valid) =>
+const discoveryStartDisabled = (state, frozen, valid, latestResume) =>
   frozen ||
   !valid ||
   !state.discovery.known ||
   Boolean(state.busy) ||
-  !state.valid ||
+  !(latestResume ? state.validLatestResumeSearch : state.valid) ||
   state.capabilities?.discovery !== true;

@@ -259,6 +259,7 @@ const createWorkspaceVacancyService = ({
     run: discoveryRun(run, applications),
     readSearch,
     readVacancy,
+    readResumes,
     retryWaiting: applications.retryWaiting,
     skipContext: applications.skipContext,
     ...discovery,

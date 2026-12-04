@@ -1,4 +1,5 @@
 import { useWorkspaceJob } from './workspace-job-state.js';
+import { vacancySearchInput } from './vacancy-search-input.js';
 
 export const useVacancyDiscovery = ({ api, values }) => {
   const state = useWorkspaceJob({
@@ -11,12 +12,11 @@ export const useVacancyDiscovery = ({ api, values }) => {
     ...state,
     start: (bounds) =>
       state.execute('Start', {
-        ...values,
+        ...vacancySearchInput(
+          bounds.latestResume ? { ...values, resume: '' } : values,
+          0
+        ),
         ...bounds,
-        page: 0,
-        salary: values.salary === '' ? undefined : Number(values.salary),
-        headless:
-          values.mode === 'inherit' ? undefined : values.mode === 'headless',
         requestId: globalThis.crypto.randomUUID(),
         confirm: true,
       }),

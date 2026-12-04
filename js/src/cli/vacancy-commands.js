@@ -46,6 +46,10 @@ const vacancyCommandExit = (operation, result) =>
 export { VACANCY_HELP } from './help.js';
 
 const discoveryCommandSettings = async (operation, args, configuration) => ({
+  latestResume:
+    operation === 'discovery-start'
+      ? typedFlag(args, 'latest-resume', 'boolean')
+      : undefined,
   collectVacancies:
     operation === 'discovery-start'
       ? await vacancyCollectionConfiguration(args, configuration)

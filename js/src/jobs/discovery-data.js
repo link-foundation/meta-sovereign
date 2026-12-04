@@ -29,9 +29,19 @@ export const discoveryKey = (input) => {
     id: `secret:jobs-discovery:${browserSlot}:${requestId}`,
   };
 };
-export const discoveryOptions = (input) => {
+export const discoveryOptions = (input, resolved = false) => {
   const key = discoveryKey(input);
   const search = frozenSearch(input.search ?? input);
+  if (
+    (input.latestResume !== undefined &&
+      typeof input.latestResume !== 'boolean') ||
+    (input.latestResume && (search.url || Boolean(search.resume) !== resolved))
+  ) {
+    throw jobsFailure(
+      'discovery-resume-source',
+      'Choose either the latest resume or a specific resume or search URL.'
+    );
+  }
   const maxPages = input.maxPages ?? 10;
   const maxVacancies = input.maxVacancies ?? 100;
   const durationMs = input.durationMs ?? 900000;
@@ -52,6 +62,7 @@ export const discoveryOptions = (input) => {
     ...key,
     ...jobsBrowserOptions(input),
     search,
+    ...(input.latestResume ? { latestResume: true } : {}),
     filters,
     maxPages,
     maxVacancies,
@@ -239,7 +250,7 @@ const validateLifetime = (raw, options) => {
   }
 };
 export const discoveryRecord = (raw, key) => {
-  const options = discoveryOptions(raw?.options ?? {});
+  const options = discoveryOptions(raw?.options ?? {}, true);
   if (
     !raw ||
     raw.version !== 1 ||
@@ -272,6 +283,13 @@ export const discoveryView = (record, active) => ({
       }
     : null,
 });
+export const matchesDiscoveryRequest = (record, expected) => {
+  const options = record.options;
+  const requested = options.latestResume
+    ? { ...options, search: { ...options.search, resume: '' } }
+    : options;
+  return JSON.stringify(requested) === JSON.stringify(expected);
+};
 export const discoveryResult = (raw, input, expected) => {
   if (raw?.ok !== true || raw.mode !== 'hh-vacancy-discovery') {
     fail();
@@ -290,7 +308,7 @@ export const discoveryResult = (raw, input, expected) => {
     fail();
   }
   const record = discoveryRecord(raw.discovery, key);
-  if (expected && record.signature !== JSON.stringify(expected)) {
+  if (expected && !matchesDiscoveryRequest(record, expected)) {
     fail();
   }
   return { ok: true, mode: 'hh-vacancy-discovery', discovery: record };

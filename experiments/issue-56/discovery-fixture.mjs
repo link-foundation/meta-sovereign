@@ -33,6 +33,7 @@ export const discoveryFixture = (t, options = {}) => {
   const serviceOptions = {
     store,
     availability: async () => ({ available: true }),
+    ...(options.readResumes && { readResumes: options.readResumes }),
     readSearch: async (url, input) => {
       searches.push({ url, input });
       if (options.readSearch) {

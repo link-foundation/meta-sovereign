@@ -15,7 +15,9 @@ import {
   discoveryOptions,
   discoveryRecord,
   discoveryView,
+  matchesDiscoveryRequest,
 } from './discovery-data.js';
+import { chooseSearchResume, resumeList } from './resume-list.js';
 import { confirmedVacancySearch } from './search-result.js';
 import {
   freshSalaryLadder,
@@ -66,6 +68,7 @@ class VacancyDiscovery {
     run,
     readSearch,
     readVacancy,
+    readResumes,
     retryWaiting = () => false,
     skipContext,
     now = Date.now,
@@ -76,6 +79,7 @@ class VacancyDiscovery {
       run,
       readSearch,
       readVacancy,
+      readResumes,
       retryWaiting,
       skipContext,
       now,
@@ -302,12 +306,12 @@ class VacancyDiscovery {
     }
   }
   async cycle(owned, writer, accept) {
-    const { options } = owned;
     const signal = globalThis.AbortSignal.any([
       writer,
       owned.controller.signal,
     ]);
     const began = this.now();
+    const options = await this.resolveSearch(owned.options, signal);
     const ladder = freshSalaryLadder(options, began);
     await this.save(owned, {
       id: options.id,
@@ -355,6 +359,33 @@ class VacancyDiscovery {
       });
     }
   }
+  async resolveSearch(options, signal) {
+    if (!options.latestResume) {
+      return options;
+    }
+    const lookupSignal = globalThis.AbortSignal.any([
+      signal,
+      globalThis.AbortSignal.timeout(options.durationMs),
+    ]);
+    lookupSignal.throwIfAborted();
+    const { browserSlot, headless } = options;
+    const raw = await this.readResumes({
+      browserSlot,
+      headless,
+      signal: lookupSignal,
+    });
+    lookupSignal.throwIfAborted();
+    const { hash } = chooseSearchResume(resumeList(raw, browserSlot), {
+      resumeLanguage: 'any',
+    });
+    if (!hash) {
+      throw jobsFailure(
+        'resume-missing',
+        'No résumé was observed in this slot.'
+      );
+    }
+    return { ...options, search: { ...options.search, resume: hash } };
+  }
   async finish(owned, signal, error) {
     try {
       await this.save(owned, {
@@ -387,7 +418,7 @@ class VacancyDiscovery {
     );
     if (previous) {
       const record = discoveryRecord(previous, options);
-      if (record.signature !== JSON.stringify(options)) {
+      if (!matchesDiscoveryRequest(record, options)) {
         throw jobsFailure(
           'discovery-conflict',
           'This discovery ID belongs to different settings.'

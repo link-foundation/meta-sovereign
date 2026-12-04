@@ -3,6 +3,10 @@ export const enDiscovery = {
   'discovery.hint':
     'Read a finite search and collect full descriptions for eligible cards. Search settings stay fixed for this run. Review the saved results before using them in an application batch.',
   'discovery.bounds': 'Discovery limits',
+  'discovery.latestResume':
+    'Use the most recently updated résumé in this browser slot',
+  'discovery.latestResumeConflict':
+    'Clear the pasted search URL to use the latest résumé.',
   'discovery.collectionHint':
     'When off, full descriptions are read for filtering and stay in memory while this worker runs. Discovery history keeps decisions, not descriptions. Existing saved descriptions are kept. A batch started from discovery inherits this setting.',
   'discovery.collectionMemory':

@@ -20,11 +20,125 @@ import { createMemoryStore } from '../src/storage/universal.js';
 import { withApplicationRouteFixture } from './helpers/application-controls.mjs';
 import { decodeWire, LINO_BINARY, LINO_TEXT } from '../src/transport/lino.js';
 import { createApplicationCommands } from '../src/cli/application-command.js';
+import { resumeListFixture } from '../../experiments/issue-56/resume-list-fixture.mjs';
 
 const run = async (f, input) => {
   await f.start(input);
   return (await f.drain()).discovery;
 };
+
+test('discovery pins the latest observed same-slot résumé across pages and retries', async (t) => {
+  const reads = [];
+  const slot = 'latest-cv-discovery';
+  const list = resumeListFixture(slot);
+  const [english, oldRussian, russian] = list.entries;
+  english.latest = false;
+  oldRussian.latest = true;
+  const f = discoveryFixture(t, {
+    readResumes: async ({ browserSlot, headless, signal }) => {
+      reads.push({ browserSlot, headless });
+      signal.throwIfAborted();
+      return list;
+    },
+  });
+  const input = {
+    ...discoveryInput,
+    browserSlot: slot,
+    resume: '',
+    latestResume: true,
+    headless: true,
+  };
+  await assert.rejects(f.start({ ...input, confirm: false }), {
+    code: 'jobs-discovery-confirmation',
+  });
+  await assert.rejects(f.start({ ...input, resume: 'russian-new' }), {
+    code: 'jobs-discovery-resume-source',
+  });
+  await assert.rejects(
+    f.start({ ...input, url: 'https://hh.ru/search/vacancy' }),
+    {
+      code: 'jobs-discovery-resume-source',
+    }
+  );
+  assert.deepEqual(reads, []);
+  await f.start(input);
+  await f.service['discovery-drain']();
+  const output = await f.status(input);
+  assert.equal(output.discovery.phase, 'completed');
+  assert.equal(output.discovery.options.search.resume, 'english');
+  assert.deepEqual(reads, [{ browserSlot: slot, headless: true }]);
+  assert.equal(f.searches.length, 2);
+  for (const { url } of f.searches) {
+    const params = new URL(url).searchParams;
+    assert.equal(params.get('resume'), 'english');
+    assert.equal(params.get('text'), discoveryInput.query);
+    assert.equal(params.get('work_format'), 'REMOTE');
+  }
+  russian.updatedAt = Date.parse(list.capturedAt);
+  const restarted = createVacancyService(f.serviceOptions);
+  t.after(() => restarted.stop());
+  assert.deepEqual(await restarted['discovery-start'](input), output);
+  assert.equal(reads.length, 1);
+  await assert.rejects(
+    restarted['discovery-start']({
+      ...input,
+      latestResume: false,
+      resume: 'english',
+    }),
+    { code: 'jobs-discovery-conflict' }
+  );
+  await assert.rejects(
+    restarted['discovery-start']({ ...input, maxPages: 1 }),
+    {
+      code: 'jobs-discovery-conflict',
+    }
+  );
+});
+
+test('discovery holds search when latest résumé lookup is empty, challenged or cross-slot', async (t) => {
+  const list = resumeListFixture();
+  let observed;
+  const f = discoveryFixture(t, { readResumes: async () => observed });
+  const input = { ...discoveryInput, resume: '', latestResume: true };
+  for (const [result, code] of [
+    [{ ...list, entries: [] }, 'jobs-resume-missing'],
+    [{ ...list, challenge: true }, 'jobs-resumes-unavailable'],
+    [{ ...list, browserSlot: 'other' }, 'jobs-resumes-unavailable'],
+  ]) {
+    observed = result;
+    await assert.rejects(f.start(input), { code });
+    assert.equal((await f.status(input)).discovery, null);
+    assert.equal(f.searches.length, 0);
+  }
+  observed = list;
+  await run(f, input);
+  assert.equal(
+    (await f.status(input)).discovery.options.search.resume,
+    'english'
+  );
+});
+
+test('cancelling the workspace during résumé selection leaves no admitted discovery', async (t) => {
+  const entered = gate();
+  const release = gate();
+  const f = discoveryFixture(t, {
+    readResumes: async ({ signal }) => {
+      entered.resolve(signal);
+      await release.promise;
+      return resumeListFixture();
+    },
+  });
+  const input = { ...discoveryInput, resume: '', latestResume: true };
+  const start = f.start(input);
+  const rejected = assert.rejects(start, { name: 'AbortError' });
+  const signal = await entered.promise;
+  const cancel = f.service.cancel();
+  assert.equal(signal.aborted, true);
+  release.resolve();
+  await Promise.all([cancel, rejected]);
+  assert.equal((await f.status(input)).discovery, null);
+  assert.equal(f.searches.length, 0);
+});
 
 test('confirmed batches use the exact acknowledged discovery in their slot', async (t) => {
   const f = discoveryFixture(t);

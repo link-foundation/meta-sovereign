@@ -2,6 +2,10 @@
 'meta-sovereign': minor
 ---
 
+Discover HeadHunter vacancies for the latest résumé observed in the selected
+browser slot. Keep the chosen résumé and search filters in the saved discovery
+receipt across pages and restart (issue #56, HH08).
+
 Queue two reviewed bilingual workplace edits together. Prepare the Russian
 counterpart after the English owner's verified Save (issue #56, HH19 and HH20).
 

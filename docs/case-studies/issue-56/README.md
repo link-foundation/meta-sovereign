@@ -1,3 +1,4 @@
+- [Latest HeadHunter résumé discovery](latest-resume-discovery.md) reads the selected slot once, uses the newest verified résumé across search pages and restores the acknowledged receipt. HH08 remains open.
 - [HeadHunter draft Save verification](cv-prepare-observation.md) binds the owner's native action and final text to a fresh export, with trusted Save, cancellation and reload proof in isolated browsers. HH03 and HH19 remain open.
 - [Linked Word assignment instructions](assignment-source.md#linked-word-documents) preserve the selected download evidence and exact supported body text. The browser fixtures verify refusal of incomplete documents, cleanup and zero submissions.
 - [Standalone HeadHunter rejection sweep](unread-rejection-sweep.md) verifies candidate-only visits, one configured reply, native draft restoration and CLI/Lino recovery. HH10 and QA17 remain open.

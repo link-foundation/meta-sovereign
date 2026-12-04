@@ -21,13 +21,16 @@ import { applicationBatchFixture } from '../../experiments/issue-56/application-
 import { setTimeout as delay } from 'node:timers/promises';
 import { ordinaryCommandNames } from '../src/cli/command-names.js';
 import { foregroundVacancyDiscovery } from '../src/cli/discovery-command.js';
+import { resumeListFixture } from '../../experiments/issue-56/resume-list-fixture.mjs';
 
 for (const type of [LINO_TEXT, LINO_BINARY]) {
   test(
     `discovery uses real guarded routes and validated ${type} receipts`,
     { timeout: 5000 },
     async (t) => {
-      const f = discoveryFixture(t);
+      const f = discoveryFixture(t, {
+        readResumes: async ({ browserSlot }) => resumeListFixture(browserSlot),
+      });
       await withRoutes(
         async (base, _calls, { context }) => {
           const api = createDiscoveryApi({
@@ -76,6 +79,19 @@ for (const type of [LINO_TEXT, LINO_BINARY]) {
           );
           assert.equal(unsafe.status, 403);
           assert.equal(f.searches.length, 2);
+          const latest = {
+            ...discoveryInput,
+            requestId: 'wire-latest-resume',
+            browserSlot: 'wire-latest',
+            resume: '',
+            latestResume: true,
+          };
+          const started = await api.vacancyDiscoveryStart(latest);
+          assert.equal(started.discovery.options.search.resume, 'english');
+          await context.vacancies['discovery-drain']();
+          const saved = await api.vacancyDiscoveryStatus(latest);
+          assert.equal(saved.discovery.phase, 'completed');
+          assert.equal(saved.discovery.options.search.resume, 'english');
         },
         { store: f.store, service: f.serviceOptions }
       );
@@ -86,7 +102,9 @@ test(
   'registered foreground discovery CLI freezes bounded flags and drains before closing its store',
   { timeout: 5000 },
   async (t) => {
-    const f = discoveryFixture(t);
+    const f = discoveryFixture(t, {
+      readResumes: async ({ browserSlot }) => resumeListFixture(browserSlot),
+    });
     const output = [];
     let closed = false;
     const commands = createVacancyCommands({
@@ -105,7 +123,8 @@ test(
     const result = await commands['vacancies-discovery-start'](
       {
         query: 'Python',
-        resume: 'fixture_cv',
+        'latest-resume': 'true',
+        'browser-slot': 'cli-latest',
         'request-id': 'cli-discovery',
         'max-pages': '1',
         'max-vacancies': '3',
@@ -117,7 +136,8 @@ test(
     assert.equal(result, 0);
     assert.equal(output[0].discovery.phase, 'running');
     assert.equal(output.at(-1).discovery.reason, 'page-limit');
-    assert.equal(output.at(-1).discovery.options.search.resume, 'fixture_cv');
+    assert.equal(output.at(-1).discovery.options.search.resume, 'english');
+    assert.equal(output.at(-1).discovery.options.browserSlot, 'cli-latest');
     assert(closed);
     assert.equal(f.searches.length, 1);
   }

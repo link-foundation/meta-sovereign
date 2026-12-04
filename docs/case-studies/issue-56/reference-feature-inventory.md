@@ -2,6 +2,8 @@
 
 Current acceptance: **88 of 118 criteria verified; 30 remain unchecked**.
 
+[Latest HeadHunter résumé discovery](latest-resume-discovery.md) reads the selected browser slot, pins the newest observed résumé across pages and restart, and shares the choice across CLI, both Lino encodings and CV Sync. HH08 still requires authenticated verification and full search-to-application orchestration.
+
 [Pending workplace withdrawal](cv-prepare-observation.md#withdraw-a-pending-workplace-edit) releases the next edit, retains earlier native Save receipts, and verifies paired withdrawal across CLI, both Lino encodings and CV Sync. HH17 and HH19 still require broader batch and authenticated verification.
 
 [Observer cleanup recovery](cv-prepare-observation.md#retain-verified-save-after-observer-cleanup-fails) preserves the exact verified Save receipt when observer release fails. HH17 and HH18 still require authenticated provider verification.
