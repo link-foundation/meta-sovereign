@@ -13,6 +13,7 @@ import { traceCvWatch } from './cv-watch-trace.js';
 import { readCvSavedWorkplace } from './cv-workplace-readback.js';
 import {
   readCvSavedWorkplaceIds,
+  readCvVisibleWorkplaceIds,
   createdCvWorkplaceAttempt,
   confirmedCvWorkplaceIds,
 } from './cv-workplace-created.js';
@@ -34,6 +35,7 @@ export const verifyOwnerCvSave = async ({
   readWorkplaceIds = readCvSavedWorkplaceIds,
   workplaceBaseline,
   workplaceBaselineJobs,
+  observedWorkplaceList,
   workplaceMembership,
   pollMs = 500,
   verificationMs = 30000,
@@ -92,7 +94,10 @@ export const verifyOwnerCvSave = async ({
       let effectiveAttempt = attempt;
       let workplaceIds;
       if (created) {
-        workplaceIds = await readWorkplaceIds({
+        const readIds = observedWorkplaceList
+          ? readCvVisibleWorkplaceIds
+          : readWorkplaceIds;
+        workplaceIds = await readIds({
           session,
           check: confirm,
           signal,

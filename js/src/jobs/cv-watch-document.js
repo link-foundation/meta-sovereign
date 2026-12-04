@@ -159,7 +159,12 @@ export const readCvEditorDocument = ({
 };
 
 /** Passive listeners. No event is synthesized, blocked, or treated as a receipt. */
-export const observeCvEditorDocument = (read, binding, identityKey) => {
+export const observeCvEditorDocument = (
+  read,
+  binding,
+  identityKey,
+  readList
+) => {
   const { document: doc } = globalThis;
   const key = `__cv_observer_${binding}`;
   if (globalThis[key]) {
@@ -177,6 +182,7 @@ export const observeCvEditorDocument = (read, binding, identityKey) => {
     }
   };
   let editor;
+  let pendingCreation;
   const inspectEditor = () => {
     const prior = editor;
     const visible = read({ editorAnchor: true });
@@ -211,13 +217,25 @@ export const observeCvEditorDocument = (read, binding, identityKey) => {
         attempted: false,
       };
       editor = entry;
-      return deliver({ event: `${form.kind}-opened`, form, formId })?.then(
-        (ready) => {
-          if (editor === entry && !entry.attempted) {
-            entry.ready = ready === true;
-          }
+      const observedList = pendingCreation;
+      pendingCreation = undefined;
+      const idsBeforeAdd =
+        form.kind === 'workplace' &&
+        form.recordId === null &&
+        observedList &&
+        globalThis.performance.now() < observedList.deadline
+          ? observedList.ids
+          : undefined;
+      return deliver({
+        event: `${form.kind}-opened`,
+        form,
+        formId,
+        idsBeforeAdd,
+      })?.then((ready) => {
+        if (editor === entry && !entry.attempted) {
+          entry.ready = ready === true;
         }
-      );
+      });
     }
     if (prior) {
       editor = undefined;
@@ -250,9 +268,25 @@ export const observeCvEditorDocument = (read, binding, identityKey) => {
       'type',
     ],
   });
-  globalThis.addEventListener('popstate', schedule, { passive: true });
+  const navigation = () => {
+    pendingCreation = undefined;
+    schedule();
+  };
+  globalThis.addEventListener('popstate', navigation, { passive: true });
   const click = (event) => {
     if (!event.isTrusted) {
+      return;
+    }
+    const add = event.target?.closest?.('[data-qa="list-add"]');
+    pendingCreation = undefined;
+    if (readList && add) {
+      const ids = readList(undefined, add);
+      if (ids) {
+        pendingCreation = {
+          ids,
+          deadline: globalThis.performance.now() + 15000,
+        };
+      }
       return;
     }
     const button = event.target?.closest?.(
@@ -316,7 +350,7 @@ export const observeCvEditorDocument = (read, binding, identityKey) => {
   globalThis[key] = () => {
     mutations.disconnect();
     globalThis.cancelAnimationFrame(frame);
-    globalThis.removeEventListener('popstate', schedule);
+    globalThis.removeEventListener('popstate', navigation);
     doc.removeEventListener('click', click, true);
     for (const name of ['input', 'change']) {
       doc.removeEventListener(name, edited, true);

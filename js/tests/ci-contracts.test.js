@@ -361,6 +361,7 @@ test('vacancy reads and local analysis have independent mandatory browser budget
     'cv-save-watch': 'verifyCvSaveWatch',
     'cv-hidden-employer': 'verifyCvHiddenEmployer',
     'cv-created-workplace-buttons': 'verifyCvCreatedWorkplaceButtons',
+    'cv-created-workplace-hydrated': 'verifyCvHydratedWorkplace',
     'cv-prepare': 'verifyCvPreparation',
   };
   for (const [name, helper] of Object.entries(groups)) {

@@ -578,6 +578,8 @@
     "test:e2e:cv-hidden-employer:webkit": "E2E_BROWSER=webkit node js/tests/e2e-cv-hidden-employer-browser.mjs",
     "test:e2e:cv-created-workplace-buttons": "node js/tests/e2e-cv-created-workplace-buttons-browser.mjs",
     "test:e2e:cv-created-workplace-buttons:webkit": "E2E_BROWSER=webkit node js/tests/e2e-cv-created-workplace-buttons-browser.mjs",
+    "test:e2e:cv-created-workplace-hydrated": "node js/tests/e2e-cv-created-workplace-hydrated-browser.mjs",
+    "test:e2e:cv-created-workplace-hydrated:webkit": "E2E_BROWSER=webkit node js/tests/e2e-cv-created-workplace-hydrated-browser.mjs",
     "test:e2e:vacancy-choices": "node js/tests/e2e-vacancy-choices-browser.mjs",
     "test:e2e:cv-snapshot-publication": "node js/tests/e2e-cv-publication-browser.mjs",
     "test:e2e:desktop-landing-availability": "node js/tests/e2e-desktop-landing-browser.mjs",

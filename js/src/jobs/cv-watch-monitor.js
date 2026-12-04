@@ -4,6 +4,7 @@ import {
   observeCvEditorDocument,
 } from './cv-watch-document.js';
 import { cvWatchUrl } from './cv-watch-browser.js';
+import { readCvWorkplaceListDocument } from './cv-workplace-created.js';
 
 /** One existing main frame. Stop removes native listeners and drains bindings. */
 export const monitorCvSaves = async ({
@@ -15,7 +16,10 @@ export const monitorCvSaves = async ({
   const binding = `__cv_save_${randomUUID().replaceAll('-', '')}`;
   let stopped = false;
   const pending = new Set();
-  const content = `(${observeCvEditorDocument.toString()})(${readCvEditorDocument.toString()},${JSON.stringify(binding)},${JSON.stringify(identityKey)});`;
+  const readList = identityKey
+    ? 'undefined'
+    : readCvWorkplaceListDocument.toString();
+  const content = `(${observeCvEditorDocument.toString()})(${readCvEditorDocument.toString()},${JSON.stringify(binding)},${JSON.stringify(identityKey)},${readList});`;
   const run = (operation) => {
     if (stopped) {
       return Promise.resolve();

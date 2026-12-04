@@ -1,6 +1,9 @@
 import { jobsFailure } from './options.js';
 import { traceCvWatch } from './cv-watch-trace.js';
-import { readCvSavedWorkplaceIds } from './cv-workplace-created.js';
+import {
+  confirmedCvWorkplaceIds,
+  readCvSavedWorkplaceIds,
+} from './cv-workplace-created.js';
 import { readCvSavedWorkplace } from './cv-workplace-readback.js';
 import {
   cvWorkplaceExportBaseline,
@@ -15,6 +18,7 @@ export const captureWorkplaceBaseline = async ({
   session,
   store,
   initial,
+  idsBeforeAdd,
   signal,
   deadline = globalThis.performance.now() + 30000,
   readExports,
@@ -66,7 +70,10 @@ export const captureWorkplaceBaseline = async ({
     });
     return { membership };
   }
-  const ids = await readIds({ session, check, signal });
+  const observedList = idsBeforeAdd !== undefined;
+  const ids = observedList
+    ? confirmedCvWorkplaceIds(idsBeforeAdd)
+    : await readIds({ session, check, signal });
   check();
   const exports = await readExports({
     session,
@@ -81,7 +88,7 @@ export const captureWorkplaceBaseline = async ({
     records: ids.length,
     resumes: jobs.size,
   });
-  return { ids, jobs };
+  return { ids, jobs, observedList };
 };
 
 /** Bind read-only evidence to one observed instance of the native form. */
@@ -93,7 +100,7 @@ export const observeCvWorkplaceBaselines = (options) => {
     current = undefined;
   };
   return {
-    open({ form, formId }, actualUrl) {
+    open({ form, formId, idsBeforeAdd }, actualUrl) {
       if (
         options.signal.aborted ||
         form?.url !== actualUrl ||
@@ -118,6 +125,7 @@ export const observeCvWorkplaceBaselines = (options) => {
           const baseline = await captureWorkplaceBaseline({
             ...options,
             initial: form,
+            idsBeforeAdd,
             signal,
             deadline,
           });

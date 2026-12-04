@@ -1,6 +1,9 @@
 import { createServer } from 'node:http';
 import { chromium, webkit } from 'playwright';
-import { cvCreatedWorkplaceBrowserFixture } from './cv-created-workplace-browser-fixture.mjs';
+import {
+  cvCreatedWorkplaceBrowserFixture,
+  openFixtureWorkplace,
+} from './cv-created-workplace-browser-fixture.mjs';
 
 const executablePath = process.env.E2E_EXECUTABLE_PATH;
 const browser = await (executablePath ? chromium : webkit).launch({
@@ -9,9 +12,12 @@ const browser = await (executablePath ? chromium : webkit).launch({
   handleSIGTERM: false,
   handleSIGINT: false,
 });
+const hydrated = process.env.CV_HYDRATED_MCP === '1';
 const fixture = await cvCreatedWorkplaceBrowserFixture(browser, {
   buttons: process.env.CV_BUTTON_IDS_MCP === '1',
+  hydrated,
 });
+const openWorkplace = hydrated && openFixtureWorkplace(fixture.provider);
 const stats = async () => ({
   ...fixture.createdCounters,
   ...fixture.counters,
@@ -24,7 +30,11 @@ const stats = async () => ({
 const control = createServer(async (req, res) => {
   res.setHeader('content-type', 'application/json');
   try {
-    if (req.method === 'POST' && ['/save', '/copy'].includes(req.url)) {
+    if (openWorkplace && req.method === 'POST' && req.url === '/add') {
+      if (!(await openWorkplace())) {
+        throw new Error('Hydrated workplace baseline was refused');
+      }
+    } else if (req.method === 'POST' && ['/save', '/copy'].includes(req.url)) {
       await fixture.provider
         .locator('textarea')
         .fill(

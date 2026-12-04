@@ -1,3 +1,15 @@
+### December 4 hydrated workplace lists (HH18)
+
+- [x] Reproduce the earlier owner's Save with an inert loading shell and zero
+      verified snapshots.
+- [x] Bind a trusted Add and complete visible ID list to the next new editor.
+      Require the earlier exports and fresh exact record and export evidence.
+- [x] Verify Chromium, WebKit and the three runtime checks. Inspect the
+      independent phone-width reload and Stop. See
+      [hydrated workplace evidence](cv-hydrated-workplace.md).
+- [ ] Check the successor hosted run, full-navigation capture, first-record
+      evidence and authenticated HeadHunter parity.
+
 ### December 4 Windows and Forms hosted failures
 
 - [x] Match the four failed jobs to `bfe7756a` and preserve their logs. Reproduce

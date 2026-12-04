@@ -9,40 +9,36 @@ const unavailable = () =>
   );
 
 /** Read same-origin edit links and explicit numeric IDs on native workplace cards. */
-export const readCvWorkplaceListDocument = (html) => {
-  const doc = new globalThis.DOMParser().parseFromString(html, 'text/html');
-  const main = doc.querySelectorAll('main');
+export const readCvWorkplaceListDocument = (html, clickedAdd) => {
+  const live = html === undefined;
+  const doc = live
+    ? globalThis.document
+    : new globalThis.DOMParser().parseFromString(html, 'text/html');
   const hidden = '[hidden],[inert],[aria-hidden="true"]';
   const cardSelector = '[data-qa="profile-experience-company-card"]';
-  const add = main[0]?.querySelectorAll('[data-qa="list-add"]');
-  if (
-    main.length !== 1 ||
-    add.length !== 1 ||
-    add[0].closest(hidden) ||
-    doc.querySelector(
-      'input[name*="captcha"],.smart-captcha,[data-smartcaptcha],.g-recaptcha,.h-captcha,.cf-turnstile,[data-qa="account-login-form"],input[name="position"],textarea[data-qa="resume-editor-about"],[data-qa="pager-next"],a[rel="next"],[aria-busy="true"]'
-    )
-  ) {
+  const main = readCompleteMain();
+  if (!main) {
     return null;
   }
-  const cards = main[0].querySelectorAll(cardSelector);
+  const cards = main.querySelectorAll(cardSelector);
   const observedCards = new Set();
-  const controls = [...main[0].querySelectorAll('a,button')].filter(
+  const controls = [...main.querySelectorAll('a,button')].filter(
     (node) =>
       node.matches(
         '[data-qa^="edit-experience-button-"],a[href*="/profile/edit/experience/"]'
       ) || /^(edit|редактировать)$/iu.test(node.textContent.trim())
   );
-  if (controls.length > 1000) {
+  // An empty live list may still be hydrating even after its Add button renders.
+  if (controls.length > 1000 || (live && !cards.length)) {
     return null;
   }
   const ids = [];
   for (const control of controls) {
     const card = control.closest(cardSelector);
     if (
-      control.closest(hidden) ||
-      control.matches('[disabled],[aria-disabled="true"]') ||
-      (card && (!main[0].contains(card) || observedCards.has(card)))
+      !usable(control) ||
+      (live && !card) ||
+      (card && (!main.contains(card) || observedCards.has(card)))
     ) {
       return null;
     }
@@ -58,6 +54,44 @@ export const readCvWorkplaceListDocument = (html) => {
   return observedCards.size === cards.length && new Set(ids).size === ids.length
     ? ids.sort()
     : null;
+
+  function usable(node) {
+    return (
+      !node.closest(hidden) &&
+      !node.matches(':disabled,[disabled],[aria-disabled="true"]') &&
+      (!live ||
+        (node.getClientRects().length &&
+          !['hidden', 'collapse'].includes(
+            globalThis.getComputedStyle(node).visibility
+          )))
+    );
+  }
+
+  function readCompleteMain() {
+    if (
+      live &&
+      (globalThis.location.href !== 'https://hh.ru/profile/edit/experience' ||
+        doc.readyState === 'loading')
+    ) {
+      return null;
+    }
+    const mains = doc.querySelectorAll('main');
+    if (mains.length !== 1) {
+      return null;
+    }
+    const add = mains[0].querySelectorAll('[data-qa="list-add"]');
+    if (
+      add.length !== 1 ||
+      !usable(add[0]) ||
+      (clickedAdd && clickedAdd !== add[0]) ||
+      doc.querySelector(
+        'input[name*="captcha"],.smart-captcha,[data-smartcaptcha],.g-recaptcha,.h-captcha,.cf-turnstile,[data-qa="account-login-form"],input[name="position"],textarea[data-qa="resume-editor-about"],[data-qa="pager-next"],a[rel="next"],[aria-busy="true"]'
+      )
+    ) {
+      return null;
+    }
+    return mains[0];
+  }
 
   function readEditId(control, card) {
     const qa = control.getAttribute('data-qa') ?? '';
@@ -120,6 +154,16 @@ export const readCvSavedWorkplaceIds = async ({ session, check }) => {
     parsed: Array.isArray(ids),
     records: Array.isArray(ids) ? ids.length : 0,
   });
+  return confirmedCvWorkplaceIds(ids);
+};
+
+export const readCvVisibleWorkplaceIds = async ({ session, check }) => {
+  check();
+  const ids = await session.commander.evaluate({
+    fn: readCvWorkplaceListDocument,
+    args: [],
+  });
+  check();
   return confirmedCvWorkplaceIds(ids);
 };
 

@@ -148,6 +148,7 @@ export const runCvWatch = async ({
           ...verification,
           workplaceBaseline: baseline?.ids,
           workplaceBaselineJobs: baseline?.jobs,
+          observedWorkplaceList: baseline?.observedList,
           workplaceMembership: baseline?.membership,
         });
       })
