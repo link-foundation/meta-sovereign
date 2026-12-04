@@ -406,7 +406,39 @@ for (const [type, inBatch] of [
             assert.equal(stillPaused.batch.paused, true);
             assert.equal(stillPaused.application.requestId, opened.requestId);
             assert.equal(stillPaused.application.url, opened.url);
+            await api.vacancyApplicationBatchStop({
+              requestId: stillPaused.batch.requestId,
+              browserSlot: opened.browserSlot,
+            });
           }
+          const current = await api.vacancyApplicationStatus({
+            url: opened.url,
+            requestId: opened.requestId,
+            browserSlot: opened.browserSlot,
+          });
+          if (current.active) {
+            await api.vacancyApplicationClose({
+              url: current.url,
+              requestId: current.requestId,
+              browserSlot: current.browserSlot,
+              revision: current.revision,
+            });
+          }
+          const withoutOwner = await wirePost(
+            base,
+            'technology-review-save',
+            {
+              fingerprint: approved.value.review.fingerprint,
+              selected: ['en:about'],
+            },
+            type
+          );
+          assert.equal(withoutOwner.status, 409);
+          assert.equal(withoutOwner.value.code, 'jobs-technology-conflict');
+          assert.deepEqual(
+            await api.vacancyCvTechnologyReviewStored({ browserSlot: 'jobs' }),
+            approved.value
+          );
         }
       );
       assert.equal(reads, 1);

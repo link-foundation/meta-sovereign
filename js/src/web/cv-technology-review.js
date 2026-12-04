@@ -162,6 +162,7 @@ export const CvTechnologyReview = ({ state, t }) => {
   const heldByEvidence = evidence !== null && evidence !== 'current';
   const exporting = state.resumeExports?.job?.state === 'running';
   const reviewer = review.review?.application;
+  const scopedReview = Boolean(reviewer || review.review?.applicationExport);
   const approvalScope = reviewer
     ? review.review.status === 'draft' &&
       applicationScope &&
@@ -373,7 +374,7 @@ export const CvTechnologyReview = ({ state, t }) => {
             catalog: state.technology.catalog,
             approvalScope,
             idle:
-              ((idle && !reviewer) || Boolean(approvalScope)) &&
+              ((idle && !scopedReview) || Boolean(approvalScope)) &&
               !needsRefresh &&
               !heldByEvidence &&
               !state.technology.dirty,

@@ -312,6 +312,7 @@ export const createCvTechnologyService = ({
         review.previousFingerprint === input.fingerprint;
       if (
         !review ||
+        (review.applicationExport && !paired) ||
         (paired && !belongsToPairedExport(review, paired)) ||
         !sameCvReviewApplication(input.application, review.application) ||
         (!replay &&

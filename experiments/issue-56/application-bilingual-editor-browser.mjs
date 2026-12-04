@@ -201,6 +201,7 @@ const verifyEditor = async (browser, flags, captureEvidence = false) => {
   const refreshAfterSave = flags.includes('--refresh-after-save');
   const replanBefore = flags.includes('--replan-before');
   const evidenceBefore = flags.includes('--evidence-before');
+  const approvalScopeBefore = flags.includes('--approval-scope-before');
   const replanAfterVacancy =
     replanBefore ||
     evidenceBefore ||
@@ -286,6 +287,11 @@ const verifyEditor = async (browser, flags, captureEvidence = false) => {
         'js/src/web/cv-technology-api.js',
         'js/src/web/cv-technology-review.js',
         'js/src/web/cv-technology-state.js',
+      ]);
+    }
+    if (approvalScopeBefore) {
+      await routePublishedWebBundle(page, '69c45bbe', [
+        'js/src/web/cv-technology-review.js',
       ]);
     }
     await controls.select();
@@ -386,6 +392,22 @@ const verifyEditor = async (browser, flags, captureEvidence = false) => {
       await phase('stopped');
     }
     await controls.close(owned);
+    if (replanAfterVacancy && approved) {
+      const selected = review.locator('[data-cv-technology-select="ru:about"]');
+      assert(await selected.isChecked());
+      assert.equal(await selected.isDisabled(), !approvalScopeBefore);
+      if (captureEvidence) {
+        await captureViewport(
+          selected,
+          page,
+          controls.screenshot(
+            'docs/screenshots/issue-56-application-paired-approval-scope',
+            'approval'
+          ),
+          approvalScopeBefore ? 'before' : 'after'
+        );
+      }
+    }
     return {
       ownerSaves: 1,
       freshExports: 1,

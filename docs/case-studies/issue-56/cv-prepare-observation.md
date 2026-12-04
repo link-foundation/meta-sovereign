@@ -265,3 +265,20 @@ browser logged a missing fixture favicon.
 [Earlier enabled Approve](../../screenshots/issue-56-application-paired-evidence/refresh-before.png) ·
 [Evidence warning before approval](../../screenshots/issue-56-application-paired-evidence/refresh-stale.png) ·
 [Updated draft after reload](../../screenshots/issue-56-application-paired-evidence/refresh-replanned.png)
+
+### Keep the rebuilt approval tied to its export
+
+Before the scope check, a standalone review request could replace the approved
+selection after the application closed. An application-bound review now requires
+its paired export even when a caller supplies the exact current fingerprint.
+The web review shows the approved selection as read-only after closing the
+application. A separately built standalone review still supports local approval.
+
+The regression reproduced HTTP 200 on the earlier revision across both Lino
+encodings, for a single application and a paused batch. The same calls now
+return HTTP 409 and leave the previously approved selection intact. Chromium
+verified the editable earlier selection and the read-only corrected selection
+at 390 px.
+
+[Editable selection after close](../../screenshots/issue-56-application-paired-approval-scope/approval-before.png) ·
+[Approved selection stays read-only](../../screenshots/issue-56-application-paired-approval-scope/approval-after.png)

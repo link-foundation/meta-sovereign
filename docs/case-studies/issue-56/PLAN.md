@@ -2457,4 +2457,5 @@ Native profile persistence follow-up:
 - [x] Reproduce the enabled Approve control with changed vacancy evidence and the unavailable read-only status command.
 - [x] Check the stored catalog and canonical vacancy spellings by draft fingerprint. Hold approval when the paired view learns that evidence changed or the draft was replaced, and keep the owner's selection visible until an explicit update.
 - [x] Verify foreground CLI and both Lino encodings, Chromium, WebKit and independent phone-width Playwright MCP. [Case study](cv-prepare-observation.md#notice-changed-vacancy-evidence-before-approval)
+- [x] Require exact paired-export provenance for rebuilt approvals after an application closes. Reproduce the earlier HTTP 200 and editable approved selection, and verify refusal in both Lino encodings and a locked selection in Chromium. [Case study](cv-prepare-observation.md#keep-the-rebuilt-approval-tied-to-its-export)
 - [ ] Verify the exact hosted revision, authenticated behavior and durable pending edits.
