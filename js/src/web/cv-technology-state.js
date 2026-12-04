@@ -63,7 +63,7 @@ export const useCvTechnologyReview = ({
           ? [...new Set([...old, id])]
           : old.filter((value) => value !== id)
       ),
-    generate: (chosen) =>
+    generate: (chosen, application) =>
       run('technology-review', async () => {
         const current = generation.current;
         if (chosen.some((item) => !item) || technology.dirty) {
@@ -72,6 +72,7 @@ export const useCvTechnologyReview = ({
         return accept(
           await api.vacancyCvTechnologyReview({
             browserSlot,
+            ...(application && { application }),
             revision: technology.catalog.revision,
             exports: chosen.map((item) => ({
               exportId: item.exportId,
@@ -81,7 +82,7 @@ export const useCvTechnologyReview = ({
           current
         );
       }),
-    save: (applicationExport) =>
+    save: (approvalScope) =>
       run('technology-review-save', async () => {
         const current = generation.current;
         return accept(
@@ -89,7 +90,7 @@ export const useCvTechnologyReview = ({
             browserSlot,
             fingerprint: review.fingerprint,
             selected,
-            ...(applicationExport && { applicationExport }),
+            ...approvalScope,
           }),
           current
         );

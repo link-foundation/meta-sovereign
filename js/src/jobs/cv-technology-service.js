@@ -13,7 +13,9 @@ import { observedVacancySpellings } from './technology-analysis.js';
 import { buildCvTechnologyReview } from './cv-technology-review.js';
 import {
   confirmedCvTechnologyReview,
+  cvReviewApplication,
   fingerprintTechnologyReview,
+  sameCvReviewApplication,
 } from './cv-technology-result.js';
 import { bilingualRefreshAfter } from './cv-watch-record.js';
 import { saveTechnologyRecord } from './technology-storage.js';
@@ -60,7 +62,13 @@ const save = async (store, review) => {
   });
   return { review };
 };
-const draft = async ({ sources, catalog, readVacancies, signal }) => {
+const draft = async ({
+  sources,
+  catalog,
+  readVacancies,
+  signal,
+  application,
+}) => {
   const observed = observedVacancySpellings({
     catalog,
     vacancies: await readVacancies(),
@@ -76,7 +84,20 @@ const draft = async ({ sources, catalog, readVacancies, signal }) => {
     status: 'draft',
     selected: [],
     createdAt: new Date().toISOString(),
+    ...(application && { application }),
   });
+};
+
+const requireApplicationSource = (evidence, sources) => {
+  if (
+    !evidence ||
+    !sources.some(
+      ({ identity }) =>
+        JSON.stringify(identity) === JSON.stringify(evidence.resume)
+    )
+  ) {
+    throw technologyFailure('conflict');
+  }
 };
 
 /** Rebuild the exact stale review while its approved pair export owns the workspace. */
@@ -136,7 +157,7 @@ export const createCvTechnologyService = ({
       return { review, ...(refreshAfter && { refreshAfter }) };
     }),
   'technology-review': (input) =>
-    write(async (signal) => {
+    write(async (signal, evidence) => {
       const browserSlot = browserName(input.browserSlot ?? 'jobs');
       const catalog = await storedTechnologyCatalog(store);
       if (input.revision !== catalog.revision) {
@@ -146,22 +167,38 @@ export const createCvTechnologyService = ({
         { store, artifactRoot },
         { ...input, browserSlot }
       );
-      const next = await draft({ sources, catalog, readVacancies, signal });
+      const application =
+        input.application === undefined
+          ? undefined
+          : cvReviewApplication(input.application);
+      if (application) {
+        requireApplicationSource(evidence, sources);
+      }
+      const next = await draft({
+        sources,
+        catalog,
+        readVacancies,
+        signal,
+        application,
+      });
       signal.throwIfAborted();
       return save(store, next);
-    }),
+    }, input),
   'technology-review-save': (input) =>
-    writeApproval(async (signal) => {
+    writeApproval(async (signal, evidence) => {
       const browserSlot = browserName(input.browserSlot ?? 'jobs');
       const { review } = await storedReview(store, { browserSlot });
       const catalog = await storedTechnologyCatalog(store);
-      const scoped = input.applicationExport !== undefined;
+      const scoped =
+        input.applicationExport !== undefined ||
+        input.application !== undefined;
       const replay =
         scoped &&
         review?.status === 'reviewed' &&
         review.previousFingerprint === input.fingerprint;
       if (
         !review ||
+        !sameCvReviewApplication(input.application, review.application) ||
         (!replay &&
           (review.fingerprint !== input.fingerprint ||
             (scoped && review.status !== 'draft'))) ||
@@ -182,6 +219,9 @@ export const createCvTechnologyService = ({
           exports: review.sources.map((source) => source.identity),
         }
       );
+      if (review.application) {
+        requireApplicationSource(evidence, sources);
+      }
       if (
         (await modelFingerprint(sources)) !==
         (await modelFingerprint(review.sources))

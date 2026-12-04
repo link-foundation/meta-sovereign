@@ -66,7 +66,7 @@ export const CvTechnologyPlanView = ({
   state,
   catalog,
   idle,
-  applicationExport,
+  approvalScope,
   t,
 }) => {
   const review = state.review;
@@ -193,7 +193,7 @@ export const CvTechnologyPlanView = ({
             !state.selected.length ||
             review.report.blockers.length > 0 ||
             review.catalog.revision !== catalog?.revision,
-          onClick: () => state.save(applicationExport),
+          onClick: () => state.save(approvalScope),
           'data-cv-technology-action': 'save',
         },
         t('cvTechnology.save')

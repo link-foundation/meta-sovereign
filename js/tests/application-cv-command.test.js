@@ -118,9 +118,17 @@ for (const batch of [false, true]) {
         const listed = last();
         assert.equal(listed.review?.fingerprint, cv.review.fingerprint);
         assert(listed.applicable.some(({ id }) => id === 'en:about'));
+        const [ru, en] = cv.review.sources.map(({ identity }) => identity);
+        yield `cv-draft ${ru.exportId} ${ru.hash} ${en.exportId} ${en.hash}`;
+        const drafted = last().review;
+        assert.equal(drafted.status, 'draft');
+        assert.equal(drafted.application.url, applicationInput.url);
+        yield `cv-approve-draft ${drafted.fingerprint} en:about,ru:about`;
+        assert.deepEqual(last().review.selected, ['en:about', 'ru:about']);
+        const approved = last().review.fingerprint;
         yield 'cv-status unrelated';
         assert.equal(last().code, 'jobs-cv-conflict');
-        yield `cv-prepare ${listed.review.fingerprint} en:about`;
+        yield `cv-prepare ${approved} en:about`;
         const { preparation } = last();
         assert.equal(preparation.state, 'awaiting-save');
         yield `cv-export-pair ${preparation.requestId}`;

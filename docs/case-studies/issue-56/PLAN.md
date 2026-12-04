@@ -2413,3 +2413,9 @@ Native profile persistence follow-up:
 - [x] Recognise English text locally for one explicitly selected exact preview at a time. Keep manual review and correction authoritative.
 - [x] Verify the actual Sources endpoint and CLI in both Lino encodings, the still-image worker on Bun and Deno, and reviewed drafts on Chromium, WebKit and phone-width Playwright MCP.
 - [ ] Verify on the hosted revision and finish authenticated provider and native acceptance. [Evidence](assignment-image-feasibility.md#recognition-in-forms-and-cli).
+
+### December 4 initial bilingual review during a HeadHunter application (HH19)
+
+- [x] Reproduce the disabled controls and the `jobs-busy` Lino response.
+- [x] Bind the draft and its local approval to the original application and verified pair. Verify CLI, both Lino encodings, Chromium, WebKit and phone-width Playwright MCP. [Case study and evidence](cv-prepare-observation.md#start-the-bilingual-review-during-the-application)
+- [ ] Check the exact hosted revision and continue scheduling, per-field replanning and authenticated HeadHunter acceptance.

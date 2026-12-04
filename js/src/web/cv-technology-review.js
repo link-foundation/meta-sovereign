@@ -3,6 +3,7 @@ import { CvTechnologyPlanView } from './cv-technology-view.js';
 import { CvPreparation } from './cv-prepare-panel.js';
 import { canStartResumeExport } from './resume-exports.js';
 import { applicationOwnsBatchReview } from './application-session.js';
+import { sameCvReviewApplication } from '../jobs/cv-technology-result.js';
 
 const el = React.createElement;
 const exportKey = ({ exportId, hash }) => `${exportId}:${hash}`;
@@ -61,6 +62,18 @@ export const CvTechnologyReview = ({ state, t }) => {
     application.resumeAliases?.state === 'review';
   const { exports, chosen, pair, needsRefresh, showRefresh } =
     selectableExports(state);
+  const applicationScope = canEditDuringApplication
+    ? { url: application.url, requestId: application.requestId }
+    : undefined;
+  const original = application?.resumeAliases?.resume;
+  const canDraft =
+    applicationScope &&
+    state.technology.catalog?.revision ===
+      application.resumeAliases.catalogRevision &&
+    chosen.some(
+      (item) =>
+        item?.hash === original?.hash && item?.exportId === original?.exportId
+    );
   const exportJob = state.resumeExports?.job;
   const refreshResult = exportJob?.reviewRefresh;
   const saved = review.preparation?.preparation;
@@ -83,6 +96,16 @@ export const CvTechnologyReview = ({ state, t }) => {
       ? exportJob.requestId
       : undefined;
   const exporting = state.resumeExports?.job?.state === 'running';
+  const reviewer = review.review?.application;
+  const approvalScope = reviewer
+    ? review.review.status === 'draft' &&
+      applicationScope &&
+      sameCvReviewApplication(reviewer, applicationScope)
+      ? { application: applicationScope }
+      : undefined
+    : applicationExport
+      ? { applicationExport }
+      : undefined;
   const canRefresh =
     canStartResumeExport(state) && review.preparation?.ready && !exporting;
   const applicationPreparation =
@@ -143,7 +166,7 @@ export const CvTechnologyReview = ({ state, t }) => {
             {
               key: 'select',
               value: chosen[index] ? exportKey(chosen[index]) : '',
-              disabled: !idle,
+              disabled: !idle && !canEditDuringApplication,
               onChange: (event) => review.choose(language, event.target.value),
               'data-cv-technology-export': language,
             },
@@ -203,12 +226,12 @@ export const CvTechnologyReview = ({ state, t }) => {
             key: 'generate',
             type: 'button',
             disabled:
-              !idle ||
+              (!idle && !canDraft) ||
               (needsRefresh && exporting) ||
               !state.technology.catalog ||
               state.technology.dirty ||
               chosen.some((item) => !item),
-            onClick: () => review.generate(chosen),
+            onClick: () => review.generate(chosen, applicationScope),
             'data-cv-technology-action': 'generate',
           },
           t('cvTechnology.generate')
@@ -233,9 +256,9 @@ export const CvTechnologyReview = ({ state, t }) => {
             key: review.review.fingerprint,
             state: review,
             catalog: state.technology.catalog,
-            applicationExport,
+            approvalScope,
             idle:
-              (idle || Boolean(applicationExport)) &&
+              ((idle && !reviewer) || Boolean(approvalScope)) &&
               !needsRefresh &&
               !state.technology.dirty,
             t,

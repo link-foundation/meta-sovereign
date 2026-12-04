@@ -7,6 +7,7 @@ import {
 
 const aliasDraft = process.argv.includes('--alias-draft');
 const existingAlias = process.argv.includes('--existing-alias');
+const initialBilingual = process.argv.includes('--initial-bilingual');
 let fixture;
 await serveNativeMcpFixture(
   async (browser) =>
@@ -15,7 +16,7 @@ await serveNativeMcpFixture(
       aliasDraft,
       workplaceAlias: process.argv.includes('--workplace-alias'),
       managedEditor: process.argv.includes('--managed-editor'),
-      bilingual: process.argv.includes('--bilingual'),
+      bilingual: initialBilingual || process.argv.includes('--bilingual'),
       rebuildPair: process.argv.includes('--rebuild'),
       cv: existingAlias ? cvWithPostgresAlias() : undefined,
     })),
@@ -39,5 +40,12 @@ await serveNativeMcpFixture(
       detached: native.counters.detached,
     };
   },
-  ({ store }) => existingAlias && seedPostgresCatalogAlias(store)
+  async ({ store }) => {
+    if (existingAlias) {
+      await seedPostgresCatalogAlias(store);
+    }
+    if (initialBilingual) {
+      await store.delete('jobs-cv-technology-review:jobs');
+    }
+  }
 );

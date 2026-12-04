@@ -61,6 +61,7 @@ export const createTechnologyService = ({
   artifactRoot,
   run,
   runApplicationReview,
+  runInitialApplicationReview,
   cvPrepare = {},
 }) => ({
   ...createCvWorkplaceReviewService({
@@ -74,11 +75,18 @@ export const createTechnologyService = ({
     store,
     artifactRoot,
     readVacancies: async () => (await storedVacancies(store)).entries,
-    write: (operation) => acknowledgedWrite(store, run, operation),
-    writeApproval: (operation, input) =>
-      input.applicationExport === undefined
+    write: (operation, input) =>
+      input.application === undefined
         ? acknowledgedWrite(store, run, operation)
-        : runApplicationReview(operation, input),
+        : runInitialApplicationReview(operation, input),
+    writeApproval: (operation, input) => {
+      if (input.application !== undefined) {
+        return runInitialApplicationReview(operation, input);
+      }
+      return input.applicationExport === undefined
+        ? acknowledgedWrite(store, run, operation)
+        : runApplicationReview(operation, input);
+    },
     read: (operation) => acknowledgedRead(store, operation),
   }),
   'technology-catalog': () =>

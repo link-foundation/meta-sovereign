@@ -37,7 +37,11 @@ import { vacancySelectionOptions } from './vacancy-selection.js';
 import { reviewVacancySearch } from './vacancy-selection-service.js';
 import { acknowledgedRead, acknowledgedWrite } from './acknowledged-store.js';
 import { createVacancyDiscovery } from './discovery.js';
-import { applicationAliasReview } from './application-alias-review.js';
+import {
+  applicationAliasEvidence,
+  applicationAliasReview,
+} from './application-alias-review.js';
+import { cvReviewApplication } from './cv-technology-result.js';
 import {
   createApplicationService,
   applicationOwned,
@@ -47,11 +51,15 @@ import {
 const owners = new WeakSet();
 // A named CV editor may overlap only with the exact source application review.
 const editors = new WeakMap();
-const workspaceOwned = (store, owner, ownsEditorSource) =>
-  owners.has(store) ||
-  (editors.has(store) && !ownsEditorSource?.(editors.get(store))) ||
-  (owner !== 'application' && applicationOwned(store)) ||
-  (owner !== 'login' && jobLoginOwned(store));
+const workspaceOwned = (store, owner, ownsEditorSource) => {
+  const editor = editors.get(store);
+  return (
+    owners.has(store) ||
+    (editor && (editor.localReview || !ownsEditorSource?.(editor))) ||
+    (owner !== 'application' && applicationOwned(store)) ||
+    (owner !== 'login' && jobLoginOwned(store))
+  );
+};
 const loginControl = ({ store, openSession, login }, run) =>
   createJobLoginService({
     store,
@@ -237,6 +245,34 @@ const createWorkspaceVacancyService = ({
       artifactRoot,
       run,
       cvPrepare,
+      runInitialApplicationReview: (operation, input) => {
+        if (input.applicationExport !== undefined) {
+          throw jobsFailure(
+            'technology-conflict',
+            'Use one application review scope.'
+          );
+        }
+        const application = cvReviewApplication(input.application);
+        const { browserSlot } = jobsBrowserOptions(input);
+        const scope = {
+          applicationUrl: application.url,
+          applicationRequestId: application.requestId,
+          browserSlot,
+          reviewKind: 'application-bilingual',
+          localReview: true,
+        };
+        return acknowledgedWrite(
+          store,
+          (task) => run(task, 'application', scope),
+          async (signal) => {
+            const evidence = await applicationAliasEvidence(
+              { store, artifactRoot: applicationArtifactRoot },
+              { ...application, browserSlot }
+            );
+            return operation(signal, evidence);
+          }
+        );
+      },
       runApplicationReview: async (operation, input) => {
         const scope = await exports.approvalScope(input);
         return acknowledgedWrite(

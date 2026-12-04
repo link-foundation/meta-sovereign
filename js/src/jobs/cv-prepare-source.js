@@ -1,4 +1,7 @@
-import { confirmedCvTechnologyReview } from './cv-technology-result.js';
+import {
+  confirmedCvTechnologyReview,
+  sameCvReviewApplication,
+} from './cv-technology-result.js';
 import { storedTechnologyCatalog } from './technology-catalog.js';
 import {
   requireFreshBilingualSources,
@@ -73,6 +76,12 @@ export const cvPrepareSource = async (
     review?.status !== 'reviewed' ||
     review.fingerprint !== input.fingerprint ||
     review.catalog.revision !== catalog.revision ||
+    (review.application &&
+      (input.reviewKind !== 'application-bilingual' ||
+        !sameCvReviewApplication(
+          review.application,
+          applicationIdentity(input)
+        ))) ||
     !review.selected.includes(input.changeId)
   ) {
     throw cvPrepareFailure('conflict');

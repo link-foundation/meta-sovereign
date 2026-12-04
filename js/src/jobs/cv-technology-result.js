@@ -5,6 +5,8 @@ import { resumeHash } from './resume-list.js';
 import { sanitizedResumeCv } from './resume-cv.js';
 import { technologyCatalog, technologyFailure } from './technology-catalog.js';
 import { buildCvTechnologyReview } from './cv-technology-review.js';
+import { assignmentVacancyUrl } from '../assignments/validation.js';
+import { resumeExportRequestId } from './resume-export-options.js';
 
 export const fingerprintTechnologyReview = async (content) => ({
   ...content,
@@ -13,6 +15,12 @@ export const fingerprintTechnologyReview = async (content) => ({
 const fail = () => {
   throw technologyFailure('unconfirmed');
 };
+export const cvReviewApplication = ({ url, requestId }) => ({
+  url: assignmentVacancyUrl(url),
+  requestId: resumeExportRequestId(requestId),
+});
+export const sameCvReviewApplication = (first, second) =>
+  first?.url === second?.url && first?.requestId === second?.requestId;
 const reviewShape = (review) => {
   if (
     !review ||
@@ -151,6 +159,15 @@ export const confirmedCvTechnologyReview = async (value, input) => {
   }
   review.sources.forEach((source, index) => sourceShape(source, input, index));
   evidenceShape(review);
+  if (
+    (review.application !== undefined &&
+      JSON.stringify(cvReviewApplication(review.application)) !==
+        JSON.stringify(review.application)) ||
+    (input?.application !== undefined &&
+      !sameCvReviewApplication(input.application, review.application))
+  ) {
+    fail();
+  }
   const report = buildCvTechnologyReview(review);
   if (
     (await modelFingerprint(report)) !== (await modelFingerprint(review.report))

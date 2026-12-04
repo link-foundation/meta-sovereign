@@ -2,6 +2,7 @@ import React from 'react';
 import { cvTechnologyFieldLabel } from './cv-technology-view.js';
 import { HH_ALIAS_EDITOR_SLOT } from '../jobs/cv-prepare-record.js';
 import { applicationBilingualChange } from '../jobs/cv-application-evidence.js';
+import { sameCvReviewApplication } from '../jobs/cv-technology-result.js';
 
 const el = React.createElement;
 const cancelledPreparation = (state) =>
@@ -129,7 +130,10 @@ export const CvPreparation = ({
     observeSave: observeSave || openEditor,
     ...(application && { reviewKind: 'application-bilingual', application }),
   };
-  const saved = review?.status === 'reviewed';
+  const saved =
+    review?.status === 'reviewed' &&
+    (!review.application ||
+      sameCvReviewApplication(review.application, application));
   const changes = saved
     ? review.report.changes.filter(
         (change) =>

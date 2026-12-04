@@ -91,3 +91,23 @@ At the foreground batch prompt, run `status` to display the active vacancy and t
 Run `node --test --test-concurrency=1 js/tests/application-cv-command.test.js js/tests/cv-technology-freshness.test.js`. Both Lino encodings reproduce the former busy response, refuse export during a running batch, refuse resume during paired export, and recover the same paused vacancy after local approval. The foreground regression exercises a simulated Save and paired export through the same command prompt with zero application submissions. Node and Deno passed 33 focused tests each.
 
 Run `node experiments/issue-56/application-bilingual-editor-browser.mjs --batch` with `RUN_BROWSER_E2E=1`. Chromium and Playwright MCP verified one native Save, one verification read, two staged paired receipts, and recovered local approval with the batch still paused. The native application recorded zero clicks during the review. The previous published bundle displays disabled preparation controls even when the owner has paused the batch. [Earlier disabled controls](../../screenshots/issue-56-batch-cv-review/batch-before.png) · [Dedicated editor awaiting Save](../../screenshots/issue-56-batch-cv-review/batch-awaiting.png) · [Approval recovered at 390 px](../../screenshots/issue-56-batch-cv-review/batch-approved.png)
+
+## Start the bilingual review during the application
+
+The earlier CV workspace disabled both export selectors and the build action while a HeadHunter application was open. Both request encodings returned `jobs-busy` for the same operation. The CV workspace and foreground CLI now create a local draft from two selected saved exports while the originating application remains open. A paused batch can use the same commands for the vacancy it currently owns.
+
+The pair must contain the exact English or Russian export recorded in the application's alias evidence. A different export of the same résumé is refused. The local selection and its fingerprint belong to that application request. Approve the selection explicitly before opening a native draft. Native Save and its verified readback remain separate owner actions.
+
+In the CV workspace, start a HeadHunter application with a résumé-specific search URL, choose the saved Russian and English exports, and use **Build local review**. Select the intended changes and save the local review. The case study uses an isolated HeadHunter fixture.
+
+```sh
+node --test --test-concurrency=1 js/tests/application-bilingual-draft.test.js js/tests/application-cv-command.test.js js/tests/cv-technology-freshness.test.js
+RUN_BROWSER_E2E=1 E2E_BROWSER=chromium node experiments/issue-56/application-bilingual-draft-browser.mjs /tmp/bilingual-before --before
+RUN_BROWSER_E2E=1 E2E_BROWSER=chromium node experiments/issue-56/application-bilingual-draft-browser.mjs /tmp/bilingual-after
+```
+
+In the foreground prompt, use `cv-draft <ru-export-id> <ru-hash> <en-export-id> <en-hash>` and then `cv-approve-draft <review-fingerprint> <change-id>[,<change-id>...]`. The focused command tests cover both single applications and paused batches, including the later Save and paired rebuild in the fixture. Chromium and WebKit kept the selection after reload. The independent 390 px Playwright run recorded zero provider clicks, editor attachments, native saves or export reads for local review. Application-driven scheduling and authenticated HeadHunter remain open. [Run and source archive](data/application-bilingual-draft.tar.gz) · [SHA-256 manifest](data/application-bilingual-draft.tar.sha256.json)
+
+| Earlier read-only controls                                                                                                           | Explicit pair ready for review                                                                                                  |
+| ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| ![Both exports and the build action are disabled](../../screenshots/issue-56-application-bilingual-draft/bilingual-draft-before.png) | ![The selected pair enables the build action](../../screenshots/issue-56-application-bilingual-draft/bilingual-draft-ready.png) |

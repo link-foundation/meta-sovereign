@@ -1,10 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import { applicationBilingualChange } from '../jobs/cv-application-evidence.js';
+import { sameCvReviewApplication } from '../jobs/cv-technology-result.js';
 import { cvPrepareFailure } from '../jobs/cv-prepare-record.js';
 import { jobsFailure } from '../jobs/options.js';
 
 export const APPLICATION_CV_COMMANDS = [
   'cv-review',
+  'cv-draft <ru-export-id> <ru-hash> <en-export-id> <en-hash>',
+  'cv-approve-draft <review-fingerprint> <change-id>[,<change-id>...]',
   'cv-prepare <review-fingerprint> <change-id> [record-id]',
   'cv-status <preparation-id>',
   'cv-stop <preparation-id>',
@@ -25,6 +28,8 @@ const exportConflict = () =>
 const applicableChanges = ({ review, refreshAfter }, receipt) => {
   const { active, testMode, collectVacancies, resumeAliases } = receipt;
   return review?.status === 'reviewed' &&
+    (!review.application ||
+      sameCvReviewApplication(review.application, receipt)) &&
     !refreshAfter &&
     active &&
     !testMode &&
@@ -80,6 +85,33 @@ export const applicationCvControl = (service) => {
         const record = await readReview(receipt);
         return { ...record, applicable: applicableChanges(record, receipt) };
       },
+    ],
+    'cv-draft': [
+      4,
+      4,
+      async ([ruId, ruHash, enId, enHash], { url, requestId, browserSlot }) => {
+        const { revision } = await service['technology-catalog']();
+        return service['technology-review']({
+          browserSlot,
+          revision,
+          application: { url, requestId },
+          exports: [
+            { exportId: ruId, hash: ruHash },
+            { exportId: enId, hash: enHash },
+          ],
+        });
+      },
+    ],
+    'cv-approve-draft': [
+      2,
+      2,
+      ([fingerprint, selected], { url, requestId, browserSlot }) =>
+        service['technology-review-save']({
+          browserSlot,
+          application: { url, requestId },
+          fingerprint,
+          selected: selected.split(','),
+        }),
     ],
     'cv-prepare': [
       2,
@@ -176,13 +208,16 @@ export const applicationCvControl = (service) => {
     if (!action.startsWith('cv-')) {
       return null;
     }
-    const [name, ...args] = action.split(/\s+/u, 5);
+    if (action.length > 16000) {
+      throw jobsFailure('application-command', 'Use a listed CV command.');
+    }
+    const [name, ...args] = action.split(/\s+/u, 6);
     const handler = Object.hasOwn(handlers, name) && handlers[name];
     if (!handler) {
       return null;
     }
     const [min, max, invoke] = handler;
-    if (args.length < min || args.length > max || action.length > 16000) {
+    if (args.length < min || args.length > max) {
       throw jobsFailure('application-command', 'Use a listed CV command.');
     }
     return invoke(args, receipt);
