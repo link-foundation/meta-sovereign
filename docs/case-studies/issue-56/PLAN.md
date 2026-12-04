@@ -2356,3 +2356,10 @@ Native profile persistence follow-up:
 - [x] Allow adaptive reloads only while the same exact discovery search remains continuously blank. Preserve acknowledged expiry, Stop, report bounds, and the foreground Search entry point.
 - [x] Verify focused runtime checks, the Chromium and WebKit discovery receipt, and an independent Playwright MCP browser. [Reproduction and evidence](vacancy-search-adaptive-backoff.md).
 - [ ] Verify exact hosted workflows and authenticated HeadHunter parity.
+
+### Acknowledged Forms closure during list refresh (QA24)
+
+- [x] Preserve the hosted WebKit timeout and reproduce the visible open slot by holding the session list request after a real Close acknowledgement.
+- [x] Remove the acknowledged session and free its controls while refreshing the list in the background. Keep actual close failures reviewable.
+- [x] Verify the focused Chromium and WebKit scan scenario, both owned windows on a phone-width Playwright MCP check, and zero submissions. [Reproduction and screenshots](assignment-source.md#show-confirmed-closure-during-a-slow-refresh).
+- [ ] Verify the exact hosted revision and complete the remaining QA24 criteria.

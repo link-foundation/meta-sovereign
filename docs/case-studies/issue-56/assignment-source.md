@@ -226,3 +226,21 @@ RUN_BROWSER_E2E=1 FORMS_ASSIGNMENT_SCAN_ONLY=1 E2E_BROWSER=chromium node js/test
 ![After, the private draft lists the reviewed PDF scan](../../screenshots/issue-56-assignment-scan-after.png)
 
 Node, Deno and Bun each pass 44 focused checks covering the original reader, scan refusal and provenance, private CLI transcription, both Lino encodings and restoration. The Chromium and WebKit visual-instructions group records two refusals, one model call, four closed source reads and zero submissions per scenario. Independent Playwright MCP verifies the disabled draft control, resolved PDF and zero horizontal overflow at 390 pixels. It reports no page exceptions, a cache-write error during reload and a missing favicon. The fixture records two closed source sessions, one model call and zero external writes. QA24 still requires more scanned formats, automatic recognition, native notification verification and authenticated provider acceptance. [CLI guide](../../ASSIGNMENT-PUBLICATION.md) · [Regression](../../../js/tests/helpers/e2e-assignment-image.mjs) · [Tests and source snapshot](data/assignment-scan-review.tar.gz) · [File hashes](data/assignment-scan-review.tar.sha256.json)
+
+### Show confirmed closure during a slow refresh
+
+The earlier hosted macOS WebKit visual-instructions group timed out while closing the scan review. The captured view still shows the open slot and disabled controls. The web client received the Close response and awaited a second request for the session list before updating the view. A routed fixture holds that list request after a real `closed` response. On parent `4194ac2c`, the open card remains and the focused regression times out. [Hosted WebKit job, `FAIL` in `forms-assignment-visual-instructions`](https://github.com/link-foundation/meta-sovereign/actions/runs/47259475540/job/144797546277).
+
+After the acknowledged close, the view removes the selected session and enables **Open for review** while the existing list refresh runs in the background. The same browser test still requires actual disposal of the owned review browser and zero form submissions. The existing session test verifies that a refused Close keeps the owner’s card and form report, then closes two separate slots without closing the second slot early.
+
+Chromium and WebKit pass the focused regression, with four drained source reads and zero submissions each. Independent Playwright MCP holds the refresh at phone width, confirms two successful Open and two successful Close responses, and leaves only the second slot active until its separate close. Both fixture windows drain without external writes or submissions. [Logs and source snapshot](data/assignment-scan-close.tar.gz) · [File hashes](data/assignment-scan-close.tar.sha256.json)
+
+```sh
+RUN_BROWSER_E2E=1 FORMS_ASSIGNMENT_SCAN_ONLY=1 E2E_BROWSER=webkit node js/tests/e2e-forms-reader-browser.mjs
+```
+
+![Hosted WebKit showed the occupied slot after Close](../../screenshots/issue-56-assignment-scan-close-before.png)
+
+![The acknowledged close clears the slot with the refresh still pending](../../screenshots/issue-56-assignment-scan-close-after.png)
+
+![The other review slot remains active at phone width](../../screenshots/issue-56-assignment-scan-close-phone.png)

@@ -74,7 +74,16 @@ const useReviewControls = ({ api, setBusy, onReport }) => {
       } else if (['Read', 'History'].includes(action)) {
         onReport(result);
       } else if (action === 'Close') {
+        setListing(
+          (current) =>
+            current && {
+              ...current,
+              sessions: current.sessions.filter(({ id }) => id !== body.id),
+            }
+        );
         refreshFormAttention();
+        setProbe((n) => n + 1);
+        return;
       }
       const value = await api.formsReviews();
       if (validList(value)) {

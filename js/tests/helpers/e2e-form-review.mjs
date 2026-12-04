@@ -90,7 +90,11 @@ export const formControlValues = (page) =>
 export const closeFormReview = async (page, until, message) => {
   const pending = responseFor(page, 'close');
   await page.locator('[data-review-action="close"]').click();
-  await decoded(await pending);
+  const result = await decoded(await pending);
+  assert(
+    result.ok && result.state === 'closed',
+    `close acknowledged (${result.code ?? result.state})`
+  );
   await until(
     async () => (await page.locator('[data-form-review]').count()) === 0,
     message

@@ -1435,3 +1435,6 @@ Count each observation once per vacancy (issue #56, HH03 and HH04).
 Review a linked static WebP or GIF assignment image from Forms, the CLI and both
 Lino encodings. Bind the transcription to the captured image and resolved
 source (issue #56, QA24).
+
+Show confirmed Forms browser closure and free the review slot while the
+background session list refreshes (issue #56).

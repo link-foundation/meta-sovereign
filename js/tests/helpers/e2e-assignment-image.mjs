@@ -28,6 +28,44 @@ const click = async (page, button, action) => {
   return decoded(await pending);
 };
 
+const closeScanReview = async (page, until) => {
+  const release = Promise.withResolvers();
+  let refreshing = false;
+  const matchesListing = (url) => url.pathname === '/api/forms/sessions';
+  const holdListing = async (route) => {
+    refreshing = true;
+    await release.promise;
+    await route.continue();
+  };
+  await page.route(matchesListing, holdListing);
+  try {
+    await closeFormReview(
+      page,
+      until,
+      'acknowledged scan close clears the card before list refresh'
+    );
+    assert(
+      await page.locator('[data-action="open-form-review"]').isEnabled(),
+      'the slot can reopen before the list refresh completes'
+    );
+    await until(() => refreshing, 'background session list refresh requested');
+    if (process.env.FORMS_SCAN_CLOSE_SCREENSHOT === '1') {
+      await capture(
+        page,
+        page.locator('[data-form-reviews]'),
+        'scan-close',
+        'after'
+      );
+    }
+    console.log(
+      '[assignment-scan-close] acknowledged close cleared the card while the list was pending'
+    );
+  } finally {
+    release.resolve();
+    await page.unroute(matchesListing, holdListing);
+  }
+};
+
 const images = {
   image: {
     type: 'image/png',
@@ -243,8 +281,15 @@ const verifyImage = async (
         submissions: 0,
       })
     );
+  } catch (error) {
+    console.error(`[assignment-${format}] ${error.message}`);
+    throw error;
   } finally {
-    await closeFormReview(page, until, 'image assignment review closed');
+    if (format === 'scan' && !before) {
+      await closeScanReview(page, until);
+    } else {
+      await closeFormReview(page, until, 'image assignment review closed');
+    }
     assert(owner.closed, 'the owned form browser closes');
   }
 };
