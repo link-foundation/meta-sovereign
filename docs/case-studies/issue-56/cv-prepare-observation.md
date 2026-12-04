@@ -533,3 +533,33 @@ reload. That run logged one transient asset cache-write error on loopback.
 [New draft awaiting approval](../../screenshots/issue-56-cv-technology-evidence/new-draft-awaits-owner-approval.png)
 
 [Vacancy-triggered audits in the pinned requirements](https://github.com/konard/hh-job-application-automation/blob/fa0991b8c2d0896fb3b4be6c69947f0590094b15/docs/requirements/experience-sync.md#L25-L31)
+
+## Rebuild a standalone pair after an owner Save
+
+Open the dedicated editor from an approved standalone bilingual CV review. The
+earlier screen lets the owner observe Save but gives them no way to arm the
+paired refresh. The Chromium fixture reproduces the missing control with
+`experiments/issue-56/cv-standalone-save-refresh-browser.mjs --before` against
+the earlier web bundle.
+
+Enable the refresh before preparing a selected CV change. The owner can revise
+the native draft or cancel it. A cancellation leaves the approved review in
+place. The paired export starts after the exact owner Save is verified and the
+editor releases. It rereads both original résumé identities and builds a new
+draft with an empty selection. The new draft retains the owner's revision. The
+same preparation and export receipts remain available after reload.
+
+The foreground command supports `vacancies-cv-prepare --observe-save
+--fingerprint=<review> --change-id=en:about --refresh-export-id=<request>`. It
+stays open through the paired export and reports the rebuilt review in the
+export receipt. Both Lino encodings can follow the same request IDs.
+
+The focused Node run passed 73 tests. Chromium and WebKit verified cancellation,
+a single owner Save, recovery and an empty selection at 390 px. The separate
+Playwright MCP run verified zero paired reads before Save, one Save, one paired
+read after release and retention of the owner's revision. It logged a missing
+fixture favicon and a transient loopback asset cache-write error.
+
+[Earlier standalone editor controls](../../screenshots/issue-56-cv-standalone-save-refresh/earlier-standalone-preparation.png) ·
+[Paired refresh armed](../../screenshots/issue-56-cv-standalone-save-refresh/refresh-armed-before-save.png) ·
+[New draft after the owner Save](../../screenshots/issue-56-cv-standalone-save-refresh/fresh-draft-after-owner-save.png)

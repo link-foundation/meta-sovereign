@@ -2,6 +2,8 @@
 
 Current acceptance: **88 of 118 criteria verified; 30 remain unchecked**.
 
+[Standalone bilingual refresh](cv-prepare-observation.md#rebuild-a-standalone-pair-after-an-owner-save) waits for the exact owner Save and editor release, reads both saved CVs and preserves the owner's revision in a new draft with an empty selection. The CLI reports the completed export, and the web client recovers the receipt after reload. HH19 and HH20 still require independent background scheduling and authenticated verification.
+
 [Vacancy spellings supported by workplace evidence](application-workplace-alias.md) can enter an exact About review even when the technology appears only in the résumé’s job descriptions or skills. The draft keeps the biography and existing categories, and verifies the owner’s Save in a fresh native export. HH19 and HH20 still require authenticated verification and full application-driven orchestration.
 
 [Recruiter panels after delivery](application-recruiter-panel.md) hold the paced batch and its separate letter actions while the native recruiter panel is open or its state is uncertain. A Chromium fixture verifies the owner reply survives reload and the batch completes after the owner dismisses the panel. HH08 and HH10 remain open for the rest of the inline chat workflow and authenticated verification.

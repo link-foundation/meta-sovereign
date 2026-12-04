@@ -146,7 +146,14 @@ export const CvTechnologyReview = ({ state, t }) => {
     saved.providerSaved &&
     saved.applicationRequestId === application?.requestId &&
     saved.applicationUrl === application?.url;
-  const queuedExport = scopedSave && saved.refreshExport;
+  const standaloneSave =
+    saved?.providerSaved &&
+    saved.reviewKind === undefined &&
+    (saved.fingerprint === review.review?.fingerprint ||
+      saved.fingerprint === review.review?.replannedFrom ||
+      (saved.refreshExportId &&
+        saved.refreshExportId === exportJob?.requestId));
+  const queuedExport = (scopedSave || standaloneSave) && saved.refreshExport;
   const showRefreshResult =
     refreshResult?.state === 'rebuilt'
       ? replanned || refreshResult.fingerprint === review.review?.fingerprint

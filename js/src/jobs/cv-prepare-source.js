@@ -82,6 +82,9 @@ export const cvPrepareSource = async (
     review?.status !== 'reviewed' ||
     review.fingerprint !== input.fingerprint ||
     review.catalog.revision !== catalog.revision ||
+    (input.refreshExportId &&
+      !input.reviewKind &&
+      (review.application || review.applicationExport)) ||
     (review.application &&
       (input.reviewKind !== 'application-bilingual' ||
         !sameCvReviewApplication(

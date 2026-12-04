@@ -155,17 +155,20 @@ export const CvPreparation = ({
   const [limit, setLimit] = React.useState(10);
   const [observeSave, setObserveSave] = React.useState(false);
   const [useDedicatedEditor, setUseDedicatedEditor] = React.useState(false);
-  const [refreshApplication, setRefreshApplication] = React.useState(null);
+  const [refreshScope, setRefreshScope] = React.useState(null);
   const openEditor =
     (useDedicatedEditor || Boolean(application)) &&
     state.browserSlot !== HH_ALIAS_EDITOR_SLOT;
+  const watchingSave = observeSave || openEditor;
   const editor = {
     openEditor,
-    observeSave: observeSave || openEditor,
+    observeSave: watchingSave,
     ...(application && { reviewKind: 'application-bilingual', application }),
-    ...(application &&
-      refreshApplication &&
-      sameCvReviewApplication(refreshApplication, application) && {
+    ...(watchingSave &&
+      (application
+        ? sameCvReviewApplication(refreshScope, application)
+        : !review?.applicationExport &&
+          refreshScope === review?.fingerprint) && {
         refreshAfterSave: true,
       }),
   };
@@ -271,7 +274,9 @@ export const CvPreparation = ({
             el('span', { key: 'label' }, t('cvPrepare.observeSave')),
           ])
         : null,
-      application && changes.length
+      editor.observeSave &&
+      changes.length &&
+      (application || !review?.applicationExport)
         ? el('label', { key: 'refresh-after-save' }, [
             el('input', {
               key: 'checkbox',
@@ -280,8 +285,10 @@ export const CvPreparation = ({
               disabled: !editable || !state.ready,
               'data-cv-prepare-refresh-after-save': true,
               onChange: (event) =>
-                setRefreshApplication(
-                  event.target.checked ? application : null
+                setRefreshScope(
+                  event.target.checked
+                    ? (application ?? review.fingerprint)
+                    : null
                 ),
             }),
             el('span', { key: 'label' }, t('cvPrepare.refreshAfterSave')),

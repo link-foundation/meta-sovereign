@@ -181,7 +181,7 @@ const requireApplicationSource = (evidence, sources) => {
 /** Rebuild the exact stale review while its approved pair export owns the workspace. */
 export const prepareBilingualReviewRefresh = async (
   { store, artifactRoot, readVacancies },
-  { browserSlot, resumes, refreshReview },
+  { browserSlot, resumes, refreshReview, applicationPreparation },
   signal
 ) => {
   const { review } = await storedBilingualCvReview(store, { browserSlot });
@@ -208,7 +208,16 @@ export const prepareBilingualReviewRefresh = async (
       readVacancies,
       signal
     );
-    const next = await draft({ sources, catalog, observed, signal });
+    const next = await draft({
+      sources,
+      catalog,
+      observed,
+      signal,
+      replannedFrom:
+        !applicationPreparation && standaloneReview(review)
+          ? refreshReview
+          : undefined,
+    });
     const current = await storedBilingualCvReview(store, { browserSlot });
     if (current.review?.fingerprint !== refreshReview) {
       throw technologyFailure('conflict');

@@ -54,6 +54,204 @@ const recordSave = async (fixture, source, browserSlot = 'jobs') => {
   });
 };
 
+const standaloneSaveRefreshFixture = async (t) => {
+  const ownerSave = gate();
+  const f = await cvPrepareFixture({
+    observeSave: async ({ change, signal, update }) => {
+      await update({ state: 'awaiting-save' });
+      signal.addEventListener('abort', ownerSave.resolve, { once: true });
+      try {
+        await ownerSave.promise;
+      } finally {
+        signal.removeEventListener('abort', ownerSave.resolve);
+      }
+      signal.throwIfAborted();
+      const source = f.review.sources.find(
+        ({ identity }) => identity.hash === change.hash
+      );
+      await recordSave(f, source);
+      return {
+        state: 'saved',
+        ownerSave: {
+          savedAt,
+          proposalRetained: false,
+          exports: [{ hash: change.hash, sha256: source.identity.sha256 }],
+        },
+      };
+    },
+  });
+  t.after(f.close);
+  f.prepare(({ withPrepared }) => withPrepared({ raw: { kind: 'about' } }));
+  let reads = 0;
+  const readResumeExports = async (options, progress) => {
+    reads++;
+    assert.equal(f.calls.detached, 1);
+    assert.deepEqual(
+      options.resumes,
+      f.review.sources.map(({ identity }) => identity.hash)
+    );
+    await progress({ total: 2 });
+    for (const { identity, cv } of f.review.sources) {
+      await progress({
+        result: await saveFreshReviewExport(f, identity.hash, {
+          ...cv,
+          about:
+            identity.language === 'en'
+              ? 'Owner retained their revised biography.'
+              : cv.about,
+        }),
+      });
+    }
+  };
+  const input = {
+    ...f.input,
+    observeSave: true,
+    refreshExportId: 'standalone-owner-save-export',
+  };
+  const options = {
+    artifactRoot: f.artifactRoot,
+    cvPrepare: f.cvPrepare,
+    readResumeExports,
+  };
+  return { f, input, ownerSave, options, reads: () => reads };
+};
+
+test(
+  'standalone refresh waits for a verified owner Save and editor release before rebuilding its exact pair',
+  { timeout: 5000 },
+  async (t) => {
+    const { f, input, ownerSave, options, reads } =
+      await standaloneSaveRefreshFixture(t);
+    const service = createVacancyService({ store: f.store, ...options });
+    t.after(() => service.stop());
+    const armed = await service['cv-prepare'](input);
+    assert.equal(armed.preparation.state, 'awaiting-save');
+    assert.equal(reads(), 0);
+    ownerSave.resolve();
+    const saved = await service['cv-prepare-drain'](input);
+    assert.equal(saved.preparation.providerSaved, true);
+    assert.deepEqual(saved.preparation.refreshExport, { state: 'started' });
+    const exported = await service['resume-export-drain']({
+      requestId: input.refreshExportId,
+    });
+    assert.equal(exported.state, 'completed');
+    assert.equal(exported.reviewRefresh.state, 'rebuilt');
+    const { review } = await service['technology-review-stored']({
+      browserSlot: 'jobs',
+    });
+    assert.equal(review.fingerprint, exported.reviewRefresh.fingerprint);
+    assert.deepEqual(review.selected, []);
+    assert.equal(
+      review.sources.find(({ cv }) => cv.language === 'en').cv.about,
+      'Owner retained their revised biography.'
+    );
+    assert.deepEqual(await service['cv-prepare'](input), saved);
+    assert.equal(reads(), 1);
+  }
+);
+
+test(
+  'the standalone CV command waits for the refreshed pair before exiting',
+  { timeout: 5000 },
+  async (t) => {
+    const { f, input, ownerSave, options, reads } =
+      await standaloneSaveRefreshFixture(t);
+    const cli = createVacancyCommands({
+      openStore: async () => ({ ...f.store, close: async () => {} }),
+      ...options,
+    });
+    const output = [];
+    const code = await cli['vacancies-cv-prepare'](
+      {
+        'request-id': input.requestId,
+        fingerprint: input.fingerprint,
+        'change-id': input.changeId,
+        'browser-slot': input.browserSlot,
+        'observe-save': true,
+        'refresh-export-id': input.refreshExportId,
+      },
+      (wire) => {
+        const receipt = decodeWire(wire, LINO_TEXT);
+        output.push(receipt);
+        if (receipt.preparation.state === 'awaiting-save') {
+          assert.equal(reads(), 0);
+          ownerSave.resolve();
+        }
+      }
+    );
+    assert.equal(code, 0);
+    assert.deepEqual(
+      output.map(({ preparation }) => preparation.state),
+      ['awaiting-save', 'saved']
+    );
+    assert.equal(output[1].exportJob.requestId, input.refreshExportId);
+    assert.equal(output[1].exportJob.reviewRefresh.state, 'rebuilt');
+    assert.equal(reads(), 1);
+  }
+);
+
+for (const type of [LINO_TEXT, LINO_BINARY]) {
+  test(
+    `standalone preparation carries the exact post-Save refresh in ${type}`,
+    { timeout: 5000 },
+    async (t) => {
+      const { f, input, ownerSave, options, reads } =
+        await standaloneSaveRefreshFixture(t);
+      await withRoutes(
+        async (base) => {
+          const refusal = await wirePost(
+            base,
+            'cv-prepare',
+            { ...input, observeSave: false },
+            type
+          );
+          assert.equal(refusal.status, 400);
+          assert.equal(f.calls.attached, 0);
+          const armed = await wirePost(base, 'cv-prepare', input, type);
+          assert.equal(armed.status, 200);
+          assert.equal(armed.value.preparation.state, 'awaiting-save');
+          assert.equal(reads(), 0);
+          ownerSave.resolve();
+          const status = async (operation, query) => {
+            const response = await fetch(
+              `${base}/api/vacancies/${operation}?${new URLSearchParams(query)}`,
+              { headers: { accept: type } }
+            );
+            assert.equal(response.status, 200);
+            return decodeWire(await response.arrayBuffer(), type);
+          };
+          let receipt;
+          for (let attempt = 0; attempt < 50; attempt++) {
+            receipt = await status('cv-prepare-status', {
+              browserSlot: input.browserSlot,
+              requestId: input.requestId,
+            });
+            if (receipt.preparation.refreshExport?.state === 'started') {
+              break;
+            }
+            await delay(20);
+          }
+          assert.equal(receipt.preparation.providerSaved, true);
+          assert.equal(receipt.preparation.refreshExport.state, 'started');
+          let exportJob;
+          for (let attempt = 0; attempt < 50; attempt++) {
+            exportJob = await status('resume-export-status', {
+              requestId: input.refreshExportId,
+            });
+            if (exportJob.state !== 'running') {
+              break;
+            }
+            await delay(20);
+          }
+          assert.equal(exportJob.reviewRefresh.state, 'rebuilt');
+          assert.equal(reads(), 1);
+        },
+        { store: f.store, service: options }
+      );
+    }
+  );
+}
+
 for (const [type, inBatch] of [
   [LINO_TEXT, false],
   [LINO_BINARY, false],

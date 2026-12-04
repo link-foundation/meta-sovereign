@@ -180,7 +180,9 @@ const createWorkspaceVacancyService = ({
         {
           requestId: record.refreshExportId,
           browserSlot: record.browserSlot,
-          applicationPreparation: record.requestId,
+          ...(record.reviewKind === 'application-bilingual' && {
+            applicationPreparation: record.requestId,
+          }),
           refreshReview: record.fingerprint,
           resumes: review.sources.map(({ identity }) => identity.hash),
           formats: ['html'],
@@ -323,6 +325,7 @@ const createWorkspaceVacancyService = ({
     },
     'resume-export': exports.start,
     'resume-export-status': exports.status,
+    'resume-export-drain': exports.drain,
     'resume-export-cancel': exports.cancel,
     'resume-exports-stored': () => storedResumeExports(store),
     'resume-export-file': (input) =>

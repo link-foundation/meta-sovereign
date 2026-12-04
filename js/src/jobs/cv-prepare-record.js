@@ -49,7 +49,6 @@ const applicationReviewOptions = (input) => {
     if (
       input.applicationUrl !== undefined ||
       input.applicationRequestId !== undefined ||
-      input.refreshExportId !== undefined ||
       (input.editorBrowserSlot !== undefined && input.openEditor !== true)
     ) {
       throw cvPrepareFailure('options');
@@ -58,7 +57,6 @@ const applicationReviewOptions = (input) => {
   }
   if (
     input.observeSave !== true ||
-    (!bilingual && input.refreshExportId !== undefined) ||
     (bilingual
       ? input.openEditor !== true
       : !input.changeId?.endsWith(':about'))
@@ -69,9 +67,6 @@ const applicationReviewOptions = (input) => {
     reviewKind: input.reviewKind,
     applicationUrl: assignmentVacancyUrl(input.applicationUrl),
     applicationRequestId: resumeExportRequestId(input.applicationRequestId),
-    ...(input.refreshExportId !== undefined && {
-      refreshExportId: resumeExportRequestId(input.refreshExportId),
-    }),
   };
 };
 export const cvPrepareOptions = (input, { stored = false } = {}) => {
@@ -89,6 +84,10 @@ export const cvPrepareOptions = (input, { stored = false } = {}) => {
     (input.observeExisting !== undefined &&
       typeof input.observeExisting !== 'boolean') ||
     (input.observeExisting === true && input.observeSave !== true) ||
+    (input.refreshExportId !== undefined &&
+      (input.observeSave !== true ||
+        (input.reviewKind !== undefined &&
+          input.reviewKind !== 'application-bilingual'))) ||
     (input.openEditor === true && input.observeSave !== true) ||
     (input.reviewKind !== undefined &&
       !workplace &&
@@ -112,6 +111,9 @@ export const cvPrepareOptions = (input, { stored = false } = {}) => {
     changeId: input.changeId,
     ...(workplace ? { reviewKind: 'workplace' } : {}),
     ...applicationReviewOptions(input),
+    ...(input.refreshExportId !== undefined && {
+      refreshExportId: resumeExportRequestId(input.refreshExportId),
+    }),
     ...editorOptions(input),
     ...(input.observeSave ? { observeSave: true } : {}),
     ...(input.observeExisting ? { observeExisting: true } : {}),

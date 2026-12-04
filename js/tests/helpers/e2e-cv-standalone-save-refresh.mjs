@@ -1,0 +1,85 @@
+import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
+import { cvPrepareBrowserFixture } from '../../../experiments/issue-56/cv-prepare-browser-fixture.mjs';
+
+export const verifyStandaloneCvSaveRefresh = async (
+  browser,
+  { before = false, screenshots } = {}
+) => {
+  const f = await cvPrepareBrowserFixture(browser, {
+    refreshPair: true,
+    managedEditor: true,
+  });
+  const { page, provider } = f;
+  const review = page.locator('[data-cv-technology-review]');
+  const panel = review.locator('[data-cv-preparation]');
+  const prepare = panel.locator('[data-cv-prepare-change="en:about"]');
+  const arm = panel.locator('[data-cv-prepare-refresh-after-save]');
+  const receipt = review.locator(
+    '[data-cv-technology-action="refresh-receipt"]'
+  );
+  const state = (value) =>
+    panel.locator(`[data-cv-preparation-state="${value}"]`);
+  const shot = async (target, name) => {
+    if (screenshots) {
+      await mkdir(screenshots, { recursive: true });
+      await target.evaluate((node) =>
+        node.scrollIntoView({ block: 'center', behavior: 'instant' })
+      );
+      await page.screenshot({ path: join(screenshots, `${name}.png`) });
+    }
+  };
+  try {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`${f.base}/#/cv`);
+    const dedicated = panel.locator('[data-cv-prepare-open-editor]');
+    await dedicated.check();
+    if (before) {
+      await shot(dedicated, 'earlier-standalone-preparation');
+      assert.equal(await arm.count(), 1, 'Expected paired refresh before Save');
+      return;
+    }
+    await arm.check();
+    await shot(arm, 'refresh-armed-before-save');
+    await prepare.click();
+    await state('awaiting-save').waitFor();
+    assert.equal(f.pairReads.length, 0);
+    await provider.locator('[data-qa="resume-partial-edit-cancel"]').click();
+    await state('owner-cancelled').waitFor();
+    assert.equal(f.pairReads.length, 0);
+    await f.open();
+    await prepare.click();
+    await state('awaiting-save').waitFor();
+    const ownerAbout = `${f.change.after}\nOwner reviewed this biography.`;
+    await provider.locator('textarea').fill(ownerAbout);
+    assert.equal(f.pairReads.length, 0);
+    await provider.locator('[data-qa="resume-partial-edit-save"]').click();
+    await state('saved').waitFor();
+    await receipt.waitFor();
+    await page.reload();
+    await receipt.click();
+    const rebuilt = review.locator(
+      '[data-cv-technology-refresh-result="rebuilt"]'
+    );
+    await rebuilt.waitFor();
+    const { review: next } = await f.runtimeStore.get(
+      'jobs-cv-technology-review:jobs'
+    );
+    assert.equal(next.status, 'draft');
+    assert.deepEqual(next.selected, []);
+    assert.equal(next.replannedFrom, f.data.review.fingerprint);
+    assert.equal(
+      next.sources.find(({ cv }) => cv.language === 'en').cv.about,
+      ownerAbout
+    );
+    assert.equal(f.pairReads.length, 1);
+    assert.equal(f.counters.attached, f.counters.detached);
+    assert.equal(await provider.evaluate(() => globalThis.fixtureSaves), 1);
+    assert.deepEqual(f.errors, []);
+    await shot(rebuilt, 'fresh-draft-after-owner-save');
+    return { saves: 1, pairedExports: 1, selected: next.selected.length };
+  } finally {
+    await f.close();
+  }
+};

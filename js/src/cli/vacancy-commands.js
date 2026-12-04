@@ -34,7 +34,9 @@ const vacancyCommandExit = (operation, result) =>
   (operation === 'cv-publish' &&
     !['published', 'unchanged'].includes(result.publication?.state)) ||
   (operation === 'cv-prepare' &&
-    !['prepared', 'saved'].includes(result.preparation?.state)) ||
+    (!['prepared', 'saved'].includes(result.preparation?.state) ||
+      (result.preparation.refreshExportId &&
+        result.exportJob?.reviewRefresh?.state !== 'rebuilt'))) ||
   (operation === 'cv-workplace-queue-prepare' &&
     result.preparation?.ownerSave?.proposalRetained !== true) ||
   (operation === 'cv-translate' && translationIncomplete(result))
@@ -141,6 +143,10 @@ export const createVacancyCommands = ({
                       fingerprint: args.fingerprint,
                       changeId: args['change-id'],
                       observeSave: typedFlag(args, 'observe-save', 'boolean'),
+                      ...(operation === 'cv-prepare' &&
+                        args['refresh-export-id'] !== undefined && {
+                          refreshExportId: args['refresh-export-id'],
+                        }),
                       observeExisting: typedFlag(
                         args,
                         'observe-existing',

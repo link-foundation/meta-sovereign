@@ -1,3 +1,10 @@
+### December 4 standalone paired refresh after an owner Save (HH19 and HH20)
+
+- [x] Reproduce the missing standalone refresh control and service refusal.
+- [x] Require exact verified Save and editor release before the paired export. Keep the approved review after native cancellation and preserve the owner's edited text in the rebuilt draft.
+- [x] Verify foreground CLI completion, both Lino encodings and recovery after browser reload. [Case and verification](cv-prepare-observation.md#rebuild-a-standalone-pair-after-an-owner-save)
+- [ ] Verify on the exact hosted revision and complete standalone alias-slot scheduling and authenticated provider coverage.
+
 ### December 4 paired draft vacancy freshness (HH19 and HH20)
 
 - [x] Reproduce acceptance of a stale paired draft after new vacancy evidence on the published parent.

@@ -577,6 +577,8 @@
     "test:e2e:cv-technologies:webkit": "E2E_BROWSER=webkit node js/tests/e2e-cv-technologies-browser.mjs",
     "test:e2e:cv-technology-evidence": "node js/tests/e2e-cv-technology-evidence-browser.mjs",
     "test:e2e:cv-technology-evidence:webkit": "E2E_BROWSER=webkit node js/tests/e2e-cv-technology-evidence-browser.mjs",
+    "test:e2e:cv-standalone-save-refresh": "node js/tests/e2e-cv-standalone-save-refresh-browser.mjs",
+    "test:e2e:cv-standalone-save-refresh:webkit": "E2E_BROWSER=webkit node js/tests/e2e-cv-standalone-save-refresh-browser.mjs",
     "test:e2e:application-bilingual-draft": "node js/tests/e2e-application-bilingual-draft-browser.mjs",
     "test:e2e:application-bilingual-draft:webkit": "E2E_BROWSER=webkit node js/tests/e2e-application-bilingual-draft-browser.mjs",
     "test:e2e:application-bilingual-save-refresh": "node js/tests/e2e-application-bilingual-save-refresh-browser.mjs",

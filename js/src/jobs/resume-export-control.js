@@ -322,6 +322,12 @@ export const createResumeExportControl = ({
   };
   return {
     status,
+    drain: async ({ requestId }) => {
+      if (current?.requestId === requestId) {
+        await current.task.catch(() => {});
+      }
+      return status({ requestId });
+    },
     start: (input, admissionSignal) =>
       enqueue(() => start(input, admissionSignal)),
     reviewScope: async ({ applicationExport, browserSlot }) => {

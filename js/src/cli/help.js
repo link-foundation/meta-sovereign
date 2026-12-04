@@ -228,6 +228,7 @@ export const VACANCY_HELP = `${APPLICATION_HELP}
   vacancies-cv-workplace-queue-prepare (--next=true | --fingerprint=<approved-fingerprint>) [--observe-existing=true] [--request-id=<uuid>] [--target-id=<existing-tab-id>] [--browser-slot=jobs] [--store=<dir>]
   vacancies-cv-prepare --fingerprint=<review-fingerprint> --change-id=<ru|en>:<about|jobs.N.description|workplace> [--review-kind=workplace] [--record-id=<existing-workplace-id>] [--request-id=<id>] [--target-id=<existing-tab-id>] [--browser-slot=jobs] [--store=<dir>]
     --observe-save=true waits for the owner to click native Save and verifies a fresh provider export for a selected technology change or a reviewed update to an existing workplace. Ctrl+C stops observing.
+    --refresh-export-id=<id> with --observe-save=true exports the exact standalone pair after the verified owner Save and returns the rebuilt review receipt.
     --observe-existing=true with --observe-save=true watches the already-open About or workplace draft for the selected CV. Workplace descriptions require --record-id. With --open-editor=true it connects to the existing dedicated browser.
     --open-editor=true opens a dedicated HeadHunter browser for the selected technology change and requires --observe-save=true.
   vacancies-cv-prepare --operation=add --fingerprint=<review-fingerprint> --change-id=<ru|en>:workplace --review-kind=workplace [--request-id=<id>] [--target-id=<existing-tab-id>] [--browser-slot=jobs] [--store=<dir>]
