@@ -1,3 +1,12 @@
+### December 4 grouped workplace positions and résumé context (HH18)
+
+- [x] Compare the pinned HeadHunter source and reproduce both unconfirmed
+      owner Saves on the earlier watcher.
+- [x] Verify exact records in both layouts with Chromium and WebKit and review
+      the phone-width before and after screens.
+- [ ] Inspect the exact hosted revision and continue authenticated acceptance,
+      full-navigation capture and first-record evidence.
+
 ### December 4 hydrated workplace lists (HH18)
 
 - [x] Reproduce the earlier owner's Save with an inert loading shell and zero

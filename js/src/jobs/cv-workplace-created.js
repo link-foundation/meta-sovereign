@@ -20,8 +20,9 @@ export const readCvWorkplaceListDocument = (html, clickedAdd) => {
   if (!main) {
     return null;
   }
-  const cards = main.querySelectorAll(cardSelector);
-  const observedCards = new Set();
+  const cards = new Map(
+    Array.from(main.querySelectorAll(cardSelector), (card) => [card, []])
+  );
   const controls = [...main.querySelectorAll('a,button')].filter(
     (node) =>
       node.matches(
@@ -29,31 +30,66 @@ export const readCvWorkplaceListDocument = (html, clickedAdd) => {
       ) || /^(edit|редактировать)$/iu.test(node.textContent.trim())
   );
   // An empty live list may still be hydrating even after its Add button renders.
-  if (controls.length > 1000 || (live && !cards.length)) {
+  if (controls.length > 1000 || (live && !cards.size)) {
     return null;
   }
   const ids = [];
   for (const control of controls) {
     const card = control.closest(cardSelector);
-    if (
-      !usable(control) ||
-      (live && !card) ||
-      (card && (!main.contains(card) || observedCards.has(card)))
-    ) {
+    const entries = cards.get(card);
+    if (!usable(control) || ((live || card) && !entries)) {
       return null;
     }
-    if (card) {
-      observedCards.add(card);
-    }
+    entries?.push(control);
     const id = readEditId(control, card);
     if (!id) {
       return null;
     }
     ids.push(id);
   }
-  return observedCards.size === cards.length && new Set(ids).size === ids.length
+  return [...cards].every(([card, entries]) => completeCard(card, entries)) &&
+    new Set(ids).size === ids.length
     ? ids.sort()
     : null;
+
+  function completeCard(card, entries) {
+    const selector = '[data-qa="position-title"]';
+    const titles = [...card.querySelectorAll(selector)];
+    if (!titles.length) {
+      return entries.length === 1;
+    }
+    if (
+      titles.length !== entries.length ||
+      titles.some(
+        (title) => title.closest(cardSelector) !== card || !usable(title)
+      )
+    ) {
+      return false;
+    }
+    if (entries.length === 1) {
+      return true;
+    }
+    const matched = new Set();
+    for (const control of entries) {
+      // One company card can group several distinct native positions.
+      // Locate the nearest row with an unambiguous title within that card.
+      for (
+        let row = control.parentElement;
+        row !== card;
+        row = row.parentElement
+      ) {
+        const rowTitles = row.querySelectorAll(selector);
+        if (rowTitles.length) {
+          if (rowTitles.length !== 1) {
+            return false;
+          }
+          matched.add(rowTitles[0]);
+          break;
+        }
+      }
+    }
+    return matched.size === entries.length;
+  }
 
   function usable(node) {
     return (
@@ -68,11 +104,7 @@ export const readCvWorkplaceListDocument = (html, clickedAdd) => {
   }
 
   function readCompleteMain() {
-    if (
-      live &&
-      (globalThis.location.href !== 'https://hh.ru/profile/edit/experience' ||
-        doc.readyState === 'loading')
-    ) {
+    if (live && !isReadyList()) {
       return null;
     }
     const mains = doc.querySelectorAll('main');
@@ -85,12 +117,21 @@ export const readCvWorkplaceListDocument = (html, clickedAdd) => {
       !usable(add[0]) ||
       (clickedAdd && clickedAdd !== add[0]) ||
       doc.querySelector(
-        'input[name*="captcha"],.smart-captcha,[data-smartcaptcha],.g-recaptcha,.h-captcha,.cf-turnstile,[data-qa="account-login-form"],input[name="position"],textarea[data-qa="resume-editor-about"],[data-qa="pager-next"],a[rel="next"],[aria-busy="true"]'
+        'input[name*="captcha"],.smart-captcha,[data-smartcaptcha],.g-recaptcha,.h-captcha,.cf-turnstile,[data-qa="account-login-form"],input[name="position"],textarea[data-qa="resume-editor-about"],[data-qa="pager-next"],[data-qa="profile-experience-viewAll"],a[rel="next"],[aria-busy="true"]'
       )
     ) {
       return null;
     }
     return mains[0];
+  }
+
+  function isReadyList() {
+    const url = readWorkplaceUrl(globalThis.location.href);
+    return (
+      url &&
+      /^\/profile\/edit\/experience\/?$/u.test(url.pathname) &&
+      doc.readyState !== 'loading'
+    );
   }
 
   function readEditId(control, card) {
@@ -100,22 +141,20 @@ export const readCvWorkplaceListDocument = (html, clickedAdd) => {
     if (!href) {
       return card && control.matches('button') ? qaId : null;
     }
-    const id = readHrefId(href);
+    const id = readWorkplaceUrl(href)?.pathname.match(
+      /^\/profile\/edit\/experience\/(\d{1,100})\/?$/u
+    )?.[1];
     return qa.startsWith('edit-experience-button-') && qaId !== id ? null : id;
   }
 
-  function readHrefId(href) {
+  function readWorkplaceUrl(href) {
     let url;
     try {
       url = new URL(href, 'https://hh.ru/profile/edit/experience');
     } catch {
       return null;
     }
-    const id = url.pathname.match(
-      /^\/profile\/edit\/experience\/(\d{1,100})\/?$/u
-    )?.[1];
     if (
-      !id ||
       url.origin !== 'https://hh.ru' ||
       url.username ||
       url.password ||
@@ -131,7 +170,7 @@ export const readCvWorkplaceListDocument = (html, clickedAdd) => {
     ) {
       return null;
     }
-    return id;
+    return url;
   }
 };
 

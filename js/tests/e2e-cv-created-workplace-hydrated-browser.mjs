@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { runBrowserScenarios } from './helpers/e2e-browser-scenarios.mjs';
+import { readCvWorkplaceListDocument } from '../src/jobs/cv-workplace-created.js';
 import {
   cvCreatedWorkplaceBrowserFixture,
   openFixtureWorkplace,
@@ -9,14 +10,22 @@ import {
 
 const runHydratedWorkplaceSave = async (
   browser,
-  { before = false, synthetic = false, ambiguous = false } = {}
+  {
+    before = false,
+    synthetic = false,
+    ambiguous = false,
+    grouped = false,
+    contextual = false,
+  } = {}
 ) => {
   const fixture = await cvCreatedWorkplaceBrowserFixture(browser, {
     hydrated: true,
+    grouped,
+    contextual,
   });
   const { page, provider, listUrl, store, counters, createdCounters } = fixture;
-  const ready = !before && !synthetic;
-  const verified = ready && !ambiguous;
+  const ready = !synthetic && (!before || grouped);
+  const verified = ready && !ambiguous && !before;
   const panel = page.locator('[data-cv-save-watch]');
   const state = (name) => panel.locator(`[data-cv-watch-state="${name}"]`);
   const action = (name) => panel.locator(`[data-cv-watch-action="${name}"]`);
@@ -50,16 +59,25 @@ const runHydratedWorkplaceSave = async (
       assert.equal(createdCounters.lists, 0);
       assert.equal(createdCounters.records, 1);
     }
-    const directory = process.env.CV_HYDRATED_SCREENSHOTS;
+    const directory =
+      grouped || contextual
+        ? process.env.CV_GROUPED_WORKPLACE_SCREENSHOTS
+        : process.env.CV_HYDRATED_SCREENSHOTS;
     if (directory && (before || verified)) {
       await mkdir(directory, { recursive: true });
       await panel.scrollIntoViewIfNeeded();
       await page.screenshot({
-        path: join(directory, before ? 'before.png' : 'after.png'),
+        path: join(
+          directory,
+          `${contextual ? 'contextual-' : ''}${before ? 'before' : 'after'}.png`
+        ),
       });
     }
     await action('stop').click();
     await state('stopped').waitFor();
+    if (contextual && verified) {
+      await refuseFilteredLists(provider, listUrl);
+    }
     assert.equal(counters.attachments, 1);
     assert.equal(counters.detached, 1);
     assert.equal(createdCounters.ownerSaves, 1);
@@ -70,11 +88,27 @@ const runHydratedWorkplaceSave = async (
       verifiedSaves: Number(verified),
       synthetic,
       ambiguous,
+      grouped,
+      contextual,
       newDocument,
     };
   } finally {
     await fixture.close();
   }
+};
+
+const refuseFilteredLists = async (provider, listUrl) => {
+  for (const params of ['&resumeFrom=other', '&filter=current', '#partial']) {
+    await provider.evaluate(
+      (address) => globalThis.history.replaceState(null, '', address),
+      listUrl + params
+    );
+    assert.equal(await provider.evaluate(readCvWorkplaceListDocument), null);
+  }
+  await provider.evaluate(
+    (address) => globalThis.history.replaceState(null, '', address),
+    listUrl
+  );
 };
 
 const before = process.env.CV_HYDRATED_BEFORE === '1';
@@ -84,9 +118,22 @@ const refuseSyntheticAdd = (browser) =>
   runHydratedWorkplaceSave(browser, { synthetic: true });
 const refuseAmbiguousIds = (browser) =>
   runHydratedWorkplaceSave(browser, { ambiguous: true });
+const legacyGroups = process.env.CV_GROUPED_WORKPLACE_BEFORE === '1';
+const verifyGroupedPositionIds = (browser) =>
+  runHydratedWorkplaceSave(browser, { before: legacyGroups, grouped: true });
+const verifyContextualWorkplaceList = (browser) =>
+  runHydratedWorkplaceSave(browser, { before: legacyGroups, contextual: true });
 await runBrowserScenarios(
   'cv-created-workplace-hydrated',
   before
     ? [verifyCvHydratedWorkplace]
-    : [verifyCvHydratedWorkplace, refuseSyntheticAdd, refuseAmbiguousIds]
+    : legacyGroups
+      ? [verifyGroupedPositionIds, verifyContextualWorkplaceList]
+      : [
+          verifyCvHydratedWorkplace,
+          refuseSyntheticAdd,
+          refuseAmbiguousIds,
+          verifyGroupedPositionIds,
+          verifyContextualWorkplaceList,
+        ]
 );

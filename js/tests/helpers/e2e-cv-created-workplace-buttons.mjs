@@ -80,6 +80,7 @@ export const verifyCvCreatedWorkplaceButtons = async (browser) => {
       for (const html of malformed) {
         assert.equal(await read(html), null);
       }
+      await verifyGroupedPositionList(read);
     }
     assert.equal(
       await provider.evaluate(
@@ -98,5 +99,29 @@ export const verifyCvCreatedWorkplaceButtons = async (browser) => {
     };
   } finally {
     await fixture.close();
+  }
+};
+
+const verifyGroupedPositionList = async (read) => {
+  const grouped = cvWorkplaceListHtml(['123', '987'], { grouped: true });
+  assert.deepEqual(await read(grouped), ['123', '987']);
+  const invalid = [
+    grouped.replace(
+      /<button data-qa="edit-experience-button-987">.*?<\/button>/u,
+      ''
+    ),
+    grouped.replace(/<h3 data-qa="position-title">Position 987<\/h3>/u, ''),
+    grouped.replace(
+      '<h3 data-qa="position-title">Position 987',
+      '<h3 hidden data-qa="position-title">Position 987'
+    ),
+    grouped.replace('</section><section>', ''),
+    grouped.replace(
+      '</main>',
+      '<button data-qa="profile-experience-viewAll">View all</button></main>'
+    ),
+  ];
+  for (const html of invalid) {
+    assert.equal(await read(html), null);
   }
 };

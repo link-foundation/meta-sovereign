@@ -75,11 +75,29 @@ export const cvCreatedWorkplaceFixture = ({ created = true } = {}) => {
   return { options, state, saved, exports };
 };
 
-export const cvWorkplaceListHtml = (ids = ['123'], { buttons = false } = {}) =>
-  `<!doctype html><main><button data-qa="list-add">Add new</button>${ids
-    .map((id) =>
-      buttons
-        ? `<article data-qa="profile-experience-company-card"><button data-qa="edit-experience-button-${id}">Edit workplace</button></article>`
-        : `<article><a data-qa="edit-experience-button-${id}" href="/profile/edit/experience/${id}">Edit</a></article>`
-    )
-    .join('')}</main>`;
+export const cvWorkplaceListHtml = (
+  ids = ['123'],
+  { buttons = false, grouped = false } = {}
+) => {
+  const edit = (id) =>
+    `<button data-qa="edit-experience-button-${id}">Edit workplace</button>`;
+  const card = (content) =>
+    `<article data-qa="profile-experience-company-card">${content}</article>`;
+  const entries = grouped
+    ? card(
+        ids
+          .map(
+            (id) =>
+              `<section><h3 data-qa="position-title">Position ${id}</h3>${edit(id)}</section>`
+          )
+          .join('')
+      )
+    : ids
+        .map((id) =>
+          buttons
+            ? card(edit(id))
+            : `<article><a data-qa="edit-experience-button-${id}" href="/profile/edit/experience/${id}">Edit</a></article>`
+        )
+        .join('');
+  return `<!doctype html><main><button data-qa="list-add">Add new</button>${entries}</main>`;
+};

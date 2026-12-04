@@ -34,7 +34,12 @@ export const openFixtureWorkplace = (provider) => {
 /** Owned synthetic HH origin. Every write is a manual fixture Save, never a provider request. */
 export const cvCreatedWorkplaceBrowserFixture = async (
   browser,
-  { buttons = false, hydrated = false } = {}
+  {
+    buttons = false,
+    hydrated = false,
+    grouped = false,
+    contextual = false,
+  } = {}
 ) => {
   const f = await cvWorkplaceBrowserFixture(browser);
   const { provider } = f;
@@ -43,9 +48,13 @@ export const cvCreatedWorkplaceBrowserFixture = async (
   let ids = ['123'];
   let mode = 'ready';
   const counters = { lists: 0, records: 0, ownerSaves: 0, exports: 0 };
-  const listUrl = 'https://hh.ru/profile/edit/experience';
-  const url = `${listUrl}?resumeFrom=abc123`;
-  const hydratedList = () => cvWorkplaceListHtml(ids, { buttons: true });
+  const listRoot = 'https://hh.ru/profile/edit/experience';
+  const listUrl = contextual
+    ? `${listRoot}?resumeFrom=abc123&hhtmFrom=resume`
+    : listRoot;
+  const url = `${listRoot}?resumeFrom=abc123`;
+  const hydratedList = () =>
+    cvWorkplaceListHtml(ids, { buttons: true, grouped });
   const embed = (html) => JSON.stringify(html).replaceAll('<', '\\u003c');
   await provider.context().route('**/profile/edit/experience**', (route) => {
     const path = new URL(route.request().url()).pathname;
