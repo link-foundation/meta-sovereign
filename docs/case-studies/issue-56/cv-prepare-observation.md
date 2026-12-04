@@ -84,6 +84,10 @@ Run `node --test --test-concurrency=1 js/tests/application-cv-command.test.js`. 
 
 Run `node --test --test-concurrency=1 js/tests/cv-technology-freshness.test.js` to exercise receipt recovery with a fresh foreground controller in both Lino encodings. The test starts the export outside that controller, refuses Stop from a different application request, URL, or browser slot, then recovers the exact completed receipt without repeating the provider read. Six parent regressions reproduced the refusal or rejected a caller-chosen export ID. Node, Bun and Deno each passed 21 focused checks, including ordinary export recovery and Stop.
 
+## Recover a verified Save after disconnect fails
+
+Run `node --test --test-concurrency=1 --test-name-pattern='a verified Save remains recoverable' js/tests/cv-prepare-owner-save.test.js`. The fixture verifies the owner Save and native readback, then fails the editor disconnect. The parent returned `jobs-cv-state` after trying to change the saved receipt to uncertain. The corrected receipt reports `saved` with the verified export and `jobs-cv-editor-release`. Replaying the same request through either Lino encoding returns that receipt after one editor run. The two parent cases failed. Node passed 23 focused preparation checks. Bun and Deno each passed the 11 owner Save checks.
+
 ## Review bilingual CV changes in a paused batch
 
 Follow the current vacancy in a paced batch and pause the batch. The bilingual review can prepare a matching approved change in its dedicated editor. After the owner saves, the exact paired export and local approval use that vacancy's scope. Starting an export while the batch is running is refused before a provider read. A resume request is refused while the editor or paired exporter holds the workspace. The owner can resume the batch after that work finishes.

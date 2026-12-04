@@ -274,6 +274,10 @@ export const createCvPrepareService = ({
           separateApplicationEditor ? options : undefined
         );
       } catch (error) {
+        if (record.providerSaved) {
+          await save('saved', 'jobs-cv-editor-release');
+          return status(options);
+        }
         const code = /^jobs-[a-z\d-]+$/u.test(error.code ?? '')
           ? error.code
           : 'jobs-cv-prepare';

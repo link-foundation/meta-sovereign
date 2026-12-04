@@ -1,3 +1,9 @@
+### December 4 paired refresh after an owner Save (HH19 and HH20)
+
+- [x] Preserve verified Save evidence through a dedicated editor disconnect error. [Case and verification](cv-prepare-observation.md#recover-a-verified-save-after-disconnect-fails)
+- [ ] Let an owner arm the exact paired refresh for an upcoming Save. Close the editor lease before starting fresh exports. Keep the application and its draft selection available for review.
+- [ ] Verify refusal or interruption after Stop, scope change, or a failed Save, and check the owner controls through both Lino encodings and a browser fixture.
+
 ### December 4 foreground paired export recovery (HH19)
 
 - [x] Reproduce the foreground receipt refusal with a newly constructed controller in both Lino encodings.

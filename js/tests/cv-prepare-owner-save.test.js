@@ -140,6 +140,55 @@ test(
 
 for (const type of [LINO_TEXT, LINO_BINARY]) {
   test(
+    `a verified Save remains recoverable after editor disconnect fails in ${type}`,
+    { timeout: 5000 },
+    async (t) => {
+      const ownerSave = Promise.withResolvers();
+      let editorRuns = 0;
+      const f = await cvPrepareFixture({
+        openEditor: async ({ run }) => {
+          editorRuns++;
+          await run({});
+          throw new Error('Editor disconnect failed');
+        },
+        observeSave: async ({ change, update }) => {
+          await update({ state: 'awaiting-save' });
+          await ownerSave.promise;
+          return {
+            state: 'saved',
+            ownerSave: {
+              savedAt: '2026-12-03T12:00:00Z',
+              proposalRetained: false,
+              exports: [{ hash: change.hash, sha256: 'a'.repeat(64) }],
+            },
+          };
+        },
+      });
+      t.after(() => ownerSave.resolve());
+      t.after(f.close);
+      f.prepare(({ withPrepared }) => withPrepared({ raw: { kind: 'about' } }));
+      const input = { ...f.input, observeSave: true, openEditor: true };
+      const armed = await f.service['cv-prepare'](input);
+      assert.equal(armed.preparation.state, 'awaiting-save');
+      ownerSave.resolve();
+      const confirmed = await f.service['cv-prepare-drain'](input);
+      assert.equal(confirmed.preparation.providerSaved, true);
+      assert.equal(confirmed.preparation.state, 'saved');
+      assert.equal(confirmed.preparation.code, 'jobs-cv-editor-release');
+      assert.deepEqual(confirmed.preparation.ownerSave.exports, [
+        { hash: confirmed.preparation.hash, sha256: 'a'.repeat(64) },
+      ]);
+      assert.equal(confirmed.preparation.ownerSave.proposalRetained, false);
+      await withRoutes(async (base) => {
+        const replay = await wirePost(base, 'cv-prepare', input, type);
+        assert.equal(replay.status, 200);
+        assert.deepEqual(replay.value, confirmed);
+        assert.equal(editorRuns, 1);
+      }, f.routeOptions);
+    }
+  );
+
+  test(
     `a reviewed bilingual draft can open the dedicated editor in ${type}`,
     { timeout: 5000 },
     async (t) => {
