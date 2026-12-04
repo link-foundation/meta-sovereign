@@ -24,6 +24,10 @@ import {
   applicationBatchFile,
 } from './application-batch-command.js';
 import {
+  suggestedApplicationCommand,
+  suggestedApplicationDiscovery,
+} from './application-suggested-command.js';
+import {
   APPLICATION_CV_COMMANDS,
   applicationCvControl,
 } from './application-cv-command.js';
@@ -134,7 +138,7 @@ const checkedCommandInput = async (args, configuration) => {
 const batchCommandInput = async (args, configuration) => {
   const discoveryRequestId = args['discovery-request-id'];
   const file = args['vacancies-file'];
-  if ((discoveryRequestId === undefined) === (file === undefined)) {
+  if (discoveryRequestId !== undefined && file !== undefined) {
     throw new Error(
       'For a batch choose either --vacancies-file or --discovery-request-id.'
     );
@@ -146,7 +150,8 @@ const batchCommandInput = async (args, configuration) => {
     : await commandInput({ ...args, url: undefined }, configuration);
   return {
     ...options,
-    ...(urls ? { urls } : { discoveryRequestId }),
+    urls,
+    discoveryRequestId,
     maxApplications:
       args['max-applications'] === undefined
         ? 0
@@ -404,6 +409,23 @@ export const createApplicationCommands = ({
                     }),
                     requestId: args['request-id'],
                   };
+        const suggested =
+          operation === 'application-batch' &&
+          input.urls === undefined &&
+          input.discoveryRequestId === undefined;
+        if (
+          !suggested &&
+          ['discovery-max-pages', 'discovery-max-vacancies'].some(
+            (name) => args[name] !== undefined
+          )
+        ) {
+          throw new Error(
+            'Discovery bounds require a suggested vacancy batch.'
+          );
+        }
+        const suggestedDiscovery = suggested
+          ? suggestedApplicationDiscovery(input, args)
+          : null;
         const vacancyCacheDir =
           operation === 'application' || operation === 'application-batch'
             ? await vacancyArchiveConfiguration(args, applicationConfiguration)
@@ -426,6 +448,15 @@ export const createApplicationCommands = ({
           },
         });
         try {
+          if (suggestedDiscovery) {
+            return await suggestedApplicationCommand(
+              service,
+              input,
+              suggestedDiscovery,
+              log,
+              applicationInput
+            );
+          }
           if (operation === 'application-batch') {
             return await applicationBatchCommand(
               service,

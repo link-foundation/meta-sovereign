@@ -1499,3 +1499,6 @@ technology coverage. Prompt for fresh exports after a verified HeadHunter Save.
 
 Show malformed CV technology names and their suggested spelling in the original
 lists. Keep coverage incomplete until the saved exports pass that audit.
+
+Discover HeadHunter suggestions for the latest observed résumé and hand the
+completed search to a paced CLI batch after the owner chooses a cover letter.

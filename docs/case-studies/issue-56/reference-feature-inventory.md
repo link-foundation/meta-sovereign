@@ -2,7 +2,7 @@
 
 Current acceptance: **88 of 118 criteria verified; 30 remain unchecked**.
 
-[Latest HeadHunter résumé discovery](latest-resume-discovery.md) reads the selected browser slot, pins the newest observed résumé across pages and restart, and shares the choice across CLI, both Lino encodings and CV Sync. HH08 still requires authenticated verification and full search-to-application orchestration.
+[Latest HeadHunter résumé discovery](latest-resume-discovery.md) reads the selected browser slot, pins the newest observed résumé across pages and restart, and shares the choice across CLI, both Lino encodings and CV Sync. The [foreground CLI batch](latest-resume-discovery.md#run-a-paced-batch-from-suggested-vacancies) uses the acknowledged suggestions with an explicit cover letter and restores the delivery receipt on replay. HH08 still requires the combined Lino and UI start, authenticated verification and remaining reference parity.
 
 [Pending workplace withdrawal](cv-prepare-observation.md#withdraw-a-pending-workplace-edit) releases the next edit, retains earlier native Save receipts, and verifies paired withdrawal across CLI, both Lino encodings and CV Sync. HH17 and HH19 still require broader batch and authenticated verification.
 

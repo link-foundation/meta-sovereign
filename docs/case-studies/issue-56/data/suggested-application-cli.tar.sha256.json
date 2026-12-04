@@ -1,0 +1,15 @@
+{
+  "archive": "suggested-application-cli.tar.gz",
+  "files": {
+    "ci-logs/suggested-application-deno.log": "9759eebe438c092c85024d3ab71de5f6d44337f2c013451c642027cfa5bed6fe",
+    "ci-logs/suggested-application-node.log": "0e05c393b1758a8535d7aecf3cdc09586bb60955f1854af04f1f39f51b492203",
+    "ci-logs/suggested-application-parent.log": "faf4c566f5036271b0e95ab3f7e31e425ed40cc735861a8b33460088f48efee8",
+    "experiments/issue-56/suggested-application-parent.mjs": "e4597364dbcbd6ed7bef0bc0fd4f9135a6d7f560a2bd08764a87145525ae0e4c",
+    "js/src/cli/application-batch-command.js": "740cd67241a5bddb3151a200d5d717af1109777344f1952ca77c1bf9c8286687",
+    "js/src/cli/application-command.js": "a7021768414069807daac2d7c202ff3c091ed16b9e8519ce25be64e9685761ae",
+    "js/src/cli/application-suggested-command.js": "e0a9861fad8eb73c70054774d886f7c4df715fada3c7c4097a48f2b116c630aa",
+    "js/src/cli/discovery-command.js": "42c8dfe9f57f7995b80982ded21f796c52deafb011875d109780336ef696a2b2",
+    "js/tests/cli-suggested-applications.test.js": "03c62550490c0a222b91870c761da6de92ff02447d8f796ceaf610f25e3471af",
+    "metadata.json": "1619c62ebe25c749044ebe94ddba149a6550035b1fcd159c1e3ba362d03c9d11"
+  }
+}

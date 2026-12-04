@@ -21,6 +21,39 @@ completed receipt and its exact résumé survive replay with the same request ID
 even if a more recent résumé appears. Start a new request to observe the list
 again.
 
+## Run a paced batch from suggested vacancies
+
+The CLI can discover and apply in one foreground invocation. Choose a cover
+letter, a fresh request ID and the existing confirmation policy. The default
+holds Send for owner review. An explicit `--confirm=none` waits for the paced
+batch to drain without reading stdin.
+
+```sh
+meta-sovereign vacancies-application-batch \
+  --request-id=suggested-vacancies --cover-letter-file=./my-letter.txt \
+  --discovery-max-pages=2 --max-applications=1 --confirm=none
+```
+
+Both stages use the same request ID and slot. The first receipt records the
+selected résumé, search URL and eligible vacancies. The batch consumes that
+completed receipt and reapplies current vacancy exclusions before native
+review. An empty search reports zero eligible vacancies. A failed or
+interrupted search ends before admission. Replaying a completed run with
+the same settings reads both saved receipts. A changed batch or discovery
+configuration for an existing receipt conflicts.
+
+The exact parent rejects the foreground command without a vacancy file or a
+previous discovery. The focused service fixture starts one search for the
+newer résumé, observes one simulated provider delivery, and returns it on
+replay with no additional résumé reads, vacancy searches or submissions.
+Additional cases exercise refusal before opening a store and a Stop signal
+during search or batch admission. An empty acknowledged search creates no
+application receipt. All 28 focused tests pass on Node and on Deno.
+The [logs and source snapshots](data/suggested-application-cli.tar.gz) and
+[hash manifest](data/suggested-application-cli.tar.sha256.json) retain the
+parent failure and the current results. The actual provider and a combined
+Lino/UI start still require verification.
+
 The completed discovery can be selected in the existing application batch. The
 batch still requires its own confirmation and uses its normal application
 résumé and cover-letter controls. Authenticated HeadHunter verification and

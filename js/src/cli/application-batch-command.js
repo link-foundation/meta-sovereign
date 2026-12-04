@@ -107,16 +107,19 @@ export const applicationBatchCommand = async (
   log,
   readInput
 ) => {
-  const stream = readInput();
+  const stream = readInput?.();
   const cvCommand = applicationCvControl(service);
   const identity = {
     requestId: input.requestId,
     browserSlot: input.browserSlot,
   };
+  let starting;
   let cancelling;
   const cancel = () => {
-    stream.close?.();
-    cancelling ??= service['application-batch-stop'](input);
+    stream?.close?.();
+    cancelling ??= starting
+      .catch(() => {})
+      .then(() => service['application-batch-stop'](input));
     cancelling.catch(() => {});
   };
   process.once('SIGINT', cancel);
@@ -125,76 +128,80 @@ export const applicationBatchCommand = async (
   let done;
   let displayed;
   try {
-    displayed = await service['application-batch-start']({
-      ...input,
-      confirm: true,
-    });
+    starting = Promise.resolve().then(() =>
+      service['application-batch-start']({ ...input, confirm: true })
+    );
+    displayed = await starting;
     log(encodeWire(displayed));
     done = Promise.resolve(service['application-batch-drain']()).finally(() =>
-      stream.close?.()
+      stream?.close?.()
     );
     done.catch(() => {});
-    log(
-      encodeWire({
-        commands: [
-          'status',
-          'review',
-          'read',
-          'continue',
-          ...Object.keys(stepCommands),
-          ...advanceCommands,
-          ...APPLICATION_CV_COMMANDS,
-          'close-review',
-          'pause',
-          'resume',
-          'defer-questionnaires',
-          'review-questionnaires',
-          's',
-          'stop',
-          'quit',
-        ],
-        note: 'This finite paced batch may fill and send according to its saved confirmation choices. Confirm commands apply only to the current displayed step and revision. Review/status never resume work. SIGUSR1 defers questionnaires in RAM; SIGUSR2 enables automatic due revisits through the same guards. A backed daily-limit wait may refresh and restore its form before following the saved confirmation choices. Stop drains batch work and leaves the current native form for review. End of input drains the worker and closes its browser.',
-        recruiterCommand:
-          'Read or display the current application. When it offers a recruiter question to skip, type skip-recruiter or s. The current panel closes without sending a reply.',
-        cvCommand:
-          'Pause the batch while a vacancy is open to review or prepare its approved CV changes.',
-        ...(input.chatWatchWaiting
-          ? {
-              chatCommand:
-                'Use status to display the held unread chat. Type s to skip that exact question when no application recruiter question is offered.',
-            }
-          : {}),
-      })
-    );
-    for await (const line of stream) {
-      const action = line.trim();
-      if (action === 'quit' || action === 'stop') {
-        break;
+    if (stream) {
+      log(
+        encodeWire({
+          commands: [
+            'status',
+            'review',
+            'read',
+            'continue',
+            ...Object.keys(stepCommands),
+            ...advanceCommands,
+            ...APPLICATION_CV_COMMANDS,
+            'close-review',
+            'pause',
+            'resume',
+            'defer-questionnaires',
+            'review-questionnaires',
+            's',
+            'stop',
+            'quit',
+          ],
+          note: 'This finite paced batch may fill and send according to its saved confirmation choices. Confirm commands apply only to the current displayed step and revision. Review/status never resume work. SIGUSR1 defers questionnaires in RAM; SIGUSR2 enables automatic due revisits through the same guards. A backed daily-limit wait may refresh and restore its form before following the saved confirmation choices. Stop drains batch work and leaves the current native form for review. End of input drains the worker and closes its browser.',
+          recruiterCommand:
+            'Read or display the current application. When it offers a recruiter question to skip, type skip-recruiter or s. The current panel closes without sending a reply.',
+          cvCommand:
+            'Pause the batch while a vacancy is open to review or prepare its approved CV changes.',
+          ...(input.chatWatchWaiting
+            ? {
+                chatCommand:
+                  'Use status to display the held unread chat. Type s to skip that exact question when no application recruiter question is offered.',
+              }
+            : {}),
+        })
+      );
+      for await (const line of stream) {
+        const action = line.trim();
+        if (action === 'quit' || action === 'stop') {
+          break;
+        }
+        try {
+          const result = await batchCommand(
+            service,
+            input,
+            action,
+            displayed,
+            cvCommand
+          );
+          displayed = result.displayed;
+          log(encodeWire(result.output));
+        } catch (error) {
+          log(
+            encodeWire({
+              ok: false,
+              code: error.code ?? 'jobs-application-batch-command',
+            })
+          );
+        }
       }
-      try {
-        const result = await batchCommand(
-          service,
-          input,
-          action,
-          displayed,
-          cvCommand
-        );
-        displayed = result.displayed;
-        log(encodeWire(result.output));
-      } catch (error) {
-        log(
-          encodeWire({
-            ok: false,
-            code: error.code ?? 'jobs-application-batch-command',
-          })
-        );
-      }
+    } else {
+      await done;
     }
   } finally {
     process.off('SIGINT', cancel);
     process.off('SIGTERM', cancel);
     release();
-    stream.close?.();
+    stream?.close?.();
     await (cancelling ?? service['application-batch-stop'](input));
     await done;
   }
