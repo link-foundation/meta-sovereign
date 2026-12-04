@@ -17,7 +17,7 @@ export const ruAssignment = {
   'assignment.instructions-select': 'Выберите ссылку или введите URL',
   'assignment.instructions-required': 'URL документа с заданием',
   'assignment.instructions-hint':
-    'Откройте HTML, обычный текст, Markdown, PDF с выделяемым текстом или документ Word с текстом в основной части. Проверьте PNG, JPEG, WebP, статичный GIF или поддерживаемый одностраничный скан PDF, прежде чем переписывать текст.',
+    'Откройте HTML, обычный текст, Markdown, PDF с выделяемым текстом или документ Word с текстом в основной части. Проверьте PNG, JPEG, WebP, статичный GIF или поддерживаемый скан PDF, прежде чем переписывать текст.',
   'assignment.instructions-inspect': 'Проверить ссылки на инструкции',
   'assignment.instructions-inspecting': 'Проверяем ссылки на инструкции…',
   'assignment.instructions-no-more-links': 'Других ссылок на инструкции нет.',

@@ -1511,3 +1511,6 @@ Discover HeadHunter suggestions for the latest observed résumé and hand the
 completed search to a paced batch after the owner chooses a cover letter in
 the CLI, Lino, or CV Sync. Keep the configured search filters and discovery
 limits in the combined run.
+
+Preserve authored instruction links in reviewed Word assignment documents.
+Include a linked document in the draft after the owner explicitly selects it.

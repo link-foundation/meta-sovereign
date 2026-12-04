@@ -105,6 +105,8 @@ Partial QA02 and QA06 include [edited answer history](question-archive-revisions
 
 [Explicit linked Word documents](assignment-source.md#linked-word-documents) extract bounded Word body text with the same owned download evidence. Chromium and WebKit verify the resolved source, exact instructions and refusal before another model call. QA24 remains open.
 
+[Authored links in Word assignment documents](assignment-source.md#review-a-word-document-with-authored-instruction-links) use explicit owner selection and preserve the original document and chosen destination in the draft. Chromium, WebKit and phone-width Playwright MCP verify the exact sources. QA24 remains open.
+
 [Linked static PNG and JPEG images](assignment-source.md#review-a-linked-image) support owner-reviewed transcriptions tied to the exact capture in Forms, CLI and both Lino encodings. QA24 remains open.
 
 [Linked static WebP images](assignment-source.md#review-a-linked-webp) use the same owner review with bounded RIFF and frame validation. Chromium and WebKit verify image decoding, exact redirect and transcription evidence, and refusal if the captured bytes change. QA24 remains open.

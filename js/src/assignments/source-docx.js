@@ -1,12 +1,21 @@
 import { DOMParser } from '@xmldom/xmldom';
 import { readZipEntries } from '../sources/auto-import/archive.js';
+import { assignmentSectionPatterns } from '../forms/assignment-recognition.js';
+import { MAX_ASSIGNMENT_INSTRUCTION_LINKS } from './source-links.js';
+import { assignmentSourceUrl } from './validation.js';
 
 export const DOCX_ATTACHMENT_TYPE =
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
-const WORD_NAMESPACES = new Set([
-  'http://schemas.openxmlformats.org/wordprocessingml/2006/main',
-  'http://purl.oclc.org/ooxml/wordprocessingml/main',
+const WORD_RELATIONSHIPS = new Map([
+  [
+    'http://schemas.openxmlformats.org/wordprocessingml/2006/main',
+    'http://schemas.openxmlformats.org/officeDocument/2006/relationships',
+  ],
+  [
+    'http://purl.oclc.org/ooxml/wordprocessingml/main',
+    'http://purl.oclc.org/ooxml/officeDocument/relationships',
+  ],
 ]);
 const RELATIONSHIPS =
   'http://schemas.openxmlformats.org/package/2006/relationships';
@@ -14,14 +23,14 @@ const CONTENT_TYPES =
   'http://schemas.openxmlformats.org/package/2006/content-types';
 const WORD_DOCUMENT =
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml';
-const DOCUMENT_RELATIONSHIPS = new Set([
-  'http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument',
-  'http://purl.oclc.org/ooxml/officeDocument/relationships/officeDocument',
-]);
+const DOCUMENT_RELATIONSHIPS = new Set(
+  [...WORD_RELATIONSHIPS.values()].map((uri) => `${uri}/officeDocument`)
+);
 const DOCUMENT_XML_LIMIT = 256 * 1024;
 export const DOCX_ATTACHMENT_LIMIT = 2 * 1024 * 1024;
 const MAX_NODES = 6000;
 const DOCUMENT_PART = 'word/document.xml';
+const instructions = new RegExp(assignmentSectionPatterns.instructions, 'iu');
 
 const unreadable = () => {
   throw new Error('unsupported or incomplete Word document body');
@@ -92,7 +101,8 @@ const verifyDocumentType = (entries) => {
 
 const BODY_ELEMENTS = {
   body: { children: ['p', 'tbl', 'sectPr'], separator: '' },
-  p: { children: ['pPr', 'r'], separator: '\n' },
+  p: { children: ['pPr', 'r', 'hyperlink'], separator: '\n' },
+  hyperlink: { children: ['r'], separator: '' },
   r: { children: ['rPr', 't', 'tab', 'br', 'cr'], separator: '' },
   tbl: { children: ['tblPr', 'tblGrid', 'tr'], separator: '\n' },
   tr: { children: ['trPr', 'tc'], separator: '\n' },
@@ -107,8 +117,23 @@ const OMITTED_CONTENT = [
   'footerReference',
 ];
 
-const wordBodyText = (body, namespace) => {
+const hyperlinkReference = (node, label, relationships) => {
+  const id = node.getAttributeNS(relationships, 'id');
+  if (
+    !id ||
+    !label ||
+    ['anchor', 'docLocation'].some((key) =>
+      node.hasAttributeNS(node.namespaceURI, key)
+    )
+  ) {
+    unreadable();
+  }
+  return { id, label };
+};
+
+const wordBody = (body, namespace, relationshipNamespace) => {
   const parts = [];
+  const links = [];
   const add = (node, depth) => {
     if (depth > 40 || node.namespaceURI !== namespace) {
       unreadable();
@@ -146,20 +171,57 @@ const wordBodyText = (body, namespace) => {
       return;
     }
     const { children, separator } = BODY_ELEMENTS[name];
+    const start = parts.length;
     for (const child of childrenOf(node)) {
       if (!children.includes(child.localName)) {
         unreadable();
       }
       add(child, depth + 1);
     }
+    if (name === 'hyperlink') {
+      const label = parts.slice(start).join('').trim();
+      links.push(hyperlinkReference(node, label, relationshipNamespace));
+    }
     parts.push(separator);
   };
   add(body, 0);
-  return parts.join('').trim();
+  return { text: parts.join('').trim(), links };
 };
 
-/** Read the main body of a simple Word document. Other parts stay private. */
-export const parseAssignmentDocx = (data) => {
+const externalLinks = (entries, relationships) => {
+  const xml = xmlPart(entries, 'word/_rels/document.xml.rels', 16 * 1024);
+  if (xml.namespaceURI !== RELATIONSHIPS || xml.localName !== 'Relationships') {
+    unreadable();
+  }
+  const byId = new Map();
+  for (const link of childrenOf(xml)) {
+    const id = link.getAttribute('Id');
+    if (
+      !id ||
+      link.namespaceURI !== RELATIONSHIPS ||
+      link.localName !== 'Relationship' ||
+      byId.has(id)
+    ) {
+      unreadable();
+    }
+    byId.set(id, link);
+  }
+  return (id) => {
+    const link = byId.get(id);
+    const target = link?.getAttribute('Target');
+    if (
+      link?.getAttribute('Type') !== `${relationships}/hyperlink` ||
+      link.getAttribute('TargetMode') !== 'External' ||
+      !/^https?:\/\//iu.test(target)
+    ) {
+      unreadable();
+    }
+    return assignmentSourceUrl(target);
+  };
+};
+
+/** Read body text and literal instruction links without fetching their targets. */
+export const parseAssignmentDocx = (data, documentUrl) => {
   if (data.byteLength > DOCX_ATTACHMENT_LIMIT) {
     unreadable();
   }
@@ -168,14 +230,30 @@ export const parseAssignmentDocx = (data) => {
   verifyDocumentType(entries);
   const root = xmlPart(entries, DOCUMENT_PART, DOCUMENT_XML_LIMIT);
   const { namespaceURI: namespace } = root;
+  const relationshipNamespace = WORD_RELATIONSHIPS.get(namespace);
   const [body, ...remaining] = childrenOf(root);
   if (
-    !WORD_NAMESPACES.has(namespace) ||
+    !relationshipNamespace ||
     root.localName !== 'document' ||
     body?.localName !== 'body' ||
     remaining.length
   ) {
     unreadable();
   }
-  return wordBodyText(body, namespace);
+  const { text, links } = wordBody(body, namespace, relationshipNamespace);
+  if (!links.length) {
+    return { text };
+  }
+  const locate = externalLinks(entries, relationshipNamespace);
+  const selected = new Map();
+  for (const { id, label } of links) {
+    const url = locate(id);
+    if (url !== documentUrl && instructions.test(label)) {
+      selected.set(url, { label: label.slice(0, 500), url });
+    }
+    if (selected.size > MAX_ASSIGNMENT_INSTRUCTION_LINKS) {
+      unreadable();
+    }
+  }
+  return { text, instructionLinks: [...selected.values()] };
 };

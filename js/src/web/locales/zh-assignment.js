@@ -16,7 +16,7 @@ export const zhAssignment = {
   'assignment.instructions-select': '选择链接或输入网址',
   'assignment.instructions-required': '任务说明文档网址',
   'assignment.instructions-hint':
-    '打开 HTML、纯文本、Markdown、文字可选中的 PDF 或正文包含文本的 Word 文档。转录 PNG、JPEG、WebP、静态 GIF 或受支持的单页 PDF 扫描件前，请先检查预览。',
+    '打开 HTML、纯文本、Markdown、文字可选中的 PDF 或正文包含文本的 Word 文档。转录 PNG、JPEG、WebP、静态 GIF 或受支持的 PDF 扫描件前，请先检查预览。',
   'assignment.instructions-inspect': '检查说明链接',
   'assignment.instructions-inspecting': '正在检查说明链接…',
   'assignment.instructions-no-more-links': '没有找到更多说明链接。',

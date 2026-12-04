@@ -79,6 +79,20 @@ The focused reader and standalone routes pass 49 checks each in Node and Deno. T
 
 [Desktop before](../../screenshots/issue-56-assignment-source-linked-docx-refused-desktop.png) · [Desktop after](../../screenshots/issue-56-assignment-source-linked-docx-accepted-desktop.png)
 
+### Review a Word document with authored instruction links
+
+Open the Forms fixture with the linked Word instructions and choose **Inspect instruction links**. The parent revision `1fb5904d` refused the file because the body parser did not accept Word hyperlinks. The same fixture now lists the authored instruction destination. The source remains unopened until the owner selects it, and the draft records both the resolved Word document and the selected destination.
+
+The shared reader verifies the relationship namespace and retains the visible link text. It permits external HTTP and HTTPS links without credentials from the main body, with the same limits and instruction-label rules as the existing source reader. A broken or duplicate relationship, unsafe URL or incomplete body stops the read. Changing the authored instruction destination invalidates a prepared selection. Linked embedded objects, internal bookmarks and Word fields remain outside the supported subset.
+
+Run `RUN_BROWSER_E2E=1 FORMS_ASSIGNMENT_DOCX_LINKS_ONLY=1 node js/tests/e2e-forms-reader-browser.mjs`. Chromium and WebKit verify one model call only after the explicit selection, closed source browsers and zero fixture submissions or GitHub writes. Independent Playwright MCP verifies both exact URLs in the draft at 390 pixels. The three focused Word tests pass in Node, Bun and Deno. [Browser regression](../../../js/tests/helpers/e2e-assignment-publication.mjs) · [Service regression](../../../js/tests/assignment-pdf.test.js) · [Run evidence](data/assignment-word-links.tar.gz) · [File hashes](data/assignment-word-links.tar.sha256.json)
+
+![Before, Forms refused a readable Word document with a hyperlink](../../screenshots/issue-56-assignment-source-linked-docx-links-before-mobile.png)
+
+![After, the private draft lists the Word document and the owner-selected instructions](../../screenshots/issue-56-assignment-source-linked-docx-links-draft-mobile.png)
+
+[Phone source selection](../../screenshots/issue-56-assignment-source-linked-docx-links-review-mobile.png) · [Desktop before](../../screenshots/issue-56-assignment-source-linked-docx-links-before-desktop.png) · [Desktop source selection](../../screenshots/issue-56-assignment-source-linked-docx-links-review-desktop.png) · [Desktop draft](../../screenshots/issue-56-assignment-source-linked-docx-links-draft-desktop.png)
+
 ## Review additional instruction links
 
 Open the linked Forms fixture on the published parent `1350f87f` and choose its main instruction document. Drafting reads the main document and shows its source receipt. The visible appendix and its audit schedule are missing from the draft, and there is no control to select them. The original source-graph tests fail on the parent. The browser comparison uses the unchanged parent web bundle and the same isolated fixture.
@@ -96,7 +110,7 @@ meta-sovereign test-assignment owner/task --dry-run \
   --source-links='((from "https://instructions.example.test/main" url "https://instructions.example.test/appendix"))'
 ```
 
-The service permits up to six additional documents and eight discovered links per document, with a combined 30,000-character limit. Each additional URL must appear among the instruction links in its already selected parent. Repeated URLs, redirect cycles, changed link provenance and incomplete reads stop before the model or GitHub. Supported discovery uses visible HTML instruction anchors and ordinary inline or reference links in verified Markdown. Examples in code and hidden HTML are excluded. Word and PDF text remains available as a selected source.
+The service permits up to six additional documents and eight discovered links per document, with a combined 30,000-character limit. Each additional URL must appear among the instruction links in its already selected parent. Repeated URLs, redirect cycles, changed link provenance and incomplete reads stop before the model or GitHub. Supported discovery uses visible HTML instruction anchors, ordinary inline or reference links in verified Markdown, and external hyperlinks in supported Word body text. Examples in code and hidden HTML are excluded. PDF text remains available as a selected source.
 
 The focused Chromium and WebKit scenarios use the production web bundle and isolated source browsers. They record the exact main document, appendix and audit schedule reads over the inspection and draft calls, then close the form and source browsers with zero submissions or GitHub writes. The visible unselected example and hidden link receive zero visits. Independent Playwright MCP verifies all five HTTP receipts at 390 pixels and restores all three sources after reopening the form. It records no page errors, one transient browser cache error and a missing favicon. Both reviews and all nine document sessions close after one model call. The focused service cases cover redirect cycles, combined overflow, changed private text, local and remote CLI inspection, both Lino encodings and restoration. [Browser regression](../../../js/tests/helpers/e2e-assignment-publication.mjs) · [Service regressions](../../../js/tests/assignment-source.test.js) · [CLI and Lino regressions](../../../js/tests/assignment-standalone.test.js) · [Run evidence](data/assignment-source-graph.tar.gz) · [Evidence checksums](data/assignment-source-graph.tar.sha256.json)
 

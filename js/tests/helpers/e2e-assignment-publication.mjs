@@ -14,7 +14,10 @@ import {
   instructionText,
 } from '../../../experiments/issue-56/assignment-source-fixture.mjs';
 import { PDF_INSTRUCTION_PAGES } from '../../../experiments/issue-56/assignment-pdf-fixture.mjs';
-import { DOCX_INSTRUCTIONS } from '../../../experiments/issue-56/assignment-docx-fixture.mjs';
+import {
+  DOCX_INSTRUCTIONS,
+  DOCX_LINK_LABEL,
+} from '../../../experiments/issue-56/assignment-docx-fixture.mjs';
 import {
   vacancyId,
   vacancyUrl,
@@ -72,7 +75,7 @@ const layouts = async (page, state, locator) => {
         state.startsWith('language-')) ||
       (process.env.ASSIGNMENT_ACTIVE_REVIEW_SCREENSHOTS === '1' &&
         state.startsWith('active-review-')) ||
-      (['markdown', 'pdf', 'attachment', 'docx'].includes(
+      (['markdown', 'pdf', 'attachment', 'docx', 'docx-links'].includes(
         process.env.FORMS_ASSIGNMENT_LINKED_SCREENSHOTS
       ) &&
         state.startsWith(
@@ -560,6 +563,119 @@ export const verifyLinkedTextAttachment = (options) =>
 
 export const verifyLinkedDocx = (options) =>
   verifyLinkedAssignmentInstructions({ ...options, format: 'docx' });
+
+export const verifyLinkedDocxInstructions = async ({
+  page,
+  fixture,
+  store,
+  sourceReads,
+  publication,
+  until,
+}) => {
+  await seedAssignmentAnswers(store);
+  const url = (path) => new URL(path, fixture.url).href;
+  const redirect = url('/docx-links-redirect');
+  const resolved = url('/docx-instructions-linked');
+  const detail = url('/graph-detail');
+  const initialReads = sourceReads.length;
+  const initialCalls = publication.state.modelCalls.length;
+  const initialRequests = fixture.requests.length;
+  await openFormPlan(
+    page,
+    url('/assignment-linked-docx-links'),
+    'qa-profile:forms-fixture'
+  );
+  const control = page.locator(
+    '[data-form-assignment] [data-assignment-publisher]'
+  );
+  const capture = (state, locator) =>
+    layouts(page, `linked-docx-links-${state}`, locator);
+  const inspect = async (control) => {
+    const pending = response(page, 'sources');
+    await control.click();
+    return decoded(await pending);
+  };
+  try {
+    await control
+      .locator('[data-assignment-publish-input="target"]')
+      .fill('fixture-owner/word-assignment');
+    await control
+      .locator('[data-assignment-publish-input="detected-source"]')
+      .selectOption(redirect);
+    const inspected = await inspect(
+      control.locator('[data-action="inspect-assignment-source"]')
+    );
+    if (process.env.FORMS_ASSIGNMENT_WORD_LINKS_BEFORE === '1') {
+      assert(
+        inspected.code === 'assignment-source-unreadable',
+        'parent refuses a Word hyperlink'
+      );
+      await capture('before', control.getByRole('alert'));
+      return;
+    }
+    assert(
+      inspected.documents?.[0]?.evidence.url === resolved,
+      'exact Word download is recorded'
+    );
+    const links = inspected.documents[0].links;
+    assert(
+      links.length === 1 &&
+        links[0].label === DOCX_LINK_LABEL &&
+        links[0].url === detail,
+      'only the authored instruction destination is exposed'
+    );
+    assert(
+      !fixture.requests
+        .slice(initialRequests)
+        .some(({ url }) => url === '/graph-detail'),
+      'inspection leaves the destination unopened'
+    );
+    const choose = control.locator(
+      `[data-assignment-instruction-link="${detail}"]`
+    );
+    await choose.waitFor();
+    await capture('review', choose);
+    const selected = await inspect(choose);
+    assert(
+      selected.documents?.[1]?.from === resolved &&
+        selected.documents[1].evidence.url === detail,
+      'explicit selection records the Word parent'
+    );
+    const drafted = await request(page, control, 'draft');
+    assert(
+      drafted.draft?.sourceEvidence.additional?.[0]?.document.url === detail,
+      'selected source survives draft'
+    );
+    const prompt = JSON.parse(publication.state.modelCalls.at(-1).prompt);
+    assert(
+      prompt.linkedInstructions.text.includes(DOCX_INSTRUCTIONS) &&
+        prompt.additionalInstructions[0].text.includes('Friday'),
+      'only the reviewed document contents reach the model'
+    );
+    assert(
+      publication.state.modelCalls.length === initialCalls + 1,
+      'one requested draft calls the fixture model'
+    );
+    const evidence = control
+      .locator('[data-assignment-source-evidence]')
+      .nth(1);
+    await evidence.waitFor();
+    await capture('draft', evidence);
+    console.log(
+      '[assignment-word-links] explicit selection preserved both documents'
+    );
+  } finally {
+    assert(
+      sourceReads.slice(initialReads).every(({ closed }) => closed),
+      'all instruction browsers close'
+    );
+    assert(
+      fixture.submits === 0 && publication.state.issues.length === 0,
+      'private review has no external effects'
+    );
+    await closeFormReview(page, until, 'Word instruction review closes');
+  }
+};
 
 const verifyPendingPlan = async (page, { sessionId, id }) => {
   const response = await page.request.post(

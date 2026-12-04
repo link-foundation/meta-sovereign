@@ -119,6 +119,7 @@ try {
         'pdf',
         'markdown',
         'attachment',
+        'docx-links',
         'docx',
         'image',
         'russian-image',

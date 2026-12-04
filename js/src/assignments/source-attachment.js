@@ -23,7 +23,7 @@ import {
 
 const pdf = 'application/pdf';
 
-const parseAttachment = async ({ type, bytes }, signal) => {
+const parseAttachment = async ({ type, bytes }, signal, url) => {
   if (type === pdf) {
     const result = await parseAssignmentPdf(bytes, signal);
     if (result?.pdfSha256) {
@@ -35,7 +35,7 @@ const parseAttachment = async ({ type, bytes }, signal) => {
     };
   }
   if (type === DOCX_ATTACHMENT_TYPE) {
-    return { text: parseAssignmentDocx(bytes), scope: DOCX_ASSIGNMENT_SCOPE };
+    return { ...parseAssignmentDocx(bytes, url), scope: DOCX_ASSIGNMENT_SCOPE };
   }
   return {
     text: new TextDecoder('utf-8', { fatal: true }).decode(bytes),
@@ -102,10 +102,8 @@ export const readAssignmentAttachment = async ({
           ...(preview && { preview: file.bytes.toBase64() }),
         };
       }
-      const { text, scope, bytes, pdfSha256 } = await parseAttachment(
-        file,
-        signal
-      );
+      const { text, scope, bytes, pdfSha256, instructionLinks } =
+        await parseAttachment(file, signal, url);
       if (pdfSha256) {
         const image = { ...(await inspectAssignmentImage(bytes)), pdfSha256 };
         trace('attachment-parsing-finished');
@@ -123,6 +121,7 @@ export const readAssignmentAttachment = async ({
         text: instructionText,
         complete: true,
         scope,
+        ...(instructionLinks && { instructionLinks }),
         ...(file.type === 'text/markdown' && { markdown: true }),
       };
     }

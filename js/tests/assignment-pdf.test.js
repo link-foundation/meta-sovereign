@@ -4,12 +4,18 @@ import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { inflateSync } from 'node:zlib';
 import { createAssignmentSourceReader } from '../src/assignments/source-reader.js';
-import { assignmentSourceReceipt } from '../src/assignments/source.js';
+import {
+  assignmentSourceReceipt,
+  inspectAssignmentSource,
+  resolveAssignmentSource,
+} from '../src/assignments/source.js';
 import { assignmentImagePreview } from '../src/assignments/source-image.js';
 import { zipOf } from './helpers/zip-fixture.js';
 import {
   assignmentDocxFixture,
+  assignmentDocxLinkFixture,
   DOCX_INSTRUCTIONS,
+  DOCX_LINK_LABEL,
   DOCX_TYPE,
 } from '../../experiments/issue-56/assignment-docx-fixture.mjs';
 import {
@@ -127,6 +133,66 @@ test('a linked Word document retains its exact body text and attachment provenan
   assert.notEqual(evidence.fingerprint, altered.evidence.fingerprint);
 });
 
+test('a Word attachment exposes an authored instruction link for explicit selection', async () => {
+  const settings = { type: DOCX_TYPE, delayed: true };
+  const target = 'https://instructions.example.test/details?version=1&lang=en';
+  const stale = `${target}&revision=2`;
+  const source = fixture(
+    assignmentDocxLinkFixture(`${target}#start`),
+    settings
+  );
+  const updated = fixture(assignmentDocxLinkFixture(stale), settings);
+  let doc = source;
+  const opened = [];
+  const signal = new AbortController().signal;
+  const context = {
+    signal,
+    readSource: async (url, options) => {
+      opened.push(url);
+      if (url === requested) {
+        return doc.read(url, options);
+      }
+      assert.equal(url, target);
+      return {
+        text: 'Keep a reproducible audit log.',
+        title: '',
+        requestedUrl: url,
+        url,
+        capturedAt: new Date().toISOString(),
+        scope: 'visible-document-text',
+        complete: true,
+      };
+    },
+  };
+  const root = { sourceUrl: requested };
+  const { documents } = await inspectAssignmentSource(context, root);
+  assert.deepEqual(documents[0].links, [
+    { label: DOCX_LINK_LABEL, url: target },
+  ]);
+  assert.deepEqual(opened, [requested]);
+  const selection = { ...root, sourceLinks: [{ from: resolved, url: target }] };
+  const result = await resolveAssignmentSource(context, selection);
+  assert.equal(
+    result.source.text,
+    `${DOCX_INSTRUCTIONS}\n${DOCX_LINK_LABEL}Documentation`
+  );
+  assert.equal(
+    result.source.additional[0].document.text,
+    'Keep a reproducible audit log.'
+  );
+  assert.deepEqual(opened, [requested, requested, target]);
+  doc = updated;
+  await assert.rejects(resolveAssignmentSource(context, selection), {
+    code: 'assignment-source-changed',
+  });
+  const latest = await inspectAssignmentSource(context, root);
+  assert.notEqual(
+    latest.documents[0].evidence.fingerprint,
+    documents[0].evidence.fingerprint
+  );
+  assert.deepEqual(opened.slice(3), [requested, requested]);
+});
+
 test('a linked Word document must have complete supported body text', async () => {
   const oversized = 'a'.repeat(260 * 1024);
   const archive = assignmentDocxFixture(
@@ -144,6 +210,19 @@ test('a linked Word document must have complete supported body text', async () =
       '<w:p><w:r><w:rPr><w:vanish/></w:rPr><w:t>Hidden</w:t></w:r></w:p>'
     ),
     assignmentDocxFixture('<w:p><w:r><w:t>Cut off</w:t>'),
+    assignmentDocxLinkFixture('https://instructions.example.test/guide', {
+      duplicate: true,
+    }),
+    assignmentDocxLinkFixture('https://instructions.example.test/guide', {
+      id: 'rId7',
+    }),
+    assignmentDocxLinkFixture('https://instructions.example.test/guide', {
+      mode: 'Internal',
+    }),
+    assignmentDocxLinkFixture(
+      'https://user:secret@instructions.example.test/guide'
+    ),
+    assignmentDocxLinkFixture('file:///example.txt'),
     archive,
     wrongClaim,
   ]) {

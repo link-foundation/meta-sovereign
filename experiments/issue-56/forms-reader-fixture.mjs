@@ -24,6 +24,7 @@ import {
 } from './assignment-image-fixture.mjs';
 import {
   assignmentDocxFixture,
+  assignmentDocxLinkFixture,
   DOCX_TYPE,
 } from './assignment-docx-fixture.mjs';
 import { captchaFixtureHtml } from './forms-captcha-fixture.mjs';
@@ -88,6 +89,9 @@ const simplePages = {
   '/assignment-linked-attachment': assignmentSectionHtml(
     linkedTaskSection.replace('/source-redirect', '/attachment-source-redirect')
   ),
+  '/assignment-linked-docx-links': assignmentSectionHtml(
+    linkedTaskSection.replace('/source-redirect', '/docx-links-redirect')
+  ),
   '/assignment-linked-docx': assignmentSectionHtml(
     linkedTaskSection.replace('/source-redirect', '/docx-source-redirect')
   ),
@@ -133,6 +137,7 @@ const assignmentRedirects = new Map([
   ['/attachment-source-redirect', '/attachment-instructions'],
   ['/attachment-invalid-redirect', '/attachment-instructions-invalid'],
   ['/docx-source-redirect', '/docx-instructions'],
+  ['/docx-links-redirect', '/docx-instructions-linked'],
   ['/docx-invalid-redirect', '/docx-instructions-invalid'],
   ['/image-source-redirect', '/image-instructions.png'],
   ['/russian-image-source-redirect', '/russian-image-instructions.png'],
@@ -183,13 +188,18 @@ const serveDocx = (req, res) => {
     return;
   }
   const data = req.url.endsWith('-invalid') ? unreadableDocx : docx;
+  const { port } = req.socket.address();
+  const linked = req.url.endsWith('-linked');
+  const document = linked
+    ? assignmentDocxLinkFixture(`http://127.0.0.1:${port}/graph-detail`)
+    : data;
   res
     .writeHead(200, {
       'content-type': DOCX_TYPE,
       'content-disposition': 'attachment; filename="instructions.docx"',
-      'content-length': data.length,
+      'content-length': document.length,
     })
-    .end(data);
+    .end(document);
 };
 const formsFixtureMediaType = (url) =>
   url.startsWith('/markdown-instructions')
