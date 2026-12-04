@@ -416,9 +416,9 @@ const verifyLimits = async (page) => {
 const formGroups = {
   'forms-assignment-source-graph': [verifyLinkedAssignmentSourceGraph],
   'forms-assignment-russian-image': [verifyLinkedRussianAssignmentImage],
+  'forms-assignment-scan': [verifyLinkedAssignmentScan],
   'forms-assignment-visual-instructions': [
     verifyLinkedAssignmentPhoto,
-    verifyLinkedAssignmentScan,
     verifyLinkedAssignmentWebp,
     verifyLinkedAssignmentGif,
   ],

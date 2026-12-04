@@ -244,3 +244,16 @@ RUN_BROWSER_E2E=1 FORMS_ASSIGNMENT_SCAN_ONLY=1 E2E_BROWSER=webkit node js/tests/
 ![The acknowledged close clears the slot with the refresh still pending](../../screenshots/issue-56-assignment-scan-close-after.png)
 
 ![The other review slot remains active at phone width](../../screenshots/issue-56-assignment-scan-close-phone.png)
+
+### Run the PDF scan review in a dedicated browser check
+
+The WebKit job for `fd1570e5` passed the JPEG scenario in 38.1 seconds. Its scan scenario next reported a 30-second assignment response wait, followed by a close assertion that hid the first error in the browser runner's summary. The earlier helper timed every assignment action using the same anonymous response predicate. The hosted screenshot shows the occupied scan slot with disabled controls. [Hosted WebKit job](https://github.com/link-foundation/meta-sovereign/actions/runs/47282328157/job/144876250656).
+
+WebKit passed the earlier four-format group locally, including 31.2 seconds for the scan. The new mandatory `forms-assignment-scan` check opens its own fixture in each browser lane. It still checks OCR, source changes, reviewed provenance, five drained source sessions, zero submissions, and removal of the closed card while the session listing is blocked. Assignment response failures now name the action. Cleanup keeps the original failure and reports any separate cleanup error.
+
+```sh
+RUN_BROWSER_E2E=1 E2E_BROWSER=webkit FORMS_GROUP=forms-assignment-scan node js/tests/e2e-forms-reader-browser.mjs
+node --test --test-concurrency=1 js/tests/ci-contracts.test.js
+```
+
+The registration check fails without the dedicated group and all 20 CI contract checks pass after registering it. The isolated local WebKit run also passes with the hosted reduced-effects preload. The earlier hosted response timeout remains unreproduced locally. [Run and source archive](data/forms-assignment-scan-ci.tar.gz) · [SHA-256 manifest](data/forms-assignment-scan-ci.tar.sha256.json)

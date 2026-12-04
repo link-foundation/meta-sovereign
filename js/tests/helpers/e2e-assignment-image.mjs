@@ -23,11 +23,17 @@ const capture = async (page, locator, format, state) => {
   });
 };
 const click = async (page, button, action) => {
-  const pending = page.waitForResponse((response) =>
-    response.url().endsWith(`/api/forms/assignment/${action}`)
-  );
-  await button.click();
-  return decoded(await pending);
+  try {
+    const [response] = await Promise.all([
+      page.waitForResponse((item) =>
+        item.url().endsWith(`/api/forms/assignment/${action}`)
+      ),
+      button.click(),
+    ]);
+    return await decoded(response);
+  } catch (error) {
+    throw new Error(`Assignment ${action}: ${error.message}`, { cause: error });
+  }
 };
 
 const verifyRecognition = async (page, review, draft, fingerprint, format) => {
@@ -211,6 +217,7 @@ const verifyImage = async (
   const modelCalls = publication.state.modelCalls.length;
   const reads = sourceReads.length;
   const error = control.locator('[data-assignment-publish-error]');
+  let failed = false;
   try {
     await control
       .locator('[data-assignment-publish-input="target"]')
@@ -364,15 +371,23 @@ const verifyImage = async (
       })
     );
   } catch (error) {
+    failed = true;
     console.error(`[assignment-${format}] ${error.message}`);
     throw error;
   } finally {
-    if (format === 'scan' && !before) {
-      await closeScanReview(page, until);
-    } else {
-      await closeFormReview(page, until, 'image assignment review closed');
+    try {
+      if (format === 'scan' && !failed && !before) {
+        await closeScanReview(page, until);
+      } else {
+        await closeFormReview(page, until, 'image assignment review closed');
+      }
+      assert(owner.closed, 'the owned form browser closes');
+    } catch (error) {
+      if (!failed) {
+        throw error;
+      }
+      console.error(`[assignment-${format}-cleanup] ${error.message}`);
     }
-    assert(owner.closed, 'the owned form browser closes');
   }
 };
 
