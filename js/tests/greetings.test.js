@@ -34,6 +34,7 @@ import {
 } from '../src/sources/telegram.js';
 import { createWhatsAppCloudLive } from '../src/sources/whatsapp.js';
 import { createFacebookLive } from '../src/sources/facebook.js';
+import { whatsAppAcceptedReceipt } from '../../experiments/issue-56/whatsapp-delivery-fixture.mjs';
 
 const jsonResponse = (body, status = 200) => ({
   ok: status < 400,
@@ -437,27 +438,35 @@ describe('Telegram greeting stickers', () => {
 
 describe('WhatsApp and Messenger greeting stickers', () => {
   it('sends a WhatsApp sticker by media id or by link', async () => {
-    const fetchImpl = mockFetch({ messages: [{ id: 'w1' }] }, { messages: [] });
+    const to = '15550001';
+    const fetchImpl = mockFetch(
+      whatsAppAcceptedReceipt(to, 'wamid.sticker-by-id'),
+      whatsAppAcceptedReceipt(to, 'wamid.sticker-by-link')
+    );
     const live = createWhatsAppCloudLive({
       token: 'wa',
       phoneNumberId: '100',
       fetchImpl,
       baseUrl: 'https://wa.test',
     });
-    await live.post({ to: '15550001', sticker: { id: 'MEDIA' } });
-    await live.post({
-      to: '15550001',
+    const byId = await live.post({ to, sticker: { id: 'MEDIA' } });
+    const byLink = await live.post({
+      to,
       sticker: { url: 'https://example.test/hi.webp' },
     });
     expect(fetchImpl.calls[0].body).toEqual({
       messaging_product: 'whatsapp',
-      to: '15550001',
+      to,
       type: 'sticker',
       sticker: { id: 'MEDIA' },
+      biz_opaque_callback_data: byId.link.whatsappCloud.callback,
     });
     expect(fetchImpl.calls[1].body.sticker).toEqual({
       link: 'https://example.test/hi.webp',
     });
+    expect(byId.messageId).toBe('wamid.sticker-by-id');
+    expect(byLink.messageId).toBe('wamid.sticker-by-link');
+    expect(byLink.link.delivery).toBe('accepted');
   });
 
   it('sends a Messenger sticker by sticker_id', async () => {

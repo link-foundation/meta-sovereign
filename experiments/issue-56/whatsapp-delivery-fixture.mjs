@@ -5,11 +5,15 @@ import { config } from './whatsapp-signed-fixture.mjs';
 
 export const outgoingId = 'wamid.fixture-out';
 export const outgoingText = 'Five years of relevant experience.';
-export const outgoingReceipt = {
+export const whatsAppAcceptedReceipt = (to, id) => ({
   messaging_product: 'whatsapp',
-  contacts: [{ input: whatsappChat, wa_id: whatsappChat }],
-  messages: [{ id: outgoingId }],
-};
+  contacts: [{ input: to, wa_id: to }],
+  messages: [{ id }],
+});
+export const outgoingReceipt = whatsAppAcceptedReceipt(
+  whatsappChat,
+  outgoingId
+);
 
 export const mockWhatsAppSender = ({
   store,

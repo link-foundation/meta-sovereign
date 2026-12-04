@@ -1,0 +1,33 @@
+{
+  "archive": "ci-whatsapp-receipts.tar.gz",
+  "files": {
+    "docs/case-studies/issue-56/whatsapp-delivery-receipts.md": "b3f7caa2af0d74465f32d5ce7b9b84b241c4d8c5b86ab0ead54cb0ced862f30b",
+    "experiments/issue-56/collect-ci-whatsapp-receipts.py": "65be18bb43e82eb0932f543094419771418c78454e3fc0675ccc5d5ff5e1d91f",
+    "experiments/issue-56/consent-sdk-fixture.mjs": "4dd84e65a3233c3c9254fc944ef73e4c39c3f0b6de853c23b99c49954ee7ad21",
+    "experiments/issue-56/whatsapp-delivery-fixture.mjs": "850f373330adcf3891e344391de20f938ce568e1acbd3e36e6570abb6555a8f9",
+    "js/tests/greetings.test.js": "39d9293c8f9cbb93fbd8f99b1a3e2efabee3a6b617fdad33fe866b3a60cabf1d",
+    "js/tests/whatsapp-personal.test.js": "3949b2d126f03f4b2c92d9a6f128588cbd94cec78525c5c0adceaf938209f700",
+    "js/src/sources/whatsapp-send-receipt.js": "b928c6ada404c44c250c0d67751c4007b023aeeba14c5c1778b27b456908d133",
+    "experiments/issue-56/evidence_bundle.py": "8aa39f36205717af9e62c8c8c1d324061952752c34d7517b11e0513878d9dc03",
+    "ci-logs/local-whatsapp-receipts-first-draft.log": "47ad142128344731fa8a2a63d3da97fcd6e5ef28e15c1e823e6ac61bc53ad480",
+    "ci-logs/local-whatsapp-receipts-deno.log": "75e0ba842dd031f053af11bcf5dd397a4fa4f1e475891102f2c1261f496c15ad",
+    "ci-logs/local-whatsapp-receipts-diff.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ci-logs/local-whatsapp-receipts-before.log": "2636d4390ba3b5f02f85e2e32d777b8dcf7bc70ddce5c86da8d2972102a9d923",
+    "ci-logs/local-whatsapp-receipts-bun.log": "25b5d857d0d12ba4cb11ba7ee26d82b75b84f9cc7049063e7356e5225180f212",
+    "ci-logs/local-whatsapp-receipts-secrets.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ci-logs/local-whatsapp-receipts-node.log": "2a8ea743cb444c6428415c5294a337af253795873b46f63171ade3978dee3c57",
+    "ci-logs/local-whatsapp-receipts-format.log": "2941e4554b8ac9e56c55f1d561b10c95c3e93e99417bce694684d14adbe2df34",
+    "ci-logs/local-whatsapp-receipts-eslint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "metadata.json": "161c3c12c7cdd1c6f89e52484cf5192b83d0cff79137f0e436ca77f0bae646a6",
+    "ci-logs/hosted-f0341eed-144742732690.log": "4a8da541991f3178ec7deb6bdc964839310ac77072e128b85863ad9d3b1e4ab2",
+    "ci-logs/hosted-f0341eed-144742732993.log": "99e82ac65230efac8942dbccb82520a3eb1f07500c858cb82ca1e5be031379b5",
+    "ci-logs/hosted-f0341eed-144742732994.log": "229e121f180eea52c0ff1b752c31d4dd1ac6e1cb31fa96240eb3d0bd40f40150",
+    "ci-logs/hosted-f0341eed-144742732997.log": "190c09a472e0f8f5aa3636cfcc4459ba5b6d3cdce9cdbb39ea3a4268c8d3e2c9",
+    "ci-logs/hosted-f0341eed-144742733040.log": "f0c7e1b0271ce688e745f06fc60f61e58e004d5b9354fccda73ff22ec7d963da",
+    "ci-logs/hosted-f0341eed-144742733048.log": "cf8f90f7a7531d1b9497a3fd35eda10f53aa5d14b7ac5937280e10abd3928df1",
+    "ci-logs/hosted-f0341eed-144742733074.log": "bcc02cb7cccb855e2f36bef02227868cc9695a793ed777a3eea29bad6b05ef44",
+    "ci-logs/hosted-f0341eed-144742733083.log": "6dc42898c2c27459ac592efab6728ad50b91b7b3e3d78e59531f06437539fa26",
+    "ci-logs/hosted-f0341eed-144742733097.log": "0503cafa83b1dbb0b163ff673843323620a3051ce0bb3c5631e6ec3bdcd931ee",
+    "ci-logs/hosted-f0341eed-144742733115.log": "c1721a2722caf1b746c63a8b4b649f3db3d21e02ba634c53a66718ac1e9569b1"
+  }
+}

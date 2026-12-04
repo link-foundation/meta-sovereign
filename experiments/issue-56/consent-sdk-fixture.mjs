@@ -8,6 +8,9 @@ import { createWhatsAppCloudLive } from '../../js/src/sources/whatsapp.js';
 import { createEmailLive } from '../../js/src/sources/email-live.js';
 import { consentBarrier, consentOutcome } from './consent-fixture.mjs';
 import { smtpConsentFixture } from './consent-smtp-fixture.mjs';
+import { whatsAppAcceptedReceipt } from './whatsapp-delivery-fixture.mjs';
+
+const whatsAppRecipient = '15550002';
 
 const jsonReply = (body) => ({
   ok: true,
@@ -161,7 +164,7 @@ const directFixture = (variant, wait, effects) => {
     return jsonReply(
       variant === 'telegram-bot'
         ? { ok: true, result: { message_id: 301, chat: { id: 201 } } }
-        : { messages: [{ id: '301' }] }
+        : whatsAppAcceptedReceipt(whatsAppRecipient, 'wamid.consent-fixture')
     );
   };
   return {
@@ -213,8 +216,10 @@ export const withSdkConsent = async (variant, stage, check, dispatch = {}) => {
       : factory(variant, wait, effects);
   const draft = {
     source,
-    chat: '201',
-    contact: source === 'email' ? 'b@example.test' : 'person-201',
+    chat: source === 'whatsapp' ? '15550001' : '201',
+    contact:
+      { email: 'b@example.test', whatsapp: whatsAppRecipient }[source] ??
+      'person-201',
     text: 'Review',
   };
   const send = createDefaultSender({

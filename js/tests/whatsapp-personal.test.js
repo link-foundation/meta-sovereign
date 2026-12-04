@@ -26,6 +26,7 @@ import {
 import { createWhatsAppCloudLive } from '../src/sources/whatsapp.js';
 import { guardedSend, transientStore } from '../src/automation/outbox.js';
 import { createMemoryStore } from '../src/storage/index.js';
+import { whatsAppAcceptedReceipt } from '../../experiments/issue-56/whatsapp-delivery-fixture.mjs';
 
 const fixture = (name) =>
   readFileSync(new URL(`./fixtures/whatsapp/${name}`, import.meta.url), 'utf8');
@@ -324,22 +325,26 @@ test('a send the user confirmed still goes through the browser', async () => {
 });
 
 test('Cloud API post: automated without credentials is unsupported; with them it sends', async () => {
+  const to = '15550001';
   const live = createWhatsAppCloudLive({
-    fetchImpl: async () => new globalThis.Response('{}', { status: 200 }),
+    fetchImpl: async () =>
+      globalThis.Response.json(
+        whatsAppAcceptedReceipt(to, 'wamid.fixture-post')
+      ),
   });
-  await assert.rejects(
-    live.post({ to: '1555', text: 'x' }, { automated: true }),
-    { code: 'unsupported' }
-  );
-  await assert.rejects(live.post({ to: '1555', text: 'x' }), (e) => {
+  await assert.rejects(live.post({ to, text: 'x' }, { automated: true }), {
+    code: 'unsupported',
+  });
+  await assert.rejects(live.post({ to, text: 'x' }), (e) => {
     assert.notEqual(e.code, 'unsupported');
     return true;
   });
   const sent = await live.post(
-    { to: '1555', text: 'x' },
+    { to, text: 'x' },
     { automated: true, token: 'T', phoneNumberId: '9' }
   );
-  assert.ok(sent);
+  assert.equal(sent.messageId, 'wamid.fixture-post');
+  assert.equal(sent.link.delivery, 'accepted');
 });
 
 // --- Sign-in window -------------------------------------------------------

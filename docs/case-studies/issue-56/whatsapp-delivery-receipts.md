@@ -54,3 +54,15 @@ endpoint. Authenticated delivery, complete provider history and the remaining
 question flows still need verification for QA02, QA04 and QA06.
 
 [Evidence archive](data/whatsapp-delivery-receipts.tar.gz) and [SHA-256 manifest](data/whatsapp-delivery-receipts.tar.sha256.json).
+
+## Hosted receipt fixture failures
+
+The [release run for `f0341eed`](https://github.com/link-foundation/meta-sovereign/actions/runs/47243028659) found five WhatsApp regressions across ten jobs. The sticker and personal-send fixtures lacked recipient-bound Cloud response data. The shared consent fixture returned an empty response for requests that simulated successful delivery. The sender correctly raised “WhatsApp returned no message receipt.” The Bun Linux job lists all five cases at lines 14033–14037. The Windows Deno jobs show the sticker at line 24043 and the three consent and Stop failures starting at line 23089. The Linux Node job lists the same five cases starting at line 9958. [Bun Linux](https://github.com/link-foundation/meta-sovereign/actions/runs/47243028659/job/144742733040) · [Deno Windows stickers](https://github.com/link-foundation/meta-sovereign/actions/runs/47243028659/job/144742732994) · [Deno Windows consent and Stop](https://github.com/link-foundation/meta-sovereign/actions/runs/47243028659/job/144742732690) · [Node Linux](https://github.com/link-foundation/meta-sovereign/actions/runs/47243028659/job/144742732993)
+
+The corrected fixtures return the accepted message ID and normalized recipient through a shared receipt builder. Consent still checks distinct chat and contact opt-outs. The sticker and personal-send tests now assert the accepted delivery state and outgoing ID.
+
+```sh
+node --test --test-concurrency=1 js/tests/greetings.test.js js/tests/whatsapp-personal.test.js js/tests/consent-sdk.test.js js/tests/dispatch-stop.test.js js/tests/whatsapp-delivery.test.js
+```
+
+The focused reproduction failed five tests at `fec0cf76`. Node, Deno and Bun each passed 182 checks with the corrected fixtures. These runs used mock Graph requests. The hosted Windows Bun job also hit a separate cold release preparation failure at line 47021. [Windows Bun](https://github.com/link-foundation/meta-sovereign/actions/runs/47243028659/job/144742733074) · [Receipt fixture evidence](data/ci-whatsapp-receipts.tar.gz) · [File hashes](data/ci-whatsapp-receipts.tar.sha256.json)
