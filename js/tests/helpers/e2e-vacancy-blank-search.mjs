@@ -3,6 +3,7 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { vacancyBrowserFixture } from '../../../experiments/issue-56/vacancy-browser-fixture.mjs';
 import { hhSearchUrl } from '../../src/jobs/options.js';
+import { inputTrace, traceBrowserInputs } from './e2e-input-trace.mjs';
 
 export const verifyBlankVacancySearch = async (
   browser,
@@ -14,7 +15,14 @@ export const verifyBlankVacancySearch = async (
   const field = (name) => panel.locator(`[data-vacancy-field="${name}"]`);
   const error = panel.locator('[data-vacancy-error]');
   const card = panel.locator('[data-vacancy-card]').first();
+  const trace = process.env.CI_RESUME_INPUT_DEBUG === '1';
   try {
+    if (trace) {
+      await traceBrowserInputs(
+        page,
+        '[data-vacancy-field], [data-vacancy-action]'
+      );
+    }
     await page.goto(`${fixture.base}/#/cv`);
     await panel.waitFor();
     await field('query').fill('Python');
@@ -62,6 +70,12 @@ export const verifyBlankVacancySearch = async (
       closed: true,
       providerClicks: 0,
     };
+  } catch (failure) {
+    if (trace) {
+      const inputs = await inputTrace(page).catch(() => null);
+      console.error('[vacancy-blank-input]', JSON.stringify(inputs));
+    }
+    throw failure;
   } finally {
     await fixture.close();
   }

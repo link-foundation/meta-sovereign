@@ -51,6 +51,18 @@ test('input diagnostics distinguish native and rendered values without retaining
   assert.equal(JSON.stringify(state).includes('private'), false);
   field.defaultValue = field.value;
   assert.equal((await inputTrace(page)).controls[0].renderedMatches, true);
+  Object.assign(field, {
+    type: 'checkbox',
+    checked: false,
+    getAttribute: (name) =>
+      name === 'data-application-option' ? 'pacing' : null,
+  });
+  listeners.get('change')({ type: 'change', target: field, isTrusted: true });
+  const pacing = await inputTrace(page);
+  assert.equal(pacing.controls[0].field, 'pacing');
+  assert.equal(pacing.controls[0].checked, false);
+  assert.equal(pacing.events.at(-1).checked, false);
+  assert.equal(JSON.stringify(pacing).includes('private'), false);
   const replacement = { ...field };
   replacement.closest = () => replacement;
   listeners.get('focusin')({ type: 'focusin', target: replacement });

@@ -5,6 +5,59 @@ import {
   nativeApplicationForm,
   nativeApplicationQueue,
 } from './application-native-request.mjs';
+import { decodeWire } from '../../src/transport/lino.js';
+import { inputTrace, traceBrowserInputs } from './e2e-input-trace.mjs';
+
+const tracePacingStart = async ({ page, base, records, errors }) => {
+  const requests = [];
+  await traceBrowserInputs(
+    page,
+    '[data-application-option], [data-application-action="start"]'
+  );
+  page.on('request', (request) => {
+    if (request.url() !== `${base}/api/vacancies/application-open`) {
+      return;
+    }
+    try {
+      const { applicationIntervalSeconds, autoSelectResumeLanguage } =
+        decodeWire(
+          request.postDataBuffer(),
+          request.headers()['content-type'],
+          { jsonCompatibility: true }
+        );
+      requests.push({ applicationIntervalSeconds, autoSelectResumeLanguage });
+    } catch {
+      requests.push({ unreadable: true });
+    }
+  });
+  return async () => {
+    const markers = await page.evaluate(() => ({
+      states: Array.from(
+        document.querySelectorAll('[data-application-state]'),
+        (node) => node.dataset.applicationState
+      ),
+      pacing: document.querySelector('[data-application-pacing]')?.dataset
+        .applicationPacing,
+      startDisabled: document.querySelector('[data-application-action="start"]')
+        ?.disabled,
+      unknown: Boolean(document.querySelector('[data-application-unknown]')),
+      vacancyError: document
+        .querySelector('[data-vacancy-error]')
+        ?.textContent?.slice(0, 200),
+    }));
+    console.error(
+      '[application-pacing-input]',
+      JSON.stringify({
+        markers,
+        requests,
+        browsers: records.length,
+        openBrowsers: records.filter((row) => !row.closed).length,
+        pageErrors: errors.length,
+        inputs: await inputTrace(page),
+      })
+    );
+  };
+};
 
 /** One finite native review, a saved cross-slot wait, then explicit eligibility. */
 export const verifyNativeApplicationPacing = async (browser) => {
@@ -18,7 +71,11 @@ export const verifyNativeApplicationPacing = async (browser) => {
     process.env.APPLICATION_PACING_SCREENSHOTS ?? process.env.E2E_ARTIFACT_DIR,
     process.env.APPLICATION_PACING_SCREENSHOT_PREFIX ?? 'application-pacing'
   );
+  let traceFailure;
   try {
+    if (process.env.CI_RESUME_INPUT_DEBUG === '1') {
+      traceFailure = await tracePacingStart(fixture);
+    }
     await controls.select();
     await shot('settings');
     const enabled = panel.locator('[data-application-option="pacing"]');
@@ -109,6 +166,9 @@ export const verifyNativeApplicationPacing = async (browser) => {
       browsersClosed: true,
       errors: fixture.errors,
     };
+  } catch (failure) {
+    await traceFailure?.().catch(() => {});
+    throw failure;
   } finally {
     await fixture.close();
   }

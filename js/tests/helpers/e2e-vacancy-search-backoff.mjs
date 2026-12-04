@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { vacancyBrowserFixture } from '../../../experiments/issue-56/vacancy-browser-fixture.mjs';
 import { vacancyBackoffTiming } from '../../../experiments/issue-56/vacancy-search-backoff-fixture.mjs';
 import { assertViewportFits } from './e2e-viewport.mjs';
+import { inputTrace, traceBrowserInputs } from './e2e-input-trace.mjs';
 
 export const verifyVacancySearchBackoff = async (
   browser,
@@ -19,7 +20,14 @@ export const verifyVacancySearchBackoff = async (
   const completed = discovery.locator('[data-discovery-phase="completed"]');
   const failed = discovery.locator('[data-discovery-phase="failed"]');
   const cards = discovery.locator('[data-discovery-card]');
+  const trace = process.env.CI_RESUME_INPUT_DEBUG === '1';
   try {
+    if (trace) {
+      await traceBrowserInputs(
+        page,
+        '[data-vacancy-field="query"], [data-discovery-field="maxPages"], [data-discovery-action="start"]'
+      );
+    }
     fixture.mode('backoff-search');
     await page.goto(`${fixture.base}/#/cv`);
     await panel.locator('[data-vacancy-field="query"]').fill('Python');
@@ -68,6 +76,12 @@ export const verifyVacancySearchBackoff = async (
       observedAtMs: searchAt,
       providerClicks: 0,
     };
+  } catch (failure) {
+    if (trace) {
+      const inputs = await inputTrace(page).catch(() => null);
+      console.error('[vacancy-backoff-input]', JSON.stringify(inputs));
+    }
+    throw failure;
   } finally {
     await fixture.close();
   }

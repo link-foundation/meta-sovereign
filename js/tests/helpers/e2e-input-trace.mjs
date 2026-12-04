@@ -25,6 +25,7 @@ export const traceBrowserInputs = async (page, selector) => {
           .map((attribute) => [attribute.name, attribute.value]),
         length: typeof target.value === 'string' ? target.value.length : null,
         renderedLength: target.defaultValue?.length ?? null,
+        ...(target.type === 'checkbox' ? { checked: target.checked } : {}),
         focused: document.activeElement === target,
         disabled: target.matches(':disabled'),
         trusted: event.isTrusted,
@@ -64,10 +65,13 @@ export const inputTrace = (page) =>
           (node) => ({
             field:
               node.getAttribute('data-vacancy-field') ??
-              node.getAttribute('data-cache-field'),
+              node.getAttribute('data-cache-field') ??
+              node.getAttribute('data-discovery-field') ??
+              node.getAttribute('data-application-option'),
             length: node.value?.length ?? null,
             renderedLength: node.defaultValue?.length ?? null,
             renderedMatches: node.defaultValue === node.value,
+            ...(node.type === 'checkbox' ? { checked: node.checked } : {}),
             focused: document.activeElement === node,
             disabled: node.matches(':disabled'),
           })

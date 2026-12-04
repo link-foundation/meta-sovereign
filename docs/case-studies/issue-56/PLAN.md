@@ -2463,3 +2463,9 @@ See the [failure and focused browser verification](latest-resume-discovery.md#re
 The manual login owner now distinguishes a renderer crash and loss of its browser
 connection from an ordinary page close. The focused tests and headed Chrome
 fixture exercise the event ordering and cleanup. See the [verification](jobs-manual-login.md#identify-why-the-sign-in-window-ended).
+
+### Trace WebKit vacancy entry and pacing review (HH02, HH08)
+
+The exact hosted failures and the local backoff reproduction are preserved.
+The original assertions still run with bounded, opt-in diagnostics for the
+next hosted occurrence. See [the investigation](ci-webkit-application-vacancy.md).
