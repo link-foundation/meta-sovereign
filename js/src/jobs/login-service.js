@@ -49,24 +49,28 @@ class JobLogin {
     if (!identity.requestId) {
       return { login: null };
     }
-    const owner = owners.get(this.store);
-    const current = owner?.current;
-    const raw = await this.store.get(loginKey(identity.requestId));
-    const result = loginResult(raw, identity);
-    if (
-      result.login?.active &&
-      current?.record.requestId !== identity.requestId
-    ) {
+    const key = loginKey(identity.requestId);
+    const result = loginResult(await this.store.get(key), identity);
+    if (!result.login?.active) {
+      return result;
+    }
+    const current = owners.get(this.store)?.current;
+    if (current?.record.requestId !== identity.requestId) {
+      // The first read may have captured the active receipt before its owner ended.
+      const saved = loginResult(await this.store.get(key), identity);
+      if (!saved.login?.active) {
+        return saved;
+      }
       return {
         login: {
-          ...result.login,
+          ...saved.login,
           active: false,
           state: 'interrupted',
           code: 'jobs-login-interrupted',
         },
       };
     }
-    if (result.login?.state === 'browser-open' && !current?.notice) {
+    if (result.login.state === 'browser-open' && !current.notice) {
       return { login: { ...result.login, state: 'opening' } };
     }
     return result;
@@ -136,7 +140,7 @@ class JobLogin {
         jobsFailure('stopped', 'Login control has stopped.')
       );
     }
-    if (this.task) {
+    if (this.task || this.closing) {
       return Promise.reject(
         jobsFailure('busy', 'A login operation is in progress.')
       );
@@ -415,23 +419,26 @@ class JobLogin {
     }
   }
   async close(input = {}, state = 'closed') {
-    const identity = loginIdentity(input);
-    const { login } = await this.status(identity);
+    const { login } = await this.status(input);
     if (!login?.active) {
       return { login };
     }
+    const identity = loginIdentity(login);
     const owner = owners.get(this.store);
-    if (!owner) {
+    const current = owner?.current;
+    if (current?.record.requestId !== identity.requestId) {
       return this.status(identity);
     }
-    if (owner !== this) {
-      return owner.close(identity, state);
-    }
+    return owner.closeCurrent(current, identity, state);
+  }
+  closeCurrent(current, identity, state) {
     if (!this.closing) {
       this.controller?.abort();
       this.closing = (async () => {
         await this.task?.catch(() => {});
-        await this.run(() => this.finish(state));
+        await this.run(() =>
+          this.current === current ? this.finish(state) : undefined
+        );
         return this.status(identity);
       })();
       this.closing.then(

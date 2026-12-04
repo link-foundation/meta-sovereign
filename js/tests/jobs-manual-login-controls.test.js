@@ -7,6 +7,7 @@ import {
 } from '../src/cli/vacancy-commands.js';
 import { createJobLoginApi } from '../src/web/job-login-api.js';
 import { JobLoginPanel } from '../src/web/job-login-panel.js';
+import { loginKey } from '../src/jobs/login-record.js';
 import { translate } from '../src/web/i18n.js';
 import { renderInLocale } from './util-render.js';
 import {
@@ -88,6 +89,62 @@ for (const type of [LINO_TEXT, LINO_BINARY]) {
           assert.deepEqual(await api.vacancyLoginOpen(disconnected), receipt);
           assert.equal(f.calls.launches.length, 2);
           assert.equal(f.calls.closes, 2);
+        },
+        { store: f.store, service: f.options }
+      );
+    }
+  );
+  test(
+    `manual login Close stays tied to the original receipt in ${type}`,
+    { timeout: 5000 },
+    async (t) => {
+      const f = jobLoginFixture();
+      t.after(() => f.service.stop());
+      const first = jobLoginInput();
+      const next = jobLoginInput({ requestId: 'replacement-login' });
+      await withRoutes(
+        async (base) => {
+          await wirePost(base, 'login-open', first, type);
+          const captured = Promise.withResolvers();
+          const resume = Promise.withResolvers();
+          const get = f.store.get.bind(f.store);
+          let pause = true;
+          f.store.get = async (id) => {
+            const row = await get(id);
+            if (pause && id === loginKey(first.requestId)) {
+              pause = false;
+              captured.resolve();
+              await resume.promise;
+            }
+            return row;
+          };
+          const pending = wirePost(base, 'login-close', first, type);
+          try {
+            await Promise.race([captured.promise, pending]);
+            assert.equal(
+              (await wirePost(base, 'login-close', first, type)).value.login
+                .state,
+              'closed'
+            );
+            assert.equal(
+              (await wirePost(base, 'login-open', next, type)).value.login
+                .state,
+              'browser-open'
+            );
+          } finally {
+            resume.resolve();
+            await pending.catch(() => {});
+            f.store.get = get;
+          }
+          const { status, value } = await pending;
+          assert.equal(status, 200);
+          assert.equal(value.login.requestId, first.requestId);
+          assert.equal(value.login.state, 'closed');
+          assert.equal(f.calls.closes, 1);
+          assert.equal(
+            (await f.service['login-status'](next)).login.state,
+            'browser-open'
+          );
         },
         { store: f.store, service: f.options }
       );

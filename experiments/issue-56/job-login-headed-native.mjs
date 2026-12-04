@@ -5,6 +5,7 @@ import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { createMemoryStore } from '../../js/src/storage/universal.js';
 import { createVacancyService } from '../../js/src/jobs/service.js';
+import { loginKey } from '../../js/src/jobs/login-record.js';
 import { openJobProbeBrowser } from './job-browser-probe.mjs';
 
 assert(process.env.DISPLAY, 'Run this focused headed probe with xvfb-run -a.');
@@ -242,6 +243,67 @@ try {
       await route.abort().catch(() => {});
       await Promise.allSettled([opening]);
     }
+  }
+  if (process.env.HH_LOGIN_STALE_CLOSE_CHECK === '1') {
+    const previous = { ...input, requestId: 'stale-close' };
+    const replacement = { ...input, requestId: 'replacement' };
+    await service['login-open'](previous);
+    const originalPage = session.page;
+    const captured = Promise.withResolvers();
+    const resume = Promise.withResolvers();
+    const get = store.get.bind(store);
+    let pause = true;
+    store.get = async (id) => {
+      const row = await get(id);
+      if (pause && id === loginKey(previous.requestId)) {
+        pause = false;
+        captured.resolve();
+        await resume.promise;
+      }
+      return row;
+    };
+    const pending = service['login-close']({ browserSlot: input.browserSlot });
+    const setup = async () => {
+      await Promise.race([
+        captured.promise,
+        delay(3000, undefined, { ref: false }).then(() => {
+          throw new Error('The previous receipt was not read.');
+        }),
+      ]);
+      await service['login-close'](previous);
+      await service['login-open'](replacement);
+      await session.page.locator('input[name="account"]').fill('fixture-draft');
+    };
+    try {
+      await setup();
+    } finally {
+      resume.resolve();
+      await pending.catch(() => {});
+      store.get = get;
+    }
+
+    const { login: receipt } = await pending;
+    const { login: current } = await service['login-status'](replacement);
+    console.log('[jobs-login-headed-stale-close]', {
+      requested: previous.requestId,
+      acknowledged: receipt.requestId,
+      priorPageClosed: originalPage.isClosed(),
+      replacementState: current.state,
+      replacementPageClosed: session.page.isClosed(),
+      providerSubmissions: 0,
+    });
+    assert.equal(receipt.requestId, previous.requestId);
+    assert.equal(receipt.state, 'closed');
+    assert(originalPage.isClosed());
+    assert.equal(current.state, 'browser-open');
+    assert(!session.page.isClosed());
+    assert.equal(
+      await session.page.locator('input[name="account"]').inputValue(),
+      'fixture-draft'
+    );
+    await service['login-close'](replacement);
+    assert(session.page.isClosed());
+    session = null;
   }
 } finally {
   try {

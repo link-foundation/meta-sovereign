@@ -261,6 +261,51 @@ test(
 );
 
 test(
+  'a delayed close for a completed manual login leaves the next request open',
+  { timeout: 5000 },
+  async (t) => {
+    const f = fixture(t);
+    const next = { ...input, requestId: 'replacement-login' };
+    const client = createVacancyService(f.options);
+    await f.service['login-open'](input);
+    const get = f.store.get.bind(f.store);
+    const entered = deferred();
+    const release = deferred();
+    let pause = true;
+    f.store.get = async (id) => {
+      const row = await get(id);
+      if (pause && id === loginKey(input.requestId)) {
+        pause = false;
+        entered.resolve();
+        await release.promise;
+      }
+      return row;
+    };
+
+    const stale = client['login-close']({ browserSlot: input.browserSlot });
+    t.after(() => stale.catch(() => {}));
+    try {
+      await entered.promise;
+      await f.service['login-close'](input);
+      await f.service['login-open'](next);
+    } finally {
+      release.resolve();
+    }
+
+    const prior = await stale;
+    const current = await f.service['login-status'](next);
+    assert.equal(prior.login.requestId, input.requestId);
+    assert.equal(prior.login.state, 'closed');
+    assert.equal(current.login.state, 'browser-open');
+    assert.equal(f.calls.closes, 1);
+    assert.equal(
+      f.service['login-attention']().attention[0].requestId,
+      next.requestId
+    );
+  }
+);
+
+test(
   'manual login attention focuses only the exact current workspace owner',
   { timeout: 5000 },
   async (t) => {

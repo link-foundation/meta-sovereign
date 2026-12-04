@@ -151,6 +151,35 @@ node experiments/issue-56/search-retention-native.mjs --login-visibility
 [Before and after logs, screenshots and source snapshots](data/manual-login-headless.tar.gz) ·
 [File hashes](data/manual-login-headless.tar.sha256.json).
 
+## Bind delayed Close to its original sign-in
+
+Pause a Close request after it reads the first sign-in's active receipt.
+Close that window independently and open another window in the same slot.
+Then resume the delayed request. On `1922ba20`, the delayed Close shut the
+replacement window. A request using only the slot could also return the
+replacement's receipt after resolving the slot twice.
+
+Close now resolves the receipt once, verifies the exact current owner and
+checks that same owner again before cleanup. Status rechecks a saved active
+receipt when its live owner has ended. The delayed Close returns the original
+terminal receipt. The replacement keeps its window, draft and focus notice.
+
+Both Lino encodings and the slot-only service call reproduce the failure on
+the parent. The focused set passed 62 checks on Node and 47 each on Deno and
+Bun. The native run confirmed that the first Chromium page closed and the
+replacement retained the fixture draft. The fixture made zero provider
+submissions.
+
+```sh
+node --test --test-concurrency=1 --test-name-pattern='delayed close|Close stays tied' \
+  js/tests/jobs-manual-login.test.js js/tests/jobs-manual-login-controls.test.js
+HH_LOGIN_STALE_CLOSE_CHECK=1 xvfb-run -a node --max-old-space-size=384 \
+  experiments/issue-56/job-login-headed-native.mjs
+```
+
+[Before and after logs and source snapshots](data/manual-login-stale-close.tar.gz) ·
+[File hashes](data/manual-login-stale-close.tar.sha256.json).
+
 ## Return to the current sign-in window
 
 The original CV controls showed the held window only in CV. Switching to a

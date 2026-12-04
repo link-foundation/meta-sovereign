@@ -225,4 +225,5 @@ checks still enforce the same limit and verify the required documents.
 - [x] Verify reuse across live collection and forced refresh, and report when collection came from the cache. [Evidence](search-browser-retention.md#reuse-the-browser-for-explicit-vacancy-collection)
 - [x] Reserve the named profile after an unconfirmed sign-in or application closure until the same owner retries successfully. [Evidence](jobs-manual-login.md#keep-the-profile-reserved-until-browser-closure-is-confirmed)
 - [x] Refuse manual sign-in when the slot already has a headless browser and leave the existing search intact. [Evidence](jobs-manual-login.md#refuse-sign-in-in-an-existing-headless-browser)
+- [x] Bind delayed Close to the original sign-in across both Lino encodings, preserving the replacement window and draft. [Evidence](jobs-manual-login.md#bind-delayed-close-to-its-original-sign-in)
 - [ ] Integrate the remaining HeadHunter workflows and verify with an authenticated account.
