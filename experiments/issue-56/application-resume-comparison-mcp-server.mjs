@@ -8,6 +8,7 @@ await serveNativeMcpFixture(
     (fixture = await applicationResumeComparisonFixture(browser, {
       mixedRequirements: process.argv.includes('--mixed-requirements'),
       aliasDraft,
+      workplaceAlias: process.argv.includes('--workplace-alias'),
       managedEditor: process.argv.includes('--managed-editor'),
       bilingual: process.argv.includes('--bilingual'),
       rebuildPair: process.argv.includes('--rebuild'),

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { applicationNativeFixture } from './application-native-fixture.mjs';
 import { nativeAboutFixture } from './native-about-fixture.mjs';
-import { technologyFixture } from './technology-fixture.mjs';
+import { technologyCv, technologyFixture } from './technology-fixture.mjs';
 import { withHhAliasEditor } from '../../js/src/jobs/cv-experience-browser.js';
 import { cvPrepareFixture } from './cv-prepare-fixture.mjs';
 import { bilingualApplicationCv } from './cv-technology-fixture.mjs';
@@ -15,11 +15,20 @@ export const applicationResumeComparisonFixture = async (
     managedEditor = false,
     bilingual = false,
     rebuildPair = false,
+    workplaceAlias = false,
   } = {}
 ) => {
   const saved = bilingual
     ? await cvPrepareFixture({ sourceCv: bilingualApplicationCv })
-    : await technologyFixture({ vacancies: [] });
+    : await technologyFixture({
+        vacancies: [],
+        ...(workplaceAlias && {
+          cv: {
+            ...technologyCv(),
+            about: 'I build reliable services.\n\nI write technical guides.',
+          },
+        }),
+      });
   const source = bilingual
     ? saved.sources.find(({ cv }) => cv.language === 'en')
     : { identity: saved.receipt, cv: saved.cv };
@@ -80,6 +89,7 @@ export const applicationResumeComparisonFixture = async (
     return {
       ...fixture,
       pairReads,
+      beforeAbout: source.cv.about,
       ...(native && { native }),
       searchUrl: `https://hh.ru/search/vacancy?resume=${source.identity.hash}`,
       async close() {

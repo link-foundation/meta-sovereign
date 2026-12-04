@@ -12,6 +12,7 @@ import {
   technologyCv,
   technologyVacancies,
 } from '../../experiments/issue-56/technology-fixture.mjs';
+import { resumeExportReceipt } from '../../experiments/issue-56/resume-export-fixture.mjs';
 import { createVacancyService } from '../src/jobs/service.js';
 import {
   applicationPanelMarkup,
@@ -333,6 +334,82 @@ test('a saved vacancy alias suggestion provides an exact About diff without open
   );
   assert.equal(application.state.opened, 1);
   assert.equal(application.state.entered, 0);
+});
+
+test('a vacancy alias with verified workplace evidence remains actionable when About omits the canonical name', async (t) => {
+  const cv = technologyCv();
+  cv.about = 'I build reliable services.\n\nI write technical guides.';
+  const { application, input, saved } = await setup(t, { cv });
+  const opened = await application.service['application-open'](input);
+  assert.deepEqual(opened.resumeAliases.aliases, [
+    { canonical: 'PostgreSQL', spelling: 'Postgres' },
+  ]);
+  const { review } =
+    await application.service['application-alias-review'](input);
+  assert.equal(review.change.hash, saved.receipt.hash);
+  assert.equal(review.change.before, cv.about);
+  assert.equal(
+    review.change.after,
+    `${cv.about}\n\nTechnical Skills\nTechnologies:\nPostgreSQL (Postgres)`
+  );
+  assert.equal(application.state.opened, 1);
+  assert.equal(application.state.entered, 0);
+});
+
+test('a vacancy alias extends a localized technology list and preserves unrelated About text', async (t) => {
+  const cv = technologyCv();
+  cv.language = 'ru';
+  cv.about =
+    'Работаю с командами.\n\nТехнические навыки\nЯзыки:\nJavaScript\nТехнологии:\nReact\n\nЛичные:\nЛюблю изучать новые языки.';
+  const { application, input, saved } = await setup(t, {
+    cv,
+    receipt: { ...resumeExportReceipt('russian'), language: 'ru' },
+  });
+  const opened = await application.service['application-open'](input);
+  assert.equal(opened.resumeAliases.state, 'review');
+  const { review } =
+    await application.service['application-alias-review'](input);
+  assert.equal(review.change.hash, saved.receipt.hash);
+  assert.equal(review.change.before, cv.about);
+  assert.equal(
+    review.change.after,
+    cv.about.replace('\nReact\n', '\nPostgreSQL (Postgres), React\n')
+  );
+  assert.equal(application.state.entered, 0);
+});
+
+test('an unclassified About section keeps new alias material in review', async (t) => {
+  const cv = technologyCv();
+  cv.about = 'My bio.\n\nTechnical Skills\nUnclassified personal prose.';
+  const { application, input } = await setup(t, { cv });
+  const opened = await application.service['application-open'](input);
+  assert.equal(opened.resumeAliases.state, 'review');
+  assert.deepEqual(
+    await application.service['application-alias-review'](input),
+    { review: null }
+  );
+  assert.equal(application.state.entered, 0);
+});
+
+test('only an observed empty About field allows a new vacancy alias section', async (t) => {
+  for (const aboutObserved of [true, false]) {
+    const cv = { ...technologyCv(), about: '', aboutObserved };
+    const { application, input } = await setup(t, { cv });
+    const opened = await application.service['application-open'](input);
+    assert.equal(opened.resumeAliases.state, 'review');
+    const { review } =
+      await application.service['application-alias-review'](input);
+    if (aboutObserved) {
+      assert.equal(review.change.before, '');
+      assert.equal(
+        review.change.after,
+        'Technical Skills\nTechnologies:\nPostgreSQL (Postgres)'
+      );
+    } else {
+      assert.equal(review, null);
+    }
+    assert.equal(application.state.entered, 0);
+  }
 });
 
 test('the foreground CLI derives the same About draft by exact request identity', async (t) => {

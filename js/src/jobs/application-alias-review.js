@@ -3,17 +3,26 @@ import { resumeExportRequestId } from './resume-export-options.js';
 import { storedTechnologyCatalog } from './technology-catalog.js';
 import { verifiedTechnologyCv } from './technology-cv.js';
 import { bilingualRefreshAfter } from './cv-watch-record.js';
-import { sanitizedResumeCv } from './resume-cv.js';
+import { observedResumeAbout, sanitizedResumeCv } from './resume-cv.js';
 import { applicationKey, applicationFailure } from './application-options.js';
 import { readApplicationJournal } from './application-journal.js';
 import { storedResumeExport } from './resume-export-files.js';
-import { technologyNormalizer } from './cv-technology-names.js';
+import {
+  technologyNormalizer,
+  compareTechnologyLabels,
+} from './cv-technology-names.js';
+import { addAboutTechnologies } from './cv-technology-lists.js';
 import { applicationResumeAliases } from './application-resume-aliases.js';
 import { vacancyMentions } from './technology-analysis.js';
 import { technologyMatcher } from './technology-mentions.js';
 
 const aboutChange = (source, aliases, names) => {
-  const { about, language } = sanitizedResumeCv(source.cv).cv;
+  const { cv } = sanitizedResumeCv(source.cv);
+  const { language } = cv;
+  const about = observedResumeAbout(cv);
+  if (about === undefined) {
+    return null;
+  }
   const groups = new Map();
   for (const { canonical, spelling } of aliases) {
     if (!names.isAlternate(names.normalize(spelling), canonical)) {
@@ -27,25 +36,34 @@ const aboutChange = (source, aliases, names) => {
     spellings.push(spelling);
   }
   const insertions = [];
+  const mentioned = new Set();
   for (const { candidates, end } of names.scan(about, 'about')) {
     const [canonical] = candidates;
-    if (
-      candidates.length === 1 &&
-      groups.has(canonical) &&
-      !/^\s*\(/u.test(about.slice(end))
-    ) {
+    if (candidates.length !== 1 || !groups.has(canonical)) {
+      continue;
+    }
+    mentioned.add(canonical);
+    if (!/^\s*\(/u.test(about.slice(end))) {
       insertions.push({ end, spellings: groups.get(canonical) });
       groups.delete(canonical);
     }
   }
-  const after = insertions
+  const inline = insertions
     .sort((left, right) => right.end - left.end)
     .reduce(
       (text, { end, spellings }) =>
         `${text.slice(0, end)} (${spellings.join(', ')})${text.slice(end)}`,
       about
     );
-  if (after === about || after.length > 24000) {
+  const missing = [...groups.keys()]
+    .filter((canonical) => !mentioned.has(canonical))
+    .map((canonical) =>
+      names.label(names.normalize(canonical), aliases, language)
+    );
+  const after = missing.length
+    ? addAboutTechnologies(inline, missing, language, compareTechnologyLabels)
+    : inline;
+  if (!after || after === about || after.length > 24000) {
     return null;
   }
   return {

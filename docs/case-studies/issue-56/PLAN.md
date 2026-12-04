@@ -1,3 +1,10 @@
+### December 4 vacancy aliases from verified workplace evidence (HH19 and HH20)
+
+- [x] Reproduce the missing About draft when a verified workplace mentions the canonical technology and the vacancy uses a recognized spelling.
+- [x] Preserve original About prose and categorized lists. Require an observed field, exact saved résumé and vacancy, and explicit native Save before acknowledging an edit.
+- [x] Verify the saved export, reload, four interface languages and the phone layout with focused fixtures. Record the parent and corrected outcomes in [workplace alias review](application-workplace-alias.md).
+- [ ] Verify the exact hosted revision, authenticated HeadHunter and the remaining application-driven alias orchestration.
+
 ### December 3 exact-head hosted failures and rolling configuration
 
 - [x] Download the failed jobs for `d2a3011c`, match them to the published SHA and reproduce the affected route, page and fixture failures.

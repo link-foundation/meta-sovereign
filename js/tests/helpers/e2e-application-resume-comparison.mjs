@@ -9,8 +9,7 @@ const verifyAliasDraft = async (
   controls,
   aliases,
   owned,
-  shots,
-  separate
+  { shots, separate, workplaceAlias, workplaceAliasBefore }
 ) => {
   const { page, action } = controls;
   const { native } = fixture;
@@ -22,6 +21,16 @@ const verifyAliasDraft = async (
     draft.locator(`[data-cv-preparation-state="${state}"]`);
   const managed = separate === 'managed';
   await command('review').click();
+  if (workplaceAliasBefore) {
+    await draft
+      .getByText('No About text can be updated with these spellings.')
+      .waitFor();
+    assert.equal(await draft.locator('pre').count(), 0);
+    assert.equal(native.counters.attached, 0);
+    await shot('before', aliases);
+    await controls.close(owned);
+    return;
+  }
   await draft.getByText(/Close this application review or choose/u).waitFor();
   assert.equal(await command('prepare').isDisabled(), true);
   assert.equal(native.counters.attached, 0);
@@ -29,6 +38,12 @@ const verifyAliasDraft = async (
     await draft.locator('pre').last().textContent(),
     /PostgreSQL \(Postgres\)/u
   );
+  if (workplaceAlias) {
+    assert.deepEqual(await draft.locator('pre').allTextContents(), [
+      fixture.beforeAbout,
+      `${fixture.beforeAbout}\n\nTechnical Skills\nTechnologies:\nPostgreSQL (Postgres)`,
+    ]);
+  }
   if (managed) {
     assert.equal(native.provider.url(), 'about:blank');
     await shot('review', aliases);
@@ -104,11 +119,14 @@ export const verifyNativeApplicationResumeComparison = async (
     aliasDraftScreenshots,
     separateAliasEditor = 'managed',
     separateAliasEditorBefore = false,
+    workplaceAlias = true,
+    workplaceAliasBefore = false,
   } = {}
 ) => {
   const fixture = await applicationResumeComparisonFixture(browser, {
     mixedRequirements,
     aliasDraft: aliasDraft && !aliasDraftBefore,
+    workplaceAlias,
     managedEditor:
       separateAliasEditor === 'managed' && !separateAliasEditorBefore,
   });
@@ -248,14 +266,12 @@ export const verifyNativeApplicationResumeComparison = async (
       );
       await controls.close(owned);
     } else if (aliasDraft && !aliasDraftBefore) {
-      await verifyAliasDraft(
-        fixture,
-        controls,
-        aliases,
-        owned,
-        aliasDraftScreenshots,
-        separateAliasEditor
-      );
+      await verifyAliasDraft(fixture, controls, aliases, owned, {
+        shots: aliasDraftScreenshots,
+        separate: separateAliasEditor,
+        workplaceAlias,
+        workplaceAliasBefore,
+      });
     } else {
       await controls.close(owned);
     }

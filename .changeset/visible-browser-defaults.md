@@ -1406,3 +1406,8 @@ read status and failures from matching signed events in Chat and the CLI
 Retry persistently blank HeadHunter results during an explicitly started
 discovery. Increase the wait between guarded reloads, retain the original
 search filters and honor Stop and the review's expiry (issue #56, HH02).
+
+Offer an application About draft when a reviewed vacancy spelling belongs to
+a technology already verified in the résumé's workplace descriptions or skills.
+Keep the biography and existing categories and require an explicit native Save
+with fresh export verification (issue #56, HH19 and HH20).

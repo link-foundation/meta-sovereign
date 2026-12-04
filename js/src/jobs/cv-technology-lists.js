@@ -23,7 +23,7 @@ const listLine = (text) =>
   );
 
 /** Retain raw terms and offsets; separators inside parentheses stay inside a term. */
-export const splitTechnologyList = (text) => {
+const technologyListEntries = (text) => {
   let start = 0;
   let depth = 0;
   const terms = [];
@@ -38,9 +38,11 @@ export const splitTechnologyList = (text) => {
       throw technologyFailure('list');
     }
     if (index === text.length || (depth === 0 && /[,;\n]/u.test(char))) {
-      const raw = text.slice(start, index).trim();
-      if (raw) {
-        terms.push(raw);
+      const segment = text.slice(start, index);
+      const term = segment.trim();
+      if (term) {
+        const from = start + segment.length - segment.trimStart().length;
+        terms.push({ term, from, to: from + term.length });
       }
       start = index + 1;
     }
@@ -50,6 +52,8 @@ export const splitTechnologyList = (text) => {
   }
   return terms;
 };
+export const splitTechnologyList = (text) =>
+  technologyListEntries(text).map(({ term }) => term);
 const lines = (text) => {
   const result = [];
   let start = 0;
@@ -85,6 +89,7 @@ export const aboutTechnologyInventory = (text) => {
     prefix: text,
     personal: '',
     categories: [],
+    headingEnd: null,
     legacyAliases: [],
     legacyTerms: [],
     blockers: [],
@@ -93,6 +98,7 @@ export const aboutTechnologyInventory = (text) => {
     return result;
   }
   result.prefix = text.slice(0, rows[start].start);
+  result.headingEnd = rows[start].end;
   let active = null;
   for (const row of rows.slice(start + 1)) {
     const plain = row.value.trim();
@@ -111,7 +117,12 @@ export const aboutTechnologyInventory = (text) => {
       legacyLine(result, row);
     } else if (category(plain)) {
       const item = category(plain);
-      active = { category: item.id, terms: [] };
+      active = {
+        category: item.id,
+        terms: [],
+        contentStart: row.start + row.value.indexOf(':') + 1,
+        end: row.end,
+      };
       result.categories.push(active);
       active.terms.push(...splitTechnologyList(item.rest));
       if (!listLine(item.rest)) {
@@ -124,6 +135,7 @@ export const aboutTechnologyInventory = (text) => {
       listLine(row.value)
     ) {
       active.terms.push(...splitTechnologyList(row.value));
+      active.end = row.end;
     } else if (plain) {
       result.blockers.push({ code: 'about-layout', raw: row.value });
       active = null;
@@ -185,6 +197,57 @@ export const renderAboutTechnologies = (inventory, categories, language) => {
   // Narrative and personal text travel verbatim, including their internal newlines.
   const prefix = inventory.prefix;
   return `${prefix}${prefix && !prefix.endsWith('\n\n') ? '\n\n' : ''}${parts.join('\n')}${inventory.personal ? `\n${inventory.personal}` : ''}`;
+};
+
+/** Place verified names inside an existing list without rewriting owner text. */
+export const addAboutTechnologies = (text, labels, language, compare) => {
+  const inventory = aboutTechnologyInventory(text);
+  const matches = inventory.categories.filter(
+    ({ category: name }) => name === 'technologies'
+  );
+  if (inventory.blockers.length || matches.length > 1) {
+    return null;
+  }
+  const sorted = labels.slice().sort((a, b) => compare(a, b, language));
+  if (inventory.headingEnd === null) {
+    return renderAboutTechnologies(
+      inventory,
+      { technologies: sorted },
+      language
+    );
+  }
+  const [group] = matches;
+  if (!group) {
+    const end = inventory.categories.at(-1)?.end ?? inventory.headingEnd;
+    const heading =
+      technologyCategories.technologies[language === 'ru' ? 1 : 0];
+    return `${text.slice(0, end)}\n${heading}:\n${sorted.join(', ')}${text.slice(end)}`;
+  }
+  const entries = technologyListEntries(
+    text.slice(group.contentStart, group.end)
+  );
+  if (!entries.length) {
+    return `${text.slice(0, group.end)}\n${sorted.join(', ')}${text.slice(group.end)}`;
+  }
+  const inserts = new Map();
+  for (const label of sorted) {
+    const next = entries.findIndex(
+      ({ term }) => compare(label, term, language) < 0
+    );
+    const position = next < 0 ? entries.length : next;
+    const terms = inserts.get(position) ?? [];
+    terms.push(label);
+    inserts.set(position, terms);
+  }
+  let result = text;
+  for (const [position, terms] of [...inserts].sort((a, b) => b[0] - a[0])) {
+    const before = entries[position];
+    const at = group.contentStart + (before ? before.from : entries.at(-1).to);
+    const joined = terms.join(', ');
+    const added = before ? `${joined}, ` : `, ${joined}`;
+    result = result.slice(0, at) + added + result.slice(at);
+  }
+  return result;
 };
 export const renderJobTechnologies = (inventory, terms, language) => {
   if (!inventory.blocks.length) {
