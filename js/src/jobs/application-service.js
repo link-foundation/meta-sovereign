@@ -189,6 +189,7 @@ class ApplicationService {
     record.closing = true;
     try {
       try {
+        await record.ownerAnswers?.stop();
         await record.stopFeedback?.();
         await this.filling.clear(record);
       } finally {

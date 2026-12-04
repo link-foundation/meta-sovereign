@@ -57,3 +57,7 @@ native notifications and authenticated acceptance.
   failed at log lines 251–256 because the issue plan had 2,529 lines against
   a 2,500-line limit. The [December entries](PLAN-december.md) now live in a
   linked companion file. Both CI documentation commands passed locally.
+- [WebKit shard 4](https://github.com/link-foundation/meta-sovereign/actions/runs/47387164935/job/145234149627)
+  passed the bilingual Save recovery on `43cf4e49`. The next
+  [documentation job](https://github.com/link-foundation/meta-sovereign/actions/runs/47392656766/job/145253208966)
+  passed on `6e5c24b0` after the plan split.

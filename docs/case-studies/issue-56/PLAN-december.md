@@ -162,7 +162,8 @@ next hosted occurrence. See [the investigation](ci-webkit-application-vacancy.md
 - [x] Reproduce the WebKit proof timeout and trace the successful mutation and background read of the same revision.
 - [x] Match the acknowledged application and observed choice before retaining proof in the client.
 - [x] Verify that the proof survives polling and that a newer revision clears it. [Evidence](application-browser-budgets.md#keep-the-résumé-proof-visible-during-status-polling)
-- [ ] Confirm the correction in the hosted WebKit job and complete authenticated HeadHunter verification.
+- [x] Confirm the résumé and editor recovery on [hosted WebKit shard 4](https://github.com/link-foundation/meta-sovereign/actions/runs/47387164935/job/145234149627).
+- [ ] Complete authenticated HeadHunter verification.
 
 ### Distinguish shared browser termination events (HH01)
 
@@ -178,10 +179,16 @@ now has its own file, linked from the [main plan](PLAN.md). The repository
 checks still enforce the same limit and verify the required documents.
 
 - [x] Reproduce the reported line count and run both documentation checks.
-- [ ] Verify those checks on the next hosted revision.
+- [x] Verify those checks on [hosted revision `6e5c24b0`](https://github.com/link-foundation/meta-sovereign/actions/runs/47392656766/job/145253208966).
 
 ### Review WhatsApp menu selections as interactions (QA04 and QA06)
 
 - [x] Reproduce the blank list title and the approved reply inherited by a menu label.
 - [x] Preserve the displayed choice and verify zero drafts across the CLI, both Lino encodings, browser preview and final delivery check. Verify the archive learns no rule from the selection. [Evidence](question-whatsapp-links.md#keep-menu-selections-out-of-question-automation)
 - [ ] Verify on the exact hosted revision and complete authenticated WhatsApp and other provider cases.
+
+### Save owner-edited questionnaire answers during review (HH06)
+
+- [x] Reproduce the missing proposal on the published parent while the native questionnaire remains open.
+- [x] Verify settled text edits on full forms and popups and native choices on the full form. Verify repeat deduplication, verification holds, remounts, prefill, test mode and zero submissions in Chromium and WebKit. [Evidence](application-owner-answers.md)
+- [ ] Verify the mandatory browser check on GitHub Actions and complete authenticated manual review behavior.

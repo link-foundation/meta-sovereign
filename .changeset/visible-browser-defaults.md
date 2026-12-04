@@ -1517,3 +1517,6 @@ Include a linked document in the draft after the owner explicitly selects it.
 
 Honor the selected résumé language in latest and suggested HeadHunter vacancy
 discovery. Preserve the observed résumé when replaying a saved discovery.
+
+Save settled owner edits to supported native HeadHunter questionnaire fields as
+private, unapproved answer proposals during manual review, including popups.

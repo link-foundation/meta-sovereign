@@ -7,6 +7,7 @@ import {
   applicationCanReenter,
 } from './application-options.js';
 import { applicationSelectors } from './application-page.js';
+import { withoutApplicationOwnerAnswers } from './application-owner-answers.js';
 import { previewApplicationVacancy } from './application-preview.js';
 import {
   nativeApplicationFields,
@@ -350,10 +351,12 @@ export class ApplicationActions {
       .map((field) => field.id)
       .slice(0, 25);
     if (fields.length) {
-      await service.filling.apply(
-        record,
-        { planId: record.report.reviewPlan.id, fields },
-        () => signal.throwIfAborted()
+      await withoutApplicationOwnerAnswers(record, () =>
+        service.filling.apply(
+          record,
+          { planId: record.report.reviewPlan.id, fields },
+          () => signal.throwIfAborted()
+        )
       );
     }
   }

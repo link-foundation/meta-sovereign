@@ -12,6 +12,7 @@ import { proposalMatches } from '../forms/review-apply.js';
 import { reviewSnapshotKey } from '../forms/review-targets.js';
 import { rememberApplicationLocation } from './application-location.js';
 import { rememberApplicationPopup } from './application-popup.js';
+import { watchApplicationOwnerAnswers } from './application-owner-answers.js';
 import { observeVacancySkip } from './vacancy-skip-service.js';
 import {
   applicationPreservationPolicy,
@@ -474,6 +475,7 @@ export class ApplicationReview {
       this.service.skipContext
     );
     await this.service.context.recover(record, signal);
+    await watchApplicationOwnerAnswers(this.service, record);
     return applicationView(record);
   }
   async prepare(record, signal) {

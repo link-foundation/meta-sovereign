@@ -8,6 +8,7 @@ export const readFormDocument = ({
   identityOnly = false,
   challengeOnly = false,
   hhLimit = null,
+  hhAnswers = null,
   assignmentSectionPatterns,
 } = {}) => {
   const doc = globalThis.document;
@@ -84,7 +85,10 @@ export const readFormDocument = ({
   if (challengeOnly) {
     return { challenge };
   }
-  const root = limitForm();
+  const scoped = Boolean(hhLimit || hhAnswers);
+  const watch = doc[Symbol.for('meta-sovereign.jobs.owner-answers.v1')];
+  const answers = hhAnswers ? watch?.scope(hhAnswers, challenge) : null;
+  const root = hhAnswers ? answers?.form : limitForm();
   if ((challenge && !hhLimit) || !root) {
     return {
       ...identity,
@@ -289,7 +293,7 @@ export const readFormDocument = ({
     };
   }
   function readAssignmentEvidence(reasons) {
-    if (hhLimit || !assignmentSectionPatterns) {
+    if (scoped || !assignmentSectionPatterns) {
       return {};
     }
     const { sections, instructionLinks, limited, taskLimited } =
@@ -308,7 +312,7 @@ export const readFormDocument = ({
   const readFields = () => {
     const reasons = new Set();
     const groups = new Map();
-    const within = (node) => !hhLimit || Boolean(node && root.contains(node));
+    const within = (node) => !scoped || Boolean(node && root.contains(node));
     const reference = (id) => {
       const node = doc.getElementById(id);
       if (node && !within(node)) {
@@ -464,7 +468,7 @@ export const readFormDocument = ({
         current && within(current) && depth < 6;
         depth++, current = current.parentElement
       ) {
-        if (hhLimit && current === root) {
+        if (scoped && current === root) {
           break;
         }
         let sibling = current.previousElementSibling;
@@ -830,7 +834,7 @@ export const readFormDocument = ({
         reasons.add('control-scan-limit');
         break;
       }
-      if (!within(node)) {
+      if (!within(node) || (answers && !answers.controls.has(node))) {
         continue;
       }
       const tag = node.tagName.toLowerCase();
@@ -879,14 +883,21 @@ export const readFormDocument = ({
     const assignment = readAssignmentEvidence(reasons);
     return {
       ...identity,
-      title: hhLimit ? '' : clip(doc.title),
-      intro: readIntro(),
+      title: scoped ? '' : clip(doc.title),
+      intro: hhAnswers ? '' : readIntro(),
       ...assignment,
       fields,
       excluded,
       reasons: [...reasons],
-      scope: hhLimit ? 'hh-limit-application-form' : 'visible-current-document',
-      navigation: readNavigation(),
+      scope: hhAnswers
+        ? 'hh-owner-answers'
+        : hhLimit
+          ? 'hh-limit-application-form'
+          : 'visible-current-document',
+      navigation: hhAnswers
+        ? { nextPage: false, limited: false }
+        : readNavigation(),
+      ...(answers ? { ownerEdits: answers.edits } : {}),
     };
   };
   return readFields();

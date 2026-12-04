@@ -13,6 +13,7 @@ import {
   draftFieldKey,
   draftProposal,
 } from './application-draft-data.js';
+import { withoutApplicationOwnerAnswers } from './application-owner-answers.js';
 
 const completeReport = (report) =>
   report &&
@@ -221,11 +222,8 @@ export class ApplicationDrafts {
       ) {
         throw fail('changed');
       }
-      result = await this.service.filling.restore(
-        record,
-        proposed,
-        policy,
-        guard
+      result = await withoutApplicationOwnerAnswers(record, () =>
+        this.service.filling.restore(record, proposed, policy, guard)
       );
     } catch (error) {
       const attempted =

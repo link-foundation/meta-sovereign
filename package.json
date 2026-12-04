@@ -554,6 +554,7 @@
     "test:e2e:job-application-attention": "node js/tests/e2e-job-application-attention-browser.mjs",
     "test:e2e:job-application-visibility": "node js/tests/e2e-job-application-visibility-browser.mjs",
     "test:e2e:job-application-feedback": "node js/tests/e2e-job-application-feedback-browser.mjs",
+    "test:e2e:job-application-owner-answers": "node experiments/issue-56/application-owner-answers-browser.mjs",
     "test:e2e:job-application-recruiter-reuse": "node js/tests/e2e-job-application-recruiter-reuse-browser.mjs",
     "test:e2e:job-application-collection": "node js/tests/e2e-job-application-collection-browser.mjs",
     "test:e2e:job-application-search-route": "node js/tests/e2e-job-application-search-route-browser.mjs",
