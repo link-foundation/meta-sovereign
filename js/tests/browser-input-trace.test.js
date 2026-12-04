@@ -43,6 +43,7 @@ test('input diagnostics distinguish native and rendered values without retaining
   const state = await inputTrace(page);
   assert.equal(state.events.length, 60);
   assert.equal(state.events[0].node, 1);
+  assert.equal(state.controls[0].node, state.events[0].node);
   assert.equal(state.events[0].length, field.value.length);
   assert.equal(state.events[0].renderedLength, 0);
   assert.equal(state.events[0].focused, true);
@@ -65,8 +66,11 @@ test('input diagnostics distinguish native and rendered values without retaining
   assert.equal(JSON.stringify(pacing).includes('private'), false);
   const replacement = { ...field };
   replacement.closest = () => replacement;
+  document.querySelectorAll = () => [replacement];
   listeners.get('focusin')({ type: 'focusin', target: replacement });
-  assert.equal((await inputTrace(page)).events.at(-1).node, 2);
+  const updated = await inputTrace(page);
+  assert.equal(updated.events.at(-1).node, 2);
+  assert.equal(updated.controls[0].node, 2);
   // The same installer also runs in the next document, before input entry.
   await page.evaluate(...initialScript);
   assert.equal((await inputTrace(page)).events.length, 0);

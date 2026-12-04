@@ -7,18 +7,22 @@ export const traceBrowserInputs = async (page, selector) => {
     globalThis.browserInputControls = controls;
     const identities = new WeakMap();
     let next = 0;
+    const identity = (target) => {
+      if (!identities.has(target)) {
+        identities.set(target, ++next);
+      }
+      return identities.get(target);
+    };
+    globalThis.browserInputIdentity = identity;
     const record = (event) => {
       const target = event.target?.closest?.(controls);
       if (!target) {
         return;
       }
-      if (!identities.has(target)) {
-        identities.set(target, ++next);
-      }
       const trace = globalThis.browserInputTrace;
       trace.push({
         type: event.type,
-        node: identities.get(target),
+        node: identity(target),
         tag: target.tagName,
         control: [...target.attributes]
           .filter((attribute) => attribute.name.startsWith('data-'))
@@ -63,6 +67,8 @@ export const inputTrace = (page) =>
     controls: globalThis.browserInputControls
       ? [...document.querySelectorAll(globalThis.browserInputControls)].map(
           (node) => ({
+            node: globalThis.browserInputIdentity(node),
+            tag: node.tagName,
             field:
               node.getAttribute('data-vacancy-field') ??
               node.getAttribute('data-cache-field') ??

@@ -2508,3 +2508,9 @@ next hosted occurrence. See [the investigation](ci-webkit-application-vacancy.md
 - [x] Bind explicit Arabic question marks to the saved clause. Verify one-question templates and ordinary acknowledgments still qualify.
 - [x] Verify 71 focused checks per runtime, zero provider drafts and the phone-width review. [Evidence](question-template-requests.md#arabic-question-punctuation-marks-an-added-clause)
 - [ ] Confirm exact hosted and authenticated provider verification.
+
+### Trace the deferred-question Save timeout in WebKit (HH05)
+
+- [x] Preserve the exact macOS runner failure and compare the isolated Linux WebKit result.
+- [x] Add bounded input diagnostics before and after the fill and at failure. [Investigation](deferred-questions.md#trace-the-webkit-save-control-after-question-entry)
+- [ ] Observe the next macOS failure or successful run and resolve the remaining HH05 acceptance checks.

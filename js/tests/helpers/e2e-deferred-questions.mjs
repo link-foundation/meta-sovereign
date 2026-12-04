@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { applicationNativeFixture } from '../../../experiments/issue-56/application-native-fixture.mjs';
 import { storedDeferredQuestions } from '../../src/jobs/deferred-questions.js';
 import { activateAndWaitForClose } from './native-action-close.mjs';
+import { inputTrace, traceBrowserInputs } from './e2e-input-trace.mjs';
 import {
   openNativeAnsweredApplication,
   nativeApplicationQueue,
@@ -21,6 +22,8 @@ export const verifyDeferredQuestions = async (
   });
   const { page } = fixture;
   const policy = page.locator('[data-deferred-questions]');
+  const debug = process.env.CI_DEFERRED_DEBUG === '1';
+  const stages = [];
   const responses = [];
   page.on('response', (response) => {
     if (
@@ -38,7 +41,21 @@ export const verifyDeferredQuestions = async (
       await page.screenshot({ path: join(screenshots, `${name}.png`) });
     }
   };
+  const trace = async (stage) => {
+    if (debug) {
+      stages.push({
+        stage,
+        ...(await inputTrace(page).catch(() => ({ unavailable: true }))),
+      });
+    }
+  };
   try {
+    if (debug) {
+      await traceBrowserInputs(
+        page,
+        '[data-deferred-question-input], [data-deferred-question-save]'
+      );
+    }
     const { page: owned } = await openNativeAnsweredApplication(
       fixture,
       browser,
@@ -54,9 +71,11 @@ export const verifyDeferredQuestions = async (
       await shot('before');
       throw error;
     }
+    await trace('before-fill');
     await policy
       .locator('[data-deferred-question-input]')
       .fill('Relevant projects');
+    await trace('after-fill');
     await activateAndWaitForClose(owned, () =>
       policy.locator('[data-deferred-question-save]').click()
     );
@@ -107,7 +126,8 @@ export const verifyDeferredQuestions = async (
     };
   } catch (error) {
     await shot('failed').catch(() => {});
-    if (process.env.CI_DEFERRED_DEBUG === '1') {
+    if (debug) {
+      await trace('failed');
       const controls = await policy
         .evaluate((node) => ({
           inputLength: node.querySelector('textarea')?.value.length,
@@ -123,6 +143,7 @@ export const verifyDeferredQuestions = async (
         JSON.stringify({
           controls,
           responses,
+          stages,
           ownedClosed: fixture.records.map((row) => row.closed),
         })
       );

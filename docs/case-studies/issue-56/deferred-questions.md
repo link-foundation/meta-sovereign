@@ -85,3 +85,17 @@ Phone layout and independent translated verification:
 ![Phone](https://github.com/link-foundation/meta-sovereign/blob/issue-56-2677debd3a31/docs/screenshots/issue-56-deferred-questions/phone.png?raw=true)
 
 ![Hindi MCP](https://github.com/link-foundation/meta-sovereign/blob/issue-56-2677debd3a31/docs/screenshots/issue-56-deferred-questions/mcp-hi.png?raw=true)
+
+## Trace the WebKit Save control after question entry
+
+The [WebKit shard 2 job](https://github.com/link-foundation/meta-sovereign/actions/runs/47373881436/job/145191647698) at `730ac0b2` timed out at lines 2400–2432 before the deferred-question save request. The textarea was empty after the attempted fill, Save stayed disabled, and the fixture's application window remained open. The job logged no mutation response. The failure occurred before the application backup and persistence assertions.
+
+The isolated Linux WebKit run saved the policy and linked one vacancy, preserved the private owner letter and recorded zero submissions. The run with diagnostics enabled also passed. These runs leave the macOS failure unresolved.
+
+The browser fixture now captures bounded input events and control identities before entry, after entry and at failure under the existing `CI_DEFERRED_DEBUG=1` switch. The trace records native and rendered value lengths, focus and enabled state. This distinguishes a missing input event from a replaced textarea or a value reset on the same node. The fixture keeps the same actions, assertions and deadline.
+
+```sh
+CI_DEFERRED_DEBUG=1 RUN_BROWSER_E2E=1 E2E_BROWSER=webkit node js/tests/e2e-deferred-questions-browser.mjs
+```
+
+[Evidence archive](data/deferred-policy-input-trace.tar.gz) · [Entry hashes](data/deferred-policy-input-trace.tar.sha256.json).
