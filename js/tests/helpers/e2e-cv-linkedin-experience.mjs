@@ -1,4 +1,8 @@
 import assert from 'node:assert/strict';
+import {
+  DEFAULT_PORTS,
+  DISCOVERY_PATH,
+} from '../../src/web/discovery-constants.js';
 import { watchFixturePages } from './e2e-page-errors.mjs';
 import { linkedinExperienceBrowserFixture } from '../../../experiments/issue-56/linkedin-experience-browser-fixture.mjs';
 import {
@@ -12,12 +16,28 @@ import { verifyLinkedinPositionMedia } from '../../../experiments/issue-56/linke
 import { linkedinPositionReviewBrowserFixture } from '../../../experiments/issue-56/linkedin-position-review-browser-fixture.mjs';
 import { inspectLinkedinPositionReview } from '../../../experiments/issue-56/linkedin-position-review-inspect.mjs';
 
+// Model unrelated services without probing the runner's default ports.
+export const isolateLinkedinFixtureDiscovery = (context, base) =>
+  context.route(
+    (url) =>
+      url.origin !== base &&
+      url.hostname === '127.0.0.1' &&
+      `${url.pathname}${url.search}` === DISCOVERY_PATH &&
+      DEFAULT_PORTS.includes(Number(url.port)),
+    (route) =>
+      route.fulfill({
+        headers: { 'access-control-allow-origin': base },
+        json: {},
+      })
+  );
+
 export const verifyCvLinkedinPositionReview = async (browser) => {
   const fixture = await linkedinPositionReviewBrowserFixture();
   const context = await browser.newContext();
   const errors = [];
   watchFixturePages(context, browser, fixture.base, errors);
   try {
+    await isolateLinkedinFixtureDiscovery(context, fixture.base);
     const page = await context.newPage();
     page.setDefaultTimeout(10000);
     const result = await inspectLinkedinPositionReview(page, fixture);
@@ -46,6 +66,7 @@ export const verifyCvLinkedinExperience = async (browser) => {
   const errors = [];
   watchFixturePages(context, browser, fixture.base, errors);
   try {
+    await isolateLinkedinFixtureDiscovery(context, fixture.base);
     const page = await context.newPage();
     page.setDefaultTimeout(10000);
     return {

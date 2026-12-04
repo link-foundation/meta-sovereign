@@ -159,3 +159,17 @@ same credential-bearing URL through URL properties and still asserts refusal.
 The [CodeQL job](https://github.com/link-foundation/meta-sovereign/actions/runs/45235528388/job/137906098147)
 flagged the independent browser fixture's generated script. The fixture now
 uses the shared inspection generator to parse its configuration as data.
+
+### Keep server discovery inside the recovery fixture
+
+The [hosted WebKit run](https://github.com/link-foundation/meta-sovereign/actions/runs/47282328157/job/144876250888)
+completed the position workflow and failed the page-error assertion after
+reporting discovery requests to default loopback ports. To exercise the
+recovery path, the test lets the private fixture handle the Start request and
+drops its response. The page recovers the prepared draft through a status read.
+
+Both LinkedIn app contexts now answer default-port probes with a synthetic
+unidentified service. Discovery on the fixture origin continues through its
+actual HTTP endpoint. The regression checks both boundaries and preserves the
+page-error assertion. The focused Chromium and WebKit replays verified one
+Start, recovery after reload in four locales and one Skip with zero Saves.
