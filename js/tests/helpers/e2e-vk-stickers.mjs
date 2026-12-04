@@ -15,13 +15,10 @@ const catalogControls = (page, panel) => ({
     );
     await panel.locator(`[data-sticker-action=${name}]`).click();
     const answer = await decoded(await waiting);
-    await page.waitForFunction(
-      () =>
-        document
-          .querySelector('[data-vk-stickers]')
-          ?.getAttribute('aria-busy') === 'false'
-    );
     assert.equal(answer.ok, true);
+    await panel
+      .and(page.locator('[aria-busy="false"]'))
+      .waitFor({ state: 'attached' });
     return answer;
   },
 });

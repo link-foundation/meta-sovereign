@@ -1,3 +1,10 @@
+### December 4 VK and desktop browser groups
+
+Preserve all 18 cases, exercise the sticker refresh in a new browser and
+wait for the catalog panel to leave its busy state. Confirm the registration
+regression and focused WebKit cache/data receipts. Exact hosted results remain
+required. [Failure and focused evidence](vk-stickers.md#hosted-webkit-refresh-and-browser-budgets)
+
 ### December 4 Russian assignment image review (QA24)
 
 Require the selected OCR language and image fingerprint to match in CLI and

@@ -86,3 +86,24 @@ VK25 remains unchecked until exact-head hosted verification. VK24 also awaits
 the [security assertion follow-up](vk-cache-security-follow-up.md) and matrix.
 Every other original unchecked requirement remains active; PR57 is draft and
 unmerged.
+
+## Hosted WebKit refresh and browser budgets
+
+The [WebKit shard 1 job](https://github.com/link-foundation/meta-sovereign/actions/runs/47271614701/job/144840428946)
+at `cc22643a` ran 13 scenarios before the sticker check. At log lines
+828–849 the catalog refresh response had arrived, and the wait for
+`aria-busy="false"` expired after ten seconds. The group exited after 163,306 ms
+with four scenarios still pending. The [Chromium shard](https://github.com/link-foundation/meta-sovereign/actions/runs/47271614701/job/144840428778)
+completed the same group in 53,157 ms. The earlier sticker check passed on its
+own in local WebKit, so the hosted timeout could not be reproduced in isolation.
+
+Five mandatory entries now retain all 18 scenarios with at most four per
+entry. Sticker review starts in a fresh browser, and its test waits on the
+specific catalog panel after checking the response. The runner keeps its
+existing 180-second deadline. The registration regression fails against the
+old group of 18 and passes after the split. Local WebKit still verifies the
+103 usable stickers, cache reuse, the two greeting IDs, explicit metadata
+export, collection persistence and zero unexpected messages.
+
+[Verification archive](data/vk-browser-groups.tar.gz) and
+[manifest](data/vk-browser-groups.tar.sha256.json).

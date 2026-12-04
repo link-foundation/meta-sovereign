@@ -51,6 +51,44 @@ const registeredScenarios = (groups) => {
   });
 };
 
+test('VK and desktop scenarios run once within independent browser budgets', () => {
+  const groups = [
+    'vk-friends',
+    'vk-friend-policies',
+    'vk-wall-policies',
+    'vk-cached-data',
+    'desktop-diagnostics',
+  ];
+  assert.deepEqual(
+    registeredScenarios(
+      registry.filter((name) => groups.includes(name))
+    ).sort(),
+    [
+      'verifyVkFriends',
+      'verifyVkFriendPriority',
+      'verifyVkFriendStats',
+      'verifyVkDesktopPolicy',
+      'verifyVkCancelled',
+      'verifyVkGreet',
+      'verifyVkReengage',
+      'verifyVkWall',
+      'verifyVkWallParity',
+      'verifyVkBirthday',
+      'verifyVkRetention',
+      'verifyVkDiscovery',
+      'verifyVkCache',
+      'verifyVkStickers',
+      'verifyVkSendQueue',
+      'verifyDiagnostics',
+      'verifyDesktopClipboard',
+      'verifyRunnerLog',
+    ].sort()
+  );
+  assert.ok(
+    registeredScenarios(['vk-cached-data']).includes('verifyVkStickers')
+  );
+});
+
 test('HeadHunter waiting review shares the native chat choice browser group', () => {
   assert.deepEqual(
     registeredScenarios(
