@@ -476,8 +476,8 @@ The trusted POST `/api/vacancies/cv-workplace-queue-withdraw` takes the same fin
 
 The 25 focused Node checks cover private queue state, both Lino encodings, the foreground CLI, active-observer refusal and paired withdrawal before and after the first Save. Chromium and WebKit verify that a revised owner Save stays available after withdrawal and reload, while the next edit becomes actionable. Independent Playwright MCP verifies the same queue transition and reload at 390 px before any editor opens, with zero native Saves, zero snapshots and zero page errors.
 
-| Before | After |
-| --- | --- |
+| Before                                                                                                                          | After                                                                                                                                   |
+| ------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | ![The later edit waits behind the original pending review](../../screenshots/issue-56-cv-workplace-queue-withdrawal/before.png) | ![The original review is withdrawn and the later edit is available](../../screenshots/issue-56-cv-workplace-queue-withdrawal/after.png) |
 
 ## Give reviewed workplace edits priority over alias maintenance
@@ -739,3 +739,21 @@ expects the original linked export to rebuild the pair. The earlier audit
 left the refresh interrupted with zero export reads. A second fixture seeds
 an already-admitted export and checks that recovery reports the interruption
 with zero new provider reads.
+
+## Retain verified Save after observer cleanup fails
+
+The Save observer persists the exact preparation receipt after the native
+readback and acknowledged snapshot write. It then removes its listeners
+and releases the editor. If cleanup fails, the preparation still reports
+the verified owner Save and records the editor release error. Reopening
+the receipt reuses its original timestamp and export hashes.
+
+The regression emits one owner Save for an exact About editor and makes its
+observer reject on cleanup. The earlier preparation returned
+`save-unconfirmed` even though the verified snapshot was already stored.
+The current receipt matches the snapshot timestamp and checksum, preserves
+the owner's revision flag and replays without attaching another observer.
+
+```sh
+node --test --test-concurrency=1 --test-name-pattern='observer cleanup failure' js/tests/cv-prepare-owner-save.test.js
+```

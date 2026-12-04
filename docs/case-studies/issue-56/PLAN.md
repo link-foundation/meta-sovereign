@@ -2474,7 +2474,7 @@ Native profile persistence follow-up:
 - [x] Check foreground CLI, both Lino encodings, four UI locales, Chromium and WebKit. [Case study and screenshots](cv-prepare-observation.md#verify-a-save-for-a-reviewed-workplace-update)
 - [x] Persist explicit, reviewed existing-workplace requests across archive reopen. A cancelled observation or a Save with revised fields keeps the request pending. An exact native Save verified by fresh exports completes its own request. [Case study and screenshots](cv-prepare-observation.md#queue-a-reviewed-workplace-update)
 - [x] Observe an already-open draft in place when its record, résumé membership and all fields match the queued review. Preserve unrelated owner drafts. [Case study and screenshots](cv-prepare-observation.md#verify-save-in-an-already-open-queued-draft)
-- [x] Verify ordered queue admission and replay. The first pending item retains its place after cancellation or an owner revision, and only its exact verified Save makes the next item available. [Case study](cv-prepare-observation.md#prepare-the-oldest-pending-workplace-edit)
+- [x] Verify ordered queue admission and replay. The first pending item retains its place after cancellation or an owner revision. Its exact verified Save makes the next item available. [Case study](cv-prepare-observation.md#prepare-the-oldest-pending-workplace-edit)
 - [x] Require Save observation to use the queue after an edit enters it. Verify direct admission refusal across CLI and Lino, exact receipt replay and the queue's owner Save. [Case study](cv-prepare-observation.md#verify-an-already-queued-edit-through-its-queue)
 - [x] Let owners withdraw inactive pending workplace edits while preserving reviews and earlier verified Saves. Verify queue advancement, bilingual withdrawal, CLI and both Lino encodings. [Case study](cv-prepare-observation.md#withdraw-a-pending-workplace-edit)
 - [x] Give reviewed workplace edits priority before ordinary alias maintenance. Verify exact receipt replay and a stale second client in the independent mobile fixture. [Case study and screenshots](cv-prepare-observation.md#give-reviewed-workplace-edits-priority-over-alias-maintenance)
@@ -2489,3 +2489,9 @@ Native profile persistence follow-up:
 - [x] Apply the same evidence hold to approved workplace descriptions. Enter an explicit numeric record and verify that new preparation waits while passive observation is available. [Case and verification](cv-prepare-observation.md#refresh-a-standalone-review-after-new-vacancy-evidence)
 - [x] Verify optional background admission for the ordered workplace queue and one approved About edit at a time. Recover an interrupted About editor in place with one passive observation.
 - [ ] Verify the exact hosted revision, authenticated HeadHunter sessions, and remaining background handling for all approved fields and languages.
+
+### Keep verified native Save evidence through observer cleanup (HH17 and HH18)
+
+- [x] Reproduce `save-unconfirmed` after a verified snapshot and an observer cleanup exception.
+- [x] Persist the exact receipt before observer release and verify that replay preserves its evidence and release error. [Case study](cv-prepare-observation.md#retain-verified-save-after-observer-cleanup-fails)
+- [ ] Check the exact hosted revision and authenticated provider recovery.

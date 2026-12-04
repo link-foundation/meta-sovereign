@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { EventEmitter } from 'node:events';
 import { cvPrepareFixture } from '../../experiments/issue-56/cv-prepare-fixture.mjs';
 import { createVacancyCommands } from '../src/cli/vacancy-commands.js';
 import { decodeWire, LINO_BINARY, LINO_TEXT } from '../src/transport/lino.js';
 import { withRoutes, wirePost } from './helpers/vacancy-routes.mjs';
 import { cvPrepareResult } from '../src/jobs/cv-prepare-record.js';
+import { observeCvPreparationSave } from '../src/jobs/cv-prepare-observation.js';
 
 const setup = async (t, observeSave) => {
   const fixture = await cvPrepareFixture({ observeSave });
@@ -80,6 +82,86 @@ test(
         }),
       { code: 'jobs-cv-state' }
     );
+  }
+);
+
+test(
+  'an observer cleanup failure retains the exact verified native Save',
+  { timeout: 5000 },
+  async (t) => {
+    const page = Object.assign(new EventEmitter(), {
+      isClosed: () => false,
+      evaluate: async (script) => (typeof script === 'string' ? 'open' : null),
+    });
+    let ownerSave;
+    let cleanups = 0;
+    const sha256 = 'a'.repeat(64);
+    const f = await setup(t, (input) =>
+      observeCvPreparationSave({
+        ...input,
+        session: { ...input.session, page },
+        durationMs: 2000,
+        verify: async ({ attempt }) => ({
+          exports: [{ hash: attempt.hash, sha256 }],
+        }),
+        monitor: async ({ receive }) => {
+          const { raw } = input.prepared;
+          await receive(
+            { event: 'about-opened', formId: 'owner', form: raw },
+            raw.url
+          );
+          ownerSave = () =>
+            receive(
+              {
+                event: 'save',
+                formId: 'owner',
+                form: { ...raw, about: 'Owner revised the biography.' },
+              },
+              raw.url
+            );
+          return {
+            stop: async () => {
+              cleanups++;
+              throw new Error('Observer cleanup refused');
+            },
+          };
+        },
+      })
+    );
+    f.prepare(({ change, withPrepared }) => {
+      const url = `https://hh.ru/resume/${change.hash}`;
+      page.url = () => url;
+      const raw = {
+        kind: 'about',
+        hash: change.hash,
+        about: change.after,
+        url,
+      };
+      return withPrepared({
+        raw,
+        after: raw,
+        anchor: { evaluate: async () => {} },
+      });
+    });
+    await f.service['cv-prepare'](f.input);
+    ownerSave();
+    const { preparation } = await f.service['cv-prepare-drain'](f.input);
+    const {
+      snapshots: [snapshot],
+    } = await f.store.get('jobs-cv-snapshots:jobs');
+    assert.equal(snapshot.evidence, 'verified-owner-save-native-export');
+    assert.equal(preparation.state, 'saved');
+    assert.equal(preparation.providerSaved, true);
+    assert.equal(preparation.code, 'jobs-cv-editor-release');
+    assert.deepEqual(preparation.ownerSave, {
+      savedAt: snapshot.savedAt,
+      proposalRetained: false,
+      exports: [{ hash: snapshot.hash, sha256 }],
+    });
+    assert.deepEqual(await f.service['cv-prepare'](f.input), { preparation });
+    assert.equal(cleanups, 1);
+    assert.equal(f.calls.detached, 1);
+    assert.equal(page.listenerCount('close'), 0);
   }
 );
 

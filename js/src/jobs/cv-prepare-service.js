@@ -230,16 +230,16 @@ export const createCvPrepareService = ({
                     }),
                 }),
               });
-              if (observation) {
+              if (!observation) {
+                signal.throwIfAborted();
+                await save('prepared');
+              } else if (!record.providerSaved) {
                 await saveState(
                   result ?? {
                     state: 'save-unconfirmed',
                     code: 'jobs-cv-observer',
                   }
                 );
-              } else {
-                signal.throwIfAborted();
-                await save('prepared');
               }
             };
             if (options.openEditor) {

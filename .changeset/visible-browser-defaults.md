@@ -1487,3 +1487,5 @@ Persist approved existing HeadHunter workplace edits in a private queue shared b
 Verify native Save in an already-open queued HeadHunter draft when the current record, résumé, and complete fields match the approved review.
 
 Prepare the oldest pending workplace request in its browser slot and wait for the previous editor to release after verified Save. Replay the same ordered request without advancing twice.
+
+Keep the verified HeadHunter Save receipt when releasing the native observer fails.

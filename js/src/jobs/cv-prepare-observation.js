@@ -216,6 +216,7 @@ export const observeCvPreparationSave = async ({
           change.after,
       result: verified,
       check: watcher.confirm,
+      update,
     });
   } finally {
     globalThis.clearTimeout(deadline);
@@ -236,24 +237,24 @@ const publishConfirmed = async ({
   proposalRetained,
   result,
   check,
+  update,
 }) => {
-  let savedAt;
+  const exports = result.exports.map(({ hash, sha256 }) => ({ hash, sha256 }));
+  let confirmed;
   await publishCvSave({
     store,
     options,
     result,
     attemptId: randomUUID(),
     check,
-    save: (receipt) => {
-      savedAt = receipt.savedAt;
+    save: async ({ savedAt }) => {
+      confirmed = {
+        state: 'saved',
+        ownerSave: { savedAt, proposalRetained, exports },
+      };
+      // The exact receipt must survive a failure while releasing the observer.
+      await update(confirmed);
     },
   });
-  return {
-    state: 'saved',
-    ownerSave: {
-      savedAt,
-      proposalRetained,
-      exports: result.exports.map(({ hash, sha256 }) => ({ hash, sha256 })),
-    },
-  };
+  return confirmed;
 };
