@@ -163,7 +163,8 @@ export const observeCvEditorDocument = (
   read,
   binding,
   identityKey,
-  readList
+  readList,
+  arrival
 ) => {
   const { document: doc } = globalThis;
   const key = `__cv_observer_${binding}`;
@@ -182,7 +183,17 @@ export const observeCvEditorDocument = (
     }
   };
   let editor;
-  let pendingCreation;
+  let pendingCreation =
+    arrival &&
+    globalThis.location.href === arrival.target &&
+    doc.referrer === arrival.source &&
+    globalThis.performance.getEntriesByType('navigation')[0]?.type ===
+      'navigate'
+      ? {
+          ids: arrival.ids,
+          deadline: globalThis.performance.now() + arrival.remaining,
+        }
+      : undefined;
   const inspectEditor = () => {
     const prior = editor;
     const visible = read({ editorAnchor: true });
@@ -269,8 +280,14 @@ export const observeCvEditorDocument = (
     ],
   });
   const navigation = () => {
-    pendingCreation = undefined;
+    clearCreation();
     schedule();
+  };
+  const clearCreation = () => {
+    if (pendingCreation?.handoff) {
+      void deliver({ event: 'workplace-creation-dismissed' });
+    }
+    pendingCreation = undefined;
   };
   globalThis.addEventListener('popstate', navigation, { passive: true });
   const click = (event) => {
@@ -278,14 +295,39 @@ export const observeCvEditorDocument = (
       return;
     }
     const add = event.target?.closest?.('[data-qa="list-add"]');
-    pendingCreation = undefined;
+    clearCreation();
     if (readList && add) {
       const ids = readList(undefined, add);
       if (ids) {
+        const target =
+          add.matches('a[href]:not([download])') &&
+          event.button === 0 &&
+          !event.altKey &&
+          !event.ctrlKey &&
+          !event.metaKey &&
+          !event.shiftKey &&
+          ['', '_self'].includes(
+            (
+              add.target ||
+              doc.querySelector('base[target]')?.target ||
+              ''
+            ).toLowerCase()
+          )
+            ? add.href
+            : null;
         pendingCreation = {
           ids,
           deadline: globalThis.performance.now() + 15000,
+          handoff: Boolean(target),
         };
+        if (target) {
+          void deliver({
+            event: 'workplace-creation-started',
+            source: globalThis.location.href,
+            target,
+            ids,
+          });
+        }
       }
       return;
     }

@@ -1,3 +1,13 @@
+### December 4 owner navigation between native workplace documents (HH18)
+
+- [x] Reproduce the owner's native Add link and Save crossing two document
+      loads and leaving the earlier watcher without a verified snapshot.
+- [x] Verify and archive the complete single-use handoff, direct and dismissed
+      navigation refusals, phone-width reload and Stop. See
+      [owner navigation evidence](cv-workplace-navigation.md).
+- [ ] Check the exact hosted revision, other native layouts, first-record
+      evidence and authenticated HeadHunter parity.
+
 ### December 4 grouped workplace positions and résumé context (HH18)
 
 - [x] Compare the pinned HeadHunter source and reproduce both unconfirmed

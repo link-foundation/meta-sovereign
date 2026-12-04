@@ -39,6 +39,7 @@ export const cvCreatedWorkplaceBrowserFixture = async (
     hydrated = false,
     grouped = false,
     contextual = false,
+    fullNavigation = false,
   } = {}
 ) => {
   const f = await cvWorkplaceBrowserFixture(browser);
@@ -53,8 +54,15 @@ export const cvCreatedWorkplaceBrowserFixture = async (
     ? `${listRoot}?resumeFrom=abc123&hhtmFrom=resume`
     : listRoot;
   const url = `${listRoot}?resumeFrom=abc123`;
-  const hydratedList = () =>
-    cvWorkplaceListHtml(ids, { buttons: true, grouped });
+  const hydratedList = () => {
+    const markup = cvWorkplaceListHtml(ids, { buttons: true, grouped });
+    return fullNavigation
+      ? markup.replace(
+          '<button data-qa="list-add">Add new</button>',
+          '<a data-qa="list-add" href="?resumeFrom=abc123">Add new</a>'
+        )
+      : markup;
+  };
   const embed = (html) => JSON.stringify(html).replaceAll('<', '\\u003c');
   await provider.context().route('**/profile/edit/experience**', (route) => {
     const path = new URL(route.request().url()).pathname;
@@ -72,6 +80,18 @@ export const cvCreatedWorkplaceBrowserFixture = async (
                 buttons,
               })
         }<script>globalThis.inertNewRecordScriptExecuted=true;</script>`,
+      });
+    }
+    if (fullNavigation && route.request().url() === listUrl) {
+      return route.fulfill({ contentType: 'text/html', body: hydratedList() });
+    }
+    if (fullNavigation && route.request().url() === url) {
+      return route.fulfill({
+        contentType: 'text/html',
+        body: cvWatchWorkplaceHtml({ secondary: true }).replace(
+          "location.href='/resume/abc123';",
+          `globalThis.location.assign(${JSON.stringify(listUrl)});`
+        ),
       });
     }
     if (hydrated && route.request().url() === listUrl) {

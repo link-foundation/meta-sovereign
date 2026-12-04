@@ -2,6 +2,11 @@ import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { runBrowserScenarios } from './helpers/e2e-browser-scenarios.mjs';
+import {
+  refuseNavigationAfterDismissedAdd,
+  refuseNavigationWithoutNativeAdd,
+  verifyCvFullNavigation,
+} from './helpers/e2e-cv-created-workplace-navigation.mjs';
 import { readCvWorkplaceListDocument } from '../src/jobs/cv-workplace-created.js';
 import {
   cvCreatedWorkplaceBrowserFixture,
@@ -119,6 +124,7 @@ const refuseSyntheticAdd = (browser) =>
 const refuseAmbiguousIds = (browser) =>
   runHydratedWorkplaceSave(browser, { ambiguous: true });
 const legacyGroups = process.env.CV_GROUPED_WORKPLACE_BEFORE === '1';
+const legacyNavigation = process.env.CV_WORKPLACE_NAVIGATION_BEFORE === '1';
 const verifyGroupedPositionIds = (browser) =>
   runHydratedWorkplaceSave(browser, { before: legacyGroups, grouped: true });
 const verifyContextualWorkplaceList = (browser) =>
@@ -129,11 +135,16 @@ await runBrowserScenarios(
     ? [verifyCvHydratedWorkplace]
     : legacyGroups
       ? [verifyGroupedPositionIds, verifyContextualWorkplaceList]
-      : [
-          verifyCvHydratedWorkplace,
-          refuseSyntheticAdd,
-          refuseAmbiguousIds,
-          verifyGroupedPositionIds,
-          verifyContextualWorkplaceList,
-        ]
+      : legacyNavigation
+        ? [verifyCvFullNavigation]
+        : [
+            verifyCvHydratedWorkplace,
+            refuseSyntheticAdd,
+            refuseAmbiguousIds,
+            verifyGroupedPositionIds,
+            verifyContextualWorkplaceList,
+            verifyCvFullNavigation,
+            refuseNavigationWithoutNativeAdd,
+            refuseNavigationAfterDismissedAdd,
+          ]
 );

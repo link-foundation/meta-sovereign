@@ -1,4 +1,4 @@
-async (page, { base, control }) => {
+async (page, { base, control, fullNavigation = false }) => {
   const check = (condition, message) => {
     if (!condition) {
       throw new Error(message);
@@ -61,7 +61,7 @@ async (page, { base, control }) => {
   check(fits, 'Phone viewport has horizontal overflow');
   await panel.locator('[data-cv-watch-state="saved"]').scrollIntoViewIfNeeded();
   await page.screenshot({
-    path: 'docs/screenshots/issue-56-cv-workplace-hydrated/mcp-phone.png',
+    path: `docs/screenshots/issue-56-cv-workplace-${fullNavigation ? 'navigation' : 'hydrated'}/mcp-phone.png`,
   });
   await action('stop');
   await state('stopped');
@@ -73,6 +73,9 @@ async (page, { base, control }) => {
       !stopped.errors.length,
     'Fixture resources or page errors remain'
   );
+  if (fullNavigation) {
+    check(stopped.newDocuments === 2, 'Expected exactly two owner navigations');
+  }
   return {
     ownerSaves: stopped.ownerSaves,
     authenticatedProvider: stopped.authenticatedProvider,
@@ -83,5 +86,6 @@ async (page, { base, control }) => {
     phoneFits: fits,
     reloadRecovered: true,
     errors,
+    ...(fullNavigation && { newDocuments: stopped.newDocuments }),
   };
 };

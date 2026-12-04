@@ -13,11 +13,16 @@ const browser = await (executablePath ? chromium : webkit).launch({
   handleSIGINT: false,
 });
 const hydrated = process.env.CV_HYDRATED_MCP === '1';
+const fullNavigation = process.env.CV_FULL_NAVIGATION_MCP === '1';
 const fixture = await cvCreatedWorkplaceBrowserFixture(browser, {
   buttons: process.env.CV_BUTTON_IDS_MCP === '1',
-  hydrated,
+  hydrated: hydrated || fullNavigation,
+  fullNavigation,
 });
-const openWorkplace = hydrated && openFixtureWorkplace(fixture.provider);
+const openWorkplace =
+  (hydrated || fullNavigation) && openFixtureWorkplace(fixture.provider);
+let newDocuments = 0;
+fixture.provider.on('domcontentloaded', () => newDocuments++);
 const stats = async () => ({
   ...fixture.createdCounters,
   ...fixture.counters,
@@ -25,6 +30,7 @@ const stats = async () => ({
     (await fixture.store.get('jobs-cv-snapshots:jobs'))?.snapshots ?? [],
   errors: fixture.errors,
   authenticatedProvider: false,
+  ...(fullNavigation && { newDocuments }),
 });
 // Controls operate only the owned, routed provider fixture. MCP owns the actual UI.
 const control = createServer(async (req, res) => {
