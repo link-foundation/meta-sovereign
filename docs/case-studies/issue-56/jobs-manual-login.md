@@ -274,3 +274,14 @@ node --test --test-concurrency=1 js/tests/jobs-manual-login.test.js js/tests/job
 
 [Before and after logs](data/manual-login-deadline.tar.gz) ·
 [File hashes](data/manual-login-deadline.tar.sha256.json).
+
+The headed Chromium probe holds the intercepted sign-in GET open while its
+injected deadline fires. It observes an expired, inactive receipt and the
+closed native page before releasing the GET. It records zero submissions.
+
+```sh
+HH_LOGIN_STARTUP_EXPIRY_CHECK=1 xvfb-run -a node experiments/issue-56/job-login-headed-native.mjs
+```
+
+[Headed browser receipt](data/manual-login-deadline-headed.tar.gz) ·
+[File hash](data/manual-login-deadline-headed.tar.sha256.json).

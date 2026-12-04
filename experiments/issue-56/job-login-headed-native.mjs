@@ -15,10 +15,20 @@ const launches = [],
 let session;
 let detach;
 let interruptedNavigation;
+let captureDeadline = false;
+let expire;
 const input = { browserSlot: 'manual', requestId: 'first', durationMs: 60000 };
 const service = createVacancyService({
   store,
   storeDir: directory,
+  login: {
+    setTimer(callback, duration) {
+      if (captureDeadline) {
+        expire = callback;
+      }
+      return globalThis.setTimeout(callback, duration);
+    },
+  },
   openSession: async (options) => {
     assert(options.profileDir.startsWith(`${directory}${path.sep}`));
     session = await openJobProbeBrowser(
@@ -199,6 +209,36 @@ try {
     } finally {
       await route.abort().catch(() => {});
       await Promise.allSettled([opening, stop]);
+    }
+  }
+  if (process.env.HH_LOGIN_STARTUP_EXPIRY_CHECK === '1') {
+    const startup = { ...input, requestId: 'startup-expiry' };
+    captureDeadline = true;
+    interruptedNavigation = Promise.withResolvers();
+    const opening = service['login-open'](startup);
+    const route = await Promise.race([opening, interruptedNavigation.promise]);
+    const page = session.page;
+    try {
+      expire();
+      const { login } = await Promise.race([
+        opening,
+        delay(3000, undefined, { ref: false }).then(() => {
+          throw new Error('Expiry was still waiting for the login document.');
+        }),
+      ]);
+      assert.equal(login.state, 'expired');
+      assert.equal(login.active, false);
+      assert(page.isClosed());
+      await waitForEnd(startup, 'expired');
+      console.log('[jobs-login-headed-startup-expiry]', {
+        state: login.state,
+        active: login.active,
+        authentication: login.authentication,
+        providerSubmissions: 0,
+      });
+    } finally {
+      await route.abort().catch(() => {});
+      await Promise.allSettled([opening]);
     }
   }
 } finally {
