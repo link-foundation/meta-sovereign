@@ -35,6 +35,15 @@ export const readCvWorkplaceNavigation = ({ recordId, job, hash }) => {
   const open = Boolean(
     doc.querySelector(
       'input[name="position"],input[name="company"],textarea[data-qa="resume-editor-about"],[data-qa="resume-partial-edit-save"],[data-qa="profile-layout-save-button"]'
+    ) ||
+    [
+      ...doc.querySelectorAll(
+        'main form input:not([type="hidden"],[type="search"],[type="button"],[type="submit"],[type="reset"],[type="image"]),main form select,main textarea,main [contenteditable]:not([contenteditable="false"])'
+      ),
+    ].some(
+      (node) =>
+        visible(node) &&
+        !node.matches(':disabled,[readonly],[aria-readonly="true"]')
     )
   );
   const challenge = Boolean(
@@ -42,7 +51,9 @@ export const readCvWorkplaceNavigation = ({ recordId, job, hash }) => {
       'input[name*="captcha"],.smart-captcha,[data-smartcaptcha],.g-recaptcha,.h-captcha,.cf-turnstile,[data-qa="account-login-form"]'
     )
   );
-  const dialogs = [...doc.querySelectorAll('[role="dialog"]')].some(visible);
+  const dialogs = [
+    ...doc.querySelectorAll('[role="dialog"],dialog[open]'),
+  ].some(visible);
   const adding = recordId === null;
   const selector = adding
     ? 'main [data-qa="list-add"]'
@@ -165,37 +176,51 @@ export const openNativeCvWorkplace = async ({
   const recordId = cvWorkplaceCreatesRecord(change.plan?.operation)
     ? null
     : change.workplace.recordId;
+  const startingUrl = page.url();
   if (
     recordId !== null &&
-    cvWorkplaceEditorUrl(page.url(), recordId, change.hash)
+    cvWorkplaceEditorUrl(startingUrl, recordId, change.hash)
   ) {
     return;
   }
-  const read = async () => {
+  const read = async (expectedUrl) => {
     check();
-    cvWatchUrl(page.url());
+    cvWatchUrl(expectedUrl);
+    if (page.url() !== expectedUrl) {
+      throw cvPrepareFailure('draft');
+    }
     const state = await commander.evaluate({
       fn: readCvWorkplaceNavigation,
       args: [{ recordId, job, hash: change.hash }],
     });
     check();
-    if (state.open || state.dialogs || state.challenge || state.overflow) {
+    if (
+      page.url() !== expectedUrl ||
+      state.open ||
+      state.dialogs ||
+      state.challenge ||
+      state.overflow
+    ) {
       throw cvPrepareFailure(state.challenge ? 'page' : 'draft');
     }
     return state;
   };
-  await read();
+  await read(startingUrl);
   await phase('opening');
-  await read();
+  const current = await read(startingUrl);
   const list = `https://hh.ru/profile/edit/experience?resumeFrom=${encodeURIComponent(change.hash)}&hhtmFrom=resume`;
-  if (page.url() !== list) {
+  if (startingUrl !== list) {
+    if (page.url() !== startingUrl || !current.ready) {
+      throw cvPrepareFailure('draft');
+    }
     await page.goto(list, { waitUntil: 'domcontentloaded', timeout: 20000 });
   }
   check();
   if (page.url() !== list) {
     throw cvPrepareFailure('page');
   }
-  const selected = await waitForNativeWorkplaceControl(read, readinessMs);
+  const readList = () => read(list);
+  const selected = await waitForNativeWorkplaceControl(readList, readinessMs);
   const index = selected.candidates[0].index;
   const control = await page
     .locator(selected.selector)
@@ -205,7 +230,7 @@ export const openNativeCvWorkplace = async ({
     throw cvPrepareFailure('baseline');
   }
   try {
-    const fresh = await read();
+    const fresh = await readList();
     if (
       page.url() !== list ||
       JSON.stringify(fresh.candidates) !==

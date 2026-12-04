@@ -119,6 +119,21 @@ export const NativeCvWorkplaceList = ({
           defaultValue: 'Owner unfinished About draft',
         })
       : null,
+    list.contactDraft
+      ? el('form', { key: 'contact-draft' }, [
+          el(
+            'label',
+            { key: 'label', htmlFor: 'fixture-contact-phone' },
+            'Phone'
+          ),
+          el('input', {
+            key: 'phone',
+            id: 'fixture-contact-phone',
+            type: 'tel',
+            defaultValue: 'Owner unfinished contact draft',
+          }),
+        ])
+      : null,
     list.challenge ? el('input', { key: 'captcha', name: 'captcha' }) : null,
   ]);
 };

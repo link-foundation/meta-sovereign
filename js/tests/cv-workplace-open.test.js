@@ -75,6 +75,30 @@ test('an owner draft opened while the durable opening phase is stored survives w
   assert.deepEqual(f.events, ['opening']);
 });
 
+test('a change of CV document during a navigation check leaves the new page untouched', async () => {
+  const ownerPage = 'https://hh.ru/resume/other';
+  for (const step of ['first-read', 'opening', 'final-read']) {
+    const f = cvWorkplaceOpenFixture({
+      phase: (setUrl) => {
+        if (step === 'opening') {
+          setUrl(ownerPage);
+        }
+      },
+      state: ({ reads, setUrl }) => {
+        if (
+          (step === 'first-read' && reads === 1) ||
+          (step === 'final-read' && reads === 2)
+        ) {
+          setUrl(ownerPage);
+        }
+      },
+    });
+    await assert.rejects(f.run(), { code: 'jobs-cv-draft' });
+    assert.equal(f.url(), ownerPage);
+    assert.deepEqual(f.events, step === 'first-read' ? [] : ['opening']);
+  }
+});
+
 test('a changed navigation destination, duplicate match or missing handler never clicks', async () => {
   for (const [options, code] of [
     [{ redirect: 'https://hh.ru/resume/other' }, 'page'],

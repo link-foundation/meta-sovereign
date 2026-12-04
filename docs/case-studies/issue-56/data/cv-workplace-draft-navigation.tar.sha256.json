@@ -1,0 +1,19 @@
+{
+  "archive": "cv-workplace-draft-navigation.tar.gz",
+  "files": {
+    "cv-workplace-draft-after-browser.log": "f113ac88dca5b27cfb992ddccca4655cf19a0bd6dc549c083e710ebd0388d95d",
+    "cv-workplace-draft-after-bun.log": "1864a9b3bd6ff92c595717421d24fd7e4986055293830d87036fa18224cddf63",
+    "cv-workplace-draft-after-deno.log": "d7ffe0231fd2ad367b0a4bd3a26dd15b9ae09a2f4cedc1240c0865c87893e17d",
+    "cv-workplace-draft-after-node.log": "5e3c4eace6a828935a18a518c9970781826b81290c3f8c925d1a691abf514024",
+    "cv-workplace-draft-after-webkit.log": "d2d69b3d49602b00b52ec64a50ebeb9734309331d0f8372cede87a631ded4f90",
+    "cv-workplace-draft-existing-controls.log": "5c6e9159f8d461434144fd14bd612c3dbea61cd3996713e9f9900a4d67e9cfba",
+    "cv-workplace-draft-lint.log": "eedc2789a3246deb7160b9465d8de166a2cf8a236975162950d31e06248e2594",
+    "cv-workplace-draft-mcp-server.log": "59d985c01e98cca6f593266f8ecf9d7f5a0f5ce53bcd52e8ac2d83b9030d4b34",
+    "cv-workplace-draft-parent-browser.log": "6200417a4fb30fc81002fa0ccbc1ea24238b065b11681665a11119051a45fa69",
+    "cv-workplace-draft-parent-node.log": "924de2e3b4d9f608e096252335dbe852dd00ee1d886c3161d5af3bba9dee1453",
+    "mcp-console.log": "ea088ffe4ed6251e9b19d0f88c6ad61b35d3fe3f4ce3899bf1e99cc211d8f4d7",
+    "mcp-receipt.json": "df8b5d96597f193c407d91f06a2a68eb074b8b350f9b758a090b7f7e9d3304b9",
+    "published-parent.txt": "fb98d197ed8674e53b71330f0839cf84444b9eb80b218d8e8a3953f8c2e222eb",
+    "source-and-screenshots.sha256": "ffaef9efd4f81e8bb72b694876c71505ef76ec4cc2b9c8a666a5c8ce060392b8"
+  }
+}

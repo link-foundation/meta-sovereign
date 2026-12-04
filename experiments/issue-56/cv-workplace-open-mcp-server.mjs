@@ -4,12 +4,22 @@ import { cvWorkplacePrepareBrowserFixture } from './cv-workplace-prepare-browser
 // Owned synthetic native provider and separate UI server; no account or user tab.
 const browser = await chromium.launch({
   headless: true,
-  executablePath: '/usr/bin/google-chrome',
+  executablePath: process.env.E2E_EXECUTABLE_PATH ?? '/usr/bin/google-chrome',
 });
+const contactDraft = process.argv.includes('--contact-draft');
 let fixture;
 try {
   fixture = await cvWorkplacePrepareBrowserFixture(browser);
-  await fixture.open({ screen: 'overview', delay: 350 });
+  await fixture.open({
+    screen: 'overview',
+    delay: 350,
+    list: { contactDraft },
+  });
+  if (contactDraft) {
+    await fixture.provider
+      .getByLabel('Phone')
+      .fill('Owner changed this number');
+  }
   console.log(JSON.stringify({ base: fixture.base }));
   await new Promise((resolve) => process.stdin.once('data', resolve));
   process.stdin.pause();
@@ -25,6 +35,11 @@ try {
       providerCancels: await fixture.provider.evaluate(
         () => globalThis.fixtureCancels
       ),
+      ...(contactDraft && {
+        draftPreserved:
+          (await fixture.provider.getByLabel('Phone').inputValue()) ===
+          'Owner changed this number',
+      }),
     })
   );
 } finally {

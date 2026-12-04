@@ -13,6 +13,9 @@ export const cvWorkplaceOpenFixture = (options = {}) => {
   const list = `https://hh.ru/profile/edit/experience?resumeFrom=${change.hash}&hhtmFrom=resume`;
   const events = [];
   let url = options.url ?? 'https://hh.ru/resume/abc123';
+  const setUrl = (value) => {
+    url = value;
+  };
   let reads = 0;
   const handle = {
     evaluate: async () => options.connected !== false,
@@ -50,7 +53,7 @@ export const cvWorkplaceOpenFixture = (options = {}) => {
           ready: true,
           candidates: [{ index: 3, ready: true }],
           selector: 'native-list-controls',
-          ...options.state?.({ reads, url, events }),
+          ...options.state?.({ reads, url, events, setUrl }),
         };
       },
     },
@@ -68,7 +71,7 @@ export const cvWorkplaceOpenFixture = (options = {}) => {
         check: () => options.check?.(events),
         phase: async (state) => {
           events.push(state);
-          await options.phase?.();
+          await options.phase?.(setUrl);
         },
         readinessMs: options.readinessMs ?? 1000,
       }),

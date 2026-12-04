@@ -106,6 +106,7 @@
 - [Cold worker imports](ci-worker-loading.md): preserve the exact Windows Deno readiness failure and distinguish process startup from pending application-module loading with bounded, default-off checkpoints and real EOF cleanup regressions. The hosted cause remains unproven.
 - [Pending-import resources](ci-import-resources.md): preserve subsequent failing and passing Windows/Deno jobs, retain existing deadlines, and add finite opt-in CPU/memory/loop measurements with final-import and cleanup checks. The intermittent cause remains unproven.
 - [Exact native workplace opening](cv-workplace-opening.md): parent reproduction, full-list native Edit with draft guards, selected resume context and focused native/MCP recovery evidence.
+- [Open résumé drafts during workplace preparation](cv-workplace-draft-navigation.md): parent navigation failure, contact draft preservation in Chromium and WebKit, and phone receipt recovery.
 - [Observed form questionnaires](forms-questionnaire-learning.md): retain whole replies and aligned individual answers with shared counts, unapproved proposals, idempotent evidence and accurate skipped-pair counters.
 - [Saved questionnaire indexing](questionnaire-index.md): actual-parent reuse/backfill regressions, bounded shared indexing, offline CLI/Lino/UI learning, accurate counts and before/after/phone browser evidence.
 - [Form questionnaire context](question-assembly-context.md): preserve authored label boundaries and every salary/contact component instead of replacing a complete questionnaire with contact inference.
