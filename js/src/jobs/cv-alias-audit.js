@@ -156,11 +156,12 @@ const recoverSavedAlias = async ({
     return;
   }
   const { fingerprint } = review;
-  for (const requestId of [
+  const scheduledIds = [
     aliasPreparationId(fingerprint),
     aliasObservationId(fingerprint),
-  ]) {
-    const identity = { browserSlot, requestId, fingerprint };
+  ];
+  // The slot also has explicitly armed requests with owner-supplied IDs.
+  for (const requestId of [undefined, ...scheduledIds]) {
     const { preparation } = await service['cv-prepare-status']({
       browserSlot,
       requestId,
@@ -170,11 +171,15 @@ const recoverSavedAlias = async ({
     }
     if (
       preparation?.fingerprint === fingerprint &&
-      preparation.refreshExportId === aliasExportId(fingerprint) &&
+      (!scheduledIds.includes(preparation.requestId) ||
+        preparation.refreshExportId === aliasExportId(fingerprint)) &&
       review.selected.includes(preparation.changeId) &&
-      preparation.refreshExport?.state === 'interrupted'
+      preparation.refreshExport?.state === 'interrupted' &&
+      (await service.resumeCvAliasRefresh(
+        { browserSlot, requestId: preparation.requestId, fingerprint },
+        active
+      ))
     ) {
-      await service.resumeCvAliasRefresh(identity, active);
       return;
     }
   }

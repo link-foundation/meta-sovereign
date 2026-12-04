@@ -27,6 +27,60 @@ const startAuditHost = (fixture, cvAliasAudit) =>
   });
 
 const reviewId = 'jobs-cv-technology-review:jobs';
+
+for (const [label, overrides] of [
+  ['different review', { fingerprint: 'b'.repeat(64) }],
+  ['unselected change', { changeId: 'ru:about' }],
+  ['admitted export', { refreshExport: { state: 'started' } }],
+]) {
+  test(`maintenance skips the latest ${label} and finds a scheduled Save`, async () => {
+    const later = [];
+    const fingerprint = 'a'.repeat(64);
+    const requestId = `cv-alias-${fingerprint}`;
+    const scheduled = {
+      requestId,
+      fingerprint,
+      changeId: 'en:about',
+      refreshExportId: `cv-alias-export-${fingerprint}`,
+      refreshExport: { state: 'interrupted' },
+    };
+    const recovered = Promise.withResolvers();
+    const attempts = [];
+    const audit = cvAliasAuditFor({
+      config: { browserSlot: 'jobs', everyMs: 1000, prepareAliases: true },
+      getService: () => ({
+        'technology-review-stored': () => ({
+          review: { fingerprint, status: 'reviewed', selected: ['en:about'] },
+          refreshAfter: '2026-01-01T00:00:00Z',
+        }),
+        'cv-prepare-status': (input) => ({
+          preparation: input.requestId
+            ? scheduled
+            : { ...scheduled, requestId: 'owner-cv', ...overrides },
+        }),
+        resumeCvAliasRefresh: (identity) => {
+          attempts.push(identity);
+          if (identity.requestId === requestId) {
+            recovered.resolve();
+          }
+          return true;
+        },
+      }),
+      allowed: () => true,
+      later,
+    });
+    try {
+      later[0]();
+      await Promise.race([recovered.promise, delay(250)]);
+      assert.deepEqual(attempts, [
+        { browserSlot: 'jobs', requestId, fingerprint },
+      ]);
+    } finally {
+      await audit.stop();
+    }
+  });
+}
+
 const addSpelling = async (fixture) => {
   const vacancy = fixture.rows.find(({ id }) =>
     id.startsWith('assignment-vacancy:')

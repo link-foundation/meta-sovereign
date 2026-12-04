@@ -244,9 +244,14 @@ test(
   }
 );
 
-for (const admitted of [false, true]) {
+for (const { admitted, manual } of [
+  { admitted: false, manual: false },
+  { admitted: true, manual: false },
+  { admitted: false, manual: true },
+  { admitted: true, manual: true },
+]) {
   test(
-    `standalone maintenance recovers a verified Save ${admitted ? 'without replaying an admitted export' : 'before paired export admission'}`,
+    `standalone maintenance recovers a verified ${manual ? 'owner-armed' : 'scheduled'} Save ${admitted ? 'without replaying an admitted export' : 'before paired export admission'}`,
     { timeout: 5000 },
     async (t) => {
       const { f, input, options, reads } = await standaloneSaveRefreshFixture(
@@ -257,8 +262,12 @@ for (const admitted of [false, true]) {
           beforeExport: ({ dedicated }) => assert.equal(dedicated, true),
         }
       );
-      const requestId = `cv-alias-${input.fingerprint}`;
-      const refreshExportId = `cv-alias-export-${input.fingerprint}`;
+      const requestId = manual
+        ? input.requestId
+        : `cv-alias-${input.fingerprint}`;
+      const refreshExportId = manual
+        ? input.refreshExportId
+        : `cv-alias-export-${input.fingerprint}`;
       const source = f.review.sources.find(({ cv }) => cv.language === 'en');
       const { hash, sha256 } = source.identity;
       await recordSave(f, source);

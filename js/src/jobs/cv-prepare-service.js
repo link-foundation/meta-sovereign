@@ -415,6 +415,7 @@ export const createCvPrepareService = ({
         },
         updatedAt: new Date().toISOString(),
       });
+      return true;
     });
   };
 

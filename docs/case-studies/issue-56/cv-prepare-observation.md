@@ -759,6 +759,30 @@ left the refresh interrupted with zero export reads. A second fixture seeds
 an already-admitted export and checks that recovery reports the interruption
 with zero new provider reads.
 
+### Recover a refresh explicitly armed by the owner
+
+The audit originally looked up only the two IDs it generates for a review.
+An owner-armed standalone preparation uses its own request and export IDs,
+so a restart after verified Save left the paired refresh interrupted.
+
+With alias preparation enabled, the server also checks the latest preparation
+in the configured slot. The exact current reviewed fingerprint and selected
+change must match. Recovery requires a verified Save in a dedicated editor
+and reuses the recorded export ID. If this preparation is ineligible, the
+audit still checks its earlier scheduled receipts. The audit preserves a
+durably interrupted export and leaves application-bound receipts untouched.
+
+Both restart cases failed on the parent. They now verify one paired read and
+the rebuilt review for an export that had yet to be admitted, and zero
+provider reads for an export with an interrupted admission. Both assert zero
+editor preparations. Additional checks reject a different fingerprint, an
+unselected change and an already-started refresh before finding the original
+scheduled receipt. These tests use a saved-record fixture.
+
+```sh
+node --test --test-concurrency=1 --test-name-pattern='standalone maintenance recovers|maintenance skips the latest' js/tests/cv-alias-audit.test.js js/tests/cv-technology-freshness.test.js
+```
+
 ## Retain verified Save after observer cleanup fails
 
 The Save observer persists the exact preparation receipt after the native
