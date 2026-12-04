@@ -466,7 +466,7 @@ const verifyEditor = async (browser, flags, captureEvidence = false) => {
       const selected = review.locator('[data-cv-technology-select="ru:about"]');
       assert(await selected.isChecked());
       assert.equal(await selected.isDisabled(), !approvalScopeBefore);
-      if (captureEvidence) {
+      if (captureEvidence && !raceEvidence) {
         await captureViewport(
           selected,
           page,
