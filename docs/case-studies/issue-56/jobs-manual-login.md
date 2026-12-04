@@ -121,6 +121,36 @@ node --test --test-concurrency=1 --test-name-pattern='holds the profile lease' \
 [Before and after logs and source snapshots](data/jobs-held-profile-close.tar.gz) ·
 [File hashes](data/jobs-held-profile-close.tar.sha256.json).
 
+## Refuse sign-in in an existing headless browser
+
+Start a retained headless search and then request a visible sign-in in the
+same slot. On `8fdd8e18`, the sign-in service navigated that headless browser
+to the login page and the CV panel reported an open sign-in window.
+
+The slot now checks the actual launch mode before navigation. It detaches
+from the headless search and saves an inactive refusal with authentication
+unverified. The CV panel tells the owner to choose another slot or wait for
+the current browser to close. Checking the receipt again retains that message.
+Text and binary Lino requests both return HTTP 409 with
+`jobs-login-retained-headless`.
+
+The isolated Chromium probe retained the same search process and target and
+observed zero sign-in navigations or provider requests. Focused Node (61),
+Deno (44) and Bun (44) checks passed.
+
+```sh
+node --test --test-concurrency=1 --test-name-pattern='retained headless browser' \
+  js/tests/jobs-manual-login.test.js
+node experiments/issue-56/search-retention-native.mjs --login-visibility
+```
+
+| Before the check                                                                | After checking the saved refusal                                                          |
+| ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| ![An invisible sign-in is reported open](data/manual-login-headless-before.png) | ![The slot conflict includes recovery instructions](data/manual-login-headless-after.png) |
+
+[Before and after logs, screenshots and source snapshots](data/manual-login-headless.tar.gz) ·
+[File hashes](data/manual-login-headless.tar.sha256.json).
+
 ## Return to the current sign-in window
 
 The original CV controls showed the held window only in CV. Switching to a

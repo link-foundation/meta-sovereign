@@ -3,6 +3,14 @@ import { useWorkspaceJob } from './workspace-job-state.js';
 import { refreshLoginAttention } from './form-attention.js';
 
 const el = React.createElement;
+const openFailure = {
+  'jobs-login-visible': 'jobLogin.visible',
+  'jobs-login-retained-headless': 'jobLogin.retainedHeadless',
+};
+const loginStatusKey = (status, code) =>
+  status === 'failed' && code === 'jobs-login-retained-headless'
+    ? 'jobLogin.retainedHeadless'
+    : `jobLogin.${status}`;
 const cannotOpen = (state, control, login) =>
   !control.known ||
   control.busy ||
@@ -87,17 +95,13 @@ export const JobLoginPanel = ({ state, t }) => {
       el(
         'p',
         { key: 'state', role: 'status', 'data-job-login-state': status },
-        t(`jobLogin.${status}`)
+        t(loginStatusKey(status, login?.code))
       ),
       control.error
         ? el(
             'p',
             { key: 'error', role: 'alert' },
-            t(
-              control.error === 'jobs-login-visible'
-                ? 'jobLogin.visible'
-                : 'jobLogin.error'
-            )
+            t(openFailure[control.error] ?? 'jobLogin.error')
           )
         : null,
     ]

@@ -37,6 +37,7 @@ const failureReply = (error) => {
             'jobs-browser-in-use',
             'jobs-login-conflict',
             'jobs-login-close',
+            'jobs-login-retained-headless',
             'jobs-stopped',
             'jobs-technology-conflict',
             'jobs-technology-cv-refresh',

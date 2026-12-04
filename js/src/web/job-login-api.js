@@ -9,6 +9,7 @@ const checked = (value, input) => {
   if (
     [
       'jobs-login-visible',
+      'jobs-login-retained-headless',
       'jobs-login-close',
       'jobs-login-conflict',
       'jobs-busy',

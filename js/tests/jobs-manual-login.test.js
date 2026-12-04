@@ -580,6 +580,56 @@ test(
 );
 
 test(
+  'manual sign-in refuses a retained headless browser without navigating or closing it',
+  { timeout: 5000 },
+  async () => {
+    const storeDir = await mkdtemp(path.join(os.tmpdir(), 'job-sign-in-mode-'));
+    const profileDir = await jobBrowserProfile({
+      storeDir,
+      browserSlot: input.browserSlot,
+    });
+    await mkdir(profileDir, { recursive: true });
+    await writeFile(
+      path.join(profileDir, '.browser-commander-session.json'),
+      '{}'
+    );
+    const f = jobLoginFixture({ storeDir });
+    f.page.url = () => 'about:blank';
+    f.page.evaluate = async () => false;
+    let detaches = 0;
+    const service = createVacancyService({
+      ...f.options,
+      openSession: async (options) => ({
+        ...(await f.options.openSession(options)),
+        reused: true,
+        policy: { headless: true },
+        detach: async () => {
+          detaches++;
+        },
+      }),
+    });
+    try {
+      await assert.rejects(service['login-open'](input), {
+        code: 'jobs-login-retained-headless',
+      });
+      assert.equal(f.calls.launches[0].headless, false);
+      assert.equal(f.calls.navigations.length, 0);
+      assert.equal(f.calls.closes, 0);
+      assert.equal(detaches, 1);
+      const { login } = await service['login-status'](input);
+      assert.equal(login.state, 'failed');
+      assert.equal(login.code, 'jobs-login-retained-headless');
+      assert.equal(login.active, false);
+      assert.equal(login.authentication, 'unverified');
+      assert.deepEqual(service['login-attention']().attention, []);
+    } finally {
+      await service.stop();
+      await rm(storeDir, { recursive: true, force: true });
+    }
+  }
+);
+
+test(
   'failed manual login navigation closes its issued session and permits a new request',
   { timeout: 5000 },
   async (t) => {

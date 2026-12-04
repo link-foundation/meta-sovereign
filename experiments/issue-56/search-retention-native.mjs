@@ -15,6 +15,7 @@ const profileDir = await jobBrowserProfile({ storeDir });
 const store = createMemoryStore();
 const defaultOptions = { profileDir, headless: true, persistent: true };
 const records = [];
+let loginNavigations = 0;
 const html = `<!doctype html><article data-qa="vacancy-serp__vacancy">
 <a data-qa="serp-item__title" href="https://hh.ru/vacancy/123">Python engineer</a>
 <span data-qa="vacancy-serp__vacancy-employer">Fixture employer</span>
@@ -28,6 +29,13 @@ const handleFixture = (route) => {
   const url = new URL(route.request().url());
   if (url.origin !== 'https://hh.ru') {
     return route.abort('blockedbyclient');
+  }
+  if (url.pathname === '/account/login') {
+    loginNavigations++;
+    return route.fulfill({
+      contentType: 'text/html',
+      body: '<!doctype html><h1>Synthetic sign-in</h1>',
+    });
   }
   const body =
     url.pathname === '/search/vacancy'
@@ -143,6 +151,10 @@ const verify = async () => {
       await verifyDiscovery(service, initial);
       return;
     }
+    if (process.argv.includes('--login-visibility')) {
+      await verifyLoginVisibility(service, search, initial);
+      return;
+    }
     const owner = await openNative(defaultOptions);
     const context = owner.page.context();
     const other = await context.newPage();
@@ -196,6 +208,36 @@ const verify = async () => {
     await service.stop();
     await cleanup();
   }
+};
+
+const verifyLoginVisibility = async (service, search, initial) => {
+  const input = { requestId: 'native-login-visibility', headless: false };
+  await assert.rejects(service['login-open'](input), {
+    code: 'jobs-login-retained-headless',
+  });
+  const { login } = await service['login-status'](input);
+  assert.equal(login.state, 'failed');
+  assert.equal(login.active, false);
+  assert.equal(login.authentication, 'unverified');
+  assert.deepEqual(service['login-attention']().attention, []);
+  assert.equal(loginNavigations, 0);
+  assert(records.at(-1).detached);
+  assert(!records.at(-1).closed);
+  const next = await search();
+  assert.equal(next.browser.headless, true);
+  const retained = await readMetadata();
+  assert.equal(retained.pid, initial.pid);
+  assert.equal(retained.targetId, initial.targetId);
+  console.log(
+    JSON.stringify({
+      login: login.state,
+      sameSearchProcess: true,
+      sameSearchTarget: true,
+      authentication: login.authentication,
+      loginNavigations,
+      providerRequests: 0,
+    })
+  );
 };
 
 const verifyDiscovery = async (service, initial) => {

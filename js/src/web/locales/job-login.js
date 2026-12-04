@@ -24,6 +24,8 @@ const entries = {
       'The sign-in request was interrupted. It will not reopen automatically.',
     visible:
       'Choose Visible browser for manual sign-in, or change the saved visibility preference.',
+    retainedHeadless:
+      'A headless browser already uses this slot. Choose another slot or wait for that browser to close.',
     error:
       'This operation was not confirmed. Check browser state; opening is never replayed.',
     'attention.waiting':
@@ -55,6 +57,8 @@ const entries = {
     interrupted: 'Запрос входа прерван. Окно не откроется автоматически.',
     visible:
       'Выберите видимый браузер для ручного входа или измените сохранённую настройку видимости.',
+    retainedHeadless:
+      'Этот слот уже занят браузером без окна. Выберите другой слот или дождитесь закрытия браузера.',
     error:
       'Операция не подтверждена. Проверьте состояние браузера; открытие не повторяется автоматически.',
     'attention.waiting':
@@ -80,6 +84,8 @@ const entries = {
     failed: '无法打开登录浏览器。',
     interrupted: '登录请求已中断，不会自动重新打开。',
     visible: '请为手动登录选择可见浏览器，或修改已保存的可见性设置。',
+    retainedHeadless:
+      '此槽位已被无头浏览器占用。请选择其他槽位，或等待该浏览器关闭。',
     error: '操作尚未确认。请检查浏览器状态；系统不会重放打开请求。',
     'attention.waiting':
       '请在 {slot} 槽位完成 HeadHunter 登录，然后关闭浏览器。',
@@ -109,6 +115,8 @@ const entries = {
     interrupted: 'साइन-इन अनुरोध बाधित हुआ। यह अपने आप फिर नहीं खुलेगा।',
     visible:
       'मैन्युअल साइन-इन के लिए दृश्य ब्राउज़र चुनें या सहेजी दृश्यता बदलें।',
+    retainedHeadless:
+      'इस स्लॉट में पहले से बिना विंडो वाला ब्राउज़र चल रहा है। दूसरा स्लॉट चुनें या उस ब्राउज़र के बंद होने की प्रतीक्षा करें।',
     error:
       'कार्रवाई अपुष्ट है। ब्राउज़र स्थिति जाँचें; खोलने का अनुरोध दोहराया नहीं जाएगा।',
     'attention.waiting':

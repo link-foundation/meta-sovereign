@@ -219,12 +219,10 @@ test(
   'manual login web API preserves the visible-browser refusal for actionable recovery',
   { timeout: 5000 },
   async () => {
-    const api = createJobLoginApi({
-      report: async () => ({ code: 'jobs-login-visible' }),
-    });
-    await assert.rejects(api.vacancyLoginOpen(jobLoginInput()), {
-      code: 'jobs-login-visible',
-    });
+    for (const code of ['jobs-login-visible', 'jobs-login-retained-headless']) {
+      const api = createJobLoginApi({ report: async () => ({ code }) });
+      await assert.rejects(api.vacancyLoginOpen(jobLoginInput()), { code });
+    }
   }
 );
 
@@ -375,6 +373,17 @@ for (const locale of ['en', 'ru', 'zh', 'hi']) {
       const unknown = render({ known: false, error: 'server-required' });
       assert.match(unknown, /disabled="" data-job-login-action="open"/u);
       assert.match(unknown, /data-job-login-state="unknown"/u);
+      const code = 'jobs-login-retained-headless';
+      for (const content of [
+        { known: false, error: code },
+        { receipt: { login: { state: 'failed', active: false, code } } },
+      ]) {
+        const conflict = render(content);
+        assert.ok(
+          conflict.includes(translate(locale, 'jobLogin.retainedHeadless'))
+        );
+        assert.match(conflict, /disabled="" data-job-login-action="close"/u);
+      }
       const active = render({
         receipt: { login: { state: 'browser-open', active: true } },
       });

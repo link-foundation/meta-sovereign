@@ -102,6 +102,15 @@ const allReplaceable = async (tabs, signal) => {
   }
 };
 
+const checkVisibility = (session, requireVisible) => {
+  if (requireVisible && session.policy?.headless === true) {
+    throw jobsFailure(
+      'login-retained-headless',
+      'A headless browser already uses this HeadHunter slot.'
+    );
+  }
+};
+
 const checkTabs = async (session, retention, signal) => {
   if (!session.reused && !retention?.singleTab) {
     return;
@@ -154,7 +163,7 @@ export const retainJobReadBrowser = (slot, retention) => async (session) => {
 /** Hold the account profile until the active browser controller settles. */
 export const openJobBrowserSlot = async (
   open,
-  { profileDir, retention, retryableClose = false, ...options }
+  { profileDir, retention, retryableClose = false, requireVisible, ...options }
 ) => {
   options.signal?.throwIfAborted();
   const lease = await claim(profileDir);
@@ -172,6 +181,7 @@ export const openJobBrowserSlot = async (
       }),
     });
     try {
+      checkVisibility(session, requireVisible);
       await checkTabs(session, retention, options.signal);
     } catch (error) {
       await (session.reused ? session.detach() : session.close());

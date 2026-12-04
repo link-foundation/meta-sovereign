@@ -226,6 +226,7 @@ class JobLogin {
         slot: options.browserSlot,
         headless: false,
         retryableClose: true,
+        requireVisible: true,
         signal,
       });
       signal.throwIfAborted();
@@ -265,7 +266,11 @@ class JobLogin {
         return this.finishOpeningEvent(options);
       }
       const state = signal.aborted ? 'cancelled' : 'failed';
-      await this.finish(state, 'jobs-login-open');
+      const code =
+        error.code === 'jobs-login-retained-headless'
+          ? error.code
+          : 'jobs-login-open';
+      await this.finish(state, code);
       throw error;
     }
   }
