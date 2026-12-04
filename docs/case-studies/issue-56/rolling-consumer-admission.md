@@ -65,3 +65,23 @@ The [archive](data/rolling-consumer-admission.tar.gz) and
 failed job logs, their source-bound metadata, parent/current source bytes and
 local failures/controls. Rebuild with
 [the collector](../../../experiments/issue-56/collect-rolling-consumer-admission.py).
+
+## Compare the cold copy on the next Windows Deno runner
+
+The exact `d6d3c5f1` [Windows Deno job](https://github.com/link-foundation/meta-sovereign/actions/runs/47370269135/job/145177523324)
+had one test failure. Log lines 23404–23425 show that the public listener had
+bound, the worker bootstrap had reported ready after 107 ms and the source
+hash had finished after 377 ms. At 9,381 ms the copy had completed 296 of 2,362
+files. The control client reached its deadline after 10,396 ms and reported
+`ENOENT` for the named pipe. Later in the same job the same full copy finished
+in 5,839 ms. Lines 24888–24909 retain the final failure and test count.
+
+The `730ac0b2` [Windows Deno job](https://github.com/link-foundation/meta-sovereign/actions/runs/47373881436/job/145191648772)
+passed all 2,842 tests. Lines 23402–23449 show the same 2,362-file copy complete
+after 1,787 ms, the immutable snapshot ready after 1,994 ms and the rolling CLI
+case passing. The rolling release code and readiness fixture are identical
+between these revisions. The traces isolate the delay to cold file copying on
+the failed runner. They do not establish its underlying cause.
+
+[Exact hosted timing excerpts and source hashes](data/rolling-windows-cold-copy.tar.gz) ·
+[File hashes](data/rolling-windows-cold-copy.tar.sha256.json).
