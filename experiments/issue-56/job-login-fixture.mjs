@@ -33,7 +33,7 @@ export const jobLoginFixture = () => {
     commander: {
       goto: async (options) => {
         calls.navigations.push(options);
-        await navigation?.();
+        return navigation?.();
       },
     },
     close: async () => {

@@ -2476,3 +2476,10 @@ next hosted occurrence. See [the investigation](ci-webkit-application-vacancy.md
 - [x] Release newly launched and reused sessions according to ownership when setup fails.
 - [x] Verify cancellation and cleanup on Node, Deno and Bun and repeat the native reproduction. [Evidence](jobs-browser-profile.md#release-a-browser-that-fails-during-setup)
 - [ ] Verify the exact hosted revision and complete authenticated HeadHunter acceptance.
+
+### Preserve login termination during startup (HH01)
+
+- [x] Reproduce the false open receipt with Chrome and measure the four state and acknowledgement failures on the exact parent.
+- [x] Observe browser termination before navigation, retain opening status during pending writes, and reject unsuccessful navigation.
+- [x] Verify the focused suite on Node, Deno and Bun and the fixed headed Chrome path. [Evidence](jobs-manual-login.md#preserve-browser-termination-during-sign-in-startup)
+- [ ] Verify on the exact hosted revision and complete authenticated HeadHunter acceptance.

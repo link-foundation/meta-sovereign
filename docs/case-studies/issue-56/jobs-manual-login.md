@@ -177,3 +177,35 @@ a missing favicon and a closed event stream during fixture shutdown.
 
 [Parent failures, native and browser evidence](data/manual-login-browser-exit.tar.gz) ·
 [File hashes](data/manual-login-browser-exit.tar.sha256.json).
+
+## Preserve browser termination during sign-in startup
+
+The sign-in owner previously installed its browser listeners after navigation
+and the open receipt. Closing the only tab while Chrome was loading the sign-in
+page returned an active browser receipt. A renderer crash during a pending
+receipt write also appeared active to a concurrent status reader. Browser
+Commander can resolve with an interrupted navigation result, which the owner
+previously treated as ready.
+
+The owner now watches browser events before navigation and reports startup
+termination with the same states as an established window. Pending writes
+remain in the opening state until sign-in is ready. A structured navigation
+failure uses a generic message that omits the native diagnostic details. The
+owner releases the slot after acknowledged cleanup, and all terminal receipts
+keep authentication unverified.
+
+Four focused tests failed on `730ac0b2`. Node, Deno and Bun each pass all 39
+focused login checks, including both Lino encodings and four UI locales. An
+owned headed Chrome fixture closes its only tab during the intercepted
+sign-in navigation. The parent returned `browser-open`; the corrected run
+returns `disconnected` with the slot inactive. The local fixture serves the
+sign-in page and records zero submissions.
+
+```sh
+node --test --test-concurrency=1 js/tests/jobs-manual-login.test.js \
+  js/tests/jobs-manual-login-controls.test.js
+ulimit -c 0
+HH_LOGIN_STARTUP_CLOSE_CHECK=1 xvfb-run -a node experiments/issue-56/job-login-headed-native.mjs
+```
+
+[Exact-parent and corrected evidence](data/manual-login-startup-termination.tar.gz)

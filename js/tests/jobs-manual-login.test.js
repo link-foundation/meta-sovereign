@@ -46,7 +46,90 @@ for (const state of ['crashed', 'disconnected']) {
       assert.equal(f.context.listenerCount('disconnected'), 0);
     }
   );
+
+  test(
+    `manual login records a browser ${state} event that interrupts navigation`,
+    { timeout: 5000 },
+    async (t) => {
+      const f = fixture(t);
+      f.beforeNavigation(() => {
+        if (state === 'crashed') {
+          f.page.emit('crash');
+          throw new Error('navigation interrupted');
+        }
+        f.closeNativePage();
+        setTimeout(() => f.context.emit('disconnected'), 10);
+        throw new Error('navigation interrupted');
+      });
+      const result = await f.service['login-open'](input);
+      assert.equal(result.login.state, state);
+      assert.equal(result.login.active, false);
+      assert.equal(result.login.authentication, 'unverified');
+      assert.deepEqual(await f.service['login-open'](input), result);
+      assert.deepEqual(f.service['login-attention']().attention, []);
+      assert.equal(f.calls.closes, 1);
+      assert.equal(f.page.listenerCount('close'), 0);
+      assert.equal(f.context.listenerCount('disconnected'), 0);
+    }
+  );
 }
+
+test(
+  'manual login refuses an unready Browser Commander navigation result',
+  { timeout: 5000 },
+  async (t) => {
+    const f = fixture(t);
+    f.beforeNavigation(() => ({
+      navigated: false,
+      verified: false,
+      status: 'interrupted',
+      reason: 'private URL and session data',
+    }));
+    await assert.rejects(f.service['login-open'](input), {
+      code: 'jobs-login-navigation',
+    });
+    const result = await f.service['login-status'](input);
+    assert.equal(result.login.state, 'failed');
+    assert.equal(result.login.active, false);
+    assert.equal(result.login.authentication, 'unverified');
+    assert.doesNotMatch(JSON.stringify(result), /private URL/u);
+    assert.equal(f.calls.closes, 1);
+    assert.deepEqual(f.service['login-attention']().attention, []);
+  }
+);
+
+test(
+  'manual login does not publish an active window after a crash during acknowledgement',
+  { timeout: 5000 },
+  async (t) => {
+    const f = fixture(t);
+    const key = loginKey(input.requestId);
+    const entered = deferred();
+    const release = deferred();
+    f.store.flush = async () => {
+      if ((await f.store.get(key))?.state === 'browser-open') {
+        f.page.emit('crash');
+        entered.resolve();
+        await release.promise;
+      }
+    };
+    const opening = f.service['login-open'](input);
+    await entered.promise;
+    try {
+      assert.equal(
+        (await f.service['login-status'](input)).login.state,
+        'opening'
+      );
+    } finally {
+      release.resolve();
+    }
+    const result = await opening;
+    assert.equal(result.login.state, 'crashed');
+    assert.equal(result.login.active, false);
+    assert.equal(f.calls.closes, 1);
+    assert.deepEqual(f.service['login-attention']().attention, []);
+  }
+);
 
 test(
   'manual HH login opens only the fixed visible page in the shared workspace slot',

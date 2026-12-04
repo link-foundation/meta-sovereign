@@ -1,3 +1,4 @@
+import { setTimeout as delay } from 'node:timers/promises';
 import { resolveBrowserPolicy } from '../browser/policy.js';
 import { saveAcknowledgedRecord } from '../storage/acknowledged-record.js';
 import { jobsFailure } from './options.js';
@@ -64,6 +65,9 @@ class JobLogin {
           code: 'jobs-login-interrupted',
         },
       };
+    }
+    if (result.login?.state === 'browser-open' && !current?.notice) {
+      return { login: { ...result.login, state: 'opening' } };
     }
     return result;
   }
@@ -213,16 +217,25 @@ class JobLogin {
         signal,
       });
       signal.throwIfAborted();
-      await this.current.browser.commander.goto({
+      this.arm(started + options.durationMs);
+      this.assertOpening(signal);
+      const navigation = await this.current.browser.commander.goto({
         url: 'https://hh.ru/account/login',
         waitUntil: 'domcontentloaded',
         timeout: 30000,
       });
-      signal.throwIfAborted();
+      this.assertOpening(signal);
+      if (navigation && navigation.status !== 'ready') {
+        // The navigation acknowledgement may arrive before the browser event.
+        await delay(PAGE_CLOSE_GRACE_MS, undefined, { signal });
+        this.assertOpening(signal);
+        throw jobsFailure('login-navigation', 'The sign-in page did not load.');
+      }
       if (this.now() >= started + options.durationMs) {
         throw jobsFailure('login-expired', 'The manual login window expired.');
       }
       await this.save({ state: 'browser-open' });
+      this.assertOpening(signal);
       const { browserSlot, requestId, startedAt, expiresAt } =
         this.current.record;
       this.current.notice = {
@@ -233,13 +246,27 @@ class JobLogin {
         startedAt,
         expiresAt,
       };
-      this.arm(started + options.durationMs);
       return this.status(options);
     } catch (error) {
+      if (!signal.aborted && this.current.terminalEvent) {
+        return this.finishOpeningEvent(options);
+      }
       const state = signal.aborted ? 'cancelled' : 'failed';
       await this.finish(state, 'jobs-login-open');
       throw error;
     }
+  }
+  assertOpening(signal) {
+    signal.throwIfAborted();
+    if (this.current.terminalEvent) {
+      throw jobsFailure('login-ended', 'The manual login window ended.');
+    }
+  }
+  async finishOpeningEvent(options) {
+    const current = this.current;
+    await current.pageCloseSettled;
+    await this.finish(current.terminalEvent);
+    return this.status(options);
   }
   arm(expiresAt) {
     const current = this.current;
@@ -247,6 +274,9 @@ class JobLogin {
     const connection = context?.browser?.() ?? context;
     const identity = loginIdentity(current.record);
     const settle = () => {
+      if (!current.notice) {
+        return;
+      }
       void this.close(identity, current.terminalEvent).catch(() =>
         this.trace('close-failed')
       );
@@ -263,13 +293,19 @@ class JobLogin {
       current.terminalEvent = state;
       if (state === 'closed') {
         // Playwright may emit page close before reporting browser disconnection.
-        current.pageCloseTimer = globalThis.setTimeout(
-          settle,
-          PAGE_CLOSE_GRACE_MS
-        );
-        current.pageCloseTimer.unref?.();
+        const { promise, resolve } = Promise.withResolvers();
+        current.pageCloseSettled = promise;
+        current.settlePageClose = resolve;
+        current.pageCloseTimer = globalThis.setTimeout(() => {
+          resolve();
+          settle();
+        }, PAGE_CLOSE_GRACE_MS);
+        if (current.notice) {
+          current.pageCloseTimer.unref?.();
+        }
       } else {
         globalThis.clearTimeout(current.pageCloseTimer);
+        current.settlePageClose?.();
         settle();
       }
     };

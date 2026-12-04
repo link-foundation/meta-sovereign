@@ -14,6 +14,7 @@ const launches = [],
   requests = [];
 let session;
 let detach;
+let interruptedNavigation;
 const input = { browserSlot: 'manual', requestId: 'first', durationMs: 60000 };
 const service = createVacancyService({
   store,
@@ -46,6 +47,10 @@ const service = createVacancyService({
           'fixture-session=present'
         ) === true
       );
+      if (interruptedNavigation) {
+        interruptedNavigation.resolve();
+        return;
+      }
       await route.fulfill({
         status: 200,
         contentType: 'text/html',
@@ -137,6 +142,32 @@ try {
     console.log('[jobs-login-headed-termination]', {
       launches: launches.length,
       states: ['closed', 'crashed', 'disconnected'],
+      providerSubmissions: 0,
+    });
+  }
+  if (process.env.HH_LOGIN_STARTUP_CLOSE_CHECK === '1') {
+    const startup = { ...input, requestId: 'startup-close' };
+    interruptedNavigation = Promise.withResolvers();
+    const opening = service['login-open'](startup);
+    await Promise.race([opening, interruptedNavigation.promise]);
+    const page = session.page;
+    await Promise.race([
+      page.close({ runBeforeUnload: false }),
+      delay(5000, undefined, { ref: false }).then(() => {
+        throw new Error('The owned login page did not close.');
+      }),
+    ]);
+    const { login } = await opening;
+    assert.equal(login.state, 'disconnected');
+    assert.equal(login.active, false);
+    assert.equal(login.authentication, 'unverified');
+    assert.deepEqual(service['login-attention']().attention, []);
+    assert(session.page.isClosed());
+    session = null;
+    console.log('[jobs-login-headed-startup-close]', {
+      state: login.state,
+      active: login.active,
+      authentication: login.authentication,
       providerSubmissions: 0,
     });
   }
