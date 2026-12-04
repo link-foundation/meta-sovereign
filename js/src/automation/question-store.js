@@ -33,6 +33,7 @@ import {
   resolveStoredAnswerProfile,
 } from './question-profiles.js';
 import { debugQuestionTurn } from './question-turns.js';
+import { questionTurnBoundary } from './question-message.js';
 import {
   mergeObservedAnswers,
   mergeVisitedAnswerRules,
@@ -287,7 +288,7 @@ export const readChatAnswerInput = async (store, automation, draft) => {
       ...sourceMessageLinkProperties(link),
       timestamp: link.timestamp,
       deleted: link.deleted,
-      service: link.service,
+      service: questionTurnBoundary(link),
       answerOptions: link.answerOptions,
       strictOptions: link.strictOptions,
       sender: link.sender,

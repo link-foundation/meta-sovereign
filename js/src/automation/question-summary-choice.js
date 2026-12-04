@@ -7,6 +7,7 @@ import { questionCore, sufficientAnswer } from './question-turns.js';
 import { createAnswerCorrectionGuard } from './question-corrections.js';
 import { rejectedAnswer } from './question-policy.js';
 import { directSalaryQuestion } from './salary-question.js';
+import { questionTurnBoundary } from './question-message.js';
 
 const validSummaryMessage = (message) =>
   message?.id?.startsWith('msg:') &&
@@ -21,7 +22,7 @@ const validSummaryMessage = (message) =>
 const incoming = (message, owners) =>
   validSummaryMessage(message) &&
   !message.deleted &&
-  !message.service &&
+  !questionTurnBoundary(message) &&
   !message.pending &&
   !message.failed &&
   !['pending', 'sending', 'failed', 'unknown'].includes(

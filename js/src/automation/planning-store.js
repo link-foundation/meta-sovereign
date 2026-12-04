@@ -1,6 +1,7 @@
 import { createAcceptedSummaryIndex } from './question-summary-choice.js';
 import { collectSelfIds } from '../crm/reengage.js';
 import { sourceMessageLinkProperties } from '../sources/message-text-links.js';
+import { questionTurnBoundary } from './question-message.js';
 
 const isMessage = (link) =>
   link?.id?.startsWith('msg:') && link.chat !== undefined && link.chat !== null;
@@ -21,6 +22,9 @@ const summary = (link, questionLinks) => {
   }
   if (questionLinks && isMessage(link)) {
     Object.assign(record, sourceMessageLinkProperties(link));
+    if (questionTurnBoundary(link)) {
+      record.service = true;
+    }
   }
   return record;
 };

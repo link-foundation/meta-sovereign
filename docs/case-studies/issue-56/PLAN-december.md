@@ -173,3 +173,9 @@ checks still enforce the same limit and verify the required documents.
 
 - [x] Reproduce the reported line count and run both documentation checks.
 - [ ] Verify those checks on the next hosted revision.
+
+### Review WhatsApp menu selections as interactions (QA04 and QA06)
+
+- [x] Reproduce the blank list title and the approved reply inherited by a menu label.
+- [x] Preserve the displayed choice and verify zero drafts across the CLI, both Lino encodings, browser preview and final delivery check. Verify the archive learns no rule from the selection. [Evidence](question-whatsapp-links.md#keep-menu-selections-out-of-question-automation)
+- [ ] Verify on the exact hosted revision and complete authenticated WhatsApp and other provider cases.

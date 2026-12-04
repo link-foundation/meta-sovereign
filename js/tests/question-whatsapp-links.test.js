@@ -1,13 +1,23 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { planAutomation } from '../src/automation/automations.js';
+import { learnArchivedAnswers } from '../src/automation/question-archive.js';
 import { chatQuestionTurn } from '../src/automation/question-chat-turn.js';
 import { learnAnswerRules } from '../src/automation/question-learning.js';
 import { validateAnswerDraft } from '../src/automation/question-store.js';
 import { sourceMessageLinkProperties } from '../src/sources/message-text-links.js';
+import { createAutomationCommands } from '../src/cli/automation-commands.js';
+import {
+  LINO_BINARY,
+  LINO_TEXT,
+  encodeWire,
+  readWireResponse,
+} from '../src/transport/lino.js';
+import { startQuestionFixtureServer } from './helpers/question-fixture-server.mjs';
 import {
   seedWhatsappContactLinks,
   seedWhatsappQuestionLinks,
+  seedWhatsappSelection,
   whatsappChangedTarget,
   whatsappChat,
   whatsappContactCard,
@@ -18,6 +28,7 @@ import {
   whatsappQuestionMessage,
   whatsappQuestionRule,
   whatsappReferralQuestion,
+  whatsappSelection,
   whatsappTarget,
 } from '../../experiments/issue-56/question-whatsapp-links-fixture.mjs';
 import {
@@ -255,4 +266,97 @@ test('shared CLI and both Lino formats show the WhatsApp destination', async () 
     target: whatsappTarget,
     chat: `whatsapp:${whatsappChat}`,
   });
+});
+
+test('WhatsApp list selections display their title and keep the original message reference', async () => {
+  const selection = await whatsappSelection('list_reply');
+  assert.equal(selection.body, whatsappQuestion);
+  assert.equal(selection.replyTo, 'wamid.menu');
+});
+
+test('WhatsApp menu selections cannot inherit approval or train the answer archive', async () => {
+  for (const type of ['button', 'button_reply', 'list_reply']) {
+    const selection = await whatsappSelection(type);
+    const question = await whatsappQuestionMessage();
+    assert.equal(
+      chatQuestionTurn([question, selection]).reason,
+      'question-turn-unavailable',
+      type
+    );
+    assert.deepEqual(plan(question, selection).drafts, [], type);
+    const after = {
+      ...question,
+      id: 'msg:whatsapp:new-question',
+      timestamp: '1795305602',
+    };
+    const [draft] = plan(question, selection, after).drafts;
+    assert.equal(draft.answer.message, after.id, type);
+    assert.deepEqual(
+      draft.answer.turn.messages.map(({ id }) => id),
+      [after.id],
+      type
+    );
+    const owner = {
+      ...after,
+      raw: undefined,
+      outgoing: true,
+      sender: 'me',
+      body: 'Five years.',
+    };
+    assert.deepEqual(learnAnswerRules([question, selection, owner]), [], type);
+  }
+});
+
+test('stored WhatsApp menu labels are held in CLI, Lino and archive learning', async () => {
+  const store = await seedWhatsappSelection();
+  const selection = await whatsappSelection('button_reply');
+  const cli = createAutomationCommands({ openStore: async () => store });
+  const lines = [];
+  assert.equal(
+    await cli.automations(
+      {
+        _: ['plan', whatsappQuestionAutomation.id],
+        chat: `whatsapp:${whatsappChat}`,
+        json: true,
+      },
+      (line) => lines.push(line)
+    ),
+    0
+  );
+  assert.deepEqual(JSON.parse(lines.join('\n')).drafts, []);
+  const server = await startQuestionFixtureServer({ store });
+  try {
+    for (const type of [LINO_TEXT, LINO_BINARY]) {
+      const response = await fetch(
+        `http://127.0.0.1:${server.port}/api/automations/plan`,
+        {
+          method: 'POST',
+          headers: { accept: type, 'content-type': type },
+          body: encodeWire({ automation: whatsappQuestionAutomation }, type),
+        }
+      );
+      assert.equal(response.status, 200);
+      assert.deepEqual((await readWireResponse(response)).drafts, []);
+    }
+  } finally {
+    await server.close();
+  }
+  const [stale] = plan({ ...selection, raw: undefined }).drafts;
+  assert.equal(
+    (await validateAnswerDraft(store, whatsappQuestionAutomation, stale)).code,
+    'answer-changed'
+  );
+  await store.put({
+    ...selection,
+    id: 'msg:whatsapp:owner-answer',
+    raw: undefined,
+    sender: 'me',
+    outgoing: true,
+    body: 'Five years.',
+    timestamp: '1795305602',
+    replyTo: null,
+  });
+  const learned = await learnArchivedAnswers(store);
+  assert.equal(learned.coverage.retained, 2);
+  assert.deepEqual(learned.rules, []);
 });

@@ -8,6 +8,7 @@ import { QA_RULE_PREFIX } from './question-answers.js';
 import { QA_POLICY_ID } from './question-policy.js';
 import { QA_PROFILE_PREFIX } from './question-profiles.js';
 import { debugQuestionTurn } from './question-turns.js';
+import { questionTurnBoundary } from './question-message.js';
 
 const MAX_INDEX_BYTES = 64 * 1024 ** 2;
 const chatKey = (message) =>
@@ -26,7 +27,7 @@ const messageProjection = (message) => {
     via: message.via,
     sender: message.sender,
     body: valid ? message.body : '',
-    service: message.service || !valid,
+    service: questionTurnBoundary(message) || !valid,
     deleted: message.deleted,
     replyTo: message.replyTo,
     pending: message.pending,

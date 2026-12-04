@@ -171,3 +171,38 @@ destinations. The regression verifies the imported attachment and exact
 turn, rejects a decoy with the same filename in another directory and checks
 the temporary upload is handled by the normal import route. Focused upload,
 media, WhatsApp and Telegram tests completed on Node, Bun and Deno.
+
+## Keep menu selections out of question automation
+
+A WhatsApp Cloud list reply contains a selected title and a reference to the
+business message. The importer now displays that title and keeps the reply
+reference. An interactive selection ends the unanswered turn used by question
+automation. This includes template quick replies and interactive button or
+list responses. Their labels come from the business menu. A subsequent
+ordinary message can start a new question, with its own evidence. The planner,
+the final delivery check and archive learning also honor this boundary in
+older records that retain the original event. Chat keeps the visible
+selection. [Meta's interactive reply sample](https://github.com/fbsamples/whatsapp-api-examples/blob/de70ee908a67026e642aaee3703d20464e2a9466/interactive-messages-js/list-and-button-basic/index.js#L148-L178).
+
+Run `node --test js/tests/question-whatsapp-links.test.js`. The published
+parent `43cf4e49` fails three regressions. It displays the list title as empty
+and prepares one approved answer when the selected button label matches a
+saved rule. The correction passes 37 focused Node checks and 20 each on Deno
+and Bun, plus 26 Node checks for shared turns, learning and choices.
+The CLI and both Lino encodings return zero drafts. A previously
+prepared draft fails the delivery check and the archived menu label supplies
+no learned rule.
+
+The production Chromium preview captures the exact parent and correction at
+desktop and phone widths. A focused WebKit run also returns zero drafts.
+Independent Playwright MCP confirms HTTP 200 and
+zero drafts at 390 px, with no overflow or page exceptions. The fixture
+reports zero sends and closes. Its favicon returns HTTP 404. These checks
+use synthetic Cloud events. Authenticated WhatsApp acceptance and the
+remaining QA04 provider cases are open.
+
+![Parent preview proposes one approved reply for a menu selection](../../screenshots/issue-56-whatsapp-selection/before-phone.png)
+![Corrected preview reports zero drafts for the same selection](../../screenshots/issue-56-whatsapp-selection/after-phone.png)
+
+[Verification logs](data/whatsapp-selection-boundary.tar.gz) ·
+[File hashes](data/whatsapp-selection-boundary.tar.sha256.json).

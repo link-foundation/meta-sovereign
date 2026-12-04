@@ -5,6 +5,7 @@ import { checkedPendingMessages } from './question-pending-plan.js';
 import { messageLinkProperties } from '../message-link-targets.js';
 import { sourceMessageLinkProperties } from '../sources/message-text-links.js';
 import { debugQuestionTurn } from './question-turns.js';
+import { questionTurnBoundary } from './question-message.js';
 
 const unavailable = () => ({ reason: 'question-turn-unavailable' });
 export const chatAnswerAction = (action) => ({
@@ -22,7 +23,7 @@ export const outgoingQuestionMessage = (message, owners = ['me']) =>
   message.out === true ||
   message.outgoing === true;
 const usableLatest = (message) =>
-  !message.service &&
+  !questionTurnBoundary(message) &&
   !message.deleted &&
   !pending(message) &&
   typeof message.body === 'string' &&
@@ -56,7 +57,10 @@ const latestChoiceState = (latest) => {
 const unansweredMessages = (messages, owners) => {
   const unanswered = [];
   for (const message of messages.toReversed()) {
-    if (outgoingQuestionMessage(message, owners) || message.service) {
+    if (
+      outgoingQuestionMessage(message, owners) ||
+      questionTurnBoundary(message)
+    ) {
       break;
     }
     if (

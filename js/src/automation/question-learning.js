@@ -13,6 +13,7 @@ import { questionProse, splitNumberedAnswers } from './question-lists.js';
 import { createAnswerCorrectionGuard } from './question-corrections.js';
 import { withNoticePatterns } from './notice-pattern-learning.js';
 import { messageLinkProperties } from '../message-link-targets.js';
+import { questionTurnBoundary } from './question-message.js';
 import {
   noticeCore,
   passiveNotice,
@@ -88,7 +89,7 @@ const answerAsksQuestion = (text) => {
 const usableAnswer = (question, next, isSelf) =>
   isSelf(next) &&
   !next.deleted &&
-  !next.service &&
+  !questionTurnBoundary(next) &&
   !next.pending &&
   !next.failed &&
   !answerAsksQuestion(next.body) &&
@@ -105,20 +106,20 @@ const addAlignedParts = (question, text, evidence, add) => {
 };
 
 const incomingSummary = (message, isSelf) =>
-  !isSelf(message) && !message.deleted && !message.service
+  !isSelf(message) && !message.deleted && !questionTurnBoundary(message)
     ? summaryAnswerPairs(message.body)
     : [];
 
 const usableQuestion = (message, isSelf) =>
   !isSelf(message) &&
   !message.deleted &&
-  !message.service &&
+  !questionTurnBoundary(message) &&
   asksQuestion(message.body);
 
 const usableNotice = (message, isSelf) =>
   !isSelf(message) &&
   !message.deleted &&
-  !message.service &&
+  !questionTurnBoundary(message) &&
   !isStandaloneGreeting(message.body) &&
   !isContinuationConsent(message.body) &&
   passiveNotice(message.body);
@@ -425,7 +426,7 @@ export const createAnswerLearner = ({
   const confirmedOutgoing = (message) =>
     isSelf(message) &&
     !message.deleted &&
-    !message.service &&
+    !questionTurnBoundary(message) &&
     !message.pending &&
     !message.failed &&
     !undelivered(message);

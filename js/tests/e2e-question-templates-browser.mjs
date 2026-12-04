@@ -22,6 +22,7 @@ import { verifyVkQuestionLinks } from './helpers/e2e-question-vk-links.mjs';
 import {
   verifyWhatsappContactLinks,
   verifyWhatsappQuestionLinks,
+  verifyWhatsappSelection,
 } from './helpers/e2e-question-whatsapp-links.mjs';
 
 await runBrowserScenarios('question-templates', [
@@ -38,6 +39,7 @@ await runBrowserScenarios('question-templates', [
   verifyMetaQuestionLinks,
   verifyWhatsappQuestionLinks,
   verifyWhatsappContactLinks,
+  verifyWhatsappSelection,
   verifyTemplateBoundaryGuards,
   verifyTemplatePrefixGuards,
   verifyTemplateContactGuards,

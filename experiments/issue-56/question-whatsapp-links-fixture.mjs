@@ -63,6 +63,22 @@ export const whatsappQuestionMessage = async (fields) => {
   return links[0];
 };
 
+export const whatsappSelection = (type) =>
+  whatsappQuestionMessage({
+    id: 'wamid.selection',
+    timestamp: '1795305601',
+    context: { id: 'wamid.menu' },
+    ...(type === 'button'
+      ? { type, button: { payload: 'experience', text: whatsappQuestion } }
+      : {
+          type: 'interactive',
+          interactive: {
+            type,
+            [type]: { id: 'experience', title: whatsappQuestion },
+          },
+        }),
+  });
+
 export const whatsappReferralQuestion = (url = whatsappTarget) =>
   whatsappQuestionMessage({
     referral: {
@@ -101,6 +117,12 @@ export const whatsappContactWebhookFixture = () => {
 export const seedWhatsappImportLinks = async () => {
   const store = createMemoryStore();
   await store.putMany([whatsappQuestionRule, whatsappQuestionAutomation]);
+  return store;
+};
+
+export const seedWhatsappSelection = async () => {
+  const store = await seedWhatsappImportLinks();
+  await store.put(await whatsappSelection('button_reply'));
   return store;
 };
 

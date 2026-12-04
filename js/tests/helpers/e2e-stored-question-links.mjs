@@ -9,6 +9,25 @@ import { watchFixturePages } from './e2e-page-errors.mjs';
 import { decoded } from './e2e-form-review.mjs';
 import { assertViewportFits } from './e2e-viewport.mjs';
 
+const capturePreview = async (page, evidence, screenshots, before) => {
+  for (const phone of [false, true]) {
+    if (phone) {
+      await page.setViewportSize({ width: 390, height: 844 });
+    }
+    await evidence.scrollIntoViewIfNeeded();
+    if (screenshots) {
+      await mkdir(screenshots, { recursive: true });
+      await page.screenshot({
+        path: join(
+          screenshots,
+          `${before ? 'before' : 'after'}${phone ? '-phone' : ''}.png`
+        ),
+      });
+    }
+    await assertViewportFits(page);
+  }
+};
+
 /** One stored conversation exercises the ordinary shared preview. */
 export const verifyStoredQuestionLinks = async (
   browser,
@@ -20,6 +39,7 @@ export const verifyStoredQuestionLinks = async (
     screenshots,
     before = false,
     beforeMissingDraft = false,
+    expectDraft = !(before && beforeMissingDraft),
   }
 ) => {
   const fixture = await fixtureFactory();
@@ -50,7 +70,6 @@ export const verifyStoredQuestionLinks = async (
       .getByRole('button', { name: 'Preview', exact: true })
       .click();
     const plan = await decoded(await pending);
-    const expectDraft = !(before && beforeMissingDraft);
     assert.equal(plan.drafts.length, expectDraft ? 1 : 0);
     if (expectDraft) {
       assert.equal(plan.drafts[0].answer.requiresReview, !before);
@@ -69,28 +88,14 @@ export const verifyStoredQuestionLinks = async (
       assert.deepEqual(await destinations.allTextContents(), targets);
       assert.equal(await destinations.locator('a').count(), 0);
     }
-    for (const phone of [false, true]) {
-      if (phone) {
-        await page.setViewportSize({ width: 390, height: 844 });
-      }
-      await evidence.scrollIntoViewIfNeeded();
-      if (screenshots) {
-        await mkdir(screenshots, { recursive: true });
-        await page.screenshot({
-          path: join(
-            screenshots,
-            `${before ? 'before' : 'after'}${phone ? '-phone' : ''}.png`
-          ),
-        });
-      }
-      await assertViewportFits(page);
-    }
+    await capturePreview(page, evidence, screenshots, before);
     assert.deepEqual(fixture.stats(), { sends: 0, liveProvider: false });
     assert.deepEqual(errors, []);
     return {
       cases: 1,
-      hiddenTargetVisible: !before,
-      requiresReview: !before,
+      hiddenTargetVisible: !before && targets.length > 0,
+      requiresReview: !before && expectDraft,
+      drafts: plan.drafts.length,
       pageErrors: errors,
       sends: 0,
       resourcesClosedOnExit: true,

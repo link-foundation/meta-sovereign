@@ -9,7 +9,11 @@ export const whatsappMessageBody = (message) =>
   message.text?.body ||
   message.button?.text ||
   message.interactive?.button_reply?.title ||
+  message.interactive?.list_reply?.title ||
   (caption(message) ?? message.caption ?? message.body ?? '');
+
+export const isWhatsappInteractionReply = (message) =>
+  message.raw?.type === 'button' || message.raw?.type === 'interactive';
 
 const invalid = () => {
   throw Object.assign(

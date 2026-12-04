@@ -2,6 +2,7 @@ import { questionApiLinksServer } from '../../../experiments/issue-56/question-a
 import {
   seedWhatsappContactLinks,
   seedWhatsappQuestionLinks,
+  seedWhatsappSelection,
   whatsappContactTargets,
   whatsappQuestionAutomation,
   whatsappTarget,
@@ -27,4 +28,16 @@ export const verifyWhatsappContactLinks = (browser, options = {}) =>
     fixtureFactory: () => questionWhatsappLinksServer({ contact: true }),
     automation: whatsappQuestionAutomation.id,
     targets: whatsappContactTargets,
+  });
+
+export const questionWhatsappSelectionServer = () =>
+  questionApiLinksServer(seedWhatsappSelection);
+
+export const verifyWhatsappSelection = (browser, options = {}) =>
+  verifyStoredQuestionLinks(browser, {
+    ...options,
+    fixtureFactory: questionWhatsappSelectionServer,
+    automation: whatsappQuestionAutomation.id,
+    targets: [],
+    expectDraft: options.before === true,
   });

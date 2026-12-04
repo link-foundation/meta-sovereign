@@ -5,6 +5,7 @@ import { asksQuestion, questionKey } from './question-match.js';
 import { historyOrder } from '../replies/history-order.js';
 import { normalizeAnswerProfile, PROFILE_KEY } from './question-profile.js';
 import { outgoingQuestionMessage } from './question-chat-turn.js';
+import { questionTurnBoundary } from './question-message.js';
 
 const identifier = (value) =>
   typeof value === 'string' && PROFILE_KEY.test(value);
@@ -235,7 +236,7 @@ export const answerEnvironmentFromMessages = (messages, latest, owners) => {
       !Number.isFinite(time) ||
       time > at ||
       at - time > 86400000 ||
-      message.service ||
+      questionTurnBoundary(message) ||
       message.deleted ||
       message.pending ||
       message.failed ||
