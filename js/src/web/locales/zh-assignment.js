@@ -38,6 +38,15 @@ export const zhAssignment = {
   'assignment.instructions-image-preview-failed':
     '无法显示捕获的图片。请重新检查说明链接或使用可读副本。',
   'assignment.instructions-image-transcription': '转录捕获图片中的全部说明',
+  'assignment.instructions-recognize': '识别英文文本',
+  'assignment.instructions-recognizing': '正在识别英文文本…',
+  'assignment.instructions-use-recognition': '复制建议文本以供审核',
+  'assignment.instructions-recognition-unavailable':
+    '本地文本识别不可用。请手动输入转录文本。',
+  'assignment.instructions-recognition-too-large':
+    '图片尺寸超出文本识别上限。请手动输入转录文本。',
+  'assignment.instructions-recognition-empty':
+    '未识别出文本。请手动输入转录文本。',
   'assignment.instructions-image-used': '已审核 {title} 的图片转录文本',
   'assignment.instructions-scan-preview': '捕获的 PDF 页面',
   'assignment.instructions-scan-transcription':

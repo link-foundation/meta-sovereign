@@ -105,6 +105,7 @@ const assignmentServices = ({
   assignmentGithub,
   readAssignmentVacancy,
   readAssignmentSource,
+  recognizeAssignmentImage,
   resolveReview,
 }) => {
   const assignments = createAssignmentRepositoryService({
@@ -117,6 +118,7 @@ const assignmentServices = ({
     github: assignmentGithub,
     readVacancy: readAssignmentVacancy,
     readSource: readAssignmentSource,
+    recognizeImage: recognizeAssignmentImage,
     resolveReview,
   });
   return { assignments, publisher };
@@ -150,6 +152,7 @@ export const createFormReader = ({
   assignmentGithub,
   readAssignmentVacancy,
   readAssignmentSource,
+  recognizeAssignmentImage,
 } = {}) => {
   let active = null;
   let stopping = false;
@@ -172,6 +175,7 @@ export const createFormReader = ({
     assignmentGithub,
     readAssignmentVacancy,
     readAssignmentSource,
+    recognizeAssignmentImage,
     resolveReview: activeAssignmentReview(store, reviews),
   });
   return {

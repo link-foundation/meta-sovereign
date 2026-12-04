@@ -1,5 +1,6 @@
 import {
   assignmentTarget,
+  assignmentText,
   assignmentVacancyReference,
   assignmentSourceUrl,
 } from '../assignments/validation.js';
@@ -43,6 +44,18 @@ const draftRefusals = new Map([
   [
     'assignment-image-review-required',
     'assignment.instructions-image-review-required',
+  ],
+  [
+    'assignment-image-recognition-unavailable',
+    'assignment.instructions-recognition-unavailable',
+  ],
+  [
+    'assignment-image-recognition-too-large',
+    'assignment.instructions-recognition-too-large',
+  ],
+  [
+    'assignment-image-recognition-empty',
+    'assignment.instructions-recognition-empty',
   ],
 ]);
 export const assignmentDraftRefusalKey = (code) => draftRefusals.get(code);
@@ -228,6 +241,26 @@ export const draftFormAssignment = async (report, input) => {
   return confirmedDraft(await requestDraft(report, 'draft', request), request);
 };
 
+const confirmedImageSuggestion = (suggestion, fingerprint, expected) => {
+  if (!expected && suggestion === undefined) {
+    return undefined;
+  }
+  if (
+    !expected ||
+    !suggestion ||
+    suggestion.fingerprint !== fingerprint ||
+    suggestion.language !== 'eng' ||
+    !publicText(suggestion.text, 30000)
+  ) {
+    throw unconfirmed();
+  }
+  return {
+    fingerprint,
+    language: 'eng',
+    text: assignmentText(suggestion.text, 30000, 'suggested transcription'),
+  };
+};
+
 export const inspectFormAssignmentSource = async (report, input) => {
   const selection = assignmentSourceSelection(
     input.sourceUrl,
@@ -246,7 +279,7 @@ export const inspectFormAssignmentSource = async (report, input) => {
   const documents = [];
   for (const [
     index,
-    { evidence, from, links, preview },
+    { evidence, from, links, preview, suggestion },
   ] of result.documents.entries()) {
     const expected = selection[index];
     const image = evidence?.scope === REVIEWABLE_IMAGE_SCOPE;
@@ -260,6 +293,11 @@ export const inspectFormAssignmentSource = async (report, input) => {
       throw unconfirmed();
     }
     const candidates = assignmentInstructionLinks(links);
+    const recognized = confirmedImageSuggestion(
+      suggestion,
+      evidence.fingerprint,
+      image && input.recognize === evidence.fingerprint
+    );
     if (image) {
       if (
         candidates.length ||
@@ -281,7 +319,14 @@ export const inspectFormAssignmentSource = async (report, input) => {
       from,
       links: candidates,
       ...(image && { preview }),
+      ...(recognized && { suggestion: recognized }),
     });
+  }
+  if (
+    input.recognize !== undefined &&
+    !documents.some(({ suggestion }) => suggestion !== undefined)
+  ) {
+    throw unconfirmed();
   }
   return { ...result, documents };
 };

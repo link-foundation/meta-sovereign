@@ -160,7 +160,7 @@ const checkRecoveryOptions = (args, dryRun, languageOverride) => {
   }
 };
 
-const inspectSource = async (args, openStore, readSource) => {
+const inspectSource = async (args, openStore, options) => {
   if (
     args._?.length ||
     args['draft-id'] !== undefined ||
@@ -177,12 +177,17 @@ const inspectSource = async (args, openStore, readSource) => {
   const input = {
     sourceUrl: assignmentSourceUrl(args['inspect-source']),
     sourceLinks: sourceLinks(args),
+    recognize: args.recognize,
   };
   if (args.server !== undefined) {
     return activeAssignmentSourceCommand(args, input);
   }
   const store = await openStore(args.store ?? defaultStoreDir());
-  const publisher = createAssignmentPublisher({ store, readSource });
+  const publisher = createAssignmentPublisher({
+    store,
+    readSource: options.readAssignmentSource,
+    recognizeImage: options.recognizeAssignmentImage,
+  });
   const stop = () => publisher.stop().catch(() => {});
   process.once('SIGINT', stop);
   process.once('SIGTERM', stop);
@@ -200,12 +205,11 @@ export const testAssignmentCommand =
   ({ openStore, assignmentStdin, ...options }) =>
   async (args, log) => {
     if (args['inspect-source'] !== undefined) {
-      log(
-        JSON.stringify(
-          await inspectSource(args, openStore, options.readAssignmentSource)
-        )
-      );
+      log(JSON.stringify(await inspectSource(args, openStore, options)));
       return 0;
+    }
+    if (args.recognize !== undefined) {
+      throw new Error('Use --recognize only with --inspect-source.');
     }
     const dryRun = booleanFlag(args, 'dry-run');
     const languageOverride = assignmentLanguageOverride(args.language);

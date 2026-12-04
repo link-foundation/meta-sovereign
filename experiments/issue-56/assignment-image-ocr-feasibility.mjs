@@ -1,23 +1,30 @@
 import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { join, resolve } from 'node:path';
+import { extname, join, resolve } from 'node:path';
 import { performance } from 'node:perf_hooks';
+import { inspectAssignmentImage } from '../../js/src/assignments/source-image.js';
 
-const [dependencyRoot, fixturePath] = process.argv.slice(2);
+const [dependencyRoot, fixturePath, expectedText = 'PostgreSQL (Postgres)'] =
+  process.argv.slice(2);
 assert.ok(
   dependencyRoot && fixturePath,
-  'Pass the isolated dependency directory and a fixture PNG'
+  'Pass the isolated dependency directory and a fixture image'
 );
 assert.ok(
   (await stat(fixturePath)).size <= 512 * 1024,
   'Fixture exceeds the byte limit'
 );
 const bytes = await readFile(fixturePath);
-assert.equal(bytes.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
-assert.equal(bytes.toString('ascii', 12, 16), 'IHDR');
-const width = bytes.readUInt32BE(16);
-const height = bytes.readUInt32BE(20);
+const types = {
+  '.jpg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+};
+const { width, height } = await inspectAssignmentImage(
+  bytes,
+  types[extname(fixturePath)]
+);
 assert.ok(
   width > 0 && height > 0 && width * height <= 1_000_000,
   'Fixture exceeds the pixel limit'
@@ -35,17 +42,18 @@ const worker = await createWorker('eng', 1, {
 });
 try {
   const { data } = await worker.recognize(bytes);
+  const matchedText = data.text.replace(/\s+/gu, ' ').includes(expectedText);
   console.log(
     JSON.stringify({
       width,
       height,
       confidence: data.confidence,
       characters: data.text.trim().length,
-      matchedWorkplace: /PostgreSQL\s*\(Postgres\)/i.test(data.text),
+      matchedText,
       elapsedMs: Math.round(performance.now() - started),
     })
   );
-  assert.match(data.text, /PostgreSQL\s*\(Postgres\)/i);
+  assert.ok(matchedText, 'Expected text missing from the recognition result');
 } finally {
   await worker.terminate();
 }

@@ -245,7 +245,7 @@ export const TEST_ASSIGNMENT_HELP = `  test-assignment <name|owner/name> --file=
   test-assignment <name|owner/name> --from=<text-file|->|--source=<instruction-url>
   test-assignment <name|owner/name> [--review-slot=<active-forms-slot>] [--server=<origin>] [--binary]
     [--source-links=<Lino-list>] [--source-transcriptions=<file.lino>] [--vacancy=<hh-url|id>] [--language=<template-language>] [--visibility=private|public] [--employer=<name>] [--dry-run] [--store=<dir>]
-  test-assignment --inspect-source=<instruction-url> [--source-links=<Lino-list>] [--store=<dir>|--server=<origin>] [--binary]
+  test-assignment --inspect-source=<instruction-url> [--source-links=<Lino-list>] [--recognize=<image-fingerprint>] [--store=<dir>|--server=<origin>] [--binary]
   test-assignment --draft-id=<saved-draft> [--store=<dir>|--server=<origin>] [--binary]`;
 
 export const FORMS_ASSIGNMENT_HELP = `  forms-assignment-link --file=<inspection.json> --repository=<https://github.com/owner/repo> --revision=<assignment-revision> [--store=<dir>]\n${TEST_ASSIGNMENT_HELP}`;

@@ -77,6 +77,9 @@ describe('desktop package.json', () => {
       'browser-commander': rootPkg.optionalDependencies['browser-commander'],
       playwright: rootPkg.optionalDependencies.playwright,
       teleproto: rootPkg.optionalDependencies.teleproto,
+      'tesseract.js': rootPkg.optionalDependencies['tesseract.js'],
+      '@tesseract.js-data/eng':
+        rootPkg.optionalDependencies['@tesseract.js-data/eng'],
       'electron-updater': rootPkg.peerDependencies['electron-updater'],
       picomatch: rootPkg.devDependencies.picomatch,
     });

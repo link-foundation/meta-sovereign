@@ -1,0 +1,28 @@
+{
+  "archive": "assignment-image-recognition.tar.gz",
+  "files": {
+    "ci-logs/local-assignment-ocr-browser-before.log": "b2651cba37319252493137456fb7f299862017b682778c0a45736dfabfec51d3",
+    "ci-logs/local-assignment-ocr-browser-chromium.log": "aecb80aa8bb8f424c33dac012afe915423999d491bd4970e5aa48cb1a40f3848",
+    "ci-logs/local-assignment-ocr-browser-webkit.log": "1b9293d4805332730c5ff470db65fd027e77ef90b8374454e1839a05f42c74bf",
+    "ci-logs/local-assignment-ocr-build-web-final.log": "11aa287561a813044a7c61713f16f4eec417616d447461175eaa00b4001e50f9",
+    "ci-logs/local-assignment-ocr-format-final.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+    "ci-logs/local-assignment-ocr-lint-final.log": "12e4dfdb7130d82e97c35afcdf8b2e5dd8e9e392d1683865358398f7a1e80366",
+    "ci-logs/local-assignment-ocr-mcp-console.log": "6c85e23e7e6e7a5a2b7671db76a94283ce20d1ec3e6ae59c4693c031c1adf9b7",
+    "ci-logs/local-assignment-ocr-mcp-server.log": "aae573036502eabc59640b601c29d5281fe2f516bec227241174eafa60948068",
+    "ci-logs/local-assignment-ocr-mcp.log": "c78230d8b225a34860465f35ec4012666bd563bed0cd02f18691e3d5ed5069c9",
+    "ci-logs/local-assignment-ocr-node-final.log": "f545401130d19ce2fc5d898a95630b40cd86e9c46b3b971be215fed28eb9b378",
+    "ci-logs/local-assignment-ocr-runtime-bun.log": "ce868bf5e996848631fb10f1a5a68fba9658871b91fa03cdfe6364f89112ad46",
+    "ci-logs/local-assignment-ocr-runtime-deno.log": "a5ed376906cae03ec1e2a2f6ba37f1eb9e91fb6f646c3cd4d3d60e0eb5d9814b",
+    "ci-logs/local-assignment-ocr-secretlint-final.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ci-logs/local-assignment-ocr-service-before.log": "70d078ee08a4c2d6618ac9d8160b8abf0f8228e302dc2d263c90b689ecb06fdc",
+    "experiments/issue-56/archive-evidence.py": "23f160d291f56617115191c7af8faa17485051893bf84a4b77203043a5422a7f",
+    "experiments/issue-56/evidence_bundle.py": "8aa39f36205717af9e62c8c8c1d324061952752c34d7517b11e0513878d9dc03",
+    "experiments/issue-56/verify-assignment-image-recognition.mjs": "2c2d8e48c6107446660920bdb4b65bf4fb42d53114cab7789bec25ab5e5fb2a0",
+    "js/src/assignments/source-image-recognition-worker.js": "f857c0cb687a920a152bf225505da0c4d2b2e825aeafbf03c00d0886166c03a3",
+    "js/src/assignments/source-image-recognition.js": "365bef9b6d21aa27c83b013b44aaf1de497a17483bd23b1b71e193628ee2d0a4",
+    "js/src/assignments/source.js": "a9a8f0673235729817298c397ff4e1682bd5f47f930b12755644246c45f7e0db",
+    "js/tests/assignment-image-source.test.js": "77a247bbabdcc55c08af3864da0ac57abb85dc2002aef185470f523536317e70",
+    "js/tests/helpers/e2e-assignment-image.mjs": "b0f2bf338c76b98044145a05b2b55155163a9845c5b3b7f2121fe7f82213503c",
+    "metadata.json": "ac8fc777575cbb9b51e5255987dea8a0786aa9d352213ba54d68b34296ebfb9d"
+  }
+}

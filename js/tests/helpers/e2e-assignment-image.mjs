@@ -28,6 +28,49 @@ const click = async (page, button, action) => {
   return decoded(await pending);
 };
 
+const verifyRecognition = async (page, review, draft, fingerprint, format) => {
+  const field = review.locator('textarea');
+  const recognize = review.locator(
+    '[data-action="recognize-assignment-image"]'
+  );
+  const use = review.locator('[data-action="use-assignment-image-suggestion"]');
+  const suggestion = review.locator('[data-assignment-image-suggestion]');
+  assert(
+    (await recognize.count()) === 1,
+    'recognition is available for the preview'
+  );
+  await field.fill(assignmentImageText);
+  const recognized = await click(page, recognize, 'sources');
+  assert(
+    recognized.ok &&
+      recognized.documents[0].suggestion.fingerprint === fingerprint,
+    'suggestion binds the exact inspected image'
+  );
+  await suggestion.waitFor();
+  assert(
+    (await suggestion.textContent()).includes(
+      'Assess the warehouse inventory process.'
+    ) &&
+      (await field.inputValue()) === assignmentImageText &&
+      (await use.isDisabled()),
+    'recognized text cannot overwrite an existing owner transcription'
+  );
+  await field.fill('');
+  assert(await draft.isDisabled(), 'suggestion alone holds the draft');
+  if (process.env.FORMS_ASSIGNMENT_OCR_SCREENSHOT === '1') {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await capture(page, suggestion, `${format}-ocr`, 'suggestion');
+  }
+  await use.click();
+  assert(
+    (await field.inputValue()) === (await suggestion.textContent()),
+    'copy explicitly moves the suggestion into the editable review field'
+  );
+  console.log(
+    `[assignment-${format}-ocr] suggestion matched and kept owner text`
+  );
+};
+
 const closeScanReview = async (page, until) => {
   const release = Promise.withResolvers();
   let refreshing = false;
@@ -205,6 +248,16 @@ const verifyImage = async (
       await page.setViewportSize({ width: 390, height: 844 });
       await capture(page, review, format, 'review');
     }
+    const recognize = format === 'image' || format === 'scan';
+    if (recognize) {
+      await verifyRecognition(
+        page,
+        review,
+        draft,
+        evidence.fingerprint,
+        format
+      );
+    }
     await field.fill(assignmentImageText);
     fixture.setAssignmentImage(await image.replacement(), path);
     const changed = await click(page, draft, 'draft');
@@ -266,17 +319,18 @@ const verifyImage = async (
           ),
       'image review adds no repository writes or employer submissions'
     );
+    const expectedReads = recognize ? 5 : 4;
     assert(
-      sourceReads.length === reads + 4 &&
+      sourceReads.length === reads + expectedReads &&
         sourceReads.slice(reads).every(({ closed }) => closed),
-      'all four source sessions close'
+      'all source sessions close'
     );
     console.log(
       `[assignment-${format}]`,
       JSON.stringify({
         modelCalls: 1,
         refusals: 2,
-        reads: 4,
+        reads: expectedReads,
         closed: true,
         submissions: 0,
       })

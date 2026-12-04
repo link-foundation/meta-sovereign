@@ -44,6 +44,8 @@ A bare name resolves the authenticated owner, or accepts `--owner`. Private visi
 
 For a linked PNG, JPEG, WebP, still GIF or supported PDF scan, run `test-assignment --inspect-source=<instruction-url>` first. The inspection returns private JSON with the captured preview as base64 in `documents[].preview` and the matching `evidence.requestedUrl` and `evidence.fingerprint`. A scan receipt binds both the original PDF and its page preview. Review the preview and use those two values in a local Lino file with your transcription. Keep the receipt and transcription file private.
 
+For an English suggestion, repeat the inspection with `--recognize=<image-fingerprint>`. The server uses its installed OCR model and returns `documents[].suggestion.text` for that capture. In Forms, choose **Suggest English transcription**, then **Copy suggestion for review** to copy it into an empty review field. Check the editable transcription against the preview before drafting. Manual entry remains available for other languages and images above one million pixels.
+
 ```lino
 (
   (
@@ -77,6 +79,8 @@ For a current Forms review, `/draft` and `/restore` accept a `reviewSlot` (named
 For a standalone draft, pass `standalone: true`, `target`, `visibility` and exactly one of `sourceText` or `sourceUrl` in the same draft endpoint. Restore with `standalone: true` and `target` to obtain the saved draft, attempt state and any pasted text. Publish with `draftId`. The standalone receipt has the verified repository and issue. Private `standalone-assignment:` records retain the latest draft selection by normalized repository target.
 
 Inspect linked instructions using `/api/forms/assignment/sources` with `sourceUrl` and optional `sourceLinks`. An image receipt has scope `image-transcription-required` and a private base64 preview. Submit each reviewed image to `/draft` in `sourceTranscriptions` as a record with `url`, `fingerprint` and `text`. Use the receipt's requested URL and fingerprint. The draft returns `reviewed-image-text` evidence with the hash and dimensions.
+
+Pass the exact image fingerprint as `recognize` to request recognition in the Sources endpoint. A successful response includes `suggestion` with `fingerprint`, `language: eng` and `text` on the matching document. Only `sourceTranscriptions` carries the owner's reviewed text into a draft.
 
 Writes flush private intent before issue. Lost responses stay uncertain and keep the form held. **Recover the same publication** checks actual identity and marked-issue readback without repeating unknown creations. After reopening the form, read/plan it and choose **Restore saved draft after reopening**, then recover that draft. A changed assignment/model, another pending draft, recreated repository or owner-edited issue refuses stale publication. Unknown outcomes without a positive receipt remain unresolved for manual inspection.
 

@@ -188,6 +188,13 @@ const readAssignmentDocument =
   };
 
 export const inspectAssignmentSource = async (context, input) => {
+  const { recognize } = input;
+  if (
+    recognize !== undefined &&
+    (typeof recognize !== 'string' || !/^[a-f\d]{64}$/u.test(recognize))
+  ) {
+    throw assignmentFailure('input', 'Use the inspected image fingerprint.');
+  }
   const selection = assignmentSourceSelection(
     input.sourceUrl,
     input.sourceLinks
@@ -196,6 +203,30 @@ export const inspectAssignmentSource = async (context, input) => {
     selection,
     readAssignmentDocument(context, { discover: true, preview: true })
   );
+  let suggestion;
+  if (recognize !== undefined) {
+    const image = documents.find(
+      ({ evidence }) =>
+        evidence.scope === REVIEWABLE_IMAGE_SCOPE &&
+        evidence.fingerprint === recognize
+    );
+    if (!image) {
+      throw changedImage();
+    }
+    const text = await context.recognizeImage(image, context.signal);
+    context.signal.throwIfAborted();
+    if (typeof text === 'string' && !text.trim()) {
+      throw assignmentFailure(
+        'image-recognition-empty',
+        'No text was recognised. Enter the transcription yourself.'
+      );
+    }
+    suggestion = {
+      fingerprint: recognize,
+      language: 'eng',
+      text: assignmentText(text, 30000, 'suggested transcription'),
+    };
+  }
   return {
     ok: true,
     state: 'source-inspected',
@@ -204,6 +235,7 @@ export const inspectAssignmentSource = async (context, input) => {
       evidence,
       links: source.instructionLinks ?? [],
       ...(preview !== undefined && { preview }),
+      ...(suggestion && evidence.fingerprint === recognize && { suggestion }),
     })),
   };
 };

@@ -2363,3 +2363,10 @@ Native profile persistence follow-up:
 - [x] Remove the acknowledged session and free its controls while refreshing the list in the background. Keep actual close failures reviewable.
 - [x] Verify the focused Chromium and WebKit scan scenario, both owned windows on a phone-width Playwright MCP check, and zero submissions. [Reproduction and screenshots](assignment-source.md#show-confirmed-closure-during-a-slow-refresh).
 - [ ] Verify the exact hosted revision and complete the remaining QA24 criteria.
+
+### December 4 local transcription suggestions for image-only instructions (QA24)
+
+- [x] Reproduce the missing recognition action in the parent browser bundle and the missing suggestion in the parent response.
+- [x] Recognise English text locally for one explicitly selected exact preview at a time. Keep manual review and correction authoritative.
+- [x] Verify the actual Sources endpoint and CLI in both Lino encodings, the still-image worker on Bun and Deno, and reviewed drafts on Chromium, WebKit and phone-width Playwright MCP.
+- [ ] Verify on the hosted revision and finish authenticated provider and native acceptance. [Evidence](assignment-image-feasibility.md#recognition-in-forms-and-cli).

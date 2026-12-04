@@ -21,10 +21,50 @@ The fixture exercises local PNG recognition only. The sample and confidence
 value leave the accuracy of other words, languages, page layouts, scanned PDFs
 and embedded Word images unverified.
 
-A recognition result needs owner review and correction bound to the exact
-captured bytes before it can qualify as assignment evidence. The review should
-reuse the existing source-selection workflow and retain the resolved URL and
-image hash. QA24 remains open.
+## Recognition in Forms and CLI
+
+Forms offers English text recognition after it displays the captured image.
+The recognition request rereads the selected source graph and matches the
+image fingerprint before opening a worker. PNG, JPEG, still WebP and still GIF
+use their exact preview bytes. A supported scanned PDF uses its captured PNG
+page. Both hashes remain in its review evidence. The local model runs one
+worker at a time with a 512 KiB preview limit, one million pixel ceiling and a
+15-second recognition deadline. It uses bundled language data with the file
+cache disabled.
+
+The suggestion stays beside the editable transcription. Copying is enabled
+when the review field is empty. Optional recognition refusals leave manual
+entry available. The reviewed text, requested URL and fingerprint go through
+the same draft validation as manually transcribed images. The CLI exposes the
+same operation with `--inspect-source` and `--recognize=<image-fingerprint>`.
+
+The parent browser bundle failed the new recognition control assertion. The
+updated Chromium PNG and WebKit scanned PDF scenarios recognised the expected
+phrase, preserved an existing transcription, copied into the emptied field on
+request and drafted from the corrected text. Each scenario closed five source
+reads and created one private draft with zero employer submissions or GitHub
+writes. Playwright MCP repeated the PNG path at 390 px with one page and three
+source sessions closed. The fixture logged two favicon 404s and the flow had
+zero page exceptions.
+
+The production Sources route and CLI returned identical suggestions in text
+and binary Lino on Node. The production worker recognized all four still-image
+formats on Bun and Deno. Deno ran without network permission. Oversized input
+and concurrent work refused, and stopping an active recognition made the
+worker available for the next request. The test corpus is synthetic English
+text. Authenticated provider review, other recognition languages and native
+desktop notification acceptance remain unfinished under QA24.
+
+The [verification bundle](data/assignment-image-recognition.tar.gz) and
+[manifest](data/assignment-image-recognition.tar.sha256.json) include the parent
+failure, focused before and after results, and the 390 px captures for a linked
+[PNG](../../screenshots/issue-56-assignment-image-ocr-suggestion.png) and
+[PDF scan](../../screenshots/issue-56-assignment-scan-ocr-suggestion.png).
+
+[Manual review](../../screenshots/issue-56-assignment-image-review.png),
+[PNG suggestion](../../screenshots/issue-56-assignment-image-ocr-suggestion.png),
+[PDF suggestion](../../screenshots/issue-56-assignment-scan-ocr-suggestion.png),
+[focused evidence archive](data/assignment-image-recognition.tar.gz).
 
 ## Reproduction
 

@@ -7,6 +7,7 @@ import { createAssignmentVacancyReader } from './vacancy-reader.js';
 import { createAssignmentSourceReader } from './source-reader.js';
 import { restoreAssignmentDraft } from './restore.js';
 import { inspectAssignmentSource } from './source.js';
+import { recognizeAssignmentImage } from './source-image-recognition.js';
 
 const owners = new WeakSet();
 export const createAssignmentPublisher = ({
@@ -15,6 +16,7 @@ export const createAssignmentPublisher = ({
   github = createAssignmentGithub(),
   readVacancy = createAssignmentVacancyReader({ store }),
   readSource = createAssignmentSourceReader({ store }),
+  recognizeImage = recognizeAssignmentImage,
   resolveReview,
 }) => {
   let active;
@@ -35,6 +37,7 @@ export const createAssignmentPublisher = ({
         github,
         readVacancy,
         readSource,
+        recognizeImage,
         signal: controller.signal,
       },
       input

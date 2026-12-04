@@ -12,6 +12,8 @@ import { BROWSER_PACKAGES } from '../src/cv/browser.js';
 export const DESKTOP_PROVIDER_PACKAGES = Object.freeze([
   ...BROWSER_PACKAGES,
   'teleproto',
+  'tesseract.js',
+  '@tesseract.js-data/eng',
 ]);
 
 export const validateDesktopRuntime = async (out) => {

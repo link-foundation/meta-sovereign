@@ -22,10 +22,12 @@ const readableUrl = (value) => {
 };
 
 const ImageTranscription = ({
-  document: { evidence, preview },
+  document: { evidence, preview, suggestion },
   text,
   review,
   disabled,
+  recognize,
+  recognizing,
 }) => {
   const t = useT();
   const id = useId();
@@ -66,6 +68,45 @@ const ImageTranscription = ({
           { key: 'error', role: 'alert' },
           t('assignment.instructions-image-preview-failed')
         )
+      : null,
+    el(
+      'button',
+      {
+        key: 'recognize',
+        type: 'button',
+        disabled: disabled || !loaded,
+        'data-action': 'recognize-assignment-image',
+        onClick: () => recognize(evidence.fingerprint),
+      },
+      t(
+        recognizing === evidence.fingerprint
+          ? 'assignment.instructions-recognizing'
+          : 'assignment.instructions-recognize'
+      )
+    ),
+    suggestion
+      ? el('div', { key: 'suggestion', className: 'col' }, [
+          el(
+            'p',
+            {
+              key: 'suggestion-text',
+              'data-assignment-image-suggestion': '',
+              style: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' },
+            },
+            suggestion.text
+          ),
+          el(
+            'button',
+            {
+              key: 'use-suggestion',
+              type: 'button',
+              disabled: disabled || !loaded || text.length > 0,
+              'data-action': 'use-assignment-image-suggestion',
+              onClick: () => review(evidence.fingerprint, suggestion.text),
+            },
+            t('assignment.instructions-use-recognition')
+          ),
+        ])
       : null,
     el(
       'label',
@@ -141,6 +182,7 @@ export const AssignmentSourceLinks = ({
   url,
   disabled,
   working,
+  recognizing,
   documents,
   selection,
   inspect,
@@ -221,6 +263,8 @@ export const AssignmentSourceLinks = ({
           text: transcriptions[document.evidence.fingerprint] ?? '',
           review,
           disabled,
+          recognizing,
+          recognize: (fingerprint) => inspect(selection, fingerprint),
         })
       ),
   ]);

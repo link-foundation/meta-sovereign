@@ -37,6 +37,15 @@ export const enAssignment = {
     'The captured image could not be displayed. Inspect the instruction link again or use a readable copy.',
   'assignment.instructions-image-transcription':
     'Transcribe all instructions shown in the captured image',
+  'assignment.instructions-recognize': 'Suggest English transcription',
+  'assignment.instructions-recognizing': 'Reading English text…',
+  'assignment.instructions-use-recognition': 'Copy suggestion for review',
+  'assignment.instructions-recognition-unavailable':
+    'Local text recognition is unavailable. Enter the transcription yourself.',
+  'assignment.instructions-recognition-too-large':
+    'The image exceeds the text recognition size limit. Enter the transcription yourself.',
+  'assignment.instructions-recognition-empty':
+    'No text was recognised. Enter the transcription yourself.',
   'assignment.instructions-image-used':
     'Reviewed image transcription for {title}',
   'assignment.instructions-scan-preview': 'Captured PDF page',

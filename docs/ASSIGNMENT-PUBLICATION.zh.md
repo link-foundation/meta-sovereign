@@ -41,6 +41,8 @@ meta-sovereign test-assignment --draft-id=assignment-draft:UUID --server=http://
 
 `--from=<form-url>` 等同于 `--url`。`--from=<file>` 或通过管道传入的 `--from=-` 读取至多 30,000 字符的 UTF-8 说明。单独使用 `--source` 会选择独立文档，与表单同时使用时会记录关联文档。
 
+使用 `test-assignment --inspect-source=<instruction-url>` 检查说明图片。要获取英文转录建议，请用检查结果中的图片指纹作为 `--recognize=<image-fingerprint>` 再次运行命令。在 Forms 中选择**识别英文文本**，再将建议复制到空白审核字段。生成草稿前，请对照图片检查可编辑的转录文本。
+
 草拟活动 Forms 审查中的任务时，用 `--review-slot` 指定已打开的浏览器槽位。省略来源和槽位时，服务器选择唯一包含可见任务说明的活动审查。有多个匹配时请指定槽位。读取会保留当前页面和待执行的填写计划。默认服务器是 `http://127.0.0.1:8787`。通过 `--server` 选择其他地址，通过 `--binary` 选择二进制 Lino。在同一服务器用打印的 `--draft-id` 恢复发布。
 
 ## API 和恢复

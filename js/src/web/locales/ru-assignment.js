@@ -43,6 +43,16 @@ export const ruAssignment = {
     'Не удалось показать изображение. Откройте ссылку ещё раз или используйте читаемую копию.',
   'assignment.instructions-image-transcription':
     'Перепишите все инструкции с изображения',
+  'assignment.instructions-recognize': 'Распознать английский текст',
+  'assignment.instructions-recognizing': 'Распознаём английский текст…',
+  'assignment.instructions-use-recognition':
+    'Скопировать распознанный текст для проверки',
+  'assignment.instructions-recognition-unavailable':
+    'Локальное распознавание текста недоступно. Перепишите текст вручную.',
+  'assignment.instructions-recognition-too-large':
+    'Изображение слишком велико для распознавания. Перепишите текст вручную.',
+  'assignment.instructions-recognition-empty':
+    'Распознать текст не удалось. Перепишите текст вручную.',
   'assignment.instructions-image-used':
     'Проверенная расшифровка изображения {title}',
   'assignment.instructions-scan-preview': 'Сохранённая страница PDF',

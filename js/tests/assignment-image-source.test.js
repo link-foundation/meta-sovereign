@@ -234,6 +234,127 @@ test('the image reader refuses oversized, animated, truncated and mislabeled byt
   );
 });
 
+test('offer a transcription suggestion only for the explicitly selected image fingerprint', async (t) => {
+  const env = await assignmentPublisherFixture();
+  const suggestionText = 'Assess the warehouse invent0ry process.';
+  const recognition = [];
+  let url = resolvedUrl;
+  const publisher = createAssignmentPublisher({
+    ...env,
+    readSource: async (...args) => ({ ...(await readImage(...args)), url }),
+    recognizeImage: async ({ evidence, preview }, signal) => {
+      signal.throwIfAborted();
+      assert.equal(preview, png.toString('base64'));
+      recognition.push(evidence.fingerprint);
+      return suggestionText;
+    },
+  });
+  t.after(env.publisher.stop);
+  t.after(publisher.stop);
+  const input = { ...env.input, sourceUrl };
+  const [document] = (await publisher.inspectSource(input)).documents;
+  const { fingerprint } = document.evidence;
+  assert.equal(document.suggestion, undefined);
+  assert.deepEqual(recognition, []);
+  const [suggested] = (
+    await publisher.inspectSource({ ...input, recognize: fingerprint })
+  ).documents;
+  assert.deepEqual(suggested.suggestion, {
+    fingerprint,
+    language: 'eng',
+    text: suggestionText,
+  });
+  await assert.rejects(publisher.draft(input), {
+    code: 'assignment-image-review-required',
+  });
+  await assert.rejects(publisher.inspectSource({ ...input, recognize: true }), {
+    code: 'assignment-input',
+  });
+  url = 'https://instructions.example.test/replaced.png';
+  await assert.rejects(
+    publisher.inspectSource({ ...input, recognize: fingerprint }),
+    { code: 'assignment-source-changed' }
+  );
+  assert.deepEqual(recognition, [fingerprint]);
+  assert.equal(env.state.modelCalls.length, 0);
+  url = resolvedUrl;
+  await publisher.draft({
+    ...input,
+    sourceTranscriptions: [{ url: sourceUrl, fingerprint, text }],
+  });
+  assert.equal(
+    JSON.parse(env.state.modelCalls[0].prompt).linkedInstructions.text,
+    text
+  );
+  assert.ok(!env.state.calls.includes('create'));
+});
+
+test(
+  'local English recognition works in both assignment Lino transports and the CLI',
+  { timeout: 25000 },
+  async (t) => {
+    const env = await assignmentPublisherFixture();
+    t.after(env.publisher.stop);
+    const server = await startServer({
+      store: env.store,
+      port: 0,
+      log: null,
+      enableSync: false,
+      enableHandlers: false,
+      automations: { scheduler: false },
+      answerModel: { draft: env.modelRunner, stop: async () => {} },
+      forms: { readAssignmentSource: readImage },
+    });
+    t.after(() => server.close());
+    const base = `http://127.0.0.1:${server.port}`;
+    for (const media of [LINO_TEXT, LINO_BINARY]) {
+      const report = async (path, body) =>
+        readWireResponse(
+          await fetch(base + path, {
+            method: 'POST',
+            headers: { accept: media, 'content-type': media },
+            body: encodeWire(body, media),
+          })
+        );
+      const api = createFormsApi({ report, local: {}, get: async () => null });
+      const [{ evidence }] = (
+        await api.inspectFormAssignmentSource({ sourceUrl })
+      ).documents;
+      const [image] = (
+        await api.inspectFormAssignmentSource({
+          sourceUrl,
+          recognize: evidence.fingerprint,
+        })
+      ).documents;
+      assert.equal(image.suggestion.fingerprint, evidence.fingerprint);
+      assert.equal(image.suggestion.language, 'eng');
+      assert.match(
+        image.suggestion.text,
+        /Assess the warehouse inventory process\./u
+      );
+      const remoteCli = testAssignmentCommand({
+        openStore: () => assert.fail('remote inspect opened a local store'),
+      });
+      const receipts = [];
+      await remoteCli(
+        {
+          'inspect-source': sourceUrl,
+          recognize: evidence.fingerprint,
+          server: base,
+          binary: media === LINO_BINARY,
+        },
+        (line) => receipts.push(JSON.parse(line))
+      );
+      assert.deepEqual(receipts[0].documents[0].suggestion, image.suggestion);
+      await assert.rejects(
+        remoteCli({ recognize: evidence.fingerprint }),
+        /only with --inspect-source/u
+      );
+    }
+    assert.equal(env.state.modelCalls.length, 0);
+  }
+);
+
 test('inspect and review the exact image before drafting or restoring assignment instructions', async (t) => {
   const env = await assignmentPublisherFixture();
   let current = capture;

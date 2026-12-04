@@ -2,6 +2,10 @@
 'meta-sovereign': minor
 ---
 
+Offer local English transcription suggestions for exact captured assignment
+images and supported scans. Review and edit the transcription before drafting
+through Forms, CLI or Lino (issue #56, QA24).
+
 Use the desktop reference intervals for wall invitations and birthday greetings
 in fresh workspaces. Keep all six VK policies paused by default and honor any
 saved schedule (issue #56, VD07).

@@ -468,13 +468,37 @@ export const FormAssignmentPublisher = ({
     setSourceUrl(value);
     clearSourceLinks();
   };
-  const inspectSource = (selection) =>
-    perform('inspecting-source', async () => {
-      const { documents } = await api.inspectFormAssignmentSource({
-        sourceUrl,
-        sourceLinks: selection,
-      });
-      setSourceDocuments(documents);
+  const inspectSource = (selection, recognize) =>
+    perform(recognize ?? 'inspecting-source', async () => {
+      let response;
+      try {
+        response = await api.inspectFormAssignmentSource({
+          sourceUrl,
+          sourceLinks: selection,
+          recognize,
+        });
+      } catch (failure) {
+        if (failure.code === 'assignment-source-changed') {
+          setSourceDocuments(null);
+          setDraft(null);
+          setResult(null);
+        }
+        throw failure;
+      }
+      const { documents } = response;
+      const previous = new Map(
+        (sourceDocuments ?? []).map((document) => [
+          document.evidence.fingerprint,
+          document.suggestion,
+        ])
+      );
+      setSourceDocuments(
+        documents.map((document) => ({
+          ...document,
+          suggestion:
+            document.suggestion ?? previous.get(document.evidence.fingerprint),
+        }))
+      );
       setTranscriptions((value) =>
         Object.fromEntries(
           documents
@@ -489,6 +513,12 @@ export const FormAssignmentPublisher = ({
       );
       if (selection !== selectedSources) {
         setSelectedSources(selection);
+      }
+      if (
+        selection !== selectedSources ||
+        documents.length !== previous.size ||
+        documents.some(({ evidence }) => !previous.has(evidence.fingerprint))
+      ) {
         setDraft(null);
         setResult(null);
       }
@@ -585,6 +615,7 @@ export const FormAssignmentPublisher = ({
         sourceInspectionAvailable && api.inspectFormAssignmentSource
           ? {
               working: working === 'inspecting-source',
+              recognizing: working,
               documents: sourceDocuments,
               selection: selectedSources,
               inspect: inspectSource,
