@@ -6,6 +6,8 @@ import { cvPrepareFixture } from '../../experiments/issue-56/cv-prepare-fixture.
 import { saveFreshReviewExport } from '../../experiments/issue-56/experience-review-fixture.mjs';
 import { createVacancyApi } from '../src/web/vacancy-api.js';
 import { createVacancyService } from '../src/jobs/service.js';
+import { createCvTechnologyService } from '../src/jobs/cv-technology-service.js';
+import { storedVacancies } from '../src/jobs/technology-service.js';
 import { cvAliasAuditFor } from '../src/jobs/cv-alias-audit.js';
 import { resumeExportOptions } from '../src/jobs/resume-export-options.js';
 import { startServer } from '../src/server/index.js';
@@ -90,6 +92,56 @@ test('paired evidence reports the exact newer verified Save without replacing it
     fingerprint
   );
 });
+
+test(
+  'paired evidence holds for a verified Save recorded during the vacancy scan',
+  { timeout: 5000 },
+  async (t) => {
+    const f = await cvPrepareFixture();
+    t.after(f.close);
+    const scanning = gate();
+    const finishScan = gate();
+    t.after(finishScan.resolve);
+    const readError = new Error('Oops, the vacancy archive is unavailable');
+    let rejectScan = false;
+    const service = createCvTechnologyService({
+      store: f.store,
+      artifactRoot: f.artifactRoot,
+      read: (operation) => operation(),
+      readVacancies: async () => {
+        if (rejectScan) {
+          throw readError;
+        }
+        scanning.resolve();
+        await finishScan.promise;
+        return (await storedVacancies(f.store)).entries;
+      },
+    });
+    const { fingerprint, sources } = f.review;
+    const query = { browserSlot: 'jobs', fingerprint };
+    rejectScan = true;
+    await assert.rejects(
+      service['technology-review-evidence'](query),
+      readError
+    );
+    rejectScan = false;
+    const response = service['technology-review-evidence'](query);
+    await Promise.race([scanning.promise, response]);
+    try {
+      await recordSave(f, sources[0]);
+    } finally {
+      finishScan.resolve();
+    }
+    const stale = {
+      fingerprint,
+      state: 'stale',
+      refreshAfter: savedAt,
+    };
+    assert.deepEqual(await response, stale);
+    rejectScan = true;
+    assert.deepEqual(await service['technology-review-evidence'](query), stale);
+  }
+);
 
 const standaloneSaveRefreshFixture = async (
   t,

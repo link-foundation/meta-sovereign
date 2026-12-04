@@ -10,6 +10,7 @@
 
 - [x] Reproduce the stale completion claim beside the request for fresh bilingual exports.
 - [x] Verify that the open review and a reload require fresh exports while keeping the historical coverage available. Exercise the exact pair and a foreign slot in the service tests. [Case and screenshots](cv-technologies.md#verify-current-coverage-after-a-native-save)
+- [x] Record a verified native Save during a held vacancy scan. Return the exact refresh timestamp, including when the vacancy scan fails. [Reproduction](cv-technologies.md#a-verified-save-during-the-vacancy-scan)
 - [ ] Verify on the exact hosted revision and complete authenticated HeadHunter coverage.
 
 ### December 4 standalone paired refresh after an owner Save (HH19 and HH20)

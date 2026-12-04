@@ -269,6 +269,15 @@ export const createCvTechnologyService = ({
       ) {
         return { fingerprint, state: 'superseded' };
       }
+      const evidence = await storedTechnologyCatalog(store)
+        .then((catalog) =>
+          cvReviewEvidenceMatches(review, catalog, readVacancies)
+        )
+        .then(
+          (unchanged) => ({ unchanged }),
+          (error) => ({ error })
+        );
+      // A native editor can confirm a Save while vacancy evidence is read.
       const refreshAfter = await bilingualRefreshAfter(
         store,
         review.sources[0].identity.browserSlot,
@@ -277,13 +286,10 @@ export const createCvTechnologyService = ({
       if (refreshAfter) {
         return { fingerprint, state: 'stale', refreshAfter };
       }
-      const catalog = await storedTechnologyCatalog(store);
-      const unchanged = await cvReviewEvidenceMatches(
-        review,
-        catalog,
-        readVacancies
-      );
-      return { fingerprint, state: unchanged ? 'current' : 'stale' };
+      if ('error' in evidence) {
+        throw evidence.error;
+      }
+      return { fingerprint, state: evidence.unchanged ? 'current' : 'stale' };
     }),
   'technology-review': (input) =>
     write(async (signal, evidence) => {

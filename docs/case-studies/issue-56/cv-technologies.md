@@ -149,6 +149,21 @@ confirmed the refresh notice and historical coverage after reload.
 
 ![Fresh exports required while the earlier report stays available](../../screenshots/issue-56-cv-technology-coverage/after.png)
 
+### A verified Save during the vacancy scan
+
+The evidence check reads the private vacancy archive before confirming the CV
+snapshot journal. In the regression, the vacancy scan pauses, a verified Save
+is recorded for one of the selected CVs, and the same scan completes. The
+published parent returned `current`. The updated service returns `stale`
+with that Save's exact refresh timestamp and leaves the reviewed exports
+available. If the vacancy scan fails, an already verified Save still gives
+the owner the fresh-export action. The service surfaces the scan error when no
+newer Save is available.
+
+```sh
+node --test --test-concurrency=1 --test-name-pattern='verified Save recorded during the vacancy scan' js/tests/cv-technology-freshness.test.js
+```
+
 ## Audit malformed native skill names
 
 The reference coverage audit checks malformed terms in About, native Skills
