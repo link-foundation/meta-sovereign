@@ -26,7 +26,8 @@ for stage in ('before', 'review', 'after'):
 
 parent = 'b5635a312a2d741e576f7e1d28750e9107359d51'
 sources = [name for name in changed_sources(root, parent)
-           if name != 'js/src/web/app.min.js' and not name.startswith('docs/screenshots/')]
+           if name != 'js/src/web/app.min.js' and not name.startswith('docs/screenshots/')
+           and '/__pycache__/' not in name]
 logs = [f'ci-logs/{prefix}-{name}.log' for name in (
     *checks, 'format-final', 'lint-parser', 'mcp-server', 'web-build-final',
 )]
