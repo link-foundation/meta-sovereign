@@ -201,6 +201,9 @@ test('a linked Word document must have complete supported body text', async () =
   const wrongClaim = Buffer.from(archive);
   const documentEntry = wrongClaim.lastIndexOf('word/document.xml') - 46;
   wrongClaim.writeUInt32LE(512, documentEntry + 24);
+  const credentialsUrl = new URL('https://instructions.example.test/guide');
+  credentialsUrl.username = 'fixture-user';
+  credentialsUrl.password = 'fixture-password';
 
   for (const data of [
     zipOf([['word/document.xml', '<document/>']]),
@@ -219,9 +222,7 @@ test('a linked Word document must have complete supported body text', async () =
     assignmentDocxLinkFixture('https://instructions.example.test/guide', {
       mode: 'Internal',
     }),
-    assignmentDocxLinkFixture(
-      'https://user:secret@instructions.example.test/guide'
-    ),
+    assignmentDocxLinkFixture(credentialsUrl.href),
     assignmentDocxLinkFixture('file:///example.txt'),
     archive,
     wrongClaim,

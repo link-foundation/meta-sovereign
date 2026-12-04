@@ -1,5 +1,16 @@
 # Retain the runtime deadline while avoiding unused history blobs
 
+## Keep the DOCX credential-refusal fixture compatible with Secretlint
+
+[Lint and Format Check](https://github.com/link-foundation/meta-sovereign/actions/runs/47361965752/job/145142420218)
+tested `7d74228e` on December 4, 2026. ESLint and Prettier passed (lines
+1054 and 1068). Secretlint's BasicAuth rule matched the synthetic URL in
+`js/tests/assignment-pdf.test.js:223` (job log lines 22993–22998).
+The refusal test now assigns placeholder username and password values using
+the URL API. The resulting document relationship still carries credentials
+and the reader still refuses it before navigating. The scoped Secretlint
+check and the focused document refusal test both passed.
+
 [PR #57](https://github.com/link-foundation/meta-sovereign/pull/57) remains a draft.
 This change addresses a current-head CI cancellation; all 60 unchecked inventory
 criteria and exact-head hosted verification remain required.
