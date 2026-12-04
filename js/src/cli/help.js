@@ -317,6 +317,7 @@ Commands:
                 [--backup-interval-hours=<h>] [--backup-keep=<n>] [--recovery-formats=text,binary|none] [--app-config=<file>]
                 user config.lino < .meta-sovereign/config.lino (or --app-config) < explicit options
                 [--automation-defaults=<readable-Lino>] overrides six VK file defaults; saved owner policy takes precedence
+                CV_ALIAS_AUDIT_BROWSER_SLOT=jobs periodically refreshes stale standalone CV review evidence from private local records
                 [--theme=system|light|dark|auto] [--skin=t3|telegram|whatsapp|signal] [--language=system|en|ru|zh|hi]
                 interface defaults; saved browser choices take precedence
                 open https://link-foundation.github.io/meta-sovereign/; the localhost UI is opt-in

@@ -585,3 +585,26 @@ owner. Playwright MCP repeated the sequence at 390 px, recorded zero search
 page clicks, one owner Save and one paired export, then verified the owner's
 revision in a new draft after reload. It logged two fixture-only resource
 errors, a missing favicon and a transient loopback asset cache-write error.
+
+## Audit new vacancy evidence on the server
+
+Start the owning server with `CV_ALIAS_AUDIT_BROWSER_SLOT=jobs` to check the
+standalone bilingual review in that exact browser slot at startup and every
+30 seconds. Set the value to the slot that holds the review. An unset
+variable leaves the audit disabled. Embedded servers can configure
+`vacancies.cvAliasAudit` with `{ browserSlot }` or use `null` to disable it.
+
+The audit compares saved vacancy spellings and the saved technology catalog.
+On a material change it builds a new unselected draft from the same two
+private exports and links it to the previous review. It waits while the
+workspace is locked, while a CV writer owns the review, or when a verified
+owner Save requires a fresh export. Application-scoped reviews retain their
+existing flow. The audit uses local records and leaves native browser
+preparation, approval and Save under the owner's control.
+
+The [server regression](../../../js/tests/cv-alias-audit.test.js) inserts a
+vacancy spelling into a fixture with an existing approved review. The earlier
+server leaves the approval unchanged. The configured server rebuilds one
+draft, keeps its fingerprint stable on subsequent passes, and makes zero
+provider or editor calls. Adjacent checks exercise disabled and locked
+workspaces and shutdown while an evidence read is in flight.

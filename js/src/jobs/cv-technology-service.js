@@ -125,6 +125,9 @@ const replanStandaloneReview = async (
   ) {
     throw technologyFailure('conflict');
   }
+  if (await bilingualRefreshAfter(store, browserSlot, review.sources)) {
+    throw technologyFailure('cv-refresh');
+  }
   const sources = await currentSources(
     { store, artifactRoot },
     {

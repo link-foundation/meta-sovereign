@@ -2,7 +2,7 @@
 
 Current acceptance: **88 of 118 criteria verified; 30 remain unchecked**.
 
-[Standalone bilingual refresh](cv-prepare-observation.md#rebuild-a-standalone-pair-after-an-owner-save) waits for the exact owner Save and editor release, reads both saved CVs and preserves the owner's revision in a new draft with an empty selection. The CLI reports the completed export, and the web client recovers the receipt after reload. HH19 and HH20 still require independent background scheduling and authenticated verification.
+[Standalone bilingual refresh](cv-prepare-observation.md#rebuild-a-standalone-pair-after-an-owner-save) waits for the exact owner Save and editor release, reads both saved CVs and preserves the owner's revision in a new draft with an empty selection. The CLI reports the completed export, and the web client recovers the receipt after reload. The dedicated editor leaves [Jobs browsing available](cv-prepare-observation.md#keep-vacancy-browsing-available-during-a-standalone-cv-review). An [opt-in local audit](cv-prepare-observation.md#audit-new-vacancy-evidence-on-the-server) rebuilds the exact draft when new saved vacancy evidence appears. HH19 and HH20 still require automatic native editor recovery, queued workplace scheduling and authenticated verification.
 
 [Vacancy spellings supported by workplace evidence](application-workplace-alias.md) can enter an exact About review even when the technology appears only in the résumé’s job descriptions or skills. The draft keeps the biography and existing categories, and verifies the owner’s Save in a fresh native export. HH19 and HH20 still require authenticated verification and full application-driven orchestration.
 

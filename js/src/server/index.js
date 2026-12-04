@@ -110,6 +110,7 @@ import {
   vacancyArchivePath,
 } from '../assignments/vacancy-archive.js';
 import { createAssignmentVacancyReader } from '../assignments/vacancy-reader.js';
+import { configuredCvAliasAudit } from '../jobs/cv-alias-audit.js';
 import { createAutopilot } from '../automation/autopilot.js';
 import { recoverOutbox } from '../automation/outbox.js';
 import { backgroundJobs } from './background-jobs.js';
@@ -369,6 +370,10 @@ const uiContext = (allowOrigins, uiUrl, localUi) => {
  */
 const configuredVacancies = (vacancies = {}) => ({
   ...vacancies,
+  cvAliasAudit: configuredCvAliasAudit(
+    vacancies.cvAliasAudit,
+    process.env.CV_ALIAS_AUDIT_BROWSER_SLOT
+  ),
   vacancyCacheDir:
     vacancies.vacancyCacheDir === null
       ? null

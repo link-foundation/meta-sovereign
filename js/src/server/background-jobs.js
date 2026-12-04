@@ -18,8 +18,10 @@ import {
 import { backupJobFor } from './backup-job.js';
 import { audienceSyncFor } from './audience-sync.js';
 import { feedbackWorkerFor } from './feedback-worker.js';
+import { workspaceVacancies } from './workspace-vacancies.js';
 import { safeMessage } from './redact.js';
 import { traceShutdown } from './shutdown-trace.js';
+import { cvAliasAuditFor } from '../jobs/cv-alias-audit.js';
 import { softCacheRetention as upworkRetention } from '../sources/upwork.js';
 import { softCacheRetention as pphRetention } from '../sources/peopleperhour.js';
 
@@ -80,6 +82,13 @@ export const backgroundJobs = ({ ctx, store, log, later, backups }) => {
   });
   const purge = cachePurgeFor({ store, log, later });
   const feedback = feedbackWorkerFor({ store, ctx, log, later });
+  const cvAliasAudit = cvAliasAuditFor({
+    config: ctx.vacancyOptions?.cvAliasAudit,
+    getService: () => workspaceVacancies(store, ctx),
+    allowed: () => !ctx.vacanciesClosing && !ctx.passcode.locked(),
+    log,
+    later,
+  });
   return {
     recovery: backup.recovery,
     // Returns a promise settled once a backup and the pulls in flight
@@ -96,6 +105,7 @@ export const backgroundJobs = ({ ctx, store, log, later, backups }) => {
       return Promise.all([
         traceShutdown('backups', backupDone),
         traceShutdown('pulls', pullsDone),
+        traceShutdown('cvAliasAudit', cvAliasAudit?.stop()),
         traceShutdown('feedbackFlush', ctx.chatIndex.feedback?.flush()),
       ]).then(() => {});
     },
