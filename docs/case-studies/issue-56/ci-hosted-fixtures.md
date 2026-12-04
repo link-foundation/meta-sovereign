@@ -133,3 +133,30 @@ the import, reducing the staged tracked files from 459 to 187. It retains the
 deadline and verifies the same imports and translations. The isolated test
 passed in local Node and Deno. On Linux, the Deno case took 483 ms after the
 change and 826 ms before it. The hosted Windows result still needs verification.
+
+## Keep vacancy filters editable during browser status reads
+
+On `7b3f810b`, the vacancy blank-search scenario failed in WebKit. The input
+trace at line 918 records WebKit focusing the Search words field and then
+blurring it while the field was disabled, before any input event. The URL
+assertion at lines 923–947 shows the lost query in both provider requests.
+[WebKit job](https://github.com/link-foundation/meta-sovereign/actions/runs/47431193507/job/145407530279).
+
+The CV workspace checked the selected browser slot after mount and disabled the
+entire settings fieldset while that request was pending. The workspace now
+allows edits during read-only status checks and keeps browser action buttons
+disabled until the checks settle. Confirmed active operations still lock the
+fields. The browser regression holds the login status response open, types
+`Python`, then starts the search and confirms the field is locked while the
+browser opens. The same query must reach both provider reads. The regression
+fails against the previous bundle while the status response is held.
+
+[Before and after captures](../../screenshots/issue-56-vacancy-pending-status)
+show the settings during the same pending status read. The fixture used a local
+server and made no live provider requests. The [verification archive](data/vacancy-pending-status.tar.gz)
+contains the hosted failure, local WebKit reproduction, passing WebKit and
+Chromium checks, and independent Playwright results.
+
+```sh
+RUN_BROWSER_E2E=1 E2E_BROWSER=webkit node js/tests/e2e-vacancy-blank-search-browser.mjs
+```

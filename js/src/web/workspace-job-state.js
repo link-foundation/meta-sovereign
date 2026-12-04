@@ -48,6 +48,7 @@ export const useWorkspaceJob = ({
         ...before,
         context,
         busy: true,
+        checking: name === 'Status',
         known: false,
         error: null,
       }));
@@ -63,6 +64,7 @@ export const useWorkspaceJob = ({
         setState((before) => ({
           ...before,
           busy: false,
+          checking: false,
           known: false,
           error: error.code ?? fallback,
         }));

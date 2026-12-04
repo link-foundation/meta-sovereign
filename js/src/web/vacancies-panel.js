@@ -98,9 +98,6 @@ const activeVacancyOperation = (busy, resumeExports, cvTranslation) =>
   busy ||
   (resumeExports.job?.state === 'running' ? 'resume-export' : '') ||
   (cvTranslation.comparison?.state === 'running' ? 'cv-translate' : '');
-const loginBusy = (login) =>
-  login.busy || login.receipt?.login?.active ? 'manual-login' : '';
-
 const validSearch = (values) => {
   try {
     hhSearchUrl(searchInput(values, 0));
@@ -313,6 +310,10 @@ export const useVacancies = (api, workplaceSelection) => {
     discovering,
     application
   );
+  const suggestions = application.batch.suggestions;
+  const loginActive =
+    jobLogin.receipt?.login?.active || (jobLogin.busy && !jobLogin.checking);
+  const activeOperation = loginActive ? 'manual-login' : operationBusy;
   return {
     values,
     setValues,
@@ -322,7 +323,12 @@ export const useVacancies = (api, workplaceSelection) => {
     browserReceipt,
     selected,
     setSelected,
-    busy: loginBusy(jobLogin) || operationBusy,
+    busy:
+      activeOperation ||
+      (jobLogin.busy ? 'manual-login' : '') ||
+      (suggestions.busy ? 'discovery' : ''),
+    // Keep an in-progress edit focused while the workspace reads slot status.
+    fieldsLocked: Boolean(activeOperation),
     application,
     jobLogin,
     discovery,
@@ -381,7 +387,7 @@ const Fields = ({ state, t }) => {
   };
   return el(
     'fieldset',
-    { className: 'automation-fieldset', disabled: Boolean(state.busy) },
+    { className: 'automation-fieldset', disabled: state.fieldsLocked },
     [
       el('legend', { key: 'legend' }, t('vacancy.settings')),
       el(
@@ -848,7 +854,8 @@ const workspaceBusy = (
   activeVacancyOperation(busy, resumeExports, cvTranslation) ||
   (discovering ? 'discovery' : '') ||
   (application.batch.receipt?.batch?.active ? 'application-batch' : '') ||
-  (application.batch.suggestions.busy ||
+  ((application.batch.suggestions.busy &&
+    !application.batch.suggestions.checking) ||
   application.batch.suggestions.receipt?.suggested?.active
     ? 'discovery'
     : '') ||
