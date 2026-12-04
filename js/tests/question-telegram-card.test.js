@@ -68,10 +68,13 @@ test('Telegram reviews contact cards in the CLI and both Lino encodings', async 
 });
 
 test('unverified Telegram cards prevent reuse of the following approved answer', async () => {
+  const urlWithUserInfo = new URL('https://example.test/');
+  urlWithUserInfo.username = 'fixture-user';
+  urlWithUserInfo.password = 'fixture-password';
   for (const [kind, changes] of [
     ['bot', { card: 'BEGIN:VCARD' }],
     ['bot', { card: 'x'.repeat(65_537) }],
-    ['bot', { url: 'https://owner:secret@example.test' }],
+    ['bot', { url: urlWithUserInfo.href }],
     ['bot', { url: 'https://example.test/\r\nIMPP:sip:team@example.test' }],
     ['mtproto', { phone: '+12025550146 ext 12' }],
     ['archive', { sidecar: { contact_vcard: 'contacts/contact_1.vcf' } }],
