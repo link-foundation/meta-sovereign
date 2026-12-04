@@ -2,6 +2,9 @@
 'meta-sovereign': minor
 ---
 
+Hold new standalone CV alias edits while a reviewed workplace request waits
+for an exact owner Save in the same browser slot (issue #56, HH19 and HH20).
+
 Observe a workplace description the owner already opened in HeadHunter. Verify
 the exact reviewed record before waiting for the owner's Save, then verify the
 saved description in the native export (issue #56, HH03 and HH19).

@@ -30,6 +30,7 @@ export const useCvWorkplaceQueue = ({ api, browserSlot, run, preparation }) => {
     browserSlot,
     preparation.preparation?.requestId,
     preparation.preparation?.state,
+    preparation.lastQueueRefusal,
   ]);
   return {
     items: snapshot?.browserSlot === browserSlot ? snapshot.items : [],

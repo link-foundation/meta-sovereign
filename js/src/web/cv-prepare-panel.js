@@ -148,6 +148,7 @@ export const CvPreparation = ({
   idle,
   readOnly,
   application,
+  workplaceQueued,
   t,
 }) => {
   const [limit, setLimit] = React.useState(10);
@@ -186,7 +187,8 @@ export const CvPreparation = ({
     : [];
   const cancellation = cancelledPreparation(state);
   const result = cancellation ? null : state.preparation;
-  const editable = idle && !readOnly;
+  const queueHeld = !application && workplaceQueued && changes.length > 0;
+  const editable = idle && !readOnly && !queueHeld;
   return el(
     'section',
     {
@@ -196,6 +198,17 @@ export const CvPreparation = ({
     },
     [
       el('h4', { key: 'title' }, t('cvPrepare.title')),
+      queueHeld
+        ? el(
+            'p',
+            {
+              key: 'workplace-queue',
+              role: 'status',
+              'data-cv-prepare-queue-held': true,
+            },
+            t('cvPrepare.workplacePending')
+          )
+        : null,
       application
         ? el(
             'p',

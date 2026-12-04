@@ -436,3 +436,30 @@ transient loopback asset cache-write error.
 [Earlier queue controls](../../screenshots/issue-56-cv-workplace-queue-order/queue-order-before.png) ·
 [Next edit available](../../screenshots/issue-56-cv-workplace-queue-order/queue-order-advanced.png) ·
 [Revised Save keeps the next edit waiting](../../screenshots/issue-56-cv-workplace-queue-order/queue-order-held.png)
+
+## Give reviewed workplace edits priority over alias maintenance
+
+The [pinned experience requirements](https://github.com/konard/hh-job-application-automation/blob/fa0991b8c2d0896fb3b4be6c69947f0590094b15/docs/requirements/experience-sync.md#L70-L73)
+give reviewed workplace edits priority. A new standalone alias preparation used
+to reach the native editor with a reviewed workplace edit pending in the same
+browser slot. The service now serializes that admission with queue operations.
+An accepted request ID can still replay its receipt. A revised or cancelled
+attempt keeps the hold in place until the exact reviewed fields are saved and
+the native editor releases the slot.
+
+The Node regression reproduced the missing rejection and passed after the
+change. Focused Node, Bun and Deno checks covered exact replay and release after
+Save. Both Lino encodings returned HTTP 409 with `jobs-cv-workplace-pending` for
+an unadmitted request. Chromium and WebKit verified the hold and release at
+390 px.
+
+An independent Playwright MCP run queued the edit in one client. The other
+client submitted from an older view, received HTTP 409, cleared its unadmitted
+request ID and displayed the hold. After one synthetic native owner Save and
+two fresh exports, the hold cleared and stayed clear on reload. The fixture
+reported zero JavaScript errors. The browser also logged the expected HTTP 409,
+a favicon 404 and transient loopback asset cache-write errors.
+
+[Alias action before the fix](../../screenshots/issue-56-cv-workplace-queue-priority/maintenance-before.png) ·
+[Alias action waiting for the reviewed edit](../../screenshots/issue-56-cv-workplace-queue-priority/maintenance-paused.png) ·
+[Alias action available after verified Save](../../screenshots/issue-56-cv-workplace-queue-priority/maintenance-released.png)

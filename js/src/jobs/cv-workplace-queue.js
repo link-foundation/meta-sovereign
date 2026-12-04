@@ -199,7 +199,27 @@ export const createCvWorkplaceQueue = ({
     await writeQueue(rows.map((item) => (item === row ? updated : item)));
     return start(options);
   };
+  const prepareAlias = async (options) => {
+    // Priority applies to new maintenance requests. An accepted ID keeps its receipt.
+    const { preparation: existing } = await status({
+      browserSlot: options.browserSlot,
+      requestId: options.requestId,
+    });
+    if (
+      !existing &&
+      (await firstPending(await readQueue(), options.browserSlot))
+    ) {
+      cvWorkplaceFail('workplace-pending');
+    }
+    return start(options);
+  };
   return {
+    'cv-prepare': async (input) => {
+      const options = cvPrepareOptions(input);
+      return options.reviewKind
+        ? start(options)
+        : serialize(store, () => prepareAlias(options));
+    },
     'cv-workplace-queue': async (input) => {
       const slot = browserName(input.browserSlot ?? 'jobs');
       const rows = (await readQueue()).filter(

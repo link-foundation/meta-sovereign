@@ -317,6 +317,8 @@ export const enVacancy = {
   'cvPrepare.prepare': 'Prepare About',
   'cvPrepare.recordId': 'Existing workplace record ID',
   'cvPrepare.description': 'Prepare description',
+  'cvPrepare.workplacePending':
+    'Finish the queued workplace edits before preparing CV alias changes.',
   'cvPrepare.workplaceHint':
     'Enter the existing workplace’s numeric ID. Preparation can find it in the complete workplace list, including older jobs, and open the exact unchanged record. An open draft blocks navigation. It must belong only to the selected CV; shared records require a separate copy. Only the description is changed; Save or Cancel remains yours.',
   'cvPrepare.reload': 'Reload preparation',

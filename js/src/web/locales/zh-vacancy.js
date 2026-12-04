@@ -285,6 +285,8 @@ export const zhVacancy = {
   'cvPrepare.prepare': '准备自我介绍',
   'cvPrepare.recordId': '现有工作经历记录 ID',
   'cvPrepare.description': '准备描述',
+  'cvPrepare.workplacePending':
+    '请先完成队列中的工作经历编辑，再准备简历别名更改。',
   'cvPrepare.workplaceHint':
     '输入现有工作经历的数字 ID。准备操作可在完整工作经历列表中查找较早的记录，并打开准确且未修改的记录。已有草稿会阻止导航。该记录必须仅属于所选简历；共享记录需要单独复制。只更改描述，保存或取消由您决定。',
   'cvPrepare.reload': '重新读取准备状态',

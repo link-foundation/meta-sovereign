@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { setTimeout } from 'node:timers/promises';
 import { cvWorkplaceFieldsFixture } from '../../experiments/issue-56/cv-workplace-fields-fixture.mjs';
 import { createVacancyService } from '../src/jobs/service.js';
 import { createVacancyCommands } from '../src/cli/vacancy-commands.js';
@@ -18,6 +19,61 @@ const reviewUpdate = async (service, proposal) => {
     fingerprint: plan.fingerprint,
   });
 };
+
+test('standalone alias maintenance waits for queued edits while exact receipts still replay', async () => {
+  const saved = Promise.withResolvers();
+  const fixture = await cvWorkplaceFieldsFixture({
+    observeSave: async ({ change, update }) => {
+      await update({ state: 'awaiting-save' });
+      await saved.promise;
+      return {
+        state: 'saved',
+        ownerSave: {
+          savedAt: new Date().toISOString(),
+          proposalRetained: true,
+          exports: [{ hash: change.hash, sha256: 'a'.repeat(64) }],
+        },
+      };
+    },
+  });
+  const { service, calls } = fixture;
+  fixture.prepare(({ withPrepared, change }) => withPrepared?.(change));
+  try {
+    const finished = await service['cv-prepare'](fixture.input);
+    assert.equal(finished.preparation.state, 'prepared');
+    const { plan } = await reviewUpdate(service, fixture.proposal);
+    await service['cv-workplace-queue-add']({
+      fingerprint: plan.fingerprint,
+    });
+    const later = { ...fixture.input, requestId: randomUUID() };
+    assert.deepEqual(await service['cv-prepare'](fixture.input), finished);
+    await assert.rejects(service['cv-prepare'](later), {
+      code: 'jobs-cv-workplace-pending',
+    });
+    assert.equal(calls.attached, 1);
+    assert.deepEqual(await service['cv-prepare-status'](later), {
+      preparation: null,
+    });
+    const { preparation } = await service['cv-workplace-queue-prepare']({
+      next: true,
+      requestId: randomUUID(),
+    });
+    assert.equal(preparation.state, 'awaiting-save');
+    await assert.rejects(service['cv-prepare'](later), {
+      code: 'jobs-cv-workplace-pending',
+    });
+    saved.resolve();
+    await service['cv-prepare-drain'](preparation);
+    assert.equal(
+      (await service['cv-prepare'](later)).preparation.state,
+      'prepared'
+    );
+    assert.equal(calls.attached, 3);
+  } finally {
+    saved.resolve();
+    await fixture.close();
+  }
+});
 
 test('ordered workplace preparation waits for the verified editor to release', async () => {
   const fixture = await cvWorkplaceFieldsFixture();
@@ -81,10 +137,7 @@ test('ordered workplace preparation waits for the verified editor to release', a
     });
     try {
       assert.equal(
-        await Promise.race([
-          next,
-          new Promise((resolve) => setTimeout(resolve, 50, 'waiting')),
-        ]),
+        await Promise.race([next, setTimeout(50, 'waiting')]),
         'waiting'
       );
       assert.equal(fixture.calls.attached, 1);
@@ -283,12 +336,23 @@ test('workplace queue protects owner data and keeps revised and cancelled attemp
                 data,
                 type
               );
+              if (path === '/api/vacancies/cv-prepare') {
+                assert.equal(result.status, 409);
+                return result.value;
+              }
               assert.equal(result.status, 200);
               return result.value;
             },
           });
           const { item } = await api.vacancyCvWorkplaceQueueAdd(input);
           assert.equal(item.status, 'pending');
+          await assert.rejects(
+            api.vacancyCvPrepare({
+              ...fixture.input,
+              requestId: randomUUID(),
+            }),
+            { message: 'jobs-cv-workplace-pending' }
+          );
           const request = { ...input, requestId: randomUUID() };
           const { preparation } = await api.vacancyCvWorkplaceQueuePrepare({
             ...request,

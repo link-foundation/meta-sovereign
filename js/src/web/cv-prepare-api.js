@@ -50,6 +50,9 @@ export const createCvPrepareApi = ({ get, report, local }) => ({
       network: true,
       read: false,
     });
+    if (raw?.code === 'jobs-cv-workplace-pending') {
+      throw new Error(raw.code);
+    }
     const answer = cvPrepareReply(raw, input);
     if (!answer.preparation || answer.preparation.state === 'cancelled') {
       throw new Error('jobs-cv-state');

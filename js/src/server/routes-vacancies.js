@@ -39,6 +39,7 @@ const failureReply = (error) => {
             'jobs-technology-conflict',
             'jobs-technology-cv-refresh',
             'jobs-cv-conflict',
+            'jobs-cv-workplace-pending',
             'jobs-choice-conflict',
             'jobs-skip-conflict',
             'jobs-application-busy',

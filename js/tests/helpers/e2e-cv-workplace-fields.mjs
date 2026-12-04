@@ -59,9 +59,15 @@ const configureReview = async (f, panel, trace = () => {}) => {
 
 export const verifyCvWorkplaceFieldsSave = async (
   browser,
-  { before = false, screenshots, queue = false, ordered = false } = {}
+  {
+    before = false,
+    screenshots,
+    queue = false,
+    ordered = false,
+    priority = false,
+  } = {}
 ) => {
-  for (const revised of before ? [false] : [false, true]) {
+  for (const revised of before || priority ? [false] : [false, true]) {
     const f = await cvWorkplacePrepareBrowserFixture(browser, {
       fieldsMode: true,
       followupMode: true,
@@ -84,11 +90,21 @@ export const verifyCvWorkplaceFieldsSave = async (
       const successorPrepare = successor.locator(
         '[data-cv-workplace-action="queuePrepare"]'
       );
+      const maintenance = page.locator(
+        '[data-cv-prepare-change="en:jobs.0.description"]'
+      );
+      const queueHold = page.locator('[data-cv-prepare-queue-held]');
       const shot = async (name, focus) => {
         await focus.scrollIntoViewIfNeeded();
         await screenshot(page, screenshots, name);
       };
-      if (before && !ordered) {
+      if (priority) {
+        await page
+          .locator('[data-cv-prepare-record="en:jobs.0.description"]')
+          .fill('123');
+        assert.equal(await maintenance.isEnabled(), true);
+      }
+      if (before && !ordered && !priority) {
         await shot(
           queue ? 'queue-before' : 'review-before',
           panel.locator('[data-cv-workplace-action="prepare"]')
@@ -103,6 +119,17 @@ export const verifyCvWorkplaceFieldsSave = async (
         );
         await add.click();
         await queued.waitFor();
+        if (priority && before) {
+          await shot('maintenance-before', maintenance);
+          assert.equal(await queueHold.count(), 1);
+        }
+        if (priority || ordered) {
+          await queueHold.waitFor();
+          assert.equal(await maintenance.isDisabled(), true);
+        }
+        if (priority) {
+          await shot('maintenance-paused', queueHold);
+        }
         if (ordered) {
           await panel
             .locator('[data-cv-workplace-field="position"]')
@@ -125,7 +152,7 @@ export const verifyCvWorkplaceFieldsSave = async (
         assert.equal(counters.saves, 0);
         await page.reload();
         await queued.waitFor();
-        if (!revised && !ordered) {
+        if (!revised && !ordered && !priority) {
           await shot('queue-recovered', queued);
         }
       }
@@ -138,7 +165,7 @@ export const verifyCvWorkplaceFieldsSave = async (
       );
       assert.equal(counters.saves, 0);
       assert.equal(await store.get('jobs-cv-snapshots:jobs'), null);
-      if (!revised && !ordered) {
+      if (!revised && !ordered && !priority) {
         await shot('awaiting-owner-save', receipt);
       }
       const position = revised
@@ -191,20 +218,26 @@ export const verifyCvWorkplaceFieldsSave = async (
         requestId
       );
       assert.equal(counters.saves, 1);
-      await shot(
-        queue
-          ? ordered
-            ? revised
-              ? 'queue-order-held'
-              : 'queue-order-advanced'
+      if (priority) {
+        await queueHold.waitFor({ state: 'detached' });
+        await shot('maintenance-released', queued);
+      }
+      if (!priority) {
+        await shot(
+          queue
+            ? ordered
+              ? revised
+                ? 'queue-order-held'
+                : 'queue-order-advanced'
+              : revised
+                ? 'queue-pending-after-owner-revision'
+                : 'queue-confirmed'
             : revised
-              ? 'queue-pending-after-owner-revision'
-              : 'queue-confirmed'
-          : revised
-            ? 'confirmed-owner-revision'
-            : 'confirmed-reviewed-draft',
-        ordered ? successor : queue ? queued : receipt
-      );
+              ? 'confirmed-owner-revision'
+              : 'confirmed-reviewed-draft',
+          ordered ? successor : queue ? queued : receipt
+        );
+      }
       assert.deepEqual(f.errors, []);
     } finally {
       await f.close();

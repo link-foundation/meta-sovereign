@@ -9,6 +9,7 @@ export const useCvPreparation = ({ api, values, run }) => {
   const [preparation, setPreparation] = useState(null);
   const [cancellation, setCancellation] = useState(null);
   const [pendingId, setPendingId] = useState(null);
+  const [lastQueueRefusal, setLastQueueRefusal] = useState(null);
   const [ready, setReady] = useState(false);
   const pending = useRef(null);
   const permitted = useRef(false);
@@ -127,9 +128,25 @@ export const useCvPreparation = ({ api, values, run }) => {
             }
           : {}),
       };
-      const answer = await (options.queued
+      const request = options.queued
         ? api.vacancyCvWorkplaceQueuePrepare({ ...input, next: true })
-        : api.vacancyCvPrepare(input));
+        : api.vacancyCvPrepare(input);
+      const answer = await request.catch(async (error) => {
+        if (
+          error.message === 'jobs-cv-workplace-pending' &&
+          current === generation.current &&
+          pending.current === requestId
+        ) {
+          if (globalThis.localStorage.getItem(key) === requestId) {
+            globalThis.localStorage.removeItem(key);
+          }
+          pending.current = null;
+          setPendingId(null);
+          setLastQueueRefusal(requestId);
+          await load().catch(() => {});
+        }
+        throw error;
+      });
       if (current === generation.current) {
         accept(answer, requestId);
       }
@@ -140,6 +157,7 @@ export const useCvPreparation = ({ api, values, run }) => {
     preparation,
     cancellation,
     pendingId,
+    lastQueueRefusal,
     canCancel: Boolean(pendingId && !ready),
     ready,
     prepare,

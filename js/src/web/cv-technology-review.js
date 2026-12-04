@@ -394,6 +394,9 @@ export const CvTechnologyReview = ({ state, t }) => {
             review: review.review,
             idle: (idle || canEditDuringApplication) && !state.technology.dirty,
             application: canEditDuringApplication ? application : null,
+            workplaceQueued: state.cvWorkplace?.queue?.items.some(
+              (item) => item.status === 'pending'
+            ),
             readOnly: needsRefresh,
             t,
           })
