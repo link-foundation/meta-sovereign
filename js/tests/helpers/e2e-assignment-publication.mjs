@@ -369,6 +369,34 @@ const checkAttachmentEvidence = async (control, source, resolved, format) => {
   );
 };
 
+const closeLinkedReview = async ({ page, until, owner, format, failed }) => {
+  try {
+    await closeFormReview(page, until, 'linked assignment review closed');
+    assert(owner.closed, 'the owned form browser closes');
+  } catch (error) {
+    const state = await page
+      .evaluate(() => ({
+        reviewCards:
+          globalThis.document.querySelectorAll('[data-form-review]').length,
+        error: globalThis.document
+          .querySelector('[data-form-review-error]')
+          ?.getAttribute('data-form-review-error'),
+        closeEnabled: Array.from(
+          globalThis.document.querySelectorAll('[data-review-action="close"]')
+        ).some((button) => !button.disabled),
+      }))
+      .catch(() => null);
+    console.error(
+      `[assignment-linked-${format}-cleanup]`,
+      JSON.stringify({ ...state, ownerClosed: owner.closed }),
+      error.message
+    );
+    if (!failed) {
+      throw error;
+    }
+  }
+};
+
 export const verifyLinkedAssignmentInstructions = async ({
   page,
   fixture,
@@ -397,6 +425,7 @@ export const verifyLinkedAssignmentInstructions = async ({
   );
   const draft = control.locator('[data-action="draft-assignment"]');
   const mode = process.env.FORMS_ASSIGNMENT_LINKED_SCREENSHOTS;
+  let failed = false;
   try {
     await control
       .locator('[data-assignment-publish-input="target"]')
@@ -493,10 +522,13 @@ export const verifyLinkedAssignmentInstructions = async ({
         sourceClosed: true,
       })
     );
+  } catch (error) {
+    failed = true;
+    console.error(`[assignment-linked-${format}]`, error.message);
+    throw error;
   } finally {
-    await closeFormReview(page, until, 'linked assignment review closed');
+    await closeLinkedReview({ page, until, owner, format, failed });
   }
-  assert(owner.closed, 'the owned form browser closes');
 };
 
 export const verifyLinkedMarkdownInstructions = (options) =>

@@ -54,3 +54,13 @@ assertion concatenated the literal GitHub matrix expression. The test now
 escapes the matrix expression in a template literal and still interpolates
 the number of shards. The same lint rule reproduced locally, then passed
 with the corrected source. [Hosted lint job](https://github.com/link-foundation/meta-sovereign/actions/runs/47257246315/job/144788221590)
+
+On December 4, WebKit recorded successful linked HTML and Markdown reviews,
+then timed out while closing the linked PDF review (job log lines 1025–1063).
+The review helper now records the original scenario error before cleanup and
+keeps it if cleanup also fails. A cleanup-only failure includes the remaining
+card count, review error code, close-control state and owned browser state. The
+focused WebKit replay passed HTML, Markdown, PDF, text attachment and DOCX
+checks with the existing deadlines and zero employer submissions. The hosted
+PDF failure did not reproduce locally.
+[Hosted WebKit job](https://github.com/link-foundation/meta-sovereign/actions/runs/47291791531/job/144903572725)
