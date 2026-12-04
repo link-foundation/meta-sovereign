@@ -233,7 +233,33 @@ export const openBrowserSession = async ({
           signal,
         });
       })();
-  return wrapBrowserSession({ bc, session, policy, verbose });
+  return setupBrowserSession({ bc, session, policy, verbose, signal });
+};
+
+const setupBrowserSession = async ({
+  bc,
+  session,
+  policy,
+  verbose,
+  signal,
+}) => {
+  try {
+    signal?.throwIfAborted();
+    return wrapBrowserSession({ bc, session, policy, verbose });
+  } catch (error) {
+    try {
+      await (session.releaseOnOpenFailure ?? session.close)?.call(session);
+    } catch (cleanup) {
+      throw Object.assign(
+        new AggregateError(
+          [error, cleanup],
+          'Browser setup failed and cleanup was not confirmed.'
+        ),
+        { code: 'browser-close-unconfirmed' }
+      );
+    }
+    throw error;
+  }
 };
 
 const wrapBrowserSession = ({ bc, session, policy, verbose }) => {

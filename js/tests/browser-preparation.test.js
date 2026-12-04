@@ -8,7 +8,7 @@ import {
   createBrowserPreparation,
   installBrowserExecutable,
 } from '../src/browser/preparation.js';
-import { launchWithCommander } from '../src/cv/browser.js';
+import { launchWithCommander, openBrowserSession } from '../src/cv/browser.js';
 import { launchPersistentBrowser } from '../src/cv/persistent-browser.js';
 import { launchWithBrowserCommander } from '../src/sources/auto-import/manager.js';
 
@@ -40,6 +40,125 @@ const preparationFixture = async (t) => {
   t.after(() => rm(directory, { recursive: true, force: true }));
   return directory;
 };
+
+test(
+  'a late cancellation closes the launched window before returning',
+  bounded,
+  async () => {
+    const controller = new AbortController();
+    let closed = 0;
+    let wrapped = 0;
+    await assert.rejects(
+      openBrowserSession({
+        signal: controller.signal,
+        importers: {
+          'browser-commander': async () => ({
+            makeBrowserCommander: () => {
+              wrapped += 1;
+            },
+          }),
+        },
+        launcher: async () => {
+          controller.abort();
+          return {
+            page: {},
+            close: () => {
+              closed += 1;
+            },
+          };
+        },
+      }),
+      { name: 'AbortError' }
+    );
+    assert.equal(closed, 1);
+    assert.equal(wrapped, 0);
+  }
+);
+
+test(
+  'a failed commander setup releases its launched window',
+  bounded,
+  async () => {
+    const original = new Error('fixture commander setup failed');
+    let closed = 0;
+    const open = (close) =>
+      openBrowserSession({
+        platform: 'hh',
+        importers: {
+          'browser-commander': async () => ({
+            makeBrowserCommander: () => {
+              throw original;
+            },
+          }),
+        },
+        launcher: () => ({ page: {}, close }),
+      });
+    await assert.rejects(
+      open(() => {
+        closed += 1;
+      }),
+      (error) => error === original
+    );
+    assert.equal(closed, 1);
+    await assert.rejects(
+      open(() => {
+        throw new Error('fixture close failed');
+      }),
+      (error) =>
+        error.code === 'browser-close-unconfirmed' &&
+        error.errors[0] === original
+    );
+  }
+);
+
+test(
+  'a failed controller detaches from a previously owned window',
+  bounded,
+  async (t) => {
+    const profileDir = await preparationFixture(t);
+    const released = [];
+    const session = {
+      reused: true,
+      page: preparedPage(),
+      browserProcess: { pid: 90210, exitCode: 0, signalCode: null },
+      detach: async () => released.push('detach'),
+      close: async () => released.push('close'),
+    };
+    const bc = {
+      connectOrLaunch: async () => session,
+      makeBrowserCommander: () => {
+        throw new Error('fixture commander failed');
+      },
+    };
+    await assert.rejects(
+      openBrowserSession({
+        profileDir,
+        prepare: async () => {},
+        persistent: true,
+        importers: {
+          playwright: async () => ({}),
+          'browser-commander': async () => bc,
+        },
+      }),
+      /fixture commander failed/u
+    );
+    assert.deepEqual(released, ['detach']);
+    session.page = {
+      context: () => {
+        throw new Error('fixture CDP failed');
+      },
+    };
+    await assert.rejects(
+      launchPersistentBrowser({
+        profileDir,
+        prepare: async () => {},
+        bc,
+      }),
+      /fixture CDP failed/u
+    );
+    assert.deepEqual(released, ['detach', 'detach']);
+  }
+);
 
 test(
   'first use prepares a missing executable through a drained child and reuses it',

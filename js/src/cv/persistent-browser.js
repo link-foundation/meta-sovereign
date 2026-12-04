@@ -57,6 +57,8 @@ export const launchPersistentBrowser = async ({
     idleTimeoutMs: idleMs,
   });
   let close = () => session.close();
+  const releaseOnOpenFailure = () =>
+    session.reused ? session.detach() : close();
   try {
     const owner = await persistentProcessOwner(session, profileDir);
     close = createPersistentClose(session, owner);
@@ -74,10 +76,11 @@ export const launchPersistentBrowser = async ({
       page: session.page,
       persistent: { endpoint: session.cdpEndpoint, targetId, profileDir },
       detach: () => session.detach(),
+      releaseOnOpenFailure,
       close,
     };
   } catch (error) {
-    await close();
+    await releaseOnOpenFailure();
     throw error;
   }
 };

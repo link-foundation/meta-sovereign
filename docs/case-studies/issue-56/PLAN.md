@@ -2469,3 +2469,10 @@ fixture exercise the event ordering and cleanup. See the [verification](jobs-man
 The exact hosted failures and the local backoff reproduction are preserved.
 The original assertions still run with bounded, opt-in diagnostics for the
 next hosted occurrence. See [the investigation](ci-webkit-application-vacancy.md).
+
+### Release a browser that fails during setup (HH01)
+
+- [x] Reproduce the live-window leak on the parent with owned headed Chrome.
+- [x] Release newly launched and reused sessions according to ownership when setup fails.
+- [x] Verify cancellation and cleanup on Node, Deno and Bun and repeat the native reproduction. [Evidence](jobs-browser-profile.md#release-a-browser-that-fails-during-setup)
+- [ ] Verify the exact hosted revision and complete authenticated HeadHunter acceptance.

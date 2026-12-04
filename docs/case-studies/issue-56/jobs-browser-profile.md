@@ -52,3 +52,22 @@ criterion remain unfinished. PR57 remains draft and unmerged.
 restart retention of a synthetic session cookie in the actual Chromium disk
 profile, with independent slots and workspaces. Its four sequential headless
 launches do not establish manual headed login or CAPTCHA acceptance.
+
+## Release a browser that fails during setup
+
+Cancel the browser operation immediately after the native launch resolves.
+On the parent revision, the caller received a live window despite cancellation.
+The headed Chrome fixture reproduces that path with an isolated temporary
+profile and zero provider navigations.
+
+Browser setup now checks cancellation before exposing a session. A newly
+launched window is closed if cancellation or setup fails. A reused persistent
+session releases its connection and leaves the existing window available to its
+owner. If cleanup fails, the error preserves both causes.
+
+The native Chrome regression and all three focused failure cases failed on the
+parent. With the fix, the native test confirmed that the caller received a
+cancellation and the page closed. All 36 focused tests passed on Node, Deno and
+Bun. The [evidence archive](data/browser-unusable-window.tar.gz) contains both
+native receipts, the failing regressions, the passing results and the exact
+source used. Authenticated HeadHunter acceptance remains open.
