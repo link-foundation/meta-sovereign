@@ -46,14 +46,26 @@ const workerLifecycleLog = (log) => {
     }
     if (
       entry?.event === 'server_worker_operation' &&
-      ['init', 'import'].includes(entry.operation) &&
+      ['load', 'init', 'import'].includes(entry.operation) &&
       ['started', 'finished', 'failed'].includes(entry.phase)
     ) {
       phase(`${entry.operation}_${entry.phase}`);
     }
     log(entry);
   };
-  return { phase, report };
+  const writeRequest = (input, request) => {
+    const { operation } = request;
+    if (operation === 'load') {
+      phase('load_requested');
+    }
+    input.write(
+      `${JSON.stringify(request)}\n`,
+      operation === 'load' || operation === 'init'
+        ? (error) => phase(`${operation}_${error ? 'write_failed' : 'written'}`)
+        : undefined
+    );
+  };
+  return { phase, report, writeRequest };
 };
 
 export const prestartWorker = (log) =>
@@ -90,7 +102,7 @@ export const spawnWorker = ({
   execPath = process.execPath,
   spawnChild = spawn,
 }) => {
-  const { phase, report } = workerLifecycleLog(log);
+  const { phase, report, writeRequest } = workerLifecycleLog(log);
   const child = spawnChild(execPath, workerArgs(entry), {
     stdio: ['pipe', 'pipe', 'pipe'],
   });
@@ -130,12 +142,7 @@ export const spawnWorker = ({
         );
       }, timeoutMs);
       pending.set(id, { resolve, reject, timer });
-      child.stdin.write(
-        `${JSON.stringify({ id, operation, body })}\n`,
-        operation === 'init'
-          ? (error) => phase(error ? 'init_write_failed' : 'init_written')
-          : undefined
-      );
+      writeRequest(child.stdin, { id, operation, body });
     });
   const receive = (message) => {
     if (message.type === 'log') {

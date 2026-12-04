@@ -149,11 +149,20 @@ test(
       });
       assert.equal(host.status().pid, client.pid);
       assert.equal(host.status().build, 'fixture-bootstrap');
-      assert.equal(
-        operations.filter(
-          ({ operation, phase }) => operation === 'init' && phase === 'started'
-        ).length,
-        1
+      assert.deepEqual(
+        operations
+          .filter(({ operation }) =>
+            ['load', 'init', 'import'].includes(operation)
+          )
+          .map(({ operation, phase }) => `${operation}:${phase}`)
+          .slice(0, 5),
+        [
+          'load:started',
+          'load:finished',
+          'init:started',
+          'import:started',
+          'import:finished',
+        ]
       );
     } finally {
       await host?.close();
