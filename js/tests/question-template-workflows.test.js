@@ -19,6 +19,7 @@ import {
 } from '../src/transport/lino.js';
 import {
   templateExample as example,
+  templateAddressExamples,
   templateAssessmentExample,
   templateBoundaryExample,
   templateLinkExample,
@@ -215,6 +216,9 @@ test('CLI and offline controls preserve templates and hold added links or reques
   await verifyControlPlan(templateBoundaryExample, 'unanswered', true);
   await verifyControlPlan(templatePrefixExample, 'unanswered', true);
   await verifyControlPlan(templateAssessmentExample, 'unanswered', true);
+  for (const sample of templateAddressExamples) {
+    await verifyControlPlan(sample, sample.reviewMatch, true);
+  }
 });
 
 test(
@@ -244,6 +248,11 @@ test(
           [templateBoundaryExample, 'unanswered', true],
           [templatePrefixExample, 'unanswered', true],
           [templateAssessmentExample, 'unanswered', true],
+          ...templateAddressExamples.map((sample) => [
+            sample,
+            sample.reviewMatch,
+            true,
+          ]),
         ]) {
           await call('PUT', '', {
             rule: {

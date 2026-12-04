@@ -20,6 +20,22 @@ export const templateContactExample = {
   answer: 'Five years.',
 };
 
+export const templateAddressExamples = [
+  ['ipv4-destination', '192.0.2.1:8080', 'approximate'],
+  ['ipv6-destination', '[2001:db8::1]', 'unanswered'],
+].map(([id, host, reviewMatch]) => {
+  const target = `//${host}/Case`;
+  return {
+    id,
+    host,
+    target,
+    reviewMatch,
+    pattern: 'Can we use … to submit?',
+    question: `Can we use ${target} to submit?`,
+    answer: 'Yes, that works.',
+  };
+});
+
 export const templateRequestExample = {
   id: 'experience-request-template',
   pattern: 'Do you have experience? …',

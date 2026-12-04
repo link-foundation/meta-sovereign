@@ -72,3 +72,45 @@ receipts and screenshot hashes. Reproduce the focused parent failure with
 Add `--native` and an available `E2E_EXECUTABLE_PATH` for the isolated native
 comparison. This is a production matcher correction; all remaining issue #56
 criteria stay required and PR57 remains draft and unmerged.
+
+## An IP address inherits the page's scheme
+
+Save `Can we use … to submit?` and approve `Yes, that works.`. Preview
+`Can we use //[2001:db8::1]/Case to submit?` in Questions. The preceding
+scanner at `14586d90` reports **Pattern match**. An IPv4 literal such as
+`//192.0.2.1:8080/Case` reaches the same unguarded matcher. Changing
+`/Case` to `/case` could also inherit an exact approval. Both addresses are
+reserved documentation examples. The fixtures make no requests to them.
+
+Shared question and notice review now retains both literal destinations,
+including the port, the query, and the original path case. The IPv6 preview
+reports **No matching answer**, leaves the composer empty and disables Send.
+The six shared provider planners return only a review-required suggestion for
+both examples. The CLI, offline controls
+and both Lino encodings hold both cases for review. Chat's HTTP
+preview selection keeps its existing behavior.
+
+Run the focused checks from the repository root. Add `--native` and an
+available `E2E_EXECUTABLE_PATH` for the isolated Chromium fixture. Use
+`--before` for the exact parent comparison.
+
+```sh
+python3 -B experiments/issue-56/question-template-ip-destinations.py
+```
+
+![Parent reuses the template approval](../../screenshots/issue-56-template-ipv6-guard/ipv6-guard-before-phone.png)
+![Questions holds the new destination for review](../../screenshots/issue-56-template-ipv6-guard/ipv6-guard-after-phone.png)
+
+The actual-parent comparison fails five regressions. All 27 focused checks pass
+under Node and Deno. The native Chromium comparison recorded zero provider
+sends on both revisions. Independent Playwright MCP confirmed the corrected
+390-pixel review with an empty composer, disabled Send, no page exception and
+no overflow. The fixture closed with zero clicks and sends. Its console log
+retains a favicon 404.
+
+The [logs and source snapshots](data/question-template-ip-destinations.tar.gz)
+and [hash manifest](data/question-template-ip-destinations.tar.sha256.json)
+preserve the exact-parent failures, offline transport checks, browser receipts
+and screenshot hashes.
+
+QA04 stays open for the remaining provider and context cases.

@@ -1,6 +1,7 @@
 import { chromium } from 'playwright';
 import { questionBrowserServer } from './question-browser-server.mjs';
 import {
+  templateAddressExamples,
   templateAssessmentExample,
   templateBoundaryExample,
   templateContactExample,
@@ -50,6 +51,7 @@ try {
   const example =
     [
       ['--assessment-guard', templateAssessmentExample],
+      ['--ipv6-guard', templateAddressExamples[1]],
       ['--link-guard', templateLinkExample],
       ['--request-guard', templateRequestExample],
       ['--boundary-guard', templateBoundaryExample],

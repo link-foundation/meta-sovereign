@@ -7,6 +7,7 @@ import { noticeHasLink } from '../src/automation/question-notice-intent.js';
 import { planAutomation } from '../src/automation/automations.js';
 import {
   templateLinkExample as example,
+  templateAddressExamples,
   templateAssessmentExample,
   templateBoundaryExample,
   templateContactExample,
@@ -99,6 +100,29 @@ test('an exact saved question preserves email local parts and protocol-relative 
   assert.notEqual(plan.match, 'exact');
 });
 
+test('scheme-relative IP destinations require exact review', () => {
+  for (const { host, target, pattern, question } of templateAddressExamples) {
+    assert.deepEqual(textReviewTargets(question), [target]);
+    const withQuery = `${target}?step=2`;
+    assert.deepEqual(textReviewTargets(`Use ${withQuery} to submit`), [
+      withQuery,
+    ]);
+    assert.equal(
+      matchQuestion(`Use ${withQuery}`, `Use ${target}?step=3`),
+      null
+    );
+    assert.deepEqual(textReviewTargets(`See //${host}.`), [`//${host}`]);
+    assert.equal(noticeHasLink({ body: question }), true);
+    assert.equal(linkOf(question), null);
+    assert.equal(matchQuestion(pattern, question), null);
+    assert.equal(
+      matchQuestion(question, question.replace('/Case', '/case')),
+      null
+    );
+    assert.equal(matchQuestion(question, question), 'exact');
+  }
+});
+
 test('unchanged targets and ordinary technical filenames retain matching', () => {
   assert.equal(
     matchQuestion(
@@ -131,6 +155,11 @@ for (const [sample, expectedDrafts, name] of [
   [templateAssessmentExample, 0, 'an added assessment holds the old answer'],
   [templateBoundaryExample, 0, 'a new question holds the old answer'],
   [templatePrefixExample, 0, 'a joined request holds the old answer'],
+  ...templateAddressExamples.map((sample) => [
+    sample,
+    1,
+    `a new ${sample.id} requires review`,
+  ]),
   [
     templateContactExample,
     1,

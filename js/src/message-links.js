@@ -3,12 +3,14 @@ const LINK =
   /(?<![\p{L}\p{M}\p{N}_@.\-/])(?:[a-z][a-z\d+.-]{0,31}:\/\/[^\s<>"']+|(?:mailto|tel):[^\s<>"']+|(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?\.)+[\p{L}]{2,24}(?::\d{1,5})?(?:[/?#][^\s<>"']*)?)/giu;
 const REVIEW_HOST =
   /(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]{0,61}[\p{L}\p{N}])?\.)+(?:xn--[a-z\d-]{1,59}|[\p{L}]{2,63})(?![\p{L}\p{M}\p{N}_@-])/u;
+const REVIEW_ADDRESS_HOST =
+  /(?:\[(?=[a-f\d:.]{0,44}:)[a-f\d:.]{2,45}\]|(?:\d{1,3}\.){3}\d{1,3})(?![\p{L}\p{M}\p{N}_@-]|\.\d)/u;
 const MAILBOX_START =
   /(?<![\p{L}\p{M}\p{N}_@.+%/!-])[\p{L}\p{M}\p{N}._%+!-]{1,64}@/u;
 const RELATIVE_START = /(?<![\p{L}\p{M}\p{N}_@./:-])\/\//u;
 const RELATIVE_END = /(?::\d{1,5})?(?:[/?#][^\s<>"']*)?/u;
 const REVIEW_LINK = new RegExp(
-  `${MAILBOX_START.source}${REVIEW_HOST.source}|${RELATIVE_START.source}${REVIEW_HOST.source}${RELATIVE_END.source}|${LINK.source}`,
+  `${MAILBOX_START.source}${REVIEW_HOST.source}|${RELATIVE_START.source}(?:${REVIEW_HOST.source}|${REVIEW_ADDRESS_HOST.source})${RELATIVE_END.source}|${LINK.source}`,
   'giu'
 );
 const FILE_ENDINGS = new Set([

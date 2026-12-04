@@ -6,6 +6,7 @@ import { decoded } from './e2e-form-review.mjs';
 import { assertViewportFits } from './e2e-viewport.mjs';
 import {
   templateExample as example,
+  templateAddressExamples,
   templateAssessmentExample,
   templateBoundaryExample,
   templateContactExample,
@@ -162,7 +163,7 @@ const verifyTemplateGuard = async (
         const protectedMatch =
           kind === 'link' || kind === 'contact' ? 'approximate' : 'unanswered';
         assert.equal(review.plan.match, before ? 'template' : protectedMatch);
-        if (['assessment', 'boundary', 'prefix'].includes(kind)) {
+        if (['assessment', 'boundary', 'ipv6', 'prefix'].includes(kind)) {
           const draft = ui.controls.locator('[data-browser-text-draft]');
           assert.equal(await draft.inputValue(), before ? example.answer : '');
           assert.equal(
@@ -194,6 +195,7 @@ const verifyTemplateGuard = async (
       assessment: 'assessmentRequiresReview',
       boundary: 'separateQuestionRequiresReview',
       contact: 'bareEmailRequiresReview',
+      ipv6: 'ipv6DestinationRequiresReview',
       link: 'newLinkRequiresReview',
       prefix: 'suffixRequestRequiresReview',
       request: 'newRequestRequiresReview',
@@ -231,3 +233,6 @@ export const verifyTemplateBoundaryGuards = (browser, options) =>
 
 export const verifyTemplatePrefixGuards = (browser, options) =>
   verifyTemplateGuard(browser, templatePrefixExample, 'prefix', options);
+
+export const verifyTemplateIpv6Guards = (browser, options) =>
+  verifyTemplateGuard(browser, templateAddressExamples[1], 'ipv6', options);
