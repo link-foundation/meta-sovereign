@@ -156,7 +156,7 @@ class JobLogin {
     task.then(clear, clear);
     return task;
   }
-  async open(input, signal) {
+  async open(input, workspaceSignal) {
     const options = loginOptions(input);
     const id = loginKey(options.requestId);
     const previous = await this.store.get(id);
@@ -183,8 +183,18 @@ class JobLogin {
         'Manual login needs a visible browser.'
       );
     }
-    signal.throwIfAborted();
+    workspaceSignal.throwIfAborted();
     const started = this.now();
+    const expires = started + options.durationMs;
+    const deadline = new AbortController();
+    const expired = jobsFailure(
+      'login-expired',
+      'The manual login window expired.'
+    );
+    const signal = globalThis.AbortSignal.any([
+      workspaceSignal,
+      deadline.signal,
+    ]);
     this.current = {
       record: {
         id,
@@ -196,12 +206,13 @@ class JobLogin {
         manual: true,
         authentication: 'unverified',
         startedAt: new Date(started).toISOString(),
-        expiresAt: new Date(started + options.durationMs).toISOString(),
+        expiresAt: new Date(expires).toISOString(),
         code: null,
       },
     };
     owners.set(this.store, this);
     try {
+      this.armDeadline(expires, deadline, expired);
       await this.save({});
       await saveAcknowledgedRecord(this.store, {
         id: loginLatestKey(options.browserSlot),
@@ -217,26 +228,23 @@ class JobLogin {
         signal,
       });
       signal.throwIfAborted();
-      this.arm(started + options.durationMs);
-      this.assertOpening(signal);
+      this.watchBrowser();
+      this.assertOpening(signal, expires, expired);
       const navigation = await this.current.browser.commander.goto({
         url: 'https://hh.ru/account/login',
         waitUntil: 'domcontentloaded',
         timeout: 30000,
         signal,
       });
-      this.assertOpening(signal);
+      this.assertOpening(signal, expires, expired);
       if (navigation && navigation.status !== 'ready') {
         // The navigation acknowledgement may arrive before the browser event.
         await delay(PAGE_CLOSE_GRACE_MS, undefined, { signal });
-        this.assertOpening(signal);
+        this.assertOpening(signal, expires, expired);
         throw jobsFailure('login-navigation', 'The sign-in page did not load.');
       }
-      if (this.now() >= started + options.durationMs) {
-        throw jobsFailure('login-expired', 'The manual login window expired.');
-      }
       await this.save({ state: 'browser-open' });
-      this.assertOpening(signal);
+      this.assertOpening(signal, expires, expired);
       const { browserSlot, requestId, startedAt, expiresAt } =
         this.current.record;
       this.current.notice = {
@@ -249,6 +257,9 @@ class JobLogin {
       };
       return this.status(options);
     } catch (error) {
+      if (signal.reason === expired || (!signal.aborted && error === expired)) {
+        return this.finishOpeningEvent(options, 'expired');
+      }
       if (!signal.aborted && this.current.terminalEvent) {
         return this.finishOpeningEvent(options);
       }
@@ -257,19 +268,42 @@ class JobLogin {
       throw error;
     }
   }
-  assertOpening(signal) {
+  assertOpening(signal, expires, expired) {
     signal.throwIfAborted();
     if (this.current.terminalEvent) {
       throw jobsFailure('login-ended', 'The manual login window ended.');
     }
+    if (this.now() >= expires) {
+      throw expired;
+    }
   }
-  async finishOpeningEvent(options) {
+  async finishOpeningEvent(options, fallback) {
     const current = this.current;
     await current.pageCloseSettled;
-    await this.finish(current.terminalEvent);
+    await this.finish(current.terminalEvent ?? fallback);
     return this.status(options);
   }
-  arm(expiresAt) {
+  armDeadline(expiresAt, deadline, expired) {
+    const current = this.current;
+    this.timer = this.setTimer(
+      () => {
+        if (this.current !== current || this.closing || this.finishing) {
+          return;
+        }
+        if (!current.notice) {
+          deadline.abort(expired);
+        } else if (!current.terminalEvent) {
+          current.terminalEvent = 'expired';
+          void this.close(loginIdentity(current.record), 'expired').catch(() =>
+            this.trace('close-failed')
+          );
+        }
+      },
+      Math.max(1, expiresAt - this.now())
+    );
+    this.timer.unref?.();
+  }
+  watchBrowser() {
     const current = this.current;
     const { page, context } = current.browser;
     const connection = context?.browser?.() ?? context;
@@ -318,11 +352,6 @@ class JobLogin {
     for (const [source, event, listener] of current.terminalListeners) {
       source?.once?.(event, listener);
     }
-    this.timer = this.setTimer(
-      () => close('expired'),
-      Math.max(1, expiresAt - this.now())
-    );
-    this.timer.unref?.();
     if (connection?.isConnected?.() === false) {
       close('disconnected');
     } else if (page.isClosed?.()) {

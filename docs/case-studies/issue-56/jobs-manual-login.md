@@ -252,3 +252,25 @@ All 22 focused checks pass on Node, Deno and Bun.
 
 [Both navigation cases and source evidence](data/application-stop-context-navigation.tar.gz) ·
 [File hashes](data/application-stop-context-navigation.tar.sha256.json).
+
+## Expire while the sign-in window is opening
+
+The recorded login deadline now applies during browser setup and sign-in
+navigation. Expiry aborts the active operation and closes any issued session
+before it acknowledges the `expired` receipt and releases the workspace slot.
+That receipt remains `unverified` and reopening its request ID reads the
+stored result.
+
+Two deterministic tests hold browser setup or the sign-in document, advance
+the clock by one second, and check the active signal and final receipt. The
+parent had no deadline armed during setup and left the navigation signal
+active after the timer fired. The corrected behavior drains an issued browser
+once in both cases and skips navigation if setup outlasts the deadline.
+All 42 focused checks pass on Node, Deno and Bun.
+
+```sh
+node --test --test-concurrency=1 js/tests/jobs-manual-login.test.js js/tests/jobs-manual-login-controls.test.js
+```
+
+[Before and after logs](data/manual-login-deadline.tar.gz) ·
+[File hashes](data/manual-login-deadline.tar.sha256.json).

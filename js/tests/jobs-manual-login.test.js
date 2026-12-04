@@ -445,6 +445,49 @@ test(
   }
 );
 
+for (const stage of ['launch', 'navigation']) {
+  test(
+    `manual login expires during pending ${stage}`,
+    { timeout: 5000 },
+    async (t) => {
+      const f = fixture(t);
+      const entered = deferred();
+      const release = deferred();
+      const hold = async ({ signal }) => {
+        entered.resolve(signal);
+        await release.promise;
+      };
+      if (stage === 'launch') {
+        f.beforeLaunch(hold);
+      } else {
+        f.beforeNavigation(hold);
+      }
+      const options = { ...input, durationMs: 1000 };
+      const opening = f.service['login-open'](options);
+      try {
+        const signal = await entered.promise;
+        const [timer] = f.timers.values();
+        assert.equal(timer?.duration, 1000);
+        f.advance(1000);
+        timer.callback();
+        assert.equal(signal.aborted, true);
+        assert.deepEqual(f.service['login-attention']().attention, []);
+      } finally {
+        release.resolve();
+        await Promise.allSettled([opening]);
+      }
+      const { login } = await opening;
+      assert.equal(login.state, 'expired');
+      assert.equal(login.active, false);
+      assert.equal(login.authentication, 'unverified');
+      assert.deepEqual(await f.service['login-open'](options), { login });
+      assert.equal(f.calls.navigations.length, stage === 'launch' ? 0 : 1);
+      assert.equal(f.calls.closes, 1);
+      assert.equal(f.timers.size, 0);
+    }
+  );
+}
+
 test(
   'manually closing the native login page drains its browser and releases ownership',
   { timeout: 5000 },

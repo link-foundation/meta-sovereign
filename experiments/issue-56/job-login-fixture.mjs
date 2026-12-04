@@ -48,7 +48,7 @@ export const jobLoginFixture = () => {
     availability: async () => ({ available: true }),
     openSession: async (input) => {
       calls.launches.push(input);
-      await launch?.();
+      await launch?.(input);
       pageClosed = false;
       return browser;
     },
