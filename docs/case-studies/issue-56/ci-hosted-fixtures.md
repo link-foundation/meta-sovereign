@@ -100,3 +100,22 @@ node --max-old-space-size=384 --test --test-concurrency=1 js/tests/browser-text-
 deno test --v8-flags=--max-old-space-size=384 --no-check -A js/tests/browser-text-admission.test.js js/tests/hh-web-ui.test.js js/tests/forms-document-identity.test.js js/tests/vacancy-search.test.js
 bun test --max-concurrency 1 js/tests/browser-text-admission.test.js js/tests/hh-web-ui.test.js js/tests/forms-document-identity.test.js js/tests/vacancy-search.test.js
 ```
+
+## Use a native Windows icon during packaging
+
+The Windows x64 desktop build on `fa3a36d1` reached Electron Builder's
+icon conversion, then exited after GitHub returned 504 for `icons@1.2.3`.
+The Windows arm64, macOS and both Linux jobs in that run passed. The log shows
+the converter request, its retry stack and the failed build step. [Windows x64 build step](https://github.com/link-foundation/meta-sovereign/actions/runs/47422785978/job/145361677424#step:10:1).
+
+The icon renderer now saves seven raster sizes from the existing SVG into a
+native ICO. The Windows configuration selects that tracked file, so Electron
+Builder can use it without downloading a PNG-to-ICO converter. The installed
+Electron Builder resolver returns the checked-in ICO directly, and its Windows
+resource editor accepts all seven sizes. The focused packaging regression fails
+on the previous configuration and passes with the ICO. The full packaged
+Windows launch still depends on the hosted smoke test.
+
+```sh
+node --test --test-concurrency=1 --test-name-pattern='native Windows icon' js/tests/mobile-electron-packaging.test.js
+```

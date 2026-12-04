@@ -107,6 +107,7 @@ module.exports = {
   },
   win: {
     fileOptions: sqlitePrebuilds('win32'),
+    icon: path.join(ROOT, 'desktop', 'icon.ico'),
     // Windows artifacts already ship unsigned (no Authenticode publisher).
     // Keep that channel explicit under v27's fail-closed signing policy.
     verifyUpdateCodeSignature: false,

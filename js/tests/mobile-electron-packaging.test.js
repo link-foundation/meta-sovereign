@@ -10,6 +10,30 @@ const ok = () => ({
 const fail = () => ({ ok: false, json: async () => ({}) });
 
 describe('mobile and Electron packaging', () => {
+  it('ships a native Windows icon without a build-time conversion download', async () => {
+    const { default: config } =
+      await import('../../desktop/electron-builder.config.cjs');
+    expect(config.win.icon).toBe(path.resolve('desktop', 'icon.ico'));
+    const ico = await fs.readFile(config.win.icon);
+    expect([...ico.subarray(0, 4)]).toEqual([0, 0, 1, 0]);
+    const count = ico.readUInt16LE(4);
+    const sizes = [];
+    let payloadOffset = 6 + count * 16;
+    for (let index = 0; index < count; index++) {
+      const entry = 6 + index * 16;
+      const size = ico[entry] || 256;
+      const sizeInBytes = ico.readUInt32LE(entry + 8);
+      expect(ico.readUInt32LE(entry + 12)).toBe(payloadOffset);
+      expect(ico.readUInt32BE(payloadOffset)).toBe(0x89504e47);
+      expect(ico.readUInt32BE(payloadOffset + 16)).toBe(size);
+      expect(ico.readUInt32BE(payloadOffset + 20)).toBe(size);
+      payloadOffset += sizeInBytes;
+      sizes.push(size);
+    }
+    expect(payloadOffset).toBe(ico.length);
+    expect(sizes).toEqual([16, 24, 32, 48, 64, 128, 256]);
+  });
+
   it('uses WebView-provided LAN candidates in server discovery', async () => {
     const previous = globalThis.metaSovereignShell;
     globalThis.metaSovereignShell = {
