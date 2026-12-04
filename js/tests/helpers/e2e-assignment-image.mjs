@@ -70,6 +70,8 @@ const verifyImage = async (
   const url = new URL(`/assignment-linked-${format}`, fixture.url).href;
   const sourceUrl = new URL(`/${format}-source-redirect`, fixture.url).href;
   const resolved = new URL(path, fixture.url).href;
+  const publicationCalls = publication.state.calls.length;
+  const submissions = fixture.submits;
   await openFormPlan(page, url, 'qa-profile:forms-fixture');
   const owner = owned.at(-1);
   const control = page.locator(
@@ -198,8 +200,13 @@ const verifyImage = async (
       'image review fits the viewport'
     );
     assert(
-      fixture.submits === 0 && !publication.state.calls.includes('create'),
-      'no repository creation or employer submissions'
+      fixture.submits === submissions &&
+        !publication.state.calls
+          .slice(publicationCalls)
+          .some((call) =>
+            ['create', 'seed', 'create-issue', 'update-issue'].includes(call)
+          ),
+      'image review adds no repository writes or employer submissions'
     );
     assert(
       sourceReads.length === reads + 4 &&

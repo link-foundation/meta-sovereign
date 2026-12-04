@@ -1,3 +1,17 @@
+### December 4 Windows and Forms hosted failures
+
+- [x] Match the four failed jobs to `bfe7756a` and preserve their logs. Reproduce
+      initial rolling archive readiness with one bounded delay, stage the
+      fixture's release, and pass the rolling checks in all three runtimes.
+- [x] Run only the registered visual scenarios in the shared Forms entry point.
+      Preserve the publication-before-PNG sequence and move linked-document
+      scenarios into their own group, keeping the existing deadlines.
+- [x] Record all six focused browser replays. See
+      [the Forms investigation](ci-rolling-and-forms-followup.md).
+- [ ] Inspect the successor SHA's hosted checks and PR reviews.
+- [ ] Continue the [remaining issue criteria](reference-feature-inventory.md),
+      including [workplace Save verification](cv-created-workplace.md).
+
 ### December 4 vacancy aliases from verified workplace evidence (HH19 and HH20)
 
 - [x] Reproduce the missing About draft when a verified workplace mentions the canonical technology and the vacancy uses a recognized spelling.

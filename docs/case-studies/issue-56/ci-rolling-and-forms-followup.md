@@ -1,0 +1,39 @@
+# Hosted Forms assignment check isolation
+
+Two browser jobs at `bfe7756a` reached the PNG review after an earlier scenario
+intentionally created a fixture repository. PNG review asserted that the shared
+fixture had never created a repository, so the earlier operation failed the later
+check. The corrected test records the starting counters and verifies that image
+review adds zero repository writes and zero employer submissions. The full
+assignment group still runs publication and PNG review in order. [Chromium shard 7 log](https://github.com/link-foundation/meta-sovereign/actions/runs/47249473130/job/144763929574)
+· [WebKit shard 7 log](https://github.com/link-foundation/meta-sovereign/actions/runs/47249473130/job/144763930245)
+
+The Chromium visual-instructions lane unexpectedly ran broad Forms review and
+source-graph scenarios before reaching the JPEG. Its elapsed time reached the
+existing 180-second browser check deadline. The runner used a separate list to
+choose which scripts received `FORMS_GROUP`. The new visual-instructions entry
+was present in the browser registry and absent from that list. The runner now
+passes the registered check name to its shared Forms entry point, so the visual
+job runs JPEG and PDF scan review. The group deadline and the separately
+registered source-graph coverage remain intact. [Chromium shard 2 log](https://github.com/link-foundation/meta-sovereign/actions/runs/47249473130/job/144763929656)
+
+The focused local replay of the original assignment group also reached its
+180-second bound after ten completed scenarios. Linked text, Markdown, PDF,
+plain attachment and DOCX checks now have a separate group. The assignment
+group retains the ordered publication and PNG review scenario that exercises
+the counter regression. All three groups remain mandatory for both engines.
+
+Run a registry entry in isolation through the hosted runner. The check count
+is calculated from the current registry.
+
+```sh
+check=forms-assignment-visual-instructions
+E2E_SHARD=$(env -u NODE_OPTIONS node -p 'const checks = require("./js/scripts/browser-checks.json"); `${checks.indexOf(process.argv[1]) + 1}/${checks.length}`' "$check")
+export E2E_SHARD
+RUN_BROWSER_E2E=1 E2E_BROWSER=chromium node js/scripts/run-browser-checks.mjs
+```
+
+All three registry entries passed in Chromium and WebKit. Each selected check
+finished between 74 and 113 seconds. The mandatory browser registry contract
+also passed. [Run evidence](data/ci-forms-isolation.tar.gz)
+· [File hashes](data/ci-forms-isolation.tar.sha256.json)

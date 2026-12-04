@@ -312,6 +312,7 @@ test('inbox history and form inspection run in both mandatory browser lanes', ()
     'forms-assignment',
     'forms-assignment-source-graph',
     'forms-assignment-visual-instructions',
+    'forms-assignment-linked-instructions',
   ]) {
     assert.ok(checks.includes(group));
     assert.match(scripts[`test:e2e:${group}`], /e2e-forms-reader-browser/);
