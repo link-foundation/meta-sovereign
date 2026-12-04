@@ -7,7 +7,10 @@ import { verifyCvWorkplaceFields } from './helpers/e2e-cv-workplace-fields.mjs';
 import { verifyCvWorkplaceOpening } from './helpers/e2e-cv-workplace-open.mjs';
 import { verifyCvWorkplaceCopy } from './helpers/e2e-cv-workplace-copy.mjs';
 import { verifyCvWorkplaceAdd } from './helpers/e2e-cv-workplace-add.mjs';
-import { verifyCvWorkplaceDraftProtection } from './helpers/e2e-cv-workplace-draft.mjs';
+import {
+  verifyCvDedicatedDraftProtection,
+  verifyCvWorkplaceDraftProtection,
+} from './helpers/e2e-cv-workplace-draft.mjs';
 
 await runBrowserScenarios('cv-prepare', [
   verifyCvPreparation,
@@ -17,6 +20,7 @@ await runBrowserScenarios('cv-prepare', [
   verifyCvWorkplaceMembership,
   verifyCvWorkplaceOpening,
   verifyCvWorkplaceDraftProtection,
+  verifyCvDedicatedDraftProtection,
   verifyCvWorkplaceCopy,
   verifyCvWorkplaceAdd,
 ]);

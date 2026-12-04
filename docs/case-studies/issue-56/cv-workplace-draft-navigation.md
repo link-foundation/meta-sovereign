@@ -44,5 +44,25 @@ logs a missing fixture favicon and one cache write error on reload.
 
 [Focused runs and source hashes](data/cv-workplace-draft-navigation.tar.gz)
 · [File manifest](data/cv-workplace-draft-navigation.tar.sha256.json).
-HH16 still requires authenticated HeadHunter evidence and guards for other
-native navigation paths.
+
+## Dedicated experience and alias profiles
+
+The Experience, Alias Editor and Alias Export jobs also inspect an existing tab
+before navigating. On their parent commit, `221589d3`, a contact form on the
+overview passed their narrower check, and the first job reached its callback in
+a different native document. These profiles now share the editable-control
+selectors with workplace preparation. Their sign-in and challenge screens keep
+the manual sign-in flow.
+
+```sh
+RUN_BROWSER_E2E=1 node experiments/issue-56/cv-workplace-draft-browser.mjs --dedicated
+```
+
+In Chromium and WebKit, all three jobs return `jobs-cv-draft`, detach their own
+controller and leave the original Phone input and URL in place. The normal
+resume export still captures both requested snapshots. HH16 still requires
+authenticated HeadHunter evidence and coverage of the remaining native
+navigation paths.
+
+[Focused runs and source hashes](data/cv-dedicated-draft-navigation.tar.gz)
+· [File manifest](data/cv-dedicated-draft-navigation.tar.sha256.json).

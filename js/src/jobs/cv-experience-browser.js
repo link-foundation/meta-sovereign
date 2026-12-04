@@ -13,10 +13,11 @@ import { cvPrepareFailure, HH_ALIAS_EDITOR_SLOT } from './cv-prepare-record.js';
 import { traceCvWatch } from './cv-watch-trace.js';
 import { HH_EXPERIENCE_SLOT } from '../cv/experience-hh-workplace-receipt.js';
 import { HH_RESUMES_URL } from './resume-list.js';
+import { cvDraftSelectors } from './cv-watch-document.js';
 
 const HH_ORIGIN = 'https://hh.ru';
 
-const readHhExperiencePage = () => {
+const readHhExperiencePage = (draft) => {
   const doc = globalThis.document;
   const visible = (selector) =>
     [...doc.querySelectorAll(selector)].some(
@@ -25,17 +26,20 @@ const readHhExperiencePage = () => {
         !node.closest('[hidden],[inert],[aria-hidden="true"]') &&
         globalThis.getComputedStyle(node).visibility === 'visible'
     );
+  const challenge = visible(
+    'input[name*="captcha"],.smart-captcha,[data-smartcaptcha],.g-recaptcha,.h-captcha,.cf-turnstile'
+  );
+  const login =
+    visible('[data-qa="account-login-form"]') ||
+    /^\/account\/login\/?$/u.test(globalThis.location.pathname);
   return {
     ready: doc.readyState !== 'loading',
     draft: Boolean(
-      doc.querySelector(
-        'input[name="position"],input[name="company"],textarea[data-qa="resume-editor-about"],[data-qa="resume-partial-edit-save"],[data-qa="profile-layout-save-button"]'
-      )
+      doc.querySelector(draft.known) ||
+      (!challenge && !login && visible(draft.editable))
     ),
     dialog: visible('[role="dialog"],dialog[open]'),
-    challenge: visible(
-      'input[name*="captcha"],.smart-captcha,[data-smartcaptcha],.g-recaptcha,.h-captcha,.cf-turnstile'
-    ),
+    challenge,
     signedOut: visible('a[data-qa="login"],[data-qa="account-login-form"]'),
     signedIn: Boolean(
       doc.querySelector(
@@ -81,7 +85,7 @@ const idleSlot = async ({ page }, check) => {
   if (state.blank) {
     return state;
   }
-  const document = await page.evaluate(readHhExperiencePage);
+  const document = await page.evaluate(readHhExperiencePage, cvDraftSelectors);
   check();
   if (
     page.url() !== url ||
@@ -106,7 +110,10 @@ const seedHhExperience = async ({ page, attach, check }) => {
     check();
     const { page: sourcePage } = existing;
     const url = sourcePage.url();
-    const state = await sourcePage.evaluate(readHhExperiencePage);
+    const state = await sourcePage.evaluate(
+      readHhExperiencePage,
+      cvDraftSelectors
+    );
     if (!state.signedIn || state.signedOut || state.challenge) {
       return false;
     }

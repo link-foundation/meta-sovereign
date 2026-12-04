@@ -401,3 +401,24 @@ export const observeCvEditorDocument = (
   };
   return inspectEditor();
 };
+/** Also used when checking a native CV page before leaving it. */
+export const cvDraftSelectors = {
+  known: [
+    'input[name="position"]',
+    'input[name="company"]',
+    'textarea[data-qa="resume-editor-about"]',
+    '[data-qa="resume-partial-edit-save"]',
+    '[data-qa="profile-layout-save-button"]',
+  ].join(','),
+  editable: [
+    'main form input:not([type="hidden"],[type="search"],[type="button"],[type="submit"],[type="reset"],[type="image"])',
+    'main form select',
+    'main textarea',
+    'main [contenteditable]:not([contenteditable="false"])',
+  ]
+    .map(
+      (selector) =>
+        `${selector}:not(:disabled,[readonly],[aria-readonly="true"])`
+    )
+    .join(','),
+};

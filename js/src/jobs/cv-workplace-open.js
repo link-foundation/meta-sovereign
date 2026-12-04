@@ -3,6 +3,7 @@ import { cvWatchUrl } from './cv-watch-browser.js';
 import { cvPrepareFailure } from './cv-prepare-record.js';
 import { traceCvWatch } from './cv-watch-trace.js';
 import { cvWorkplaceCreatesRecord } from './cv-workplace-membership.js';
+import { cvDraftSelectors } from './cv-watch-document.js';
 
 export const cvWorkplaceEditorUrl = (value, recordId, hash) => {
   let url;
@@ -26,25 +27,15 @@ export const cvWorkplaceEditorUrl = (value, recordId, hash) => {
 };
 
 /** Bounded list inspection. Never click, navigate, hide or clear an owner draft. */
-export const readCvWorkplaceNavigation = ({ recordId, job, hash }) => {
+export const readCvWorkplaceNavigation = ({ recordId, job, hash, draft }) => {
   const doc = globalThis.document;
   const visible = (node) =>
     node.getClientRects().length &&
     !node.closest('[hidden],[inert],[aria-hidden="true"]') &&
     globalThis.getComputedStyle(node).visibility !== 'hidden';
   const open = Boolean(
-    doc.querySelector(
-      'input[name="position"],input[name="company"],textarea[data-qa="resume-editor-about"],[data-qa="resume-partial-edit-save"],[data-qa="profile-layout-save-button"]'
-    ) ||
-    [
-      ...doc.querySelectorAll(
-        'main form input:not([type="hidden"],[type="search"],[type="button"],[type="submit"],[type="reset"],[type="image"]),main form select,main textarea,main [contenteditable]:not([contenteditable="false"])'
-      ),
-    ].some(
-      (node) =>
-        visible(node) &&
-        !node.matches(':disabled,[readonly],[aria-readonly="true"]')
-    )
+    doc.querySelector(draft.known) ||
+    [...doc.querySelectorAll(draft.editable)].some(visible)
   );
   const challenge = Boolean(
     doc.querySelector(
@@ -191,7 +182,7 @@ export const openNativeCvWorkplace = async ({
     }
     const state = await commander.evaluate({
       fn: readCvWorkplaceNavigation,
-      args: [{ recordId, job, hash: change.hash }],
+      args: [{ recordId, job, hash: change.hash, draft: cvDraftSelectors }],
     });
     check();
     if (
