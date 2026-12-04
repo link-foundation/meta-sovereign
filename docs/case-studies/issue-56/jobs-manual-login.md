@@ -143,3 +143,37 @@ HH01 remains **unfinished**. The complete pinned workflow, native desktop
 notification actions and authenticated provider acceptance still require evidence.
 The issue inventory remains 88 verified and 30 unfinished. PR57 remains draft
 and unmerged.
+
+## Identify why the sign-in window ended
+
+The previous owner watched only the page close event. A renderer crash left
+attention active until another event arrived. A browser connection loss that
+closed the page first was recorded as an ordinary close. The owner now clears
+attention immediately and records a distinct crash or disconnection receipt.
+A plain page close has a 100 millisecond interval to receive a more specific
+connection event. Every terminal receipt leaves authentication unverified.
+
+Two focused tests reproduce the failure on `d8aaf701` and pass after the change.
+The 35 focused checks pass on Node, Deno and Bun, including both Lino encodings
+and four UI locales. An owned headed Chrome fixture verifies ordinary page
+closure, an actual renderer crash and actual Playwright transport disconnection.
+The fixture serves the sign-in page locally and records zero provider submissions.
+
+```sh
+node --test --test-concurrency=1 js/tests/jobs-manual-login.test.js \
+  js/tests/jobs-manual-login-controls.test.js
+ulimit -c 0
+HH_LOGIN_TERMINATION_CHECK=1 xvfb-run -a node experiments/issue-56/job-login-headed-native.mjs
+```
+
+At a 390-pixel viewport, Playwright MCP verified that a refreshed crash receipt
+names the crash, keeps authentication unverified and lets the owner reopen the
+sign-in window. The fixture recorded zero page exceptions. Its console showed
+a missing favicon and a closed event stream during fixture shutdown.
+
+| Previous receipt                                                                                            | Crash receipt                                                                                              |
+| ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| ![Generic closed receipt on a phone](../../screenshots/issue-56-jobs-login/renderer-crash-before-phone.png) | ![Renderer crash receipt on a phone](../../screenshots/issue-56-jobs-login/renderer-crash-after-phone.png) |
+
+[Parent failures, native and browser evidence](data/manual-login-browser-exit.tar.gz) ·
+[File hashes](data/manual-login-browser-exit.tar.sha256.json).

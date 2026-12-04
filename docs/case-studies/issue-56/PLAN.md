@@ -2457,3 +2457,9 @@ Native profile persistence follow-up:
 The hosted Chromium failure showed a checked box after the selected résumé
 language changed. The confirmation now follows the rendered search settings.
 See the [failure and focused browser verification](latest-resume-discovery.md#reset-the-batch-confirmation-with-the-search-settings).
+
+### Record why the HeadHunter sign-in window ended (HH01)
+
+The manual login owner now distinguishes a renderer crash and loss of its browser
+connection from an ordinary page close. The focused tests and headed Chrome
+fixture exercise the event ordering and cleanup. See the [verification](jobs-manual-login.md#identify-why-the-sign-in-window-ended).

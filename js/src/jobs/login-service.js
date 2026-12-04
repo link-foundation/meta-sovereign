@@ -11,6 +11,7 @@ import {
 } from './login-record.js';
 
 const owners = new WeakMap();
+const PAGE_CLOSE_GRACE_MS = 100;
 export const jobLoginOwned = (store) => owners.has(store);
 const traceLogin = (state) => {
   if (process.env.MS_JOBS_BROWSER_DEBUG === '1') {
@@ -74,6 +75,7 @@ class JobLogin {
       this.stopped ||
       this.closing ||
       this.finishing ||
+      current.terminalEvent ||
       current.browserClosed ||
       current.browser.page.isClosed?.() ||
       Date.parse(current.notice.expiresAt) <= this.now()
@@ -240,18 +242,53 @@ class JobLogin {
     }
   }
   arm(expiresAt) {
-    const identity = loginIdentity(this.current.record);
-    const close = (state) => {
-      void this.close(identity, state).catch(() => this.trace('close-failed'));
+    const current = this.current;
+    const { page, context } = current.browser;
+    const connection = context?.browser?.() ?? context;
+    const identity = loginIdentity(current.record);
+    const settle = () => {
+      void this.close(identity, current.terminalEvent).catch(() =>
+        this.trace('close-failed')
+      );
     };
-    this.current.onClose = () => close('closed');
-    this.current.browser.page.once('close', this.current.onClose);
+    const close = (state) => {
+      if (
+        (current.terminalEvent &&
+          (current.terminalEvent !== 'closed' || state === 'closed')) ||
+        this.closing ||
+        this.finishing
+      ) {
+        return;
+      }
+      current.terminalEvent = state;
+      if (state === 'closed') {
+        // Playwright may emit page close before reporting browser disconnection.
+        current.pageCloseTimer = globalThis.setTimeout(
+          settle,
+          PAGE_CLOSE_GRACE_MS
+        );
+        current.pageCloseTimer.unref?.();
+      } else {
+        globalThis.clearTimeout(current.pageCloseTimer);
+        settle();
+      }
+    };
+    current.terminalListeners = [
+      [page, 'close', () => close('closed')],
+      [page, 'crash', () => close('crashed')],
+      [connection, 'disconnected', () => close('disconnected')],
+    ];
+    for (const [source, event, listener] of current.terminalListeners) {
+      source?.once?.(event, listener);
+    }
     this.timer = this.setTimer(
       () => close('expired'),
       Math.max(1, expiresAt - this.now())
     );
     this.timer.unref?.();
-    if (this.current.browser.page.isClosed?.()) {
+    if (connection?.isConnected?.() === false) {
+      close('disconnected');
+    } else if (page.isClosed?.()) {
       close('closed');
     }
   }
@@ -271,8 +308,9 @@ class JobLogin {
       return;
     }
     this.clearTimer(this.timer);
-    if (current.onClose) {
-      current.browser.page.off('close', current.onClose);
+    globalThis.clearTimeout(current.pageCloseTimer);
+    for (const [source, event, listener] of current.terminalListeners ?? []) {
+      source?.off?.(event, listener);
     }
     try {
       if (!current.browserClosed) {

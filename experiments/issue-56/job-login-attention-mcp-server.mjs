@@ -24,6 +24,14 @@ try {
         JSON.stringify({ privateAccess, focuses: fixture.records[0].focuses })
       );
     }
+    if (line.trim() === 'crash') {
+      const [owner] = fixture.providerPages;
+      owner.emit('crash');
+      if (!owner.isClosed()) {
+        await owner.close().catch(() => {});
+      }
+      console.log(JSON.stringify({ crashReported: true }));
+    }
   }
 } finally {
   terminal.close();

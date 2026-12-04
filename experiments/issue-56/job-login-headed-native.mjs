@@ -13,6 +13,7 @@ const store = createMemoryStore();
 const launches = [],
   requests = [];
 let session;
+let detach;
 const input = { browserSlot: 'manual', requestId: 'first', durationMs: 60000 };
 const service = createVacancyService({
   store,
@@ -24,9 +25,13 @@ const service = createVacancyService({
       process.env.E2E_EXECUTABLE_PATH ?? '/opt/google/chrome/chrome',
       launches,
       [
+        '--disable-breakpad',
         '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost',
         '--proxy-server=direct://',
-      ]
+      ],
+      (browser) => {
+        detach = browser.detach;
+      }
     );
     await session.page.context().route('**/*', async (route) => {
       const request = route.request();
@@ -50,6 +55,20 @@ const service = createVacancyService({
     return session;
   },
 });
+const waitForEnd = async (request, state) => {
+  let status;
+  for (let i = 0; i < 100; i++) {
+    status = await service['login-status'](request);
+    if (status.login?.state === state) {
+      break;
+    }
+    await delay(20);
+  }
+  assert.equal(status.login.state, state);
+  assert.equal(status.login.authentication, 'unverified');
+  assert.deepEqual(service['login-attention']().attention, []);
+  session = null;
+};
 try {
   assert.equal(
     (await service['login-open'](input)).login.state,
@@ -88,17 +107,9 @@ try {
       (launch) => launch.headless === false && launch.keepSessionCookies
     )
   );
+  await session.page.context().newPage();
   await session.page.close();
-  let status;
-  for (let i = 0; i < 100; i++) {
-    status = await service['login-status'](second);
-    if (status.login?.state === 'closed') {
-      break;
-    }
-    await delay(20);
-  }
-  assert.equal(status.login.state, 'closed');
-  session = null;
+  await waitForEnd(second, 'closed');
   console.log(
     '[jobs-login-headed]',
     JSON.stringify({
@@ -111,6 +122,24 @@ try {
       liveProvider: false,
     })
   );
+  if (process.env.HH_LOGIN_TERMINATION_CHECK === '1') {
+    const crash = { ...input, requestId: 'crash' };
+    await service['login-open'](crash);
+    const cdp = await session.page.context().newCDPSession(session.page);
+    const crashed = session.page.waitForEvent('crash', { timeout: 5000 });
+    void cdp.send('Page.crash').catch(() => {});
+    await crashed;
+    await waitForEnd(crash, 'crashed');
+    const disconnect = { ...input, requestId: 'disconnect' };
+    await service['login-open'](disconnect);
+    await detach();
+    await waitForEnd(disconnect, 'disconnected');
+    console.log('[jobs-login-headed-termination]', {
+      launches: launches.length,
+      states: ['closed', 'crashed', 'disconnected'],
+      providerSubmissions: 0,
+    });
+  }
 } finally {
   try {
     await service.stop();

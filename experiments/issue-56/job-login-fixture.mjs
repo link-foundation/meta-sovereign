@@ -11,6 +11,7 @@ export const jobLoginInput = (extra = {}) => ({
 export const jobLoginFixture = () => {
   const store = createMemoryStore();
   const page = new EventEmitter();
+  const context = new EventEmitter();
   const calls = {
     launches: [],
     navigations: [],
@@ -28,6 +29,7 @@ export const jobLoginFixture = () => {
   let launch, navigation, closing;
   const browser = {
     page,
+    context,
     commander: {
       goto: async (options) => {
         calls.navigations.push(options);
@@ -65,6 +67,7 @@ export const jobLoginFixture = () => {
   return {
     store,
     page,
+    context,
     options,
     service,
     calls,

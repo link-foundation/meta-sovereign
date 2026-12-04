@@ -42,6 +42,8 @@ const states = [
   'browser-open',
   'close-failed',
   'closed',
+  'crashed',
+  'disconnected',
   'expired',
   'cancelled',
   'failed',

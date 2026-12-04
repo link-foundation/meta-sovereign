@@ -8,7 +8,8 @@ export const openJobProbeBrowser = (
   options,
   executablePath,
   launches,
-  args = []
+  args = [],
+  onLaunch
 ) => {
   assert(options.profileDir);
   return openBrowserSession({
@@ -28,6 +29,7 @@ export const openJobProbeBrowser = (
             headless: launch.headless,
             keepSessionCookies: browser.keepSessionCookies,
           });
+          onLaunch?.(browser);
           return browser;
         },
       }),

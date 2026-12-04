@@ -16,6 +16,38 @@ const fixture = (t) => {
 const input = jobLoginInput();
 const deferred = () => Promise.withResolvers();
 
+for (const state of ['crashed', 'disconnected']) {
+  test(
+    `manual login preserves the browser ${state} event when both browser and page report closure`,
+    { timeout: 5000 },
+    async (t) => {
+      const f = fixture(t);
+      await f.service['login-open'](input);
+      if (state === 'disconnected') {
+        f.closeNativePage();
+      }
+      if (state === 'crashed') {
+        f.page.emit('crash');
+      } else {
+        f.context.emit('disconnected');
+      }
+      assert.deepEqual(f.service['login-attention']().attention, []);
+      if (state === 'crashed') {
+        f.closeNativePage();
+      }
+      const result = await f.wait(state);
+      assert.equal(result.login.active, false);
+      assert.equal(result.login.authentication, 'unverified');
+      assert.deepEqual(await f.service['login-open'](input), result);
+      assert.equal(f.calls.launches.length, 1);
+      assert.equal(f.calls.closes, 1);
+      assert.equal(f.page.listenerCount('close'), 0);
+      assert.equal(f.page.listenerCount('crash'), 0);
+      assert.equal(f.context.listenerCount('disconnected'), 0);
+    }
+  );
+}
+
 test(
   'manual HH login opens only the fixed visible page in the shared workspace slot',
   { timeout: 5000 },

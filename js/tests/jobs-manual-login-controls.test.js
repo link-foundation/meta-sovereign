@@ -80,6 +80,14 @@ for (const type of [LINO_TEXT, LINO_BINARY]) {
           );
           assert.equal(f.calls.launches.length, 1);
           assert.equal(f.calls.closes, 1);
+          const disconnected = { ...input, requestId: 'native-disconnect' };
+          await api.vacancyLoginOpen(disconnected);
+          f.context.emit('disconnected');
+          const receipt = await f.wait('disconnected', disconnected);
+          assert.deepEqual(await api.vacancyLoginStatus(disconnected), receipt);
+          assert.deepEqual(await api.vacancyLoginOpen(disconnected), receipt);
+          assert.equal(f.calls.launches.length, 2);
+          assert.equal(f.calls.closes, 2);
         },
         { store: f.store, service: f.options }
       );
@@ -380,6 +388,12 @@ for (const locale of ['en', 'ru', 'zh', 'hi']) {
         failure,
         /disabled="" data-job-login-action="close"/u
       );
+      for (const state of ['crashed', 'disconnected']) {
+        const ended = render({ receipt: { login: { state, active: false } } });
+        assert.ok(ended.includes(translate(locale, `jobLogin.${state}`)));
+        assert.doesNotMatch(ended, /jobLogin\.[a-z]/u);
+        assert.doesNotMatch(ended, /disabled="" data-job-login-action="open"/u);
+      }
     }
   );
 }

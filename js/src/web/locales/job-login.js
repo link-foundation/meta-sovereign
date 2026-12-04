@@ -14,6 +14,9 @@ const entries = {
     'close-failed':
       'Browser closure is unconfirmed. The slot remains reserved; close it again.',
     closed: 'The sign-in browser is closed. Authentication remains unverified.',
+    crashed: 'The sign-in tab crashed. Authentication remains unverified.',
+    disconnected:
+      'The connection to the sign-in browser ended. Authentication remains unverified.',
     expired: 'The sign-in window expired and closed.',
     cancelled: 'The sign-in browser was stopped.',
     failed: 'The sign-in browser could not open.',
@@ -43,6 +46,9 @@ const entries = {
     'close-failed':
       'Закрытие не подтверждено. Слот остаётся занят; повторите закрытие.',
     closed: 'Браузер входа закрыт. Авторизация остаётся непроверенной.',
+    crashed: 'Вкладка входа завершилась с ошибкой. Авторизация не проверена.',
+    disconnected:
+      'Связь с браузером входа прервалась. Авторизация не проверена.',
     expired: 'Время входа истекло, окно закрыто.',
     cancelled: 'Браузер входа остановлен.',
     failed: 'Не удалось открыть браузер входа.',
@@ -67,6 +73,8 @@ const entries = {
     'browser-open': '浏览器已打开，可手动登录。身份验证尚未确认。',
     'close-failed': '尚未确认浏览器已关闭。槽位仍被保留，请再次关闭。',
     closed: '登录浏览器已关闭。身份验证仍未确认。',
+    crashed: '登录标签页已崩溃。身份验证仍未确认。',
+    disconnected: '与登录浏览器的连接已断开。身份验证仍未确认。',
     expired: '登录窗口已到期并关闭。',
     cancelled: '登录浏览器已停止。',
     failed: '无法打开登录浏览器。',
@@ -92,6 +100,9 @@ const entries = {
     'close-failed':
       'ब्राउज़र बंद होने की पुष्टि नहीं हुई। स्लॉट आरक्षित है; फिर बंद करें।',
     closed: 'साइन-इन ब्राउज़र बंद है। प्रमाणीकरण अभी अपुष्ट है।',
+    crashed: 'साइन-इन टैब क्रैश हो गया। प्रमाणीकरण अभी अपुष्ट है।',
+    disconnected:
+      'साइन-इन ब्राउज़र से कनेक्शन टूट गया है। प्रमाणीकरण अभी अपुष्ट है।',
     expired: 'साइन-इन की अवधि पूरी हुई और विंडो बंद हो गई।',
     cancelled: 'साइन-इन ब्राउज़र रोक दिया गया।',
     failed: 'साइन-इन ब्राउज़र नहीं खुल सका।',
