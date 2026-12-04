@@ -3,6 +3,13 @@ import { deferredQuestionsLocale } from './deferred-questions.js';
 import { ruDiscovery } from './ru-discovery.js';
 import { ruApplication } from './ru-application.js';
 export const ruVacancy = {
+  'vacancy.keepBrowserOpen': 'Оставить браузер поиска открытым',
+  'vacancy.singleTab': 'Закрывать лишние вкладки поиска при повторном запуске',
+  'vacancy.browserIdleTimeout': 'Время простоя (минуты)',
+  'vacancy.browserRetained':
+    'После последнего поиска слот {slot} остался открытым. Время простоя — {minutes} мин.',
+  'vacancy.browserInUse':
+    'Вернитесь в браузере на страницу поиска HeadHunter или выберите другой слот.',
   'vacancy.appliedAt': 'Отклик подтверждён на HH: {date}',
   ...deferredQuestionsLocale('ru'),
   'vacancySkip.clear-vacancy_unavailable':

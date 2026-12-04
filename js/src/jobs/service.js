@@ -10,6 +10,7 @@ import {
   hhSearchUrl,
   jobsBrowserOptions,
   jobsFailure,
+  jobsSearchBrowserOptions,
 } from './options.js';
 import { createVacancySearchReader } from './read-search.js';
 import { createResumeListReader } from './read-resumes.js';
@@ -398,7 +399,7 @@ const createVacancySearch =
   ({ store, run, readSearch, applications }) =>
   (input) => {
     const url = hhSearchUrl(input);
-    const options = jobsBrowserOptions(input);
+    const options = jobsSearchBrowserOptions(input);
     vacancySelectionOptions(input);
     return run(async (signal) => {
       const result = await readSearch(url, { ...options, signal });
@@ -423,6 +424,7 @@ const discoveryRun = (run, applications) => (work) =>
 const vacancyCapabilities = (browser) => ({
   ...browser,
   search: browser.available === true,
+  searchBrowserRetention: browser.available === true,
   manualLogin: browser.available === true,
   manualLoginAttention: true,
   discovery: browser.available === true,

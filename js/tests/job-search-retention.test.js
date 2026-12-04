@@ -1,0 +1,249 @@
+import assert from 'node:assert/strict';
+import { mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import { createVacancyCommands } from '../src/cli/vacancy-commands.js';
+import { parseArgs } from '../src/cli/lino-args.js';
+import { openJobBrowserSlot } from '../src/jobs/browser-slot-owner.js';
+import { hhSearchUrl, jobsSearchBrowserOptions } from '../src/jobs/options.js';
+import { createMemoryStore } from '../src/storage/universal.js';
+import { decodeWire, LINO_BINARY, LINO_TEXT } from '../src/transport/lino.js';
+import {
+  foregroundVacancySearchInput,
+  vacancySearchInput,
+} from '../src/web/vacancy-search-input.js';
+import { createVacancyApi } from '../src/web/vacancy-api.js';
+import { withRoutes, wirePost } from './helpers/vacancy-routes.mjs';
+import {
+  fakeVacancySession,
+  gate,
+  searchFixture,
+} from '../../experiments/issue-56/vacancy-fixture.mjs';
+
+const url = 'https://hh.ru/search/vacancy';
+const keep = { keepBrowserOpen: true, browserIdleTimeout: 7, singleTab: false };
+const tempDir = async (t) => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), 'search-retention-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  return directory;
+};
+
+const opener = (calls) => async (options) => {
+  calls.push({ persistent: options.persistent, idleMs: options.idleMs });
+  let destination;
+  const session = fakeVacancySession();
+  session.commander.goto = async ({ url: value }) => {
+    destination = value;
+    return { navigated: true, verified: true, status: 'ready' };
+  };
+  session.commander.evaluate = async () => searchFixture(destination);
+  session.policy = { headless: false };
+  session.detach = async () => calls.push('detach');
+  session.close = async () => calls.push('close');
+  return session;
+};
+
+test('foreground CLI retention is opt-in and accepts a typed idle limit', async (t) => {
+  const calls = [];
+  const output = [];
+  const storeDir = await tempDir(t);
+  const commands = createVacancyCommands({
+    openStore: async () => createMemoryStore(),
+    openSession: opener(calls),
+  });
+  const run = (flags) =>
+    commands['vacancies-search'](
+      parseArgs([`--store=${storeDir}`, ...flags]),
+      (value) => output.push(decodeWire(value))
+    );
+  assert.equal(await run([]), 0);
+  assert.equal(
+    await run([
+      '--keep-browser-open',
+      '--browser-idle-timeout=7',
+      '--no-single-tab',
+    ]),
+    0
+  );
+  assert.deepEqual(calls, [
+    { persistent: undefined, idleMs: undefined },
+    'close',
+    { persistent: true, idleMs: 420000 },
+    'detach',
+  ]);
+  assert.equal(output[0].browser, undefined);
+  assert.deepEqual(output[1].browser, {
+    state: 'retained',
+    slot: 'jobs',
+    idleTimeoutMs: 420000,
+    headless: false,
+  });
+});
+
+for (const media of [LINO_TEXT, LINO_BINARY]) {
+  test(`foreground browser retention crosses ${media}`, async (t) => {
+    const calls = [];
+    const storeDir = await tempDir(t);
+    await withRoutes(
+      async (base) => {
+        const answer = await wirePost(base, 'search', { url, ...keep }, media);
+        assert.equal(answer.status, 200);
+        assert.equal(answer.value.browser.state, 'retained');
+        assert.equal(answer.value.browser.idleTimeoutMs, 420000);
+        const denied = await wirePost(
+          base,
+          'search',
+          { ...keep, browserIdleTimeout: 0 },
+          media
+        );
+        assert.equal(denied.status, 400);
+        assert.equal(denied.value.code, 'jobs-input');
+        assert.deepEqual(calls, [
+          { persistent: true, idleMs: 420000 },
+          'detach',
+        ]);
+      },
+      {
+        service: {
+          storeDir,
+          readSearch: undefined,
+          openSession: opener(calls),
+        },
+      }
+    );
+  });
+}
+
+test('foreground input preserves pasted URLs and discovery does not inherit retention', () => {
+  const values = { searchUrl: url, mode: 'inherit', ...keep };
+  assert.equal(vacancySearchInput(values, 0).keepBrowserOpen, undefined);
+  assert.equal(
+    foregroundVacancySearchInput(values, 1, false).singleTab,
+    undefined
+  );
+  assert.deepEqual(foregroundVacancySearchInput(values, 1, true), {
+    ...vacancySearchInput(values, 1),
+    ...keep,
+  });
+  for (const settings of [
+    { keepBrowserOpen: 'true' },
+    { browserIdleTimeout: '7' },
+    { browserIdleTimeout: 1441 },
+    { singleTab: 'false' },
+  ]) {
+    assert.throws(() => jobsSearchBrowserOptions(settings), {
+      code: 'jobs-input',
+    });
+  }
+});
+
+test('the web API only displays a retained receipt for the requested slot and timeout', async () => {
+  const input = {
+    ...keep,
+    url: 'https://hh.ru/search/vacancy?page=0&order_by=salary_desc',
+    browserSlot: 'review',
+  };
+  const browser = {
+    state: 'retained',
+    slot: 'review',
+    idleTimeoutMs: 420000,
+    headless: true,
+  };
+  let answer = {
+    url: hhSearchUrl(input),
+    page: 0,
+    nextPage: null,
+    cards: searchFixture(input.url).cards,
+    capturedAt: '2026-11-12T00:00:00.000Z',
+    browser,
+  };
+  const api = createVacancyApi({ report: async () => answer });
+  assert.deepEqual((await api.vacancySearch(input)).browser, browser);
+  for (const wrong of [
+    undefined,
+    { ...browser, slot: 'jobs' },
+    { ...browser, idleTimeoutMs: 1000 },
+  ]) {
+    answer = { ...answer, browser: wrong };
+    await assert.rejects(api.vacancySearch(input), {
+      code: 'jobs-unconfirmed',
+    });
+  }
+});
+
+test('a symlink cannot claim the leased profile while a retained session detaches', async (t) => {
+  const directory = await tempDir(t);
+  const profileDir = path.join(directory, 'owned');
+  const alias = path.join(directory, 'alias');
+  const gateDetach = gate();
+  const detachStarted = gate();
+  const controller = new AbortController();
+  const calls = [];
+  const open = async () => ({
+    detach: async () => {
+      detachStarted.resolve();
+      await gateDetach.promise;
+    },
+    close: async () => {
+      calls.push('close');
+    },
+  });
+  const retention = { idleMs: 420000, singleTab: false };
+  const first = await openJobBrowserSlot(open, {
+    profileDir,
+    retention,
+    signal: controller.signal,
+  });
+  await symlink(
+    profileDir,
+    alias,
+    process.platform === 'win32' ? 'junction' : 'dir'
+  );
+  try {
+    const stopped = assert.rejects(first.detach(), { name: 'AbortError' });
+    await detachStarted.promise;
+    await assert.rejects(
+      openJobBrowserSlot(open, { profileDir: alias, retention }),
+      { code: 'jobs-busy' }
+    );
+    controller.abort();
+    gateDetach.resolve();
+    await stopped;
+    assert.deepEqual(calls, ['close']);
+    const second = await openJobBrowserSlot(open, {
+      profileDir: alias,
+      retention,
+    });
+    await second.close();
+    assert.deepEqual(calls, ['close', 'close']);
+  } finally {
+    gateDetach.resolve();
+  }
+});
+
+test('refusing a retained tab outside the search leaves the owner document open', async (t) => {
+  const profileDir = await tempDir(t);
+  await writeFile(
+    path.join(profileDir, '.browser-commander-session.json'),
+    '{}'
+  );
+  const calls = [];
+  const open = async (options) => {
+    assert.equal(options.persistent, true);
+    return {
+      reused: true,
+      page: { url: () => 'https://hh.ru/applicant/form' },
+      detach: async () => {
+        calls.push('detach');
+      },
+      close: async () => {
+        calls.push('close');
+      },
+    };
+  };
+  await assert.rejects(openJobBrowserSlot(open, { profileDir }), {
+    code: 'jobs-browser-in-use',
+  });
+  assert.deepEqual(calls, ['detach']);
+});

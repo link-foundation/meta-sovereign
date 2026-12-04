@@ -5,6 +5,10 @@ import { jobBrowserProfile } from './browser-profile.js';
 import { defaultStoreDir } from '../storage/app-directory.js';
 import { jobsFailure } from './options.js';
 import { withHhAliasEditor } from './cv-experience-browser.js';
+import {
+  hasRetainedBrowser,
+  openJobBrowserSlot,
+} from './browser-slot-owner.js';
 
 const existingProfile = async (directory) => {
   try {
@@ -44,13 +48,20 @@ export const jobBrowserDependencies = (input) => {
   return {
     ...input,
     storeDir,
-    openSession: async (options) =>
-      open({
+    openSession: async (options) => {
+      if (options.platform !== 'hh') {
+        return open(options);
+      }
+      const browser = {
         ...options,
-        ...(options.platform === 'hh'
-          ? { profileDir: options.profileDir ?? (await profile(options.slot)) }
-          : {}),
-      }),
+        profileDir: options.profileDir ?? (await profile(options.slot)),
+      };
+      return input.openSession &&
+        !options.retention &&
+        !(await hasRetainedBrowser(browser.profileDir))
+        ? open(browser)
+        : openJobBrowserSlot(open, browser);
+    },
     cvWatch: { attach, ...input.cvWatch },
     cvPrepare: {
       attach,

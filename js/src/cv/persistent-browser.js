@@ -82,6 +82,7 @@ export const launchPersistentBrowser = async ({
       context: session.browser,
       page: session.page,
       headless,
+      reused: session.reused,
       persistent: { endpoint: session.cdpEndpoint, targetId, profileDir },
       detach: () => session.detach(),
       releaseOnOpenFailure,

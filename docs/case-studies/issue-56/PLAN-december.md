@@ -216,3 +216,9 @@ checks still enforce the same limit and verify the required documents.
 - [x] Preserve the WebKit process timeout and identify which native cases completed before it.
 - [x] Give daily-limit persistence and challenge recovery separate mandatory processes within the existing deadline. [Evidence](application-limit-challenge.md#separate-the-hosted-limit-and-challenge-checks)
 - [ ] Verify both processes on the exact hosted revision.
+
+### Retain the HeadHunter search browser on request (HH01)
+
+- [x] Reproduce the missing retained receipt at the parent revision.
+- [x] Verify typed CLI and Lino requests, the CV settings, guarded tab reuse and watchdog expiry. [Evidence](search-browser-retention.md)
+- [ ] Integrate the remaining HeadHunter workflows and verify with an authenticated account.

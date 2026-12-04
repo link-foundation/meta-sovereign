@@ -3,6 +3,13 @@ import { deferredQuestionsLocale } from './deferred-questions.js';
 import { zhDiscovery } from './zh-discovery.js';
 import { zhApplication } from './zh-application.js';
 export const zhVacancy = {
+  'vacancy.keepBrowserOpen': '保持搜索浏览器开启',
+  'vacancy.singleTab': '再次搜索时关闭多余的搜索标签页',
+  'vacancy.browserIdleTimeout': '空闲超时（分钟）',
+  'vacancy.browserRetained':
+    '上次搜索保留了槽位 {slot}，空闲超时为 {minutes} 分钟。',
+  'vacancy.browserInUse':
+    '请将浏览器切回 HeadHunter 搜索页面，或选择其他槽位。',
   'vacancy.appliedAt': 'HH 已确认申请：{date}',
   ...deferredQuestionsLocale('zh'),
   'vacancySkip.clear-vacancy_unavailable': '清除不可用职位的拒绝记录',

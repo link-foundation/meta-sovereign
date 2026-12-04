@@ -60,6 +60,16 @@ const discoveryCommandSettings = async (operation, args, configuration) => ({
   salaryLadder:
     typedFlag(args, 'no-salary-ladder', 'boolean') === true ? false : undefined,
 });
+
+const searchBrowserSettings = (args) => {
+  const multipleTabs = typedFlag(args, 'no-single-tab', 'boolean');
+  return {
+    keepBrowserOpen: typedFlag(args, 'keep-browser-open', 'boolean'),
+    browserIdleTimeout: typedFlag(args, 'browser-idle-timeout', 'number'),
+    singleTab: multipleTabs === undefined ? undefined : !multipleTabs,
+  };
+};
+
 export const createVacancyCommands = ({
   openStore,
   readLoginInput,
@@ -114,6 +124,8 @@ export const createVacancyCommands = ({
                         ])
                       ),
                       salary: typedFlag(args, 'salary', 'number'),
+                      ...(operation === 'search' &&
+                        searchBrowserSettings(args)),
                       ...(await discoveryCommandSettings(
                         operation,
                         args,

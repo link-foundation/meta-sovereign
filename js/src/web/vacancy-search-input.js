@@ -1,5 +1,13 @@
 /** A pasted URL owns its filters; a separately selected résumé may replace it. */
-export const vacancySearchInput = (values, page) => ({
+export const vacancySearchInput = (
+  {
+    keepBrowserOpen: _keepBrowserOpen,
+    browserIdleTimeout: _browserIdleTimeout,
+    singleTab: _singleTab,
+    ...values
+  },
+  page
+) => ({
   ...(values.searchUrl
     ? {
         url: values.searchUrl,
@@ -15,6 +23,17 @@ export const vacancySearchInput = (values, page) => ({
       }),
   page,
   headless: values.mode === 'inherit' ? undefined : values.mode === 'headless',
+});
+
+export const foregroundVacancySearchInput = (values, page, retention) => ({
+  ...vacancySearchInput(values, page),
+  ...(retention && {
+    keepBrowserOpen: values.keepBrowserOpen,
+    ...(values.keepBrowserOpen && {
+      browserIdleTimeout: Number(values.browserIdleTimeout),
+      singleTab: values.singleTab,
+    }),
+  }),
 });
 
 export const vacancyUrlFilterDisabled = (values, key) =>

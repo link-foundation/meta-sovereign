@@ -3,6 +3,7 @@ import { JobLoginPanel, useJobLogin } from './job-login-panel.js';
 import { useDates, useT } from './i18n.js';
 import { hhSearchUrl } from '../jobs/options.js';
 import {
+  foregroundVacancySearchInput,
   vacancySearchInput as searchInput,
   vacancyUrlFilterDisabled,
 } from './vacancy-search-input.js';
@@ -44,6 +45,11 @@ import {
 
 const el = React.createElement;
 const settingsKey = 'meta-sovereign:vacancy-search';
+const retentionDefaults = {
+  keepBrowserOpen: false,
+  browserIdleTimeout: '30',
+  singleTab: true,
+};
 const defaults = {
   searchUrl: '',
   query: '',
@@ -58,6 +64,7 @@ const defaults = {
   resumeLanguage: 'ru',
   skipResponded: true,
   excludeText: '',
+  ...retentionDefaults,
 };
 const initialSettings = () => {
   try {
@@ -102,6 +109,12 @@ const validSearch = (values) => {
     return false;
   }
 };
+
+const validRetention = (values) =>
+  !values.keepBrowserOpen ||
+  (/^\d{1,4}$/u.test(values.browserIdleTimeout) &&
+    Number(values.browserIdleTimeout) >= 1 &&
+    Number(values.browserIdleTimeout) <= 1440);
 
 const cancelVacancyOperation = ({ application, api, run }) =>
   application.occupied || application.busy
@@ -239,7 +252,11 @@ export const useVacancies = (api, workplaceSelection) => {
   });
   const search = (page = 0) =>
     run('search', async () => {
-      const input = searchInput(values, page);
+      const input = foregroundVacancySearchInput(
+        values,
+        page,
+        capabilities?.searchBrowserRetention === true
+      );
       hhSearchUrl(input);
       vacancySelectionOptions(input);
       const answer = await api.vacancySearch(input);
@@ -300,7 +317,10 @@ export const useVacancies = (api, workplaceSelection) => {
     questions,
     error,
     loaded,
-    valid: browserValid && validSearch(values),
+    valid:
+      browserValid &&
+      validSearch(values) &&
+      (capabilities?.searchBrowserRetention !== true || validRetention(values)),
     validLatestResumeSearch:
       browserValid &&
       !values.searchUrl &&
@@ -341,7 +361,9 @@ const Fields = ({ state, t }) => {
         { key: 'fields', className: 'row' },
         Object.keys(defaults)
           .filter(
-            (key) => !['remote', 'skipResponded', 'excludeText'].includes(key)
+            (key) =>
+              !Object.hasOwn(retentionDefaults, key) &&
+              !['remote', 'skipResponded', 'excludeText'].includes(key)
           )
           .map((key) =>
             el('label', { key, className: 'chat-form-field' }, [
@@ -381,6 +403,14 @@ const Fields = ({ state, t }) => {
             ])
           )
       ),
+      state.capabilities?.searchBrowserRetention === true
+        ? el(SearchBrowserFields, {
+            key: 'search-browser',
+            values: state.values,
+            update,
+            t,
+          })
+        : null,
       state.values.searchUrl
         ? el(
             'p',
@@ -400,6 +430,49 @@ const Fields = ({ state, t }) => {
         t('vacancy.remote'),
       ]),
       el(VacancySelectionSettings, { key: 'selection', state, t, update }),
+    ]
+  );
+};
+
+const SearchBrowserFields = ({ values, update, t }) => {
+  const check = (key) =>
+    el('label', { key, className: 'check' }, [
+      el('input', {
+        key: 'input',
+        type: 'checkbox',
+        checked: values[key],
+        'data-vacancy-field': key,
+        onChange: (event) => update(key, event.target.checked),
+      }),
+      el('span', { key: 'label' }, t(`vacancy.${key}`)),
+    ]);
+  return el(
+    'div',
+    { className: 'row', 'data-vacancy-browser-retention': true },
+    [
+      check('keepBrowserOpen'),
+      values.keepBrowserOpen
+        ? el('label', { key: 'idle', className: 'chat-form-field' }, [
+            el(
+              'span',
+              { key: 'label', className: 'meta' },
+              t('vacancy.browserIdleTimeout')
+            ),
+            el('input', {
+              key: 'input',
+              type: 'number',
+              min: 1,
+              max: 1440,
+              step: 1,
+              value: values.browserIdleTimeout,
+              'aria-invalid': !validRetention(values),
+              'data-vacancy-field': 'browserIdleTimeout',
+              onChange: (event) =>
+                update('browserIdleTimeout', event.target.value),
+            }),
+          ])
+        : null,
+      values.keepBrowserOpen ? check('singleTab') : null,
     ]
   );
 };
@@ -680,7 +753,24 @@ export const VacanciesScreen = ({ state }) => {
         ? el(
             'p',
             { key: 'error', role: 'alert', 'data-vacancy-error': true },
-            `${t(state.error.startsWith('jobs-technology') ? 'technology.failed' : state.error.startsWith('jobs-application') ? 'application.failed' : 'vacancy.failed')} (${state.error})`
+            state.error === 'jobs-browser-in-use'
+              ? t('vacancy.browserInUse')
+              : `${t(state.error.startsWith('jobs-technology') ? 'technology.failed' : state.error.startsWith('jobs-application') ? 'application.failed' : 'vacancy.failed')} (${state.error})`
+          )
+        : null,
+      state.result?.browser?.state === 'retained' && idle
+        ? el(
+            'p',
+            {
+              key: 'retained',
+              className: 'meta',
+              role: 'status',
+              'data-vacancy-retained': true,
+            },
+            t('vacancy.browserRetained', {
+              slot: state.result.browser.slot,
+              minutes: state.result.browser.idleTimeoutMs / 60000,
+            })
           )
         : null,
       el(Results, { key: 'results', state, t, idle, live }),

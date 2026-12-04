@@ -319,6 +319,7 @@ const wrapBrowserSession = ({ bc, session, policy, verbose, trace }) => {
     context: session.context ?? null,
     policy,
     persistent: session.persistent,
+    ...(session.reused && { reused: true }),
     ...(session.detach
       ? { detach: () => release('detach', session.detach) }
       : {}),

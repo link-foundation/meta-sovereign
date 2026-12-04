@@ -34,6 +34,7 @@ const failureReply = (error) => {
       ? 503
       : [
             'jobs-busy',
+            'jobs-browser-in-use',
             'jobs-login-conflict',
             'jobs-login-close',
             'jobs-stopped',

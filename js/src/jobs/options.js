@@ -31,6 +31,30 @@ export const jobsBrowserOptions = (input) => {
     useCase: 'jobs',
   };
 };
+
+export const jobsSearchBrowserOptions = (input) => {
+  const browser = jobsBrowserOptions(input);
+  const {
+    keepBrowserOpen = false,
+    browserIdleTimeout = 30,
+    singleTab = true,
+  } = input;
+  if (
+    typeof keepBrowserOpen !== 'boolean' ||
+    !Number.isInteger(browserIdleTimeout) ||
+    browserIdleTimeout < 1 ||
+    browserIdleTimeout > 1440 ||
+    typeof singleTab !== 'boolean'
+  ) {
+    invalid();
+  }
+  return {
+    ...browser,
+    ...(keepBrowserOpen && {
+      retention: { idleMs: browserIdleTimeout * 60000, singleTab },
+    }),
+  };
+};
 const searchFields = (input) => {
   const query = assignmentText(input.query ?? '', 500, 'search query', true);
   const resume = assignmentText(

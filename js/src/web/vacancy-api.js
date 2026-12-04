@@ -49,6 +49,25 @@ const confirmedResumes = (answer, input) => {
   }
   return { ...list, selection: choice };
 };
+const confirmedSearchBrowser = (browser, input) => {
+  if (
+    browser?.state !== 'retained' ||
+    browser.slot !== (input.browserSlot ?? 'jobs') ||
+    browser.idleTimeoutMs !== (input.browserIdleTimeout ?? 30) * 60000 ||
+    typeof browser.headless !== 'boolean'
+  ) {
+    throw jobsFailure(
+      'unconfirmed',
+      'The retained search browser was not confirmed.'
+    );
+  }
+  return {
+    state: 'retained',
+    slot: browser.slot,
+    idleTimeoutMs: browser.idleTimeoutMs,
+    headless: browser.headless,
+  };
+};
 const confirmed = (operation, answer, input) => {
   if (answer.ok === false) {
     return answer;
@@ -75,6 +94,9 @@ const confirmed = (operation, answer, input) => {
   return {
     ...result,
     capturedAt: answer.capturedAt,
+    ...(input.keepBrowserOpen === true && {
+      browser: confirmedSearchBrowser(answer.browser, input),
+    }),
     ...(answer.selection === undefined
       ? {}
       : {

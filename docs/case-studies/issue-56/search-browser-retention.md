@@ -1,0 +1,55 @@
+# Keep the HeadHunter search browser open between searches
+
+The pinned HeadHunter reference retains a search browser only on request. Its
+search uses the remembered account profile and tab, with a default idle timeout of
+30 minutes. Before this change, Meta Sovereign preserved profile cookies between
+searches and closed the browser after each read. A second search always needed a
+new browser.
+
+The Search action now accepts an explicit retention setting through the CV view,
+CLI and both Lino encodings. The CLI flags are `--keep-browser-open`,
+`--browser-idle-timeout=30` and `--no-single-tab`. The idle timeout is 1–1,440
+minutes. The account slot owns a profile lease while a controller is active.
+A successful search detaches its controller and the browser-commander watchdog
+enforces the idle limit. The next search can reconnect to the same window and
+tab. Its receipt reports the browser's actual visibility and the timeout applied
+to the slot.
+
+In single-tab mode, existing blank and validated HeadHunter search tabs can be
+closed before the search begins. Tabs outside that scope are preserved. When the
+remembered tab has since navigated outside search, the application refuses the
+operation and keeps that tab open for the owner. The owner can return it to
+search, or choose another slot. A search running with retention off closes the
+browser after a successful read.
+
+## Reproduce the change
+
+Run `node experiments/issue-56/search-retention-native.mjs` with the installed
+Playwright Chromium. Set `E2E_EXECUTABLE_PATH` to use another installed Chromium.
+The experiment uses a temporary account profile and serves provider documents
+through intercepted browser routes. The parent fails with a missing retained
+receipt after its successful first search. The updated experiment verifies the
+same native process and tab, an applied one-minute idle limit, a protected owner
+tab, the multi-tab opt-out, closure of an extra blank tab, and explicit return to
+the default close-after-read behavior.
+
+Playwright MCP exercised the packaged CV view against the native fixture. An
+out-of-range value disabled Search. Two successful requests reused one native
+tab and left a one-minute idle receipt. The settings survived reload. The
+watchdog subsequently removed the session metadata and closed the local debugger
+without another request.
+
+[Before](data/search-retention-before.png) · [After](data/search-retention-after.png) ·
+[Checksummed logs](data/search-retention.tar.gz)
+
+Focused contract tests in `js/tests/job-search-retention.test.js` verify typed
+CLI and Lino requests, rejected limits, cancellation during detach, distinct
+controllers contending for the same profile via a symlink, and receipt validation
+in the web client. The CV view accepts retention only when the connected server
+advertises it.
+
+## Open verification
+
+Discovery, collection, applications and manual login still need their own
+retention controls and lifecycle verification. This test uses fixture pages,
+so authenticated HeadHunter behavior and HH01 as a whole remain unverified.

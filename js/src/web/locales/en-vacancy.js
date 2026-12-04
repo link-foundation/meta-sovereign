@@ -3,6 +3,13 @@ import { deferredQuestionsLocale } from './deferred-questions.js';
 import { enDiscovery } from './en-discovery.js';
 import { enApplication } from './en-application.js';
 export const enVacancy = {
+  'vacancy.keepBrowserOpen': 'Keep search browser open',
+  'vacancy.singleTab': 'Close extra search tabs on reuse',
+  'vacancy.browserIdleTimeout': 'Idle timeout (minutes)',
+  'vacancy.browserRetained':
+    'The last search left slot {slot} open with a {minutes} min idle timeout.',
+  'vacancy.browserInUse':
+    'Return this browser to its HeadHunter search page or choose another slot.',
   ...deferredQuestionsLocale('en'),
   'vacancySkip.clear-vacancy_unavailable': 'Clear unavailable-vacancy refusals',
   'vacancySkip.vacancy_unavailable': 'HH closed this vacancy to your account',

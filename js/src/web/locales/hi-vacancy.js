@@ -3,6 +3,13 @@ import { deferredQuestionsLocale } from './deferred-questions.js';
 import { hiDiscovery } from './hi-discovery.js';
 import { hiApplication } from './hi-application.js';
 export const hiVacancy = {
+  'vacancy.keepBrowserOpen': 'खोज ब्राउज़र खुला रखें',
+  'vacancy.singleTab': 'दोबारा खोजते समय अतिरिक्त खोज टैब बंद करें',
+  'vacancy.browserIdleTimeout': 'निष्क्रिय समय सीमा (मिनट)',
+  'vacancy.browserRetained':
+    'पिछली खोज ने स्लॉट {slot} को खुला छोड़ा। निष्क्रिय समय सीमा {minutes} मिनट है।',
+  'vacancy.browserInUse':
+    'ब्राउज़र में HeadHunter के खोज पृष्ठ पर लौटें या कोई दूसरा स्लॉट चुनें।',
   'vacancy.appliedAt': 'HH पर आवेदन की पुष्टि: {date}',
   ...deferredQuestionsLocale('hi'),
   'vacancySkip.clear-vacancy_unavailable':

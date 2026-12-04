@@ -164,11 +164,13 @@ export const readAssignmentPage = async ({
   browserOptions = {},
   execute,
   readResponse,
+  release,
   deadlineMs = 60000,
 }) => {
   let session;
   let closing;
   let expired = false;
+  let released = false;
   const deadline = new AbortController();
   const launchSignal = globalThis.AbortSignal.any(
     [signal, deadline.signal].filter(Boolean)
@@ -229,7 +231,13 @@ export const readAssignmentPage = async ({
     const result = await validate(value);
     check();
     trace('source-validation-finished');
-    return result;
+    if (!release) {
+      return result;
+    }
+    const receipt = await release(session);
+    check();
+    released = true;
+    return { ...result, ...receipt };
   } catch (error) {
     check();
     throw pageFailure(error, kind);
@@ -237,9 +245,11 @@ export const readAssignmentPage = async ({
     signal?.removeEventListener('abort', abort);
     globalThis.clearTimeout(timer);
     try {
-      trace('source-close-started', { pendingDownloads: downloads.size });
-      await close();
-      trace('source-close-finished');
+      if (!released) {
+        trace('source-close-started', { pendingDownloads: downloads.size });
+        await close();
+        trace('source-close-finished');
+      }
     } finally {
       await Promise.all(downloads);
       trace('source-downloads-settled');
