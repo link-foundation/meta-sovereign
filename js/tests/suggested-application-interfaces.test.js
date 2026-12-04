@@ -13,6 +13,9 @@ const input = {
   browserSlot: 'suggestions',
   coverLetter: 'Fixture cover letter',
   discoveryMaxPages: 1,
+  discoveryMaxVacancies: 10,
+  discoveryDurationMs: 120000,
+  discoverySearch: { query: 'Rust developer', area: '1', remote: true },
   maxApplications: 1,
   testMode: true,
   confirm: true,
@@ -66,6 +69,13 @@ for (const type of [LINO_TEXT, LINO_BINARY]) {
             [{ confirm: false }, {}, 400],
             [{ coverLetter: '' }, {}, 400],
             [{ applicationSearchUrl: 'https://hh.ru/search/vacancy' }, {}, 400],
+            [{ discoverySearch: { resume: 'manual' } }, {}, 400],
+            [
+              { discoverySearch: { url: 'https://hh.ru/search/vacancy' } },
+              {},
+              400,
+            ],
+            [{ discoverySearch: false }, {}, 400],
             [{}, { origin: 'https://foreign.invalid' }, 403],
           ]) {
             const response = await wirePost(
@@ -89,6 +99,15 @@ for (const type of [LINO_TEXT, LINO_BINARY]) {
             eligible: 1,
           });
           assert.equal(saved.phase, 'batch');
+          const search = new URL(f.searches[0].url).searchParams;
+          assert.equal(search.get('text'), 'Rust developer');
+          assert.equal(search.get('area'), '1');
+          assert.equal(search.get('work_format'), 'REMOTE');
+          const [discovery] = await f.store.query((row) =>
+            row.id.startsWith('secret:jobs-discovery:')
+          );
+          assert.equal(discovery.options.maxVacancies, 10);
+          assert.equal(discovery.options.durationMs, 120000);
           const { batch } = await api.vacancyApplicationBatchStatus(input);
           assert.equal(batch.phase, 'completed');
           assert.equal(batch.discoveryRequestId, input.requestId);

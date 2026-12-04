@@ -1,44 +1,50 @@
-import { applicationBatchOptions } from '../jobs/application-batch-data.js';
 import { discoveryBatchUrls } from '../jobs/application-batch-discovery.js';
-import { discoveryOptions } from '../jobs/discovery-data.js';
+import { suggestedApplicationOptions } from '../jobs/suggested-application-options.js';
 import { encodeWire } from '../transport/lino.js';
 import { applicationBatchCommand } from './application-batch-command.js';
 import { foregroundVacancyDiscovery } from './discovery-command.js';
+import { typedFlag } from './lino-args.js';
+
+const discoverySearchFlags = {
+  query: 'query',
+  area: 'area',
+  salary: 'salary',
+  currency: 'currency',
+  order: 'order',
+  remote: 'remote',
+  skipResponded: 'skip-responded',
+  excludeText: 'exclude-text',
+};
+export const suggestedDiscoveryFlags = [
+  ...Object.values(discoverySearchFlags),
+  'max-pages',
+  'max-vacancies',
+  'duration-ms',
+  'refresh',
+].map((name) => `discovery-${name}`);
 
 export const suggestedApplicationDiscovery = (input, args) => {
-  if (input.applicationSearchUrl !== undefined || args.url !== undefined) {
-    throw new Error(
-      'The suggested vacancy batch uses its discovered search URL.'
-    );
-  }
-  if (
-    !input.coverLetter.trim() &&
-    !Object.values(input.standardLetters ?? {}).some((letter) => letter.trim())
-  ) {
-    throw new Error('Choose a cover letter for the suggested vacancy batch.');
-  }
-  // Validate application options before any résumé or vacancy reads. The
-  // discovery receipt supplies the actual URLs to the batch service.
-  applicationBatchOptions({ ...input, urls: ['https://hh.ru/vacancy/1'] });
-  const search = {
-    requestId: input.requestId,
-    browserSlot: input.browserSlot,
-    headless: input.headless,
-    latestResume: true,
-    salaryConfig: input.salary,
-    salaryLadder: input.salaryLadder,
-    collectVacancies: input.collectVacancies,
-    maxPages:
-      args['discovery-max-pages'] === undefined
-        ? undefined
-        : Number(args['discovery-max-pages']),
-    maxVacancies:
-      args['discovery-max-vacancies'] === undefined
-        ? undefined
-        : Number(args['discovery-max-vacancies']),
-  };
-  discoveryOptions(search);
-  return search;
+  const number = (name) => typedFlag(args, name, 'number');
+  const discoverySearch = Object.fromEntries(
+    Object.entries(discoverySearchFlags).map(([field, flag]) => [
+      field,
+      args[`discovery-${flag}`],
+    ])
+  );
+  return suggestedApplicationOptions({
+    ...input,
+    url: args.url,
+    discoverySearch: {
+      ...discoverySearch,
+      salary: number('discovery-salary'),
+      remote: typedFlag(args, 'discovery-remote', 'boolean'),
+      skipResponded: typedFlag(args, 'discovery-skip-responded', 'boolean'),
+    },
+    discoveryMaxPages: number('discovery-max-pages'),
+    discoveryMaxVacancies: number('discovery-max-vacancies'),
+    discoveryDurationMs: number('discovery-duration-ms'),
+    discoveryRefresh: typedFlag(args, 'discovery-refresh', 'boolean'),
+  }).discovery;
 };
 
 /** Reuse the two independently acknowledged receipts under the same ID. */

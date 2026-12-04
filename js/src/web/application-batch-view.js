@@ -59,6 +59,7 @@ export const ApplicationBatchView = ({ application, supported, t }) => {
       batch?.requestId,
       suggested?.requestId,
       JSON.stringify(application.options),
+      JSON.stringify(state?.suggestedSettings),
     ]
   );
   if (!state || !supported) {
@@ -155,6 +156,13 @@ export const ApplicationBatchView = ({ application, supported, t }) => {
       frozen,
       t,
     }),
+    state.suggestedSupported
+      ? el(
+          'p',
+          { key: 'suggested-hint', className: 'meta' },
+          t('application.batch.suggestedSettings')
+        )
+      : null,
     el('div', { key: 'actions', className: 'row' }, [
       action(
         'start',
@@ -459,6 +467,7 @@ const batchStartDisabled = (state, frozen, confirmed, draft, application) =>
 const suggestedStartDisabled = (state, frozen, confirmed, draft, application) =>
   sharedStartDisabled(state, frozen, confirmed, application) ||
   !state.suggestions.known ||
+  !state.suggestedSettings ||
   Boolean(
     draft.urls.trim() ||
     draft.source ||

@@ -123,6 +123,8 @@ export const ruApplication = {
   'application.batch.start': 'Запустить пакет',
   'application.batch.startSuggested': 'Найти рекомендации и запустить пакет',
   'application.batch.stopSuggested': 'Остановить поиск и пакет',
+  'application.batch.suggestedSettings':
+    'Для рекомендаций используются фильтры и ограничения поиска вакансий.',
   'application.batch.suggested.discovering':
     'Поиск рекомендованных вакансий по последнему резюме.',
   'application.batch.suggested.empty': 'Подходящие вакансии не найдены.',

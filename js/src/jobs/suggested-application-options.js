@@ -1,6 +1,6 @@
 import { applicationBatchOptions } from './application-batch-data.js';
 import { discoveryOptions } from './discovery-data.js';
-import { jobsFailure } from './options.js';
+import { jobsFailure, jobsObject } from './options.js';
 
 export const suggestedApplicationOptions = (input) => {
   if (
@@ -29,14 +29,33 @@ export const suggestedApplicationOptions = (input) => {
       'Choose a cover letter for the suggested vacancy batch.'
     );
   }
+  const search = jobsObject(
+    input.discoverySearch === undefined ? {} : input.discoverySearch
+  );
+  if (search.url !== undefined || search.resume !== undefined) {
+    throw jobsFailure(
+      'application-batch-input',
+      'The suggested vacancy batch uses the latest observed resume.'
+    );
+  }
   const discovery = {
+    query: search.query,
+    area: search.area,
+    salary: search.salary,
+    currency: search.currency,
+    order: search.order,
+    remote: search.remote,
+    skipResponded: search.skipResponded,
+    excludeText: search.excludeText,
     requestId,
     browserSlot,
     headless: input.headless,
     latestResume: true,
-    salaryConfig: input.salary,
-    salaryLadder: input.salaryLadder,
-    collectVacancies: input.collectVacancies,
+    salaryConfig: input.discoverySalaryConfig ?? input.salary,
+    salaryLadder: input.discoverySalaryLadder ?? input.salaryLadder,
+    collectVacancies: input.discoveryCollectVacancies ?? input.collectVacancies,
+    durationMs: input.discoveryDurationMs,
+    refresh: input.discoveryRefresh,
     maxPages: input.discoveryMaxPages,
     maxVacancies: input.discoveryMaxVacancies,
   };

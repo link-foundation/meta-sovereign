@@ -99,6 +99,8 @@ export const zhApplication = {
   'application.batch.start': '启动批次',
   'application.batch.startSuggested': '查找推荐并启动批次',
   'application.batch.stopSuggested': '停止推荐搜索和批次',
+  'application.batch.suggestedSettings':
+    '推荐职位使用“发现职位”中的筛选条件和限制。',
   'application.batch.suggested.discovering': '正在查找适合最新简历的推荐职位。',
   'application.batch.suggested.empty': '未找到符合条件的职位。',
   'application.batch.suggested.stopped': '推荐搜索和批次已停止。',

@@ -50,6 +50,10 @@ export const verifySuggestedApplicationBatch = async (
       return { hasSuggestedAction: false };
     }
     await start.waitFor();
+    await page.locator('[data-vacancy-field="query"]').fill('Rust developer');
+    await page.locator('[data-vacancy-field="remote"]').check();
+    await page.locator('[data-discovery-field="maxPages"]').fill('1');
+    await page.locator('[data-discovery-field="collectVacancies"]').uncheck();
     await confirm.check();
     assert.equal(await start.isDisabled(), true);
     await page
@@ -70,10 +74,7 @@ export const verifySuggestedApplicationBatch = async (
     const suggested = batch.locator(
       '[data-application-suggested-phase="batch"]'
     );
-    assert.match(
-      await suggested.innerText(),
-      /english · 2 eligible vacancies/u
-    );
+    assert.match(await suggested.innerText(), /english · 1 eligible vacancy/u);
     const [saved] = await store.query((row) =>
       row.id.startsWith('secret:jobs-application-batch:')
     );
@@ -84,8 +85,11 @@ export const verifySuggestedApplicationBatch = async (
       .flatMap((record) => record.navigation)
       .map((url) => new URL(url));
     const pages = searches.filter((url) => url.pathname === '/search/vacancy');
-    assert.equal(pages.length, 2);
-    assert(pages.every((url) => url.searchParams.get('resume') === 'english'));
+    assert.equal(pages.length, 1);
+    const [search] = pages;
+    assert.equal(search.searchParams.get('resume'), 'english');
+    assert.equal(search.searchParams.get('text'), 'Rust developer');
+    assert.equal(search.searchParams.get('work_format'), 'REMOTE');
     assert.equal(
       searches.filter((url) => url.pathname === '/applicant/resumes').length,
       1
@@ -107,8 +111,10 @@ export const verifySuggestedApplicationBatch = async (
     return {
       hasSuggestedAction: true,
       resume: 'english',
-      searchPages: 2,
-      eligible: 2,
+      searchPages: 1,
+      query: search.searchParams.get('text'),
+      remote: search.searchParams.get('work_format') === 'REMOTE',
+      eligible: 1,
       providerClicks: 0,
       restored: true,
     };

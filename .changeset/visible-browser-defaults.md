@@ -1502,4 +1502,5 @@ lists. Keep coverage incomplete until the saved exports pass that audit.
 
 Discover HeadHunter suggestions for the latest observed résumé and hand the
 completed search to a paced batch after the owner chooses a cover letter in
-the CLI, Lino, or CV Sync.
+the CLI, Lino, or CV Sync. Keep the configured search filters and discovery
+limits in the combined run.

@@ -26,6 +26,7 @@ import {
 import {
   suggestedApplicationCommand,
   suggestedApplicationDiscovery,
+  suggestedDiscoveryFlags,
 } from './application-suggested-command.js';
 import {
   APPLICATION_CV_COMMANDS,
@@ -415,12 +416,10 @@ export const createApplicationCommands = ({
           input.discoveryRequestId === undefined;
         if (
           !suggested &&
-          ['discovery-max-pages', 'discovery-max-vacancies'].some(
-            (name) => args[name] !== undefined
-          )
+          suggestedDiscoveryFlags.some((name) => args[name] !== undefined)
         ) {
           throw new Error(
-            'Discovery bounds require a suggested vacancy batch.'
+            'Discovery settings require a suggested vacancy batch.'
           );
         }
         const suggestedDiscovery = suggested

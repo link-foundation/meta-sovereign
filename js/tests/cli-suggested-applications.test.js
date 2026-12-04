@@ -42,6 +42,9 @@ const setup = async (t, options) => {
     'request-id': 'suggested-run',
     'cover-letter-file': letter,
     'discovery-max-pages': '1',
+    'discovery-query': 'Rust developer',
+    'discovery-area': '1',
+    'discovery-remote': true,
     'max-applications': '1',
     'no-auto-select-resume-language': true,
     'vacancy-preview-seconds': '0',
@@ -71,7 +74,11 @@ test(
     assert.equal(await f.run(), 0);
     assert.deepEqual(f.resumeReads, ['jobs']);
     const [search] = f.discovery.searches;
-    assert.equal(new URL(search.url).searchParams.get('resume'), 'english');
+    const filters = new URL(search.url).searchParams;
+    assert.equal(filters.get('resume'), 'english');
+    assert.equal(filters.get('text'), 'Rust developer');
+    assert.equal(filters.get('area'), '1');
+    assert.equal(filters.get('work_format'), 'REMOTE');
     assert.equal(f.discovery.searches.length, 1);
     assert.deepEqual(
       f.output.slice(0, 2).map((message) => message.discovery?.phase),

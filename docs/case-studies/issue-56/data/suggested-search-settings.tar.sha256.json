@@ -1,0 +1,15 @@
+{
+  "archive": "suggested-search-settings.tar.gz",
+  "files": {
+    "ci-logs/suggested-search-settings-before.log": "c06904c1a9ff4692967734621af6327af692b3385e7d49d387afdef4020dedde",
+    "ci-logs/suggested-search-settings-chromium.log": "e96f593834f283ce3191245e468a7d9e448eed4128f1f869bb9fa1cfa55adc28",
+    "ci-logs/suggested-search-settings-deno.log": "0c371bb1007732e0b5d7c1022d830d63d402f3c04301db7947b755e3e22e5c09",
+    "ci-logs/suggested-search-settings-eslint.log": "e8d498a8d314fd62b083a1bdf9e2bffcdc7d59a994fd4e3162a3e59316f5cd64",
+    "ci-logs/suggested-search-settings-final-format.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+    "ci-logs/suggested-search-settings-mcp.json": "3ddec3608fb87c9d645f3dd47103ea3e5f90f6355eebf1e694f05aa6a0720d20",
+    "ci-logs/suggested-search-settings-node.log": "821877cbd26431b1df94b3eb4fbe84b18eb1f9c932b0bf563f767597e66eaf9b",
+    "docs/screenshots/issue-56-suggested-search-settings/suggested-application-after-phone.png": "302c0dbe66fd54ba6365049ab0fb6a586399bd61dbd6698da36a034b2757f0f5",
+    "docs/screenshots/issue-56-suggested-search-settings/suggested-application-after.png": "8a856f255f3e2e26dcde78ced6ffec42ad01c34c3de8bf2e119a4a9d99cf5c02",
+    "docs/screenshots/issue-56-suggested-search-settings/suggested-application-mcp-phone.png": "a1b483909f95fc5ef741efbedf215ddc5a4bead4da409bda63acf95561a0a097"
+  }
+}

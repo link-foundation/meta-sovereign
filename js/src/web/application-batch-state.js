@@ -8,6 +8,7 @@ export const useApplicationBatch = ({
   options,
   session,
   suggestedSupported,
+  suggestedSettings,
 }) => {
   const slot = values.browserSlot;
   const state = useWorkspaceJob({
@@ -50,6 +51,7 @@ export const useApplicationBatch = ({
     ...state,
     slot,
     suggestedSupported,
+    suggestedSettings,
     suggestions,
     refresh: () => Promise.all([state.refresh(), suggestions.refresh()]),
     start: ({ urls, source, ...draft }) =>
@@ -61,10 +63,10 @@ export const useApplicationBatch = ({
       }),
     startSuggested: ({ urls: _urls, source: _source, ...draft }) => {
       const { applicationSearchUrl, ...input } = newBatch(draft);
-      if (applicationSearchUrl) {
+      if (applicationSearchUrl || !suggestedSettings) {
         return;
       }
-      return suggestions.execute('Start', input);
+      return suggestions.execute('Start', { ...input, ...suggestedSettings });
     },
     stopSuggested: () =>
       suggestions.execute('Stop', {

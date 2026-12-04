@@ -94,6 +94,33 @@ batch still requires its own confirmation and uses its normal application
 résumé and cover-letter controls. Authenticated HeadHunter verification and
 the full unattended search-to-application workflow remain open under HH08.
 
+## Keep the configured search in a suggested batch
+
+In CV Sync, set the vacancy query, filters, and discovery limits before
+confirming the combined start. A settings change clears the confirmation.
+This flow still picks the latest résumé from the selected slot. To use a
+pasted search URL, run normal discovery and choose its completed receipt
+in the batch.
+
+The CLI supports the same search settings as prefixed flags, including
+`--discovery-query`, `--discovery-remote`, `--discovery-max-pages` and
+`--discovery-duration-ms`. Both Lino encodings accept the search fields in
+`discoverySearch` and the bounds as `discoveryMaxPages`,
+`discoveryMaxVacancies` and `discoveryDurationMs`. Direct search URLs or résumé
+hashes in `discoverySearch` are refused before any provider reads.
+
+The CLI and both Lino encodings on the parent omitted an explicit query.
+The updated Chromium scenario observed the query, remote filter, one-page limit
+and latest résumé, restored one eligible vacancy on reload, and made zero
+provider clicks. Phone-width Playwright MCP verified that editing the search
+clears the previous confirmation and that one fresh Start restores the preview.
+The [verification archive](data/suggested-search-settings.tar.gz) and
+[hash manifest](data/suggested-search-settings.tar.sha256.json) retain the
+failing parent and focused results.
+
+[Combined controls](../../screenshots/issue-56-suggested-search-settings/suggested-application-after.png)
+and [restored phone preview](../../screenshots/issue-56-suggested-search-settings/suggested-application-mcp-phone.png).
+
 ## Reproduce the change
 
 In the baseline CV Sync panel, enter `russian-new` as the search résumé and

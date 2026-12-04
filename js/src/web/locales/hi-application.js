@@ -115,6 +115,8 @@ export const hiApplication = {
   'application.batch.start': 'बैच शुरू करें',
   'application.batch.startSuggested': 'सुझाव खोजें और बैच शुरू करें',
   'application.batch.stopSuggested': 'सुझाव और बैच रोकें',
+  'application.batch.suggestedSettings':
+    'सुझावों के लिए नौकरी खोज के फ़िल्टर और सीमाएँ इस्तेमाल होती हैं।',
   'application.batch.suggested.discovering':
     'नवीनतम रिज़्यूमे के लिए सुझाई गई नौकरियाँ खोज रहे हैं।',
   'application.batch.suggested.empty': 'कोई पात्र नौकरी नहीं मिली।',

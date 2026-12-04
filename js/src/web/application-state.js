@@ -11,6 +11,7 @@ export const useApplication = ({
   selected,
   run,
   suggestedSupported,
+  suggestedSettings,
 }) => {
   const session = useMemo(() => new ApplicationSession(api), [api]);
   const [state, setState] = useState(session.state);
@@ -36,6 +37,7 @@ export const useApplication = ({
     options,
     session,
     suggestedSupported,
+    suggestedSettings,
   });
   useEffect(() => {
     const unsubscribe = session.subscribe(setState);

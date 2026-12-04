@@ -117,6 +117,8 @@ export const enApplication = {
   'application.batch.start': 'Start batch',
   'application.batch.startSuggested': 'Find suggestions and start batch',
   'application.batch.stopSuggested': 'Stop suggested vacancy run',
+  'application.batch.suggestedSettings':
+    'Suggestions use the filters and limits under Discover vacancies.',
   'application.batch.suggested.discovering':
     'Finding suggested vacancies for the latest résumé.',
   'application.batch.suggested.empty':

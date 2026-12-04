@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { vacancyDiscoveryDefaults } from './discovery-state.js';
 import { SalaryFields } from './question-salary-fields.js';
 import {
   salaryLadderSettings,
@@ -24,20 +25,12 @@ const button = (name, callback, disabled, t) =>
   );
 
 export const VacancyDiscoveryView = ({ state, t }) => {
-  const [bounds, setBounds] = useState({
-    maxPages: 10,
-    maxVacancies: 100,
-    durationMs: 900000,
-    refresh: false,
-    latestResume: false,
-    collectVacancies: true,
-    salaryLadder: true,
-  });
   const discovery = state.discovery;
   const job = discovery?.receipt?.discovery;
   if (!discovery || (state.capabilities?.discovery !== true && !job)) {
     return null;
   }
+  const { bounds = vacancyDiscoveryDefaults, setBounds } = discovery;
   const valid =
     validSalarySettings(bounds) &&
     [
