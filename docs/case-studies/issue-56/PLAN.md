@@ -2489,3 +2489,9 @@ next hosted occurrence. See [the investigation](ci-webkit-application-vacancy.md
 - [x] Reproduce the missing setup signal and invalid interrupted receipt.
 - [x] Forward cancellation and keep workspace ownership through acknowledgement.
 - [x] Verify both receipt recovery and zero provider actions on Node, Deno and Bun. [Evidence](jobs-browser-profile.md#cancel-application-browser-setup-from-stop)
+
+### Wait for the application receipt after a résumé Save (HH20)
+
+- [x] Reproduce the hosted assertion by holding the application status request across reload.
+- [x] Verify the saved editor before releasing status, then await the enabled Close control. [Evidence](ci-application-editor-recovery.md)
+- [ ] Confirm the correction in the hosted Chromium job.

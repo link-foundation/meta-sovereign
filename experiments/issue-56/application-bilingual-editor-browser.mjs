@@ -415,10 +415,34 @@ const verifyEditor = async (browser, flags, captureEvidence = false) => {
       .locator('[data-qa="resume-partial-edit-save"]')
       .click();
     await editor.locator('[data-cv-preparation-state="saved"]').waitFor();
-    await page.reload();
-    await editor.locator('[data-cv-preparation-state="saved"]').waitFor();
-    assert.equal(owned.isClosed(), false);
-    assert(await action('close').isEnabled());
+    const applicationStatus = /\/api\/vacancies\/application-status(?:\?|$)/u;
+    const releaseStatus = Promise.withResolvers();
+    const enabledClose = action('close').and(page.locator(':enabled'));
+    if (refreshAfterSave) {
+      await page.route(
+        applicationStatus,
+        async (route) => {
+          await releaseStatus.promise;
+          await route.continue();
+        },
+        { times: 1 }
+      );
+    }
+    try {
+      await Promise.all([
+        refreshAfterSave && page.waitForRequest(applicationStatus),
+        page.reload(),
+      ]);
+      await editor.locator('[data-cv-preparation-state="saved"]').waitFor();
+      assert.equal(owned.isClosed(), false);
+      if (refreshAfterSave) {
+        // The saved editor and its application receipt recover independently.
+        assert.equal(await enabledClose.count(), 0);
+      }
+    } finally {
+      releaseStatus.resolve();
+    }
+    await enabledClose.waitFor();
     assert.deepEqual(await applicationActions(owned), initialActions);
     assert.equal(native.exportReads(), 1);
     const snapshots = await fixture.store.get('jobs-cv-snapshots:jobs');
