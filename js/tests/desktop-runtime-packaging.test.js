@@ -15,13 +15,18 @@ test(
       await writeFile(join(out, 'package.json'), '{"type":"module"}');
       const files = [
         'js/electron/owner-attention.js',
-        'js/src/automation',
-        'js/src/configuration',
-        'js/src/storage',
-        'js/src/web/i18n.js',
+        'js/src/automation/attention-policy.js',
         'js/src/web/translate.js',
-        'js/src/web/ui-defaults.js',
         'js/src/web/locales',
+        // The VK discovery locale imports its available settings values.
+        'js/src/automation/vk-discovery-settings.js',
+        'js/src/automation/vk-personal-settings.js',
+        'js/src/automation/vk-friends-settings.js',
+        'js/src/automation/vk-friend-stats.js',
+        'js/src/automation/vk-legacy-lists.js',
+        'js/src/automation/configured-settings.js',
+        'js/src/storage/acknowledged-record.js',
+        'js/src/storage/serialized.js',
       ];
       for (const path of files) {
         const destination = join(out, path);

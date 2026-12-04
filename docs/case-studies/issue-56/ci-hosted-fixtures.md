@@ -119,3 +119,17 @@ Windows launch still depends on the hosted smoke test.
 ```sh
 node --test --test-concurrency=1 --test-name-pattern='native Windows icon' js/tests/mobile-electron-packaging.test.js
 ```
+
+## Stage only the desktop attention fixture dependencies
+
+The Windows Deno shard on `7b3f810b` reported one failure among 3,047 tests. The
+desktop runtime packaging test exceeded its five-second deadline while staging
+and importing the attention modules. The downloaded job log names the test at
+line 15734, reports the timeout at lines 24908–24909 and gives the shard totals
+at line 24921. [Windows Deno shard](https://github.com/link-foundation/meta-sovereign/actions/runs/47431193507/job/145407532030).
+
+The fixture now stages the complete locale tree and the source files reached by
+the import, reducing the staged tracked files from 459 to 187. It retains the
+deadline and verifies the same imports and translations. The isolated test
+passed in local Node and Deno. On Linux, the Deno case took 483 ms after the
+change and 826 ms before it. The hosted Windows result still needs verification.
