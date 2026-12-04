@@ -380,6 +380,7 @@ export const hiVacancy = {
   'cvWorkplace.queuePairSelected':
     '{identity} चुना गया है। दूसरी भाषा में संबंधित संपादन की समीक्षा करें।',
   'cvWorkplace.queuePrepare': 'कतार का संपादन तैयार करें',
+  'cvWorkplace.queueDedicatedEditor': 'अलग रिज़्यूमे संपादक इस्तेमाल करें',
   'cvWorkplace.queueWaiting': 'पहले के संपादन की प्रतीक्षा है',
   'cvWorkplace.queueObserve': 'खुले ड्राफ़्ट के सहेजने की पुष्टि करें',
   'cvWorkplace.queueReload': 'कतार फिर से लोड करें',

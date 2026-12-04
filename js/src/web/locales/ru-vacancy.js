@@ -395,6 +395,7 @@ export const ruVacancy = {
   'cvWorkplace.queuePairSelected':
     'Выбрана правка {identity}. Проверьте соответствующую правку на другом языке.',
   'cvWorkplace.queuePrepare': 'Подготовить правку из очереди',
+  'cvWorkplace.queueDedicatedEditor': 'Использовать отдельный редактор резюме',
   'cvWorkplace.queueWaiting': 'Ожидает более раннюю правку',
   'cvWorkplace.queueObserve': 'Проверить сохранение открытого черновика',
   'cvWorkplace.queueReload': 'Обновить очередь',

@@ -144,3 +144,16 @@ one editor admission across replay. The case uses fixture readback evidence.
 ```sh
 node --test --test-concurrency=1 js/tests/cv-workplace-queue.test.js js/tests/cv-prepare.test.js
 ```
+
+In the CV panel, select **Use a separate CV editor** before choosing **Prepare
+queued edit** or **Verify Save in open draft**. The choice applies to the
+current queue view. Chromium and WebKit verified the ordered pair at 390 px,
+with the English edit using the dedicated path and the Russian edit using the
+default after reload. The same browser regression runs in the hosted workplace
+Save group. An independent Playwright MCP run verified two owner Saves, two
+fresh snapshots, one dedicated admission and zero page errors. Both browsers
+and their loopback fixtures closed.
+
+| Earlier queue                                                                                          | Separate editor selected                                                                                              |
+| ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| ![Earlier workplace queue](../../screenshots/issue-56-cv-workplace-dedicated-editor/earlier-queue.png) | ![Separate CV editor selected](../../screenshots/issue-56-cv-workplace-dedicated-editor/separate-editor-selected.png) |

@@ -72,6 +72,7 @@ export const verifyCvWorkplacePairOrder = async (
     followupMode: true,
     singleTarget: true,
     pairedWorkplace: true,
+    dedicatedEditor: true,
   });
   const { page, provider, counters, store } = f;
   try {
@@ -105,10 +106,16 @@ export const verifyCvWorkplacePairOrder = async (
     assert.equal(counters.saves, 0);
     await russian.scrollIntoViewIfNeeded();
     await screenshot(page, screenshots, 'pair-queued');
+    const dedicated = panel.locator('[data-cv-workplace-queue-editor]');
+    assert.equal(await dedicated.count(), 1);
+    await dedicated.check();
+    await screenshot(page, screenshots, 'pair-dedicated-editor');
     await english.locator(prepare).click();
     await panel
       .locator('[data-cv-preparation-state="awaiting-save"]')
       .waitFor();
+    assert.equal(counters.dedicatedOpened, 1);
+    assert.equal(counters.saves, 0);
     assert.equal(await russian.locator(prepare).count(), 0);
     await provider.locator(save).click();
     await page
@@ -168,6 +175,7 @@ export const verifyCvWorkplacePairOrder = async (
       .and(page.locator('[data-cv-workplace-queue-state="saved"]'))
       .waitFor();
     assert.equal(counters.saves, 2);
+    assert.equal(counters.dedicatedOpened, 1);
     assert.equal(counters.attached, 2);
     const { snapshots } = await store.get('jobs-cv-snapshots:jobs');
     assert.equal(snapshots.length, 2);

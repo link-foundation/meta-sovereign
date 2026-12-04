@@ -344,6 +344,7 @@ export const zhVacancy = {
   'cvWorkplace.queuePairSelected':
     '已选择 {identity}。请审核另一种语言的对应编辑。',
   'cvWorkplace.queuePrepare': '准备队列中的编辑',
+  'cvWorkplace.queueDedicatedEditor': '使用独立的简历编辑器',
   'cvWorkplace.queueWaiting': '正在等待较早的编辑',
   'cvWorkplace.queueObserve': '验证已打开草稿的保存',
   'cvWorkplace.queueReload': '重新加载队列',

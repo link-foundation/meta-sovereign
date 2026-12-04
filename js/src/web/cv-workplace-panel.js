@@ -454,6 +454,20 @@ const WorkplaceQueue = ({ queue, idle, ready, t }) => {
               t('cvWorkplace.queueError')
             )
           : null,
+        first &&
+          el('label', { key: 'dedicated-editor', className: 'row' }, [
+            el('input', {
+              key: 'choice',
+              type: 'checkbox',
+              checked: queue.dedicatedEditor,
+              disabled:
+                !idle || !ready || cvPreparationActive(first.attemptState),
+              onChange: (event) =>
+                queue.setDedicatedEditor(event.target.checked),
+              'data-cv-workplace-queue-editor': true,
+            }),
+            t('cvWorkplace.queueDedicatedEditor'),
+          ]),
         ...queue.items.map((item) => {
           const observing = cvPreparationActive(item.attemptState);
           const waiting = item.status === 'pending' && item !== first;

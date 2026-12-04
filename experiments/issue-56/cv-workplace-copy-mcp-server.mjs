@@ -22,6 +22,7 @@ const fixture = await cvWorkplacePrepareBrowserFixture(browser, {
   addMode,
   singleTarget,
   pairedWorkplace,
+  dedicatedEditor: pairedWorkplace,
 });
 const { identity } = fixture.data.sources.find(
   (row) => row.identity.language === 'en'

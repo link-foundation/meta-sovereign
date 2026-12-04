@@ -65,10 +65,12 @@ async (page) => {
   ) {
     throw new Error('The Russian row must wait for the English owner Save');
   }
+  await panel.locator('[data-cv-workplace-queue-editor]').check();
   await save(english);
   await page.reload();
   await russian.locator(prepare).waitFor();
-  if ((await stats()).saves !== 1) {
+  const first = await stats();
+  if (first.saves !== 1 || first.dedicatedOpened !== 1) {
     throw new Error(
       'Only the English owner Save should exist before Russian preparation'
     );
@@ -77,9 +79,10 @@ async (page) => {
   await page.reload();
   await english.and(saved).waitFor();
   await russian.and(saved).waitFor();
-  const { saves, snapshots, attached } = await stats();
+  const { saves, snapshots, attached, dedicatedOpened } = await stats();
   if (
     saves !== 2 ||
+    dedicatedOpened !== 1 ||
     snapshots.length !== 2 ||
     snapshots.find(({ hash }) => counterpartSource.endsWith(`:${hash}`))
       ?.workplace?.recordId !== '456' ||
@@ -87,5 +90,12 @@ async (page) => {
   ) {
     throw new Error(JSON.stringify({ saves, snapshots, errors }));
   }
-  return { saves, exports: snapshots.length, attached, width: 390, errors };
+  return {
+    saves,
+    exports: snapshots.length,
+    attached,
+    dedicatedOpened,
+    width: 390,
+    errors,
+  };
 };

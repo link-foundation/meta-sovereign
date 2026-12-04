@@ -4,6 +4,7 @@ export const useCvWorkplaceQueue = ({ api, browserSlot, run, preparation }) => {
   const [snapshot, setSnapshot] = useState(null);
   const [failed, setFailed] = useState(null);
   const [selected, setSelected] = useState(null);
+  const [editorSlot, setEditorSlot] = useState(null);
   const generation = useRef(0);
   const load = async () => {
     const current = ++generation.current;
@@ -35,6 +36,7 @@ export const useCvWorkplaceQueue = ({ api, browserSlot, run, preparation }) => {
   ]);
   useEffect(() => {
     setSelected(null);
+    setEditorSlot(null);
   }, [api, browserSlot]);
   return {
     items: snapshot?.browserSlot === browserSlot ? snapshot.items : [],
@@ -67,6 +69,13 @@ export const useCvWorkplaceQueue = ({ api, browserSlot, run, preparation }) => {
         }
         return answer;
       }),
-    prepare: preparation.prepareQueuedWorkplace,
+    dedicatedEditor: editorSlot === browserSlot,
+    setDedicatedEditor: (enabled) =>
+      setEditorSlot(enabled ? browserSlot : null),
+    prepare: (item, observeExisting = false) =>
+      preparation.prepareQueuedWorkplace(item, {
+        observeExisting,
+        openEditor: editorSlot === browserSlot,
+      }),
   };
 };

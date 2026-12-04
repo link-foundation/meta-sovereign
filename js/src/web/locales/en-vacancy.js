@@ -382,6 +382,7 @@ export const enVacancy = {
   'cvWorkplace.queuePairSelected':
     'Selected {identity}. Review its counterpart in the other language.',
   'cvWorkplace.queuePrepare': 'Prepare queued edit',
+  'cvWorkplace.queueDedicatedEditor': 'Use a separate CV editor',
   'cvWorkplace.queueWaiting': 'Waiting for an earlier edit',
   'cvWorkplace.queueObserve': 'Verify Save in open draft',
   'cvWorkplace.queueReload': 'Reload queue',

@@ -46,6 +46,7 @@ export const cvWorkplacePrepareBrowserFixture = async (
     singleTarget = false,
     experienceMode = false,
     pairedWorkplace = false,
+    dedicatedEditor = false,
   } = {}
 ) => {
   const changeId = 'en:jobs.0.description';
@@ -289,6 +290,18 @@ export const cvWorkplacePrepareBrowserFixture = async (
           }),
           cvPrepare: {
             attach,
+            ...(dedicatedEditor && {
+              openEditor: async ({ run, signal }) => {
+                signal.throwIfAborted();
+                const session = await attach();
+                counters.dedicatedOpened = (counters.dedicatedOpened ?? 0) + 1;
+                try {
+                  return await run(session);
+                } finally {
+                  await session.detach();
+                }
+              },
+            }),
             prepare,
             observeSave: (input) =>
               observeCvPreparationSave({
