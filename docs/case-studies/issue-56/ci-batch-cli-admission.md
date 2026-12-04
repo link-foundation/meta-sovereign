@@ -57,3 +57,21 @@ logs and workflow metadata. Recreate them with
 `python3 -B experiments/issue-56/collect-batch-cli-admission.py` after verification.
 Exact-head hosted checks remain required after publication. All 81 original
 incomplete inventory rows remain required; PR57 stays draft and unmerged.
+
+## Workplace queue commands use the same catalog as dispatch
+
+The three workplace queue commands also reached the ordinary dispatch
+registry without being admitted by the lightweight entrypoint. The
+complete-registry assertion at `cli-help-imports.test.js:51` failed at
+published head `09db5984` in
+[Windows Node](https://github.com/link-foundation/meta-sovereign/actions/runs/47309281593/job/144963229275)
+(log lines 21454–21474),
+[Windows Deno](https://github.com/link-foundation/meta-sovereign/actions/runs/47309281593/job/144963228639)
+(23714–23738), Windows Bun (9082–9184) and Ubuntu Bun (9052–9154).
+
+Both entrypoint admission and vacancy dispatch now derive their names from
+the same vacancy operation catalog. The regression invokes all three
+commands through `runCli` without starting vacancy initialization and
+asserts each handler's required-argument error. The registry comparison
+failed with the original catalog. The focused file passes in Node, Bun and
+Deno with the existing Node-only dependency probe skipped outside Node.

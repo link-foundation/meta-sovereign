@@ -53,19 +53,26 @@ test(
 );
 
 test(
-  'manual login commands reach argument validation through the public entry point',
+  'manual login and workplace queue commands reach public argument validation',
   { timeout: 10000 },
   async () => {
-    for (const operation of ['open', 'status', 'close']) {
+    for (const command of [
+      'vacancies-login-open',
+      'vacancies-login-status',
+      'vacancies-login-close',
+      'vacancies-cv-workplace-queue',
+      'vacancies-cv-workplace-queue-add',
+      'vacancies-cv-workplace-queue-prepare',
+    ]) {
       const output = [];
       assert.equal(
-        await runCli([`vacancies-login-${operation}`, '--__proto__=refused'], {
+        await runCli([command, '--__proto__=refused'], {
           log: (line) => output.push(line),
         }),
         1
       );
       assert.equal(output.length, 1);
-      assert.ok(output[0] !== HELP, `${operation} returned usage`);
+      assert.ok(output[0] !== HELP, `${command} returned usage`);
       assert.match(output[0], /Invalid/u);
     }
   }
