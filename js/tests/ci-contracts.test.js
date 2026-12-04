@@ -347,6 +347,7 @@ test('vacancy reads and local analysis have independent mandatory browser budget
     'vacancy-technologies': 'verifyVacancyTechnologies',
     'cv-technologies': 'verifyCvTechnologies',
     'cv-save-watch': 'verifyCvSaveWatch',
+    'cv-hidden-employer': 'verifyCvHiddenEmployer',
     'cv-prepare': 'verifyCvPreparation',
   };
   for (const [name, helper] of Object.entries(groups)) {

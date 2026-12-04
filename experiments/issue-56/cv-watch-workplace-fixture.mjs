@@ -10,6 +10,7 @@ export const cvWatchWorkplaceHtml = ({
   description = 'Original description',
   secondary = false,
   secondaryChecked = false,
+  hiddenEmployer = false,
 } = {}) => `<!doctype html><html lang="en"><body>
   <h1>Owner workplace editor fixture</h1>
   <input name="company" value="Example Labs"><input name="position" value="Engineer">
@@ -17,9 +18,13 @@ export const cvWatchWorkplaceHtml = ({
   <div data-qa="resume-editor-experience-start-month-input"><span data-qa="trigger-values-wrapper">May</span></div>
   <input data-qa="resume-editor-experience-start-year-input" value="2020">
   <input type="checkbox" data-qa="resume-editor-experience-present-checkbox" checked>
-  <div data-qa="resume-editor-experience-area-input"><span data-qa="trigger-values-wrapper">Remote</span></div>
+  ${
+    hiddenEmployer
+      ? ''
+      : `<div data-qa="resume-editor-experience-area-input"><span data-qa="trigger-values-wrapper">Remote</span></div>
   <input data-qa="resume-editor-experience-company-url-input" value="https://example.test/">
-  <div data-qa="trigger-root"><label>Field of activity</label><span data-qa="trigger-values-wrapper">Software</span></div>
+  <div data-qa="trigger-root"><label>Field of activity</label><span data-qa="trigger-values-wrapper">Software</span></div>`
+  }
   <input type="checkbox" data-qa="profile-resumes-list-checkbox-abc123" checked>
   ${secondary ? `<input type="checkbox" data-qa="profile-resumes-list-checkbox-russian" ${secondaryChecked ? 'checked' : ''}>` : ''}
   <button data-qa="profile-layout-save-button">Save workplace</button>

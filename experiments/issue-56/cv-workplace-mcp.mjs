@@ -38,6 +38,7 @@ export const verifyCvWorkplaceMcp = async (originalPage) => {
   const source = new URL(originalPage.url());
   const control = source.searchParams.get('control');
   const directory = source.searchParams.get('screenshots');
+  const hiddenEmployer = source.searchParams.get('hidden') === '1';
   await originalPage.goto('about:blank');
   const context = await originalPage.context().browser().newContext();
   const page = await context.newPage();
@@ -105,7 +106,10 @@ export const verifyCvWorkplaceMcp = async (originalPage) => {
     await page.screenshot({
       path: `${directory}/cv-workplace-mcp-desktop.png`,
     });
-    for (const mode of ['metadata', 'membership', 'challenge']) {
+    const invalidModes = hiddenEmployer
+      ? ['metadata']
+      : ['metadata', 'membership', 'challenge'];
+    for (const mode of invalidModes) {
       await controlPost(`/edit/${mode}`);
       await status('edited');
       await controlPost('/save');
@@ -139,8 +143,10 @@ export const verifyCvWorkplaceMcp = async (originalPage) => {
       final.recordReads === recovered.recordReads,
       'Stop/reload performed provider reads'
     );
+    const ownerActions = invalidModes.length + 1;
     check(
-      final.ownerSaves === 4 && final.recordNavigations === 4,
+      final.ownerSaves === ownerActions &&
+        final.recordNavigations === ownerActions,
       'Verification navigated or saved the native editor'
     );
     check(
@@ -152,7 +158,7 @@ export const verifyCvWorkplaceMcp = async (originalPage) => {
       'Browser page errors were observed'
     );
     return {
-      cases: 6,
+      cases: ownerActions + 2,
       starts,
       stops,
       ...final,

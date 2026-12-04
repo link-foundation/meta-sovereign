@@ -1420,3 +1420,7 @@ with fresh export verification (issue #56, HH19 and HH20).
 Review a linked single-page PDF scan in Forms, CLI and both Lino encodings.
 Keep the owner's transcription bound to the exact PDF, page preview and
 resolved URL (issue #56, QA24).
+
+Verify a native HeadHunter Save on an existing workplace with hidden employer
+fields when the exact record and fresh exports prove the edit and preserve the
+previous location, website, industries and unrelated jobs (issue #56, HH18).

@@ -6,6 +6,7 @@ import { jobsFailure } from './options.js';
 import { confirmedCvIndustryIds } from './cv-watch-industries.js';
 import { resolveResumeArea } from './areas.js';
 import { observedResumeAbout } from './resume-cv.js';
+import { traceCvWatch } from './cv-watch-trace.js';
 
 const invalid = () => {
   throw jobsFailure(
@@ -114,32 +115,28 @@ const workplaceAttempt = (raw) => {
 const sameDates = (left, right) =>
   ['start', 'end', 'current'].every((field) => left[field] === right[field]);
 
-export const sameCvWorkplace = (attempt, saved, areaEntries) => {
-  if (
-    !attempt.recordId ||
-    !attempt.metadataEditable ||
-    attempt.industryText === null ||
-    saved?.kind !== 'workplace' ||
-    saved.recordId !== attempt.recordId ||
-    !saved.metadataEditable ||
-    saved.industryText === null ||
-    saved.resumes.length !== attempt.resumes.length
-  ) {
-    return false;
-  }
-  const fields = ['company', 'position', 'description', 'industryText'];
-  return (
-    fields.every(
-      (field) => normalize(saved[field]) === normalize(attempt[field] ?? '')
-    ) &&
-    sameAreaNames(attempt.area, saved.area, areaEntries) &&
-    sameDates(saved, attempt) &&
-    website(saved.website) === website(attempt.website) &&
-    attempt.resumes.every(({ hash, checked }) =>
-      saved.resumes.some((row) => row.hash === hash && row.checked === checked)
-    )
+const sameWorkplaceFields = (attempt, saved) =>
+  Boolean(attempt.recordId) &&
+  saved?.kind === 'workplace' &&
+  saved.recordId === attempt.recordId &&
+  saved.resumes.length === attempt.resumes.length &&
+  ['company', 'position', 'description'].every(
+    (field) => normalize(saved[field]) === normalize(attempt[field] ?? '')
+  ) &&
+  sameDates(saved, attempt) &&
+  attempt.resumes.every(({ hash, checked }) =>
+    saved.resumes.some((row) => row.hash === hash && row.checked === checked)
   );
-};
+
+export const sameCvWorkplace = (attempt, saved, areaEntries) =>
+  attempt.metadataEditable === true &&
+  saved?.metadataEditable === true &&
+  attempt.industryText !== null &&
+  saved.industryText !== null &&
+  sameWorkplaceFields(attempt, saved) &&
+  normalize(saved.industryText) === normalize(attempt.industryText ?? '') &&
+  sameAreaNames(attempt.area, saved.area, areaEntries) &&
+  website(saved.website) === website(attempt.website);
 
 const sameJobFields = (attempt, job) =>
   job.company === attempt.company &&
@@ -249,35 +246,68 @@ export const cvWorkplaceExportBaseline = (exports, resumes) => {
   );
 };
 
+const hidesEmployerMetadata = (form) =>
+  form?.metadataEditable === false &&
+  form.industryText === null &&
+  form.area === '' &&
+  form.website === '';
+
+const observedEmployerMetadata = (job) => {
+  const url = normalize(job.website);
+  const industries = job.industries.map(({ id }) => id).sort();
+  if (
+    !/^[1-9]\d{0,99}$/u.test(job.areaId ?? '') ||
+    !url ||
+    !industries.length ||
+    industries.some((id) => !/^\d+\.\d+$/u.test(id))
+  ) {
+    return null;
+  }
+  return createHash('sha256')
+    .update(JSON.stringify([job.areaId, url, industries]))
+    .digest('hex');
+};
+
 /** Capture saved membership and the exported fingerprint of just this record. */
 export const cvWorkplaceMembershipBaseline = (saved, exports) => {
   const jobs = cvWorkplaceExportBaseline(exports, saved.resumes);
+  const hidden = hidesEmployerMetadata(saved);
   return {
     recordId: saved.recordId,
+    ...(hidden && { employer: saved.company }),
     resumes: new Map(
       exports.map((row) => {
         const { checked } = saved.resumes.find(({ hash }) => hash === row.hash);
-        const matching = new Set(
-          checked
-            ? row.cv.jobs
-                .filter((job) =>
-                  cvWorkplaceMatchesJob(
+        const matches = checked
+          ? row.cv.jobs.filter((job) =>
+              hidden
+                ? sameJobFields(saved, job)
+                : cvWorkplaceMatchesJob(
                     saved,
                     job,
                     row.industryEntries,
                     row.areaEntries
                   )
-                )
-                .map(cvWorkplaceExportJobFingerprint)
-            : []
-        );
-        return [row.hash, { checked, jobs: jobs.get(row.hash), matching }];
+            )
+          : [];
+        return [
+          row.hash,
+          {
+            checked,
+            jobs: jobs.get(row.hash),
+            matching: new Set(matches.map(cvWorkplaceExportJobFingerprint)),
+            ...(hidden &&
+              matches.length === 1 && {
+                employerMetadata: observedEmployerMetadata(matches[0]),
+              }),
+          },
+        ];
       })
     ),
   };
 };
 
-const workplaceAddedToExport = (attempt, cv, checked, previous) => {
+const workplaceAddedToExport = (cv, checked, previous, matches) => {
   if (cv.cv.jobs.length !== previous.length + Number(checked)) {
     return false;
   }
@@ -297,16 +327,10 @@ const workplaceAddedToExport = (attempt, cv, checked, previous) => {
       added = job;
     }
   }
-  return (
-    !checked ||
-    Boolean(
-      added &&
-      cvWorkplaceMatchesJob(attempt, added, cv.industryEntries, cv.areaEntries)
-    )
-  );
+  return !checked || Boolean(added && matches(added));
 };
 
-const cvWorkplaceMembershipDelta = (attempt, baseline) => {
+const cvWorkplaceMembershipDelta = (attempt, baseline, verifyAll = false) => {
   if (baseline?.recordId !== attempt.recordId) {
     return null;
   }
@@ -318,6 +342,7 @@ const cvWorkplaceMembershipDelta = (attempt, baseline) => {
     throw missingExportBaseline();
   }
   if (
+    !verifyAll &&
     attempt.resumes.every(
       ({ hash, checked }) => resumes.get(hash).checked === checked
     )
@@ -338,6 +363,54 @@ const cvWorkplaceMembershipDelta = (attempt, baseline) => {
   );
 };
 
+const verifyHiddenEmployerSave = (attempt, exports, saved, baseline) => {
+  const exactRecord =
+    hidesEmployerMetadata(saved) && sameWorkplaceFields(attempt, saved);
+  const exactBaseline =
+    baseline?.recordId === attempt.recordId &&
+    baseline.employer === attempt.company;
+  if (
+    !exactRecord ||
+    !exactBaseline ||
+    !attempt.resumes.some(({ checked }) => checked)
+  ) {
+    traceCvWatch('hidden-employer-record-unconfirmed', {
+      exactRecord,
+      exactBaseline,
+    });
+    return false;
+  }
+  const metadata = new Set(
+    [...baseline.resumes.values()]
+      .filter(({ checked }) => checked)
+      .map(({ employerMetadata }) => employerMetadata)
+  );
+  const [expected] = metadata;
+  if (metadata.size !== 1 || !expected) {
+    traceCvWatch('hidden-employer-baseline-unconfirmed', {
+      variants: metadata.size,
+    });
+    return false;
+  }
+  const previous = cvWorkplaceMembershipDelta(attempt, baseline, true);
+  const verified = attempt.resumes.every(({ hash, checked }) => {
+    const rows = exports.filter((row) => row.hash === hash);
+    return (
+      rows.length === 1 &&
+      workplaceAddedToExport(
+        rows[0],
+        checked,
+        previous.get(hash),
+        (job) =>
+          sameJobFields(attempt, job) &&
+          observedEmployerMetadata(job) === expected
+      )
+    );
+  });
+  traceCvWatch('hidden-employer-export-checked', { verified });
+  return verified;
+};
+
 /** Exact record membership plus fresh exports; a closed form proves nothing. */
 export const verifyCvSave = (
   attempt,
@@ -355,8 +428,18 @@ export const verifyCvSave = (
     const about = cv ? observedResumeAbout(cv) : undefined;
     return about !== undefined && normalize(about) === normalize(attempt.about);
   }
+  if (exports.length !== attempt.resumes.length) {
+    return false;
+  }
+  if (hidesEmployerMetadata(attempt)) {
+    return verifyHiddenEmployerSave(
+      attempt,
+      exports,
+      savedWorkplace,
+      membership
+    );
+  }
   if (
-    exports.length !== attempt.resumes.length ||
     !sameCvWorkplace(
       attempt,
       savedWorkplace,
@@ -372,7 +455,9 @@ export const verifyCvSave = (
       return false;
     }
     if (previous) {
-      return workplaceAddedToExport(attempt, cv, checked, previous.get(hash));
+      return workplaceAddedToExport(cv, checked, previous.get(hash), (job) =>
+        cvWorkplaceMatchesJob(attempt, job, cv.industryEntries, cv.areaEntries)
+      );
     }
     const matches = cv.cv.jobs.filter((job) => sameJobFields(attempt, job));
     if (!checked) {

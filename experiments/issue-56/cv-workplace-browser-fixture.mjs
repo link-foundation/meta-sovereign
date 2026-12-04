@@ -5,11 +5,14 @@ import {
 } from './cv-watch-workplace-fixture.mjs';
 import { resumeIndustriesFixture } from './resume-export-fixture.mjs';
 
-export const cvWorkplaceBrowserFixture = async (browser) => {
+export const cvWorkplaceBrowserFixture = async (
+  browser,
+  { hiddenEmployer = false } = {}
+) => {
   const fixture = await cvSaveWatchBrowserFixture(browser);
   const { provider, store } = fixture;
   const url = 'https://hh.ru/profile/edit/experience/123';
-  let description = '';
+  let description = hiddenEmployer ? 'Original description' : '';
   const modes = {
     mismatch: false,
     membershipMismatch: false,
@@ -37,6 +40,7 @@ export const cvWorkplaceBrowserFixture = async (browser) => {
       description: description || 'Original description',
       secondary: true,
       secondaryChecked: !navigation && modes.membershipMismatch,
+      hiddenEmployer,
     });
     return route.fulfill({
       contentType: 'text/html',
@@ -54,17 +58,25 @@ export const cvWorkplaceBrowserFixture = async (browser) => {
     ownerSaves++;
     return route.fulfill({ status: 200, body: 'Saved' });
   });
-  await provider.context().route('**/resume_converter/resume.txt?**', (route) =>
-    route.fulfill({
-      contentType: 'text/html',
-      body: cvWatchWorkplaceExport(description, modes.mismatch).replace(
-        'Example Labs',
-        new URL(route.request().url()).searchParams.get('hash') === 'russian'
-          ? 'Unrelated employer retained in the other CV'
-          : 'Example Labs'
-      ),
-    })
-  );
+  await provider
+    .context()
+    .route('**/resume_converter/resume.txt?**', (route) => {
+      const otherCv =
+        new URL(route.request().url()).searchParams.get('hash') === 'russian';
+      const unrelated = otherCv && hiddenEmployer;
+      return route.fulfill({
+        contentType: 'text/html',
+        body: cvWatchWorkplaceExport(
+          unrelated ? 'Independent workplace description' : description,
+          !unrelated && modes.mismatch
+        ).replace(
+          'Example Labs',
+          otherCv
+            ? 'Unrelated employer retained in the other CV'
+            : 'Example Labs'
+        ),
+      });
+    });
   return {
     ...fixture,
     url,

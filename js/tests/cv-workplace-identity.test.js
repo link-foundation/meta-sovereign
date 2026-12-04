@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { verifyCvSave } from '../src/jobs/cv-watch-verification.js';
+import {
+  cvWorkplaceMembershipBaseline,
+  verifyCvSave,
+} from '../src/jobs/cv-watch-verification.js';
 import { cvWorkplaceIdentityFixture } from '../../experiments/issue-56/cv-workplace-identity-fixture.mjs';
 import {
   cvWatchFixture,
@@ -99,6 +102,89 @@ test('workplace evidence refuses unobserved metadata even when every CV is unche
   );
   const visible = { ...detached, metadataEditable: true, industryText: '' };
   assert.equal(verifyCvSave(visible, exports, visible), true);
+});
+
+test('a passive Save verifies an existing linked employer with preserved exported metadata', () => {
+  const { attempt, exports, job } = cvWorkplaceIdentityFixture();
+  job.areaId = '1';
+  const before = {
+    ...attempt,
+    metadataEditable: false,
+    area: '',
+    website: '',
+    industryText: null,
+  };
+  const after = { ...before, description: 'Owner revised the description' };
+  const edited = { ...job, description: after.description };
+  const readback = [{ ...exports[0], cv: { jobs: [edited] } }, exports[1]];
+  const baseline = cvWorkplaceMembershipBaseline(before, exports);
+
+  assert.equal(verifyCvSave(after, readback, after, undefined, baseline), true);
+  assert.equal(verifyCvSave(after, readback, after), false);
+  assert.equal(verifyCvSave(after, exports, after, undefined, baseline), false);
+  const changedOtherCv = [
+    readback[0],
+    {
+      ...exports[1],
+      cv: {
+        jobs: [{ ...exports[1].cv.jobs[0], description: 'Unrelated edit' }],
+      },
+    },
+  ];
+  assert.equal(
+    verifyCvSave(after, changedOtherCv, after, undefined, baseline),
+    false
+  );
+  assert.equal(
+    verifyCvSave(
+      after,
+      readback,
+      { ...after, recordId: '456' },
+      undefined,
+      baseline
+    ),
+    false
+  );
+  for (const patch of [
+    { website: 'changed.test' },
+    { website: `${edited.website}/ChangedPath` },
+    { areaId: '2' },
+    { industries: [] },
+  ]) {
+    const changed = [
+      { ...readback[0], cv: { jobs: [{ ...edited, ...patch }] } },
+      readback[1],
+    ];
+    assert.equal(
+      verifyCvSave(after, changed, after, undefined, baseline),
+      false
+    );
+  }
+  const ambiguous = [{ ...exports[0], cv: { jobs: [job, job] } }, exports[1]];
+  assert.equal(
+    verifyCvSave(
+      after,
+      readback,
+      after,
+      undefined,
+      cvWorkplaceMembershipBaseline(before, ambiguous)
+    ),
+    false
+  );
+  const missing = [
+    { ...exports[0], cv: { jobs: [{ ...job, areaId: null }] } },
+    exports[1],
+  ];
+  assert.equal(
+    verifyCvSave(
+      after,
+      readback,
+      after,
+      undefined,
+      cvWorkplaceMembershipBaseline(before, missing)
+    ),
+    false
+  );
 });
 
 test('native workplace readback binds inert final fields to one bounded exact record GET', async () => {

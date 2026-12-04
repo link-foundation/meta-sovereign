@@ -6,10 +6,12 @@ import { cvWorkplaceBrowserFixture } from './cv-workplace-browser-fixture.mjs';
 // The independent MCP browser operates the real UI/server over Lino.
 const browser = await webkit.launch({
   headless: true,
+  executablePath: process.env.E2E_EXECUTABLE_PATH,
   handleSIGTERM: false,
   handleSIGINT: false,
 });
-const fixture = await cvWorkplaceBrowserFixture(browser);
+const hiddenEmployer = process.env.CV_HIDDEN_EMPLOYER_MCP === '1';
+const fixture = await cvWorkplaceBrowserFixture(browser, { hiddenEmployer });
 const stats = async () => ({
   ...fixture.counts(),
   ...fixture.counters,
@@ -27,14 +29,31 @@ const control = createServer(async (req, res) => {
     )?.[1];
     if (req.method === 'POST' && mode) {
       Object.assign(fixture.modes, {
-        mismatch: mode === 'metadata',
+        mismatch: !hiddenEmployer && mode === 'metadata',
         membershipMismatch: mode === 'membership',
         challenge: mode === 'challenge',
       });
-      await fixture.provider.goto(fixture.url);
+      const { provider } = fixture;
+      const baseline = hiddenEmployer
+        ? provider.waitForResponse((response) => {
+            const url = new URL(response.url());
+            return (
+              url.pathname === '/resume_converter/resume.txt' &&
+              url.searchParams.get('hash') === 'russian'
+            );
+          })
+        : null;
+      const [opened] = await Promise.all([
+        baseline,
+        provider.goto(fixture.url),
+      ]);
+      await opened?.finished();
       await fixture.provider
         .locator('textarea')
         .fill(`Independent MCP owner revision ${mode}`);
+      if (hiddenEmployer) {
+        fixture.modes.mismatch = mode === 'metadata';
+      }
     } else if (req.method === 'POST' && req.url === '/save') {
       await fixture.provider
         .locator('[data-qa="profile-layout-save-button"]')
