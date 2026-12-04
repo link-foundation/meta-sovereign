@@ -211,6 +211,7 @@ const messageFields = (rest, files) => {
     sender: sender[1].trim(),
     body: media ? media.caption || text.split('\n')[0].trim() : text,
     ...(media ? { attachments: [media.attachment] } : {}),
+    ...(media?.attachment.type === 'contact' ? { links: null } : {}),
     ...(edited ? { edited: true } : {}),
     ...(DELETED.test(text.trim()) ? { deleted: true } : {}),
   };

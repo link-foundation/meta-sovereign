@@ -154,3 +154,20 @@ The [verification archive](data/whatsapp-cloud-import.tar.gz) and
 regressions, production browser checks and fixture receipts. The fixture
 sends zero messages. Authenticated webhook delivery, full provider history
 and the remaining QA02, QA04 and QA06 scopes are open.
+
+## Contact cards in an exported chat ZIP
+
+The ZIP importer also preserves the destinations in a `.vcf` attached to an
+exported chat. It checks for a unique member beside the chat text, then
+verifies the bounded size, ZIP integrity, UTF-8 encoding and card structure.
+The shared planner includes the exact phone, mailbox and website in the
+next question's turn. A plain text export, missing member or duplicate
+member leaves the turn unavailable for reuse. Earlier imports that stored
+the contact attachment without destinations are also treated as unverified.
+
+Run `node --test --test-name-pattern='WhatsApp ZIP uploads' js/tests/archive-upload.test.js`.
+Before the fix, the HTTP import stored the attachment without its
+destinations. The regression verifies the imported attachment and exact
+turn, rejects a decoy with the same filename in another directory and checks
+the temporary upload is handled by the normal import route. Focused upload,
+media, WhatsApp and Telegram tests completed on Node, Bun and Deno.

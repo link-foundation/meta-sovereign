@@ -17,6 +17,14 @@ import {
   UPLOAD_TIMEOUT_MS,
 } from '../src/server/routes-archive-upload.js';
 import { createMemoryStore } from '../src/storage/index.js';
+import { sourceMessageLinkProperties } from '../src/sources/message-text-links.js';
+import { chatQuestionTurn } from '../src/automation/question-chat-turn.js';
+import { planAutomation } from '../src/automation/automations.js';
+import {
+  apiLink,
+  apiLinkAutomation,
+  apiLinkRule,
+} from '../../experiments/issue-56/question-api-links-fixture.mjs';
 import { zipOf } from './helpers/zip-fixture.js';
 
 const withRoutes = async (extra, run) => {
@@ -162,6 +170,93 @@ test('Telegram ZIP uploads read the exact vCard beside the Desktop JSON', async 
       await importCard([`export/${sidecar}`, card.slice(0, -1)]),
       null
     );
+    assert.deepEqual(await readdir(path.join(storeDir, 'uploads')), []);
+  });
+});
+
+test('WhatsApp ZIP uploads retain verified contact destinations beside the chat', async () => {
+  const filename = 'Fixture Recruiter.vcf';
+  const { question } = apiLink;
+  const chat = [
+    `[25.10.2026, 14:32:11] Anna: <attached: ${filename}>`,
+    `[25.10.2026, 14:33:00] Anna: ${question}`,
+  ].join('\n');
+  const card = [
+    'BEGIN:VCARD',
+    'VERSION:3.0',
+    'FN:Fixture Recruiter',
+    'TEL:+1 202 555 0146',
+    'EMAIL:Team@example.test',
+    'URL:https://example.test/assignment?revision=One#Review',
+    'END:VCARD',
+  ].join('\r\n');
+  const decoy = [filename, card.replace('revision=One', 'revision=Two')];
+  const matching = [`export/${filename}`, card, 8];
+  await withRoutes({}, async ({ base, store, storeDir }) => {
+    const importCard = async (...entries) => {
+      const response = await upload(
+        base,
+        'whatsapp',
+        'WhatsApp Chat - Anna.zip',
+        zipOf([['export/_chat.txt', chat], ...entries])
+      );
+      assert.equal(response.status, 200);
+      assert.equal((await response.json()).imported, 2);
+      return store.query((l) => l.source === 'whatsapp');
+    };
+    const records = await importCard(decoy, matching);
+    const message = records.find((link) => link.attachments);
+    const links = [
+      'tel:+12025550146',
+      'mailto:Team@example.test',
+      'https://example.test/assignment?revision=One#Review',
+    ];
+    assert.deepEqual(message.links, links);
+    assert.deepEqual(sourceMessageLinkProperties(message), { links });
+    const turn = chatQuestionTurn(records);
+    assert.equal(turn.question, question);
+    assert.deepEqual(turn.turn.messages[0].links, links);
+    const [draft] = planAutomation(
+      [apiLinkRule, ...records],
+      apiLinkAutomation,
+      {
+        self: ['me'],
+        targets: [{ source: 'whatsapp', chat: message.chat }],
+      }
+    ).drafts;
+    assert.equal(draft.answer.requiresReview, true);
+    assert.deepEqual(draft.answer.turn.messages[0].links, links);
+    for (const legacy of [undefined, []]) {
+      assert.deepEqual(
+        sourceMessageLinkProperties({
+          ...message,
+          attachments: [{ type: 'contact', name: filename }],
+          links: legacy,
+        }),
+        { links: null }
+      );
+    }
+    assert.equal(message.attachments[0].file, matching[0]);
+    for (const invalid of [[decoy], [matching, matching]]) {
+      const imported = await importCard(...invalid);
+      assert.equal(imported.find((link) => link.attachments).links, null);
+      assert.equal(
+        chatQuestionTurn(imported).reason,
+        'question-turn-unavailable'
+      );
+    }
+
+    const response = await upload(
+      base,
+      'whatsapp',
+      'WhatsApp Chat - Anna.txt',
+      chat
+    );
+    assert.equal(response.status, 200);
+    const [plain] = await store.query(
+      (l) => l.source === 'whatsapp' && l.attachments
+    );
+    assert.equal(plain.links, null);
     assert.deepEqual(await readdir(path.join(storeDir, 'uploads')), []);
   });
 });

@@ -1,30 +1,16 @@
+import { contactMessageTarget } from '../message-link-targets.js';
 import {
-  contactMessageTarget,
-  httpMessageTarget,
-} from '../message-link-targets.js';
-import { parseVcard } from './vcard.js';
+  MAX_MESSAGE_VCARD_BYTES,
+  vcardMessageTargets,
+} from './vcard-message-targets.js';
 
-const cardProperties = new Set([
-  'VERSION',
-  'FN',
-  'N',
-  'UID',
-  'TEL',
-  'EMAIL',
-  'URL',
-  'ORG',
-  'TITLE',
-  'NICKNAME',
-  'ADR',
-]);
 const invalid = () =>
   Object.assign(new Error('Telegram contact destinations are unverified.'), {
     code: 'question-links-invalid',
   });
-const MAX_INLINE_VCARD_BYTES = 64 * 1024;
 const desktopCardPath = /^(?:[\w-]+\/)*contacts\/contact_\d+\.vcard$/u;
 const validCardSize = (size) =>
-  Number.isSafeInteger(size) && size > 0 && size <= MAX_INLINE_VCARD_BYTES;
+  Number.isSafeInteger(size) && size > 0 && size <= MAX_MESSAGE_VCARD_BYTES;
 
 /** Resolve a Desktop sidecar inside the exact export containing result.json. */
 export const readTelegramArchiveContact = async (message, context) => {
@@ -50,7 +36,11 @@ export const readTelegramArchiveContact = async (message, context) => {
   }
   const root = entry.slice(0, -'result.json'.length);
   try {
-    const bytes = await context.readExact?.(root + name, size);
+    const bytes = await context.readExact?.(
+      root + name,
+      MAX_MESSAGE_VCARD_BYTES,
+      size
+    );
     if (bytes) {
       const vcard = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
       return { ...fields, contact: { phone_number: info.phone_number, vcard } };
@@ -61,36 +51,8 @@ export const readTelegramArchiveContact = async (message, context) => {
   return message;
 };
 
-const inlineVcard = (text) => {
-  if (text === undefined || text === '') {
-    return [];
-  }
-  if (
-    typeof text !== 'string' ||
-    text.length > MAX_INLINE_VCARD_BYTES ||
-    new TextEncoder().encode(text).length > MAX_INLINE_VCARD_BYTES
-  ) {
-    throw invalid();
-  }
-  let contacts;
-  try {
-    contacts = parseVcard(text, { allowedProperties: cardProperties });
-  } catch (error) {
-    if (error.code !== 'bad-vcard') {
-      throw error;
-    }
-    throw invalid();
-  }
-  if (contacts.length !== 1) {
-    throw invalid();
-  }
-  const [contact] = contacts;
-  return [
-    ...contact.phones.map((value) => contactMessageTarget('tel', value)),
-    ...contact.emails.map((value) => contactMessageTarget('mailto', value)),
-    ...contact.urls.map(httpMessageTarget),
-  ];
-};
+const inlineVcard = (text) =>
+  text === undefined || text === '' ? [] : vcardMessageTargets(text);
 
 /** Match explicit Bot API, MTProto and Desktop export contact-card shapes. */
 export const telegramContactTargets = (raw) => {

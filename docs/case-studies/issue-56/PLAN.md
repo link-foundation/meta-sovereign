@@ -1,3 +1,16 @@
+### December 4 native and exported contact cards (QA04)
+
+- [x] Reproduce the dropped Telegram contact-and-question preview and the
+      missing destinations in WhatsApp ZIP uploads.
+- [x] Retain exact destinations from Telegram Bot API, MTProto, Telegram
+      Desktop and WhatsApp chat export fixtures. Reject unverified sidecars.
+- [x] Verify the Telegram preview in Chromium, WebKit and Playwright MCP.
+      Verify both HTTP upload paths and the shared planner on all three
+      runtimes. See [Telegram contact cards](telegram-native-cards.md) and
+      [WhatsApp contact exports](question-whatsapp-links.md#contact-cards-in-an-exported-chat-zip).
+- [ ] Check the exact hosted workflows and verify authenticated provider
+      receipts and the remaining QA04 contexts.
+
 ### December 4 linked WebP assignment instructions (QA24)
 
 - [x] Reproduce the refusal on the linked, cookie-protected WebP fixture

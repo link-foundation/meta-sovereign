@@ -56,6 +56,9 @@ export const createArchiveContext = ({
     return baseIndex;
   };
   const find = (uri) => {
+    if (byName.has(uri)) {
+      return byName.get(uri);
+    }
     const clean = String(uri).replace(/^\.?\//, '');
     if (byName.has(clean)) {
       return byName.get(clean);
@@ -80,12 +83,18 @@ export const createArchiveContext = ({
       return n;
     },
     /** Read one named ZIP member without fallback path or media storage. */
-    async readExact(name, size) {
+    async readExact(name, limit, size) {
       const entry = byName.get(name);
-      if (!entry || entry.size !== size || duplicates.has(name)) {
+      if (
+        !entry ||
+        entry.size < 1 ||
+        entry.size > limit ||
+        (size !== undefined && entry.size !== size) ||
+        duplicates.has(name)
+      ) {
         return null;
       }
-      return (await entry.readBounded?.(size)) ?? null;
+      return (await entry.readBounded?.(limit)) ?? null;
     },
     /** The archive file `uri` names, copied into media/; null if absent. */
     async media(uri, folder = network) {

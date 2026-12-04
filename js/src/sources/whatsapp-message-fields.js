@@ -73,7 +73,22 @@ const contactDestinations = (contacts) => {
 };
 
 /** Keep action URLs distinct from temporary media returned by the provider. */
-export const whatsappMessageTargets = ({ raw, body }) => {
+export const whatsappMessageTargets = ({
+  raw,
+  body,
+  attachments,
+  links: storedLinks,
+}) => {
+  if (
+    (storedLinks === undefined || storedLinks?.length === 0) &&
+    Array.isArray(attachments) &&
+    attachments.some(
+      (part) =>
+        part?.type === 'contact' && [undefined, 'file'].includes(part.kind)
+    )
+  ) {
+    invalid();
+  }
   if (!raw) {
     return undefined;
   }

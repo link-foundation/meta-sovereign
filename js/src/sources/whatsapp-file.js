@@ -16,6 +16,11 @@ import { createArchiveContext } from './archive/context.js';
 import { mediaSaver } from './archive/media-store.js';
 import { openZipFile } from './archive/zip-file.js';
 import { getSource, stampSourceLink } from './index.js';
+import { messageLinkProperties } from '../message-link-targets.js';
+import {
+  MAX_MESSAGE_VCARD_BYTES,
+  vcardMessageTargets,
+} from './vcard-message-targets.js';
 import {
   checkWhatsAppCloudArchiveSize,
   isWhatsAppCloudFile,
@@ -32,12 +37,48 @@ const textEntry = (entries) =>
   entries.find((e) => /(^|\/)_chat\.txt$/i.test(e.name)) ??
   entries.find((e) => /\.txt$/i.test(e.name));
 
+const readContact = async (attachment, ctx, directory) => {
+  const { name } = attachment;
+  if (
+    name.length > 255 ||
+    /[\\/]/u.test(name) ||
+    [...name].some((character) => character < ' ' || character === '\x7F')
+  ) {
+    return { attachment, links: null };
+  }
+  const file = directory + name;
+  let bytes;
+  try {
+    bytes = await ctx.readExact(file, MAX_MESSAGE_VCARD_BYTES);
+  } catch {
+    return { attachment, links: null };
+  }
+  if (!bytes) {
+    return { attachment, links: null };
+  }
+  attachment = { ...attachment, file };
+  try {
+    const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    const targets = vcardMessageTargets(text);
+    return { attachment, links: messageLinkProperties(targets).links ?? null };
+  } catch {
+    return { attachment, links: null };
+  }
+};
+
 // Copy each attachment's file into media/ and say where it went.
-const withMedia = async (links, ctx, counts) => {
+const withMedia = async (links, ctx, counts, directory) => {
   const out = [];
   for (const link of links) {
     const attachments = [];
-    for (const attachment of link.attachments ?? []) {
+    let fields = link;
+    for (const original of link.attachments ?? []) {
+      let attachment = original;
+      if (original.type === 'contact') {
+        const contact = await readContact(original, ctx, directory);
+        attachment = contact.attachment;
+        fields = { ...fields, links: contact.links };
+      }
       const copy = attachment.file ? await ctx.media(attachment.file) : null;
       counts[copy ? 'saved' : 'missing'] += attachment.omitted ? 0 : 1;
       attachments.push(
@@ -51,7 +92,7 @@ const withMedia = async (links, ctx, counts) => {
           : attachment
       );
     }
-    out.push(attachments.length ? { ...link, attachments } : link);
+    out.push(attachments.length ? { ...fields, attachments } : fields);
   }
   return out;
 };
@@ -78,7 +119,8 @@ const readZipFile = async (name, file, mediaDir) => {
     const links = await withMedia(
       await getSource('whatsapp').parseArchive(archive),
       ctx,
-      counts
+      counts,
+      chat.name.slice(0, chat.name.lastIndexOf('/') + 1)
     );
     return { links, media: { ...counts, warnings: ctx.warnings } };
   } finally {
