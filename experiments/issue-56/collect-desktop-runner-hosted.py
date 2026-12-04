@@ -8,9 +8,11 @@ from pathlib import Path
 import subprocess
 import sys
 from evidence_bundle import write_entries_archive
+from hosted_browser_layout import read_browser_layout
 from hosted_evidence import (
     read_workflows, read_jobs, source_reader, read_catalog_audit,
     read_literal_tests, read_reference_contracts, browser_group_block,
+    read_packaged_desktop_receipt, browser_scenario_names,
 )
 
 root = Path(__file__).resolve().parents[2]
@@ -19,7 +21,7 @@ sha = subprocess.check_output(['git', 'rev-parse', revision], cwd=root).decode()
 entries = {}
 runs = read_workflows(root, sha, slug, entries)
 source = source_reader(root, sha, entries)
-registration = json.loads(source('js/scripts/browser-checks.json'))
+registration, shard_count = read_browser_layout(source)
 platforms = {'linux-x64': ('linux', 'x64'), 'linux-arm64': ('linux', 'arm64'),
              'windows-x64': ('win32', 'x64'), 'windows-arm64': ('win32', 'arm64'),
              'macos': ('darwin', 'arm64')}
@@ -30,10 +32,11 @@ selection.update(node=('Checks and release', 'Test (node on ubuntu-26.04)'),
                     'Native helpers and containers (ubuntu-26.04)')})
 groups = ['vk-token', 'desktop-appearance']
 for group in groups:
-    shard = registration.index(group) % 4 + 1
+    shard = registration.index(group) % shard_count + 1
+    expected = browser_scenario_names(source, group)
     for engine in ['chromium', 'webkit']:
         selection[f'{engine}-{shard}'] = ('Checks and release',
-            f'Browser e2e ({engine}, shard {shard}/4)')
+            f'Browser e2e ({engine}, shard {shard}/{shard_count})')
 raw, jobs = read_jobs(root, runs, slug, selection, entries)
 
 catalog_path = 'experiments/issue-56/desktop-runner-evidence.json'
@@ -62,47 +65,41 @@ def json_line(line, marker):
 
 
 native = {}
+remote_launcher = source('experiments/issue-56/runner-docker-hosted.mjs')
 for number, line in enumerate(raw['native-linux'], 1):
     if '{"actualSsh"' not in line:
         continue
     receipt = json_line(line, '{"actualSsh"')
     isolation = receipt['serverIsolation']
     assert isolation in ['screen', 'docker'] and isolation not in native
-    assert receipt == dict(actualSsh=True, actualDocker=isolation == 'docker',
+    expected = dict(actualSsh=True, actualDocker=isolation == 'docker',
         serverIsolation=isolation, actualApplication=True, health='ready',
         explicitStarts=2, noImplicitLaunch=True, privateDataRetained=True,
         foreignContainerRefused=isolation == 'docker', mutuallyExclusiveModes=True,
         liveProvider=False)
+    if 'privateLauncherPreparedAndReused:' in remote_launcher:
+        expected['privateLauncherPreparedAndReused'] = True
+    assert receipt == expected, (number, receipt)
     assert json_line(raw['native-linux'][number], '{"applicationResourcesClosed"') == {
         'applicationResourcesClosed': True}
     native[isolation] = dict(line=number, result=receipt, cleanupLine=number + 1)
 assert set(native) == {'screen', 'docker'}
 
 packaged = {}
+launcher = source('experiments/issue-56/desktop-packaged-launch.mjs')
 for platform, (os_name, architecture) in platforms.items():
-    matches = [(n, json_line(line, '{"packagedDesktop"'))
-               for n, line in enumerate(raw[f'desktop-{platform}'], 1)
-               if '{"packagedDesktop"' in line]
-    assert len(matches) == 1, platform
-    number, receipt = matches[0]
-    assert receipt == dict(packagedDesktop=True, platform=os_name, arch=architecture,
-        packaged=True, windows=1, visible=True, contextIsolation=True,
-        nodeIntegration=False, backendReady=True, cleanExit=True,
-        runtimeDrained=True, liveProvider=False)
+    number, receipt = read_packaged_desktop_receipt(
+        raw[f'desktop-{platform}'], os_name, architecture, launcher)
     packaged[platform] = dict(line=number, result=receipt)
 
 browser = {}
 for group in groups:
-    shard = registration.index(group) % 4 + 1
+    shard = registration.index(group) % shard_count + 1
     for engine in ['chromium', 'webkit']:
         start, end, block = browser_group_block(raw[f'{engine}-{shard}'], group)
         assert any(f'[e2e-{group}] OK ({engine})' in line for line in block)
         passed = [json_line(line, '{"group"') for line in block
                   if '[browser-scenario]' in line and '"phase":"passed"' in line]
-        expected = (['verifyDesktopAppearance'] if group == 'desktop-appearance' else
-            ['verifyVkToken', 'verifyRunnerSessions', 'verifyRunnerProfile',
-             'verifyLayeredRunnerProfile', 'verifyDockerRunnerProfile',
-             'verifyRunnerHealth', 'verifyRunnerFeedback'])
         assert [value['scenario'] for value in passed] == expected
         results = {value['scenario']: value['result'] for value in passed}
         assert all(result['liveProvider'] is False for result in results.values())
@@ -147,11 +144,12 @@ references = read_reference_contracts(root,
     '8fbf3b7c42fd8e995ef137cab9b9653a7dc9b1a1')
 for name in [catalog_path, 'experiments/issue-56/collect-desktop-runner-hosted.py',
              'experiments/issue-56/hosted_evidence.py',
+             'experiments/issue-56/hosted_browser_layout.py',
              'experiments/issue-56/evidence_bundle.py',
              'docs/case-studies/issue-56/desktop-runner-criteria-audit.md']:
     entries[name] = (root / name).read_bytes()
 entries['metadata.json'] = (json.dumps(dict(sha=sha, criteria=['VD02', 'VD06'],
-    workflows=5, jobs=jobs, namedTests=tests, remoteReceipts=native,
+    workflows=5, jobs=jobs, browserShards=shard_count, namedTests=tests, remoteReceipts=native,
     packagedReceipts=packaged, browserReceipts=browser, referenceContracts=references,
     archiveEntries=sum(item['entries'] for item in audit['archives'].values()),
     automaticDependencyPreparation=False, acceptance=False, fullIssueComplete=False),

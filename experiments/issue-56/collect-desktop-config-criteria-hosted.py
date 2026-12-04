@@ -6,7 +6,6 @@ Archive integrity and green jobs still require review of the pinned clauses.
 import json
 import hashlib
 from pathlib import Path
-import re
 import subprocess
 import sys
 from evidence_bundle import write_entries_archive
@@ -15,6 +14,7 @@ from desktop_config_incremental_review import check_incremental_review
 from hosted_evidence import (
     read_workflows, read_jobs, source_reader, read_catalog_audit,
     read_literal_tests, read_reference_contracts, browser_group_block,
+    read_packaged_desktop_receipt, browser_scenario_names,
 )
 
 root = Path(__file__).resolve().parents[2]
@@ -132,22 +132,15 @@ assert native_result == dict(nativeElectron=True, mainFrameCapture=True,
     nativeDesktopTls=True, ownedCertificateRequired=True, certificateListenerReleased=True)
 
 packaged = {}
+launcher = source('experiments/issue-56/desktop-packaged-launch.mjs')
 for platform, (os_name, architecture) in platforms.items():
-    matches = [(n, json_line(line, '{"packagedDesktop"'))
-               for n, line in enumerate(raw[f'desktop-{platform}'], 1)
-               if '{"packagedDesktop"' in line]
-    assert len(matches) == 1, platform
-    number, result = matches[0]
-    assert result == dict(packagedDesktop=True, platform=os_name, arch=architecture,
-        packaged=True, windows=1, visible=True, contextIsolation=True,
-        nodeIntegration=False, backendReady=True, cleanExit=True,
-        runtimeDrained=True, liveProvider=False)
+    number, result = read_packaged_desktop_receipt(
+        raw[f'desktop-{platform}'], os_name, architecture, launcher)
     packaged[platform] = dict(line=number, result=result)
 
 browser = {}
 for group in groups:
-    entry = source(f'js/tests/e2e-{group}-browser.mjs')
-    expected = re.findall(r'\bverify\w+\b', entry.split('await runBrowserScenarios', 1)[1])
+    expected = browser_scenario_names(source, group)
     assert expected and len(expected) == len(set(expected))
     shard = registration.index(group) % shard_count + 1
     for engine in ['chromium', 'webkit']:

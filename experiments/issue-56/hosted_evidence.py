@@ -90,6 +90,36 @@ def browser_group_block(lines, group):
     return start, end, block
 
 
+def browser_scenario_names(source, group):
+    entry = source(f'js/tests/e2e-{group}-browser.mjs')
+    lists = re.findall(rf"await runBrowserScenarios\(\s*'{re.escape(group)}',\s*\[([^\]]+)\]", entry)
+    assert len(lists) == 1, group
+    names = [name.strip() for name in lists[0].strip().rstrip(',').split(',')]
+    assert all(re.fullmatch(r'verify\w+', name) for name in names), (group, names)
+    assert len(set(names)) == len(names), (group, names)
+    return names
+
+
+def read_packaged_desktop_receipt(lines, os_name, architecture, launcher):
+    """Verify the complete launch receipt required by the selected source."""
+    marker = '{"packagedDesktop"'
+    matches = [(number, json.loads(line[line.index(marker):]))
+               for number, line in enumerate(lines, 1) if marker in line]
+    assert len(matches) == 1, (os_name, architecture)
+    number, receipt = matches[0]
+    expected = dict(packagedDesktop=True, platform=os_name, arch=architecture,
+        packaged=True, windows=1, visible=True, contextIsolation=True,
+        nodeIntegration=False, backendReady=True, cleanExit=True,
+        runtimeDrained=True, liveProvider=False)
+    runner_fields = {'desktopRunnerReady', 'desktopRunnerDrained'}
+    declared = set(re.findall(r'^\s*(desktopRunner\w+)\s*:', launcher, re.M))
+    assert declared in (set(), runner_fields), declared
+    expected.update(dict.fromkeys(declared, True))
+    assert receipt == expected and all(type(receipt[key]) is type(value)
+        for key, value in expected.items()), (os_name, architecture, number, receipt)
+    return number, receipt
+
+
 def source_reader(root, sha, entries):
     def read(name):
         content = subprocess.check_output(['git', 'show', f'{sha}:{name}'], cwd=root)

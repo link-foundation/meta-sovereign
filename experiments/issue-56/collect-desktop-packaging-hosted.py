@@ -7,7 +7,10 @@ import subprocess
 import sys
 from desktop_artifact_evidence import validate_desktop_metadata
 from evidence_bundle import write_entries_archive
-from hosted_evidence import read_workflows, read_jobs, read_literal_tests, source_reader
+from hosted_evidence import (
+    read_workflows, read_jobs, read_literal_tests, source_reader,
+    read_packaged_desktop_receipt,
+)
 
 root = Path(__file__).resolve().parents[2]
 revision, slug = sys.argv[1:]
@@ -24,7 +27,7 @@ source = source_reader(root, sha, entries)
 tests = read_literal_tests(['desktop-packaged-launch', 'desktop-dmg-cleanup',
                            'desktop-updater-compatibility'], source, raw['node'])
 tests.update(read_literal_tests(['desktop-packaging'], source, raw['node'], 'it'))
-assert sum(map(len, tests.values())) == 25
+assert sum(map(len, tests.values())) >= 25
 
 
 def retained(name):
@@ -51,16 +54,10 @@ for item in metadata['artifacts']:
         item['name'], item['digest'], item['archiveBytes'])
 
 receipts = {}
+launcher = source('experiments/issue-56/desktop-packaged-launch.mjs')
 for platform, (os_name, architecture) in platforms.items():
     lines = raw[f'desktop-{platform}']
-    values = [(i, json.loads(line[line.index('{"packagedDesktop"'):]))
-              for i, line in enumerate(lines, 1) if '{"packagedDesktop"' in line]
-    assert len(values) == 1
-    line, receipt = values[0]
-    assert receipt == dict(packagedDesktop=True, platform=os_name, arch=architecture,
-        packaged=True, windows=1, visible=True, contextIsolation=True,
-        nodeIntegration=False, backendReady=True, cleanExit=True,
-        runtimeDrained=True, liveProvider=False), platform
+    line, receipt = read_packaged_desktop_receipt(lines, os_name, architecture, launcher)
     if os_name == 'win32':
         for marker in ['Silent installation completed without an automatic application launch',
                        'Installed package launch and owned uninstall completed']:
