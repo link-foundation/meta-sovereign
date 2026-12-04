@@ -97,6 +97,7 @@ export const hiVacancy = {
   'technology.preferredMissing': 'बायोडाटा पाठ में अनुपस्थित वांछित नाम',
   'technology.unrecognized':
     'अवर्गीकृत कौशल टैग (सूची संपादित करके वर्गीकृत करें)',
+  'technology.reviewSummary': 'रिक्तियों के अनुसार तकनीकी समीक्षा',
   'technology.aliasSuggestions':
     'बायोडाटा में पहले से उल्लिखित नामों की देखी गई वर्तनियाँ',
   'technology.spellingSuggestions':

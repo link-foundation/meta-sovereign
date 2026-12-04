@@ -7,6 +7,7 @@ import {
 } from './technology-mentions.js';
 import { technologyFailure } from './technology-catalog.js';
 import { vacancyRequirementSummary } from './vacancy-requirement-summary.js';
+import { technologyReviewSummary } from './technology-review-summary.js';
 
 const unique = (values) => [...new Set(values)];
 const terms = (mentions) =>
@@ -224,6 +225,7 @@ export const analyzeTechnologies = async ({
     statistics,
     requirementSummaryVersion: 2,
     requirementSummary: vacancyRequirementSummary(snapshots),
+    reviewSummary: technologyReviewSummary(results),
     metadata: Object.fromEntries(
       ['location', 'employment', 'experience', 'workFormat'].map((key) => [
         key,

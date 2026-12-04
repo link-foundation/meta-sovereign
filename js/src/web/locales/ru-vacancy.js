@@ -99,6 +99,7 @@ export const ruVacancy = {
     'Желательные названия, отсутствующие в тексте резюме',
   'technology.unrecognized':
     'Нераспознанные теги навыков (добавьте в справочник)',
+  'technology.reviewSummary': 'Обзор технологий по вакансиям',
   'technology.aliasSuggestions':
     'Наблюдаемые варианты уже упомянутых в резюме названий',
   'technology.spellingSuggestions':

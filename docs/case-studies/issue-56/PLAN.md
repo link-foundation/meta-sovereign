@@ -1,3 +1,12 @@
+### December 4 corpus technology review (HH03 and HH04)
+
+- [x] Reproduce the missing cross-vacancy review in the CLI and CV Sync.
+- [x] Count per-vacancy observations, preserve the candidate sets, and
+      verify CLI and Lino recovery, legacy reports and changed totals.
+- [x] Verify Chromium, WebKit and independent Playwright MCP at phone width.
+      See [corpus technology review](vacancy-technology-summary.md).
+- [ ] Confirm the hosted checks and authenticated HeadHunter collection.
+
 ### December 4 owner navigation between native workplace documents (HH18)
 
 - [x] Reproduce the owner's native Add link and Save crossing two document

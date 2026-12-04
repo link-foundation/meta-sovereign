@@ -84,6 +84,7 @@ export const zhVacancy = {
   'technology.requiredMissing': '简历文本中缺少的必需名称',
   'technology.preferredMissing': '简历文本中缺少的优先名称',
   'technology.unrecognized': '未分类技能标签（编辑目录以分类）',
+  'technology.reviewSummary': '按职位统计的技术复核',
   'technology.aliasSuggestions': '简历中已有名称的已观察拼写',
   'technology.spellingSuggestions': '待审查的相似拼写（不算匹配）',
   'technology.vacancyEvidence': '职位提及证据',

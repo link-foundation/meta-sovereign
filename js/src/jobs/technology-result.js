@@ -6,6 +6,7 @@ import { browserName } from '../browser/policy.js';
 import { vacancyContent } from '../assignments/vacancy-content.js';
 import { technologyEvidenceShape } from './technology-shape.js';
 import { vacancyRequirementSummary } from './vacancy-requirement-summary.js';
+import { technologyReviewSummary } from './technology-review-summary.js';
 
 const digest = (value) =>
   typeof value === 'string' && /^[a-f0-9]{64}$/u.test(value);
@@ -78,7 +79,8 @@ export const confirmedTechnologyAnalysis = async (value, input) => {
       analysis.vacancies,
       requirementSummary,
       requirementSummaryVersion
-    )
+    ) ||
+    !confirmedReviewSummary(analysis.vacancies, analysis.reviewSummary)
   ) {
     throw technologyFailure('unconfirmed');
   }
@@ -88,6 +90,12 @@ export const confirmedTechnologyAnalysis = async (value, input) => {
   }
   return { analysis };
 };
+
+const confirmedReviewSummary = (vacancies, summary) =>
+  summary === undefined ||
+  (new Set(vacancies.map((vacancy) => vacancy.url)).size === vacancies.length &&
+    JSON.stringify(summary) ===
+      JSON.stringify(technologyReviewSummary(vacancies)));
 
 const confirmedRequirementSummary = (vacancies, summary, version) => {
   if (version !== undefined && (version !== 2 || summary === undefined)) {

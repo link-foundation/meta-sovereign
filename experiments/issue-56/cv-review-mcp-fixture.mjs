@@ -8,13 +8,11 @@ export const startCvReviewMcpFixture = async (
 ) => {
   let providerReads = 0;
   let writes = 0;
-  const put = fixture.store.put.bind(fixture.store);
-  fixture.store.put = async (row) => {
-    if (row.id === recordId) {
+  const unsubscribe = fixture.store.subscribe(({ type, link }) => {
+    if (type === 'put' && link.id === recordId) {
       writes++;
     }
-    return put(row);
-  };
+  });
   const server = await startServer({
     localUi: true,
     port: 0,
@@ -58,6 +56,7 @@ export const startCvReviewMcpFixture = async (
     (closing ??= (async () => {
       await new Promise((resolve) => control.close(resolve));
       await server.close();
+      unsubscribe();
       await fixture.close();
       console.log(JSON.stringify(stats()));
     })());

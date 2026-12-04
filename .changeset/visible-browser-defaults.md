@@ -1427,3 +1427,7 @@ previous location, website, industries and unrelated jobs (issue #56, HH18).
 
 Verify an owner-created workplace Save when the native Edit buttons expose
 numeric record IDs in the complete inert workplace list (issue #56, HH18).
+
+Review missing technologies, observed aliases, similar names and ambiguous
+aliases across cached vacancies from CV Sync, the CLI and both Lino encodings.
+Count each observation once per vacancy (issue #56, HH03 and HH04).

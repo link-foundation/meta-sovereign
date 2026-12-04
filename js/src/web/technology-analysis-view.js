@@ -4,10 +4,57 @@ import { useDates } from './i18n.js';
 const el = React.createElement;
 const list = (key, values, t) =>
   el('p', { key }, `${t(`technology.${key}`)}: ${values.join(' · ') || '—'}`);
-const RequirementSummary = ({ summary, t }) => {
+const CountedRows = ({ heading, rows, rowLabel, group, t }) => {
   const [offset, setOffset] = useState(0);
-  const end = Math.min(offset + 20, summary.lines.length);
-  return el('div', { 'data-vacancy-requirement-summary': true }, [
+  const end = Math.min(offset + 20, rows.length);
+  return el('details', { 'data-technology-review': group }, [
+    el('summary', { key: 'heading' }, heading),
+    el(
+      'ul',
+      { key: 'list' },
+      rows
+        .slice(offset, end)
+        .map((row, index) =>
+          el(
+            'li',
+            { key: offset + index },
+            `${rowLabel ? rowLabel(row) : row.value} (${row.count})`
+          )
+        )
+    ),
+    rows.length > 20
+      ? el('div', { key: 'pages', className: 'row' }, [
+          el(
+            'button',
+            {
+              key: 'prev',
+              type: 'button',
+              disabled: offset === 0,
+              onClick: () => setOffset(offset - 20),
+            },
+            t('vacancy.previous')
+          ),
+          el(
+            'span',
+            { key: 'count', className: 'meta' },
+            `${offset + 1}–${end} / ${rows.length}`
+          ),
+          el(
+            'button',
+            {
+              key: 'next',
+              type: 'button',
+              disabled: end === rows.length,
+              onClick: () => setOffset(end),
+            },
+            t('vacancy.next')
+          ),
+        ])
+      : null,
+  ]);
+};
+const RequirementSummary = ({ summary, t }) =>
+  el('div', { 'data-vacancy-requirement-summary': true }, [
     el(
       'p',
       { key: 'applied' },
@@ -21,49 +68,30 @@ const RequirementSummary = ({ summary, t }) => {
       ),
       t
     ),
-    el('details', { key: 'lines' }, [
-      el('summary', { key: 'heading' }, t('technology.requirementLines')),
-      el(
-        'ul',
-        { key: 'list' },
-        summary.lines
-          .slice(offset, end)
-          .map(({ value, count }) =>
-            el('li', { key: value }, `${value} (${count})`)
-          )
-      ),
-      summary.lines.length > 20
-        ? el('div', { key: 'pages', className: 'row' }, [
-            el(
-              'button',
-              {
-                key: 'prev',
-                type: 'button',
-                disabled: offset === 0,
-                onClick: () => setOffset(offset - 20),
-              },
-              t('vacancy.previous')
-            ),
-            el(
-              'span',
-              { key: 'count', className: 'meta' },
-              `${offset + 1}–${end} / ${summary.lines.length}`
-            ),
-            el(
-              'button',
-              {
-                key: 'next',
-                type: 'button',
-                disabled: end === summary.lines.length,
-                onClick: () => setOffset(end),
-              },
-              t('vacancy.next')
-            ),
-          ])
-        : null,
-    ]),
+    el(CountedRows, {
+      key: 'lines',
+      heading: t('technology.requirementLines'),
+      rows: summary.lines,
+      t,
+    }),
   ]);
-};
+const reviewLabel = ({ spelling, canonical, candidates }) =>
+  spelling ? `${spelling} → ${canonical ?? candidates.join(' / ')}` : canonical;
+const ReviewSummary = ({ summary, t }) =>
+  el('details', { 'data-technology-review-summary': true }, [
+    el('summary', { key: 'heading' }, t('technology.reviewSummary')),
+    ...['missing', 'aliasSuggestions', 'spellingSuggestions', 'ambiguous'].map(
+      (group) =>
+        el(CountedRows, {
+          key: group,
+          group,
+          heading: `${t(`technology.${group}`)} (${summary[group].length})`,
+          rows: summary[group],
+          rowLabel: reviewLabel,
+          t,
+        })
+    ),
+  ]);
 const Evidence = ({ analysis, t }) => {
   const [offset, setOffset] = useState(0);
   const evidence = analysis.evidence;
@@ -201,6 +229,13 @@ export const TechnologyAnalysisView = ({ analysis, catalog, t }) => {
           { key: 'summary' },
           `${t('technology.statistics')} (${analysis.vacancies.length})`
         ),
+        analysis.reviewSummary
+          ? el(ReviewSummary, {
+              key: `review-${analysis.fingerprint}`,
+              summary: analysis.reviewSummary,
+              t,
+            })
+          : null,
         analysis.requirementSummary
           ? el(RequirementSummary, {
               key: analysis.fingerprint,

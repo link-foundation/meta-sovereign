@@ -94,6 +94,7 @@ export const enVacancy = {
   'technology.preferredMissing': 'Preferred names absent from resume text',
   'technology.unrecognized':
     'Unclassified skill tags (edit catalog to classify)',
+  'technology.reviewSummary': 'Technology review by vacancy',
   'technology.aliasSuggestions':
     'Observed spellings of names already mentioned in resume',
   'technology.spellingSuggestions': 'Similar spellings to review (not a match)',
