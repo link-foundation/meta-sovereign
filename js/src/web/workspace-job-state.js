@@ -16,22 +16,29 @@ export const useWorkspaceJob = ({
   });
   const scope = useRef(null);
   if (scope.current?.slot !== slot || scope.current?.api !== api) {
-    scope.current = { slot, api, busy: false, sequence: 0 };
+    scope.current = { slot, api, busy: false, polling: false, sequence: 0 };
   }
   const context = scope.current;
-  const execute = async (name, input) => {
-    if (context.busy || scope.current !== context) {
+  const execute = async (name, input, background = false) => {
+    if (
+      context.busy ||
+      scope.current !== context ||
+      (background && context.polling)
+    ) {
       return;
     }
     const sequence = ++context.sequence;
-    context.busy = true;
-    setState((before) => ({
-      ...before,
-      context,
-      busy: true,
-      known: false,
-      error: null,
-    }));
+    const owner = background ? 'polling' : 'busy';
+    context[owner] = true;
+    if (!background) {
+      setState((before) => ({
+        ...before,
+        context,
+        busy: true,
+        known: false,
+        error: null,
+      }));
+    }
     try {
       const receipt = await api[`${prefix}${name}`](input);
       if (scope.current === context && sequence === context.sequence) {
@@ -49,7 +56,7 @@ export const useWorkspaceJob = ({
       }
       throw error;
     } finally {
-      context.busy = false;
+      context[owner] = false;
     }
   };
   const refresh = () => execute('Status', { browserSlot: slot });
@@ -68,7 +75,7 @@ export const useWorkspaceJob = ({
       return;
     }
     const timer = globalThis.setInterval(() => {
-      void refresh().catch(() => {});
+      void execute('Status', { browserSlot: slot }, true).catch(() => {});
     }, 1500);
     return () => globalThis.clearInterval(timer);
   }, [active, slot, api, prefix]);

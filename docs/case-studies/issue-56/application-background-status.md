@@ -36,3 +36,25 @@ After: the same held read preserves the acknowledged control; release restores t
 The separate profile-extras WebKit row-selection failure is documented in [birthday selection](birthday-selection.md), with a deterministic held-history reproduction and correction. No acceptance criterion is promoted by this correction. PR57 remains draft and unmerged with 88 criteria verified and 30 unfinished. This evidence uses isolated synthetic fixtures and makes no authenticated HH parity claim.
 
 The collector preserves exact parent modules, current source, complete native receipts, focused logs, MCP results, the hosted failure and screenshots in `data/application-background-status.tar.gz` with independently verified entry hashes. Review fresh hosted results for the pushed source before treating its CI checks as passing.
+
+## Follow a paced batch while status is loading
+
+The [hosted WebKit shard](https://github.com/link-foundation/meta-sovereign/actions/runs/47317647636/job/144991433944) failed while following the first questionnaire in a paced batch. Lines 1024–1030 report a 10-second wait for its Send controls. Lines 881–902 show successful batch admission and mode change. The first native form had opened by lines 1016–1020. The log does not identify the exact time at which the status poll began.
+
+The shared workspace hook previously treated its automatic status poll as an
+owner action. The existing browser scenario now holds one real HTTP status
+request and checks that Review current vacancy still opens the native
+questionnaire before the held status request completes. With the earlier
+bundle the button is disabled. A pending automatic read now leaves
+acknowledged controls available. An owner action supersedes any older
+status result. Explicit status requests and mutations retain their existing
+busy state and server ownership checks.
+
+The focused WebKit run completed both fixture deliveries. A separate Chromium
+MCP run at 390 pixels opened the questionnaire while the status request was
+pending, then stopped with zero submissions and zero page errors. The isolated
+fixture and browser closed. All 21 focused Node checks passed.
+
+| Earlier bundle                                                                                                               | Corrected bundle                                                                                                           |
+| ---------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| ![Review button disabled during the held status read](../../screenshots/issue-56-application-batch-poll/review-disabled.png) | ![Review button enabled during the held status read](../../screenshots/issue-56-application-batch-poll/review-enabled.png) |

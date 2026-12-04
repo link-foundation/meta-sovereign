@@ -51,8 +51,7 @@ export const verifyNativeApplicationBatch = async (
         !document.querySelector('[data-application-batch-action="follow"]')
           .disabled
     );
-    await button('follow').click();
-    await panel.locator('[data-application-continuation="send"]').waitFor();
+    await followWhilePolling({ page, panel, follow: button('follow'), shot });
     let owned = nativeApplicationForm(browser);
     assert.equal(
       await owned.locator('#experience').inputValue(),
@@ -109,6 +108,7 @@ export const verifyNativeApplicationBatch = async (
       manualDeliveries: 1,
       queueRevisits: 2,
       entryClicks: 0,
+      followedWhileStatusPending: true,
       locales: 4,
       phone: true,
       reloadReplayed: false,
@@ -132,6 +132,43 @@ export const verifyNativeApplicationBatch = async (
   } finally {
     await responses.stop();
     await fixture.close();
+  }
+};
+
+const followWhilePolling = async ({ page, panel, follow, shot }) => {
+  const pattern = '**/api/vacancies/application-batch-status?*';
+  const release = Promise.withResolvers();
+  let continuing;
+  const hold = (route) => {
+    if (continuing) {
+      return route.continue();
+    }
+    continuing = release.promise.then(() => route.continue());
+    return continuing;
+  };
+  await page.route(pattern, hold);
+  try {
+    await page.waitForRequest(pattern);
+    await page.evaluate(
+      () =>
+        new Promise((resolve) =>
+          globalThis.requestAnimationFrame(() =>
+            globalThis.requestAnimationFrame(resolve)
+          )
+        )
+    );
+    await shot('review-while-polling', follow);
+    assert.equal(
+      await follow.isEnabled(),
+      true,
+      'automatically reading status must leave the acknowledged review usable'
+    );
+    await follow.click();
+    await panel.locator('[data-application-continuation="send"]').waitFor();
+  } finally {
+    release.resolve();
+    await continuing;
+    await page.unroute(pattern, hold);
   }
 };
 
