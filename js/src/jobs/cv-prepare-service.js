@@ -121,7 +121,7 @@ export const createCvPrepareService = ({
     });
     return cvPrepareStatus(answer, lane.current === requestId);
   };
-  const start = async (options, observation) => {
+  const start = async (options, observation, active) => {
     assertRunning(stopped);
     const previous = await store.get(recordId(options.requestId));
     if (previous) {
@@ -135,6 +135,9 @@ export const createCvPrepareService = ({
         throw cvPrepareFailure('conflict');
       }
       return status(options);
+    }
+    if (active && !active()) {
+      return;
     }
     {
       const startedAt = new Date().toISOString();
@@ -323,7 +326,7 @@ export const createCvPrepareService = ({
     }
   };
 
-  const admit = async (input) => {
+  const admit = async (input, active) => {
     const options = cvPrepareOptions(input);
     const previous = lane.observation;
     if (previous?.options.requestId === options.requestId) {
@@ -334,7 +337,7 @@ export const createCvPrepareService = ({
       return status(options);
     }
     if (!options.observeSave) {
-      return enqueue(() => start(options));
+      return enqueue(() => start(options, undefined, active));
     }
     if (previous) {
       throw cvPrepareFailure('busy');
@@ -346,7 +349,7 @@ export const createCvPrepareService = ({
     };
     lane.observation = observation;
     ownedObservation = observation;
-    observation.task = enqueue(() => start(options, observation));
+    observation.task = enqueue(() => start(options, observation, active));
     void observation.task
       .then(observation.admission.resolve, observation.admission.reject)
       .finally(() => {

@@ -93,16 +93,19 @@ const prepareSelectedAlias = async ({
   if (preparation || !active()) {
     return recover && cvPreparationActive(preparation?.state);
   }
-  await service['cv-prepare']({
-    browserSlot,
-    fingerprint,
-    changeId,
-    requestId,
-    refreshExportId,
-    openEditor: true,
-    observeSave: true,
-    ...(recover && { observeExisting: true }),
-  });
+  await service['cv-prepare'](
+    {
+      browserSlot,
+      fingerprint,
+      changeId,
+      requestId,
+      refreshExportId,
+      openEditor: true,
+      observeSave: true,
+      ...(recover && { observeExisting: true }),
+    },
+    active
+  );
   return true;
 };
 

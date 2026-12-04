@@ -91,6 +91,60 @@ test('withdrawing the pending workplace preserves its review and releases the ne
   assert.equal(calls.attached, 0);
 });
 
+test('maintenance retries the queued workplace ID after a lock during admission', async (t) => {
+  let opened = 0;
+  const fixture = await cvWorkplaceFieldsFixture({
+    openEditor: async () => {
+      opened++;
+    },
+  });
+  t.after(fixture.close);
+  const { service, store, proposal } = fixture;
+  const { plan } = await reviewUpdate(service, proposal);
+  await service['cv-workplace-queue-add']({ fingerprint: plan.fingerprint });
+  const get = store.get.bind(store);
+  const lookup = Promise.withResolvers();
+  const release = Promise.withResolvers();
+  let reads = 0;
+  let unlocked = true;
+  store.get = async (id) => {
+    if (id.startsWith('jobs-cv-prepare:') && ++reads === 2) {
+      lookup.resolve(id);
+      await release.promise;
+    }
+    return get(id);
+  };
+  const maintain = () =>
+    service.maintainCvWorkplaceQueue({
+      browserSlot: 'jobs',
+      active: () => unlocked,
+    });
+  const pending = maintain();
+  try {
+    const record = await Promise.race([
+      lookup.promise,
+      setTimeout(1000).then(() =>
+        assert.fail('Admission lookup did not start')
+      ),
+    ]);
+    unlocked = false;
+    release.resolve();
+    assert.equal(await pending, true);
+    assert.equal(opened, 0);
+    assert.ok(!(await get(record)));
+    const { items } = await service['cv-workplace-queue']({});
+    assert.equal(items[0].status, 'pending');
+    assert.equal(record, `jobs-cv-prepare:${items[0].requestId}`);
+    unlocked = true;
+    assert.equal(await maintain(), true);
+    assert.equal(opened, 1);
+    assert.equal((await get(record)).requestId, items[0].requestId);
+  } finally {
+    release.resolve();
+    await pending;
+  }
+});
+
 test('a queued workplace requires its queue to start a new Save observer', async () => {
   const fixture = await cvWorkplaceFieldsFixture({
     observeSave: async () => ({ state: 'cancelled' }),

@@ -1,0 +1,18 @@
+{
+  "archive": "cv-maintenance-admission.tar.gz",
+  "files": {
+    "ci-logs/cv-maintenance-admission-parent.log": "d21b7e0838b4226e1de650c6984b07d760052b74e39004f655579616ab420d36",
+    "ci-logs/cv-queue-admission-parent.log": "e3ba0b8588c96fe57f567878ab190d79c2484fbaad8960705ca283bf5e48e63c",
+    "ci-logs/cv-maintenance-admission-fixed.log": "3e9e08e5733d24efb2c50cc10263bf5076eece4089958dce9cd960daf97d9aaa",
+    "ci-logs/cv-maintenance-admission-deno.log": "068bb87d6005428cde245aa6d2b75e056d40617fe6ebb106fbfdfbc5c024bf7d",
+    "js/src/jobs/cv-alias-audit.js": "b97a3695578c0692503f3830ed0f9105918bbc2c27d22f60a6918397e890688d",
+    "js/src/jobs/cv-prepare-service.js": "44f433b6a1f34b805f4f6f6d24fd5ddc060965e8ce983a06143dafb631e25ca9",
+    "js/src/jobs/cv-workplace-queue.js": "de0af3de4fd3bc216e879db5bc4c9c437abc6b81a595e3161b67a92d78b16f87",
+    "js/tests/cv-alias-audit.test.js": "dcec8b3388a45592d637395288b1e4508fd07ee40e5904318fc2c6529d07fd5f",
+    "js/tests/cv-workplace-queue.test.js": "a12029d643d619d859a9cb4670d1ae3ae720bc5324aec0ca0c504e1ba87d05eb",
+    "before/js/src/jobs/cv-alias-audit.js": "753d2cf05f6202035ab30d33f7e246ccb4754d3a99fa28f2ab2d64e536be280b",
+    "before/js/src/jobs/cv-prepare-service.js": "cb6a58e6927b032a4f24fccd0685d7db33a2d1c363a84d10096490500bf35c58",
+    "before/js/src/jobs/cv-workplace-queue.js": "5022e07a655d6566b7969e028dd451203cfe0403019edb60edb7d1af823a5e8b",
+    "metadata.json": "5dc493be2715dcb81b62ca7762efc123576a3411c9459ad91803d0f92f5f7b4c"
+  }
+}

@@ -682,6 +682,25 @@ export after editor release and rebuilds an unselected review from the saved
 CVs. Inspect the new review and approve any remaining change before another
 automatic preparation can start.
 
+#### Wait for unlock during automatic CV admission
+
+The scheduler passes its workspace permission check through the CV queue
+and rechecks it after the preparation record lookup, immediately before
+admitting new work. If the workspace locks during either read, the review
+stays pending and the maintenance timer can retry the same request ID after
+unlock. An existing receipt remains available through the normal status path.
+
+The [alias test](../../../js/tests/cv-alias-audit.test.js) pauses at the queue
+status and preparation record reads. The
+[workplace test](../../../js/tests/cv-workplace-queue.test.js) pauses after its
+queue attempt has been recorded. Each parent case opens one editor with
+permission withdrawn. The corrected service opens zero while locked, writes
+no preparation record, and admits the same reviewed request once after unlock.
+The fixtures use synthetic browser editors. Node passed 37 checks and Deno
+passed 35 checks with two nested steps.
+[Parent and corrected results](data/cv-maintenance-admission.tar.gz) ·
+[SHA-256 manifest](data/cv-maintenance-admission.tar.sha256.json)
+
 After a server interruption, the audit can reattach once to its exact
 existing editor with a separate observation receipt. It leaves the original
 interrupted receipt available and uses the same paired-export identity if

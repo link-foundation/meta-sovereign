@@ -326,6 +326,93 @@ test(
 );
 
 test(
+  'maintenance waits for unlock when permission changes during alias admission',
+  { timeout: 5000 },
+  async (t) => {
+    for (const [phase, holdAt] of [
+      ['queue status', 2],
+      ['preparation lookup', 3],
+    ]) {
+      await t.test(phase, async () => {
+        let opened = 0;
+        const fixture = await cvPrepareFixture({
+          openEditor: async () => {
+            opened++;
+          },
+        });
+        const { store, service, review } = fixture;
+        const requestId = `cv-alias-${review.fingerprint}`;
+        const record = `jobs-cv-prepare:${requestId}`;
+        const lookup = Promise.withResolvers();
+        const release = Promise.withResolvers();
+        const admission = Promise.withResolvers();
+        const get = store.get.bind(store);
+        let reads = 0;
+        let unlocked = true;
+        store.get = async (id) => {
+          if (id === record && ++reads === holdAt) {
+            lookup.resolve();
+            await release.promise;
+          }
+          return get(id);
+        };
+        const start = () => {
+          const later = [];
+          const audit = cvAliasAuditFor({
+            config: {
+              browserSlot: 'jobs',
+              everyMs: 1000,
+              prepareAliases: true,
+            },
+            getService: () => ({
+              ...service,
+              'cv-prepare': async (...args) => {
+                try {
+                  return await service['cv-prepare'](...args);
+                } finally {
+                  admission.resolve();
+                }
+              },
+            }),
+            allowed: () => unlocked,
+            later,
+          });
+          later[0]();
+          return audit;
+        };
+        let audit = start();
+        try {
+          await Promise.race([
+            lookup.promise,
+            delay(500).then(() =>
+              assert.fail('Admission lookup did not start')
+            ),
+          ]);
+          unlocked = false;
+          release.resolve();
+          await admission.promise;
+          await audit.stop();
+          assert.equal(opened, 0);
+          assert.ok(!(await get(record)));
+
+          unlocked = true;
+          audit = start();
+          for (let attempt = 0; opened === 0 && attempt < 20; attempt++) {
+            await delay(25);
+          }
+          assert.equal(opened, 1);
+          assert.equal((await get(record)).requestId, requestId);
+        } finally {
+          release.resolve();
+          await audit.stop();
+          await fixture.close();
+        }
+      });
+    }
+  }
+);
+
+test(
   'an opt-in alias reviewer opens only the next queued edit and waits for verified Save',
   { timeout: 8000 },
   async () => {

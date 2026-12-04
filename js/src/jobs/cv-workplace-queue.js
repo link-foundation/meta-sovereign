@@ -288,7 +288,7 @@ export const createCvWorkplaceQueue = ({
       if (prior !== current || row.withdrawnAt) {
         cvWorkplaceFail('conflict');
       }
-      return permitted() ? start(options) : undefined;
+      return permitted() ? start(options, active) : undefined;
     }
     if (row.withdrawnAt) {
       cvWorkplaceFail('conflict');
@@ -324,7 +324,7 @@ export const createCvWorkplaceQueue = ({
       return undefined;
     }
     await writeQueue(rows.map((item) => (item === row ? updated : item)));
-    return permitted() ? start(options) : undefined;
+    return permitted() ? start(options, active) : undefined;
   };
   const maintain = async ({ browserSlot, active }) => {
     const row = await firstPending(await readQueue(), browserSlot);
@@ -353,7 +353,7 @@ export const createCvWorkplaceQueue = ({
     }
     return true;
   };
-  const prepareAlias = async (options) => {
+  const prepareAlias = async (options, active) => {
     // Priority applies to new maintenance requests. An accepted ID keeps its receipt.
     const { preparation: existing } = await status({
       browserSlot: options.browserSlot,
@@ -365,7 +365,10 @@ export const createCvWorkplaceQueue = ({
     ) {
       cvWorkplaceFail('workplace-pending');
     }
-    return start(options);
+    if (active && !active()) {
+      return;
+    }
+    return start(options, active);
   };
   const prepareWorkplace = async (options) => {
     const { preparation: existing } = await status({
@@ -386,11 +389,11 @@ export const createCvWorkplaceQueue = ({
     return start(options);
   };
   return {
-    'cv-prepare': async (input) => {
+    'cv-prepare': async (input, active) => {
       const options = cvPrepareOptions(input);
       switch (options.reviewKind) {
         case undefined:
-          return serialize(store, () => prepareAlias(options));
+          return serialize(store, () => prepareAlias(options, active));
         case 'workplace':
           return serialize(store, () => prepareWorkplace(options));
         default:
