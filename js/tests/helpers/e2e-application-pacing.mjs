@@ -10,14 +10,21 @@ import { inputTrace, traceBrowserInputs } from './e2e-input-trace.mjs';
 
 const tracePacingStart = async ({ page, base, records, errors }) => {
   const requests = [];
+  const seen = new WeakMap();
   await traceBrowserInputs(
     page,
     '[data-application-option], [data-application-action="start"]'
   );
   page.on('request', (request) => {
-    if (request.url() !== `${base}/api/vacancies/application-open`) {
+    if (
+      requests.length >= 8 ||
+      request.url() !== `${base}/api/vacancies/application-open`
+    ) {
       return;
     }
+    const observation = { outcome: 'pending' };
+    seen.set(request, { observation, started: Date.now() });
+    requests.push(observation);
     try {
       const { applicationIntervalSeconds, autoSelectResumeLanguage } =
         decodeWire(
@@ -25,11 +32,24 @@ const tracePacingStart = async ({ page, base, records, errors }) => {
           request.headers()['content-type'],
           { jsonCompatibility: true }
         );
-      requests.push({ applicationIntervalSeconds, autoSelectResumeLanguage });
+      observation.applicationIntervalSeconds = applicationIntervalSeconds;
+      observation.autoSelectResumeLanguage = autoSelectResumeLanguage;
     } catch {
-      requests.push({ unreadable: true });
+      observation.unreadable = true;
     }
   });
+  const finish = (request, outcome) => {
+    const tracked = seen.get(request);
+    if (tracked) {
+      const { observation, started } = tracked;
+      observation.outcome = outcome;
+      observation.elapsedMs = Date.now() - started;
+    }
+  };
+  page.on('response', (response) =>
+    finish(response.request(), response.status())
+  );
+  page.on('requestfailed', (request) => finish(request, 'network-failure'));
   return async () => {
     const markers = await page.evaluate(() => ({
       states: Array.from(
@@ -52,6 +72,11 @@ const tracePacingStart = async ({ page, base, records, errors }) => {
         requests,
         browsers: records.length,
         openBrowsers: records.filter((row) => !row.closed).length,
+        navigation: records.slice(-8).map((row) => ({
+          attempts: row.navigation.length,
+          elapsedMs: row.navigationMs ?? null,
+          closed: row.closed,
+        })),
         pageErrors: errors.length,
         inputs: await inputTrace(page),
       })

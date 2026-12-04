@@ -40,6 +40,44 @@ test(
 );
 
 test(
+  'a failed paced navigation journals interruption and traces the bounded failure type',
+  { timeout: 4000 },
+  async (t) => {
+    const trace = [];
+    const timeout = Object.assign(new Error('Private fixture navigation'), {
+      name: 'TimeoutError',
+      code: 'Private fixture detail',
+    });
+    const f = applicationPacingFixture(t, {
+      trace: (event) => trace.push(event),
+      openSession: async () => ({
+        commander: {
+          goto: async () => {
+            throw timeout;
+          },
+        },
+        close: async () => {
+          f.state.closed++;
+        },
+      }),
+    });
+    await assert.rejects(f.open(), (error) => error === timeout);
+    const status = await f.service['application-status']({
+      url: 'https://hh.ru/vacancy/123',
+      requestId: 'pace-123',
+    });
+    assert.equal(status.state, 'interrupted');
+    assert.equal(status.active, false);
+    assert.equal(f.state.closed, 1);
+    assert.deepEqual(
+      trace.filter((event) => event.event === 'application-opening-failed'),
+      [{ event: 'application-opening-failed', kind: 'timeout', code: null }]
+    );
+    assert.equal(JSON.stringify(trace).includes('Private fixture'), false);
+  }
+);
+
+test(
   'fixed pacing spans slots and omission cannot bypass an active window; long manual work counts',
   { timeout: 4000 },
   async (t) => {

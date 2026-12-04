@@ -45,3 +45,28 @@ with a SHA-256 manifest. Exact-head hosted runtime/browser matrices remain requi
 establishes neither full paced batches nor authenticated provider parity. All 81
 original incomplete inventory rows remain required; work continues in
 [PR #57](https://github.com/link-foundation/meta-sovereign/pull/57), draft and unmerged.
+
+## Trace the second application open after pacing expires
+
+[Chromium shard 6](https://github.com/link-foundation/meta-sovereign/actions/runs/47392656766/job/145257446621)
+on `6e5c24b0` failed at `e2e-application-pacing.mjs:135`. The workspace
+showed the saved pace as ready. It sent the second open with the expected
+adaptive interval and résumé settings, then showed an interrupted application
+with an unconfirmed action. All seven owned fixture browsers were closed.
+Hosted log lines 1276–1297 preserve both requests and the readiness timeout.
+The [source-bound archive](data/application-pacing-second-open.tar.gz)
+includes the raw job log, scenario log and shard summary.
+
+The isolated Chromium repeat passed both scenarios. It saw the acknowledged
+manual fixture send and no automatic sends. The failures could occur before
+or during the second native document read, or during its acknowledgement.
+The hosted artifact does not distinguish these stages.
+
+The next mandatory repeat records the open request outcome, its elapsed time,
+and bounded native navigation timings. With existing application tracing
+enabled, it also records whether opening failed on a timeout, cancellation
+or another error, with a restricted code field. The failure injection checks
+this event, the durable interrupted receipt and closure. It uses no provider
+account and keeps private error messages out of the trace. Native and fixture
+deadlines are unchanged. Fixing, reproducing and verifying the hosted failure
+remain open.

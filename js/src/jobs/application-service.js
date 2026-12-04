@@ -516,6 +516,20 @@ class ApplicationService {
     }
   }
   async openingFailure(record, error) {
+    this.trace({
+      event: 'application-opening-failed',
+      kind:
+        error.name === 'TimeoutError'
+          ? 'timeout'
+          : error.name === 'AbortError'
+            ? 'aborted'
+            : 'error',
+      code:
+        typeof error.code === 'string' &&
+        /^(?:jobs|browser|form|vacancy)-[a-z-]{1,70}$/u.test(error.code)
+          ? error.code
+          : null,
+    });
     if (
       record.browser &&
       (record.hold === 'daily-limit' || record.page?.scope)

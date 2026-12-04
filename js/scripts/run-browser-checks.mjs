@@ -30,6 +30,11 @@ for (const name of checks) {
     maxBuffer: 16 * 1024 * 1024,
     env: {
       ...process.env,
+      ...(name === 'job-application-pacing' &&
+      process.env.CI_RESUME_INPUT_DEBUG === '1' &&
+      process.env.MS_JOBS_APPLICATION_DEBUG === undefined
+        ? { MS_JOBS_APPLICATION_DEBUG: '1' }
+        : {}),
       FORMS_GROUP:
         command === 'js/tests/e2e-forms-reader-browser.mjs' ? name : '',
       FORMS_SOURCE_DEBUG:

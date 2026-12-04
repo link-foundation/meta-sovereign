@@ -204,3 +204,9 @@ checks still enforce the same limit and verify the required documents.
 - [x] Reproduce both wrong visibility receipts against native Chromium.
 - [x] Verify that the effective mode and the new request are both present, with the same retained tab and its existing contents. [Evidence](browser-closure.md#report-the-retained-browsers-actual-visibility)
 - [ ] Confirm the mandatory hosted regression and finish the authenticated workflow criteria.
+
+### Diagnose the second paced application open (HH06)
+
+- [x] Preserve the exact published Chromium failure and run the isolated pacing scenarios.
+- [x] Verify bounded request, navigation and service failure diagnostics. [Evidence](application-pacing-guard.md#trace-the-second-application-open-after-pacing-expires)
+- [ ] Observe the next hosted attempt and establish the cause of the interrupted open.
