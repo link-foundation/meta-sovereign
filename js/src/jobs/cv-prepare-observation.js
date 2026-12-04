@@ -89,6 +89,24 @@ const watchedDecision = ({ raw, check, capture, finish }) => {
   };
 };
 
+const checkReviewedWorkplace = (saved, { change, after, passiveAlias }) => {
+  if (passiveAlias) {
+    requireSingleCvWorkplace(saved.resumes, change.hash);
+  }
+  const job = change.plan
+    ? cvWorkplacePlanJob(change.plan, 'baseline', saved.locale)
+    : change.workplace.job;
+  if (
+    !saved.resumes.some(
+      ({ hash, checked }) => hash === change.hash && checked
+    ) ||
+    (change.plan && !sameCvMembership(after.resumes, saved.resumes)) ||
+    !cvWorkplaceMatchesJob(saved, job, job.industries)
+  ) {
+    throw cvPrepareFailure('baseline');
+  }
+};
+
 /** The owner is the only sender. Record the values at their trusted native click. */
 export const observeCvPreparationSave = async ({
   store,
@@ -127,23 +145,6 @@ export const observeCvPreparationSave = async ({
             change.hash
           );
         }
-        const checkReviewedWorkplace = (saved) => {
-          if (passiveAlias) {
-            requireSingleCvWorkplace(saved.resumes, change.hash);
-          }
-          const job = change.plan
-            ? cvWorkplacePlanJob(change.plan, 'baseline', saved.locale)
-            : change.workplace.job;
-          if (
-            !saved.resumes.some(
-              ({ hash, checked }) => hash === change.hash && checked
-            ) ||
-            (change.plan && !sameCvMembership(after.resumes, saved.resumes)) ||
-            !cvWorkplaceMatchesJob(saved, job, job.industries)
-          ) {
-            throw cvPrepareFailure('baseline');
-          }
-        };
         baseline = await captureWorkplaceBaseline({
           session,
           store,
@@ -157,7 +158,8 @@ export const observeCvPreparationSave = async ({
                 }
               }
             : options.observeExisting
-              ? checkReviewedWorkplace
+              ? (saved) =>
+                  checkReviewedWorkplace(saved, { change, after, passiveAlias })
               : undefined,
         });
       }
