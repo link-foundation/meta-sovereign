@@ -5,6 +5,7 @@ import { assignmentVacancyUrl } from '../assignments/validation.js';
 import { isBrowserIdleTimeoutMs, jobsFailure } from './options.js';
 import { HH_RESUMES_URL } from './resume-list.js';
 import { hhSearchBase } from './search-url.js';
+import { cvDraftSelectors } from './cv-watch-document.js';
 
 const sessionMetadata = (profileDir) =>
   path.join(profileDir, '.browser-commander-session.json');
@@ -74,18 +75,20 @@ const isVacancyPage = (url) => {
   }
 };
 
-const hasOwnerDialog = () =>
-  Array.from(
-    globalThis.document.querySelectorAll(
-      'dialog[open], [role="dialog"], [data-qa="modal-overlay"], textarea, [contenteditable="true"], [data-qa="account-login-form"], [data-qa="captcha"], iframe[src*="captcha"], input[name="captcha"], input[data-qa="account-captcha-input"], input[name="captchaText"], .smart-captcha, .g-recaptcha, .h-captcha'
-    )
-  ).some((node) => {
+const hasOwnerDialog = (resumeDraft) => {
+  const dialogs =
+    'dialog[open], [role="dialog"], [data-qa="modal-overlay"], textarea, [contenteditable="true"], [data-qa="account-login-form"], [data-qa="captcha"], iframe[src*="captcha"], input[name="captcha"], input[data-qa="account-captcha-input"], input[name="captchaText"], .smart-captcha, .g-recaptcha, .h-captcha';
+  const selector = resumeDraft
+    ? [dialogs, resumeDraft.known, resumeDraft.editable].join(',')
+    : dialogs;
+  return [...globalThis.document.querySelectorAll(selector)].some((node) => {
     if (!node.getClientRects().length) {
       return false;
     }
     const visibility = globalThis.getComputedStyle(node).visibility;
     return visibility !== 'hidden' && visibility !== 'collapse';
   });
+};
 
 const canReplaceReadPage = async (page) => {
   const url = page.url();
@@ -93,7 +96,10 @@ const canReplaceReadPage = async (page) => {
     return false;
   }
   try {
-    const busy = await page.evaluate(hasOwnerDialog);
+    const busy = await page.evaluate(
+      hasOwnerDialog,
+      url === HH_RESUMES_URL ? cvDraftSelectors : null
+    );
     return busy === false && page.url() === url;
   } catch {
     return false;

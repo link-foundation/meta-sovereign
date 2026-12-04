@@ -106,3 +106,24 @@ authenticated HeadHunter.
 
 [Focused logs and source hashes](data/hh-pair-draft.tar.gz)
 · [File manifest](data/hh-pair-draft.tar.sha256.json).
+
+## Keep a contact draft when reusing the Jobs slot
+
+The shared Jobs slot on `fdb45009` treated the résumé list as replaceable
+when a contact form only had inputs. Chromium admitted a new read while the
+Phone draft was open. The read could then replace that tab. On the exact
+HeadHunter résumé-list URL, admission now checks the same visible editing
+controls as the dedicated CV profiles. The existing refusal detaches the
+incoming controller and releases its lease.
+
+```sh
+RUN_BROWSER_E2E=1 node experiments/issue-56/retained-resume-draft-browser.mjs
+node --test --test-concurrency=1 js/tests/job-search-retention.test.js js/tests/jobs-browser-profile.test.js
+```
+
+Chromium and WebKit return `jobs-browser-in-use` with the original URL and
+Phone field intact. After the owner dismisses the form, the same browser can
+serve a new read. All 29 focused retention and profile tests pass.
+
+[Focused logs and source hashes](data/retained-resume-draft.tar.gz)
+· [File manifest](data/retained-resume-draft.tar.sha256.json).

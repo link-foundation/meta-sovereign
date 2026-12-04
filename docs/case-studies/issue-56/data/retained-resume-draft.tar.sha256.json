@@ -1,0 +1,12 @@
+{
+  "archive": "retained-resume-draft.tar.gz",
+  "files": {
+    "ci-logs/retained-resume-draft-chromium.log": "c57fed2978c1115ccc8f1fb47c25e8e9a8d07e6d2d1aa940193b2b36cd7d1c02",
+    "ci-logs/retained-resume-draft-format.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+    "ci-logs/retained-resume-draft-lint.log": "46f210c6c5e9fb3bdce6bbc475c64e34398f9586a7366a93ae82e7820085ba5a",
+    "ci-logs/retained-resume-draft-node.log": "771e6a613ba3e7a56755eb34793ad617d178f229079a8d95eb255593abafe379",
+    "ci-logs/retained-resume-draft-parent.log": "4797722e8c2870736b658ebf780983743247e1e086ee6aa1646be3bb5c8c5ac2",
+    "ci-logs/retained-resume-draft-webkit.log": "a44cabacb52412d88d44445d3925f33ed701c1877da4ce094c5537c5fe333088",
+    "metadata.json": "3abf72165d5526afffd021af6f9f55ee136272f4949c50a4024073e873b2e2bd"
+  }
+}
