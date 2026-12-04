@@ -103,6 +103,7 @@ for (const [message, expected] of [
           'forms-reader',
           'forms-learning',
           'forms-answers',
+          'forms-owner-verification',
           'forms-assignment',
           'forms-assignment-visual-instructions',
           'forms-assignment-scan',
@@ -321,6 +322,7 @@ test('inbox history and form inspection run in both mandatory browser lanes', ()
   for (const group of [
     'forms-learning',
     'forms-answers',
+    'forms-owner-verification',
     'forms-assignment',
     'forms-assignment-source-graph',
     'forms-assignment-visual-instructions',

@@ -295,6 +295,7 @@
     "test:e2e:forms-reader": "node js/tests/e2e-forms-reader-browser.mjs",
     "test:e2e:forms-learning": "node js/tests/e2e-forms-reader-browser.mjs",
     "test:e2e:forms-answers": "node js/tests/e2e-forms-reader-browser.mjs",
+    "test:e2e:forms-owner-verification": "node js/tests/e2e-forms-reader-browser.mjs",
     "test:e2e:forms-assignment": "node js/tests/e2e-forms-reader-browser.mjs",
     "test:e2e:forms-assignment-source-graph": "node js/tests/e2e-forms-reader-browser.mjs",
     "test:e2e:forms-assignment-visual-instructions": "node js/tests/e2e-forms-reader-browser.mjs",

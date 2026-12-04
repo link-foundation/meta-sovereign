@@ -446,6 +446,7 @@ const formGroups = {
     verifyFormCapacityUi,
     verifyFormModelUi,
   ],
+  'forms-owner-verification': [verifyFormCaptchaUi],
   'forms-answers': [
     verifyFormLinksUi,
     verifyFormTimezoneUi,
@@ -456,7 +457,6 @@ const formGroups = {
     verifyFormNearestBases,
     verifyFormMatchingUi,
     verifyFormAutomaticUi,
-    verifyFormCaptchaUi,
   ],
 };
 

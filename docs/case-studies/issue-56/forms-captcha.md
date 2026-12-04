@@ -43,3 +43,16 @@ The mandatory browser registry now runs reader/control, capture/learning/model a
 The [archive](data/forms-captcha.tar.gz) and [manifest](data/forms-captcha.tar.sha256.json) preserve source snapshots, failing-before and focused logs, production browser/MCP receipts, independent server observations and screenshot hashes. Recollect with [collect-forms-captcha.py](../../../experiments/issue-56/collect-forms-captcha.py). No full local suite or browser matrix is used; hosted CI provides those checks.
 
 This synthetic evidence does not establish every provider's challenge markup, authenticated SmartCaptcha behavior or live model execution. Unknown challenge implementations can require manual intervention; refusal and partial coverage remain visible. Complete provider workflows, assignment repositories/issues, contact/path discovery, chat/model automation and every unchecked acceptance criterion remain unfinished. PR 57 stays draft and unmerged.
+
+## Give owner verification a dedicated hosted check
+
+On hosted WebKit, nine Forms answer checks spent about 132 seconds in the
+shared fixture before the owner-verification case started. The runner ended
+the group at 180 seconds while the case was reading the waiting state. The
+new `forms-owner-verification` check starts with a fresh fixture and keeps the
+existing runner deadline and the same browser assertions.
+
+The focused WebKit check completed the case in 27,341 ms. It recovered a
+lost waiting response, observed one owner completion, and recorded one
+prefill receipt, zero challenge reads and zero submissions.
+[Hosted WebKit log, lines 898–1062](https://github.com/link-foundation/meta-sovereign/actions/runs/47302195620/job/144939103116)
