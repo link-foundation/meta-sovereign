@@ -81,6 +81,8 @@ Partial QA24 and HH01 Forms prerequisite: [active owner notices](forms-attention
 
 [Focused browser reminders](desktop-owner-attention.md#while-the-owner-is-at-the-waiting-browser) defer notices and sound when the exact waiting page is focused. Headed Chromium verifies an unrelated tab and window, misleading page focus readings and the five-minute cutoff. Signed OS and authenticated provider parity remain required.
 
+[Salary choice signs and tax qualifiers](salary-option-contract.md#keep-gross-qualifiers-and-signed-amounts-distinct-from-ranges) preserve exact gross labels and hold negative values in chat and Forms. QA13 still requires authenticated provider acceptance.
+
 Partial QA02 and QA06 include [edited answer history](question-archive-revisions.md). Saved revisions keep their original reply turn, earlier wordings count once, and missing versions are disclosed across CLI, text/binary Lino and Questions. Complete provider history and authenticated parity remain required.
 
 [HeadHunter recorder history](hh-recording-import.md) imports existing keyed conversation archives into Chat and preserves the available revisions. Unknown message times and delivery remain visible as unknown, and undated conversations are excluded from learning. The synthetic verification adds evidence for QA02 and QA06.

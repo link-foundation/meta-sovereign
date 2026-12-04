@@ -69,6 +69,54 @@ test('invalid numeric alternatives cannot compete with a valid current salary ba
   }
 });
 
+test('a tax qualifier does not turn a fixed salary into an upper bound', () => {
+  const prompt = 'Какую зарплату в USD до вычета налогов вы ожидаете?';
+  for (const qualifier of [
+    'до вычета налогов',
+    'до уплаты налогов',
+    'до налогов',
+    'до НДФЛ',
+  ]) {
+    const fixed = `USD 8000 ${qualifier}`;
+    const valid = `USD 7100 ${qualifier}`;
+    for (const questionMode of ['chat', 'field']) {
+      const result = planAnswer(prompt, {
+        salary,
+        options: [fixed, valid],
+        questionMode,
+      });
+      assert.equal(result.text, valid, qualifier);
+      assert.equal(result.salary.option.contained, true);
+    }
+    const capped = `До 8000 USD ${qualifier}`;
+    const result = planAnswer(prompt, { salary, options: [capped] });
+    assert.equal(result.text, capped, qualifier);
+    assert.equal(result.requiresReview, false);
+  }
+});
+
+test('signed negative options are not salary points or bands', () => {
+  const prompt = 'What salary in USD net do you expect?';
+  for (const choice of [
+    'USD -6000',
+    '−USD 6000',
+    'USD -5000–8000',
+    'USD 5000–−8000',
+    'USD up to -8000',
+  ]) {
+    const valid = 'USD 5500–7500';
+    const result = planAnswer(prompt, { salary, options: [choice, valid] });
+    assert.equal(result.text, valid, choice);
+    const held = planAnswer(prompt, {
+      salary,
+      options: [choice],
+      questionMode: 'field',
+    });
+    assert.equal(held.text, '', choice);
+    assert.equal(held.requiresReview, true);
+  }
+});
+
 test(
   'salary range syntax holds survive CLI, offline and both Lino preview formats',
   { timeout: 15000 },
@@ -81,16 +129,25 @@ test(
       })
     );
     const before = JSON.stringify(await store.query(() => true));
-    await assertQuestionPreviewSurfaces({
-      store,
-      automationId: 'salary-range-syntax',
-      input: { question, salary, options: ['USD 5000 or 8000'] },
-      verify(answer) {
-        assert.equal(answer.text, '');
-        assert.equal(answer.complete, false);
-        assert.equal(answer.requiresReview, true);
-      },
-    });
+    for (const [prompt, options] of [
+      [question, ['USD 5000 or 8000']],
+      ['What salary in USD net do you expect?', ['USD −6000']],
+      [
+        'Какую зарплату в USD до вычета налогов вы ожидаете?',
+        ['USD 8000 до вычета налогов'],
+      ],
+    ]) {
+      await assertQuestionPreviewSurfaces({
+        store,
+        automationId: 'salary-range-syntax',
+        input: { question: prompt, salary, options },
+        verify(answer) {
+          assert.equal(answer.text, '');
+          assert.equal(answer.complete, false);
+          assert.equal(answer.requiresReview, true);
+        },
+      });
+    }
     assert.equal(JSON.stringify(await store.query(() => true)), before);
   }
 );

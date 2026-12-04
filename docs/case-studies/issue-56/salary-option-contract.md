@@ -72,3 +72,39 @@ passing logs, pinned reference responses, source bytes and screenshots. Full
 QA12/QA13/QA15 acceptance and every other unchecked original requirement remain
 required; this local evidence does not establish hosted acceptance or complete
 the issue. PR57 remains draft and unmerged.
+
+## Keep gross qualifiers and signed amounts distinct from ranges
+
+The shared planner read the Russian gross-pay qualifier `до вычета налогов`
+as an inclusive ceiling. With a configured gross target of 7,100 USD, both
+fixed choices of 7,100 and 8,000 USD appeared to contain the target. It also
+discarded the leading sign on a single negative amount, so a net target of
+6,000 USD matched `USD −6000`. The classifier now checks the leading sign
+before comparing amounts and excludes recognized gross qualifiers from the
+one-number ceiling check. Explicit ceilings such as `До 8000 USD` still work
+with a gross qualifier attached.
+
+The focused regressions cover chat and Forms, ASCII and Unicode negative signs,
+explicit ceilings and positive ranges. CLI, offline and both Lino encodings
+retain unresolved choices without changing stored rules.
+
+```sh
+node --import ./experiments/issue-56/salary-option-boundaries-before.mjs \
+  --test --test-concurrency=1 js/tests/salary-range-syntax.test.js
+node --test --test-concurrency=1 js/tests/salary-range-syntax.test.js
+```
+
+In the owned Playwright MCP fixture, the parent offered the negative amount and
+left the gross choices unresolved. After the fix, the gross target has a
+positive native readback only after explicit review. The negative field stays
+empty. The fixture verifies the owner comment, a recoverable receipt, and zero
+submissions in both runs.
+
+| Parent                                                                                                   | Corrected                                                                                                  |
+| -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| ![Negative choice selected after review](../../screenshots/issue-56-salary-option-boundaries/before.png) | ![Exact gross choice selected after review](../../screenshots/issue-56-salary-option-boundaries/after.png) |
+
+QA13 still requires authenticated provider execution and hosted acceptance.
+The [verification archive](data/salary-option-boundaries.tar.gz) contains the
+parent failures, 29 passing tests per runtime on Node and Deno, the Chromium and
+WebKit receipts, and both independent Forms captures' logs.

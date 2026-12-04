@@ -2,6 +2,12 @@
 
 See the [HeadHunter CV verification plan](cv-verification-plan.md) for the application, queue, coverage and native Save checklists.
 
+### December 4 salary option boundaries (QA13)
+
+- [x] Reproduce the gross qualifier and negative amount errors in the shared planner and owned Forms review.
+- [x] Distinguish gross qualifiers from ceilings and keep signed negative options unresolved. Verify the corrected plan, native values and retry receipts. [Salary option evidence](salary-option-contract.md#keep-gross-qualifiers-and-signed-amounts-distinct-from-ranges)
+- [ ] Complete authenticated provider and hosted acceptance.
+
 ### December 4 manual sign-in expiry and CV browser budgets
 
 - [x] Reproduce the missing sign-in deadline during browser launch and the uncancelled request during navigation. Preserve the expired receipt and release the owned profile. [Manual sign-in](jobs-manual-login.md#expire-while-the-sign-in-window-is-opening)

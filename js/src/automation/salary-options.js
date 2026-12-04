@@ -35,7 +35,12 @@ export const salaryAmounts = (text) =>
   typeof text === 'string' && text.length <= 2000
     ? amountValues(amountParts(text)).filter(Number.isFinite)
     : [];
-const boundary = (text, value) => {
+const boundary = (label, value) => {
+  // Russian gross qualifiers use the same word as an inclusive ceiling.
+  const text = label.replace(
+    /(?<!\p{L})до\s+(?:вычета|уплаты|налог\p{L}*|ндфл)(?!\p{L})/giu,
+    ''
+  );
   if (
     /(?:>=|≥)|(?<!\p{L})(?:from|at\s+least|от|не\s+менее|(?:or|and)\s+(?:more|above)|(?:и|или)\s+(?:более|выше))(?!\p{L})/iu.test(
       text
@@ -60,7 +65,7 @@ const boundary = (text, value) => {
   }
   return { low: value, high: value };
 };
-const rangeSeparator = (text, parts, config) => {
+const rangeSeparator = (text, parts, prefix, config) => {
   const firstEnd = parts[0].index + parts[0][0].length;
   const separator = stripSalaryCurrencies(
     text.slice(firstEnd, parts[1].index),
@@ -68,7 +73,6 @@ const rangeSeparator = (text, parts, config) => {
   )
     .replaceAll('.', ' ')
     .trim();
-  const prefix = stripSalaryCurrencies(text.slice(0, parts[0].index), config);
   return (
     /^(?:[-–—−]|до|to)$/iu.test(separator) ||
     (/^(?:and|и)$/iu.test(separator) &&
@@ -87,12 +91,16 @@ const range = (text, config) => {
   if (!parts.length || parts.length > 2) {
     return null;
   }
+  const prefix = stripSalaryCurrencies(text.slice(0, parts[0].index), config);
+  if (/[-−]\s*$/u.test(prefix)) {
+    return null;
+  }
   const values = amountValues(parts);
   if (values.some((value) => !Number.isFinite(value) || value < 0)) {
     return null;
   }
   if (values.length === 2) {
-    return values[0] <= values[1] && rangeSeparator(text, parts, config)
+    return values[0] <= values[1] && rangeSeparator(text, parts, prefix, config)
       ? { low: values[0], high: values[1] }
       : null;
   }

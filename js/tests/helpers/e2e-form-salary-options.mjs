@@ -17,12 +17,12 @@ const capture = async (page) => {
     });
   }
 };
-const assertAlternativeHeld = (field) =>
+const assertUnresolved = (field, message) =>
   assert(
     field?.answer.proposal === null &&
       !field.answer.complete &&
       field.answer.requiresReview,
-    'numeric alternatives remain unresolved in the native select'
+    message
   );
 const assertReviewedValues = (values) =>
   assert(
@@ -30,6 +30,8 @@ const assertReviewedValues = (values) =>
       values.nearest === '1' &&
       values.ambiguous === '' &&
       values.inclusive === 'floor' &&
+      values.taxBasis === 'target' &&
+      values.negative === '' &&
       values.owner === 'Keep my explanation',
     'only reviewed native salary choices change'
   );
@@ -60,6 +62,8 @@ export const verifyFormSalaryOptions = async ({
   const both = plan.fields.find((field) => field.name === 'both');
   const ambiguous = plan.fields.find((field) => field.name === 'ambiguous');
   const inclusive = plan.fields.find((field) => field.name === 'inclusive');
+  const taxBasis = plan.fields.find((field) => field.name === 'taxBasis');
+  const negative = plan.fields.find((field) => field.name === 'negative');
   const nearest = plan.fields.find(
     (field) => field.name === 'nearest' && field.answer.proposal?.checked
   );
@@ -74,7 +78,16 @@ export const verifyFormSalaryOptions = async ({
       nearest.answer.reuseRequiresReview,
     'nearest native radio is explicitly held for form review'
   );
-  assertAlternativeHeld(ambiguous);
+  assertUnresolved(
+    ambiguous,
+    'numeric alternatives remain unresolved in the native select'
+  );
+  assert(
+    taxBasis?.answer.proposal?.value === 'target' &&
+      taxBasis.answer.salary.option.contained,
+    'a gross salary qualifier preserves the exact native salary amount'
+  );
+  assertUnresolved(negative, 'a negative salary option is left unresolved');
   assert(
     inclusive?.answer.text === salaryInclusiveChoice &&
       inclusive.answer.salary.option.contained,
@@ -89,22 +102,27 @@ export const verifyFormSalaryOptions = async ({
   const input = {
     id,
     planId: plan.reviewPlan.id,
-    fields: [both.id, nearest.id, inclusive.id],
+    fields: [both.id, nearest.id, inclusive.id, taxBasis.id],
   };
   const result = await request('apply', input);
   assert(
     result.state === 'applied' &&
-      result.receipts.length === 3 &&
+      result.receipts.length === 4 &&
       result.receipts.every((item) => item.status === 'applied'),
-    'three selected salary fields have positive readback receipts'
+    'four selected salary fields have positive readback receipts'
   );
-  const values = await owner.page.evaluate(() => ({
-    both: document.querySelector('[name="both"]').value,
-    nearest: document.querySelector('[name="nearest"]:checked')?.value,
-    ambiguous: document.querySelector('[name="ambiguous"]').value,
-    inclusive: document.querySelector('[name="inclusive"]').value,
-    owner: document.querySelector('[name="owner"]').value,
-  }));
+  const values = await owner.page.evaluate(() => {
+    const { document } = globalThis;
+    return {
+      both: document.querySelector('[name="both"]').value,
+      nearest: document.querySelector('[name="nearest"]:checked')?.value,
+      ambiguous: document.querySelector('[name="ambiguous"]').value,
+      inclusive: document.querySelector('[name="inclusive"]').value,
+      taxBasis: document.querySelector('[name="taxBasis"]').value,
+      negative: document.querySelector('[name="negative"]').value,
+      owner: document.querySelector('[name="owner"]').value,
+    };
+  });
   assertReviewedValues(values);
   const events = await owner.page.evaluate(() => globalThis.events.length);
   const recovered = await request('apply', input);
@@ -127,6 +145,8 @@ export const verifyFormSalaryOptions = async ({
       receipts: result.receipts.length,
       ambiguousHeld: true,
       inclusive: values.inclusive,
+      taxBasis: values.taxBasis,
+      negativeHeld: values.negative === '',
       recovered: true,
       closed: owner.closed,
       submissions: fixture.submits,
