@@ -147,6 +147,70 @@ test('maintenance admits one explicitly selected standalone About change per exa
   }
 });
 
+test('maintenance observes its own interrupted standalone editor once without preparing again', async () => {
+  const later = [];
+  const observed = Promise.withResolvers();
+  const secondRead = Promise.withResolvers();
+  const fingerprint = 'b'.repeat(64);
+  const earlier = {
+    browserSlot: 'jobs',
+    fingerprint,
+    changeId: 'en:about',
+    requestId: `cv-alias-${fingerprint}`,
+    refreshExportId: `cv-alias-export-${fingerprint}`,
+    openEditor: true,
+    observeSave: true,
+    state: 'interrupted',
+    providerSaved: false,
+  };
+  const admissions = [];
+  const audit = cvAliasAuditFor({
+    config: { browserSlot: 'jobs', everyMs: 25, prepareAliases: true },
+    getService: () => ({
+      'technology-review-stored': () => ({
+        review: { fingerprint, status: 'reviewed', selected: ['en:about'] },
+      }),
+      'technology-review-evidence': () => ({ state: 'current' }),
+      'cv-prepare-status': ({ requestId }) => {
+        const latest = admissions.at(-1);
+        if (!requestId && latest) {
+          secondRead.resolve();
+        }
+        const preparation = requestId
+          ? [earlier, ...admissions].find((row) => row.requestId === requestId)
+          : (latest ?? earlier);
+        return { preparation: preparation ?? null };
+      },
+      'cv-prepare': (input) => {
+        admissions.push({ ...input, state: 'interrupted' });
+        observed.resolve(input);
+      },
+    }),
+    allowed: () => true,
+    later,
+  });
+  try {
+    later[0]();
+    assert.deepEqual(await Promise.race([observed.promise, delay(250, null)]), {
+      browserSlot: 'jobs',
+      fingerprint,
+      changeId: 'en:about',
+      requestId: `cv-alias-observe-${fingerprint}`,
+      refreshExportId: earlier.refreshExportId,
+      openEditor: true,
+      observeSave: true,
+      observeExisting: true,
+    });
+    assert.equal(
+      await Promise.race([secondRead.promise, delay(250, 'no second read')]),
+      undefined
+    );
+  } finally {
+    await audit.stop();
+  }
+  assert.equal(admissions.length, 1);
+});
+
 test(
   'an exact server slot waits for an unlocked workspace before auditing',
   { timeout: 5000 },

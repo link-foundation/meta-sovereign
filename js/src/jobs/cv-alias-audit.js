@@ -39,6 +39,18 @@ export const configuredCvAliasAudit = (
   };
 };
 
+// Match only this worker's original request and leave its receipt intact.
+const interruptedAlias = (record, requestId, fingerprint, changeId, exportId) =>
+  record?.requestId === requestId &&
+  record.fingerprint === fingerprint &&
+  record.changeId === changeId &&
+  record.refreshExportId === exportId &&
+  record.openEditor &&
+  record.observeSave &&
+  !record.observeExisting &&
+  record.state === 'interrupted' &&
+  !record.providerSaved;
+
 const prepareSelectedAlias = async (service, browserSlot, review, active) => {
   if (review.status !== 'reviewed') {
     return;
@@ -50,16 +62,27 @@ const prepareSelectedAlias = async (service, browserSlot, review, active) => {
     return;
   }
   const { fingerprint } = review;
-  const requestId = `cv-alias-${fingerprint}`;
+  const preparationId = `cv-alias-${fingerprint}`;
+  const refreshExportId = `cv-alias-export-${fingerprint}`;
   const read = service['cv-prepare-status'];
   const { preparation: latest } = await read({ browserSlot });
   if (
-    latest?.fingerprint === fingerprint ||
     cvPreparationActive(latest?.state) ||
     latest?.refreshExport?.state === 'starting'
   ) {
     return;
   }
+  const recover = interruptedAlias(
+    latest,
+    preparationId,
+    fingerprint,
+    changeId,
+    refreshExportId
+  );
+  if (latest?.fingerprint === fingerprint && !recover) {
+    return;
+  }
+  const requestId = recover ? `cv-alias-observe-${fingerprint}` : preparationId;
   const { preparation } = await read({ browserSlot, requestId });
   if (!preparation && active()) {
     await service['cv-prepare']({
@@ -67,9 +90,10 @@ const prepareSelectedAlias = async (service, browserSlot, review, active) => {
       fingerprint,
       changeId,
       requestId,
-      refreshExportId: `cv-alias-export-${fingerprint}`,
+      refreshExportId,
       openEditor: true,
       observeSave: true,
+      ...(recover && { observeExisting: true }),
     });
   }
 };

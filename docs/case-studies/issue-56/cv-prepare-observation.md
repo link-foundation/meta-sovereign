@@ -628,11 +628,21 @@ export after editor release and rebuilds an unselected review from the saved
 CVs. Inspect the new review and approve any remaining change before another
 automatic preparation can start.
 
+After a server interruption, the audit can reattach once to its exact
+existing editor with a separate observation receipt. It leaves the original
+interrupted receipt available and uses the same paired-export identity if
+the owner Save is verified. Recovery reads the controlled field without
+opening a new editor, typing into the draft or pressing Save. A missing
+editor or another interruption remains available for manual recovery.
+
 The focused regression previously saw no editor admission on an opted-in
 server with a current approved review. The worker and server checks verify
 that only one request is admitted for the same fingerprint, zero exports run
 before owner Save, the paired export runs once and the new review retains the
 owner's biography. Verification uses isolated provider fixtures.
+The restart test seeds the durable awaiting-Save receipt without a running
+editor worker, reads the interruption and verifies one passive observation
+through the embedded server. The receipt may be recovered only once.
 
 ```sh
 node --test --test-concurrency=1 js/tests/cv-alias-audit.test.js js/tests/cv-technology-freshness.test.js
