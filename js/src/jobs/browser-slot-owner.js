@@ -179,9 +179,11 @@ export const openJobBrowserSlot = async (
     let release;
     const finish = (action) =>
       (release ??= Promise.resolve().then(action).finally(lease.release));
+    const preserve = session.reused && Boolean(retention);
     return {
       ...session,
-      close: () => finish(() => session.close()),
+      close: () =>
+        finish(() => (preserve ? session.detach() : session.close())),
       ...(session.detach && {
         detach: () =>
           finish(async () => {
@@ -189,7 +191,9 @@ export const openJobBrowserSlot = async (
               await session.detach();
               options.signal?.throwIfAborted();
             } catch (error) {
-              await session.close();
+              if (!preserve) {
+                await session.close();
+              }
               throw error;
             }
           }),

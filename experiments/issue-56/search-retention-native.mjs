@@ -130,6 +130,10 @@ const verify = async () => {
       await verifyCollection(service, search, initial);
       return;
     }
+    if (process.argv.includes('--failed-read')) {
+      await verifyFailedRead(service, initial);
+      return;
+    }
     const owner = await openNative(defaultOptions);
     const context = owner.page.context();
     const other = await context.newPage();
@@ -183,6 +187,45 @@ const verify = async () => {
     await service.stop();
     await cleanup();
   }
+};
+
+const verifyFailedRead = async (service, initial) => {
+  const owner = await openNative(defaultOptions);
+  const other = await owner.page.context().newPage();
+  await other.goto('data:text/html,<textarea>Owner draft</textarea>');
+  await owner.detach();
+
+  await assert.rejects(
+    service.collect({
+      url: 'https://hh.ru/vacancy/404',
+      headless: true,
+      keepBrowserOpen: true,
+      browserIdleTimeout: 1,
+      singleTab: false,
+    })
+  );
+  const remaining = await readMetadata();
+  assert.equal(remaining.pid, initial.pid);
+  assert.equal(remaining.targetId, initial.targetId);
+  const inspected = await openNative(defaultOptions);
+  const draft = inspected.page
+    .context()
+    .pages()
+    .find((tab) => tab.url().startsWith('data:'));
+  assert.equal(await draft.locator('textarea').inputValue(), 'Owner draft');
+  await inspected.detach();
+  assert.equal(records.at(-1).closed, false);
+  assert.equal(records.at(-1).detached, true);
+  assert.deepEqual((await service.stored()).entries, []);
+  console.log(
+    JSON.stringify({
+      ownerTabPreserved: true,
+      sameProcess: true,
+      sameTarget: true,
+      failedVacancyCached: false,
+      providerRequests: 0,
+    })
+  );
 };
 
 const verifyCollection = async (service, search, initial) => {

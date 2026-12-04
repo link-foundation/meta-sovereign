@@ -93,6 +93,18 @@ Lino media types exercise the same receipt distinction.
 [After a live read](data/vacancy-collection-retained.png) ·
 [After a cache hit](data/vacancy-collection-cached.png)
 
+### Preserve owner tabs when a retained read fails
+
+The focused regression opened a reused slot with another owner tab and a
+failed opt-in read. The previous cleanup closed the whole browser. A failed
+read now detaches from the already-running browser and releases its profile
+lease. A new browser opened by a failed request still closes.
+
+Run `node experiments/issue-56/search-retention-native.mjs --failed-read`
+against the intercepted fixture. A failed vacancy navigation leaves the
+unrelated draft intact, preserves the process and target and adds no saved
+vacancy. No provider request was sent.
+
 ## Open verification
 
 Discovery, applications and manual login still need their own retention

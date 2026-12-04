@@ -404,3 +404,26 @@ test('cancellation while checking the live document detaches a reused browser', 
     response.resolve(false);
   }
 });
+
+test('a failed opted-in read detaches the reused browser with other owner tabs', async (t) => {
+  const profileDir = await tempDir(t);
+  const calls = [];
+  const active = {
+    url: () => url,
+    evaluate: async () => false,
+    context: () => ({ pages: () => [active, draft] }),
+  };
+  const draft = { url: () => 'https://example.test/owner-draft' };
+  const open = async () => ({
+    reused: true,
+    page: active,
+    detach: async () => calls.push('detach'),
+    close: async () => calls.push('close'),
+  });
+  const browser = await openJobBrowserSlot(open, {
+    profileDir,
+    retention: { idleMs: 60000, singleTab: false },
+  });
+  await browser.close();
+  assert.deepEqual(calls, ['detach']);
+});
