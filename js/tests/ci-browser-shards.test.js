@@ -337,10 +337,13 @@ test('both mandatory browser engines run every check once with bounded shards an
     )
   ).jobs['e2e-browser'];
   assert.deepEqual(job.strategy.matrix.browser, ['chromium', 'webkit']);
-  assert.deepEqual(job.strategy.matrix.shard, [1, 2, 3, 4, 5, 6, 7, 8]);
+  const shards = job.strategy.matrix.shard;
+  assert.deepEqual(shards, [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  const shardLabel = '${{ matrix.shard }}/' + shards.length;
   assert.equal(job.strategy['fail-fast'], false);
   assert.equal(job['timeout-minutes'], 35);
-  assert.equal(job.env.E2E_SHARD, '${{ matrix.shard }}/8');
+  assert.equal(job.env.E2E_SHARD, shardLabel);
+  assert.ok(job.name.endsWith(`shard ${shardLabel})`));
   assert.match(
     job.steps.find(({ name }) => name === 'Preserve browser diagnostics').with
       .name,
@@ -356,12 +359,11 @@ test('both mandatory browser engines run every check once with bounded shards an
         (entry) => entry.browser === browser && entry.runner
       )
     );
-    const assigned = job.strategy.matrix.shard.flatMap((index) =>
-      partitionBrowserChecks(registry, `${index}/8`)
+    const partitions = shards.map((index) =>
+      partitionBrowserChecks(registry, `${index}/${shards.length}`)
     );
-    for (const index of job.strategy.matrix.shard) {
-      assert.ok(partitionBrowserChecks(registry, `${index}/8`).length <= 22);
-    }
+    assert.ok(partitions.every((partition) => partition.length <= 22));
+    const assigned = partitions.flat();
     assert.equal(new Set(assigned).size, registry.length);
     assert.deepEqual(assigned.sort(), [...registry].sort());
   }

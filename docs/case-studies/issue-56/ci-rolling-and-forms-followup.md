@@ -37,3 +37,13 @@ All three registry entries passed in Chromium and WebKit. Each selected check
 finished between 74 and 113 seconds. The mandatory browser registry contract
 also passed. [Run evidence](data/ci-forms-isolation.tar.gz)
 · [File hashes](data/ci-forms-isolation.tar.sha256.json)
+
+The successor `6f3cc274` failed two workflow contracts before hosted browser
+jobs ran. The added entries made three of the eight shards contain 23 checks,
+above the established cap of 22. Nine shards preserve the cap, individual
+180-second deadlines and mandatory coverage in both engines. The Forms runner
+contract also still routed every synthetic entry to the same fake script. Its
+fixture now uses the production script path for the shared groups and verifies
+that unrelated checks clear an inherited `FORMS_GROUP` value. The focused
+contract replay reproduced both failures and passed after the fixes.
+[Hosted contract log](https://github.com/link-foundation/meta-sovereign/actions/runs/47255298873/job/144781518632)

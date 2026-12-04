@@ -97,16 +97,19 @@ for (const [message, expected] of [
 ]) {
   test(`mandatory browser runner classifies: ${message}`, (t) => {
     const cwd = fixture(t);
-    const checks = expected
-      ? ['tutorial']
+    const formGroups = expected
+      ? []
       : [
-          'tutorial',
           'forms-reader',
           'forms-learning',
           'forms-answers',
           'forms-assignment',
-          'forms-watchers',
+          'forms-assignment-visual-instructions',
+          'forms-assignment-linked-instructions',
         ];
+    const checks = expected
+      ? ['tutorial']
+      : ['tutorial', ...formGroups, 'forms-watchers'];
     const scripts = path.join(cwd, 'js/scripts');
     const helpers = path.join(cwd, 'js/tests/helpers');
     mkdirSync(scripts, { recursive: true });
@@ -131,13 +134,20 @@ for (const [message, expected] of [
       path.join(cwd, 'package.json'),
       JSON.stringify({
         scripts: Object.fromEntries(
-          checks.map((name) => [`test:e2e:${name}`, 'node fixture.mjs'])
+          checks.map((name) => [
+            `test:e2e:${name}`,
+            formGroups.includes(name)
+              ? 'node js/tests/e2e-forms-reader-browser.mjs'
+              : 'node fixture.mjs',
+          ])
         ),
       })
     );
+    const fakeCheck = `console.log('group:' + process.env.FORMS_GROUP);\nif (process.env.FORMS_GROUP === 'forms-reader') process.exit(0);\nconsole.log(${JSON.stringify(message)});\n`;
+    writeFileSync(path.join(cwd, 'fixture.mjs'), fakeCheck);
     writeFileSync(
-      path.join(cwd, 'fixture.mjs'),
-      `console.log('group:' + process.env.FORMS_GROUP);\nif (process.env.FORMS_GROUP === 'forms-reader') process.exit(0);\nconsole.log(${JSON.stringify(message)});\n`
+      path.join(cwd, 'js/tests/e2e-forms-reader-browser.mjs'),
+      fakeCheck
     );
     // The CI runner is a Node entry point even when this contract runs on Deno/Bun.
     const result = spawnSync(
@@ -149,6 +159,7 @@ for (const [message, expected] of [
         env: {
           ...process.env,
           NODE_OPTIONS: '--max-old-space-size=384',
+          FORMS_GROUP: 'stale-form',
           E2E_ARTIFACT_DIR: path.join(cwd, 'artifacts'),
         },
       }
@@ -159,15 +170,15 @@ for (const [message, expected] of [
     );
     assert.deepEqual(summary.failures, expected ? ['tutorial'] : []);
     if (!expected) {
-      for (const group of checks.slice(1)) {
+      for (const group of formGroups) {
         assert.match(
           readFileSync(path.join(cwd, `artifacts/${group}.log`), 'utf8'),
-          new RegExp(`group:${group === 'forms-watchers' ? '' : group}`)
+          new RegExp(`^group:${group}$`, 'mu')
         );
       }
       assert.match(
         readFileSync(path.join(cwd, 'artifacts/forms-watchers.log'), 'utf8'),
-        /all checks passed/u
+        /^group:\nall checks passed$/mu
       );
       assert.doesNotMatch(
         readFileSync(path.join(cwd, 'artifacts/forms-reader.log'), 'utf8'),
