@@ -4,6 +4,7 @@ import { mkdtemp, copyFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { EventEmitter } from 'node:events';
 import {
   createBrowserPreparation,
   installBrowserExecutable,
@@ -40,6 +41,83 @@ const preparationFixture = async (t) => {
   t.after(() => rm(directory, { recursive: true, force: true }));
   return directory;
 };
+
+test(
+  'browser lifecycle traces separate lost pages from release requests',
+  bounded,
+  async (t) => {
+    const prior = process.env.MS_BROWSER_LIFECYCLE_DEBUG;
+    t.after(() => {
+      if (prior === undefined) {
+        delete process.env.MS_BROWSER_LIFECYCLE_DEBUG;
+      } else {
+        process.env.MS_BROWSER_LIFECYCLE_DEBUG = prior;
+      }
+    });
+    const lines = [];
+    t.mock.method(console, 'error', (line) => lines.push(line));
+    const open = async ({ fail = false, detach = false } = {}) => {
+      const page = new EventEmitter();
+      const connection = new EventEmitter();
+      const context = { browser: () => connection };
+      const release = () => connection.emit('disconnected', 'private payload');
+      const controller = await openBrowserSession({
+        platform: 'hh',
+        slot: 'private-slot',
+        importers: {
+          'browser-commander': async () => ({
+            makeBrowserCommander: () => ({}),
+          }),
+        },
+        launcher: async () => ({
+          page,
+          context,
+          close: () => {
+            if (fail) {
+              throw new Error('private failure');
+            }
+            release();
+          },
+          ...(detach ? { detach: release } : {}),
+        }),
+      });
+      return { controller, page, connection };
+    };
+    process.env.MS_BROWSER_LIFECYCLE_DEBUG = '0';
+    const quiet = await open();
+    assert.equal(quiet.page.listenerCount('close'), 0);
+    await quiet.controller.close();
+    assert.deepEqual(lines, []);
+
+    process.env.MS_BROWSER_LIFECYCLE_DEBUG = '1';
+    const lost = await open({ fail: true });
+    for (const event of ['crash', 'close', 'close']) {
+      lost.page.emit(event, 'private page');
+    }
+    await assert.rejects(lost.controller.close(), /private failure/u);
+    const detached = await open({ detach: true });
+    await detached.controller.detach();
+    assert.equal(detached.connection.listenerCount('disconnected'), 0);
+    assert.equal(lost.page.listenerCount('close'), 0);
+    assert(!lines.join('\n').includes('private'));
+    const events = lines.map((line) => JSON.parse(line));
+    assert.deepEqual(
+      events.map(({ event }) => event),
+      [
+        'controller-ready',
+        'page-crashed',
+        'page-closed',
+        'close-requested',
+        'close-failed',
+        'controller-ready',
+        'detach-requested',
+        'browser-disconnected',
+        'detach-confirmed',
+      ]
+    );
+    assert.equal(new Set(events.map(({ session }) => session)).size, 2);
+  }
+);
 
 test(
   'a late cancellation closes the launched window before returning',

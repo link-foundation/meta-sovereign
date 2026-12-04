@@ -20,6 +20,7 @@ import { defaultStoreDir } from '../storage/app-directory.js';
 import { browserName, resolveBrowserPolicy } from '../browser/policy.js';
 import { launchPersistentBrowser } from './persistent-browser.js';
 import { prepareBrowserExecutable } from '../browser/preparation.js';
+import { traceBrowserSession } from './session-trace.js';
 
 /** Packages a live run needs, in the order we report them. */
 export const BROWSER_PACKAGES = ['browser-commander', 'playwright'];
@@ -243,13 +244,19 @@ const setupBrowserSession = async ({
   verbose,
   signal,
 }) => {
+  const trace = traceBrowserSession(session);
   try {
     signal?.throwIfAborted();
-    return wrapBrowserSession({ bc, session, policy, verbose });
+    const wrapped = wrapBrowserSession({ bc, session, policy, verbose, trace });
+    trace?.record('controller-ready');
+    return wrapped;
   } catch (error) {
+    trace?.record('setup-release-requested');
     try {
       await (session.releaseOnOpenFailure ?? session.close)?.call(session);
+      trace?.record('setup-release-confirmed');
     } catch (cleanup) {
+      trace?.record('setup-release-failed');
       throw Object.assign(
         new AggregateError(
           [error, cleanup],
@@ -257,12 +264,14 @@ const setupBrowserSession = async ({
         ),
         { code: 'browser-close-unconfirmed' }
       );
+    } finally {
+      trace?.stop();
     }
     throw error;
   }
 };
 
-const wrapBrowserSession = ({ bc, session, policy, verbose }) => {
+const wrapBrowserSession = ({ bc, session, policy, verbose, trace }) => {
   const commander = bc.makeBrowserCommander({
     page: session.page,
     verbose,
@@ -272,6 +281,22 @@ const wrapBrowserSession = ({ bc, session, policy, verbose }) => {
     enableNavigationManager: false,
     enableDialogManager: false,
   });
+  const release = async (operation, action) => {
+    trace?.record(`${operation}-requested`);
+    try {
+      try {
+        await commander.destroy?.();
+      } finally {
+        await action?.call(session);
+      }
+      trace?.record(`${operation}-confirmed`);
+    } catch (error) {
+      trace?.record(`${operation}-failed`);
+      throw error;
+    } finally {
+      trace?.stop();
+    }
+  };
   return {
     commander,
     page: session.page,
@@ -279,23 +304,9 @@ const wrapBrowserSession = ({ bc, session, policy, verbose }) => {
     policy,
     persistent: session.persistent,
     ...(session.detach
-      ? {
-          detach: async () => {
-            try {
-              await commander.destroy?.();
-            } finally {
-              await session.detach();
-            }
-          },
-        }
+      ? { detach: () => release('detach', session.detach) }
       : {}),
-    async close() {
-      try {
-        await commander.destroy?.();
-      } finally {
-        await session.close?.();
-      }
-    },
+    close: () => release('close', session.close),
   };
 };
 

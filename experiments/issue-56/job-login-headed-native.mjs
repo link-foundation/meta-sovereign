@@ -161,6 +161,7 @@ try {
     const opening = service['login-open'](startup);
     await Promise.race([opening, interruptedNavigation.promise]);
     const page = session.page;
+    const remaining = await page.context().newPage();
     await Promise.race([
       page.close({ runBeforeUnload: false }),
       delay(5000, undefined, { ref: false }).then(() => {
@@ -168,11 +169,12 @@ try {
       }),
     ]);
     const { login } = await opening;
-    assert.equal(login.state, 'disconnected');
+    assert.equal(login.state, 'closed');
     assert.equal(login.active, false);
     assert.equal(login.authentication, 'unverified');
     assert.deepEqual(service['login-attention']().attention, []);
     assert(session.page.isClosed());
+    assert(remaining.isClosed());
     session = null;
     console.log('[jobs-login-headed-startup-close]', {
       state: login.state,

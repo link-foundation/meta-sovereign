@@ -164,6 +164,12 @@ next hosted occurrence. See [the investigation](ci-webkit-application-vacancy.md
 - [x] Verify that the proof survives polling and that a newer revision clears it. [Evidence](application-browser-budgets.md#keep-the-résumé-proof-visible-during-status-polling)
 - [ ] Confirm the correction in the hosted WebKit job and complete authenticated HeadHunter verification.
 
+### Distinguish shared browser termination events (HH01)
+
+- [x] Reproduce the missing controller events on the published parent and record the actual order for owned Close, a native crash, page closure and connection loss.
+- [x] Bind optional bounded lifecycle events to the shared controller and verify listener release, accurate owner receipts and zero fixture submissions. [Reproduction and logs](browser-session-lifecycle.md).
+- [ ] Complete retained-tab workflow integration, full trace coverage, native notifications and authenticated HH01 verification.
+
 ### Keep the plan within the documentation size limit
 
 GitHub Actions reported that the issue plan had 2,529 lines at `43cf4e49`.
