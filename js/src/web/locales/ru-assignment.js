@@ -58,9 +58,9 @@ export const ruAssignment = {
     'Распознать текст не удалось. Перепишите текст вручную.',
   'assignment.instructions-image-used':
     'Проверенная расшифровка изображения {title}',
-  'assignment.instructions-scan-preview': 'Сохранённая страница PDF',
+  'assignment.instructions-scan-preview': 'Предпросмотр сканированного PDF',
   'assignment.instructions-scan-transcription':
-    'Перепишите все инструкции с сохранённой страницы PDF',
+    'Перепишите все инструкции, показанные в предпросмотре сканированного PDF',
   'assignment.instructions-scan-used':
     'Проверенная расшифровка скана PDF {title}',
   'assignment.target': 'Владелец/репозиторий GitHub',

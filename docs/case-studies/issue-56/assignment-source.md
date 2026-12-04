@@ -227,6 +227,49 @@ RUN_BROWSER_E2E=1 FORMS_ASSIGNMENT_SCAN_ONLY=1 E2E_BROWSER=chromium node js/test
 
 Node, Deno and Bun each pass 44 focused checks covering the original reader, scan refusal and provenance, private CLI transcription, both Lino encodings and restoration. The Chromium and WebKit visual-instructions group records two refusals, one model call, four closed source reads and zero submissions per scenario. Independent Playwright MCP verifies the disabled draft control, resolved PDF and zero horizontal overflow at 390 pixels. It reports no page exceptions, a cache-write error during reload and a missing favicon. The fixture records two closed source sessions, one model call and zero external writes. QA24 still requires more scanned formats, automatic recognition, native notification verification and authenticated provider acceptance. [CLI guide](../../ASSIGNMENT-PUBLICATION.md) · [Regression](../../../js/tests/helpers/e2e-assignment-image.mjs) · [Tests and source snapshot](data/assignment-scan-review.tar.gz) · [File hashes](data/assignment-scan-review.tar.sha256.json)
 
+### Review a linked multi-page PDF scan
+
+The two-page fixture uses distinct warehouse instructions on the first page
+and a retention instruction on the second. At `f8a430ad`, the shared reader
+refuses the whole attachment and Forms displays an unreadable-instructions
+error. After the change, **Inspect instruction links** displays both pages in
+document order and keeps Draft disabled until the owner transcribes the
+instructions or copies and reviews the local recognition suggestion.
+
+Each scan page must contain one unrotated RGB image that covers the complete
+page. Every page must pass before the worker produces a preview. The stacked
+PNG retains all page pixels with white padding for narrower pages. It keeps
+the existing bounds of 20 PDF pages, a 2 MiB download, one million preview
+pixels and 512 KiB for the compressed preview. Mixed scan/text documents,
+extra PDF drawing operations, forms, annotations and larger previews still
+refuse before a draft can use their instructions.
+
+The focused reader compares every row against the two single-page previews
+and verifies the original PDF hash. Node, Deno and Bun each pass 27 checks.
+The worker also skips the optional message-port close on Deno, where the parent
+already terminates the worker after receiving the result. Chromium, WebKit
+and Playwright at 390 pixels verify that recognition reads both pages. The
+native browser regression changes the PDF bytes without changing the rendered
+pixels, then verifies that the old transcription cannot be used. The phone
+fixture closes its form and all three source sessions after one reviewed draft,
+with zero submissions or GitHub writes.
+
+```sh
+node --test --test-concurrency=1 js/tests/assignment-pdf.test.js js/tests/assignment-image-source.test.js
+RUN_BROWSER_E2E=1 FORMS_GROUP=forms-assignment-scan E2E_BROWSER=chromium node js/tests/e2e-forms-reader-browser.mjs
+```
+
+| Before                                                                                          | After                                                                                                           |
+| ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| ![Forms refuses the two-page scan](../../screenshots/issue-56-assignment-scan-pages-before.png) | ![Forms displays the scan and transcription field](../../screenshots/issue-56-assignment-scan-pages-review.png) |
+
+[Reviewed private draft](../../screenshots/issue-56-assignment-scan-pages-after.png) ·
+[Evidence archive](data/assignment-multi-scan.tar.gz) ·
+[File hashes](data/assignment-multi-scan.tar.sha256.json).
+
+QA24 remains open for other scanned layouts, image-only Word sources,
+authenticated provider use and native desktop notification verification.
+
 ### Show confirmed closure during a slow refresh
 
 The earlier hosted macOS WebKit visual-instructions group timed out while closing the scan review. The captured view still shows the open slot and disabled controls. The web client received the Close response and awaited a second request for the session list before updating the view. A routed fixture holds that list request after a real `closed` response. On parent `4194ac2c`, the open card remains and the focused regression times out. [Hosted WebKit job, `FAIL` in `forms-assignment-visual-instructions`](https://github.com/link-foundation/meta-sovereign/actions/runs/47259475540/job/144797546277).

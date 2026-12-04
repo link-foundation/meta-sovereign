@@ -51,9 +51,9 @@ export const enAssignment = {
     'No text was recognised. Enter the transcription yourself.',
   'assignment.instructions-image-used':
     'Reviewed image transcription for {title}',
-  'assignment.instructions-scan-preview': 'Captured PDF page',
+  'assignment.instructions-scan-preview': 'Scanned PDF preview',
   'assignment.instructions-scan-transcription':
-    'Transcribe all instructions shown on the captured PDF page',
+    'Transcribe all instructions shown in the scanned PDF preview',
   'assignment.instructions-scan-used':
     'Reviewed PDF scan transcription for {title}',
   'assignment.target': 'GitHub owner/repository',

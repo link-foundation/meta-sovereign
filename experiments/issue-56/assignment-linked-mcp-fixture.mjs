@@ -14,6 +14,7 @@ import {
 import { seedAssignmentAnswers } from './forms-assignment-fixture.mjs';
 import { seedFormAnswers } from './forms-plan-fixture.mjs';
 import { startFormsFixture } from './forms-reader-fixture.mjs';
+import { readAssignmentMultiPageScanFixture } from './assignment-pdf-fixture.mjs';
 
 const store = createMemoryStore();
 await seedFormAnswers(store);
@@ -22,6 +23,7 @@ const publication = await assignmentPublisherFixture();
 const fixture = await startFormsFixture();
 const chat = process.env.FORMS_ASSIGNMENT_CHAT_ONLY === '1';
 const graph = process.env.FORMS_ASSIGNMENT_GRAPH_ONLY === '1';
+const scanPages = process.env.FORMS_ASSIGNMENT_SCAN_PAGES_ONLY === '1';
 const chatFormUrl = new URL('/assignment-chat-link', fixture.url).href;
 const vacancyReads = [];
 const owned = [];
@@ -30,6 +32,12 @@ let browser;
 let server;
 let nativeCapture;
 try {
+  if (scanPages) {
+    fixture.setAssignmentImage(
+      await readAssignmentMultiPageScanFixture(),
+      '/scan-instructions.pdf'
+    );
+  }
   browser = await chromium.launch({
     executablePath: process.env.E2E_EXECUTABLE_PATH,
   });
@@ -105,23 +113,25 @@ try {
     },
   });
   const url = new URL(`http://127.0.0.1:${server.port}/`);
-  const source = [
-    'pdf',
-    'markdown',
-    'attachment',
-    'docx',
-    'image',
-    'russian-image',
-    'photo',
-    'webp',
-    'gif',
-    'scan',
-  ].find(
-    (format) =>
-      process.env[
-        `FORMS_ASSIGNMENT_${format.toUpperCase().replaceAll('-', '_')}_ONLY`
-      ] === '1'
-  );
+  const source = scanPages
+    ? 'scan'
+    : [
+        'pdf',
+        'markdown',
+        'attachment',
+        'docx',
+        'image',
+        'russian-image',
+        'photo',
+        'webp',
+        'gif',
+        'scan',
+      ].find(
+        (format) =>
+          process.env[
+            `FORMS_ASSIGNMENT_${format.toUpperCase().replaceAll('-', '_')}_ONLY`
+          ] === '1'
+      );
   url.searchParams.set(
     'fixture',
     chat

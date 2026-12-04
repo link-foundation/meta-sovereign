@@ -113,6 +113,8 @@ Partial QA02 and QA06 include [edited answer history](question-archive-revisions
 
 [Linked single-page PDF scans](assignment-source.md#review-a-linked-single-page-pdf-scan) also preserve the original PDF hash and its captured page hash through owner transcription and the same controls. QA24 remains open.
 
+[Linked multi-page PDF scans](assignment-source.md#review-a-linked-multi-page-pdf-scan) preserve the whole reviewed preview in document order and hold drafting until the owner transcribes the instructions. QA24 still requires broader scan coverage and authenticated and native desktop acceptance.
+
 [Local English transcription suggestions](assignment-image-feasibility.md#recognition-in-forms-and-cli) run on an explicitly selected exact image or supported scan in Forms, CLI and both Lino encodings. The editable owner transcription remains the input to the draft. QA24 remains open.
 
 [Russian transcription suggestions](assignment-image-feasibility.md#review-a-linked-russian-image) use explicit language selection with the same exact-image evidence. Node, Bun, Deno, Chromium, WebKit and phone-width Playwright verified the synthetic fixture and the owner review boundary. QA24 remains open for authenticated and native desktop acceptance.

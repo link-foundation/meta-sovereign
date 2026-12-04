@@ -1,3 +1,8 @@
+import {
+  readAssignmentPhotoFixture,
+  readAssignmentSecondScanFixture,
+} from './assignment-image-fixture.mjs';
+
 export const PDF_INSTRUCTION_PAGES = [
   'Design a greenhouse irrigation schedule for the assigned site.',
   'Account for drought conditions and include a daily water audit.',
@@ -44,24 +49,18 @@ export const assignmentPdfFixture = (pages = PDF_INSTRUCTION_PAGES) => {
 const stream = (attributes, content) =>
   `<< ${attributes} /Length ${content.length} >>\nstream\n${content}\nendstream`;
 
-/** A scanned 420 × 190 page using the owned assignment-photo fixture. */
-export const assignmentScanFixture = (
+const scanObjects = ({
   jpeg,
-  {
-    drawing = '',
-    width = 420,
-    rotation = 0,
-    annotation = false,
-    pages = 1,
-  } = {}
-) => {
+  pageRef,
+  drawing = '',
+  width = 420,
+  rotation = 0,
+  annotation = false,
+}) => {
   const height = 190;
-  const pageRefs = Array.from({ length: pages }, () => '3 0 R').join(' ');
-  const annotationRef = annotation ? '/Annots [6 0 R]' : '';
-  return pdfDocument([
-    '<< /Type /Catalog /Pages 2 0 R >>',
-    `<< /Type /Pages /Count ${pages} /Kids [${pageRefs}] >>`,
-    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 420 ${height}] /Rotate ${rotation} ${annotationRef} /Resources << /XObject << /Scan 4 0 R >> >> /Contents 5 0 R >>`,
+  const annotationRef = annotation ? `/Annots [${pageRef + 3} 0 R]` : '';
+  return [
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 420 ${height}] /Rotate ${rotation} ${annotationRef} /Resources << /XObject << /Scan ${pageRef + 1} 0 R >> >> /Contents ${pageRef + 2} 0 R >>`,
     stream(
       `/Type /XObject /Subtype /Image /Width 420 /Height ${height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter [/ASCIIHexDecode /DCTDecode]`,
       `${jpeg.toString('hex')}>`
@@ -72,5 +71,31 @@ export const assignmentScanFixture = (
           '<< /Type /Annot /Subtype /Text /Rect [20 20 40 40] /Contents (Fixture annotation) >>',
         ]
       : []),
+  ];
+};
+
+/** Separate page objects with one full image on each page. */
+export const assignmentScanPagesFixture = (pages) => {
+  const pageRefs = [];
+  const objects = [];
+  for (const page of pages) {
+    const pageRef = 3 + objects.length;
+    pageRefs.push(`${pageRef} 0 R`);
+    objects.push(...scanObjects({ ...page, pageRef }));
+  }
+  return pdfDocument([
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    `<< /Type /Pages /Count ${pages.length} /Kids [${pageRefs.join(' ')}] >>`,
+    ...objects,
   ]);
 };
+
+/** A scanned 420 × 190 page using the owned assignment-photo fixture. */
+export const assignmentScanFixture = (jpeg, options) =>
+  assignmentScanPagesFixture([{ jpeg, ...options }]);
+
+export const readAssignmentMultiPageScanFixture = async () =>
+  assignmentScanPagesFixture([
+    { jpeg: await readAssignmentPhotoFixture() },
+    { jpeg: await readAssignmentSecondScanFixture() },
+  ]);

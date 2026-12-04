@@ -51,9 +51,9 @@ export const zhAssignment = {
   'assignment.instructions-recognition-empty':
     '未识别出文本。请手动输入转录文本。',
   'assignment.instructions-image-used': '已审核 {title} 的图片转录文本',
-  'assignment.instructions-scan-preview': '捕获的 PDF 页面',
+  'assignment.instructions-scan-preview': '扫描版 PDF 预览',
   'assignment.instructions-scan-transcription':
-    '转录捕获的 PDF 页面上显示的全部说明',
+    '转录扫描版 PDF 预览中显示的全部说明',
   'assignment.instructions-scan-used': '已审核 {title} 的 PDF 扫描件转录文本',
   'assignment.target': 'GitHub 所有者/仓库',
   'assignment.visibility': '仓库可见性',

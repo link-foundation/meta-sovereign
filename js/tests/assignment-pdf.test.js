@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
+import { inflateSync } from 'node:zlib';
 import { createAssignmentSourceReader } from '../src/assignments/source-reader.js';
 import { assignmentSourceReceipt } from '../src/assignments/source.js';
 import { assignmentImagePreview } from '../src/assignments/source-image.js';
@@ -14,9 +15,13 @@ import {
 import {
   assignmentPdfFixture,
   assignmentScanFixture,
+  assignmentScanPagesFixture,
   PDF_INSTRUCTION_PAGES,
 } from '../../experiments/issue-56/assignment-pdf-fixture.mjs';
-import { readAssignmentPhotoFixture } from '../../experiments/issue-56/assignment-image-fixture.mjs';
+import {
+  readAssignmentPhotoFixture,
+  readAssignmentSecondScanFixture,
+} from '../../experiments/issue-56/assignment-image-fixture.mjs';
 
 const requested = 'https://assignments.example.test/start';
 const resolved = 'https://instructions.example.test/attachment';
@@ -230,16 +235,54 @@ test('a PDF scan exposes a complete bounded preview and retains the original PDF
   assert.equal(fresh.preview, undefined);
 });
 
+const previewRows = ({ preview }) => {
+  const png = Buffer.from(preview, 'base64');
+  assert.equal(png.toString('ascii', 37, 41), 'IDAT');
+  return inflateSync(png.subarray(41, 41 + png.readUInt32BE(33)), {
+    maxOutputLength: 4 * 1024 * 1024,
+  });
+};
+
+test('a PDF scan with separate pages keeps every preview row in document order', async () => {
+  const first = await readAssignmentPhotoFixture();
+  const second = await readAssignmentSecondScanFixture();
+  const data = assignmentScanPagesFixture([{ jpeg: first }, { jpeg: second }]);
+  const { read, events } = fixture(data);
+  const captured = await read(requested, { preview: true });
+  assert.equal(captured.image.width, 420);
+  assert.equal(captured.image.height, 380);
+  assert.equal(
+    captured.image.pdfSha256,
+    createHash('sha256').update(data).digest('hex')
+  );
+  const captureSingle = (jpeg) =>
+    fixture(assignmentScanFixture(jpeg)).read(requested, { preview: true });
+  const firstRows = previewRows(await captureSingle(first));
+  const secondRows = previewRows(await captureSingle(second));
+  assert.notDeepEqual(firstRows, secondRows);
+  assert.deepEqual(
+    previewRows(captured),
+    Buffer.concat([firstRows, secondRows])
+  );
+  assert.equal(events.at(-1), 'session-closed');
+});
+
 test('an incomplete PDF scan never falls back to a partial image preview', async () => {
   const photo = await readAssignmentPhotoFixture();
-  for (const options of [
-    { drawing: '0 0 110 110 re f' },
-    { width: 419 },
-    { rotation: 90 },
-    { annotation: true },
-    { pages: 2 },
+  for (const data of [
+    assignmentScanFixture(photo, { drawing: '0 0 110 110 re f' }),
+    assignmentScanFixture(photo, { width: 419 }),
+    assignmentScanFixture(photo, { rotation: 90 }),
+    assignmentScanFixture(photo, { annotation: true }),
+    assignmentScanPagesFixture([
+      { jpeg: photo },
+      { jpeg: photo, rotation: 90 },
+    ]),
+    assignmentScanPagesFixture(
+      Array.from({ length: 13 }, () => ({ jpeg: photo }))
+    ),
   ]) {
-    const { read, events } = fixture(assignmentScanFixture(photo, options));
+    const { read, events } = fixture(data);
     await assert.rejects(read(requested, { preview: true }), {
       code: 'assignment-source-unreadable',
     });

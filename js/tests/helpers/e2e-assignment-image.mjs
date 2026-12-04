@@ -5,6 +5,7 @@ import { closeFormReview, decoded, openFormPlan } from './e2e-form-review.mjs';
 import {
   assignmentImageText,
   assignmentRussianImageText,
+  assignmentSecondScanText,
   readAssignmentGifFixture,
   readAssignmentImageFixture,
   readAssignmentPhotoFixture,
@@ -12,14 +13,16 @@ import {
   readAssignmentWebpFixture,
 } from '../../../experiments/issue-56/assignment-image-fixture.mjs';
 import { seedAssignmentAnswers } from '../../../experiments/issue-56/forms-assignment-fixture.mjs';
-import { assignmentScanFixture } from '../../../experiments/issue-56/assignment-pdf-fixture.mjs';
+import { readAssignmentMultiPageScanFixture } from '../../../experiments/issue-56/assignment-pdf-fixture.mjs';
 
 const before = process.env.FORMS_ASSIGNMENT_IMAGE_SCREENSHOTS === 'before';
 const screenshots = process.env.FORMS_ASSIGNMENT_IMAGE_SCREENSHOTS === 'after';
 const capture = async (page, locator, format, state) => {
   await locator.scrollIntoViewIfNeeded();
+  const label =
+    { scan: 'scan-pages', 'scan-ocr': 'scan-pages-ocr' }[format] ?? format;
   await page.screenshot({
-    path: `docs/screenshots/issue-56-assignment-${format}-${state}.png`,
+    path: `docs/screenshots/issue-56-assignment-${label}-${state}.png`,
   });
 };
 const click = async (page, button, action) => {
@@ -73,8 +76,10 @@ const verifyRecognition = async (page, review, draft, fingerprint, format) => {
     'suggestion binds the exact inspected image'
   );
   await suggestion.waitFor();
+  const observedText = await suggestion.textContent();
   assert(
-    (await suggestion.textContent()).includes(expectedText) &&
+    observedText.includes(expectedText) &&
+      (format !== 'scan' || observedText.includes(assignmentSecondScanText)) &&
       (await field.inputValue()) === ownerText &&
       (await use.isDisabled()),
     'recognized text cannot overwrite an existing owner transcription'
@@ -199,9 +204,9 @@ const images = {
   scan: {
     type: 'image/png',
     extension: 'pdf',
-    read: async () => assignmentScanFixture(await readAssignmentPhotoFixture()),
+    read: readAssignmentMultiPageScanFixture,
     replacement: async () => {
-      const pdf = assignmentScanFixture(await readAssignmentPhotoFixture());
+      const pdf = await readAssignmentMultiPageScanFixture();
       return Buffer.concat([pdf, Buffer.from('\n% Updated fixture source\n')]);
     },
   },
@@ -216,8 +221,13 @@ const verifyImage = async (
   const ownerText =
     format === 'russian-image'
       ? assignmentRussianImageText
-      : assignmentImageText;
+      : format === 'scan'
+        ? `${assignmentImageText}\n${assignmentSecondScanText}`
+        : assignmentImageText;
   const path = `/${format}-instructions.${image.extension}`;
+  if (format === 'scan') {
+    fixture.setAssignmentImage(await image.read(), path);
+  }
   const url = new URL(`/assignment-linked-${format}`, fixture.url).href;
   const sourceUrl = new URL(`/${format}-source-redirect`, fixture.url).href;
   const resolved = new URL(path, fixture.url).href;
@@ -291,6 +301,12 @@ const verifyImage = async (
         `data:${image.type};base64,${preview}`,
       'preview renders the captured image'
     );
+    if (format === 'scan') {
+      assert(
+        (await review.locator('img').getAttribute('height')) === '380',
+        'preview contains both full scan pages'
+      );
+    }
     assert(
       publication.state.modelCalls.length === modelCalls,
       'inspection keeps the model idle'

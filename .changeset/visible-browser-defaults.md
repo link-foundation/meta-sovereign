@@ -9,6 +9,10 @@ receipt across pages and restart (issue #56, HH08).
 Stop a suggested vacancy batch while its first receipt is being saved and
 recover the stopped receipt by request ID (issue #56, HH08).
 
+Review complete multi-page PDF scans in assignment instructions, with
+optional local text recognition and the same owner transcription controls
+(issue #56, QA24).
+
 Queue two reviewed bilingual workplace edits together. Prepare the Russian
 counterpart after the English owner's verified Save (issue #56, HH19 and HH20).
 

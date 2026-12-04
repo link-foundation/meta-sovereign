@@ -2,6 +2,7 @@ import { crc32, deflateSync } from 'node:zlib';
 import { AnnotationMode, ImageKind, OPS } from 'pdfjs-serverless';
 
 export const MAX_SCAN_PIXELS = 1_000_000;
+export const MAX_SCAN_DIMENSION = 4096;
 const MAX_SCAN_BYTES = 512 * 1024;
 const PNG_OVERHEAD = 8 + 3 * 12 + 13;
 const SCAN_OPERATIONS = [
@@ -21,18 +22,24 @@ const pngChunk = (name, data) => {
   return chunk;
 };
 
-const pngPreview = ({ width, height, data }) => {
+export const scannedPdfPreview = (images, { width, height }) => {
   const header = Buffer.alloc(13);
   header.writeUInt32BE(width);
   header.writeUInt32BE(height, 4);
   header.set([8, 2], 8);
   const stride = 3 * width;
   const rows = Buffer.alloc((stride + 1) * height);
-  for (let row = 0; row < height; row++) {
-    rows.set(
-      data.subarray(row * stride, (row + 1) * stride),
-      row * (stride + 1) + 1
-    );
+  let offset = 1;
+  for (const image of images) {
+    const pageStride = 3 * image.width;
+    for (let row = 0; row < image.height; row++) {
+      rows.set(
+        image.data.subarray(row * pageStride, (row + 1) * pageStride),
+        offset
+      );
+      rows.fill(255, offset + pageStride, offset + stride);
+      offset += stride + 1;
+    }
   }
   const compressed = deflateSync(rows, { level: 1 });
   if (compressed.length + PNG_OVERHEAD > MAX_SCAN_BYTES) {
@@ -52,8 +59,8 @@ const scanImage = (page, [id, width, height]) => {
     !Number.isInteger(height) ||
     width < 1 ||
     height < 1 ||
-    width > 4096 ||
-    height > 4096 ||
+    width > MAX_SCAN_DIMENSION ||
+    height > MAX_SCAN_DIMENSION ||
     width * height > MAX_SCAN_PIXELS
   ) {
     return null;
@@ -98,6 +105,5 @@ export const readScannedPdfPage = async (doc, page) => {
   ) {
     return null;
   }
-  const image = scanImage(page, argsArray[3]);
-  return image && pngPreview(image);
+  return scanImage(page, argsArray[3]);
 };

@@ -54,9 +54,9 @@ export const hiAssignment = {
   'assignment.instructions-recognition-empty':
     'कोई पाठ पहचाना नहीं गया। पाठ स्वयं लिखें।',
   'assignment.instructions-image-used': '{title} की समीक्षा की गई छवि का पाठ',
-  'assignment.instructions-scan-preview': 'कैप्चर किया गया PDF पृष्ठ',
+  'assignment.instructions-scan-preview': 'स्कैन किए गए PDF का पूर्वावलोकन',
   'assignment.instructions-scan-transcription':
-    'कैप्चर किए गए PDF पृष्ठ पर दिख रहे सभी निर्देश लिखें',
+    'स्कैन किए गए PDF के पूर्वावलोकन में दिख रहे सभी निर्देश लिखें',
   'assignment.instructions-scan-used':
     '{title} के PDF स्कैन का समीक्षा किया गया पाठ',
   'assignment.instructions-docx-used':
