@@ -1,6 +1,12 @@
 import { runBrowserScenarios } from './helpers/e2e-browser-scenarios.mjs';
-import { verifyStandaloneCvSaveRefresh } from './helpers/e2e-cv-standalone-save-refresh.mjs';
+import {
+  verifyAutomaticStandaloneAlias,
+  verifyAutomaticStandaloneAliasStop,
+  verifyStandaloneCvSaveRefresh,
+} from './helpers/e2e-cv-standalone-save-refresh.mjs';
 
 await runBrowserScenarios('cv-standalone-save-refresh', [
   verifyStandaloneCvSaveRefresh,
+  verifyAutomaticStandaloneAlias,
+  verifyAutomaticStandaloneAliasStop,
 ]);

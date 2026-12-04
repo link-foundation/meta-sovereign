@@ -608,3 +608,41 @@ server leaves the approval unchanged. The configured server rebuilds one
 draft, keeps its fingerprint stable on subsequent passes, and makes zero
 provider or editor calls. Adjacent checks exercise disabled and locked
 workspaces and shutdown while an evidence read is in flight.
+
+### Let the server prepare one reviewed About change
+
+With `CV_ALIAS_AUDIT_BROWSER_SLOT=jobs`, set
+`CV_ALIAS_AUDIT_PREPARE_ALIASES=true` to let the server open one explicitly
+selected About change from a current standalone review. The embedding
+equivalent is `vacancies.cvAliasAudit` with `browserSlot` and
+`prepareAliases: true`. Pending workplace edits take priority. If both About
+changes are selected, the English change is prepared first. A workplace
+description still requires its reviewed native record identity. Application
+reviews stay in their own application flow.
+
+The dedicated editor waits for the owner's native Save. The CV panel for the
+configured Jobs slot shows the exact preparation and lets the owner stop
+observation. A stopped preparation retains its receipt and the same review
+cannot start another automatic attempt. A verified Save starts the paired
+export after editor release and rebuilds an unselected review from the saved
+CVs. Inspect the new review and approve any remaining change before another
+automatic preparation can start.
+
+The focused regression previously saw no editor admission on an opted-in
+server with a current approved review. The worker and server checks verify
+that only one request is admitted for the same fingerprint, zero exports run
+before owner Save, the paired export runs once and the new review retains the
+owner's biography. Verification uses isolated provider fixtures.
+
+```sh
+node --test --test-concurrency=1 js/tests/cv-alias-audit.test.js js/tests/cv-technology-freshness.test.js
+```
+
+Chromium and WebKit verify both the owner Save and Stop paths in the mandatory
+standalone CV browser group. Stopping and reloading preserves the stopped
+receipt with zero Saves and zero exports. An independent Playwright MCP run at
+390 px verified one owner Save, one paired export, release of the dedicated
+editor and the retained biography in a draft with no selections.
+
+[Earlier manual preparation](../../screenshots/issue-56-cv-standalone-save-refresh/earlier-standalone-preparation.png) ·
+[Automatic preparation waiting for owner Save](../../screenshots/issue-56-cv-automatic-alias/awaiting-owner-save.png)

@@ -336,8 +336,9 @@ const createWorkspaceVacancyService = ({
     async capabilities() {
       return {
         ...vacancyCapabilities(await availability()),
-        ...(cvAliasAudit?.prepareWorkplaces && {
-          cvWorkplaceMaintenanceSlot: cvAliasAudit.browserSlot,
+        ...((cvAliasAudit?.prepareWorkplaces ||
+          cvAliasAudit?.prepareAliases) && {
+          cvPreparationMaintenanceSlot: cvAliasAudit.browserSlot,
         }),
       };
     },

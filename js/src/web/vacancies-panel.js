@@ -187,7 +187,7 @@ export const useVacancies = (api, workplaceSelection) => {
     api,
     values,
     run,
-    maintenanceSlot: capabilities?.cvWorkplaceMaintenanceSlot,
+    maintenanceSlot: capabilities?.cvPreparationMaintenanceSlot,
   });
   const cvSaveWatch = useCvSaveWatch({ api, values, run });
   const receipt = preparation.preparation;

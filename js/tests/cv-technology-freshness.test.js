@@ -6,6 +6,7 @@ import { cvPrepareFixture } from '../../experiments/issue-56/cv-prepare-fixture.
 import { saveFreshReviewExport } from '../../experiments/issue-56/experience-review-fixture.mjs';
 import { createVacancyApi } from '../src/web/vacancy-api.js';
 import { createVacancyService } from '../src/jobs/service.js';
+import { startServer } from '../src/server/index.js';
 import { decodeWire, LINO_BINARY, LINO_TEXT } from '../src/transport/lino.js';
 import { wirePost, withRoutes } from './helpers/vacancy-routes.mjs';
 import { createVacancyCommands } from '../src/cli/vacancy-commands.js';
@@ -228,6 +229,97 @@ test(
       requestId: input.refreshExportId,
     });
     assert.equal(job.reviewRefresh.state, 'rebuilt');
+  }
+);
+
+test(
+  'the owning server prepares one opted-in alias, then rebuilds an unselected review after Save',
+  { timeout: 5000 },
+  async (t) => {
+    const { f, input, ownerSave, options, reads } =
+      await standaloneSaveRefreshFixture(t, {
+        openEditor: async (fixture, { run }) => {
+          try {
+            await run({});
+          } finally {
+            fixture.calls.detached++;
+          }
+        },
+        beforeExport: ({ dedicated }) => assert.equal(dedicated, true),
+      });
+    const server = await startServer({
+      port: 0,
+      tls: false,
+      store: f.store,
+      storeDir: f.artifactRoot,
+      enableHandlers: false,
+      enableSync: false,
+      telegramAccount: false,
+      log: null,
+      automations: { scheduler: false },
+      vacancies: {
+        ...options,
+        cvAliasAudit: {
+          browserSlot: 'jobs',
+          everyMs: 25,
+          prepareAliases: true,
+        },
+      },
+    });
+    const browserSlot = input.browserSlot;
+    const settings = { headers: { accept: LINO_TEXT } };
+    const status = async (operation, query = {}) => {
+      const url = `http://127.0.0.1:${server.port}/api/vacancies/${operation}?${new URLSearchParams({ browserSlot, ...query })}`;
+      const reply = await fetch(url, settings);
+      assert.equal(reply.status, 200);
+      return decodeWire(
+        await reply.arrayBuffer(),
+        reply.headers.get('content-type')
+      );
+    };
+    const waitFor = async (read, expected) => {
+      for (let attempt = 0; attempt < 60; attempt++) {
+        const actual = await read();
+        if (expected(actual)) {
+          return actual;
+        }
+        await delay(25);
+      }
+      assert.fail('Timed out waiting for standalone alias maintenance');
+    };
+    try {
+      const armed = await waitFor(
+        () => status('cv-prepare-status'),
+        ({ preparation }) => preparation?.state === 'awaiting-save'
+      );
+      assert.equal(armed.preparation.changeId, 'en:about');
+      assert.equal(armed.preparation.openEditor, true);
+      assert.equal(
+        (await status('capabilities')).cvPreparationMaintenanceSlot,
+        browserSlot
+      );
+      assert.equal(reads(), 0);
+      ownerSave.resolve();
+      const { review } = await waitFor(
+        () => status('technology-review-stored'),
+        ({ review }) => review.status === 'draft'
+      );
+      assert.deepEqual(review.selected, []);
+      assert.equal(
+        review.sources.find(({ cv }) => cv.language === 'en').cv.about,
+        'Owner retained their revised biography.'
+      );
+      await delay(75);
+      assert.equal(
+        (await status('cv-prepare-status')).preparation.requestId,
+        armed.preparation.requestId
+      );
+      assert.equal(reads(), 1);
+      assert.equal(f.calls.detached, 1);
+    } finally {
+      ownerSave.resolve();
+      await server.close();
+    }
   }
 );
 

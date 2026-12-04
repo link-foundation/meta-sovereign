@@ -3,6 +3,76 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { cvPrepareBrowserFixture } from '../../../experiments/issue-56/cv-prepare-browser-fixture.mjs';
 
+export const verifyAutomaticStandaloneAlias = async (
+  browser,
+  { stop = false, screenshot } = {}
+) => {
+  const f = await cvPrepareBrowserFixture(browser, {
+    refreshPair: true,
+    managedEditor: true,
+    automaticAliases: true,
+  });
+  const { page, provider } = f;
+  try {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`${f.base}/#/cv`);
+    const review = page.locator('[data-cv-technology-review]');
+    const preparation = review.locator('[data-cv-preparation]');
+    const awaiting = preparation.locator(
+      '[data-cv-preparation-state="awaiting-save"]'
+    );
+    await awaiting.waitFor();
+    if (screenshot) {
+      await awaiting.scrollIntoViewIfNeeded();
+      await page.screenshot({ path: screenshot });
+    }
+    assert.equal(f.pairReads.length, 0);
+    assert.equal(await provider.evaluate(() => globalThis.fixtureSaves), 0);
+    if (stop) {
+      await preparation.locator('[data-cv-prepare-cancel]').click();
+      await preparation
+        .locator('[data-cv-preparation-state="observation-stopped"]')
+        .waitFor();
+      await page.reload();
+      await preparation
+        .locator('[data-cv-preparation-state="observation-stopped"]')
+        .waitFor();
+      assert.equal(await provider.evaluate(() => globalThis.fixtureSaves), 0);
+      assert.equal(f.pairReads.length, 0);
+      assert.deepEqual(f.errors, []);
+      return { stopped: true, saves: 0, pairedExports: 0 };
+    }
+    const ownerAbout = `${f.change.after}\nOwner reviewed this biography.`;
+    await provider.locator('textarea').fill(ownerAbout);
+    await provider.locator('[data-qa="resume-partial-edit-save"]').click();
+    await review
+      .locator('[data-cv-technology-action="refresh-receipt"]')
+      .click();
+    await review
+      .locator('[data-cv-technology-refresh-result="rebuilt"]')
+      .waitFor();
+    const { review: next } = await f.runtimeStore.get(
+      'jobs-cv-technology-review:jobs'
+    );
+    assert.equal(next.status, 'draft');
+    assert.deepEqual(next.selected, []);
+    assert.equal(
+      next.sources.find(({ cv }) => cv.language === 'en').cv.about,
+      ownerAbout
+    );
+    assert.equal(f.pairReads.length, 1);
+    assert.equal(f.counters.attached, f.counters.detached);
+    assert.equal(await provider.evaluate(() => globalThis.fixtureSaves), 1);
+    assert.deepEqual(f.errors, []);
+    return { saves: 1, pairedExports: 1, selected: next.selected.length };
+  } finally {
+    await f.close();
+  }
+};
+
+export const verifyAutomaticStandaloneAliasStop = (browser) =>
+  verifyAutomaticStandaloneAlias(browser, { stop: true });
+
 export const verifyStandaloneCvSaveRefresh = async (
   browser,
   { before = false, screenshots } = {}

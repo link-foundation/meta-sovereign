@@ -100,6 +100,53 @@ test(
   }
 );
 
+test('maintenance admits one explicitly selected standalone About change per exact review', async () => {
+  const later = [];
+  const requested = Promise.withResolvers();
+  const admissions = [];
+  const fingerprint = 'a'.repeat(64);
+  const audit = cvAliasAuditFor({
+    config: { browserSlot: 'jobs', everyMs: 25, prepareAliases: true },
+    getService: () => ({
+      'technology-review-stored': () => ({
+        review: {
+          fingerprint,
+          status: 'reviewed',
+          selected: ['ru:about', 'en:about'],
+        },
+      }),
+      'technology-review-evidence': () => ({ state: 'current' }),
+      'cv-prepare-status': (input) => ({
+        preparation:
+          admissions.find((row) => row.requestId === input.requestId) ?? null,
+      }),
+      'cv-prepare': (input) => {
+        admissions.push({ ...input, state: 'awaiting-save' });
+        requested.resolve(input);
+      },
+    }),
+    allowed: () => true,
+    later,
+  });
+  try {
+    later[0]();
+    const admission = await Promise.race([requested.promise, delay(250, null)]);
+    assert.deepEqual(admission, {
+      browserSlot: 'jobs',
+      fingerprint,
+      changeId: 'en:about',
+      requestId: `cv-alias-${fingerprint}`,
+      refreshExportId: `cv-alias-export-${fingerprint}`,
+      openEditor: true,
+      observeSave: true,
+    });
+    await delay(75);
+    assert.equal(admissions.length, 1);
+  } finally {
+    await audit.stop();
+  }
+});
+
 test(
   'an exact server slot waits for an unlocked workspace before auditing',
   { timeout: 5000 },

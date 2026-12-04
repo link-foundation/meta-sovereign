@@ -8,6 +8,7 @@ await serveNativeMcpFixture(
     fixture = await cvPrepareBrowserFixture(browser, {
       refreshPair: true,
       managedEditor: true,
+      automaticAliases: process.argv.includes('--automatic-aliases'),
     });
     return fixture;
   },

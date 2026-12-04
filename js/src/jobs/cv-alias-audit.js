@@ -1,18 +1,21 @@
 import { clearInterval, setInterval } from 'node:timers';
 import { browserName } from '../browser/policy.js';
+import { cvPreparationActive } from './cv-prepare-record.js';
 
 const defaultInterval = 30_000;
 
 export const configuredCvAliasAudit = (
   options,
   environmentSlot,
-  environmentWorkplaces
+  environmentWorkplaces,
+  environmentAliases
 ) => {
   const config =
     options === undefined && environmentSlot
       ? {
           browserSlot: environmentSlot,
           prepareWorkplaces: environmentWorkplaces === 'true',
+          prepareAliases: environmentAliases === 'true',
         }
       : options;
   if (config === undefined || config === null) {
@@ -23,22 +26,58 @@ export const configuredCvAliasAudit = (
   if (!Number.isSafeInteger(everyMs) || everyMs < 1 || everyMs > 600_000) {
     throw new RangeError('Invalid CV alias audit interval');
   }
-  if (
-    config.prepareWorkplaces !== undefined &&
-    typeof config.prepareWorkplaces !== 'boolean'
-  ) {
-    throw new TypeError('Invalid CV workplace maintenance setting');
+  for (const setting of ['prepareWorkplaces', 'prepareAliases']) {
+    if (config[setting] !== undefined && typeof config[setting] !== 'boolean') {
+      throw new TypeError(`Invalid CV maintenance setting: ${setting}`);
+    }
   }
   return {
     browserSlot,
     everyMs,
     prepareWorkplaces: config.prepareWorkplaces === true,
+    prepareAliases: config.prepareAliases === true,
   };
+};
+
+const prepareSelectedAlias = async (service, browserSlot, review, active) => {
+  if (review.status !== 'reviewed') {
+    return;
+  }
+  const changeId = ['en:about', 'ru:about'].find((id) =>
+    review.selected.includes(id)
+  );
+  if (!changeId) {
+    return;
+  }
+  const { fingerprint } = review;
+  const requestId = `cv-alias-${fingerprint}`;
+  const read = service['cv-prepare-status'];
+  const { preparation: latest } = await read({ browserSlot });
+  if (
+    latest?.fingerprint === fingerprint ||
+    cvPreparationActive(latest?.state) ||
+    latest?.refreshExport?.state === 'starting'
+  ) {
+    return;
+  }
+  const { preparation } = await read({ browserSlot, requestId });
+  if (!preparation && active()) {
+    await service['cv-prepare']({
+      browserSlot,
+      fingerprint,
+      changeId,
+      requestId,
+      refreshExportId: `cv-alias-export-${fingerprint}`,
+      openEditor: true,
+      observeSave: true,
+    });
+  }
 };
 
 const auditEvidence = async ({
   browserSlot,
   prepareWorkplaces,
+  prepareAliases,
   getService,
   active,
 }) => {
@@ -70,6 +109,8 @@ const auditEvidence = async ({
   const evidence = await service['technology-review-evidence'](input);
   if (evidence.state === 'stale' && active()) {
     await service['technology-review-replan'](input);
+  } else if (evidence.state === 'current' && prepareAliases && active()) {
+    await prepareSelectedAlias(service, browserSlot, review, active);
   }
 };
 
@@ -98,6 +139,7 @@ export const cvAliasAuditFor = ({
           ![
             'jobs-busy',
             'jobs-cv-busy',
+            'jobs-cv-workplace-pending',
             'jobs-technology-conflict',
             'jobs-technology-cv-refresh',
           ].includes(error.code)

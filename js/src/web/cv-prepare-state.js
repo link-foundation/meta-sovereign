@@ -66,6 +66,8 @@ export const useCvPreparation = ({ api, values, run, maintenanceSlot }) => {
     preparation?.observeSave === true && activePreparation(preparation);
   const observedId = observing ? preparation.requestId : null;
   const monitoring = maintenanceSlot === browserSlot;
+  const monitoredEditorId =
+    monitoring && preparation?.openEditor ? observedId : null;
   useEffect(() => {
     if (!observedId && !monitoring) {
       return;
@@ -161,7 +163,7 @@ export const useCvPreparation = ({ api, values, run, maintenanceSlot }) => {
     cancellation,
     pendingId,
     lastQueueRefusal,
-    canCancel: Boolean(pendingId && !ready),
+    canCancel: Boolean((pendingId ?? monitoredEditorId) && !ready),
     ready,
     needsRecovery: !ready && !activePreparation(preparation),
     prepare,
@@ -194,7 +196,7 @@ export const useCvPreparation = ({ api, values, run, maintenanceSlot }) => {
       ),
     cancel: () =>
       run('cv-prepare-cancel', async () => {
-        const requestId = pending.current;
+        const requestId = pending.current ?? monitoredEditorId;
         if (!requestId) {
           throw new Error('jobs-cv-recovery');
         }

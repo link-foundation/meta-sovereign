@@ -19,7 +19,14 @@ import { withHhAliasEditor } from '../../js/src/jobs/cv-experience-browser.js';
 
 export const cvPrepareBrowserFixture = async (
   browser,
-  { flush, reviewAbout, reviewQueue, refreshPair, managedEditor } = {}
+  {
+    flush,
+    reviewAbout,
+    reviewQueue,
+    refreshPair,
+    managedEditor,
+    automaticAliases,
+  } = {}
 ) => {
   const data = await cvPrepareFixture();
   const queue = reviewQueue && (await experienceReviewFixtureData(data));
@@ -86,6 +93,13 @@ export const cvPrepareBrowserFixture = async (
           }
           return {
             artifactRoot: data.artifactRoot,
+            ...(automaticAliases && {
+              cvAliasAudit: {
+                browserSlot: 'jobs',
+                everyMs: 250,
+                prepareAliases: true,
+              },
+            }),
             ...(queue && {
               readResumeExports: async ({ resume, signal }, progress) => {
                 const about = await provider.evaluate(
