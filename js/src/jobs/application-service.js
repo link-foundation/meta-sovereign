@@ -500,6 +500,7 @@ class ApplicationService {
         url: record.resumeUrl ?? options.formUrl ?? options.url,
         waitUntil: 'domcontentloaded',
         timeout: 30000,
+        signal,
       });
       signal.throwIfAborted();
       this.trace({ event: 'application-opening-document-ready' });

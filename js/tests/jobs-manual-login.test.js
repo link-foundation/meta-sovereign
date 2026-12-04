@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { setImmediate as nextTurn } from 'node:timers/promises';
 import { createVacancyService } from '../src/jobs/service.js';
 import { saveBrowserPolicy } from '../src/browser/policy.js';
 import { loginKey, loginResult } from '../src/jobs/login-record.js';
@@ -132,6 +133,42 @@ test(
 );
 
 test(
+  'Stop interrupts pending manual login navigation and clears the browser owner',
+  { timeout: 5000 },
+  async (t) => {
+    const f = fixture(t);
+    const entered = deferred();
+    const release = deferred();
+    f.beforeNavigation(async ({ signal }) => {
+      entered.resolve(signal);
+      await release.promise;
+      signal?.throwIfAborted();
+    });
+    const opening = assert.rejects(f.service['login-open'](input), {
+      name: 'AbortError',
+    });
+    const signal = await entered.promise;
+    const stopping = f.service.cancel();
+    try {
+      await nextTurn();
+      assert.equal(signal?.aborted, true);
+      assert.equal(f.calls.closes, 0);
+    } finally {
+      release.resolve();
+      await Promise.allSettled([opening, stopping]);
+    }
+    await opening;
+    assert.deepEqual(await stopping, { stopped: true });
+    assert.equal(f.calls.closes, 1);
+    const { login } = await f.service['login-status'](input);
+    assert.equal(login.state, 'cancelled');
+    assert.equal(login.active, false);
+    assert.equal(login.authentication, 'unverified');
+    assert.deepEqual(f.service['login-attention']().attention, []);
+  }
+);
+
+test(
   'manual HH login opens only the fixed visible page in the shared workspace slot',
   { timeout: 5000 },
   async (t) => {
@@ -146,14 +183,15 @@ test(
       1800000
     );
     assert.equal(f.calls.launches.length, 1);
-    assert.deepEqual(f.calls.navigations, [
-      {
-        url: 'https://hh.ru/account/login',
-        waitUntil: 'domcontentloaded',
-        timeout: 30000,
-      },
-    ]);
+    assert.equal(f.calls.navigations.length, 1);
+    const { signal, ...navigation } = f.calls.navigations[0];
+    assert.deepEqual(navigation, {
+      url: 'https://hh.ru/account/login',
+      waitUntil: 'domcontentloaded',
+      timeout: 30000,
+    });
     const opened = f.calls.launches[0];
+    assert.equal(signal, opened.signal);
     assert.equal(opened.headless, false);
     assert.equal(opened.platform, 'hh');
     assert.equal(opened.useCase, 'jobs');

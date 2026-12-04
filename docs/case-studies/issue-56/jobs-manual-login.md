@@ -209,3 +209,31 @@ HH_LOGIN_STARTUP_CLOSE_CHECK=1 xvfb-run -a node experiments/issue-56/job-login-h
 ```
 
 [Exact-parent and corrected evidence](data/manual-login-startup-termination.tar.gz)
+
+## Stop while a sign-in or vacancy document loads
+
+The login and application owners checked cancellation before and after Browser
+Commander navigation. They omitted the signal from navigation itself. A pending
+provider document kept Stop waiting and held the workspace slot.
+
+Both owners now pass the workspace signal to Browser Commander. The login
+owner closes the window and records a cancelled receipt with authentication
+unverified. Application review records an interrupted receipt before any form
+action. Each owner keeps the slot until cleanup finishes.
+
+Two focused cases fail on `5b7652d3` and pass after the change. All 49 focused
+checks pass on Node, Deno and Bun. The owned headed Chrome fixture holds the
+fixed sign-in route open. Before the fix, Stop was still waiting when the
+fixture released the route after three seconds. After the fix, Stop finishes
+while the route is held. Chrome closes, the receipt is inactive and the fixture
+reports zero submissions.
+
+```sh
+node --test --test-concurrency=1 --test-name-pattern='Stop interrupts' \
+  js/tests/jobs-manual-login.test.js js/tests/job-application-ownership.test.js
+ulimit -c 0
+HH_LOGIN_STARTUP_STOP_CHECK=1 xvfb-run -a node experiments/issue-56/job-login-headed-native.mjs
+```
+
+[Parent failures and corrected evidence](data/jobs-stop-browser-navigation.tar.gz) ·
+[File hashes](data/jobs-stop-browser-navigation.tar.sha256.json).

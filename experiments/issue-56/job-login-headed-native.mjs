@@ -48,7 +48,7 @@ const service = createVacancyService({
         ) === true
       );
       if (interruptedNavigation) {
-        interruptedNavigation.resolve();
+        interruptedNavigation.resolve(route);
         return;
       }
       await route.fulfill({
@@ -170,6 +170,36 @@ try {
       authentication: login.authentication,
       providerSubmissions: 0,
     });
+  }
+  if (process.env.HH_LOGIN_STARTUP_STOP_CHECK === '1') {
+    const startup = { ...input, requestId: 'startup-stop' };
+    interruptedNavigation = Promise.withResolvers();
+    const opening = assert.rejects(service['login-open'](startup), {
+      name: 'AbortError',
+    });
+    const route = await Promise.race([opening, interruptedNavigation.promise]);
+    const page = session.page;
+    const stop = service.cancel();
+    try {
+      await Promise.race([
+        Promise.all([opening, stop]),
+        delay(3000, undefined, { ref: false }).then(() => {
+          throw new Error('Stop was still waiting for the login document.');
+        }),
+      ]);
+      assert.deepEqual(await stop, { stopped: true });
+      assert(page.isClosed());
+      await waitForEnd(startup, 'cancelled');
+      console.log('[jobs-login-headed-startup-stop]', {
+        state: 'cancelled',
+        authentication: 'unverified',
+        pageClosed: true,
+        providerSubmissions: 0,
+      });
+    } finally {
+      await route.abort().catch(() => {});
+      await Promise.allSettled([opening, stop]);
+    }
   }
 } finally {
   try {

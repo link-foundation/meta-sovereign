@@ -2495,3 +2495,9 @@ next hosted occurrence. See [the investigation](ci-webkit-application-vacancy.md
 - [x] Reproduce the hosted assertion by holding the application status request across reload.
 - [x] Verify the saved editor before releasing status, then await the enabled Close control. [Evidence](ci-application-editor-recovery.md)
 - [ ] Confirm the correction in the hosted Chromium job.
+
+### Stop pending sign-in and vacancy navigation (HH01, HH06)
+
+- [x] Reproduce the missing cancellation signal on the parent in both owners and with an owned headed browser.
+- [x] Forward cancellation to document readiness and keep the workspace reserved through cleanup.
+- [x] Verify the inactive receipts and zero provider submissions. [Evidence](jobs-manual-login.md#stop-while-a-sign-in-or-vacancy-document-loads)

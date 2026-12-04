@@ -1,0 +1,24 @@
+{
+  "archive": "jobs-stop-browser-navigation.tar.gz",
+  "files": {
+    "experiments/issue-56/job-login-fixture.mjs": "22caf0bfaaec6eb78c85e02643caeec52dce7dd1838b3b847d71520ec238de34",
+    "experiments/issue-56/job-login-headed-native.mjs": "db63e9cac54aa6558535fa2aac05ad62009a12c57015e887b4ec83a64cde1c9b",
+    "js/src/jobs/application-service.js": "18ec4eadf88bc1da902cd7558359af8d41f6317fb45e85070957de587cb50d24",
+    "js/src/jobs/login-service.js": "5cdab6fc44b67146517442e880cf82524da1247ba47448bcd63ae72fc0fe3f9d",
+    "js/tests/job-application-ownership.test.js": "9b59728ecdbe197d9d385f043aceb02b895c0d3458d470fc31045b981fd8ae56",
+    "js/tests/jobs-manual-login.test.js": "d302d45521ed1bc6665dae8e0523460a7b4a3590d89ad89d594c318bddb554b5",
+    "before/experiments/issue-56/job-login-fixture.mjs": "18b228d6e7bf193e9f3b1053843f9b8ffb819a26dd326e31f7fbbc3873451860",
+    "before/experiments/issue-56/job-login-headed-native.mjs": "ae1d6694420fa049e214dd3ddb2c27df3dcf2e93327e342f755e72343d1b0092",
+    "before/js/src/jobs/application-service.js": "a9db0f57707df4eba60d6a0dfcf01e160ecd4e850337eb8aeb0d9c03508ce073",
+    "before/js/src/jobs/login-service.js": "3151cce4b2a5504f1b41ffd59a6c0b789d50f3cd49cf350611459a8da0fa7ff1",
+    "before/js/tests/job-application-ownership.test.js": "4b1d081e4de20a27099590f32d3a61bb4d8b78bbefcbaed47f91f92bc68c5951",
+    "before/js/tests/jobs-manual-login.test.js": "d6a746ce7c6a2bdd9e012e545a6ef890b20d87098a4f3b3bc544b006e1d7b194",
+    "ci-logs/jobs-stop-browser-navigation-before.log": "7dadb21dba4e392b97609161856637d97ce46b6c8aceb214ac9eb71e16323c49",
+    "ci-logs/jobs-stop-browser-navigation-node.log": "ae4546070c0b60858d26a0a2c392cc51d150338b0dd1ad19c7c42468b4a642d5",
+    "ci-logs/jobs-stop-browser-navigation-deno.log": "c1af7557b3098b77df26c8799abf1beed0752d31f7d91e1dccb182b2c0676ce3",
+    "ci-logs/jobs-stop-browser-navigation-bun.log": "524b04b1ebe6e9aedad98b2c68350e79421614a69c44120cb51c8be14b2e8637",
+    "ci-logs/jobs-stop-browser-navigation-native-before.log": "57f88b144789b24d0e02b24b3a4e890e78f562e5ba4a8e42b2a862d93a6cd1ee",
+    "ci-logs/jobs-stop-browser-navigation-native.log": "283bf91251b7758d98c14b8c27b8e26bdacf6032b809e422e1b0f71813d7b6aa",
+    "ci-logs/jobs-stop-browser-navigation-static.log": "4c73f04fc0d544b4aa2dba54082892d98e8fec61fd3d80e3e05649313452c340"
+  }
+}

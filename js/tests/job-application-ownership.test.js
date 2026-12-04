@@ -234,6 +234,53 @@ test(
 );
 
 test(
+  'Stop interrupts document readiness before a vacancy can enter review',
+  { timeout: 3000 },
+  async () => {
+    const fixture = applicationFixture();
+    const navigating = Promise.withResolvers();
+    const release = Promise.withResolvers();
+    const service = createVacancyService({
+      ...fixture.serviceOptions,
+      openSession: async (options) => {
+        const browser = await fixture.serviceOptions.openSession(options);
+        browser.commander.goto = async ({ signal }) => {
+          navigating.resolve(signal);
+          await release.promise;
+          return { status: 'interrupted' };
+        };
+        return browser;
+      },
+    });
+    const pending = assert.rejects(
+      service['application-open'](applicationInput),
+      {
+        name: 'AbortError',
+      }
+    );
+    const signal = await navigating.promise;
+    const cancelling = service.cancel();
+    try {
+      await nextTurn();
+      assert.equal(signal?.aborted, true);
+      assert.equal(fixture.state.closed, 0);
+      await assert.rejects(fixture.service.search({}), { code: 'jobs-busy' });
+    } finally {
+      release.resolve();
+      await Promise.allSettled([pending, cancelling]);
+      await service.stop();
+      await fixture.close();
+    }
+    await pending;
+    assert.deepEqual(await cancelling, { stopped: true });
+    assert.equal(fixture.state.closed, 1);
+    const [row] = await fixture.store.query();
+    assert.deepEqual(row.attempted, { enter: false, submit: false });
+    assert.equal(row.delivery, 'none');
+  }
+);
+
+test(
   'exact automatic submission waits for review and stops when a new question appears',
   { timeout: 3000 },
   async () => {

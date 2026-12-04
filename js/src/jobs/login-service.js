@@ -223,6 +223,7 @@ class JobLogin {
         url: 'https://hh.ru/account/login',
         waitUntil: 'domcontentloaded',
         timeout: 30000,
+        signal,
       });
       this.assertOpening(signal);
       if (navigation && navigation.status !== 'ready') {
