@@ -6,7 +6,10 @@ import {
 import { cvWorkplaceListHtml } from './cv-created-workplace-fixture.mjs';
 
 /** Owned synthetic HH origin. Every write is a manual fixture Save, never a provider request. */
-export const cvCreatedWorkplaceBrowserFixture = async (browser) => {
+export const cvCreatedWorkplaceBrowserFixture = async (
+  browser,
+  { buttons = false } = {}
+) => {
   const f = await cvWorkplaceBrowserFixture(browser);
   const { provider } = f;
   const originalDescription = 'Original description';
@@ -24,9 +27,9 @@ export const cvCreatedWorkplaceBrowserFixture = async (browser) => {
       counters.lists++;
       return route.fulfill({
         contentType: 'text/html',
-        body: `${cvWorkplaceListHtml(
-          ids
-        )}<script>globalThis.inertNewRecordScriptExecuted=true;</script>`,
+        body: `${cvWorkplaceListHtml(ids, {
+          buttons,
+        })}<script>globalThis.inertNewRecordScriptExecuted=true;</script>`,
       });
     }
     if (

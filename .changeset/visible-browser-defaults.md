@@ -1424,3 +1424,6 @@ resolved URL (issue #56, QA24).
 Verify a native HeadHunter Save on an existing workplace with hidden employer
 fields when the exact record and fresh exports prove the edit and preserve the
 previous location, website, industries and unrelated jobs (issue #56, HH18).
+
+Verify an owner-created workplace Save when the native Edit buttons expose
+numeric record IDs in the complete inert workplace list (issue #56, HH18).

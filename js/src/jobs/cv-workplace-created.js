@@ -8,19 +8,25 @@ const unavailable = () =>
     'The new saved workplace identity was not confirmed.'
   );
 
-/** Inert complete-list read. Script state and translated card text cannot identify records. */
+/** Read same-origin edit links and explicit numeric IDs on native workplace cards. */
 export const readCvWorkplaceListDocument = (html) => {
   const doc = new globalThis.DOMParser().parseFromString(html, 'text/html');
   const main = doc.querySelectorAll('main');
+  const hidden = '[hidden],[inert],[aria-hidden="true"]';
+  const cardSelector = '[data-qa="profile-experience-company-card"]';
+  const add = main[0]?.querySelectorAll('[data-qa="list-add"]');
   if (
     main.length !== 1 ||
-    main[0].querySelectorAll('[data-qa="list-add"]').length !== 1 ||
+    add.length !== 1 ||
+    add[0].closest(hidden) ||
     doc.querySelector(
       'input[name*="captcha"],.smart-captcha,[data-smartcaptcha],.g-recaptcha,.h-captcha,.cf-turnstile,[data-qa="account-login-form"],input[name="position"],textarea[data-qa="resume-editor-about"],[data-qa="pager-next"],a[rel="next"],[aria-busy="true"]'
     )
   ) {
     return null;
   }
+  const cards = main[0].querySelectorAll(cardSelector);
+  const observedCards = new Set();
   const controls = [...main[0].querySelectorAll('a,button')].filter(
     (node) =>
       node.matches(
@@ -32,10 +38,39 @@ export const readCvWorkplaceListDocument = (html) => {
   }
   const ids = [];
   for (const control of controls) {
-    const href = control.getAttribute('href');
-    if (!href) {
+    const card = control.closest(cardSelector);
+    if (
+      control.closest(hidden) ||
+      control.matches('[disabled],[aria-disabled="true"]') ||
+      (card && (!main[0].contains(card) || observedCards.has(card)))
+    ) {
       return null;
     }
+    if (card) {
+      observedCards.add(card);
+    }
+    const id = readEditId(control, card);
+    if (!id) {
+      return null;
+    }
+    ids.push(id);
+  }
+  return observedCards.size === cards.length && new Set(ids).size === ids.length
+    ? ids.sort()
+    : null;
+
+  function readEditId(control, card) {
+    const qa = control.getAttribute('data-qa') ?? '';
+    const qaId = qa.match(/^edit-experience-button-(\d{1,100})$/u)?.[1];
+    const href = control.getAttribute('href');
+    if (!href) {
+      return card && control.matches('button') ? qaId : null;
+    }
+    const id = readHrefId(href);
+    return qa.startsWith('edit-experience-button-') && qaId !== id ? null : id;
+  }
+
+  function readHrefId(href) {
     let url;
     try {
       url = new URL(href, 'https://hh.ru/profile/edit/experience');
@@ -62,9 +97,8 @@ export const readCvWorkplaceListDocument = (html) => {
     ) {
       return null;
     }
-    ids.push(id);
+    return id;
   }
-  return new Set(ids).size === ids.length ? ids.sort() : null;
 };
 
 export const readCvSavedWorkplaceIds = async ({ session, check }) => {

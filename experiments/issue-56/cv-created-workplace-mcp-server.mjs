@@ -9,7 +9,9 @@ const browser = await (executablePath ? chromium : webkit).launch({
   handleSIGTERM: false,
   handleSIGINT: false,
 });
-const fixture = await cvCreatedWorkplaceBrowserFixture(browser);
+const fixture = await cvCreatedWorkplaceBrowserFixture(browser, {
+  buttons: process.env.CV_BUTTON_IDS_MCP === '1',
+});
 const stats = async () => ({
   ...fixture.createdCounters,
   ...fixture.counters,

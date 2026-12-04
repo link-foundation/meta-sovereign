@@ -75,10 +75,11 @@ export const cvCreatedWorkplaceFixture = ({ created = true } = {}) => {
   return { options, state, saved, exports };
 };
 
-export const cvWorkplaceListHtml = (ids = ['123']) =>
+export const cvWorkplaceListHtml = (ids = ['123'], { buttons = false } = {}) =>
   `<!doctype html><main><button data-qa="list-add">Add new</button>${ids
-    .map(
-      (id) =>
-        `<article><a data-qa="edit-experience-button-${id}" href="/profile/edit/experience/${id}">Edit</a></article>`
+    .map((id) =>
+      buttons
+        ? `<article data-qa="profile-experience-company-card"><button data-qa="edit-experience-button-${id}">Edit workplace</button></article>`
+        : `<article><a data-qa="edit-experience-button-${id}" href="/profile/edit/experience/${id}">Edit</a></article>`
     )
     .join('')}</main>`;
