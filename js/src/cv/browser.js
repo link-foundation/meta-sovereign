@@ -247,7 +247,23 @@ const setupBrowserSession = async ({
   const trace = traceBrowserSession(session);
   try {
     signal?.throwIfAborted();
-    const wrapped = wrapBrowserSession({ bc, session, policy, verbose, trace });
+    const effectivePolicy =
+      typeof session.headless === 'boolean' &&
+      session.headless !== policy.headless
+        ? {
+            ...policy,
+            scope: 'retained',
+            requestedHeadless: policy.headless,
+            headless: session.headless,
+          }
+        : policy;
+    const wrapped = wrapBrowserSession({
+      bc,
+      session,
+      policy: effectivePolicy,
+      verbose,
+      trace,
+    });
     trace?.record('controller-ready');
     return wrapped;
   } catch (error) {

@@ -198,3 +198,9 @@ checks still enforce the same limit and verify the required documents.
 - [x] Reproduce SDK validation failing before Chromium opens when a CV caller omits the idle timeout.
 - [x] Verify default and explicit timeout propagation, exact native tab reattachment and confirmed process exit. [Evidence](browser-closure.md#inherit-the-browsers-default-idle-timeout)
 - [ ] Complete hosted, Jobs retention and authenticated provider verification.
+
+### Report actual visibility when a workflow reattaches (HH01, HH14, HH21)
+
+- [x] Reproduce both wrong visibility receipts against native Chromium.
+- [x] Verify that the effective mode and the new request are both present, with the same retained tab and its existing contents. [Evidence](browser-closure.md#report-the-retained-browsers-actual-visibility)
+- [ ] Confirm the mandatory hosted regression and finish the authenticated workflow criteria.

@@ -4,6 +4,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { setImmediate } from 'node:timers/promises';
+import { openBrowserSession } from '../src/cv/browser.js';
 import { launchPersistentBrowser } from '../src/cv/persistent-browser.js';
 import {
   createPersistentClose,
@@ -57,6 +58,66 @@ test(
       }
       assert.equal(Object.hasOwn(observed[0], 'idleTimeoutMs'), false);
       assert.equal(observed[1].idleTimeoutMs, 45000);
+    })
+);
+
+test(
+  'retained sessions report native visibility and preserve the new request',
+  bounded,
+  () =>
+    fixture(async (profileDir) => {
+      for (const headless of [true, false]) {
+        const calls = [];
+        const page = {
+          context: () => ({
+            newCDPSession: async () => ({
+              send: async (method) => {
+                calls.push(method);
+                return method === 'Target.getTargetInfo'
+                  ? { targetInfo: { targetId: 'A123' } }
+                  : {
+                      userAgent: headless
+                        ? 'Mozilla/5.0 HeadlessChrome/150'
+                        : 'Mozilla/5.0 Chrome/150',
+                    };
+              },
+              detach: async () => {},
+            }),
+          }),
+        };
+        const session = await openBrowserSession({
+          headless: !headless,
+          profileDir,
+          persistent: true,
+          prepare: async () => {},
+          importers: {
+            playwright: async () => ({}),
+            'browser-commander': async () => ({
+              makeBrowserCommander: () => ({}),
+              connectOrLaunch: async () => ({
+                page,
+                reused: true,
+                browserProcess: { pid: process.pid, exitCode: 0 },
+                close: async () => {},
+                detach: async () => {},
+              }),
+            }),
+          },
+        });
+        try {
+          assert.equal(session.page, page);
+          assert.equal(session.persistent.targetId, 'A123');
+          assert.equal(session.policy.scope, 'retained');
+          assert.equal(session.policy.requestedHeadless, !headless);
+          assert.equal(session.policy.headless, headless);
+          assert.deepEqual(calls, [
+            'Target.getTargetInfo',
+            'Browser.getVersion',
+          ]);
+        } finally {
+          await session.close();
+        }
+      }
     })
 );
 

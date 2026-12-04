@@ -1523,3 +1523,6 @@ private, unapproved answer proposals during manual review, including popups.
 
 Apply the browser's default 30-minute idle timeout when persistent CV workflows
 open a browser without choosing a timeout.
+
+Report the native headed or headless mode when Forms or CV reattaches to an
+already-running browser. The next fresh launch applies the new preference.

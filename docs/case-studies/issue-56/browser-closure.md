@@ -93,3 +93,28 @@ checks and eight each on Deno and Bun. [Reproduction and verification logs](data
 HH01 still requires retention controls for the Jobs workflows and
 authenticated acceptance. Provider-authenticated CV reading and editing remain
 open under the corresponding HeadHunter and LinkedIn criteria.
+
+## Report the retained browser's actual visibility
+
+On `2b96c3ca`, a persistent Chromium tab reopened with the opposite
+visibility setting reported that new setting. The same browser and tab were
+still running in their original mode. This let Forms offer Focus for a
+headless browser and hide Focus for a visible one. HeadHunter CV login also
+used the reported mode when deciding whether to wait for the owner.
+
+```sh
+node experiments/issue-56/persistent-browser-visibility.mjs --headless
+xvfb-run -a node experiments/issue-56/persistent-browser-visibility.mjs
+```
+
+The shared launcher reads the native Chromium mode through CDP on reattachment.
+When the requested mode differs, the policy receipt records the effective mode,
+the original request and the `retained` scope. A retained browser preserves
+the owner's open tab. Closing it and reopening the workflow applies the saved
+preference on the next launch.
+
+Both native runs preserved the tab ID and its fixture DOM across detach and
+reattachment. The logs show the requested mode, the native mode and the mode
+reported to the workflow. The focused run passes 20 Node checks and nine each
+on Deno and Bun. The headed and headless regression also runs in hosted
+Chromium shard 1. [Reproduction and verification logs](data/persistent-visibility.tar.gz)

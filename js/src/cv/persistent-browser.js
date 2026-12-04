@@ -64,16 +64,24 @@ export const launchPersistentBrowser = async ({
     close = createPersistentClose(session, owner);
     const cdp = await session.page.context().newCDPSession(session.page);
     let targetId;
+    let headless;
     try {
       ({
         targetInfo: { targetId },
       } = await cdp.send('Target.getTargetInfo'));
+      // Reconnecting keeps the original Chromium process and its launch mode.
+      // Read the browser's own version independent of the current document.
+      if (session.reused && typeof options.headless === 'boolean') {
+        const { userAgent } = await cdp.send('Browser.getVersion');
+        headless = /\bHeadlessChrome\//.test(userAgent);
+      }
     } finally {
       await cdp.detach();
     }
     return {
       context: session.browser,
       page: session.page,
+      headless,
       persistent: { endpoint: session.cdpEndpoint, targetId, profileDir },
       detach: () => session.detach(),
       releaseOnOpenFailure,

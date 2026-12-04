@@ -729,12 +729,19 @@ jobs:
         run: |
           mkdir -p artifacts/browser
           xvfb-run -a node experiments/issue-56/browser-preparation-native.mjs > artifacts/browser/browser-preparation.log 2>&1
+      - name: Verify visibility after reattaching an owned Chromium tab
+        id: browser-retained-visibility
+        if: matrix.browser == 'chromium' && matrix.shard == 1
+        run: |
+          mkdir -p artifacts/browser
+          node experiments/issue-56/persistent-browser-visibility.mjs --headless > artifacts/browser/retained-headless.log 2>&1
+          xvfb-run -a node experiments/issue-56/persistent-browser-visibility.mjs > artifacts/browser/retained-headed.log 2>&1
       - run: npm run build:web
       - name: Run browser checks
         id: browser-checks
         run: CI_DEFERRED_DEBUG=1 node js/scripts/run-browser-checks.mjs
       - name: Preserve browser diagnostics
-        if: ${{ !cancelled() && ((steps.browser-checks.outcome != 'skipped' && steps.browser-checks.outcome != '') || steps.browser-preparation.outcome == 'success' || steps.browser-preparation.outcome == 'failure') }}
+        if: ${{ !cancelled() && ((steps.browser-checks.outcome != 'skipped' && steps.browser-checks.outcome != '') || steps.browser-preparation.outcome == 'success' || steps.browser-preparation.outcome == 'failure' || steps.browser-retained-visibility.outcome == 'success' || steps.browser-retained-visibility.outcome == 'failure') }}
         uses: actions/upload-artifact@v7.0.2
         with:
           name: browser-${{ matrix.browser }}-${{ matrix.shard }}
