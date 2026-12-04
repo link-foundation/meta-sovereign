@@ -98,47 +98,41 @@ test('HeadHunter waiting review shares the native chat choice browser group', ()
   );
 });
 
-test('vacancy selection has its own budget while retaining every native scenario', () => {
-  const groups = registry.filter((name) =>
-    [
-      'vacancies',
-      'vacancy-loading',
-      'vacancy-discovery',
-      'vacancy-selection',
-      'vacancy-blank-search',
-    ].includes(name)
-  );
-  assert.deepEqual(
-    registeredScenarios(groups).sort(),
-    [
+test('vacancy scenario groups each have a separate budget and mandatory coverage', () => {
+  const groups = {
+    vacancies: [
       'verifyVacancies',
-      'verifyBlankVacancySearch',
-      'verifyVacancySelection',
+      'verifyVacancyMetadataVariants',
+      'verifyVacancySearchUrl',
+    ],
+    'vacancy-loading': ['verifyVacancyLoading', 'verifyVacancyModern'],
+    'vacancy-discovery': [
       'verifyDiscoveryBatchHandoff',
       'verifyFilteredVacancyDiscovery',
       'verifyMemoryVacancyDiscovery',
-      'verifySalaryLadder',
-      'verifyVacancyMetadataVariants',
-      'verifyVacancySearchUrl',
-      'verifyVacancyLoading',
-      'verifyVacancyModern',
+    ],
+    'vacancy-selection': ['verifyVacancySelection'],
+    'vacancy-blank-search': [
+      'verifyBlankVacancySearch',
       'verifyVacancySearchBackoff',
-    ].sort()
+    ],
+    'vacancy-discovery-settings': [
+      'verifyLatestResumeDiscovery',
+      'verifySalaryLadder',
+    ],
+    'vacancy-suggestions': ['verifySuggestedApplicationBatch'],
+  };
+  assert.deepEqual(
+    registry.filter((name) => Object.hasOwn(groups, name)),
+    Object.keys(groups)
   );
-  assert.deepEqual(groups, [
-    'vacancies',
-    'vacancy-loading',
-    'vacancy-discovery',
-    'vacancy-selection',
-    'vacancy-blank-search',
-  ]);
-  assert.deepEqual(registeredScenarios(['vacancy-selection']), [
-    'verifyVacancySelection',
-  ]);
-  assert.deepEqual(registeredScenarios(['vacancy-blank-search']), [
-    'verifyBlankVacancySearch',
-    'verifyVacancySearchBackoff',
-  ]);
+  for (const [group, scenarios] of Object.entries(groups)) {
+    assert.deepEqual(
+      registeredScenarios([group]).sort(),
+      scenarios.toSorted(),
+      group
+    );
+  }
 });
 
 test('durable question deferrals retain an independent mandatory native browser scenario', () => {

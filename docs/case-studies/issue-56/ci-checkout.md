@@ -183,3 +183,18 @@ independently sharded groups. The subprocess deadline is unchanged. The
 [WebKit shard 3](https://github.com/link-foundation/meta-sovereign/actions/runs/47345822003/job/145092999698)
 passed on the same head. The [Windows Bun fresh-merge fixture](https://github.com/link-foundation/meta-sovereign/actions/runs/47345822003/job/145093000857)
 passed at lines 9089–9090.
+
+## Preserve the browser partition and lint the notice fixture
+
+On `22efa621`, the [workflow contract job](https://github.com/link-foundation/meta-sovereign/actions/runs/47354299069/job/145115248786)
+still expected every vacancy discovery scenario in the original groups.
+Lines 664–695 show the failed salary-ladder membership assertion. The contract
+now checks all seven vacancy groups individually, including the latest-résumé
+and suggested-batch scenarios, with the same four-scenario group maximum.
+
+The [lint job](https://github.com/link-foundation/meta-sovereign/actions/runs/47354299069/job/145115248568)
+reported two undeclared `performance` references and one diagnostic-string
+format issue at lines 570–573. The Windows notice fixture now uses
+`globalThis.performance` and a template string, retaining its original timing
+and failure detail. The [archive](data/ci-suggestions-contract-22efa621.tar.gz)
+preserves both full job logs and the targeted local results.

@@ -117,7 +117,7 @@ export const noticePolicyFixture = async (options = {}) => {
     noticeReplies: true,
   };
   const until = async (predicate, timeoutMs = 1000) => {
-    const deadline = performance.now() + timeoutMs;
+    const deadline = globalThis.performance.now() + timeoutMs;
     let result;
     do {
       result = await browser.watchStatus(input);
@@ -125,16 +125,15 @@ export const noticePolicyFixture = async (options = {}) => {
         return result;
       }
       await delay(4);
-    } while (performance.now() < deadline);
+    } while (globalThis.performance.now() < deadline);
     assert.fail(
-      'Finite notice watcher condition was not reached ' +
-        JSON.stringify({
-          phase: result.phase,
-          state: result.state,
-          reason: result.reason,
-          outbox: result.outbox?.status,
-          owned: result.owned,
-        })
+      `Finite notice watcher condition was not reached ${JSON.stringify({
+        phase: result.phase,
+        state: result.state,
+        reason: result.reason,
+        outbox: result.outbox?.status,
+        owned: result.owned,
+      })}`
     );
   };
   return { ...env, browser, review, input, until };
