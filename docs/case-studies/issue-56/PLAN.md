@@ -1,3 +1,9 @@
+### December 4 application draft retries (HH19 and HH20)
+
+- [x] Reproduce the changed fingerprint in both Lino encodings and the cleared checkbox at phone width.
+- [x] Reuse an unapproved draft on exact inputs. Block approval of newly stale vacancy observations and verify the review replays and reloads in Chromium and WebKit. [Case and verification](cv-prepare-observation.md#retry-the-same-application-review-draft)
+- [ ] Verify on the exact hosted revision and complete authenticated HeadHunter and background review orchestration.
+
 ### December 4 owner About draft observation (HH03 and HH19)
 
 - [x] Reproduce the earlier rejection of an open editor and retain the draft in the before fixture.

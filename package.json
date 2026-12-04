@@ -574,6 +574,8 @@
     "test:e2e:vacancy-discovery:webkit": "E2E_BROWSER=webkit node js/tests/e2e-vacancy-discovery-browser.mjs",
     "test:e2e:cv-technologies": "node js/tests/e2e-cv-technologies-browser.mjs",
     "test:e2e:cv-technologies:webkit": "E2E_BROWSER=webkit node js/tests/e2e-cv-technologies-browser.mjs",
+    "test:e2e:application-bilingual-draft": "node js/tests/e2e-application-bilingual-draft-browser.mjs",
+    "test:e2e:application-bilingual-draft:webkit": "E2E_BROWSER=webkit node js/tests/e2e-application-bilingual-draft-browser.mjs",
     "test:e2e:cv-prepare": "node js/tests/e2e-cv-prepare-browser.mjs",
     "test:e2e:cv-translation": "node js/tests/e2e-cv-translation-browser.mjs",
     "test:e2e:cv-linkedin-experience": "node js/tests/e2e-cv-linkedin-experience-browser.mjs",

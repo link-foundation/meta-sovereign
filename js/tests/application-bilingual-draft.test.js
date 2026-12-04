@@ -62,6 +62,7 @@ for (const type of [LINO_TEXT, LINO_BINARY]) {
       const { review } = draft.value;
       assert.deepEqual(review.application, application);
       assert.equal(review.status, 'draft');
+      assert.deepEqual(await request('technology-review', input), draft);
       const approval = {
         application,
         fingerprint: review.fingerprint,
@@ -81,6 +82,30 @@ for (const type of [LINO_TEXT, LINO_BINARY]) {
       assert.deepEqual(
         await request('technology-review-save', approval),
         approved
+      );
+      const newDraft = await request('technology-review', input);
+      assert.equal(newDraft.status, 200);
+      assert.equal(newDraft.value.review.status, 'draft');
+      assert.notEqual(newDraft.value.review.fingerprint, review.fingerprint);
+      const archive = saved.rows.find(({ url }) => url?.endsWith('/124'));
+      await saved.store.put({ ...archive, skills: [...archive.skills, 'Git'] });
+      const stale = await request('technology-review-save', {
+        ...approval,
+        fingerprint: newDraft.value.review.fingerprint,
+      });
+      assert.equal(stale.status, 409);
+      assert.equal(stale.value.code, 'jobs-technology-conflict');
+      const rebuilt = await request('technology-review', input);
+      assert.equal(rebuilt.status, 200);
+      assert.notEqual(
+        rebuilt.value.review.fingerprint,
+        newDraft.value.review.fingerprint
+      );
+      assert.deepEqual(
+        rebuilt.value.review.observed.filter(
+          ({ spelling }) => spelling === 'Git'
+        ),
+        [{ canonical: 'Git', spelling: 'Git' }]
       );
       assert.equal(fixture.state.submitted, 0);
       assert.deepEqual(fixture.state.writes, []);

@@ -14,10 +14,15 @@ export const useCvTechnologyReview = ({
   const [loadError, setLoadError] = useState(false);
   const generation = useRef(0);
   const browserSlot = values.browserSlot;
-  const accept = (answer, current) => {
+  const accept = (answer, current, previousDraft) => {
     if (current === generation.current) {
       setRecord(answer);
-      setSelected(answer.review?.selected ?? []);
+      if (
+        answer.review?.fingerprint !== previousDraft ||
+        previousDraft === undefined
+      ) {
+        setSelected(answer.review?.selected ?? []);
+      }
       setLoadError(false);
     }
     return answer;
@@ -79,7 +84,10 @@ export const useCvTechnologyReview = ({
               hash: item.hash,
             })),
           }),
-          current
+          current,
+          application && review?.status === 'draft'
+            ? review.fingerprint
+            : undefined
         );
       }),
     save: (approvalScope) =>

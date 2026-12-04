@@ -147,3 +147,35 @@ RUN_BROWSER_E2E=1 E2E_BROWSER=webkit node js/tests/e2e-cv-technologies-browser.m
 | Earlier preparation                                                                                       | Waiting for the owner's Save                                                                             | Verified fresh export                                                                                       |
 | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | ![Existing workplace draft refused](../../screenshots/issue-56-cv-observe-workplace/workplace-before.png) | ![Open workplace draft observed](../../screenshots/issue-56-cv-observe-workplace/workplace-awaiting.png) | ![Owner workplace edits confirmed](../../screenshots/issue-56-cv-observe-workplace/workplace-confirmed.png) |
+
+## Retry the same application review draft
+
+The [pinned alias worker](https://github.com/konard/hh-job-application-automation/blob/fa0991b8c2d0896fb3b4be6c69947f0590094b15/src/cv-alias-sync.mjs)
+compares the observed spellings, saved snapshots and pending requests before
+starting another review pass. In this application flow, retrying **Build local
+review** previously changed the draft fingerprint and cleared checked changes
+even with the same inputs.
+
+A retry now returns the same still-unapproved draft when the application,
+catalog, exact saved résumé pair and observed spellings match. The browser
+keeps the owner's current checks. An explicit rebuild after approval can
+still start a new draft. If the vacancy archive adds a spelling before an
+approval, approval is held until the owner builds and reviews the new draft.
+
+The text and binary Lino tests compare both draft receipts and reproduce the
+stale approval after adding an observed spelling to the private fixture
+archive. The Chromium and WebKit fixture reviews check the 390 px control,
+local approval and reload with zero application submissions or editor
+attachments. The earlier browser state drops the check with the same server
+receipt. The fixture captures that state with `--before-repeat`.
+
+Playwright MCP independently verified the same fingerprint and checkbox
+after a second build at 390 px. Local approval recovered after reload.
+The fixture reported zero application clicks, native Saves, export reads or
+editor attachments and closed all of its browser sessions.
+
+The mandatory `application-bilingual-draft` browser entry runs that check
+in its own budget. The [previous workflow contract](https://github.com/link-foundation/meta-sovereign/actions/runs/47289636090/job/144895051770)
+also expected two observation checks where four were registered. The contract
+now accounts for both existing-editor checks and the separate retry check.
+[Logs and source](data/application-bilingual-repeat.tar.gz) · [SHA-256 manifest](data/application-bilingual-repeat.tar.sha256.json)

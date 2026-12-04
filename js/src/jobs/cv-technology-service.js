@@ -62,18 +62,18 @@ const save = async (store, review) => {
   });
   return { review };
 };
-const draft = async ({
-  sources,
-  catalog,
-  readVacancies,
-  signal,
-  application,
-}) => {
-  const observed = observedVacancySpellings({
+const readObservedSpellings = async (catalog, readVacancies, signal) =>
+  observedVacancySpellings({
     catalog,
     vacancies: await readVacancies(),
     signal,
   });
+const sameSpellings = (first, second) =>
+  JSON.stringify(first) === JSON.stringify(second);
+const sameSources = async (first, second) =>
+  (await modelFingerprint(first)) === (await modelFingerprint(second));
+
+const draft = async ({ sources, catalog, observed, signal, application }) => {
   const report = buildCvTechnologyReview({ sources, catalog, observed });
   signal.throwIfAborted();
   return fingerprintTechnologyReview({
@@ -125,7 +125,12 @@ export const prepareBilingualReviewRefresh = async (
       }
     );
     const catalog = await storedTechnologyCatalog(store);
-    const next = await draft({ sources, catalog, readVacancies, signal });
+    const observed = await readObservedSpellings(
+      catalog,
+      readVacancies,
+      signal
+    );
+    const next = await draft({ sources, catalog, observed, signal });
     const current = await storedReview(store, { browserSlot });
     if (current.review?.fingerprint !== refreshReview) {
       throw technologyFailure('conflict');
@@ -174,10 +179,28 @@ export const createCvTechnologyService = ({
       if (application) {
         requireApplicationSource(evidence, sources);
       }
+      const observed = await readObservedSpellings(
+        catalog,
+        readVacancies,
+        signal
+      );
+      if (application) {
+        const { review } = await storedReview(store, { browserSlot });
+        if (
+          review?.status === 'draft' &&
+          sameCvReviewApplication(application, review.application) &&
+          catalog.revision === review.catalog.revision &&
+          sameSpellings(observed, review.observed) &&
+          (await sameSources(sources, review.sources))
+        ) {
+          signal.throwIfAborted();
+          return { review };
+        }
+      }
       const next = await draft({
         sources,
         catalog,
-        readVacancies,
+        observed,
         signal,
         application,
       });
@@ -222,10 +245,7 @@ export const createCvTechnologyService = ({
       if (review.application) {
         requireApplicationSource(evidence, sources);
       }
-      if (
-        (await modelFingerprint(sources)) !==
-        (await modelFingerprint(review.sources))
-      ) {
+      if (!(await sameSources(sources, review.sources))) {
         throw technologyFailure('conflict');
       }
       if (replay) {
@@ -233,6 +253,16 @@ export const createCvTechnologyService = ({
           { review },
           { ...input, revision: catalog.revision }
         );
+      }
+      if (review.application) {
+        const observed = await readObservedSpellings(
+          catalog,
+          readVacancies,
+          signal
+        );
+        if (!sameSpellings(observed, review.observed)) {
+          throw technologyFailure('conflict');
+        }
       }
       const { fingerprint: _old, ...content } = review;
       const next = await fingerprintTechnologyReview({
