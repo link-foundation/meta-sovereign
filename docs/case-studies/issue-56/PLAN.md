@@ -2451,3 +2451,9 @@ Native profile persistence follow-up:
 - [x] Reuse the shared résumé chooser in CLI, both Lino encodings and CV Sync. Freeze the choice in discovery and preserve saved receipt replay.
 - [x] Record focused cross-runtime verification and the native browser before and after results. [Reproduction and evidence](latest-resume-discovery.md#honor-the-résumé-language-in-suggested-discovery).
 - [ ] Verify exact hosted workflows and authenticated HeadHunter parity.
+
+### Refresh confirmation when suggested search settings change (HH02, HH08)
+
+The hosted Chromium failure showed a checked box after the selected résumé
+language changed. The confirmation now follows the rendered search settings.
+See the [failure and focused browser verification](latest-resume-discovery.md#reset-the-batch-confirmation-with-the-search-settings).

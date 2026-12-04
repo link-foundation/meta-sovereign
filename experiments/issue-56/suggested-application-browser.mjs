@@ -69,9 +69,14 @@ export const verifySuggestedApplicationBatch = async (
     const language = page.locator('[data-vacancy-field="resumeLanguage"]');
     await language.selectOption('en');
     await confirm.check();
+    assert.equal(await start.isEnabled(), true);
     await language.selectOption('ru');
     assert.equal(await confirm.isChecked(), false);
     assert.equal(await start.isDisabled(), true);
+    await language.selectOption('en');
+    assert.equal(await confirm.isChecked(), false);
+    assert.equal(await start.isDisabled(), true);
+    await language.selectOption('ru');
     await confirm.check();
     await shot('after', start);
     await start.click();

@@ -1,0 +1,11 @@
+{
+  "archive": "suggested-discovery-confirmation.tar.gz",
+  "files": {
+    "ci-logs/discovery-confirmation-render-build.log": "6acfa65a8c4b025ffcd7247542dc042c234bc212ddd22ad444cc17e5a2b246e3",
+    "ci-logs/discovery-confirmation-render-chromium.log": "9f9a36e2080003ecc69953c1cf59c6d1ee7127f3802dcc071095e0ee43fdf90e",
+    "ci-logs/discovery-confirmation-render-hosted-failure.log": "5591b864375fd157a776193a32738a0e66f389891d4bc67036fbb5f64abf56c2",
+    "experiments/issue-56/suggested-application-browser.mjs": "5407b3526c7c5ea8a733be093fddca914307ec67f6579131029a4de9943bea93",
+    "js/src/web/application-batch-view.js": "2b1f5f96baf2635ab7a9af02b0d26c5b4e5298211faa077f2fd2d66304aeefbf",
+    "metadata.json": "e37d3120b3c0e2da9d027e011192cb23c777cd8bbbaf45be18e1463676912607"
+  }
+}

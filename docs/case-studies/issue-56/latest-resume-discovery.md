@@ -244,3 +244,25 @@ The [source and verification archive](data/latest-resume-discovery.tar.gz) and
 | Previous receipt on a phone                                                                                               | Latest-résumé receipt on a phone                                                                                  |
 | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | ![Restored search uses the old manual selection](../../screenshots/issue-56-latest-resume/latest-resume-before-phone.png) | ![Restored search uses the newest résumé](../../screenshots/issue-56-latest-resume/latest-resume-after-phone.png) |
+
+## Reset the batch confirmation with the search settings
+
+The published Chromium shard failed at `suggested-application-browser.mjs:73`.
+Immediately after a change from English to Russian, the checkbox still reported
+`true`. The confirmation reset ran in an effect after React rendered the new
+settings. The panel now binds the checked state to the current settings, receipt
+IDs and browser slot during render. Returning to a previously confirmed language
+also requires a fresh confirmation.
+[Hosted Chromium failure](https://github.com/link-foundation/meta-sovereign/actions/runs/47364812143/job/145156281706)
+
+The focused Chromium scenario changes the language in both directions, checks
+that Start is disabled until confirmation, then runs the synthetic test-mode batch.
+It restores one eligible vacancy for `russian-new` after reload and records zero
+provider clicks.
+
+```sh
+RUN_BROWSER_E2E=1 npm run test:e2e:vacancy-suggestions
+```
+
+[Hosted excerpt and local Chromium evidence](data/suggested-discovery-confirmation.tar.gz) ·
+[File hashes](data/suggested-discovery-confirmation.tar.sha256.json).

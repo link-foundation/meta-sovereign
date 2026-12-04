@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   discoveryBatchCollection,
   discoveryBatchSalary,
@@ -45,7 +45,6 @@ const batchDraftDefaults = {
 export const ApplicationBatchView = ({ application, supported, t }) => {
   const state = application.batch;
   const [draft, setDraft] = useState(batchDraftDefaults);
-  const [confirmed, setConfirmed] = useState(false);
   const batch = state?.receipt?.batch;
   const suggested = state?.suggestions?.receipt?.suggested;
   const discovery = application.discovery?.receipt?.discovery;
@@ -53,16 +52,24 @@ export const ApplicationBatchView = ({ application, supported, t }) => {
   const slot = state?.slot;
   const selectedSource =
     draft.source?.browserSlot === slot ? draft.source : null;
-  useEffect(
-    () => setConfirmed(false),
-    [
-      slot,
-      batch?.requestId,
-      suggested?.requestId,
-      JSON.stringify(application.options),
-      JSON.stringify(state?.suggestedSettings),
-    ]
-  );
+  const confirmationScope = JSON.stringify([
+    slot,
+    batch?.requestId,
+    suggested?.requestId,
+    application.options,
+    state?.suggestedSettings,
+  ]);
+  const [confirmation, setConfirmation] = useState({
+    scope: confirmationScope,
+    checked: false,
+  });
+  const setConfirmed = (checked) =>
+    setConfirmation({ scope: confirmationScope, checked });
+  if (confirmation.scope !== confirmationScope) {
+    setConfirmed(false);
+  }
+  const confirmed =
+    confirmation.scope === confirmationScope && confirmation.checked;
   if (!state || !supported) {
     return null;
   }
