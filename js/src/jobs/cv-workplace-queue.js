@@ -1,6 +1,10 @@
 import { browserName } from '../browser/policy.js';
 import { createStoreQueue } from '../storage/serialized.js';
-import { cvPreparationActive, cvPrepareOptions } from './cv-prepare-record.js';
+import {
+  cvPreparationActive,
+  cvPrepareIdentity,
+  cvPrepareOptions,
+} from './cv-prepare-record.js';
 import {
   cvWorkplacePlanKey,
   storedCvWorkplacePlan,
@@ -29,6 +33,8 @@ const preparationInput = (row) => ({
 });
 const savedAsReviewed = (receipt) =>
   receipt?.state === 'saved' && receipt.ownerSave.proposalRetained;
+const findAttempt = (row, requestId) =>
+  row.attempts.find((attempt) => attempt.requestId === requestId);
 
 /** Queue entries refer to immutable reviewed plans and durable preparation receipts. */
 export const createCvWorkplaceQueue = ({
@@ -38,6 +44,7 @@ export const createCvWorkplaceQueue = ({
 }) => {
   const status = preparation['cv-prepare-status'];
   const start = preparation['cv-prepare'];
+  const drain = preparation['cv-prepare-drain'];
   const readQueue = async () => (await store.get(queueId))?.rows ?? [];
   const writeQueue = (rows) =>
     saveTechnologyRecord(store, { id: queueId, rows });
@@ -47,8 +54,9 @@ export const createCvWorkplaceQueue = ({
     }
     const { preparation: receipt } = await status({
       ...preparationInput(row),
-      observeExisting: false,
-      ...attempt,
+      requestId: attempt.requestId,
+      targetId: attempt.targetId,
+      observeExisting: Boolean(attempt.observeExisting),
     });
     if (receipt?.hash && receipt.hash !== row.hash) {
       cvWorkplaceFail('conflict');
@@ -100,11 +108,42 @@ export const createCvWorkplaceQueue = ({
     await writeQueue([...rows, row]);
     return { item: await summarize(row) };
   };
+  const firstPending = async (rows, browserSlot) => {
+    for (const row of rows.filter((item) => item.browserSlot === browserSlot)) {
+      const attempt = row.attempts.at(-1);
+      if (!savedAsReviewed(await readReceipt(row, attempt))) {
+        return row;
+      }
+      // The Save can be durable before its native editor has released the lane.
+      await drain({ browserSlot, requestId: attempt.requestId });
+    }
+    return undefined;
+  };
+  const selectRow = async (rows, input) => {
+    if (input.next !== undefined && typeof input.next !== 'boolean') {
+      cvWorkplaceFail();
+    }
+    if (!input.next) {
+      const selection = queueSelection(input);
+      return rows.find((row) => sameSelection(row, selection));
+    }
+    const { browserSlot, requestId } = cvPrepareIdentity(input);
+    const replay = rows.find(
+      (row) => row.browserSlot === browserSlot && findAttempt(row, requestId)
+    );
+    const selected = replay ?? (await firstPending(rows, browserSlot));
+    if (
+      input.fingerprint !== undefined &&
+      input.fingerprint !== selected?.fingerprint
+    ) {
+      cvWorkplaceFail('conflict');
+    }
+    return selected;
+  };
   const prepare = async (input) => {
-    const { observeExisting, targetId, requestId } = input;
-    const selection = queueSelection(input);
+    const { next, observeExisting, targetId, requestId } = input;
     const rows = await readQueue();
-    const row = rows.find((item) => sameSelection(item, selection));
+    const row = await selectRow(rows, input);
     if (!row) {
       cvWorkplaceFail('conflict');
     }
@@ -115,13 +154,12 @@ export const createCvWorkplaceQueue = ({
       requestId,
     });
     const current = row.attempts.at(-1);
-    const prior = row.attempts.find(
-      (attempt) => attempt.requestId === requestId
-    );
+    const prior = findAttempt(row, requestId);
     if (prior) {
       if (
         prior.targetId !== options.targetId ||
-        prior.observeExisting !== options.observeExisting
+        prior.observeExisting !== options.observeExisting ||
+        Boolean(prior.next) !== Boolean(next)
       ) {
         cvWorkplaceFail('conflict');
       }
@@ -138,9 +176,7 @@ export const createCvWorkplaceQueue = ({
     if (savedAsReviewed(receipt) || cvPreparationActive(receipt?.state)) {
       cvWorkplaceFail('conflict');
     }
-    const duplicate = rows.some((item) =>
-      item.attempts.some((attempt) => attempt.requestId === requestId)
-    );
+    const duplicate = rows.some((item) => findAttempt(item, requestId));
     const known = await status({ browserSlot: row.browserSlot, requestId });
     if (
       duplicate ||
@@ -148,7 +184,7 @@ export const createCvWorkplaceQueue = ({
     ) {
       cvWorkplaceFail('conflict');
     }
-    const next = {
+    const updated = {
       ...row,
       attempts: [
         ...row.attempts,
@@ -156,10 +192,11 @@ export const createCvWorkplaceQueue = ({
           requestId,
           ...(options.targetId && { targetId: options.targetId }),
           ...(options.observeExisting && { observeExisting: true }),
+          ...(next && { next: true }),
         },
       ],
     };
-    await writeQueue(rows.map((item) => (item === row ? next : item)));
+    await writeQueue(rows.map((item) => (item === row ? updated : item)));
     return start(options);
   };
   return {

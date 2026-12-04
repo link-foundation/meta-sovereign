@@ -59,7 +59,7 @@ const configureReview = async (f, panel, trace = () => {}) => {
 
 export const verifyCvWorkplaceFieldsSave = async (
   browser,
-  { before = false, screenshots, queue = false } = {}
+  { before = false, screenshots, queue = false, ordered = false } = {}
 ) => {
   for (const revised of before ? [false] : [false, true]) {
     const f = await cvWorkplacePrepareBrowserFixture(browser, {
@@ -78,12 +78,17 @@ export const verifyCvWorkplaceFieldsSave = async (
         '[data-cv-workplace-action="prepareAndVerify"]'
       );
       const add = panel.locator('[data-cv-workplace-action="queueAdd"]');
-      const queued = panel.locator('[data-cv-workplace-queue-item]');
+      const entries = panel.locator('[data-cv-workplace-queue-item]');
+      const queued = entries.first();
+      const successor = entries.nth(1);
+      const successorPrepare = successor.locator(
+        '[data-cv-workplace-action="queuePrepare"]'
+      );
       const shot = async (name, focus) => {
         await focus.scrollIntoViewIfNeeded();
         await screenshot(page, screenshots, name);
       };
-      if (before) {
+      if (before && !ordered) {
         await shot(
           queue ? 'queue-before' : 'review-before',
           panel.locator('[data-cv-workplace-action="prepare"]')
@@ -98,6 +103,21 @@ export const verifyCvWorkplaceFieldsSave = async (
         );
         await add.click();
         await queued.waitFor();
+        if (ordered) {
+          await panel
+            .locator('[data-cv-workplace-field="position"]')
+            .fill('Later reviewed role');
+          await panel.locator('[data-cv-workplace-action="propose"]').click();
+          await panel.locator('[data-cv-workplace-plan="draft"]').waitFor();
+          await panel.locator('[data-cv-workplace-action="approve"]').click();
+          await panel.locator('[data-cv-workplace-plan="reviewed"]').waitFor();
+          await add.click();
+          await successor.waitFor();
+          if (before) {
+            await shot('queue-order-before', entries.last());
+          }
+          assert.equal(await successorPrepare.count(), 0);
+        }
         assert.equal(
           await queued.getAttribute('data-cv-workplace-queue-state'),
           'pending'
@@ -105,7 +125,7 @@ export const verifyCvWorkplaceFieldsSave = async (
         assert.equal(counters.saves, 0);
         await page.reload();
         await queued.waitFor();
-        if (!revised) {
+        if (!revised && !ordered) {
           await shot('queue-recovered', queued);
         }
       }
@@ -118,7 +138,7 @@ export const verifyCvWorkplaceFieldsSave = async (
       );
       assert.equal(counters.saves, 0);
       assert.equal(await store.get('jobs-cv-snapshots:jobs'), null);
-      if (!revised) {
+      if (!revised && !ordered) {
         await shot('awaiting-owner-save', receipt);
       }
       const position = revised
@@ -153,6 +173,16 @@ export const verifyCvWorkplaceFieldsSave = async (
             )
           )
           .waitFor();
+        if (ordered) {
+          await successor.waitFor();
+          await successorPrepare.waitFor({
+            state: revised ? 'detached' : 'visible',
+          });
+          assert.equal(
+            await successor.getAttribute('data-cv-workplace-queue-state'),
+            'pending'
+          );
+        }
       }
       await page.reload();
       await panel.locator('[data-cv-preparation-state="saved"]').waitFor();
@@ -163,13 +193,17 @@ export const verifyCvWorkplaceFieldsSave = async (
       assert.equal(counters.saves, 1);
       await shot(
         queue
-          ? revised
-            ? 'queue-pending-after-owner-revision'
-            : 'queue-confirmed'
+          ? ordered
+            ? revised
+              ? 'queue-order-held'
+              : 'queue-order-advanced'
+            : revised
+              ? 'queue-pending-after-owner-revision'
+              : 'queue-confirmed'
           : revised
             ? 'confirmed-owner-revision'
             : 'confirmed-reviewed-draft',
-        queue ? queued : receipt
+        ordered ? successor : queue ? queued : receipt
       );
       assert.deepEqual(f.errors, []);
     } finally {

@@ -375,6 +375,7 @@ export const enVacancy = {
   'cvWorkplace.queueTitle': 'Workplace edit queue',
   'cvWorkplace.queueAdd': 'Queue approved edit',
   'cvWorkplace.queuePrepare': 'Prepare queued edit',
+  'cvWorkplace.queueWaiting': 'Waiting for an earlier edit',
   'cvWorkplace.queueObserve': 'Verify Save in open draft',
   'cvWorkplace.queueReload': 'Reload queue',
   'cvWorkplace.queueError': 'The workplace edit queue could not be loaded.',

@@ -397,8 +397,9 @@ const ExperienceWorkplaceReview = ({ review, idle, ready, t }) => {
     ]
   );
 };
-const WorkplaceQueue = ({ queue, idle, ready, t }) =>
-  queue
+const WorkplaceQueue = ({ queue, idle, ready, t }) => {
+  const first = queue?.items.find((item) => item.status === 'pending');
+  return queue
     ? el('section', { className: 'col', 'data-cv-workplace-queue': true }, [
         el('h4', { key: 'title' }, t('cvWorkplace.queueTitle')),
         queue.failed
@@ -410,14 +411,17 @@ const WorkplaceQueue = ({ queue, idle, ready, t }) =>
           : null,
         ...queue.items.map((item) => {
           const observing = cvPreparationActive(item.attemptState);
+          const waiting = item.status === 'pending' && item !== first;
           const label =
             item.status === 'saved'
               ? 'queueSaved'
               : observing
                 ? 'queueActive'
-                : item.attemptState === 'saved'
-                  ? 'queueOwnerEdits'
-                  : 'queuePending';
+                : waiting
+                  ? 'queueWaiting'
+                  : item.attemptState === 'saved'
+                    ? 'queueOwnerEdits'
+                    : 'queuePending';
           return el(
             'div',
             {
@@ -443,7 +447,7 @@ const WorkplaceQueue = ({ queue, idle, ready, t }) =>
                 { key: 'state', className: 'meta', role: 'status' },
                 t(`cvWorkplace.${label}`)
               ),
-              item.status === 'pending'
+              item === first
                 ? el('div', { key: 'actions', className: 'row' }, [
                     button(
                       'queuePrepare',
@@ -465,6 +469,7 @@ const WorkplaceQueue = ({ queue, idle, ready, t }) =>
         button('queueReload', queue.reload, !idle, t),
       ])
     : null;
+};
 export const CvWorkplaceReview = ({ state, t }) => {
   const review = state.cvWorkplace;
   const preparation = state.cvTechnology.preparation;

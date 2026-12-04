@@ -19,6 +19,90 @@ const reviewUpdate = async (service, proposal) => {
   });
 };
 
+test('ordered workplace preparation waits for the verified editor to release', async () => {
+  const fixture = await cvWorkplaceFieldsFixture();
+  const clicked = Promise.withResolvers();
+  const detaching = Promise.withResolvers();
+  const release = Promise.withResolvers();
+  const service = createVacancyService({
+    ...fixture.routeOptions.service,
+    store: fixture.store,
+    cvPrepare: {
+      ...fixture.cvPrepare,
+      attach: async (input) => {
+        const session = await fixture.cvPrepare.attach(input);
+        return {
+          ...session,
+          detach: async () => {
+            detaching.resolve();
+            await release.promise;
+            await session.detach();
+          },
+        };
+      },
+      observeSave: async ({ change, update }) => {
+        await update({ state: 'awaiting-save' });
+        await clicked.promise;
+        return {
+          state: 'saved',
+          ownerSave: {
+            savedAt: new Date().toISOString(),
+            proposalRetained: true,
+            exports: [{ hash: change.hash, sha256: 'a'.repeat(64) }],
+          },
+        };
+      },
+    },
+  });
+  fixture.prepare(({ change, withPrepared }) => withPrepared(change));
+  try {
+    const first = await reviewUpdate(service, fixture.proposal);
+    const second = await reviewUpdate(service, {
+      ...fixture.proposal,
+      fields: { position: 'Second queued role' },
+    });
+    for (const { plan } of [first, second]) {
+      await service['cv-workplace-queue-add']({
+        fingerprint: plan.fingerprint,
+      });
+    }
+    const { preparation: current } = await service[
+      'cv-workplace-queue-prepare'
+    ]({
+      next: true,
+      requestId: randomUUID(),
+    });
+    assert.equal(current.state, 'awaiting-save');
+    clicked.resolve();
+    await detaching.promise;
+    const next = service['cv-workplace-queue-prepare']({
+      next: true,
+      requestId: randomUUID(),
+    });
+    try {
+      assert.equal(
+        await Promise.race([
+          next,
+          new Promise((resolve) => setTimeout(resolve, 50, 'waiting')),
+        ]),
+        'waiting'
+      );
+      assert.equal(fixture.calls.attached, 1);
+    } finally {
+      release.resolve();
+      await service['cv-prepare-drain'](current);
+      await Promise.allSettled([next]);
+    }
+    assert.equal((await next).preparation.fingerprint, second.plan.fingerprint);
+    assert.equal(fixture.calls.attached, 2);
+  } finally {
+    clicked.resolve();
+    release.resolve();
+    await service.stop();
+    await fixture.close();
+  }
+});
+
 test('workplace queue reopens from private storage and consumes only the verified reviewed Save', async () => {
   const fixture = await cvWorkplaceFieldsFixture();
   const { calls } = fixture;
@@ -84,12 +168,28 @@ test('workplace queue reopens from private storage and consumes only the verifie
       await service['cv-workplace-queue']({ browserSlot: 'other' }),
       { items: [] }
     );
-    const request = { ...input, requestId: randomUUID() };
+    await assert.rejects(
+      service['cv-workplace-queue-prepare']({
+        ...second,
+        next: true,
+        requestId: randomUUID(),
+      }),
+      { code: 'jobs-cv-conflict' }
+    );
+    const request = { next: true, requestId: randomUUID() };
     const active = await service['cv-workplace-queue-prepare'](request);
     assert.equal(active.preparation.state, 'awaiting-save');
+    assert.equal(active.preparation.fingerprint, plan.fingerprint);
     assert.deepEqual(
       await service['cv-workplace-queue-prepare'](request),
       active
+    );
+    await assert.rejects(
+      service['cv-workplace-queue-prepare']({
+        next: true,
+        requestId: randomUUID(),
+      }),
+      { code: 'jobs-cv-conflict' }
     );
     await assert.rejects(
       service['cv-workplace-queue-prepare']({
@@ -109,6 +209,9 @@ test('workplace queue reopens from private storage and consumes only the verifie
     const saved = items.find((entry) => entry.fingerprint === plan.fingerprint);
     assert.equal(saved.status, 'saved');
     assert.equal(saved.attemptState, 'saved');
+    const replay = await service['cv-workplace-queue-prepare'](request);
+    assert.equal(replay.preparation.fingerprint, plan.fingerprint);
+    assert.equal(replay.preparation.state, 'saved');
     assert.equal(
       items.find((entry) => entry.fingerprint === second.fingerprint).status,
       'pending'
@@ -121,6 +224,13 @@ test('workplace queue reopens from private storage and consumes only the verifie
       { code: 'jobs-cv-conflict' }
     );
     assert.equal(calls.attached, 1);
+    const successor = await service['cv-workplace-queue-prepare']({
+      ...second,
+      next: true,
+      requestId: randomUUID(),
+    });
+    assert.equal(successor.preparation.fingerprint, second.fingerprint);
+    assert.equal(calls.attached, 2);
   } finally {
     verify.resolve(false);
     await service?.stop();
@@ -182,6 +292,7 @@ test('workplace queue protects owner data and keeps revised and cancelled attemp
           const request = { ...input, requestId: randomUUID() };
           const { preparation } = await api.vacancyCvWorkplaceQueuePrepare({
             ...request,
+            next: true,
             changeId: 'en:workplace',
             recordId: plan.recordId,
             observeSave: true,
@@ -227,7 +338,7 @@ test('workplace queue protects owner data and keeps revised and cancelled attemp
     assert.equal(
       await commands['vacancies-cv-workplace-queue-prepare'](
         {
-          fingerprint: input.fingerprint,
+          next: true,
           'request-id': requestId,
         },
         log

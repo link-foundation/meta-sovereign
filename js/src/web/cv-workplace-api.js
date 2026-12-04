@@ -140,13 +140,15 @@ export const createCvWorkplaceApi = ({ get, report, local }) => ({
     return { item };
   },
   vacancyCvWorkplaceQueuePrepare: async (input) => {
-    const { browserSlot, fingerprint, requestId, observeExisting } = input;
+    const { browserSlot, fingerprint, requestId, next, observeExisting } =
+      input;
     const raw = await report(
       '/api/vacancies/cv-workplace-queue-prepare',
       {
         browserSlot,
         fingerprint,
         requestId,
+        ...(next && { next: true }),
         ...(observeExisting && { observeExisting: true }),
       },
       { network: true, read: false }

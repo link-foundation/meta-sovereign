@@ -128,7 +128,7 @@ export const useCvPreparation = ({ api, values, run }) => {
           : {}),
       };
       const answer = await (options.queued
-        ? api.vacancyCvWorkplaceQueuePrepare(input)
+        ? api.vacancyCvWorkplaceQueuePrepare({ ...input, next: true })
         : api.vacancyCvPrepare(input));
       if (current === generation.current) {
         accept(answer, requestId);

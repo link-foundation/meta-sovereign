@@ -1470,3 +1470,5 @@ kept the reviewed fields or changed them before Save (issue #56, HH19 and HH20).
 Persist approved existing HeadHunter workplace edits in a private queue shared by the CV workspace and CLI. Keep requests pending until a native owner Save is verified against the reviewed fields and fresh résumé exports.
 
 Verify native Save in an already-open queued HeadHunter draft when the current record, résumé, and complete fields match the approved review.
+
+Prepare the oldest pending workplace request in its browser slot and wait for the previous editor to release after verified Save. Replay the same ordered request without advancing twice.

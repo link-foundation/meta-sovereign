@@ -42,6 +42,7 @@ export const cvWorkplaceCommandInput = async (operation, args) => {
       fingerprint: args.fingerprint,
       requestId: args['request-id'] ?? randomUUID(),
       targetId: args['target-id'],
+      next: typedFlag(args, 'next', 'boolean'),
       observeExisting: typedFlag(args, 'observe-existing', 'boolean'),
     };
   }

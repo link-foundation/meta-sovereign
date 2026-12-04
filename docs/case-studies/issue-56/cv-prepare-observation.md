@@ -400,3 +400,39 @@ error. The fixture reported zero errors.
 [Parent queue](../../screenshots/issue-56-cv-workplace-queue-open/open-draft-before.png) ·
 [Open draft observation](../../screenshots/issue-56-cv-workplace-queue-open/open-draft-observed.png) ·
 [Recovered verification](../../screenshots/issue-56-cv-workplace-queue-open/open-draft-confirmed.png)
+
+## Prepare the oldest pending workplace edit
+
+When two approved edits are queued in the same browser slot, the CV workspace
+offers **Prepare queued edit** and **Verify Save in open draft** on the first
+pending entry. Later entries show **Waiting for an earlier edit**. An edit
+that was cancelled or saved with revised fields remains first. When the
+owner Saves the exact reviewed fields and fresh provider exports confirm
+them, the next entry becomes available. The next editor waits for the
+previous observer to release the browser.
+
+The foreground command `vacancies-cv-workplace-queue-prepare --next=true`
+selects the same oldest pending entry. `--observe-existing=true` remains
+available for an exact open draft. Replaying a request ID returns the same
+entry and receipt even after the next entry becomes available. An explicit
+`--fingerprint` can select an individual entry for manual recovery.
+
+The parent showed preparation controls on both pending entries. A separate
+regression reproduced `jobs-cv-busy` when an ordered request started after
+the previous Save was recorded but before its editor detached. The focused
+checks cover archive reopen, stale selection refusal, CLI operation, both
+Lino encodings and release of the native editor before admitting the next
+request.
+
+Chromium and WebKit verified both outcomes at 390 px. The owner performed
+one native Save per case. The next edit became available after an exact Save.
+It kept waiting after a revised Save, including after reload.
+
+An independent 390 px Playwright run confirmed the waiting row before Save
+and the next action after reload. The fixture recorded one owner Save,
+two fresh exports and zero errors. The browser logged a favicon 404 and a
+transient loopback asset cache-write error.
+
+[Earlier queue controls](../../screenshots/issue-56-cv-workplace-queue-order/queue-order-before.png) ·
+[Next edit available](../../screenshots/issue-56-cv-workplace-queue-order/queue-order-advanced.png) ·
+[Revised Save keeps the next edit waiting](../../screenshots/issue-56-cv-workplace-queue-order/queue-order-held.png)

@@ -5,7 +5,7 @@ import {
 } from './helpers/e2e-cv-workplace-fields.mjs';
 
 const verifyQueuedWorkplaceSave = (browser) =>
-  verifyCvWorkplaceFieldsSave(browser, { queue: true });
+  verifyCvWorkplaceFieldsSave(browser, { queue: true, ordered: true });
 
 await runBrowserScenarios('cv-workplace-save', [
   verifyQueuedWorkplaceSave,
