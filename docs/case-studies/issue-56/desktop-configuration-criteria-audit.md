@@ -228,3 +228,20 @@ All seven contradictory review inputs still fail validation. The
 [hash manifest](data/desktop-config-review-47deb6cf.tar.sha256.json) bind this
 review to the exact source. VD07 still requires the selected hosted tests and
 packaged Electron receipts on one revision.
+
+## Source review through `6f3cc274`
+
+The audit rehashed 1,137 entries from 19 archives. It compared 104 changed
+source pairs across 40 files to `b3364503`. The 615-line comparison to
+`47deb6cf` covered 14 audited paths, including shared Lino parsing for
+automation settings, release preparation for rolling Deno workers on Windows,
+and WhatsApp account status and archive import. The audited production sources
+are identical between `bfe7756a` and `6f3cc274`. The configuration precedence,
+protected VK token acknowledgement and independent redacted log ownership
+remain in the reviewed paths.
+
+All seven contradictory review inputs still fail validation. The
+[source evidence](data/desktop-config-review-6f3cc274.tar.gz) and
+[hash manifest](data/desktop-config-review-6f3cc274.tar.sha256.json) bind this
+review to the exact source. The workflow contracts failed on that revision.
+VD07 still requires the complete successful hosted evidence on one revision.
