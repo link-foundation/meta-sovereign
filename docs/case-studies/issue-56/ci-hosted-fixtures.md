@@ -160,3 +160,21 @@ Chromium checks, and independent Playwright results.
 ```sh
 RUN_BROWSER_E2E=1 E2E_BROWSER=webkit node js/tests/e2e-vacancy-blank-search-browser.mjs
 ```
+
+## Verify the current manual sign-in notice
+
+On `7b3f810b`, the manual HeadHunter sign-in group waited for obsolete banner
+copy. The selector and timeout appear at lines 931–935 of the [WebKit job](https://github.com/link-foundation/meta-sovereign/actions/runs/47431193507/job/145407530044)
+and lines 1195–1199 of the [Chromium job](https://github.com/link-foundation/meta-sovereign/actions/runs/47431193507/job/145407530432).
+The focused WebKit run reproduced the same timeout locally.
+
+Chromium and WebKit pass with the current notice in the exact account slot.
+It also verifies that the notice appears from Settings and Operator, focuses
+the correct window, and closes with zero reads, writes or submits against
+the private sign-in form. The [verification archive](data/manual-login-attention.tar.gz)
+records the hosted failures, the local reproduction, and both passing runs.
+The fixture uses a local page. Live sign-in remains unverified under HH01.
+
+```sh
+RUN_BROWSER_E2E=1 E2E_BROWSER=webkit node js/tests/e2e-jobs-manual-login-browser.mjs
+```

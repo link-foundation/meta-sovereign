@@ -201,9 +201,9 @@ export const verifyManualLoginAttention = async (browser) => {
     assert.equal(notice.kind, 'hh-manual-login');
     assert.equal(notice.browserSlot, 'manual-account');
     await banner
-      .getByText(
-        'Finish HeadHunter sign-in in manual-account, then close the browser.'
-      )
+      .getByText('Finish manual HeadHunter sign-in in manual-account.', {
+        exact: true,
+      })
       .waitFor();
     assert.equal(
       await page.evaluate(
