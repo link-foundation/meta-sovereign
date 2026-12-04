@@ -2,6 +2,10 @@
 'meta-sovereign': minor
 ---
 
+Observe a workplace description the owner already opened in HeadHunter. Verify
+the exact reviewed record before waiting for the owner's Save, then verify the
+saved description in the native export (issue #56, HH03 and HH19).
+
 Require review when an approved Telegram question includes a URL button.
 Preserve the destination from Bot API, MTProto and Desktop exports, and
 invalidate a prepared answer when the destination changes (issue #56, QA04).

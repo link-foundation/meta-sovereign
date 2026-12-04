@@ -1,7 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { hhExperienceWorkplaceControls } from './cv-experience-workplace-controls.js';
 import { monitorCvSaves } from './cv-watch-monitor.js';
-import { cvSaveAttempt } from './cv-watch-verification.js';
+import {
+  cvSaveAttempt,
+  cvWorkplaceMatchesJob,
+} from './cv-watch-verification.js';
 import { readCvSavedExports } from './cv-watch-export.js';
 import { verifyOwnerCvSave } from './cv-save-cycle.js';
 import { captureWorkplaceBaseline } from './cv-watch-workplace-baseline.js';
@@ -17,6 +20,7 @@ const sameTarget = (before, after) =>
 
 const watchedDecision = ({ raw, check, capture, finish }) => {
   let editor;
+  let armed = false;
   let save;
   let changed = false;
   const preventConfirmation = (state = 'save-unconfirmed') => {
@@ -31,7 +35,10 @@ const watchedDecision = ({ raw, check, capture, finish }) => {
         case `${raw.kind}-opened`:
           if (!editor && sameUrl) {
             editor = formId;
-            return capture(form);
+            return capture(form).then((ready) => {
+              armed = ready && !changed;
+              return armed;
+            });
           }
           break;
         case 'save':
@@ -65,7 +72,7 @@ const watchedDecision = ({ raw, check, capture, finish }) => {
         finish({ state: 'save-unconfirmed' });
       }
     },
-    armed: () => Boolean(editor),
+    armed: () => armed,
     confirm() {
       check();
       if (changed) {
@@ -106,12 +113,26 @@ export const observeCvPreparationSave = async ({
     check,
     capture: async (initial) => {
       if (initial.kind === 'workplace') {
+        const checkReviewedWorkplace = (saved) => {
+          const { job } = change.workplace;
+          if (
+            !saved.resumes.some(
+              ({ hash, checked }) => hash === change.hash && checked
+            ) ||
+            !cvWorkplaceMatchesJob(saved, job, job.industries)
+          ) {
+            throw cvPrepareFailure('baseline');
+          }
+        };
         baseline = await captureWorkplaceBaseline({
           session,
           store,
           initial,
           signal,
           readExports,
+          ...(options.observeExisting && {
+            checkSaved: checkReviewedWorkplace,
+          }),
         });
       }
       return true;
@@ -125,6 +146,13 @@ export const observeCvPreparationSave = async ({
     }
   };
   const stopped = () => result.resolve({ state: 'observation-stopped' });
+  let armError;
+  const failed = (error) => {
+    if (!watcher.armed()) {
+      armError = error;
+    }
+    closed();
+  };
   let observer;
   let deadline;
   try {
@@ -139,11 +167,11 @@ export const observeCvPreparationSave = async ({
         cvWatchUrl(actualUrl);
         return watcher.receive(value);
       },
-      failed: closed,
+      failed,
     });
     check();
     if (!watcher.armed()) {
-      throw cvPrepareFailure('draft');
+      throw armError ?? cvPrepareFailure('draft');
     }
     await update({ state: 'awaiting-save' });
     deadline = globalThis.setTimeout(stopped, durationMs);

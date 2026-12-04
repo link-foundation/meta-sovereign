@@ -129,3 +129,21 @@ node --test --test-concurrency=1 js/tests/application-cv-command.test.js js/test
 | Earlier preparation                                                                         | Waiting for the owner's Save                                                                        | Verified fresh export                                                                             |
 | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | ![Existing draft refused](../../screenshots/issue-56-cv-existing-about/existing-before.png) | ![Existing draft observed](../../screenshots/issue-56-cv-existing-about/existing-awaiting-save.png) | ![Owner's final edits confirmed](../../screenshots/issue-56-cv-existing-about/existing-saved.png) |
+
+## Observe the owner's already-open workplace draft
+
+Open the reviewed workplace in HeadHunter and enter the intended description. In CV Sync, select native Save verification, enter the exact workplace record ID, and choose **Observe Save in open workplace draft**. The earlier preparation returned `jobs-cv-baseline` for the modified draft. The observer checks the saved workplace against the approved technology review before recording that it is ready. The owner retains control of the open field and clicks native Save when ready.
+
+Run `vacancies-cv-prepare` with the selected workplace description, its `--record-id` and both `--observe-save=true` and `--observe-existing=true`. The foreground application or paused batch accepts `cv-observe-existing <review-fingerprint> <change-id> <record-id>` for an approved bilingual review.
+
+Chromium and WebKit refused an incorrect record ID and a mismatched saved workplace, preserved the matching open field and focus, and recovered the receipt after reload. The fixture recorded one owner Save and its expected return to the résumé, and confirmed the final description in the saved export. An independent Playwright MCP run at 390 px found no horizontal overflow and recovered the same receipt after reload. The fixture recorded three baseline reads before Save and three readback requests afterward. The app browser reported a missing loopback favicon and a cache-write error during reload. Authenticated HeadHunter remains open under HH03 and HH19. [Pinned reference behavior](https://github.com/konard/hh-job-application-automation/blob/fa0991b8c2d0896fb3b4be6c69947f0590094b15/src/cv-alias-sync.mjs#L65) · [Run and source archive](data/cv-observe-workplace.tar.gz) · [SHA-256 manifest](data/cv-observe-workplace.tar.sha256.json)
+
+```sh
+RUN_BROWSER_E2E=1 E2E_BROWSER=chromium node experiments/issue-56/cv-observe-workplace-browser.mjs /tmp/cv-workplace-before --before
+RUN_BROWSER_E2E=1 E2E_BROWSER=chromium node experiments/issue-56/cv-observe-workplace-browser.mjs /tmp/cv-workplace-after
+RUN_BROWSER_E2E=1 E2E_BROWSER=webkit node js/tests/e2e-cv-technologies-browser.mjs
+```
+
+| Earlier preparation                                                                                       | Waiting for the owner's Save                                                                             | Verified fresh export                                                                                       |
+| --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| ![Existing workplace draft refused](../../screenshots/issue-56-cv-observe-workplace/workplace-before.png) | ![Open workplace draft observed](../../screenshots/issue-56-cv-observe-workplace/workplace-awaiting.png) | ![Owner workplace edits confirmed](../../screenshots/issue-56-cv-observe-workplace/workplace-confirmed.png) |

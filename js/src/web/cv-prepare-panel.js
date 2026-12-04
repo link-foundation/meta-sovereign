@@ -42,6 +42,24 @@ const WorkplacePreparation = ({ change, review, state, editor, idle, t }) => {
         },
         t('cvPrepare.description')
       ),
+      editor.observeSave
+        ? el(
+            'button',
+            {
+              key: 'observe-existing',
+              type: 'button',
+              disabled: !idle || !state.ready || !/^\d{1,100}$/u.test(recordId),
+              onClick: () =>
+                state.prepare(review, change, {
+                  ...editor,
+                  recordId,
+                  observeExisting: true,
+                }),
+              'data-cv-observe-existing': change.id,
+            },
+            t('cvPrepare.observeWorkplace')
+          )
+        : null,
     ]
   );
 };

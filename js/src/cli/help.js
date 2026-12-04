@@ -223,7 +223,7 @@ export const VACANCY_HELP = `${APPLICATION_HELP}
   vacancies-cv-workplace-review --fingerprint=<plan-fingerprint> [--browser-slot=jobs] [--store=<dir>]
   vacancies-cv-prepare --fingerprint=<review-fingerprint> --change-id=<ru|en>:<about|jobs.N.description|workplace> [--review-kind=workplace] [--record-id=<existing-workplace-id>] [--request-id=<id>] [--target-id=<existing-tab-id>] [--browser-slot=jobs] [--store=<dir>]
     --observe-save=true waits for the owner to click native Save and verifies the fresh provider export for a selected technology change. Ctrl+C stops observing.
-    --observe-existing=true with --observe-save=true watches the already-open About draft for the selected CV. With --open-editor=true it connects to the existing dedicated browser.
+    --observe-existing=true with --observe-save=true watches the already-open About or workplace draft for the selected CV. Workplace descriptions require --record-id. With --open-editor=true it connects to the existing dedicated browser.
     --open-editor=true opens a dedicated HeadHunter browser for the selected technology change and requires --observe-save=true.
   vacancies-cv-prepare --operation=add --fingerprint=<review-fingerprint> --change-id=<ru|en>:workplace --review-kind=workplace [--request-id=<id>] [--target-id=<existing-tab-id>] [--browser-slot=jobs] [--store=<dir>]
   vacancies-cv-prepare --review-kind=application-alias --application-url=<hh-vacancy-url> --application-request-id=<application-id> --fingerprint=<review-fingerprint> --change-id=<ru|en>:about --observe-save=true [--browser-slot=jobs] [--open-editor=true | --editor-browser-slot=<separate-hh-slot>] [--store=<dir>]

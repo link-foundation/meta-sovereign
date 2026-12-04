@@ -9,7 +9,7 @@ export const APPLICATION_CV_COMMANDS = [
   'cv-draft <ru-export-id> <ru-hash> <en-export-id> <en-hash>',
   'cv-approve-draft <review-fingerprint> <change-id>[,<change-id>...]',
   'cv-prepare <review-fingerprint> <change-id> [record-id]',
-  'cv-observe-existing <review-fingerprint> <ru|en>:about',
+  'cv-observe-existing <review-fingerprint> <change-id> [record-id]',
   'cv-status <preparation-id>',
   'cv-stop <preparation-id>',
   'cv-export-pair <preparation-id>',
@@ -133,7 +133,7 @@ export const applicationCvControl = (service) => {
     'cv-prepare': [2, 3, (args, receipt) => prepare(args, receipt, false)],
     'cv-observe-existing': [
       2,
-      2,
+      3,
       (args, receipt) => prepare(args, receipt, true),
     ],
     'cv-status': [

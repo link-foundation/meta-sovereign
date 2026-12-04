@@ -18,6 +18,62 @@ import {
 
 const selector =
   'textarea[data-qa="resume-editor-experience-description-input"]';
+const workplaceAnchor = 'input[name="company"]';
+
+/** Observe the reviewed workplace in place while the owner controls its fields. */
+export const observeNativeCvWorkplace = async ({
+  session,
+  change,
+  check,
+  withPrepared,
+}) => {
+  const { page, commander } = session;
+  const { recordId } = change.workplace;
+  check();
+  const url = page.url();
+  if (!cvWorkplaceEditorUrl(url, recordId, change.hash)) {
+    throw cvPrepareFailure('page');
+  }
+  const anchors = await page.locator(workplaceAnchor).elementHandles();
+  try {
+    const raw = await commander.evaluate({
+      fn: readCvEditorDocument,
+      args: [],
+    });
+    const controls = await commander.evaluate({
+      fn: readCvWorkplaceControls,
+      args: [{ description: selector }],
+    });
+    check();
+    const description = controls.controls?.description;
+    if (
+      anchors.length !== 1 ||
+      page.url() !== url ||
+      raw?.kind !== 'workplace' ||
+      raw.url !== url ||
+      raw.recordId !== recordId ||
+      !raw.resumes.some(
+        ({ hash, checked }) => hash === change.hash && checked
+      ) ||
+      controls.challenge ||
+      controls.foreign ||
+      controls.dialogs ||
+      !description?.writable ||
+      !description.controlled ||
+      description.value !== raw.description
+    ) {
+      throw cvPrepareFailure('draft');
+    }
+    return await withPrepared({
+      raw,
+      after: cvSaveAttempt(raw),
+      anchor: anchors[0],
+    });
+  } finally {
+    await Promise.all(anchors.map((anchor) => anchor.dispose()));
+  }
+};
+
 /** Open the exact unchanged workplace. Owner Save, Cancel and other fields stay native. */
 export const prepareNativeCvWorkplace = async ({
   session,
@@ -149,7 +205,7 @@ export const prepareNativeCvWorkplace = async ({
         throw cvPrepareFailure('draft');
       }
       const anchor = await session.page
-        .locator('input[name="company"]')
+        .locator(workplaceAnchor)
         .elementHandle();
       if (!anchor) {
         throw cvPrepareFailure('draft');

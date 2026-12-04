@@ -280,6 +280,7 @@ export const enVacancy = {
     'The connection or saved state could not be confirmed. Existing snapshots are retained; reload before starting again.',
   'cvPrepare.observeSave': 'Verify the native Save',
   'cvPrepare.observeExisting': 'Observe Save in open About draft',
+  'cvPrepare.observeWorkplace': 'Observe Save in open workplace draft',
   'cvPrepare.observingExisting':
     'Watching for Save in the open HeadHunter draft.',
   'cvPrepare.awaiting-save':

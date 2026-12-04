@@ -81,8 +81,7 @@ export const cvPrepareOptions = (input, { stored = false } = {}) => {
     (input.observeSave === true && workplace) ||
     (input.observeExisting !== undefined &&
       typeof input.observeExisting !== 'boolean') ||
-    (input.observeExisting === true &&
-      (input.observeSave !== true || !input.changeId?.endsWith(':about'))) ||
+    (input.observeExisting === true && input.observeSave !== true) ||
     (input.openEditor === true && input.observeSave !== true) ||
     (input.reviewKind !== undefined &&
       !workplace &&

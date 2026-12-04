@@ -3,7 +3,10 @@ import {
   observeNativeCvAbout,
   prepareNativeCvAbout,
 } from './cv-prepare-browser.js';
-import { prepareNativeCvWorkplace } from './cv-prepare-workplace.js';
+import {
+  observeNativeCvWorkplace,
+  prepareNativeCvWorkplace,
+} from './cv-prepare-workplace.js';
 import { cvPrepareSource } from './cv-prepare-source.js';
 import { observeCvPreparationSave } from './cv-prepare-observation.js';
 import {
@@ -19,11 +22,13 @@ import { resumeExportRequestId } from './resume-export-options.js';
 
 const recordId = (id) => `jobs-cv-prepare:${resumeExportRequestId(id)}`;
 const prepareNativeCvChange = (input) =>
-  input.observeExisting
-    ? observeNativeCvAbout(input)
-    : input.change.field === 'about'
-      ? prepareNativeCvAbout(input)
-      : prepareNativeCvWorkplace(input);
+  input.change.field === 'about'
+    ? (input.observeExisting ? observeNativeCvAbout : prepareNativeCvAbout)(
+        input
+      )
+    : (input.observeExisting
+        ? observeNativeCvWorkplace
+        : prepareNativeCvWorkplace)(input);
 const admissions = new WeakMap();
 const assertRunning = (stopped) => {
   if (stopped) {

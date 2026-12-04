@@ -22,6 +22,7 @@ export const captureWorkplaceBaseline = async ({
   signal,
   deadline = globalThis.performance.now() + 30000,
   readExports,
+  checkSaved,
   readIds = readCvSavedWorkplaceIds,
   readWorkplace = readCvSavedWorkplace,
 }) => {
@@ -50,6 +51,7 @@ export const captureWorkplaceBaseline = async ({
     if (saved.recordId !== initial.recordId) {
       throw missingWorkplaceBaseline();
     }
+    checkSaved?.(saved);
     const exports = await readExports({
       session,
       store,

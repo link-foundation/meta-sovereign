@@ -291,6 +291,7 @@ export const ruVacancy = {
   'cvPrepare.observeSave': 'Проверить сохранение на HeadHunter',
   'cvPrepare.observeExisting':
     'Отследить сохранение открытого черновика «О себе»',
+  'cvPrepare.observeWorkplace': 'Отследить сохранение открытого места работы',
   'cvPrepare.observingExisting':
     'Ожидаем сохранения открытого черновика на HeadHunter.',
   'cvPrepare.awaiting-save':

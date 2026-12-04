@@ -6,7 +6,11 @@ import { NativeCvWorkplace } from './cv-prepare-workplace-native.mjs';
 import { NativeCvWorkplaceList } from './cv-workplace-list-native.mjs';
 import { cvPrepareFixture } from './cv-prepare-fixture.mjs';
 import { vacancyBrowserFixture } from './vacancy-browser-fixture.mjs';
-import { prepareNativeCvWorkplace } from '../../js/src/jobs/cv-prepare-workplace.js';
+import {
+  observeNativeCvWorkplace,
+  prepareNativeCvWorkplace,
+} from '../../js/src/jobs/cv-prepare-workplace.js';
+import { observeCvPreparationSave } from '../../js/src/jobs/cv-prepare-observation.js';
 import { cvWorkplaceDictionaryRows } from './cv-workplace-fields-fixture.mjs';
 import { cvWorkplaceFollowupState } from './cv-workplace-followup-state.mjs';
 import { bilingualTechnologyCv } from './cv-technology-fixture.mjs';
@@ -109,6 +113,11 @@ export const cvWorkplacePrepareBrowserFixture = async (
     const value = {
       ...props(saved),
       ...record,
+      ...(saved &&
+        record &&
+        options.saved && {
+          job: { ...record.job, ...options.saved },
+        }),
       ...(screen
         ? {
             screen,
@@ -213,7 +222,13 @@ export const cvWorkplacePrepareBrowserFixture = async (
     }
     const attach = attachProvider(provider, counters);
     const prepare = (input) =>
-      prepareNativeCvWorkplace({ ...input, readinessMs: 2000, settleMs: 50 });
+      input.observeExisting
+        ? observeNativeCvWorkplace(input)
+        : prepareNativeCvWorkplace({
+            ...input,
+            readinessMs: 2000,
+            settleMs: 50,
+          });
     app = await vacancyBrowserFixture(browser, {
       ...(experienceMode && {
         cv: {
@@ -262,6 +277,17 @@ export const cvWorkplacePrepareBrowserFixture = async (
           cvPrepare: {
             attach,
             prepare,
+            observeSave: (input) =>
+              observeCvPreparationSave({
+                ...input,
+                durationMs: 15000,
+                verify: (attempt) =>
+                  verifyOwnerCvSave({
+                    ...attempt,
+                    pollMs: 75,
+                    verificationMs: 2500,
+                  }),
+              }),
           },
         }),
       },
