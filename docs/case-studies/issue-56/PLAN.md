@@ -1,3 +1,9 @@
+### December 4 hosted WebKit recruiter test budget
+
+- [x] Preserve the exact WebKit timeout and the matching Chromium success.
+- [x] Register separate mandatory feedback, recruiter reuse, search routing and recruiter draft groups with unchanged deadlines. See [browser budgets](application-browser-budgets.md#december-4-webkit-feedback-and-recruiter-scenarios).
+- [ ] Check the corrected groups in hosted Chromium and WebKit.
+
 ### December 4 Telegram button destinations (QA04)
 
 - [x] Reproduce the omitted destination through the source adapters and the shared browser preview.

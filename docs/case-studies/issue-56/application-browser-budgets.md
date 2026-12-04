@@ -56,3 +56,39 @@ The [checksummed evidence archive](data/application-browser-budgets.tar.gz)
 preserves the complete failed job log, downloaded artifact, actual parent/current
 sources and finite verification logs. Successful published-source CI remains
 required; passing registration contracts alone cannot establish a hosted pass.
+
+## December 4 WebKit feedback and recruiter scenarios
+
+The [WebKit shard 9 job](https://github.com/link-foundation/meta-sovereign/actions/runs/47271614701/job/144840428712)
+at `cc22643a` reached the same 180-second subprocess deadline in the feedback
+group. Log lines 1115–1128 show successful feedback (101,292 ms) and exact
+recruiter (40,685 ms) checks before the runner stopped the reuse check. The
+[Chromium job](https://github.com/link-foundation/meta-sovereign/actions/runs/47271614701/job/144840429153)
+completed that group in 146,736 ms at lines 1372–1375. The same WebKit job
+completed native search routing, delivery recovery, recruiter learning and
+recruiter draft in 160,110 ms at lines 1145–1158.
+
+Feedback retains its own mandatory entry. Exact recruiter replies and reuse
+share a separate entry. Native search routing and delivery recovery stay
+together, and recruiter learning and draft have their own entry. The two
+appended entries go to shards 1 and 2. Both engines still run all 57
+application scenarios exactly once, with 180 seconds per entry and 35 minutes
+per hosted job.
+
+`node --test --test-concurrency=1 js/tests/ci-browser-shards.test.js`
+reproduces the missing separate budget in the earlier registry when run with
+the updated assertion. All 15 registration and runner contracts pass after
+the split. Exact hosted validation remains required.
+
+The isolated feedback check passed in local WebKit build 2370 in 107,969 ms.
+Chromium passed the revised exact-reply and reuse group in 38,961 and 36,439 ms.
+In a local WebKit diagnostic, both native recruiter choices were present and
+the fixture recorded zero sends after its role lookup expired. The fixture
+now checks both exact button texts and the first choice's visibility before
+scrolling. A later replay on the older local WebKit build expired earlier
+while waiting for the application review to open. Recruiter reuse on the
+workflow's pinned WebKit build still requires a hosted result.
+
+The [evidence archive](data/application-browser-budgets-cc22643a.tar.gz)
+preserves both hosted job logs, the failed WebKit artifact, the fixture diagnostics
+and the before and after registration evidence.

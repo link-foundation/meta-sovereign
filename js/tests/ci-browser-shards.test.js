@@ -222,10 +222,10 @@ test('long application workflows have separate registered budgets without nestin
       'job-application-attention',
       ['verifyNativeApplicationAttention', 'verifyApplicationAttentionChime'],
     ],
+    ['job-application-feedback', ['verifyNativeApplicationFeedback']],
     [
-      'job-application-feedback',
+      'job-application-recruiter-reuse',
       [
-        'verifyNativeApplicationFeedback',
         'verifyNativeApplicationRecruiterExact',
         'verifyNativeApplicationRecruiterReuse',
       ],
@@ -255,6 +255,11 @@ test('long application workflows have separate registered budgets without nestin
       [
         'verifyNativeApplicationSearchRoute',
         'verifyNativeApplicationDeliveredReturn',
+      ],
+    ],
+    [
+      'job-application-recruiter-draft',
+      [
         'verifyNativeApplicationRecruiterLearning',
         'verifyNativeApplicationRecruiterDraft',
       ],

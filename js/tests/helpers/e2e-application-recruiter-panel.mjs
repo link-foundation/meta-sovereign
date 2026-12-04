@@ -185,6 +185,7 @@ const verifyRecruiterReuse = async ({
   });
   const body = frame.locator('body');
   const composer = frame.locator('textarea[data-qa="text-input"]');
+  const choices = frame.locator('[data-qa="answer-options"] button');
   const sends = () => body.evaluate(() => globalThis.fixtureRecruiterSends);
   const offer = (id, summary) =>
     body.evaluate((_node, args) => globalThis.fixtureRecruiterReuse(args), {
@@ -212,9 +213,8 @@ const verifyRecruiterReuse = async ({
     }, `HeadHunter reuse offer ${id} needs a native choice receipt`);
 
   await offer(3, `${recruiterReuseQuestion}: Yes!`);
-  await frame
-    .getByRole('button', { name: recruiterReuseOptions[0], exact: true })
-    .waitFor();
+  assert.deepEqual(await choices.allTextContents(), recruiterReuseOptions);
+  assert.equal(await choices.first().isVisible(), true);
   await setTimeout(1300);
   assert.equal(
     await composer.evaluate((node) => node.value),
@@ -236,8 +236,9 @@ const verifyRecruiterReuse = async ({
   await setTimeout(1300);
   assert.equal(await sends(), 1);
   assert.equal(await outbox(6), null);
-  await frame
-    .getByRole('button', { name: recruiterReuseOptions[1], exact: true })
+  assert.deepEqual(await choices.allTextContents(), recruiterReuseOptions);
+  await choices
+    .nth(1)
     .evaluate((node) => node.scrollIntoView({ block: 'end' }));
   await shot('reuse-owner-choice', nativePanel);
   await offer(
