@@ -266,6 +266,53 @@ test('a bilingual workplace pair admits Russian only after the verified English 
   }
 });
 
+test('maintenance only observes an interrupted dedicated draft once', async () => {
+  const fixture = await cvWorkplaceFieldsFixture();
+  const modes = [];
+  const service = createVacancyService({
+    ...fixture.routeOptions.service,
+    store: fixture.store,
+    cvPrepare: {
+      ...fixture.cvPrepare,
+      openEditor: async ({ observeExisting, run }) => {
+        modes.push(Boolean(observeExisting));
+        await run({});
+      },
+      prepare: ({ withPrepared, change }) => withPrepared(change),
+      observeSave: async () => ({ state: 'observation-stopped' }),
+    },
+  });
+  try {
+    const { plan } = await reviewUpdate(service, fixture.proposal);
+    await service['cv-workplace-queue-add']({ fingerprint: plan.fingerprint });
+    const input = { browserSlot: 'jobs', active: () => true };
+    assert.equal(
+      await service.maintainCvWorkplaceQueue({ ...input, active: () => false }),
+      true
+    );
+    assert.deepEqual(modes, []);
+    assert.equal(await service.maintainCvWorkplaceQueue(input), true);
+    const first = (await service['cv-workplace-queue']({})).items[0];
+    await service['cv-prepare-drain'](first);
+    const id = `jobs-cv-prepare:${first.requestId}`;
+    await fixture.store.put({
+      ...(await fixture.store.get(id)),
+      state: 'awaiting-save',
+    });
+    assert.equal(await service.maintainCvWorkplaceQueue(input), true);
+    const recovered = (await service['cv-workplace-queue']({})).items[0];
+    await service['cv-prepare-drain'](recovered);
+    assert.notEqual(recovered.requestId, first.requestId);
+    assert.equal(recovered.status, 'pending');
+    assert.equal(await service.maintainCvWorkplaceQueue(input), true);
+    assert.deepEqual(modes, [false, true]);
+    assert.equal(fixture.calls.attached, 0);
+  } finally {
+    await service.stop();
+    await fixture.close();
+  }
+});
+
 test('bilingual queue admission requires a unique approved counterpart', async () => {
   const fixture = await cvWorkplaceFieldsFixture({
     selected: [],

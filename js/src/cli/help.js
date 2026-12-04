@@ -318,6 +318,7 @@ Commands:
                 user config.lino < .meta-sovereign/config.lino (or --app-config) < explicit options
                 [--automation-defaults=<readable-Lino>] overrides six VK file defaults; saved owner policy takes precedence
                 CV_ALIAS_AUDIT_BROWSER_SLOT=jobs periodically refreshes stale standalone CV review evidence from private local records
+                CV_ALIAS_AUDIT_PREPARE_WORKPLACES=true also opens one approved workplace queue edit at a time for owner Save
                 [--theme=system|light|dark|auto] [--skin=t3|telegram|whatsapp|signal] [--language=system|en|ru|zh|hi]
                 interface defaults; saved browser choices take precedence
                 open https://link-foundation.github.io/meta-sovereign/; the localhost UI is opt-in

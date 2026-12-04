@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { browserName } from '../browser/policy.js';
 import { createStoreQueue } from '../storage/serialized.js';
 import {
@@ -206,7 +207,8 @@ export const createCvWorkplaceQueue = ({
     }
     await drain({ browserSlot: row.browserSlot, requestId: attempt.requestId });
   };
-  const prepare = async (input) => {
+  const prepare = async (input, active) => {
+    const permitted = active ?? (() => true);
     const { next, observeExisting, openEditor, targetId, requestId } = input;
     const rows = await readQueue();
     const row = await selectRow(rows, input);
@@ -238,7 +240,7 @@ export const createCvWorkplaceQueue = ({
       if (prior !== current) {
         cvWorkplaceFail('conflict');
       }
-      return start(options);
+      return permitted() ? start(options) : undefined;
     }
     await requireEnglishSave(row, rows);
     const receipt = await readReceipt(row, current);
@@ -263,11 +265,42 @@ export const createCvWorkplaceQueue = ({
           ...(options.observeExisting && { observeExisting: true }),
           ...(options.openEditor && { openEditor: true }),
           ...(next && { next: true }),
+          ...(active && { automatic: true }),
         },
       ],
     };
+    if (!permitted()) {
+      return undefined;
+    }
     await writeQueue(rows.map((item) => (item === row ? updated : item)));
-    return start(options);
+    return permitted() ? start(options) : undefined;
+  };
+  const maintain = async ({ browserSlot, active }) => {
+    const row = await firstPending(await readQueue(), browserSlot);
+    if (!row || !active()) {
+      return Boolean(row);
+    }
+    const attempt = row.attempts.at(-1);
+    const receipt = await readReceipt(row, attempt);
+    const recover =
+      receipt?.state === 'interrupted' &&
+      attempt.openEditor &&
+      !attempt.observeExisting;
+    const resumeAdmission = !receipt && attempt?.automatic;
+    if (!attempt || recover || resumeAdmission) {
+      await prepare(
+        {
+          browserSlot,
+          fingerprint: row.fingerprint,
+          requestId: resumeAdmission ? attempt.requestId : randomUUID(),
+          observeExisting:
+            recover || (resumeAdmission && Boolean(attempt.observeExisting)),
+          openEditor: true,
+        },
+        active
+      );
+    }
+    return true;
   };
   const prepareAlias = async (options) => {
     // Priority applies to new maintenance requests. An accepted ID keeps its receipt.
@@ -325,5 +358,7 @@ export const createCvWorkplaceQueue = ({
       ),
     'cv-workplace-queue-prepare': (input) =>
       serialize(store, () => prepare(input)),
+    maintainCvWorkplaceQueue: (input) =>
+      serialize(store, () => maintain(input)),
   };
 };

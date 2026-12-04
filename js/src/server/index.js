@@ -372,7 +372,8 @@ const configuredVacancies = (vacancies = {}) => ({
   ...vacancies,
   cvAliasAudit: configuredCvAliasAudit(
     vacancies.cvAliasAudit,
-    process.env.CV_ALIAS_AUDIT_BROWSER_SLOT
+    process.env.CV_ALIAS_AUDIT_BROWSER_SLOT,
+    process.env.CV_ALIAS_AUDIT_PREPARE_WORKPLACES
   ),
   vacancyCacheDir:
     vacancies.vacancyCacheDir === null

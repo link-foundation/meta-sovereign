@@ -157,3 +157,32 @@ and their loopback fixtures closed.
 | Earlier queue                                                                                          | Separate editor selected                                                                                              |
 | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
 | ![Earlier workplace queue](../../screenshots/issue-56-cv-workplace-dedicated-editor/earlier-queue.png) | ![Separate CV editor selected](../../screenshots/issue-56-cv-workplace-dedicated-editor/separate-editor-selected.png) |
+
+### Let the server admit the next reviewed workplace
+
+Set `CV_ALIAS_AUDIT_BROWSER_SLOT=jobs` and
+`CV_ALIAS_AUDIT_PREPARE_WORKPLACES=true` to let the owning server prepare one
+already approved and queued workplace at a time in the dedicated editor. The
+embedding equivalent is `vacancies.cvAliasAudit` with `browserSlot` and
+`prepareWorkplaces: true`. The review queue has priority over ordinary alias
+audits in this mode. It advances only after verified owner Save and editor
+release. The owner can inspect the queue or refresh the latest preparation
+status from the CV panel.
+
+An interrupted dedicated preparation produces a single passive observation of
+its exact reviewed draft. This path attaches to the existing profile and
+checks the draft without navigating or typing. A missing or mismatched draft
+leaves the first pending item for owner review. The loop can resume an
+automatic admission whose request ID was saved before any preparation receipt
+was created. A stopped or revised draft remains pending.
+
+The server regression failed before the worker admitted the English edit. With
+maintenance enabled, it verifies the two admissions in order, holds the
+Russian counterpart until the English Save and observes both saved states. A
+queue regression verifies that interruption causes only one passive recovery
+and that an inactive worker opens zero editors. All 23 focused Node checks
+passed. These tests use private fixture readbacks.
+
+```sh
+node --test --test-concurrency=1 js/tests/cv-alias-audit.test.js js/tests/cv-workplace-queue.test.js js/tests/cv-prepare.test.js
+```

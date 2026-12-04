@@ -6,6 +6,7 @@ import { startServer } from '../src/server/index.js';
 import { encodeWire, LINO_TEXT } from '../src/transport/lino.js';
 import { cvAliasAuditFor } from '../src/jobs/cv-alias-audit.js';
 import { cvPrepareFixture } from '../../experiments/issue-56/cv-prepare-fixture.mjs';
+import { cvWorkplaceFieldsFixture } from '../../experiments/issue-56/cv-workplace-fields-fixture.mjs';
 
 const startAuditHost = (fixture, cvAliasAudit) =>
   startServer({
@@ -127,6 +128,98 @@ test(
     assert.deepEqual((await f.store.get(reviewId)).review, f.review);
     await passcode('unlock', { passcode: secret });
     assert.equal((await waitForReplan(f)).replannedFrom, f.review.fingerprint);
+  }
+);
+
+test(
+  'an opt-in alias reviewer opens only the next queued edit and waits for verified Save',
+  { timeout: 8000 },
+  async () => {
+    const saved = [Promise.withResolvers(), Promise.withResolvers()];
+    const opened = [Promise.withResolvers(), Promise.withResolvers()];
+    const admission = (index) =>
+      Promise.race([opened[index].promise, delay(1200, 'not admitted')]);
+    let admissions = 0;
+    let server;
+    const fixture = await cvWorkplaceFieldsFixture({
+      observeSave: async ({ change, update }) => {
+        const index = admissions - 1;
+        await update({ state: 'awaiting-save' });
+        opened[index].resolve(change.language);
+        await saved[index].promise;
+        return {
+          state: 'saved',
+          ownerSave: {
+            savedAt: new Date().toISOString(),
+            proposalRetained: true,
+            exports: [{ hash: change.hash, sha256: 'a'.repeat(64) }],
+          },
+        };
+      },
+    });
+    fixture.routeOptions.service.cvPrepare.openEditor = async ({ run }) => {
+      admissions++;
+      await run({});
+    };
+    fixture.prepare(({ withPrepared, change }) => withPrepared(change));
+    const { service } = fixture;
+    const review = async (proposal) => {
+      const { plan } = await service['cv-workplace-plan'](proposal);
+      const { plan: reviewed } = await service['cv-workplace-review']({
+        fingerprint: plan.fingerprint,
+      });
+      return reviewed.fingerprint;
+    };
+    try {
+      const ru = fixture.sources.find(
+        ({ identity }) => identity.language === 'ru'
+      ).identity;
+      const fingerprint = await review(fixture.proposal);
+      const counterpartFingerprint = await review({
+        ...fixture.proposal,
+        exportId: ru.exportId,
+        hash: ru.hash,
+        recordId: '456',
+        fields: { position: 'Новая должность' },
+      });
+      await service['cv-workplace-queue-add']({
+        fingerprint,
+        counterpartFingerprint,
+      });
+      server = await startAuditHost(fixture, {
+        browserSlot: 'jobs',
+        everyMs: 25,
+        prepareWorkplaces: true,
+      });
+      assert.equal(await admission(0), 'en');
+      await delay(50);
+      assert.equal(admissions, 1);
+      assert.deepEqual(
+        (await service['cv-workplace-queue']({})).items.map(
+          ({ status }) => status
+        ),
+        ['pending', 'pending']
+      );
+      saved[0].resolve();
+      assert.equal(await admission(1), 'ru');
+      saved[1].resolve();
+      const { items } = await service['cv-workplace-queue']({});
+      await service['cv-prepare-drain'](items[1]);
+      assert.deepEqual(
+        (await service['cv-workplace-queue']({})).items.map(
+          ({ status }) => status
+        ),
+        ['saved', 'saved']
+      );
+      assert.equal(admissions, 2);
+      assert.equal(fixture.calls.attached, 0);
+    } finally {
+      for (const save of saved) {
+        save.resolve();
+      }
+      await server?.close();
+      await fixture.close();
+    }
   }
 );
 

@@ -3,10 +3,17 @@ import { browserName } from '../browser/policy.js';
 
 const defaultInterval = 30_000;
 
-export const configuredCvAliasAudit = (options, environmentSlot) => {
+export const configuredCvAliasAudit = (
+  options,
+  environmentSlot,
+  environmentWorkplaces
+) => {
   const config =
     options === undefined && environmentSlot
-      ? { browserSlot: environmentSlot }
+      ? {
+          browserSlot: environmentSlot,
+          prepareWorkplaces: environmentWorkplaces === 'true',
+        }
       : options;
   if (config === undefined || config === null) {
     return null;
@@ -16,14 +23,38 @@ export const configuredCvAliasAudit = (options, environmentSlot) => {
   if (!Number.isSafeInteger(everyMs) || everyMs < 1 || everyMs > 600_000) {
     throw new RangeError('Invalid CV alias audit interval');
   }
-  return { browserSlot, everyMs };
+  if (
+    config.prepareWorkplaces !== undefined &&
+    typeof config.prepareWorkplaces !== 'boolean'
+  ) {
+    throw new TypeError('Invalid CV workplace maintenance setting');
+  }
+  return {
+    browserSlot,
+    everyMs,
+    prepareWorkplaces: config.prepareWorkplaces === true,
+  };
 };
 
-const auditEvidence = async ({ browserSlot, getService, active }) => {
+const auditEvidence = async ({
+  browserSlot,
+  prepareWorkplaces,
+  getService,
+  active,
+}) => {
   if (!active()) {
     return;
   }
   const service = getService();
+  if (
+    prepareWorkplaces &&
+    (await service.maintainCvWorkplaceQueue({ browserSlot, active }))
+  ) {
+    return;
+  }
+  if (!active()) {
+    return;
+  }
   const { review, refreshAfter } = await service['technology-review-stored']({
     browserSlot,
   });
@@ -66,6 +97,7 @@ export const cvAliasAuditFor = ({
           active() &&
           ![
             'jobs-busy',
+            'jobs-cv-busy',
             'jobs-technology-conflict',
             'jobs-technology-cv-refresh',
           ].includes(error.code)
