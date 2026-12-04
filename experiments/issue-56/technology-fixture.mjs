@@ -6,6 +6,10 @@ import { createMemoryStore } from '../../js/src/storage/universal.js';
 import { modelFingerprint } from '../../js/src/automation/answer-model-context.js';
 import { sanitizedResumeCv } from '../../js/src/jobs/resume-cv.js';
 import {
+  saveTechnologyCatalog,
+  storedTechnologyCatalog,
+} from '../../js/src/jobs/technology-catalog.js';
+import {
   resumeCvFixture,
   resumeExportReceipt,
 } from './resume-export-fixture.mjs';
@@ -36,6 +40,24 @@ export const technologyCv = () => {
     'Owned PostgreSQL and npm tooling. Preserved biography and job narrative.';
   return cv;
 };
+
+export const seedPostgresCatalogAlias = async (store) => {
+  const catalog = await storedTechnologyCatalog(store);
+  return saveTechnologyCatalog(store, {
+    ...catalog,
+    entries: catalog.entries.map((entry) =>
+      entry.canonical === 'PostgreSQL'
+        ? { ...entry, aliases: [...entry.aliases, 'Postgre SQL'] }
+        : entry
+    ),
+  });
+};
+
+export const cvWithPostgresAlias = () => ({
+  ...technologyCv(),
+  about: 'Built PostgreSQL (Postgre SQL) services with React (rendering).',
+});
+
 export const technologyFixture = async ({
   cv = technologyCv(),
   receipt = resumeExportReceipt(),

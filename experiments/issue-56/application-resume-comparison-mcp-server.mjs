@@ -1,7 +1,12 @@
 import { applicationResumeComparisonFixture } from './application-resume-comparison-fixture.mjs';
 import { serveNativeMcpFixture } from './application-native-mcp-server.mjs';
+import {
+  cvWithPostgresAlias,
+  seedPostgresCatalogAlias,
+} from './technology-fixture.mjs';
 
 const aliasDraft = process.argv.includes('--alias-draft');
+const existingAlias = process.argv.includes('--existing-alias');
 let fixture;
 await serveNativeMcpFixture(
   async (browser) =>
@@ -12,6 +17,7 @@ await serveNativeMcpFixture(
       managedEditor: process.argv.includes('--managed-editor'),
       bilingual: process.argv.includes('--bilingual'),
       rebuildPair: process.argv.includes('--rebuild'),
+      cv: existingAlias ? cvWithPostgresAlias() : undefined,
     })),
   async (req) => {
     if (!aliasDraft) {
@@ -32,5 +38,6 @@ await serveNativeMcpFixture(
       attached: native.counters.attached,
       detached: native.counters.detached,
     };
-  }
+  },
+  ({ store }) => existingAlias && seedPostgresCatalogAlias(store)
 );

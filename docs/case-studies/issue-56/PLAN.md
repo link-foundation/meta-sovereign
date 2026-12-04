@@ -1,3 +1,9 @@
+### December 4 existing About aliases (HH19 and HH20)
+
+- [x] Reproduce the nested alias in the earlier vacancy review and preserve the parent Chromium screenshot.
+- [x] Extend the existing verified spelling list and preserve descriptive parentheses. Verify the shared regression, Chromium, WebKit and phone-width Playwright MCP. [Case study and evidence](application-workplace-alias.md#extend-an-existing-verified-alias-list)
+- [ ] Check the exact hosted revision and complete authenticated HeadHunter acceptance.
+
 ### December 4 VK and desktop browser groups
 
 Preserve all 18 cases, exercise the sticker refresh in a new browser and

@@ -10,11 +10,85 @@ import { storedResumeExport } from './resume-export-files.js';
 import {
   technologyNormalizer,
   compareTechnologyLabels,
+  technologyKey,
 } from './cv-technology-names.js';
 import { addAboutTechnologies } from './cv-technology-lists.js';
 import { applicationResumeAliases } from './application-resume-aliases.js';
 import { vacancyMentions } from './technology-analysis.js';
 import { technologyMatcher } from './technology-mentions.js';
+
+const relatedParenthesis = (text, offset) => {
+  const opening = /^\s*\(/u.exec(text.slice(offset));
+  if (!opening) {
+    return null;
+  }
+  let depth = 1;
+  for (let i = offset + opening[0].length; i < text.length; i++) {
+    if (text[i] === '(') {
+      depth++;
+    } else if (text[i] === ')' && --depth === 0) {
+      return i + 1;
+    }
+  }
+  return text.length;
+};
+
+const reviewedAliases = (observed, spellings, language) => {
+  const labels = new Map();
+  for (const name of [...observed, ...spellings]) {
+    const key = technologyKey(name);
+    if (!labels.has(key)) {
+      labels.set(key, name);
+    }
+  }
+  const sorted = [...labels.values()].sort((a, b) =>
+    compareTechnologyLabels(a, b, language)
+  );
+  return ` (${sorted.join(', ')})`;
+};
+
+const inlineAliasEdits = (about, groups, names, language) => {
+  const edits = [];
+  const mentioned = new Set();
+  let protectedUntil = 0;
+  for (const { candidates, start, end } of names.scan(about, 'about')) {
+    const [canonical] = candidates;
+    if (
+      start < protectedUntil ||
+      candidates.length !== 1 ||
+      !groups.has(canonical)
+    ) {
+      continue;
+    }
+    mentioned.add(canonical);
+    const closing = relatedParenthesis(about, end);
+    protectedUntil = closing ?? end;
+    const [term] =
+      closing && closing - start <= 500
+        ? names.expand(about.slice(start, closing))
+        : [];
+    if (!closing || (term?.canonical === canonical && term.observed?.length)) {
+      edits.push({
+        start: end,
+        end: protectedUntil,
+        text: reviewedAliases(
+          term?.observed ?? [],
+          groups.get(canonical),
+          language
+        ),
+      });
+      groups.delete(canonical);
+    }
+  }
+  const text = edits
+    .reverse()
+    .reduce(
+      (value, { start, end, text }) =>
+        `${value.slice(0, start)}${text}${value.slice(end)}`,
+      about
+    );
+  return { text, mentioned };
+};
 
 const aboutChange = (source, aliases, names) => {
   const { cv } = sanitizedResumeCv(source.cv);
@@ -35,26 +109,12 @@ const aboutChange = (source, aliases, names) => {
     }
     spellings.push(spelling);
   }
-  const insertions = [];
-  const mentioned = new Set();
-  for (const { candidates, end } of names.scan(about, 'about')) {
-    const [canonical] = candidates;
-    if (candidates.length !== 1 || !groups.has(canonical)) {
-      continue;
-    }
-    mentioned.add(canonical);
-    if (!/^\s*\(/u.test(about.slice(end))) {
-      insertions.push({ end, spellings: groups.get(canonical) });
-      groups.delete(canonical);
-    }
-  }
-  const inline = insertions
-    .sort((left, right) => right.end - left.end)
-    .reduce(
-      (text, { end, spellings }) =>
-        `${text.slice(0, end)} (${spellings.join(', ')})${text.slice(end)}`,
-      about
-    );
+  const { text: inline, mentioned } = inlineAliasEdits(
+    about,
+    groups,
+    names,
+    language
+  );
   const missing = [...groups.keys()]
     .filter((canonical) => !mentioned.has(canonical))
     .map((canonical) =>

@@ -11,6 +11,8 @@ import {
   technologyFixture,
   technologyCv,
   technologyVacancies,
+  seedPostgresCatalogAlias,
+  cvWithPostgresAlias,
 } from '../../experiments/issue-56/technology-fixture.mjs';
 import { resumeExportReceipt } from '../../experiments/issue-56/resume-export-fixture.mjs';
 import { createVacancyService } from '../src/jobs/service.js';
@@ -353,6 +355,38 @@ test('a vacancy alias with verified workplace evidence remains actionable when A
     `${cv.about}\n\nTechnical Skills\nTechnologies:\nPostgreSQL (Postgres)`
   );
   assert.equal(application.state.opened, 1);
+  assert.equal(application.state.entered, 0);
+});
+
+test('new vacancy spellings extend existing verified aliases in About and preserve other text', async (t) => {
+  const cv = cvWithPostgresAlias();
+  const { application, input, saved } = await setup(t, { cv });
+  await seedPostgresCatalogAlias(saved.store);
+  const opened = await application.service['application-open'](input);
+  assert.deepEqual(opened.resumeAliases.aliases, [
+    { canonical: 'PostgreSQL', spelling: 'Postgres' },
+  ]);
+  const { review } =
+    await application.service['application-alias-review'](input);
+  assert.equal(review.change.before, cv.about);
+  assert.equal(
+    review.change.after,
+    'Built PostgreSQL (Postgre SQL, Postgres) services with React (rendering).'
+  );
+  assert.equal(application.state.entered, 0);
+});
+
+test('a descriptive parenthesis remains unchanged in an About alias review', async (t) => {
+  const cv = technologyCv();
+  cv.about =
+    'Built PostgreSQL (on managed PostgreSQL infrastructure) services.';
+  const { application, input } = await setup(t, { cv });
+  const opened = await application.service['application-open'](input);
+  assert.equal(opened.resumeAliases.state, 'review');
+  assert.deepEqual(
+    await application.service['application-alias-review'](input),
+    { review: null }
+  );
   assert.equal(application.state.entered, 0);
 });
 

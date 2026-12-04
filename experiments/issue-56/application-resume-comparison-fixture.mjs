@@ -16,18 +16,19 @@ export const applicationResumeComparisonFixture = async (
     bilingual = false,
     rebuildPair = false,
     workplaceAlias = false,
+    cv,
   } = {}
 ) => {
   const saved = bilingual
     ? await cvPrepareFixture({ sourceCv: bilingualApplicationCv })
     : await technologyFixture({
         vacancies: [],
-        ...(workplaceAlias && {
-          cv: {
-            ...technologyCv(),
-            about: 'I build reliable services.\n\nI write technical guides.',
-          },
-        }),
+        cv: workplaceAlias
+          ? {
+              ...technologyCv(),
+              about: 'I build reliable services.\n\nI write technical guides.',
+            }
+          : cv,
       });
   const source = bilingual
     ? saved.sources.find(({ cv }) => cv.language === 'en')
