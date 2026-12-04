@@ -1,5 +1,6 @@
 import { DOCX_ATTACHMENT_LIMIT, DOCX_ATTACHMENT_TYPE } from './source-docx.js';
 import { ASSIGNMENT_IMAGE_LIMITS } from './source-image.js';
+import { traceAssignmentSource as trace } from './source-trace.js';
 
 export const ASSIGNMENT_ATTACHMENT_LIMITS = {
   'application/pdf': 2 * 1024 * 1024,
@@ -90,7 +91,9 @@ export const readAssignmentAttachmentBytes = async (
   limits
 ) => {
   const context = session.page.context();
+  trace('attachment-reader-open-started');
   const page = await context.newPage();
+  trace('attachment-reader-open-finished');
   const token = globalThis.crypto.randomUUID();
   const marker = new URL(`/${token}`, url).href;
   let fulfilled = false;
@@ -112,19 +115,24 @@ export const readAssignmentAttachmentBytes = async (
       }
     );
     await page.goto(marker, { waitUntil: 'domcontentloaded', timeout: 10000 });
+    trace('attachment-marker-loaded', { fulfilled });
     check();
     if (!fulfilled || page.url() !== marker) {
       return null;
     }
+    trace('attachment-fetch-started');
     const data = await page.evaluate(readAttachmentResponse, {
       url,
       token,
       limits,
     });
+    trace('attachment-fetch-finished', { readable: Boolean(data) });
     return data
       ? { type: data.type, bytes: Uint8Array.fromBase64(data.base64) }
       : null;
   } finally {
+    trace('attachment-reader-close-started');
     await page.close();
+    trace('attachment-reader-close-finished');
   }
 };

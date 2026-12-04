@@ -4,6 +4,7 @@ import {
   readAssignmentAttachmentBytes,
 } from './source-attachment-bytes.js';
 import { parseAssignmentPdf } from './source-pdf.js';
+import { traceAssignmentSource as trace } from './source-trace.js';
 import { DOCX_ATTACHMENT_TYPE, parseAssignmentDocx } from './source-docx.js';
 import {
   inspectAssignmentImage,
@@ -81,6 +82,7 @@ export const readAssignmentAttachment = async ({
   if (!observed) {
     return undefined;
   }
+  trace('attachment-observed', { download: Boolean(downloadUrl) });
   try {
     const url = assignmentSourceUrl(observed.url);
     const file = await readAssignmentAttachmentBytes(
@@ -90,10 +92,13 @@ export const readAssignmentAttachment = async ({
       observed.limits
     );
     if (file) {
+      trace('attachment-parsing-started', { type: file.type });
       if (isAssignmentImageType(file.type)) {
+        const image = await inspectAssignmentImage(file.bytes, file.type);
+        trace('attachment-parsing-finished');
         return {
           url,
-          image: await inspectAssignmentImage(file.bytes, file.type),
+          image,
           ...(preview && { preview: file.bytes.toBase64() }),
         };
       }
@@ -102,22 +107,27 @@ export const readAssignmentAttachment = async ({
         signal
       );
       if (pdfSha256) {
+        const image = { ...(await inspectAssignmentImage(bytes)), pdfSha256 };
+        trace('attachment-parsing-finished');
         return {
           url,
-          image: { ...(await inspectAssignmentImage(bytes)), pdfSha256 },
+          image,
           ...(preview && { preview: bytes.toBase64() }),
         };
       }
+      const instructionText = assignmentText(text, 30000, 'instruction text');
+      trace('attachment-parsing-finished');
       return {
         url,
         title: '',
-        text: assignmentText(text, 30000, 'instruction text'),
+        text: instructionText,
         complete: true,
         scope,
         ...(file.type === 'text/markdown' && { markdown: true }),
       };
     }
   } catch {
+    trace('attachment-read-failed');
     check();
   }
   throw assignmentFailure(

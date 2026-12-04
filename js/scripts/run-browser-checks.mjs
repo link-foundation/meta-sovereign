@@ -32,6 +32,10 @@ for (const name of checks) {
       ...process.env,
       FORMS_GROUP:
         command === 'js/tests/e2e-forms-reader-browser.mjs' ? name : '',
+      FORMS_SOURCE_DEBUG:
+        name === 'forms-assignment-linked-instructions'
+          ? '1'
+          : process.env.FORMS_SOURCE_DEBUG,
       NODE_OPTIONS: `${process.env.NODE_OPTIONS || ''} --import=./js/tests/helpers/e2e-reduced-effects.mjs`,
     },
   });

@@ -1,4 +1,5 @@
 import { openBrowserSession } from '../cv/browser.js';
+import { traceAssignmentSource as trace } from './source-trace.js';
 import { assignmentFailure, assignmentSourceUrl } from './validation.js';
 const navigationReady = (navigation, status) =>
   navigation?.navigated === true &&
@@ -13,21 +14,18 @@ const pageFailure = (error, kind) =>
         'The requested browser page could not be read.'
       );
 
-const traceNavigation = (phase, details = {}) => {
-  if (process.env.FORMS_SOURCE_DEBUG === '1') {
-    console.debug('[forms-source]', phase, details);
-  }
-};
-
 const watchNavigation = (page, downloads, watchDownload) => {
   let navigationResponse;
   let downloadUrl;
   const download = (file) => {
-    traceNavigation('download-started');
+    trace('download-started');
     downloadUrl ??= file.url();
     const cancellation = file.cancel().catch(() => {});
     downloads.add(cancellation);
-    cancellation.then(() => downloads.delete(cancellation));
+    cancellation.then(() => {
+      downloads.delete(cancellation);
+      trace('download-cancellation-settled');
+    });
   };
   const response = (value) => {
     if (
@@ -35,7 +33,7 @@ const watchNavigation = (page, downloads, watchDownload) => {
       value.frame() === page.mainFrame()
     ) {
       navigationResponse = value;
-      traceNavigation('navigation-response', { status: value.status() });
+      trace('navigation-response', { status: value.status() });
     }
   };
   const verifyRedirect = ({ page: current }) => {
@@ -79,7 +77,7 @@ const readNavigationDocument = async (
   const downloadReported = /download is starting/i.test(
     navigation?.error?.message ?? navigation?.reason ?? ''
   );
-  traceNavigation('navigation-returned', {
+  trace('navigation-returned', {
     status: navigation?.status,
     downloadReported,
   });
@@ -193,12 +191,14 @@ export const readAssignmentPage = async ({
   };
   const timer = globalThis.setTimeout(() => {
     expired = true;
+    trace('read-deadline');
     deadline.abort();
     abort();
   }, deadlineMs);
   signal?.addEventListener('abort', abort, { once: true });
   try {
     check();
+    trace('source-open-started');
     session = await openSession({
       store,
       platform,
@@ -207,6 +207,7 @@ export const readAssignmentPage = async ({
       ...browserOptions,
       signal: launchSignal,
     });
+    trace('source-open-finished');
     check();
     const document = await navigateAssignmentPage({
       session,
@@ -224,7 +225,10 @@ export const readAssignmentPage = async ({
         ? await execute(session, check)
         : await session.commander.evaluate({ fn: read, args: [] }));
     check();
-    return await validate(value);
+    trace('source-validation-started');
+    const result = await validate(value);
+    trace('source-validation-finished');
+    return result;
   } catch (error) {
     check();
     throw pageFailure(error, kind);
@@ -232,9 +236,12 @@ export const readAssignmentPage = async ({
     signal?.removeEventListener('abort', abort);
     globalThis.clearTimeout(timer);
     try {
+      trace('source-close-started', { pendingDownloads: downloads.size });
       await close();
+      trace('source-close-finished');
     } finally {
       await Promise.all(downloads);
+      trace('source-downloads-settled');
     }
   }
 };

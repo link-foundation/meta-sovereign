@@ -259,3 +259,24 @@ node --test --test-concurrency=1 js/tests/ci-contracts.test.js
 The registration check fails without the dedicated group and all 20 CI contract checks pass after registering it. The isolated local WebKit run also passes with the hosted reduced-effects preload. The earlier hosted response timeout remains unreproduced locally. [Run and source archive](data/forms-assignment-scan-ci.tar.gz) · [SHA-256 manifest](data/forms-assignment-scan-ci.tar.sha256.json)
 
 The successor [lint job](https://github.com/link-foundation/meta-sovereign/actions/runs/47289636090/job/144895051648) flagged the error thrown directly in `finally`. The close helper now reports its error separately when the assignment has already failed. If the assignment succeeds and its close check fails, the close error still fails the test. The changed helper passes ESLint and the scan replay passes with five closed source sessions. [Logs and source](data/forms-assignment-cleanup-ci.tar.gz) · [SHA-256 manifest](data/forms-assignment-cleanup-ci.tar.sha256.json)
+
+## Trace hosted linked attachment reads
+
+[Hosted WebKit shard 9 at `09db5984`](https://github.com/link-foundation/meta-sovereign/actions/runs/47309281593/job/144963226382)
+passed linked HTML, Markdown and PDF on log lines 1177, 1189 and 1201.
+The redirected text attachment timed out on lines 1211–1218. The fixture
+saw both attachment GETs and recorded a closed source session, zero model
+calls and a review that was still busy at the draft-response deadline.
+The [earlier shard at `552bdaf4`](https://github.com/link-foundation/meta-sovereign/actions/runs/47302195620/job/144939103673)
+timed out while drafting from the linked PDF on lines 1233–1239.
+
+The mandatory linked-instructions check sets `FORMS_SOURCE_DEBUG=1`. Its
+trace distinguishes source startup, download cancellation, the temporary
+reader, fetch, parsing, source validation and browser cleanup. The trace
+contains fixed phase names, status, allowlisted media types and counts.
+The duration limits remain the same.
+
+Forty-five focused Node checks passed. The linked WebKit group with tracing
+passed all five formats locally, including one model call only after each
+complete source read and zero form submissions. The hosted timeout has
+yet to recur with phase tracing enabled.
