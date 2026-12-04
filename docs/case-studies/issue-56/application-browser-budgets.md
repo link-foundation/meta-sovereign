@@ -92,3 +92,29 @@ workflow's pinned WebKit build still requires a hosted result.
 The [evidence archive](data/application-browser-budgets-cc22643a.tar.gz)
 preserves both hosted job logs, the failed WebKit artifact, the fixture diagnostics
 and the before and after registration evidence.
+
+## December 4 WebKit CV Save and workplace jobs
+
+[WebKit shard 9](https://github.com/link-foundation/meta-sovereign/actions/runs/47373881436/job/145191647947)
+at `730ac0b2` completed six CV Save scenarios before starting the HeadHunter
+workplace job with about 21 seconds remaining. The shared subprocess reached its
+180-second limit, as shown at lines 1094–1129 of the raw job log.
+
+The seven checks now run in two mandatory groups within the existing
+subprocess limit. The regular Save Watch checks share one group. Workplace
+follow-up, experience review and the HeadHunter workplace job run in their
+own group. Appending the new registry entry preserves the original shard
+assignments. The focused registry assertion detected the seven-scenario
+group on the parent. All 17 registration and runner contracts pass after
+the split. Exact hosted WebKit validation remains pending.
+
+In local Linux WebKit 2370, all three cases in the separated workplace group
+passed in about 90 seconds. The final job recorded one accepted Save, one
+discard and one retained draft, and rejected the ambiguous baseline.
+
+The same hosted job reports a résumé proof wait at lines 1157–1179, a batch
+transition wait at lines 1325–1344 and a VK sticker inspection refusal at
+lines 1379–1404. Each is a separate failure.
+
+[Hosted failure excerpts and local verification](data/cv-workplace-browser-budget.tar.gz) ·
+[File hashes](data/cv-workplace-browser-budget.tar.sha256.json).

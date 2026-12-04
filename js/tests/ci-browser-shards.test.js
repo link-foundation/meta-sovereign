@@ -51,6 +51,21 @@ const registeredScenarios = (groups) => {
   });
 };
 
+test('CV Save watch and workplace jobs have independent browser budgets', () => {
+  assert.deepEqual(registeredScenarios(['cv-save-watch']), [
+    'verifyCvSaveWatch',
+    'verifyCvWatchWorkplace',
+    'verifyCvWatchCreatedWorkplace',
+    'verifyCvWatchTransitions',
+  ]);
+  const workplace = registry.filter((name) => name === 'cv-workplace-job');
+  assert.deepEqual(registeredScenarios(workplace), [
+    'verifyCvWorkplaceFollowup',
+    'verifyCvWorkplaceExperience',
+    'verifyHhWorkplaceJob',
+  ]);
+});
+
 test('VK and desktop scenarios run once within independent browser budgets', () => {
   const groups = [
     'vk-friends',

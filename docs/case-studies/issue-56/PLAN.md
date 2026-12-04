@@ -1,5 +1,11 @@
 See the [HeadHunter CV verification plan](cv-verification-plan.md) for the application, queue, coverage and native Save checklists.
 
+### December 4 manual sign-in expiry and CV browser budgets
+
+- [x] Reproduce the missing sign-in deadline during browser launch and the uncancelled request during navigation. Preserve the expired receipt and release the owned profile. [Manual sign-in](jobs-manual-login.md#expire-while-the-sign-in-window-is-opening)
+- [x] Split the hosted CV Save Watch subprocess after the final workplace scenario ran out of its group budget. Require all seven existing scenarios in two mandatory groups. [Browser budgets](application-browser-budgets.md#december-4-webkit-cv-save-and-workplace-jobs)
+- [ ] Confirm the split on the hosted runner and diagnose the remaining application and VK errors from that WebKit job.
+
 ### December 4 cancellation during assignment source validation (QA24)
 
 - [x] Reproduce the accepted late result after Stop or expiry. Keep the original error and drain the browser once. [Regression](assignment-source.md#discard-source-results-after-stop-or-a-deadline)
