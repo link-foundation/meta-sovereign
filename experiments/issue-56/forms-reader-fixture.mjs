@@ -20,6 +20,7 @@ import {
   readAssignmentGifFixture,
   readAssignmentWebpFixture,
   readAssignmentPhotoFixture,
+  readAssignmentRussianImageFixture,
 } from './assignment-image-fixture.mjs';
 import {
   assignmentDocxFixture,
@@ -93,6 +94,12 @@ const simplePages = {
   '/assignment-linked-image': assignmentSectionHtml(
     linkedTaskSection.replace('/source-redirect', '/image-source-redirect')
   ),
+  '/assignment-linked-russian-image': assignmentSectionHtml(
+    linkedTaskSection.replace(
+      '/source-redirect',
+      '/russian-image-source-redirect'
+    )
+  ),
   '/assignment-linked-photo': assignmentSectionHtml(
     linkedTaskSection.replace('/source-redirect', '/photo-source-redirect')
   ),
@@ -128,6 +135,7 @@ const assignmentRedirects = new Map([
   ['/docx-source-redirect', '/docx-instructions'],
   ['/docx-invalid-redirect', '/docx-instructions-invalid'],
   ['/image-source-redirect', '/image-instructions.png'],
+  ['/russian-image-source-redirect', '/russian-image-instructions.png'],
   ['/photo-source-redirect', '/photo-instructions.jpg'],
   ['/webp-source-redirect', '/webp-instructions.webp'],
   ['/gif-source-redirect', '/gif-instructions.gif'],
@@ -192,9 +200,8 @@ const serveAssignmentDocument = (req, res, images) => {
   const redirect = assignmentRedirects.get(req.url.split('?')[0]);
   if (redirect) {
     if (
-      /^\/(?:pdf|attachment|docx|image|photo|webp|gif|scan)-instructions/u.test(
-        redirect
-      )
+      images.has(redirect) ||
+      /^\/(?:pdf|attachment|docx)-instructions/u.test(redirect)
     ) {
       res.setHeader('set-cookie', 'assignment-fixture=owner; HttpOnly; Path=/');
     }
@@ -251,6 +258,10 @@ export const startFormsFixture = async () => {
         type: 'image/jpeg',
         bytes: photo,
       },
+    ],
+    [
+      '/russian-image-instructions.png',
+      { type: 'image/png', bytes: await readAssignmentRussianImageFixture() },
     ],
     [
       '/webp-instructions.webp',

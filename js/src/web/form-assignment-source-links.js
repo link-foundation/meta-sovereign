@@ -2,6 +2,8 @@ import React, { useId, useState } from 'react';
 import { useT } from './i18n.js';
 import { MAX_ADDITIONAL_ASSIGNMENT_SOURCES } from '../assignments/source-links.js';
 import {
+  ASSIGNMENT_RECOGNITION_LANGUAGES,
+  DEFAULT_ASSIGNMENT_RECOGNITION_LANGUAGE,
   JPEG_IMAGE_TYPE,
   WEBP_IMAGE_TYPE,
   REVIEWABLE_IMAGE_SCOPE,
@@ -31,9 +33,13 @@ const ImageTranscription = ({
 }) => {
   const t = useT();
   const id = useId();
+  const languageId = `${id}-recognition-language`;
   const scannedPdf = Boolean(evidence.image.pdfSha256);
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [language, setLanguage] = useState(
+    suggestion?.language ?? DEFAULT_ASSIGNMENT_RECOGNITION_LANGUAGE
+  );
   return el('div', { className: 'col', 'data-assignment-image-review': '' }, [
     el('img', {
       key: 'preview',
@@ -70,13 +76,36 @@ const ImageTranscription = ({
         )
       : null,
     el(
+      'label',
+      { key: 'recognition-language-label', htmlFor: languageId },
+      t('assignment.instructions-recognition-language')
+    ),
+    el(
+      'select',
+      {
+        key: 'recognition-language',
+        id: languageId,
+        value: language,
+        disabled,
+        'data-assignment-recognition-language': '',
+        onChange: ({ currentTarget }) => setLanguage(currentTarget.value),
+      },
+      ASSIGNMENT_RECOGNITION_LANGUAGES.map((value) =>
+        el(
+          'option',
+          { key: value, value },
+          t(`assignment.instructions-recognition-${value}`)
+        )
+      )
+    ),
+    el(
       'button',
       {
         key: 'recognize',
         type: 'button',
         disabled: disabled || !loaded,
         'data-action': 'recognize-assignment-image',
-        onClick: () => recognize(evidence.fingerprint),
+        onClick: () => recognize(evidence.fingerprint, language),
       },
       t(
         recognizing === evidence.fingerprint
@@ -84,7 +113,7 @@ const ImageTranscription = ({
           : 'assignment.instructions-recognize'
       )
     ),
-    suggestion
+    suggestion?.language === language
       ? el('div', { key: 'suggestion', className: 'col' }, [
           el(
             'p',
@@ -264,7 +293,8 @@ export const AssignmentSourceLinks = ({
           review,
           disabled,
           recognizing,
-          recognize: (fingerprint) => inspect(selection, fingerprint),
+          recognize: (fingerprint, language) =>
+            inspect(selection, fingerprint, language),
         })
       ),
   ]);

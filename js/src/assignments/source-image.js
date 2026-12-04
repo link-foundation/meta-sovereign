@@ -13,6 +13,9 @@ const PNG_IMAGE_TYPE = 'image/png';
 export const JPEG_IMAGE_TYPE = 'image/jpeg';
 export const WEBP_IMAGE_TYPE = 'image/webp';
 const GIF_IMAGE_TYPE = 'image/gif';
+export const ASSIGNMENT_RECOGNITION_LANGUAGES = Object.freeze(['eng', 'rus']);
+export const DEFAULT_ASSIGNMENT_RECOGNITION_LANGUAGE =
+  ASSIGNMENT_RECOGNITION_LANGUAGES[0];
 const ASSIGNMENT_IMAGE_LIMIT = 512 * 1024;
 export const ASSIGNMENT_IMAGE_LIMITS = {
   [PNG_IMAGE_TYPE]: ASSIGNMENT_IMAGE_LIMIT,

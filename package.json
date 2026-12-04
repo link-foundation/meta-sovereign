@@ -294,6 +294,7 @@
     "test:e2e:forms-assignment": "node js/tests/e2e-forms-reader-browser.mjs",
     "test:e2e:forms-assignment-source-graph": "node js/tests/e2e-forms-reader-browser.mjs",
     "test:e2e:forms-assignment-visual-instructions": "node js/tests/e2e-forms-reader-browser.mjs",
+    "test:e2e:forms-assignment-russian-image": "node js/tests/e2e-forms-reader-browser.mjs",
     "test:e2e:forms-assignment-linked-instructions": "node js/tests/e2e-forms-reader-browser.mjs",
     "test:e2e:forms-reader:webkit": "E2E_BROWSER=webkit node js/tests/e2e-forms-reader-browser.mjs",
     "test:e2e:web-apps": "node js/tests/e2e-web-apps-browser.mjs",
@@ -644,6 +645,7 @@
   },
   "optionalDependencies": {
     "@tesseract.js-data/eng": "1.0.0",
+    "@tesseract.js-data/rus": "1.0.0",
     "axe-core": "^4.14.0",
     "browser-commander": "^0.34.1",
     "doublets-web": "^0.1.3",

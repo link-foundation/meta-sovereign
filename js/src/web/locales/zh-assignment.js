@@ -38,8 +38,11 @@ export const zhAssignment = {
   'assignment.instructions-image-preview-failed':
     '无法显示捕获的图片。请重新检查说明链接或使用可读副本。',
   'assignment.instructions-image-transcription': '转录捕获图片中的全部说明',
-  'assignment.instructions-recognize': '识别英文文本',
-  'assignment.instructions-recognizing': '正在识别英文文本…',
+  'assignment.instructions-recognize': '识别文本',
+  'assignment.instructions-recognizing': '正在识别文本…',
+  'assignment.instructions-recognition-language': '文本语言',
+  'assignment.instructions-recognition-eng': '英语',
+  'assignment.instructions-recognition-rus': '俄语',
   'assignment.instructions-use-recognition': '复制建议文本以供审核',
   'assignment.instructions-recognition-unavailable':
     '本地文本识别不可用。请手动输入转录文本。',

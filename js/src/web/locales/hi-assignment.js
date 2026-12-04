@@ -40,8 +40,11 @@ export const hiAssignment = {
     'कैप्चर की गई छवि नहीं दिखाई जा सकी। निर्देशों का लिंक फिर से जाँचें या पठनीय प्रति का उपयोग करें।',
   'assignment.instructions-image-transcription':
     'कैप्चर की गई छवि में दिख रहे सभी निर्देश लिखें',
-  'assignment.instructions-recognize': 'अंग्रेज़ी पाठ पहचानें',
-  'assignment.instructions-recognizing': 'अंग्रेज़ी पाठ पहचाना जा रहा है…',
+  'assignment.instructions-recognize': 'पाठ पहचानें',
+  'assignment.instructions-recognizing': 'पाठ पहचाना जा रहा है…',
+  'assignment.instructions-recognition-language': 'पाठ की भाषा',
+  'assignment.instructions-recognition-eng': 'अंग्रेज़ी',
+  'assignment.instructions-recognition-rus': 'रूसी',
   'assignment.instructions-use-recognition':
     'समीक्षा के लिए सुझाया गया पाठ कॉपी करें',
   'assignment.instructions-recognition-unavailable':

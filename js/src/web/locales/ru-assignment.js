@@ -43,8 +43,11 @@ export const ruAssignment = {
     'Не удалось показать изображение. Откройте ссылку ещё раз или используйте читаемую копию.',
   'assignment.instructions-image-transcription':
     'Перепишите все инструкции с изображения',
-  'assignment.instructions-recognize': 'Распознать английский текст',
-  'assignment.instructions-recognizing': 'Распознаём английский текст…',
+  'assignment.instructions-recognize': 'Распознать текст',
+  'assignment.instructions-recognizing': 'Распознаём текст…',
+  'assignment.instructions-recognition-language': 'Язык текста',
+  'assignment.instructions-recognition-eng': 'Английский',
+  'assignment.instructions-recognition-rus': 'Русский',
   'assignment.instructions-use-recognition':
     'Скопировать распознанный текст для проверки',
   'assignment.instructions-recognition-unavailable':

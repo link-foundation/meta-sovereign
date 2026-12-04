@@ -178,6 +178,7 @@ const inspectSource = async (args, openStore, options) => {
     sourceUrl: assignmentSourceUrl(args['inspect-source']),
     sourceLinks: sourceLinks(args),
     recognize: args.recognize,
+    recognitionLanguage: args['recognition-language'],
   };
   if (args.server !== undefined) {
     return activeAssignmentSourceCommand(args, input);
@@ -208,8 +209,13 @@ export const testAssignmentCommand =
       log(JSON.stringify(await inspectSource(args, openStore, options)));
       return 0;
     }
-    if (args.recognize !== undefined) {
-      throw new Error('Use --recognize only with --inspect-source.');
+    if (
+      args.recognize !== undefined ||
+      args['recognition-language'] !== undefined
+    ) {
+      throw new Error(
+        'Use --recognize and --recognition-language only with --inspect-source.'
+      );
     }
     const dryRun = booleanFlag(args, 'dry-run');
     const languageOverride = assignmentLanguageOverride(args.language);

@@ -80,6 +80,8 @@ describe('desktop package.json', () => {
       'tesseract.js': rootPkg.optionalDependencies['tesseract.js'],
       '@tesseract.js-data/eng':
         rootPkg.optionalDependencies['@tesseract.js-data/eng'],
+      '@tesseract.js-data/rus':
+        rootPkg.optionalDependencies['@tesseract.js-data/rus'],
       'electron-updater': rootPkg.peerDependencies['electron-updater'],
       picomatch: rootPkg.devDependencies.picomatch,
     });

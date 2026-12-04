@@ -44,7 +44,7 @@ A bare name resolves the authenticated owner, or accepts `--owner`. Private visi
 
 For a linked PNG, JPEG, WebP, still GIF or supported PDF scan, run `test-assignment --inspect-source=<instruction-url>` first. The inspection returns private JSON with the captured preview as base64 in `documents[].preview` and the matching `evidence.requestedUrl` and `evidence.fingerprint`. A scan receipt binds both the original PDF and its page preview. Review the preview and use those two values in a local Lino file with your transcription. Keep the receipt and transcription file private.
 
-For an English suggestion, repeat the inspection with `--recognize=<image-fingerprint>`. The server uses its installed OCR model and returns `documents[].suggestion.text` for that capture. In Forms, choose **Suggest English transcription**, then **Copy suggestion for review** to copy it into an empty review field. Check the editable transcription against the preview before drafting. Manual entry remains available for other languages and images above one million pixels.
+Repeat the inspection with `--recognize=<image-fingerprint>` to suggest a transcription. English is the default. Add `--recognition-language=rus` for Russian. The Lino Sources operation accepts `recognitionLanguage` and returns the selected language and text in `documents[].suggestion` for that capture. In Forms, choose **Text language**, then **Suggest transcription** and **Copy suggestion for review** to copy it into an empty review field. Check the editable transcription against the preview before drafting. Manual entry remains available for other languages and images above one million pixels.
 
 ```lino
 (

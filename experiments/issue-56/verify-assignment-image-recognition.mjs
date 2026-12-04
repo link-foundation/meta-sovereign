@@ -6,25 +6,38 @@ import {
   readAssignmentGifFixture,
   readAssignmentImageFixture,
   readAssignmentPhotoFixture,
+  readAssignmentRussianImageFixture,
   readAssignmentWebpFixture,
 } from './assignment-image-fixture.mjs';
 
 const signal = new AbortController().signal;
-for (const [type, read] of [
+for (const [
+  type,
+  read,
+  language = 'eng',
+  expected = /Assess the warehouse inventory process\./u,
+] of [
   ['image/png', readAssignmentImageFixture],
   ['image/jpeg', readAssignmentPhotoFixture],
   ['image/webp', readAssignmentWebpFixture],
   ['image/gif', readAssignmentGifFixture],
+  [
+    'image/png',
+    readAssignmentRussianImageFixture,
+    'rus',
+    /Проверьте складские запасы\./u,
+  ],
 ]) {
   const bytes = await read();
   const image = await inspectAssignmentImage(bytes, type);
   const document = { evidence: { image }, preview: bytes.toString('base64') };
   const start = performance.now();
-  const text = await recognizeAssignmentImage(document, signal);
-  assert.match(text, /Assess the warehouse inventory process\./u);
+  const text = await recognizeAssignmentImage(document, signal, language);
+  assert.match(text, expected);
   console.log(
     JSON.stringify({
       type,
+      language,
       characters: text.length,
       elapsedMs: Math.round(performance.now() - start),
     })

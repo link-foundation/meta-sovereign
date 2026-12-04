@@ -468,7 +468,7 @@ export const FormAssignmentPublisher = ({
     setSourceUrl(value);
     clearSourceLinks();
   };
-  const inspectSource = (selection, recognize) =>
+  const inspectSource = (selection, recognize, recognitionLanguage) =>
     perform(recognize ?? 'inspecting-source', async () => {
       let response;
       try {
@@ -476,6 +476,7 @@ export const FormAssignmentPublisher = ({
           sourceUrl,
           sourceLinks: selection,
           recognize,
+          recognitionLanguage,
         });
       } catch (failure) {
         if (failure.code === 'assignment-source-changed') {

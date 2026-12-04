@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 
 export const assignmentImageText =
   'Assess the warehouse inventory process. Include a weekly audit schedule and assign responsibility for incomplete records.';
+export const assignmentRussianImageText = 'Проверьте складские запасы.';
 export const assignmentImageFixture = new URL(
   './assignment-image-fixture.png',
   import.meta.url
@@ -12,6 +13,8 @@ export const assignmentPhotoFixture = new URL(
 );
 export const readAssignmentImageFixture = () =>
   readFile(assignmentImageFixture);
+export const readAssignmentRussianImageFixture = () =>
+  readFile(new URL('./assignment-image-fixture-ru.png', import.meta.url));
 export const readAssignmentPhotoFixture = () =>
   readFile(assignmentPhotoFixture);
 export const readAssignmentWebpFixture = (lossy = false) =>

@@ -1,5 +1,9 @@
 import { Worker } from 'node:worker_threads';
 import { assignmentFailure } from './validation.js';
+import {
+  ASSIGNMENT_RECOGNITION_LANGUAGES,
+  DEFAULT_ASSIGNMENT_RECOGNITION_LANGUAGE,
+} from './source-image.js';
 
 let active = false;
 const unavailable = () =>
@@ -11,9 +15,13 @@ const unavailable = () =>
 // The service has already validated the preview's exact bytes and dimensions.
 export const recognizeAssignmentImage = async (
   { evidence, preview },
-  signal
+  signal,
+  language = DEFAULT_ASSIGNMENT_RECOGNITION_LANGUAGE
 ) => {
   signal.throwIfAborted();
+  if (!ASSIGNMENT_RECOGNITION_LANGUAGES.includes(language)) {
+    throw unavailable();
+  }
   const { width, height } = evidence.image;
   if (width * height > 1_000_000) {
     throw assignmentFailure(
@@ -36,7 +44,7 @@ export const recognizeAssignmentImage = async (
       worker = new Worker(
         new URL('./source-image-recognition-worker.js', import.meta.url),
         {
-          workerData: preview,
+          workerData: { language, preview },
           resourceLimits: { maxOldGenerationSizeMb: 64, stackSizeMb: 2 },
         }
       );

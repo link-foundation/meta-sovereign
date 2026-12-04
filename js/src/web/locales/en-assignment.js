@@ -37,8 +37,11 @@ export const enAssignment = {
     'The captured image could not be displayed. Inspect the instruction link again or use a readable copy.',
   'assignment.instructions-image-transcription':
     'Transcribe all instructions shown in the captured image',
-  'assignment.instructions-recognize': 'Suggest English transcription',
-  'assignment.instructions-recognizing': 'Reading English text…',
+  'assignment.instructions-recognize': 'Suggest transcription',
+  'assignment.instructions-recognizing': 'Reading text…',
+  'assignment.instructions-recognition-language': 'Text language',
+  'assignment.instructions-recognition-eng': 'English',
+  'assignment.instructions-recognition-rus': 'Russian',
   'assignment.instructions-use-recognition': 'Copy suggestion for review',
   'assignment.instructions-recognition-unavailable':
     'Local text recognition is unavailable. Enter the transcription yourself.',

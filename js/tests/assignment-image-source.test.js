@@ -22,9 +22,11 @@ import { assignmentPublisherFixture } from '../../experiments/issue-56/assignmen
 
 import {
   assignmentImageText,
+  assignmentRussianImageText,
   readAssignmentGifFixture,
   readAssignmentImageFixture,
   readAssignmentPhotoFixture,
+  readAssignmentRussianImageFixture,
   readAssignmentWebpFixture,
 } from '../../experiments/issue-56/assignment-image-fixture.mjs';
 import { assignmentScanFixture } from '../../experiments/issue-56/assignment-pdf-fixture.mjs';
@@ -242,10 +244,13 @@ test('offer a transcription suggestion only for the explicitly selected image fi
   const publisher = createAssignmentPublisher({
     ...env,
     readSource: async (...args) => ({ ...(await readImage(...args)), url }),
-    recognizeImage: async ({ evidence, preview }, signal) => {
+    recognizeImage: async ({ evidence, preview }, signal, language) => {
       signal.throwIfAborted();
       assert.equal(preview, png.toString('base64'));
       recognition.push(evidence.fingerprint);
+      if (language === 'rus') {
+        return 'Проверьте складские запасы.';
+      }
       return suggestionText;
     },
   });
@@ -264,6 +269,26 @@ test('offer a transcription suggestion only for the explicitly selected image fi
     language: 'eng',
     text: suggestionText,
   });
+  const [russian] = (
+    await publisher.inspectSource({
+      ...input,
+      recognize: fingerprint,
+      recognitionLanguage: 'rus',
+    })
+  ).documents;
+  assert.deepEqual(russian.suggestion, {
+    fingerprint,
+    language: 'rus',
+    text: 'Проверьте складские запасы.',
+  });
+  for (const invalid of [
+    { recognize: fingerprint, recognitionLanguage: 'eng+rus' },
+    { recognitionLanguage: 'rus' },
+  ]) {
+    await assert.rejects(publisher.inspectSource({ ...input, ...invalid }), {
+      code: 'assignment-input',
+    });
+  }
   await assert.rejects(publisher.draft(input), {
     code: 'assignment-image-review-required',
   });
@@ -275,7 +300,7 @@ test('offer a transcription suggestion only for the explicitly selected image fi
     publisher.inspectSource({ ...input, recognize: fingerprint }),
     { code: 'assignment-source-changed' }
   );
-  assert.deepEqual(recognition, [fingerprint]);
+  assert.deepEqual(recognition, [fingerprint, fingerprint]);
   assert.equal(env.state.modelCalls.length, 0);
   url = resolvedUrl;
   await publisher.draft({
@@ -289,71 +314,95 @@ test('offer a transcription suggestion only for the explicitly selected image fi
   assert.ok(!env.state.calls.includes('create'));
 });
 
-test(
-  'local English recognition works in both assignment Lino transports and the CLI',
-  { timeout: 25000 },
-  async (t) => {
-    const env = await assignmentPublisherFixture();
-    t.after(env.publisher.stop);
-    const server = await startServer({
-      store: env.store,
-      port: 0,
-      log: null,
-      enableSync: false,
-      enableHandlers: false,
-      automations: { scheduler: false },
-      answerModel: { draft: env.modelRunner, stop: async () => {} },
-      forms: { readAssignmentSource: readImage },
-    });
-    t.after(() => server.close());
-    const base = `http://127.0.0.1:${server.port}`;
-    for (const media of [LINO_TEXT, LINO_BINARY]) {
-      const report = async (path, body) =>
-        readWireResponse(
-          await fetch(base + path, {
-            method: 'POST',
-            headers: { accept: media, 'content-type': media },
-            body: encodeWire(body, media),
-          })
-        );
-      const api = createFormsApi({ report, local: {}, get: async () => null });
-      const [{ evidence }] = (
-        await api.inspectFormAssignmentSource({ sourceUrl })
-      ).documents;
-      const [image] = (
-        await api.inspectFormAssignmentSource({
-          sourceUrl,
-          recognize: evidence.fingerprint,
-        })
-      ).documents;
-      assert.equal(image.suggestion.fingerprint, evidence.fingerprint);
-      assert.equal(image.suggestion.language, 'eng');
-      assert.match(
-        image.suggestion.text,
-        /Assess the warehouse inventory process\./u
-      );
-      const remoteCli = testAssignmentCommand({
-        openStore: () => assert.fail('remote inspect opened a local store'),
-      });
-      const receipts = [];
-      await remoteCli(
-        {
-          'inspect-source': sourceUrl,
-          recognize: evidence.fingerprint,
-          server: base,
-          binary: media === LINO_BINARY,
+for (const language of ['eng', 'rus']) {
+  test(
+    `local ${language} recognition works in both assignment Lino transports and the CLI`,
+    { timeout: 25000 },
+    async (t) => {
+      const env = await assignmentPublisherFixture();
+      t.after(env.publisher.stop);
+      const bytes =
+        language === 'rus' ? await readAssignmentRussianImageFixture() : png;
+      const source = {
+        ...capture,
+        image: await inspectAssignmentImage(bytes, 'image/png'),
+      };
+      const recognitionLanguage = language === 'rus' ? language : undefined;
+      const server = await startServer({
+        store: env.store,
+        port: 0,
+        log: null,
+        enableSync: false,
+        enableHandlers: false,
+        automations: { scheduler: false },
+        answerModel: { draft: env.modelRunner, stop: async () => {} },
+        forms: {
+          readAssignmentSource: async (_url, { preview }) => ({
+            ...source,
+            ...(preview && { preview: bytes.toString('base64') }),
+          }),
         },
-        (line) => receipts.push(JSON.parse(line))
-      );
-      assert.deepEqual(receipts[0].documents[0].suggestion, image.suggestion);
-      await assert.rejects(
-        remoteCli({ recognize: evidence.fingerprint }),
-        /only with --inspect-source/u
-      );
+      });
+      t.after(() => server.close());
+      const base = `http://127.0.0.1:${server.port}`;
+      for (const media of [LINO_TEXT, LINO_BINARY]) {
+        const report = async (path, body) =>
+          readWireResponse(
+            await fetch(base + path, {
+              method: 'POST',
+              headers: { accept: media, 'content-type': media },
+              body: encodeWire(body, media),
+            })
+          );
+        const api = createFormsApi({
+          report,
+          local: {},
+          get: async () => null,
+        });
+        const [{ evidence }] = (
+          await api.inspectFormAssignmentSource({ sourceUrl })
+        ).documents;
+        const [image] = (
+          await api.inspectFormAssignmentSource({
+            sourceUrl,
+            recognize: evidence.fingerprint,
+            recognitionLanguage,
+          })
+        ).documents;
+        assert.equal(image.suggestion.fingerprint, evidence.fingerprint);
+        assert.equal(image.suggestion.language, language);
+        assert.ok(
+          image.suggestion.text.includes(
+            language === 'rus'
+              ? assignmentRussianImageText
+              : 'Assess the warehouse inventory process.'
+          ),
+          image.suggestion.text
+        );
+        const remoteCli = testAssignmentCommand({
+          openStore: () => assert.fail('remote inspect opened a local store'),
+        });
+        const receipts = [];
+        await remoteCli(
+          {
+            'inspect-source': sourceUrl,
+            recognize: evidence.fingerprint,
+            'recognition-language': recognitionLanguage,
+            server: base,
+            binary: media === LINO_BINARY,
+          },
+          (line) => receipts.push(JSON.parse(line))
+        );
+        assert.deepEqual(receipts[0].documents[0].suggestion, image.suggestion);
+        await assert.rejects(
+          remoteCli({ recognize: evidence.fingerprint }),
+          /only with --inspect-source/u
+        );
+      }
+      assert.equal(env.state.modelCalls.length, 0);
     }
-    assert.equal(env.state.modelCalls.length, 0);
-  }
-);
+  );
+}
 
 test('inspect and review the exact image before drafting or restoring assignment instructions', async (t) => {
   const env = await assignmentPublisherFixture();

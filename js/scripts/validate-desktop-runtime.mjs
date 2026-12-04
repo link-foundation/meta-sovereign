@@ -14,6 +14,7 @@ export const DESKTOP_PROVIDER_PACKAGES = Object.freeze([
   'teleproto',
   'tesseract.js',
   '@tesseract.js-data/eng',
+  '@tesseract.js-data/rus',
 ]);
 
 export const validateDesktopRuntime = async (out) => {

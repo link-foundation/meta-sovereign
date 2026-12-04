@@ -27,6 +27,7 @@ import {
   assignmentImageMetadata,
   assignmentImagePreview,
   assignmentTranscriptions,
+  DEFAULT_ASSIGNMENT_RECOGNITION_LANGUAGE,
   REVIEWABLE_IMAGE_SCOPE,
   REVIEWED_IMAGE_SCOPE,
 } from '../assignments/source-image.js';
@@ -241,22 +242,27 @@ export const draftFormAssignment = async (report, input) => {
   return confirmedDraft(await requestDraft(report, 'draft', request), request);
 };
 
-const confirmedImageSuggestion = (suggestion, fingerprint, expected) => {
+const confirmedImageSuggestion = (suggestion, evidence, input) => {
+  const { fingerprint, scope } = evidence;
+  const expected =
+    scope === REVIEWABLE_IMAGE_SCOPE && input.recognize === fingerprint;
   if (!expected && suggestion === undefined) {
     return undefined;
   }
+  const language =
+    input.recognitionLanguage ?? DEFAULT_ASSIGNMENT_RECOGNITION_LANGUAGE;
   if (
     !expected ||
     !suggestion ||
     suggestion.fingerprint !== fingerprint ||
-    suggestion.language !== 'eng' ||
+    suggestion.language !== language ||
     !publicText(suggestion.text, 30000)
   ) {
     throw unconfirmed();
   }
   return {
     fingerprint,
-    language: 'eng',
+    language,
     text: assignmentText(suggestion.text, 30000, 'suggested transcription'),
   };
 };
@@ -293,11 +299,7 @@ export const inspectFormAssignmentSource = async (report, input) => {
       throw unconfirmed();
     }
     const candidates = assignmentInstructionLinks(links);
-    const recognized = confirmedImageSuggestion(
-      suggestion,
-      evidence.fingerprint,
-      image && input.recognize === evidence.fingerprint
-    );
+    const recognized = confirmedImageSuggestion(suggestion, evidence, input);
     if (image) {
       if (
         candidates.length ||

@@ -10,6 +10,7 @@ import {
 } from './helpers/e2e-assignment-publication.mjs';
 import {
   verifyLinkedAssignmentImage,
+  verifyLinkedRussianAssignmentImage,
   verifyLinkedAssignmentPhoto,
   verifyLinkedAssignmentWebp,
   verifyLinkedAssignmentGif,
@@ -414,6 +415,7 @@ const verifyLimits = async (page) => {
 
 const formGroups = {
   'forms-assignment-source-graph': [verifyLinkedAssignmentSourceGraph],
+  'forms-assignment-russian-image': [verifyLinkedRussianAssignmentImage],
   'forms-assignment-visual-instructions': [
     verifyLinkedAssignmentPhoto,
     verifyLinkedAssignmentScan,
@@ -523,6 +525,7 @@ const verifyCustomOnly = async ({ page, until }) => {
     ['ASSIGNMENT_ATTACHMENT', verifyLinkedTextAttachment],
     ['ASSIGNMENT_DOCX', verifyLinkedDocx],
     ['ASSIGNMENT_IMAGE', verifyLinkedAssignmentImage],
+    ['ASSIGNMENT_RUSSIAN_IMAGE', verifyLinkedRussianAssignmentImage],
     ['ASSIGNMENT_PHOTO', verifyLinkedAssignmentPhoto],
     ['ASSIGNMENT_WEBP', verifyLinkedAssignmentWebp],
     ['ASSIGNMENT_GIF', verifyLinkedAssignmentGif],

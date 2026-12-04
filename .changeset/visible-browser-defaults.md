@@ -1450,3 +1450,7 @@ source (issue #56, QA24).
 
 Show confirmed Forms browser closure and free the review slot while the
 background session list refreshes (issue #56).
+
+Choose English or Russian for local transcription suggestions from exact
+assignment image captures. The same choice is available in Forms, the CLI and
+both Lino encodings (issue #56, QA24).

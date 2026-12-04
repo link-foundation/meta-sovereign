@@ -1,6 +1,7 @@
 import { assignmentTarget } from '../assignments/validation.js';
 import { assignmentRepositoryConfirmed } from '../forms/assignment-repository.js';
 import { assignmentFormUrl } from '../forms/assignment-recognition.js';
+import { DEFAULT_ASSIGNMENT_RECOGNITION_LANGUAGE } from '../assignments/source-image.js';
 import { cliServerClient, localOrSecureOrigin } from './server-lino-client.js';
 
 const draftId = /^assignment-draft:[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/u;
@@ -47,6 +48,23 @@ const serverRefusal = (answer) =>
     { code: answer?.code ?? 'assignment-unconfirmed' }
   );
 
+const confirmedSourceRecognition = (documents, input) => {
+  const { recognize, recognitionLanguage } = input;
+  const language =
+    recognitionLanguage ?? DEFAULT_ASSIGNMENT_RECOGNITION_LANGUAGE;
+  const document = documents.find(
+    (item) => item?.evidence?.fingerprint === recognize
+  );
+  const suggestion = document?.suggestion;
+  return (
+    suggestion?.fingerprint === recognize &&
+    suggestion.language === language &&
+    typeof suggestion.text === 'string' &&
+    Boolean(suggestion.text.trim()) &&
+    suggestion.text.length <= 30000
+  );
+};
+
 export const activeAssignmentSourceCommand = async (args, input) => {
   const request = serverRequest(args, {});
   const { ok, answer } = await request('/api/forms/assignment/sources', input);
@@ -58,6 +76,12 @@ export const activeAssignmentSourceCommand = async (args, input) => {
     answer.documents[0]?.evidence?.requestedUrl !== input.sourceUrl
   ) {
     throw serverRefusal(answer);
+  }
+  if (
+    input.recognize !== undefined &&
+    !confirmedSourceRecognition(answer.documents, input)
+  ) {
+    throw serverRefusal();
   }
   return answer;
 };

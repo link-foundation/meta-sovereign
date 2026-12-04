@@ -10,10 +10,12 @@ import {
   captureAssignmentSources,
 } from './source-links.js';
 import {
+  ASSIGNMENT_RECOGNITION_LANGUAGES,
   assignmentImageFingerprint,
   assignmentImageMetadata,
   assignmentImagePreview,
   assignmentTranscriptions,
+  DEFAULT_ASSIGNMENT_RECOGNITION_LANGUAGE,
   REVIEWABLE_IMAGE_SCOPE,
   REVIEWED_IMAGE_SCOPE,
 } from './source-image.js';
@@ -188,12 +190,22 @@ const readAssignmentDocument =
   };
 
 export const inspectAssignmentSource = async (context, input) => {
-  const { recognize } = input;
+  const { recognize, recognitionLanguage } = input;
   if (
     recognize !== undefined &&
     (typeof recognize !== 'string' || !/^[a-f\d]{64}$/u.test(recognize))
   ) {
     throw assignmentFailure('input', 'Use the inspected image fingerprint.');
+  }
+  if (
+    recognitionLanguage !== undefined &&
+    (recognize === undefined ||
+      !ASSIGNMENT_RECOGNITION_LANGUAGES.includes(recognitionLanguage))
+  ) {
+    throw assignmentFailure(
+      'input',
+      'Select eng or rus for recognition of an inspected image.'
+    );
   }
   const selection = assignmentSourceSelection(
     input.sourceUrl,
@@ -213,7 +225,9 @@ export const inspectAssignmentSource = async (context, input) => {
     if (!image) {
       throw changedImage();
     }
-    const text = await context.recognizeImage(image, context.signal);
+    const language =
+      recognitionLanguage ?? DEFAULT_ASSIGNMENT_RECOGNITION_LANGUAGE;
+    const text = await context.recognizeImage(image, context.signal, language);
     context.signal.throwIfAborted();
     if (typeof text === 'string' && !text.trim()) {
       throw assignmentFailure(
@@ -223,7 +237,7 @@ export const inspectAssignmentSource = async (context, input) => {
     }
     suggestion = {
       fingerprint: recognize,
-      language: 'eng',
+      language,
       text: assignmentText(text, 30000, 'suggested transcription'),
     };
   }

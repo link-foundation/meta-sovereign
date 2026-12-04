@@ -23,7 +23,7 @@ and embedded Word images unverified.
 
 ## Recognition in Forms and CLI
 
-Forms offers English text recognition after it displays the captured image.
+Forms offers English and Russian text recognition after it displays the captured image.
 The recognition request rereads the selected source graph and matches the
 image fingerprint before opening a worker. PNG, JPEG, still WebP and still GIF
 use their exact preview bytes. A supported scanned PDF uses its captured PNG
@@ -37,6 +37,9 @@ when the review field is empty. Optional recognition refusals leave manual
 entry available. The reviewed text, requested URL and fingerprint go through
 the same draft validation as manually transcribed images. The CLI exposes the
 same operation with `--inspect-source` and `--recognize=<image-fingerprint>`.
+Use `--recognition-language=rus` for Russian. English is the default for
+existing API and CLI callers. Forms records the selected recognition language
+along with the image fingerprint.
 
 The parent browser bundle failed the new recognition control assertion. The
 updated Chromium PNG and WebKit scanned PDF scenarios recognised the expected
@@ -51,9 +54,8 @@ The production Sources route and CLI returned identical suggestions in text
 and binary Lino on Node. The production worker recognized all four still-image
 formats on Bun and Deno. Deno ran without network permission. Oversized input
 and concurrent work refused, and stopping an active recognition made the
-worker available for the next request. The test corpus is synthetic English
-text. Authenticated provider review, other recognition languages and native
-desktop notification acceptance remain unfinished under QA24.
+worker available for the next request. These first checks used synthetic English
+text.
 
 The [verification bundle](data/assignment-image-recognition.tar.gz) and
 [manifest](data/assignment-image-recognition.tar.sha256.json) include the parent
@@ -65,6 +67,36 @@ failure, focused before and after results, and the 390 px captures for a linked
 [PNG suggestion](../../screenshots/issue-56-assignment-image-ocr-suggestion.png),
 [PDF suggestion](../../screenshots/issue-56-assignment-scan-ocr-suggestion.png),
 [focused evidence archive](data/assignment-image-recognition.tar.gz).
+
+## Review a linked Russian image
+
+The previous Forms bundle offered only English for a captured PNG containing
+`Проверьте складские запасы.`. The previous Sources route returned `eng` when
+the request selected `rus`. The new control selects the language explicitly
+and accepts a suggestion only when its language and fingerprint match the
+request. Russian recognition uses the pinned [local Russian model 1.0.0](https://registry.npmjs.org/@tesseract.js-data%2frus/1.0.0).
+
+On an owned form, inspect the linked Russian image, select **Russian** under
+**Text language**, then choose **Suggest transcription**. Check the suggestion
+against the captured image and use **Copy suggestion for review** to place it
+in the empty transcription field, or enter your own text.
+
+Chromium and WebKit each recognized the exact fixture text, preserved existing
+owner text, refused changed image bytes and produced one private draft after
+owner review. Each run closed five source sessions and recorded zero form
+submissions. The phone-width Playwright check independently verified explicit
+copy and closure of the form and two source sessions with zero external writes.
+The Sources route and remote CLI returned the matching Russian text in both
+Lino encodings on Node. The offline Bun and Deno worker checks read the same
+PNG and verified cancellation, recovery and limits with the existing fixtures.
+The staged desktop dependency test checks that the Russian model is included.
+Authenticated provider review and native desktop notification acceptance
+remain open under QA24.
+
+[Before](../../screenshots/issue-56-assignment-russian-image-ocr-before.png),
+[after](../../screenshots/issue-56-assignment-russian-image-ocr-suggestion.png),
+[verification archive](data/assignment-image-recognition-ru.tar.gz),
+[manifest](data/assignment-image-recognition-ru.tar.sha256.json).
 
 ## Reproduction
 

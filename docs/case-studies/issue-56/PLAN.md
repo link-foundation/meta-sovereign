@@ -1,3 +1,10 @@
+### December 4 Russian assignment image review (QA24)
+
+Require the selected OCR language and image fingerprint to match in CLI and
+Forms. Verify the parent English-only response, both Lino encodings, offline
+Bun and Deno recognition, the desktop package manifest and mobile owner
+review. [Case study and evidence](assignment-image-feasibility.md#review-a-linked-russian-image)
+
 ### December 4 hosted WebKit recruiter test budget
 
 - [x] Preserve the exact WebKit timeout and the matching Chromium success.

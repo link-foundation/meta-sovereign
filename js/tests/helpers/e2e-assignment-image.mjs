@@ -4,9 +4,11 @@ import { assert } from './e2e-chat.mjs';
 import { closeFormReview, decoded, openFormPlan } from './e2e-form-review.mjs';
 import {
   assignmentImageText,
+  assignmentRussianImageText,
   readAssignmentGifFixture,
   readAssignmentImageFixture,
   readAssignmentPhotoFixture,
+  readAssignmentRussianImageFixture,
   readAssignmentWebpFixture,
 } from '../../../experiments/issue-56/assignment-image-fixture.mjs';
 import { seedAssignmentAnswers } from '../../../experiments/issue-56/forms-assignment-fixture.mjs';
@@ -29,6 +31,11 @@ const click = async (page, button, action) => {
 };
 
 const verifyRecognition = async (page, review, draft, fingerprint, format) => {
+  const russian = format === 'russian-image';
+  const expectedText = russian
+    ? assignmentRussianImageText
+    : 'Assess the warehouse inventory process.';
+  const ownerText = russian ? assignmentRussianImageText : assignmentImageText;
   const field = review.locator('textarea');
   const recognize = review.locator(
     '[data-action="recognize-assignment-image"]'
@@ -39,19 +46,30 @@ const verifyRecognition = async (page, review, draft, fingerprint, format) => {
     (await recognize.count()) === 1,
     'recognition is available for the preview'
   );
-  await field.fill(assignmentImageText);
+  if (russian) {
+    const language = review.locator('[data-assignment-recognition-language]');
+    if (
+      process.env.FORMS_ASSIGNMENT_OCR_SCREENSHOT === '1' &&
+      !(await language.count())
+    ) {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await capture(page, review, format, 'ocr-before');
+    }
+    assert((await language.count()) === 1, 'recognition can read Russian text');
+    await language.selectOption('rus');
+  }
+  await field.fill(ownerText);
   const recognized = await click(page, recognize, 'sources');
   assert(
     recognized.ok &&
-      recognized.documents[0].suggestion.fingerprint === fingerprint,
+      recognized.documents[0].suggestion.fingerprint === fingerprint &&
+      recognized.documents[0].suggestion.language === (russian ? 'rus' : 'eng'),
     'suggestion binds the exact inspected image'
   );
   await suggestion.waitFor();
   assert(
-    (await suggestion.textContent()).includes(
-      'Assess the warehouse inventory process.'
-    ) &&
-      (await field.inputValue()) === assignmentImageText &&
+    (await suggestion.textContent()).includes(expectedText) &&
+      (await field.inputValue()) === ownerText &&
       (await use.isDisabled()),
     'recognized text cannot overwrite an existing owner transcription'
   );
@@ -122,6 +140,12 @@ const images = {
         )
       ),
   },
+  'russian-image': {
+    type: 'image/png',
+    extension: 'png',
+    read: readAssignmentRussianImageFixture,
+    replacement: readAssignmentImageFixture,
+  },
   photo: {
     type: 'image/jpeg',
     extension: 'jpg',
@@ -167,6 +191,10 @@ const verifyImage = async (
 ) => {
   await seedAssignmentAnswers(store);
   const image = images[format];
+  const ownerText =
+    format === 'russian-image'
+      ? assignmentRussianImageText
+      : assignmentImageText;
   const path = `/${format}-instructions.${image.extension}`;
   const url = new URL(`/assignment-linked-${format}`, fixture.url).href;
   const sourceUrl = new URL(`/${format}-source-redirect`, fixture.url).href;
@@ -248,7 +276,7 @@ const verifyImage = async (
       await page.setViewportSize({ width: 390, height: 844 });
       await capture(page, review, format, 'review');
     }
-    const recognize = format === 'image' || format === 'scan';
+    const recognize = ['image', 'russian-image', 'scan'].includes(format);
     if (recognize) {
       await verifyRecognition(
         page,
@@ -258,7 +286,7 @@ const verifyImage = async (
         format
       );
     }
-    await field.fill(assignmentImageText);
+    await field.fill(ownerText);
     fixture.setAssignmentImage(await image.replacement(), path);
     const changed = await click(page, draft, 'draft');
     assert(
@@ -292,7 +320,7 @@ const verifyImage = async (
     }
     assert(
       JSON.parse(publication.state.modelCalls.at(-1).prompt).linkedInstructions
-        .text === assignmentImageText,
+        .text === ownerText,
       'exact reviewed transcription reaches the model'
     );
     assert(
@@ -350,6 +378,8 @@ const verifyImage = async (
 
 export const verifyLinkedAssignmentImage = (context) =>
   verifyImage(context, 'image');
+export const verifyLinkedRussianAssignmentImage = (context) =>
+  verifyImage(context, 'russian-image');
 export const verifyLinkedAssignmentPhoto = (context) =>
   verifyImage(context, 'photo');
 export const verifyLinkedAssignmentWebp = (context) =>

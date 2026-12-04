@@ -111,13 +111,16 @@ try {
     'attachment',
     'docx',
     'image',
+    'russian-image',
     'photo',
     'webp',
     'gif',
     'scan',
   ].find(
     (format) =>
-      process.env[`FORMS_ASSIGNMENT_${format.toUpperCase()}_ONLY`] === '1'
+      process.env[
+        `FORMS_ASSIGNMENT_${format.toUpperCase().replaceAll('-', '_')}_ONLY`
+      ] === '1'
   );
   url.searchParams.set(
     'fixture',
