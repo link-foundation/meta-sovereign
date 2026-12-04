@@ -102,10 +102,20 @@ export const readAssignmentAttachment = async ({
           ...(preview && { preview: file.bytes.toBase64() }),
         };
       }
-      const { text, scope, bytes, pdfSha256, instructionLinks } =
-        await parseAttachment(file, signal, url);
-      if (pdfSha256) {
-        const image = { ...(await inspectAssignmentImage(bytes)), pdfSha256 };
+      const {
+        text,
+        scope,
+        bytes,
+        type,
+        pdfSha256,
+        docxSha256,
+        instructionLinks,
+      } = await parseAttachment(file, signal, url);
+      if (pdfSha256 || docxSha256) {
+        const image = {
+          ...(await inspectAssignmentImage(bytes, type)),
+          ...(pdfSha256 ? { pdfSha256 } : { docxSha256 }),
+        };
         trace('attachment-parsing-finished');
         return {
           url,

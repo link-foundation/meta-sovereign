@@ -9,11 +9,16 @@ import {
   inspectAssignmentSource,
   resolveAssignmentSource,
 } from '../src/assignments/source.js';
-import { assignmentImagePreview } from '../src/assignments/source-image.js';
+import {
+  assignmentImageMetadata,
+  assignmentImagePreview,
+} from '../src/assignments/source-image.js';
 import { zipOf } from './helpers/zip-fixture.js';
 import {
   assignmentDocxFixture,
+  assignmentDocxImageFixture,
   assignmentDocxLinkFixture,
+  defaultWordPictureSection,
   DOCX_INSTRUCTIONS,
   DOCX_LINK_LABEL,
   DOCX_TYPE,
@@ -25,6 +30,7 @@ import {
   PDF_INSTRUCTION_PAGES,
 } from '../../experiments/issue-56/assignment-pdf-fixture.mjs';
 import {
+  readAssignmentImageFixture,
   readAssignmentPhotoFixture,
   readAssignmentSecondScanFixture,
 } from '../../experiments/issue-56/assignment-image-fixture.mjs';
@@ -131,6 +137,156 @@ test('a linked Word document retains its exact body text and attachment provenan
     requested
   );
   assert.notEqual(evidence.fingerprint, altered.evidence.fingerprint);
+});
+
+test('a linked Word picture requires a review tied to the exact attachment bytes', async () => {
+  const bytes = await readAssignmentImageFixture();
+  const data = assignmentDocxImageFixture(bytes);
+  const updated = assignmentDocxImageFixture(bytes, {
+    label: 'Updated drawing name',
+  });
+  const reader = (doc) => fixture(doc, { type: DOCX_TYPE, delayed: true });
+  const original = reader(data);
+  const changed = reader(updated);
+  let current = original;
+  const context = {
+    readSource: (url, options) => current.read(url, options),
+    signal: new AbortController().signal,
+  };
+  const input = { sourceUrl: requested };
+  const {
+    documents: [document],
+  } = await inspectAssignmentSource(context, input);
+  const { evidence, preview } = document;
+  assert.equal(evidence.scope, 'image-transcription-required');
+  assert.equal(evidence.requestedUrl, requested);
+  assert.equal(evidence.url, resolved);
+  assert.deepEqual(evidence.image, {
+    type: 'image/png',
+    sha256: createHash('sha256').update(bytes).digest('hex'),
+    width: 420,
+    height: 190,
+    docxSha256: createHash('sha256').update(data).digest('hex'),
+  });
+  assert.equal(preview, bytes.toString('base64'));
+  assert.throws(
+    () =>
+      assignmentImageMetadata({
+        ...evidence.image,
+        pdfSha256: evidence.image.docxSha256,
+      }),
+    { code: 'assignment-source-unreadable' }
+  );
+  assert.ok(original.events.includes('session-closed'));
+  await assert.rejects(resolveAssignmentSource(context, input), {
+    code: 'assignment-image-review-required',
+  });
+  const sourceTranscriptions = [
+    {
+      url: requested,
+      fingerprint: evidence.fingerprint,
+      text: 'Keep a reproducible audit log.',
+    },
+  ];
+  current = changed;
+  await assert.rejects(
+    resolveAssignmentSource(context, { ...input, sourceTranscriptions }),
+    { code: 'assignment-source-changed' }
+  );
+  current = original;
+  const { source, evidence: accepted } = await resolveAssignmentSource(
+    context,
+    { ...input, sourceTranscriptions }
+  );
+  assert.equal(source.text, sourceTranscriptions[0].text);
+  assert.deepEqual(accepted.image, evidence.image);
+  assert.ok(!JSON.stringify(source).includes(preview));
+});
+
+test('a linked Word file displays a validated embedded JPEG', async () => {
+  const photo = await readAssignmentPhotoFixture();
+  const { read } = fixture(
+    assignmentDocxImageFixture(photo, {
+      extension: 'jpg',
+      transform: (body) =>
+        body
+          .replace(
+            '<pic:cNvPicPr/>',
+            '<pic:cNvPicPr><a:picLocks noChangeAspect="1"/></pic:cNvPicPr>'
+          )
+          .replace(
+            '<a:ext uri="{28A0092B-C50C-407E-A947-70E740481C1C}"/>',
+            '<a:ext uri="{28A0092B-C50C-407E-A947-70E740481C1C}"><a14:useLocalDpi xmlns:a14="http://schemas.microsoft.com/office/drawing/2010/main" val="0"/></a:ext>'
+          ) + defaultWordPictureSection,
+    }),
+    {
+      type: DOCX_TYPE,
+      delayed: true,
+    }
+  );
+  const source = await read(requested, { preview: true });
+  assert.equal(source.image.type, 'image/jpeg');
+  assert.equal(source.preview, photo.toString('base64'));
+});
+
+test('a Word picture refuses layouts, relationships and images outside the supported subset', async () => {
+  const bytes = await readAssignmentImageFixture();
+  const variants = [
+    {
+      mode: 'External',
+      target: 'https://instructions.example.test/picture.png',
+    },
+    { target: 'media/../instructions.png' },
+    { type: 'image/jpeg' },
+    { extension: 'jpg' },
+    { includeImage: false },
+    { duplicateImage: true },
+    { duplicateRelation: true },
+    { transform: (body) => body + body },
+    {
+      transform: (body) =>
+        `${body}<w:p><w:r><w:t>More instructions</w:t></w:r></w:p>`,
+    },
+    { transform: (body) => body.replaceAll('wp:inline', 'wp:anchor') },
+    {
+      transform: (body) =>
+        body + defaultWordPictureSection.replace('w:w="12240"', 'w:w="7000"'),
+    },
+    {
+      transform: (body) =>
+        body +
+        defaultWordPictureSection.replace('<w:cols ', '<w:cols w:num="2" '),
+    },
+    {
+      transform: (body) =>
+        body +
+        defaultWordPictureSection.replace(
+          '<w:pgSz',
+          '<w:headerReference/><w:pgSz'
+        ),
+    },
+    { transform: (body) => body.replace('<a:xfrm>', '<a:xfrm rot="900000">') },
+    { transform: (body) => body.replace('<a:xfrm>', '<a:xfrm flipH="1">') },
+    {
+      transform: (body) =>
+        body.replace('<a:stretch>', '<a:srcRect l="30000"/><a:stretch>'),
+    },
+    { transform: (body) => body.replace('r:embed=', 'r:link=') },
+    { transform: (body) => body.replace('<wp:docPr', '<wp:docPr hidden="1"') },
+  ];
+  for (const variant of variants) {
+    const { read, events } = fixture(
+      assignmentDocxImageFixture(bytes, variant),
+      {
+        type: DOCX_TYPE,
+        delayed: true,
+      }
+    );
+    await assert.rejects(read(requested, { preview: true }), {
+      code: 'assignment-source-unreadable',
+    });
+    assert.ok(events.includes('session-closed'));
+  }
 });
 
 test('a Word attachment exposes an authored instruction link for explicit selection', async () => {

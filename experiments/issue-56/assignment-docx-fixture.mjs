@@ -18,11 +18,15 @@ const first = paragraph(
 );
 const second = paragraph('<w:t>Use local test records only.</w:t>');
 
-export const assignmentDocxFixture = (body = first + second, relationships) =>
+export const assignmentDocxFixture = (
+  body = first + second,
+  relationships,
+  { contentType = '', parts = [] } = {}
+) =>
   zipOf([
     [
       '[Content_Types].xml',
-      '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',
+      `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>${contentType}</Types>`,
     ],
     [
       '_rels/.rels',
@@ -34,6 +38,7 @@ export const assignmentDocxFixture = (body = first + second, relationships) =>
       8,
     ],
     ...(relationships ? [['word/_rels/document.xml.rels', relationships]] : []),
+    ...parts,
   ]);
 
 const fixtureHyperlink = (id, label) =>
@@ -54,5 +59,64 @@ export const assignmentDocxLinkFixture = (
   return assignmentDocxFixture(
     first + second + body,
     `<Relationships xmlns="${PACKAGE_REL_NS}">${declarations.join('')}</Relationships>`
+  );
+};
+
+const DW_NS =
+  'http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing';
+const A_NS = 'http://schemas.openxmlformats.org/drawingml/2006/main';
+const PIC_NS = 'http://schemas.openxmlformats.org/drawingml/2006/picture';
+
+const imageDrawing = (
+  label
+) => `<w:drawing xmlns:wp="${DW_NS}" xmlns:a="${A_NS}" xmlns:pic="${PIC_NS}">
+  <wp:inline distT="0" distB="0" distL="0" distR="0">
+    <wp:extent cx="4000500" cy="1809750"/>
+    <wp:effectExtent l="0" t="0" r="0" b="0"/>
+    <wp:docPr id="1" name="${label}"/>
+    <wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr>
+    <a:graphic><a:graphicData uri="${PIC_NS}"><pic:pic>
+      <pic:nvPicPr><pic:cNvPr id="0" name="${label}"/><pic:cNvPicPr/></pic:nvPicPr>
+      <pic:blipFill><a:blip r:embed="rIdImage" cstate="print"><a:extLst>
+        <a:ext uri="{28A0092B-C50C-407E-A947-70E740481C1C}"/>
+      </a:extLst></a:blip><a:stretch><a:fillRect/></a:stretch></pic:blipFill>
+      <pic:spPr>
+        <a:xfrm><a:off x="0" y="0"/><a:ext cx="4000500" cy="1809750"/></a:xfrm>
+        <a:prstGeom prst="rect"><a:avLst/></a:prstGeom>
+      </pic:spPr>
+    </pic:pic></a:graphicData></a:graphic>
+  </wp:inline>
+</w:drawing>`;
+
+export const defaultWordPictureSection = `<w:sectPr>
+  <w:pgSz w:w="12240" w:h="15840"/>
+  <w:pgMar w:top="1440" w:right="1800" w:bottom="1440" w:left="1800"
+    w:header="720" w:footer="720" w:gutter="0"/>
+  <w:cols w:space="720"/><w:docGrid w:linePitch="360"/>
+</w:sectPr>`;
+
+export const assignmentDocxImageFixture = (
+  bytes,
+  {
+    extension = 'png',
+    type = extension === 'png' ? 'image/png' : 'image/jpeg',
+    label = 'Assignment instructions',
+    mode = 'Internal',
+    target = `media/instructions.${extension}`,
+    transform = (body) => body,
+    includeImage = true,
+    duplicateImage = false,
+    duplicateRelation = false,
+  } = {}
+) => {
+  const part = [`word/media/instructions.${extension}`, bytes, 8];
+  const relation = `<Relationship Id="rIdImage" Type="${OFFICE_REL_NS}/image" TargetMode="${mode}" Target="${target}"/>`;
+  return assignmentDocxFixture(
+    transform(paragraph(imageDrawing(label))),
+    `<Relationships xmlns="${PACKAGE_REL_NS}">${relation}${duplicateRelation ? relation : ''}</Relationships>`,
+    {
+      contentType: `<Default Extension="${extension}" ContentType="${type}"/>`,
+      parts: includeImage ? (duplicateImage ? [part, part] : [part]) : [],
+    }
   );
 };

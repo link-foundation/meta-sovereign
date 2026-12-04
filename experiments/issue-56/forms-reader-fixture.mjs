@@ -113,6 +113,9 @@ const simplePages = {
   '/assignment-linked-gif': assignmentSectionHtml(
     linkedTaskSection.replace('/source-redirect', '/gif-source-redirect')
   ),
+  '/assignment-linked-word-image': assignmentSectionHtml(
+    linkedTaskSection.replace('/source-redirect', '/word-image-source-redirect')
+  ),
   '/assignment-linked-scan': assignmentSectionHtml(
     linkedTaskSection.replace('/source-redirect', '/scan-source-redirect')
   ),
@@ -144,6 +147,7 @@ const assignmentRedirects = new Map([
   ['/photo-source-redirect', '/photo-instructions.jpg'],
   ['/webp-source-redirect', '/webp-instructions.webp'],
   ['/gif-source-redirect', '/gif-instructions.gif'],
+  ['/word-image-source-redirect', '/word-image-instructions.docx'],
   ['/scan-source-redirect', '/scan-instructions.pdf'],
 ]);
 const pdf = assignmentPdfFixture();
@@ -231,7 +235,7 @@ const serveAssignmentDocument = (req, res, images) => {
     return true;
   }
   const image = images.get(req.url);
-  if (image) {
+  if (image?.bytes) {
     if (!req.headers.cookie?.includes('assignment-fixture=owner')) {
       res.writeHead(403).end('Sign in');
     } else {
@@ -242,6 +246,9 @@ const serveAssignmentDocument = (req, res, images) => {
           'cache-control': 'no-store',
           ...(image.type === 'application/pdf' && {
             'content-disposition': 'attachment; filename="instructions.pdf"',
+          }),
+          ...(image.type === DOCX_TYPE && {
+            'content-disposition': 'attachment; filename="instructions.docx"',
           }),
         })
         .end(image.bytes);
@@ -281,6 +288,7 @@ export const startFormsFixture = async () => {
       '/gif-instructions.gif',
       { type: 'image/gif', bytes: await readAssignmentGifFixture() },
     ],
+    ['/word-image-instructions.docx', { type: DOCX_TYPE, bytes: null }],
     [
       '/scan-instructions.pdf',
       { type: 'application/pdf', bytes: assignmentScanFixture(photo) },

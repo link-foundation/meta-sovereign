@@ -16,6 +16,7 @@ import {
   verifyLinkedAssignmentWebp,
   verifyLinkedAssignmentGif,
   verifyLinkedAssignmentScan,
+  verifyLinkedAssignmentWordImage,
 } from './helpers/e2e-assignment-image.mjs';
 import {
   verifyStandaloneAssignmentUi,
@@ -418,6 +419,7 @@ const formGroups = {
   'forms-assignment-source-graph': [verifyLinkedAssignmentSourceGraph],
   'forms-assignment-russian-image': [verifyLinkedRussianAssignmentImage],
   'forms-assignment-scan': [verifyLinkedAssignmentScan],
+  'forms-assignment-word-image': [verifyLinkedAssignmentWordImage],
   'forms-assignment-visual-instructions': [
     verifyLinkedAssignmentPhoto,
     verifyLinkedAssignmentWebp,

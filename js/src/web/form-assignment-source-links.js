@@ -23,6 +23,34 @@ const readableUrl = (value) => {
   }
 };
 
+const imageLabels = {
+  scan: {
+    preview: 'assignment.instructions-scan-preview',
+    transcription: 'assignment.instructions-scan-transcription',
+    used: 'assignment.instructions-scan-used',
+  },
+  word: {
+    preview: 'assignment.instructions-word-picture-preview',
+    transcription: 'assignment.instructions-word-picture-transcription',
+    used: 'assignment.instructions-word-picture-used',
+  },
+  image: {
+    preview: 'assignment.instructions-image-preview',
+    transcription: 'assignment.instructions-image-transcription',
+    used: 'assignment.instructions-image-used',
+  },
+};
+
+export const assignmentImageLabels = (image) => {
+  if (image.pdfSha256) {
+    return imageLabels.scan;
+  }
+  if (image.docxSha256) {
+    return imageLabels.word;
+  }
+  return imageLabels.image;
+};
+
 const ImageTranscription = ({
   document: { evidence, preview, suggestion },
   text,
@@ -34,7 +62,7 @@ const ImageTranscription = ({
   const t = useT();
   const id = useId();
   const languageId = `${id}-recognition-language`;
-  const scannedPdf = Boolean(evidence.image.pdfSha256);
+  const labels = assignmentImageLabels(evidence.image);
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
   const [language, setLanguage] = useState(
@@ -44,11 +72,7 @@ const ImageTranscription = ({
     el('img', {
       key: 'preview',
       src: `data:${evidence.image.type};base64,${preview}`,
-      alt: t(
-        scannedPdf
-          ? 'assignment.instructions-scan-preview'
-          : 'assignment.instructions-image-preview'
-      ),
+      alt: t(labels.preview),
       width: evidence.image.width,
       height: evidence.image.height,
       style: { maxWidth: '100%', height: 'auto', alignSelf: 'start' },
@@ -137,15 +161,7 @@ const ImageTranscription = ({
           ),
         ])
       : null,
-    el(
-      'label',
-      { key: 'label', htmlFor: id },
-      t(
-        scannedPdf
-          ? 'assignment.instructions-scan-transcription'
-          : 'assignment.instructions-image-transcription'
-      )
-    ),
+    el('label', { key: 'label', htmlFor: id }, t(labels.transcription)),
     el('textarea', {
       key: 'text',
       id,

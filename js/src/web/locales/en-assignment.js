@@ -12,7 +12,7 @@ export const enAssignment = {
   'assignment.instructions-select': 'Choose a link or enter a URL',
   'assignment.instructions-required': 'Instruction document URL',
   'assignment.instructions-hint':
-    'Open HTML, plain text, Markdown, a PDF with selectable text or a Word document with body text. Inspect a PNG, JPEG, WebP, still GIF or supported PDF scan before transcribing it.',
+    'Open HTML, plain text, Markdown, a PDF with selectable text or a Word document with body text. Inspect a PNG, JPEG, WebP, still GIF, a supported PDF scan or an embedded Word picture before transcribing it.',
   'assignment.instructions-inspect': 'Inspect instruction links',
   'assignment.instructions-inspecting': 'Inspecting instruction links…',
   'assignment.instructions-no-more-links':
@@ -56,6 +56,12 @@ export const enAssignment = {
     'Transcribe all instructions shown in the scanned PDF preview',
   'assignment.instructions-scan-used':
     'Reviewed PDF scan transcription for {title}',
+  'assignment.instructions-word-picture-preview':
+    'Embedded Word picture preview',
+  'assignment.instructions-word-picture-transcription':
+    'Transcribe all instructions shown in the Word picture',
+  'assignment.instructions-word-picture-used':
+    'Reviewed Word picture transcription for {title}',
   'assignment.target': 'GitHub owner/repository',
   'assignment.visibility': 'Repository visibility',
   'assignment.visibility.private': 'Private',

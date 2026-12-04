@@ -121,6 +121,8 @@ Partial QA02 and QA06 include [edited answer history](question-archive-revisions
 
 [Linked still GIF images](assignment-source.md#review-a-linked-still-gif) join the same exact-source owner review. Chromium, WebKit and phone-width Playwright MCP verify the preview and private draft. Node, Bun and Deno verify GIF structure, CLI and both Lino encodings. QA24 remains open.
 
+[Word documents with one embedded inline PNG or JPEG](assignment-source.md#review-a-word-document-with-one-embedded-picture) preserve the DOCX and picture hashes through owner transcription and private drafting. QA24 remains open for other layouts, authenticated providers and remaining native notification verification.
+
 [Linked single-page PDF scans](assignment-source.md#review-a-linked-single-page-pdf-scan) also preserve the original PDF hash and its captured page hash through owner transcription and the same controls. QA24 remains open.
 
 [Linked multi-page PDF scans](assignment-source.md#review-a-linked-multi-page-pdf-scan) preserve the whole reviewed preview in document order and hold drafting until the owner transcribes the instructions. QA24 still requires broader scan coverage and authenticated and native desktop acceptance.

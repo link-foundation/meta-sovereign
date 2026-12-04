@@ -107,6 +107,7 @@ for (const [message, expected] of [
           'forms-assignment',
           'forms-assignment-visual-instructions',
           'forms-assignment-scan',
+          'forms-assignment-word-image',
           'forms-assignment-linked-instructions',
         ];
     const checks = expected
@@ -327,6 +328,7 @@ test('inbox history and form inspection run in both mandatory browser lanes', ()
     'forms-assignment-source-graph',
     'forms-assignment-visual-instructions',
     'forms-assignment-scan',
+    'forms-assignment-word-image',
     'forms-assignment-linked-instructions',
   ]) {
     assert.ok(checks.includes(group));

@@ -41,17 +41,21 @@ const validDimensions = (width, height) =>
   height <= 4096 &&
   width * height <= 8_000_000;
 
+const validImageDigest = (digest) =>
+  typeof digest === 'string' && /^[a-f\d]{64}$/u.test(digest);
+
 export const assignmentImageMetadata = (image) => {
-  const { type, sha256, width, height, pdfSha256 } = image ?? {};
+  const { type, sha256, width, height, pdfSha256, docxSha256 } = image ?? {};
   if (
     !isAssignmentImageType(type) ||
-    typeof sha256 !== 'string' ||
-    !/^[a-f\d]{64}$/u.test(sha256) ||
+    !validImageDigest(sha256) ||
     !validDimensions(width, height) ||
     (pdfSha256 !== undefined &&
-      (type !== PNG_IMAGE_TYPE ||
-        typeof pdfSha256 !== 'string' ||
-        !/^[a-f\d]{64}$/u.test(pdfSha256)))
+      (type !== PNG_IMAGE_TYPE || !validImageDigest(pdfSha256))) ||
+    (docxSha256 !== undefined &&
+      (pdfSha256 !== undefined ||
+        ![PNG_IMAGE_TYPE, JPEG_IMAGE_TYPE].includes(type) ||
+        !validImageDigest(docxSha256)))
   ) {
     throw assignmentFailure(
       'source-unreadable',
@@ -64,6 +68,7 @@ export const assignmentImageMetadata = (image) => {
     width,
     height,
     ...(pdfSha256 === undefined ? {} : { pdfSha256 }),
+    ...(docxSha256 === undefined ? {} : { docxSha256 }),
   };
 };
 

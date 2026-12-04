@@ -281,8 +281,45 @@ RUN_BROWSER_E2E=1 FORMS_GROUP=forms-assignment-scan E2E_BROWSER=chromium node js
 [Evidence archive](data/assignment-multi-scan.tar.gz) ·
 [File hashes](data/assignment-multi-scan.tar.sha256.json).
 
-QA24 remains open for other scanned layouts, image-only Word sources,
-authenticated provider use and native desktop notification verification.
+QA24 remains open for other scanned layouts, authenticated provider use and native desktop notification verification.
+
+### Review a Word document with one embedded picture
+
+In the fixture, the assignment links to an authenticated DOCX download. The
+previous reader returned an unreadable-instructions error when the document
+held one picture and no body text. The regression recreates the download and
+the browser screenshot shows the refusal before the change.
+
+Choose **Inspect instruction links** to see a single inline PNG or JPEG.
+Forms leaves the draft action disabled until the owner supplies the
+transcription. The DOCX can be up to 2 MiB and the picture up to 512 KiB.
+The reader checks the package relationship, media type and image bytes.
+Pictures that are linked, floating, hidden, cropped or transformed, and
+documents with other body content, still require a readable alternative.
+The test fixture uses the inline structure from the
+[Open XML SDK picture example](https://learn.microsoft.com/en-us/office/open-xml/word/how-to-insert-a-picture-into-a-word-processing-document).
+
+The fingerprint includes the DOCX and image hashes and both URLs. Changing
+only the drawing name invalidates the transcription. Restoring the original
+document allows the draft to use the exact text. The persisted receipt keeps
+both hashes and the transcription without saving the preview bytes. The browser
+fixture records one model call, four closed source sessions, zero employer
+submissions and zero GitHub writes. Textual DOCX instruction and hyperlink
+checks still pass. The focused service, CLI and Lino checks passed on Node,
+Deno and Bun. Chromium and WebKit passed the browser regression. A separate
+Playwright session at 390 pixels verified the Word-specific field label, the
+preview dimensions, the held draft action and the final source link.
+
+```sh
+node --test --test-concurrency=1 js/tests/assignment-pdf.test.js js/tests/assignment-image-source.test.js
+RUN_BROWSER_E2E=1 FORMS_GROUP=forms-assignment-word-image E2E_BROWSER=chromium node js/tests/e2e-forms-reader-browser.mjs
+```
+
+| Before                                                                                                     | After                                                                                                                           |
+| ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| ![Forms refuses the image-only Word document](../../screenshots/issue-56-assignment-word-image-before.png) | ![Forms displays the embedded picture and the transcription field](../../screenshots/issue-56-assignment-word-image-review.png) |
+
+[Private draft with the reviewed Word source](../../screenshots/issue-56-assignment-word-image-after.png).
 
 ### Show confirmed closure during a slow refresh
 

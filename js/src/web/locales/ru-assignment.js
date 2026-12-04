@@ -17,7 +17,7 @@ export const ruAssignment = {
   'assignment.instructions-select': 'Выберите ссылку или введите URL',
   'assignment.instructions-required': 'URL документа с заданием',
   'assignment.instructions-hint':
-    'Откройте HTML, обычный текст, Markdown, PDF с выделяемым текстом или документ Word с текстом в основной части. Проверьте PNG, JPEG, WebP, статичный GIF или поддерживаемый скан PDF, прежде чем переписывать текст.',
+    'Откройте HTML, обычный текст, Markdown, PDF с выделяемым текстом или документ Word с текстом в основной части. Проверьте PNG, JPEG, WebP, статичный GIF, поддерживаемый скан PDF или встроенное изображение Word, прежде чем переписывать текст.',
   'assignment.instructions-inspect': 'Проверить ссылки на инструкции',
   'assignment.instructions-inspecting': 'Проверяем ссылки на инструкции…',
   'assignment.instructions-no-more-links': 'Других ссылок на инструкции нет.',
@@ -63,6 +63,12 @@ export const ruAssignment = {
     'Перепишите все инструкции, показанные в предпросмотре сканированного PDF',
   'assignment.instructions-scan-used':
     'Проверенная расшифровка скана PDF {title}',
+  'assignment.instructions-word-picture-preview':
+    'Предпросмотр изображения из документа Word',
+  'assignment.instructions-word-picture-transcription':
+    'Перепишите все инструкции, показанные на изображении из документа Word',
+  'assignment.instructions-word-picture-used':
+    'Проверенная расшифровка изображения из документа Word: {title}',
   'assignment.target': 'Владелец/репозиторий GitHub',
   'assignment.visibility': 'Видимость репозитория',
   'assignment.visibility.private': 'Приватный',

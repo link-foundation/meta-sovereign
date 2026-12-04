@@ -15,6 +15,8 @@ import {
 import { seedAssignmentAnswers } from '../../../experiments/issue-56/forms-assignment-fixture.mjs';
 import { readAssignmentMultiPageScanFixture } from '../../../experiments/issue-56/assignment-pdf-fixture.mjs';
 
+import { assignmentDocxImageFixture } from '../../../experiments/issue-56/assignment-docx-fixture.mjs';
+
 const before = process.env.FORMS_ASSIGNMENT_IMAGE_SCREENSHOTS === 'before';
 const screenshots = process.env.FORMS_ASSIGNMENT_IMAGE_SCREENSHOTS === 'after';
 const capture = async (page, locator, format, state) => {
@@ -201,8 +203,22 @@ const images = {
       ]);
     },
   },
+  'word-image': {
+    type: 'image/png',
+    extension: 'docx',
+    hashField: 'docxSha256',
+    label: 'Reviewed Word picture transcription',
+    read: async () =>
+      assignmentDocxImageFixture(await readAssignmentImageFixture()),
+    replacement: async () =>
+      assignmentDocxImageFixture(await readAssignmentImageFixture(), {
+        label: 'Updated drawing name',
+      }),
+  },
   scan: {
     type: 'image/png',
+    hashField: 'pdfSha256',
+    label: 'Reviewed PDF scan transcription',
     extension: 'pdf',
     read: readAssignmentMultiPageScanFixture,
     replacement: async () => {
@@ -225,7 +241,7 @@ const verifyImage = async (
         ? `${assignmentImageText}\n${assignmentSecondScanText}`
         : assignmentImageText;
   const path = `/${format}-instructions.${image.extension}`;
-  if (format === 'scan') {
+  if (image.hashField) {
     fixture.setAssignmentImage(await image.read(), path);
   }
   const url = new URL(`/assignment-linked-${format}`, fixture.url).href;
@@ -271,18 +287,17 @@ const verifyImage = async (
     }
     const result = await click(page, inspect, 'sources');
     const { evidence, preview } = result.documents[0];
-    const pdfSha256 =
-      format === 'scan'
-        ? createHash('sha256')
-            .update(await image.read())
-            .digest('hex')
-        : undefined;
+    const containerDigest = image.hashField
+      ? createHash('sha256')
+          .update(await image.read())
+          .digest('hex')
+      : undefined;
     assert(
       result.ok &&
         evidence.requestedUrl === sourceUrl &&
         evidence.url === resolved &&
         evidence.image.type === image.type &&
-        evidence.image.pdfSha256 === pdfSha256,
+        evidence.image[image.hashField] === containerDigest,
       'exact redirect evidence'
     );
     const review = control.locator('[data-assignment-image-review]');
@@ -340,7 +355,7 @@ const verifyImage = async (
       accepted.ok &&
         saved.scope === 'reviewed-image-text' &&
         saved.image.sha256 === evidence.image.sha256 &&
-        saved.image.pdfSha256 === pdfSha256,
+        saved.image[image.hashField] === containerDigest,
       'draft is bound to the reviewed image'
     );
     const link = control.locator('[data-assignment-source-evidence] a');
@@ -349,12 +364,10 @@ const verifyImage = async (
       (await link.getAttribute('href')) === resolved,
       'review preserves the resolved image URL'
     );
-    if (format === 'scan') {
+    if (image.label) {
       assert(
-        (await link.textContent()).startsWith(
-          'Reviewed PDF scan transcription'
-        ),
-        'draft displays the reviewed scanned PDF source'
+        (await link.textContent()).startsWith(image.label),
+        'draft displays the reviewed document type'
       );
     }
     assert(
@@ -423,3 +436,6 @@ export const verifyLinkedAssignmentGif = (context) =>
   verifyImage(context, 'gif');
 export const verifyLinkedAssignmentScan = (context) =>
   verifyImage(context, 'scan');
+
+export const verifyLinkedAssignmentWordImage = (context) =>
+  verifyImage(context, 'word-image');

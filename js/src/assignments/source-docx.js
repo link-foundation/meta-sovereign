@@ -1,8 +1,11 @@
+import { createHash } from 'node:crypto';
 import { DOMParser } from '@xmldom/xmldom';
 import { readZipEntries } from '../sources/auto-import/archive.js';
 import { assignmentSectionPatterns } from '../forms/assignment-recognition.js';
 import { MAX_ASSIGNMENT_INSTRUCTION_LINKS } from './source-links.js';
 import { assignmentSourceUrl } from './validation.js';
+import { wordPictureRelationship } from './source-docx-picture.js';
+import { ASSIGNMENT_IMAGE_LIMITS } from './source-image.js';
 
 export const DOCX_ATTACHMENT_TYPE =
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
@@ -97,6 +100,7 @@ const verifyDocumentType = (entries) => {
   ) {
     unreadable();
   }
+  return root;
 };
 
 const BODY_ELEMENTS = {
@@ -188,7 +192,7 @@ const wordBody = (body, namespace, relationshipNamespace) => {
   return { text: parts.join('').trim(), links };
 };
 
-const externalLinks = (entries, relationships) => {
+const documentRelationships = (entries) => {
   const xml = xmlPart(entries, 'word/_rels/document.xml.rels', 16 * 1024);
   if (xml.namespaceURI !== RELATIONSHIPS || xml.localName !== 'Relationships') {
     unreadable();
@@ -206,6 +210,11 @@ const externalLinks = (entries, relationships) => {
     }
     byId.set(id, link);
   }
+  return byId;
+};
+
+const externalLinks = (entries, relationships) => {
+  const byId = documentRelationships(entries);
   return (id) => {
     const link = byId.get(id);
     const target = link?.getAttribute('Target');
@@ -220,14 +229,58 @@ const externalLinks = (entries, relationships) => {
   };
 };
 
-/** Read body text and literal instruction links without fetching their targets. */
+const pictureTypes = {
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+};
+
+const embeddedPicture = (entries, declarations, relationshipNamespace, id) => {
+  const relation = documentRelationships(entries).get(id);
+  const target = relation?.getAttribute('Target');
+  const match = /^media\/[a-z0-9_-]+\.(png|jpe?g)$/iu.exec(target);
+  if (
+    relation?.getAttribute('Type') !== `${relationshipNamespace}/image` ||
+    ![null, '', 'Internal'].includes(relation.getAttribute('TargetMode')) ||
+    !match
+  ) {
+    unreadable();
+  }
+  const extension = match[1].toLowerCase();
+  const type = pictureTypes[extension];
+  const name = `word/${target}`;
+  const types = childrenOf(declarations).filter(
+    (part) => part.namespaceURI === CONTENT_TYPES
+  );
+  const overrides = types.filter(
+    (part) => part.getAttribute('PartName') === `/${name}`
+  );
+  const defaults = types.filter(
+    (part) => part.getAttribute('Extension')?.toLowerCase() === extension
+  );
+  const effective = overrides.length ? overrides : defaults;
+  const [declaration] = effective;
+  const [entry, ...duplicates] = entries.filter((item) => item.name === name);
+  if (
+    effective.length !== 1 ||
+    declaration.localName !== (overrides.length ? 'Override' : 'Default') ||
+    declaration.getAttribute('ContentType') !== type ||
+    !entry ||
+    duplicates.length
+  ) {
+    unreadable();
+  }
+  return { bytes: entry.read(ASSIGNMENT_IMAGE_LIMITS[type]), type };
+};
+
+/** Read supported body content without fetching relationship targets. */
 export const parseAssignmentDocx = (data, documentUrl) => {
   if (data.byteLength > DOCX_ATTACHMENT_LIMIT) {
     unreadable();
   }
   const entries = readZipEntries(Buffer.from(data), { maxEntries: 128 });
   verifyMainPart(entries);
-  verifyDocumentType(entries);
+  const declarations = verifyDocumentType(entries);
   const root = xmlPart(entries, DOCUMENT_PART, DOCUMENT_XML_LIMIT);
   const { namespaceURI: namespace } = root;
   const relationshipNamespace = WORD_RELATIONSHIPS.get(namespace);
@@ -239,6 +292,23 @@ export const parseAssignmentDocx = (data, documentUrl) => {
     remaining.length
   ) {
     unreadable();
+  }
+  const pictureId = wordPictureRelationship(
+    body,
+    namespace,
+    relationshipNamespace
+  );
+  if (pictureId) {
+    const picture = embeddedPicture(
+      entries,
+      declarations,
+      relationshipNamespace,
+      pictureId
+    );
+    return {
+      ...picture,
+      docxSha256: createHash('sha256').update(data).digest('hex'),
+    };
   }
   const { text, links } = wordBody(body, namespace, relationshipNamespace);
   if (!links.length) {

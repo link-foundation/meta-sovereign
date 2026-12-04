@@ -300,6 +300,7 @@
     "test:e2e:forms-assignment-source-graph": "node js/tests/e2e-forms-reader-browser.mjs",
     "test:e2e:forms-assignment-visual-instructions": "node js/tests/e2e-forms-reader-browser.mjs",
     "test:e2e:forms-assignment-scan": "node js/tests/e2e-forms-reader-browser.mjs",
+    "test:e2e:forms-assignment-word-image": "node js/tests/e2e-forms-reader-browser.mjs",
     "test:e2e:forms-assignment-russian-image": "node js/tests/e2e-forms-reader-browser.mjs",
     "test:e2e:forms-assignment-linked-instructions": "node js/tests/e2e-forms-reader-browser.mjs",
     "test:e2e:forms-reader:webkit": "E2E_BROWSER=webkit node js/tests/e2e-forms-reader-browser.mjs",

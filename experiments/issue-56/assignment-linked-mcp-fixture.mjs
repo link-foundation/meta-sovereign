@@ -14,6 +14,11 @@ import {
 import { seedAssignmentAnswers } from './forms-assignment-fixture.mjs';
 import { seedFormAnswers } from './forms-plan-fixture.mjs';
 import { startFormsFixture } from './forms-reader-fixture.mjs';
+import {
+  assignmentDocxImageFixture,
+  defaultWordPictureSection,
+} from './assignment-docx-fixture.mjs';
+import { readAssignmentImageFixture } from './assignment-image-fixture.mjs';
 import { readAssignmentMultiPageScanFixture } from './assignment-pdf-fixture.mjs';
 
 const store = createMemoryStore();
@@ -23,6 +28,7 @@ const publication = await assignmentPublisherFixture();
 const fixture = await startFormsFixture();
 const chat = process.env.FORMS_ASSIGNMENT_CHAT_ONLY === '1';
 const graph = process.env.FORMS_ASSIGNMENT_GRAPH_ONLY === '1';
+const wordImage = process.env.FORMS_ASSIGNMENT_WORD_IMAGE_ONLY === '1';
 const scanPages = process.env.FORMS_ASSIGNMENT_SCAN_PAGES_ONLY === '1';
 const chatFormUrl = new URL('/assignment-chat-link', fixture.url).href;
 const vacancyReads = [];
@@ -36,6 +42,14 @@ try {
     fixture.setAssignmentImage(
       await readAssignmentMultiPageScanFixture(),
       '/scan-instructions.pdf'
+    );
+  }
+  if (wordImage) {
+    fixture.setAssignmentImage(
+      assignmentDocxImageFixture(await readAssignmentImageFixture(), {
+        transform: (body) => body + defaultWordPictureSection,
+      }),
+      '/word-image-instructions.docx'
     );
   }
   browser = await chromium.launch({
@@ -121,6 +135,7 @@ try {
         'attachment',
         'docx-links',
         'docx',
+        'word-image',
         'image',
         'russian-image',
         'photo',

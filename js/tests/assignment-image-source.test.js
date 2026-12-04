@@ -29,6 +29,7 @@ import {
   readAssignmentRussianImageFixture,
   readAssignmentWebpFixture,
 } from '../../experiments/issue-56/assignment-image-fixture.mjs';
+import { assignmentDocxImageFixture } from '../../experiments/issue-56/assignment-docx-fixture.mjs';
 import { assignmentScanFixture } from '../../experiments/issue-56/assignment-pdf-fixture.mjs';
 
 const sourceUrl = 'https://instructions.example.test/assignment';
@@ -614,6 +615,17 @@ verifyTranscriptionProtocols('PDF scan', {
     ...capture.image,
     pdfSha256: createHash('sha256')
       .update(assignmentScanFixture(await readAssignmentPhotoFixture()))
+      .digest('hex'),
+  },
+});
+
+verifyTranscriptionProtocols('Word picture', {
+  ...capture,
+  url: 'https://instructions.example.test/instructions.docx',
+  image: {
+    ...capture.image,
+    docxSha256: createHash('sha256')
+      .update(assignmentDocxImageFixture(png))
       .digest('hex'),
   },
 });

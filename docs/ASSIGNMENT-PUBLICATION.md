@@ -42,7 +42,13 @@ A bare name resolves the authenticated owner, or accepts `--owner`. Private visi
 
 `--from=<form-url>` is an alias for `--url`. A local file or piped `--from=-` accepts UTF-8 instructions up to 30,000 characters. An instruction `--source` used alone selects a standalone document. A `--source` used with a form records the linked document alongside the form instructions.
 
-For a linked PNG, JPEG, WebP, still GIF or supported PDF scan, run `test-assignment --inspect-source=<instruction-url>` first. The inspection returns private JSON with the captured preview as base64 in `documents[].preview` and the matching `evidence.requestedUrl` and `evidence.fingerprint`. A scan receipt binds both the original PDF and its page preview. Review the preview and use those two values in a local Lino file with your transcription. Keep the receipt and transcription file private.
+For a linked PNG, JPEG, WebP, still GIF, supported PDF scan or supported Word picture, run
+`test-assignment --inspect-source=<instruction-url>` first. The inspection returns private JSON with the
+captured preview as base64 in `documents[].preview` and the matching `evidence.requestedUrl` and
+`evidence.fingerprint`. PDF and Word receipts bind the original document and the image preview.
+A Word picture must be a single embedded PNG or JPEG displayed inline in an otherwise empty DOCX body.
+Review the preview and use the URL and fingerprint in a local Lino file with your transcription.
+Keep the receipt and transcription file private.
 
 Repeat the inspection with `--recognize=<image-fingerprint>` to suggest a transcription. English is the default. Add `--recognition-language=rus` for Russian. The Lino Sources operation accepts `recognitionLanguage` and returns the selected language and text in `documents[].suggestion` for that capture. In Forms, choose **Text language**, then **Suggest transcription** and **Copy suggestion for review** to copy it into an empty review field. Check the editable transcription against the preview before drafting. Manual entry remains available for other languages and images above one million pixels.
 

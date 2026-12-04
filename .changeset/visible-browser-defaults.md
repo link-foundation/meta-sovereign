@@ -25,6 +25,10 @@ from both native exports after an explicitly observed owner Save. Keep the
 dedicated CV editor separate from Jobs browsing. The server can opt in to
 periodic local evidence checks for one exact slot (issue #56, HH19 and HH20).
 
+Review a linked Word document containing one inline PNG or JPEG. Bind the
+approved transcription to both the Word document and its embedded picture
+(issue #56, QA24).
+
 Hold new standalone CV alias edits while a reviewed workplace request waits
 for an exact owner Save in the same browser slot (issue #56, HH19 and HH20).
 

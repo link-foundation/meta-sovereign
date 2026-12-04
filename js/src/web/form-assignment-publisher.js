@@ -6,23 +6,22 @@ import {
   PDF_ASSIGNMENT_SCOPE,
   PROVIDED_ASSIGNMENT_SCOPE,
 } from '../assignments/source.js';
-import {
-  REVIEWABLE_IMAGE_SCOPE,
-  REVIEWED_IMAGE_SCOPE,
-} from '../assignments/source-image.js';
+import { REVIEWABLE_IMAGE_SCOPE } from '../assignments/source-image.js';
 import { assignmentDraftRefusalKey } from './form-assignment-publisher-api.js';
-import { AssignmentSourceLinks } from './form-assignment-source-links.js';
+import {
+  assignmentImageLabels,
+  AssignmentSourceLinks,
+} from './form-assignment-source-links.js';
 const el = React.createElement;
 const sourceLabels = {
   [DOCX_ASSIGNMENT_SCOPE]: 'assignment.instructions-docx-used',
   [PDF_ASSIGNMENT_SCOPE]: 'assignment.instructions-pdf-used',
-  [REVIEWED_IMAGE_SCOPE]: 'assignment.instructions-image-used',
 };
 
 const SourceEvidence = ({ evidence }) => {
   const t = useT();
-  const label = evidence.image?.pdfSha256
-    ? 'assignment.instructions-scan-used'
+  const label = evidence.image
+    ? assignmentImageLabels(evidence.image).used
     : (sourceLabels[evidence.scope] ?? 'assignment.instructions-used');
   return el('p', { 'data-assignment-source-evidence': '' }, [
     evidence.scope === PROVIDED_ASSIGNMENT_SCOPE
