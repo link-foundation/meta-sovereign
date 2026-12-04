@@ -1,3 +1,9 @@
+### December 4 foreground paired export recovery (HH19)
+
+- [x] Reproduce the foreground receipt refusal with a newly constructed controller in both Lino encodings.
+- [x] Recover a known export ID from its durable, application-scoped receipt. Check that foreign Stop requests leave the original export running. [Commands and verification](cv-prepare-observation.md#run-the-same-review-from-the-foreground-cli)
+- [ ] Verify on the exact hosted revision and continue the automatic paired refresh and authenticated provider verification.
+
 ### December 4 application draft retries (HH19 and HH20)
 
 - [x] Reproduce the changed fingerprint in both Lino encodings and the cleared checkbox at phone width.

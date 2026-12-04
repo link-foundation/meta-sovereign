@@ -10,6 +10,8 @@ import { jobsFailure } from './options.js';
 import { technologyFailure } from './technology-catalog.js';
 
 const jobId = (id) => `jobs-resume-request:${resumeExportRequestId(id)}`;
+const applicationExportConflict = () =>
+  jobsFailure('export-conflict', 'Use an export from this application.');
 const validTotals = (raw) =>
   !(
     (raw.total !== null &&
@@ -131,8 +133,37 @@ export const createResumeExportControl = ({
     tail = next.catch(() => {});
     return next;
   };
-  const status = async ({ requestId }) => {
-    const raw = await store.get(jobId(requestId));
+  const loadRequest = async (requestId, expectedApplication) => {
+    const id = jobId(requestId);
+    const raw = await store.get(id);
+    if (!expectedApplication) {
+      return raw;
+    }
+    if (
+      raw?.version !== 1 ||
+      raw.id !== id ||
+      typeof raw.signature !== 'string'
+    ) {
+      throw applicationExportConflict();
+    }
+    const options = resumeExportOptions(JSON.parse(raw.signature));
+    if (
+      !options.applicationPreparation ||
+      options.browserSlot !== expectedApplication.browserSlot
+    ) {
+      throw applicationExportConflict();
+    }
+    const saved = await openApplicationEditor.scope(options);
+    if (
+      saved.applicationRequestId !== expectedApplication.applicationRequestId ||
+      saved.applicationUrl !== expectedApplication.applicationUrl
+    ) {
+      throw applicationExportConflict();
+    }
+    return raw;
+  };
+  const status = async ({ requestId }, application) => {
+    const raw = await loadRequest(requestId, application);
     if (raw?.version !== 1 || raw.id !== jobId(requestId)) {
       throw jobsFailure(
         'export-missing',
@@ -321,9 +352,11 @@ export const createResumeExportControl = ({
       }
       return scope;
     },
-    cancel: (input) =>
+    cancel: (input, application) =>
       enqueue(async () => {
         const requestId = resumeExportRequestId(input.requestId);
+        const scopedRequest =
+          application && (await loadRequest(requestId, application));
         if (current?.requestId === requestId) {
           const owned = current;
           owned.controller.abort();
@@ -331,7 +364,7 @@ export const createResumeExportControl = ({
           return status({ requestId });
         }
         const id = jobId(requestId);
-        if (await store.get(id)) {
+        if (scopedRequest || (await store.get(id))) {
           if (uncertain.has(requestId)) {
             await store.flush?.();
             uncertain.delete(requestId);

@@ -151,9 +151,9 @@ for (const batch of [false, true]) {
           await delay(20);
         }
         assert(last().preparation.providerSaved);
-        yield `cv-export-pair ${preparation.requestId}`;
-        const exportId = last().requestId;
-        assert(exportId);
+        const exportId = 'application-cv-pair';
+        yield `cv-export-pair ${preparation.requestId} ${exportId}`;
+        assert.equal(last().requestId, exportId);
         yield 'cv-export-stop unrelated';
         assert.equal(last().code, 'jobs-export-conflict');
         for (let attempt = 0; attempt < 30; attempt++) {

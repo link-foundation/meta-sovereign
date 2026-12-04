@@ -9,6 +9,7 @@ import { createVacancyService } from '../src/jobs/service.js';
 import { decodeWire, LINO_BINARY, LINO_TEXT } from '../src/transport/lino.js';
 import { wirePost, withRoutes } from './helpers/vacancy-routes.mjs';
 import { createVacancyCommands } from '../src/cli/vacancy-commands.js';
+import { applicationCvControl } from '../src/cli/application-cv-command.js';
 import {
   applicationFixture,
   applicationInput,
@@ -19,6 +20,21 @@ import { withApplicationRouteFixture } from './helpers/application-controls.mjs'
 import { gate } from '../../experiments/issue-56/vacancy-fixture.mjs';
 
 const savedAt = '2026-11-13T00:00:00.000Z';
+
+const verifyForeignExportRefusals = async (control, requestId, opened) => {
+  for (const foreign of [
+    { ...opened, requestId: 'another-application' },
+    { ...opened, url: 'https://hh.ru/vacancy/9999' },
+    { ...opened, browserSlot: 'another-slot' },
+  ]) {
+    await assert.rejects(
+      async () => control(`cv-export-stop ${requestId}`, foreign),
+      {
+        code: 'jobs-export-conflict',
+      }
+    );
+  }
+};
 
 const recordSave = async (fixture, source, browserSlot = 'jobs') => {
   await fixture.store.put({
@@ -180,7 +196,24 @@ for (const [type, inBatch] of [
           let job = await wirePost(base, 'resume-export', input, type);
           assert.equal(job.status, 200);
           await loginPhase.promise;
+          const reopened = createVacancyService(application.serviceOptions);
+          t.after(() => reopened.stop());
+          const resumeCvPrompt = applicationCvControl(reopened);
           try {
+            await verifyForeignExportRefusals(
+              resumeCvPrompt,
+              input.requestId,
+              opened
+            );
+            assert.equal(
+              (
+                await resumeCvPrompt(
+                  `cv-export-status ${input.requestId}`,
+                  opened
+                )
+              ).state,
+              'interrupted'
+            );
             const waiting = await wirePost(base, 'resume-export', input, type);
             assert.equal(waiting.value.state, 'running');
             assert.equal(waiting.value.waitingForLogin, true);
@@ -207,6 +240,15 @@ for (const [type, inBatch] of [
             job = await wirePost(base, 'resume-export', input, type);
           }
           assert.equal(job.value.state, 'completed');
+          assert.deepEqual(
+            await resumeCvPrompt(`cv-export-status ${input.requestId}`, opened),
+            job.value
+          );
+          assert.deepEqual(
+            await resumeCvPrompt(`cv-export-stop ${input.requestId}`, opened),
+            job.value
+          );
+          assert.equal(reads, 1);
           assert.equal(job.value.waitingForLogin, undefined);
           assert.equal(job.value.reviewRefresh.state, 'rebuilt');
           assert.equal(

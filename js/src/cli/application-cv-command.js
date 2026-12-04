@@ -12,7 +12,7 @@ export const APPLICATION_CV_COMMANDS = [
   'cv-observe-existing <review-fingerprint> <change-id> [record-id]',
   'cv-status <preparation-id>',
   'cv-stop <preparation-id>',
-  'cv-export-pair <preparation-id>',
+  'cv-export-pair <preparation-id> [export-id]',
   'cv-export-status <export-id>',
   'cv-export-stop <export-id>',
   'cv-approve <export-id> <change-id>[,<change-id>...]',
@@ -46,7 +46,6 @@ const applicableChanges = ({ review, refreshAfter }, receipt) => {
 
 /** Reuse the service and its owned application while the prompt remains open. */
 export const applicationCvControl = (service) => {
-  const exports = new Map();
   const readReview = (receipt) =>
     service['technology-review-stored']({ browserSlot: receipt.browserSlot });
   const prepare = (
@@ -82,18 +81,11 @@ export const applicationCvControl = (service) => {
     }
     return result;
   };
-  const exportOperation = (operation, requestId, receipt) => {
-    const scope = exports.get(requestId);
-    if (
-      !scope ||
-      scope.applicationRequestId !== receipt.requestId ||
-      scope.applicationUrl !== receipt.url ||
-      scope.browserSlot !== receipt.browserSlot
-    ) {
-      throw exportConflict();
-    }
-    return service[`resume-export-${operation}`]({ requestId });
-  };
+  const exportOperation = (operation, requestId, receipt) =>
+    service[`resume-export-${operation}`](
+      { requestId },
+      applicationScope(receipt)
+    );
   const handlers = {
     'cv-review': [
       0,
@@ -154,8 +146,8 @@ export const applicationCvControl = (service) => {
     ],
     'cv-export-pair': [
       1,
-      1,
-      async ([applicationPreparation], receipt) => {
+      2,
+      async ([applicationPreparation, requestId = randomUUID()], receipt) => {
         const { preparation } = await preparationStatus(
           applicationPreparation,
           receipt
@@ -168,8 +160,7 @@ export const applicationCvControl = (service) => {
         ) {
           throw exportConflict();
         }
-        const requestId = randomUUID();
-        const job = await service['resume-export']({
+        return service['resume-export']({
           requestId,
           browserSlot: receipt.browserSlot,
           applicationPreparation,
@@ -177,8 +168,6 @@ export const applicationCvControl = (service) => {
           resumes: review.sources.map(({ identity }) => identity.hash),
           formats: ['html'],
         });
-        exports.set(requestId, applicationScope(receipt));
-        return job;
       },
     ],
     'cv-export-status': [
