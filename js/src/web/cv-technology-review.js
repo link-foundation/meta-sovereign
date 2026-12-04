@@ -33,19 +33,25 @@ const useReviewEvidence = (check, browserSlot, fingerprint) => {
       globalThis.clearTimeout(timer);
       pending = true;
       try {
-        const state = await check({ browserSlot, fingerprint });
+        const { state, refreshAfter } = await check({
+          browserSlot,
+          fingerprint,
+        });
         if (active) {
           done = state !== 'current';
           setResult((previous) =>
             previous?.state === state &&
+            previous.refreshAfter === refreshAfter &&
             previous.browserSlot === browserSlot &&
             previous.fingerprint === fingerprint
               ? previous
-              : { browserSlot, fingerprint, state }
+              : { browserSlot, fingerprint, state, refreshAfter }
           );
         }
       } catch {
-        // The server still rechecks evidence at approval. Retry only the read.
+        if (active) {
+          setResult(null);
+        }
       } finally {
         pending = false;
         if (active && !done) {
@@ -64,13 +70,16 @@ const useReviewEvidence = (check, browserSlot, fingerprint) => {
   }, [check, browserSlot, fingerprint]);
   return result?.browserSlot === browserSlot &&
     result?.fingerprint === fingerprint
-    ? result.state
+    ? result
     : null;
 };
 
-const selectableExports = ({ cvTechnology: review, resumeExports, values }) => {
-  const refreshAfter = Date.parse(review.refreshAfter);
-  const needsRefresh = Boolean(review.refreshAfter);
+const selectableExports = (
+  { cvTechnology: review, resumeExports, values },
+  refresh
+) => {
+  const refreshAfter = Date.parse(refresh);
+  const needsRefresh = Boolean(refresh);
   const pair = review.review?.sources;
   const exports = (resumeExports?.exports ?? []).filter(
     (item) =>
@@ -119,20 +128,9 @@ export const CvTechnologyReview = ({ state, t }) => {
     !application.testMode &&
     application.collectVacancies &&
     application.resumeAliases?.state === 'review';
-  const { exports, chosen, pair, needsRefresh, showRefresh } =
-    selectableExports(state);
   const applicationScope = canEditDuringApplication
     ? { url: application.url, requestId: application.requestId }
     : undefined;
-  const original = application?.resumeAliases?.resume;
-  const canDraft =
-    applicationScope &&
-    state.technology.catalog?.revision ===
-      application.resumeAliases.catalogRevision &&
-    chosen.some(
-      (item) =>
-        item?.hash === original?.hash && item?.exportId === original?.exportId
-    );
   const exportJob = state.resumeExports?.job;
   const refreshResult = exportJob?.reviewRefresh;
   const replanned = Boolean(
@@ -154,10 +152,6 @@ export const CvTechnologyReview = ({ state, t }) => {
       (saved.refreshExportId &&
         saved.refreshExportId === exportJob?.requestId));
   const queuedExport = (scopedSave || standaloneSave) && saved.refreshExport;
-  const showRefreshResult =
-    refreshResult?.state === 'rebuilt'
-      ? replanned || refreshResult.fingerprint === review.review?.fingerprint
-      : refreshResult && needsRefresh;
   const applicationExport =
     canEditDuringApplication &&
     (!pausedBatch || scopedSave) &&
@@ -170,13 +164,37 @@ export const CvTechnologyReview = ({ state, t }) => {
   const reviewer = review.review?.application;
   const scopedReview = Boolean(reviewer || review.review?.applicationExport);
   const standalone = review.review && !scopedReview;
-  const evidence = useReviewEvidence(
+  const evidenceResult = useReviewEvidence(
     review.checkEvidence,
     state.values.browserSlot,
-    (standalone || applicationExport) && !needsRefresh
+    (standalone ||
+      applicationExport ||
+      (review.review?.report.complete &&
+        applicationScope &&
+        sameCvReviewApplication(reviewer, applicationScope))) &&
+      !review.refreshAfter
       ? review.review.fingerprint
       : undefined
   );
+  const evidence = evidenceResult?.state ?? null;
+  const { exports, chosen, pair, needsRefresh, showRefresh } =
+    selectableExports(
+      state,
+      review.refreshAfter ?? evidenceResult?.refreshAfter
+    );
+  const showRefreshResult =
+    refreshResult?.state === 'rebuilt'
+      ? replanned || refreshResult.fingerprint === review.review?.fingerprint
+      : refreshResult && needsRefresh;
+  const original = application?.resumeAliases?.resume;
+  const canDraft =
+    applicationScope &&
+    state.technology.catalog?.revision ===
+      application.resumeAliases.catalogRevision &&
+    chosen.some(
+      (item) =>
+        item?.hash === original?.hash && item?.exportId === original?.exportId
+    );
   const heldByEvidence = evidence !== null && evidence !== 'current';
   const exporting = state.resumeExports?.job?.state === 'running';
   const approvalScope = reviewer
@@ -213,7 +231,7 @@ export const CvTechnologyReview = ({ state, t }) => {
     [
       el('h3', { key: 'title' }, t('cvTechnology.title')),
       el('p', { key: 'hint', className: 'meta' }, t('cvTechnology.hint')),
-      heldByEvidence
+      heldByEvidence && !needsRefresh
         ? el(
             'p',
             {
@@ -339,7 +357,8 @@ export const CvTechnologyReview = ({ state, t }) => {
               t('cvTechnology.refreshRebuild')
             )
           : null,
-        applicationExport || (standalone && evidence === 'stale')
+        !needsRefresh &&
+        (applicationExport || (standalone && evidence === 'stale'))
           ? el(
               'button',
               {
@@ -392,6 +411,12 @@ export const CvTechnologyReview = ({ state, t }) => {
             state: review,
             catalog: state.technology.catalog,
             approvalScope,
+            coverageCurrent:
+              evidence === 'current' &&
+              !needsRefresh &&
+              !state.technology.dirty &&
+              review.review.catalog.revision ===
+                state.technology.catalog?.revision,
             idle:
               ((idle && !scopedReview) || Boolean(approvalScope)) &&
               !needsRefresh &&

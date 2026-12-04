@@ -1,3 +1,9 @@
+### December 4 CV coverage after a verified Save (HH19 and HH20)
+
+- [x] Reproduce the stale completion claim beside the request for fresh bilingual exports.
+- [x] Verify that the open review and a reload require fresh exports while keeping the historical coverage available. Exercise the exact pair and a foreign slot in the service tests. [Case and screenshots](cv-technologies.md#verify-current-coverage-after-a-native-save)
+- [ ] Verify on the exact hosted revision and complete authenticated HeadHunter coverage.
+
 ### December 4 standalone paired refresh after an owner Save (HH19 and HH20)
 
 - [x] Reproduce the missing standalone refresh control and service refusal.

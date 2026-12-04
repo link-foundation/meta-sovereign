@@ -1489,3 +1489,6 @@ Verify native Save in an already-open queued HeadHunter draft when the current r
 Prepare the oldest pending workplace request in its browser slot and wait for the previous editor to release after verified Save. Replay the same ordered request without advancing twice.
 
 Keep the verified HeadHunter Save receipt when releasing the native observer fails.
+
+Require current export evidence before CV Sync reports completed bilingual
+technology coverage. Prompt for fresh exports after a verified HeadHunter Save.

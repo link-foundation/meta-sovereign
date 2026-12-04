@@ -1,5 +1,5 @@
 import { mkdir, writeFile } from 'node:fs/promises';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { technologyFixture } from './technology-fixture.mjs';
 import {
@@ -99,4 +99,38 @@ export const cvTechnologyFixture = async ({
       exports: receipts.map(({ exportId, hash }) => ({ exportId, hash })),
     },
   };
+};
+
+export const completeCvTechnologyFixture = () =>
+  cvTechnologyFixture({
+    sourceCv: (language) => ({
+      ...bilingualTechnologyCv(language),
+      about:
+        language === 'ru'
+          ? 'Пишу полезные сервисы.'
+          : 'I build useful services.',
+      jobs: [],
+      skills: [],
+    }),
+  });
+
+export const recordCoverageFixtureSave = async (store, review) => {
+  const [{ identity, cv }] = review.sources;
+  await store.put({
+    id: 'jobs-cv-snapshots:jobs',
+    version: 1,
+    browserSlot: 'jobs',
+    snapshots: [
+      {
+        hash: identity.hash,
+        sha256: identity.sha256,
+        cv,
+        savedAt: new Date(
+          Date.parse(identity.capturedAt) + 60_000
+        ).toISOString(),
+        attemptId: randomUUID(),
+        evidence: 'verified-owner-save-native-export',
+      },
+    ],
+  });
 };

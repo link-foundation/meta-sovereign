@@ -60,6 +60,37 @@ const recordSave = async (fixture, source, browserSlot = 'jobs') => {
   });
 };
 
+test('paired evidence reports the exact newer verified Save without replacing its reviewed exports', async (t) => {
+  const f = await cvPrepareFixture();
+  t.after(f.close);
+  const service = createVacancyService({
+    store: f.store,
+    artifactRoot: f.artifactRoot,
+  });
+  t.after(() => service.stop());
+  const { fingerprint, sources } = f.review;
+  const query = { browserSlot: 'jobs', fingerprint };
+  assert.deepEqual(await service['technology-review-evidence'](query), {
+    fingerprint,
+    state: 'current',
+  });
+  await recordSave(f, sources[0], 'another-slot');
+  assert.equal(
+    (await service['technology-review-evidence'](query)).state,
+    'current'
+  );
+  await recordSave(f, sources[0]);
+  assert.deepEqual(await service['technology-review-evidence'](query), {
+    fingerprint,
+    state: 'stale',
+    refreshAfter: savedAt,
+  });
+  assert.equal(
+    (await service['technology-review-stored'](query)).review.fingerprint,
+    fingerprint
+  );
+});
+
 const standaloneSaveRefreshFixture = async (
   t,
   { openEditor, beforeExport } = {}
@@ -819,8 +850,13 @@ for (const [type, inBatch] of [
             opened.requestId
           );
           const fingerprint = job.value.reviewRefresh.fingerprint;
-          const checkEvidence = (fingerprint, browserSlot = 'jobs') =>
-            api.vacancyCvTechnologyReviewEvidence({ browserSlot, fingerprint });
+          const checkEvidence = async (fingerprint, browserSlot = 'jobs') =>
+            (
+              await api.vacancyCvTechnologyReviewEvidence({
+                browserSlot,
+                fingerprint,
+              })
+            ).state;
           assert.equal(await checkEvidence(fingerprint), 'current');
           await assert.rejects(
             resumeCvPrompt(`cv-evidence other-export ${fingerprint}`, opened),
@@ -836,6 +872,7 @@ for (const [type, inBatch] of [
             selected,
             applicationExport: job.value.requestId,
           };
+
           for (const invalid of [
             { ...originalScope, applicationExport: 'other-export' },
             { ...originalScope, fingerprint: f.review.fingerprint },

@@ -218,6 +218,16 @@ const auditEvidence = async ({
   if (!active() || evidence.state === 'superseded') {
     return;
   }
+  if (evidence.refreshAfter) {
+    await recoverSavedAlias({
+      service,
+      review,
+      browserSlot,
+      active,
+      prepareAliases,
+    });
+    return;
+  }
   const hold = await holdAliasReview({
     service,
     browserSlot,

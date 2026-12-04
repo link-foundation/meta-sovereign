@@ -269,6 +269,14 @@ export const createCvTechnologyService = ({
       ) {
         return { fingerprint, state: 'superseded' };
       }
+      const refreshAfter = await bilingualRefreshAfter(
+        store,
+        review.sources[0].identity.browserSlot,
+        review.sources
+      );
+      if (refreshAfter) {
+        return { fingerprint, state: 'stale', refreshAfter };
+      }
       const catalog = await storedTechnologyCatalog(store);
       const unchanged = await cvReviewEvidenceMatches(
         review,

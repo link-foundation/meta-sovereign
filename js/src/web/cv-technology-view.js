@@ -67,6 +67,7 @@ export const CvTechnologyPlanView = ({
   catalog,
   idle,
   approvalScope,
+  coverageCurrent,
   t,
 }) => {
   const review = state.review;
@@ -103,7 +104,7 @@ export const CvTechnologyPlanView = ({
       review.catalog.revision !== catalog?.revision
         ? el('p', { key: 'stale', role: 'status' }, t('technology.stale'))
         : null,
-      review.report.complete
+      coverageCurrent && review.report.complete
         ? el('p', { key: 'complete' }, t('cvTechnology.complete'))
         : null,
       review.report.blockers.length

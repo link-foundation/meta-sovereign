@@ -58,11 +58,15 @@ export const createCvTechnologyApi = ({ get, report, local }) => ({
     );
     if (
       result?.fingerprint !== fingerprint ||
-      !['current', 'stale', 'superseded'].includes(result.state)
+      !['current', 'stale', 'superseded'].includes(result.state) ||
+      (result.refreshAfter !== undefined &&
+        (result.state !== 'stale' ||
+          typeof result.refreshAfter !== 'string' ||
+          !Number.isFinite(Date.parse(result.refreshAfter))))
     ) {
       throw new Error('jobs-technology-unconfirmed');
     }
-    return result.state;
+    return result;
   },
   vacancyCvTechnologyReviewStored: async ({ browserSlot }) => {
     const value = await get(

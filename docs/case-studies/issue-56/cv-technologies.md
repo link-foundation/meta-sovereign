@@ -117,3 +117,34 @@ Independent desktop:
 Independent phone:
 
 ![Phone bilingual review](../../screenshots/issue-56-cv-technologies/after/cv-technologies-mcp-phone.png)
+
+## Verify current coverage after a native Save
+
+Generate a completed review from the two unmodified fixture exports. Record a
+verified HeadHunter Save for one of the source CVs at a later time and reload CV
+Sync. The prior build displays the completion claim even while it requests both
+exports again.
+
+CV Sync now shows completion only after a current evidence read for the exact
+review and catalog. The same read checks the verified Save journal for those two
+CVs. A newer Save in that slot requests fresh exports while preserving the
+earlier report and its source details. The open view catches the newer Save on
+its next evidence read, including when the page becomes visible again.
+
+```sh
+node --test --test-concurrency=1 js/tests/cv-technology-freshness.test.js \
+  js/tests/cv-technology-controls.test.js
+RUN_BROWSER_E2E=1 E2E_BROWSER=chromium \
+  node experiments/issue-56/cv-technology-coverage-browser.mjs
+```
+
+Append `--before` to the browser command when reproducing against the earlier
+bundle. The before assertion found one stale completion claim after reload.
+The corrected Chromium case finds zero claims after the visibility check and
+after reload. The 25 focused service and controls checks include an unrelated
+slot, which leaves current evidence available. Independent Playwright at 390px
+confirmed the refresh notice and historical coverage after reload.
+
+![Earlier completion claim after a native Save](../../screenshots/issue-56-cv-technology-coverage/before.png)
+
+![Fresh exports required while the earlier report stays available](../../screenshots/issue-56-cv-technology-coverage/after.png)
