@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile, stat } from 'node:fs/promises';
+import { readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { formatIndented } from 'lino-objects-codec';
 import { startupArguments } from '../src/cli/startup-configuration.js';
@@ -155,6 +155,113 @@ test(
       assert.equal(vk.birthday.messages, 'Fixture greeting');
       assert.equal(vk.birthday.stickers, '');
       assert.deepEqual(vk.birthday.priorityIds, []);
+    })
+);
+
+test(
+  'literal bare VK list keys clear inherited lists through file, desktop and CLI configuration',
+  { timeout: 5000 },
+  async () =>
+    fixture(async (f) => {
+      await f.put('global', sixAutomationDefaults);
+      const local = [
+        'configuration:',
+        '  automations local-policies',
+        'local-policies:',
+        '  vk vk-policies',
+        'vk-policies:',
+        '  friends friend-policy',
+        '  cleanup cleanup-policy',
+        '  birthday birthday-policy',
+        'friend-policy:',
+        '  everyMinutes 5',
+        '  priorityIds',
+        'cleanup-policy:',
+        '  priorityIds',
+        'birthday-policy:',
+        '  attachments',
+        '  messages greetings',
+        'greetings:',
+        "  'A greeting",
+        "  priorityIds'",
+        "  'attachments'",
+        '',
+      ].join('\n');
+      await writeFile(f.file('local'), local);
+
+      const inline = [
+        'defaults:',
+        '  vk vk-policies',
+        'vk-policies:',
+        '  outgoing outgoing-policy',
+        'outgoing-policy:',
+        '  priorityIds',
+        '',
+      ].join('\n');
+      const args = { 'automation-defaults': inline };
+      const { vk } = (await startupArguments(args, f)).automationDefaults;
+      assert.deepEqual(vk.friends.priorityIds, []);
+      assert.equal(vk.friends.everyMinutes, 5);
+      assert.equal(vk.friends.batchSize, 2);
+      assert.deepEqual(vk.cleanup.priorityIds, []);
+      assert.equal(vk.cleanup.limit, 3);
+      assert.deepEqual(vk.outgoing.priorityIds, []);
+      assert.equal(vk.birthday.attachments, '');
+      assert.equal(
+        vk.birthday.messages,
+        'A greeting\n  priorityIds\nattachments'
+      );
+
+      const desktop = await desktopConfiguration(
+        [`--automation-defaults=${inline}`],
+        f
+      );
+      assert.deepEqual(desktop.automationDefaults.vk, vk);
+      const messages = [];
+      assert.equal(
+        await runCli(
+          [
+            'vk-friends',
+            'status',
+            `--app-config=${f.file('local')}`,
+            `--store=${join(f.cwd, 'store')}`,
+          ],
+          { log: (value) => messages.push(value) }
+        ),
+        0
+      );
+      assert.deepEqual(JSON.parse(messages.at(-1)).settings.priorityIds, []);
+      assert.equal(await f.text('local'), local);
+    })
+);
+
+test(
+  'bare scalar, unknown and duplicate policy fields refuse after list compatibility',
+  { timeout: 5000 },
+  async () =>
+    fixture(async (f) => {
+      for (const bad of ['everyMinutes', 'token', 'priorityIds 13']) {
+        await assert.rejects(
+          startupArguments(
+            {
+              'automation-defaults': [
+                'defaults:',
+                '  vk policies',
+                'policies:',
+                '  friends friend-policy',
+                'friend-policy:',
+                '  priorityIds',
+                `  ${bad}`,
+              ].join('\n'),
+            },
+            f
+          ),
+          {
+            code: 'INVALID_APP_CONFIGURATION',
+            message: 'Invalid command application configuration.',
+          }
+        );
+      }
     })
 );
 

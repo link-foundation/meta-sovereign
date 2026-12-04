@@ -1,9 +1,9 @@
 import path from 'node:path';
 import { readReadableConfiguration } from './readable-configuration.js';
+import { parseAutomationConfiguration } from './automation-configuration-lino.js';
 import { defaultStoreDir } from '../storage/app-directory.js';
 import { MAX_RECOVERY_HOURS } from '../storage/recovery-settings.js';
 import { validUiDefault } from '../configuration/ui-defaults.js';
-import { parseIndented } from 'lino-objects-codec';
 
 const FIELDS = new Map([
   ['port', 'port'],
@@ -106,7 +106,10 @@ const validate = (value, scope) => {
 
 const readLayer = async (file, scope, required = false) => {
   try {
-    return validate(await readReadableConfiguration(file), scope);
+    return validate(
+      await readReadableConfiguration(file, parseAutomationConfiguration),
+      scope
+    );
   } catch (error) {
     if (error.code === 'ENOENT' && !required) {
       return { server: {} };
@@ -141,7 +144,7 @@ const automationDefaults = async (global, local, args) => {
         if (typeof text !== 'string' || Buffer.byteLength(text) > 64 * 1024) {
           throw invalid('command');
         }
-        return parseIndented({ text }).obj;
+        return parseAutomationConfiguration(text, { inline: true });
       },
     ],
   ];

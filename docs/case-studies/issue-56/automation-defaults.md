@@ -36,6 +36,18 @@ each passed 66 targeted cases. No provider request was made.
 [Evidence](data/vk-legacy-numeric-config.tar.gz)
 [File hashes](data/vk-legacy-numeric-config.tar.sha256.json)
 
+## Legacy bare list keys in configuration files
+
+The [pinned desktop store](https://github.com/konard/vk-bot-desktop/blob/8fbf3b7c42fd8e995ef137cab9b9653a7dc9b1a1/src/lino-store.js#L186-L216) reads a bare list key as an empty object, which its policy readers normalize to an empty list. A literal `priorityIds` line in a Meta Sovereign VK policy previously caused a general configuration refusal if the policy also had a keyed value. A policy containing just that bare line decoded as an array of policy names.
+
+The startup reader now recognizes bare keys for declared VK list fields in the global file, the local/selected file and the inline CLI document. It uses the Links Notation syntax tree to reach only the named policy definitions, then parses the result with the normal codec. An empty local list clears the corresponding global list while inheriting unrelated settings. Quoted and multiline list entries stay intact. Bare scalar or credential fields and duplicate bare/explicit declarations still refuse with the existing scope-specific error. The input file stays intact.
+
+```sh
+node --max-old-space-size=384 --test --test-concurrency=1 --test-name-pattern='literal bare VK|bare scalar' js/tests/automation-defaults.test.js
+```
+
+The test reproduces the failure at `8830e970` and verifies the shared startup reader, desktop configuration and public CLI after the fix. Node passes all 38 focused configuration and parser tests. Deno and Bun each pass 37 and skip the existing Node-only FIFO test. The tests use temporary stores and make no provider requests. [Run and source archive](data/vk-bare-config.tar.gz) · [File hashes](data/vk-bare-config.tar.sha256.json).
+
 ## Fresh workspace intervals
 
 The [pinned desktop defaults](https://github.com/konard/vk-bot-desktop/blob/8fbf3b7c42fd8e995ef137cab9b9653a7dc9b1a1/src/bot/config.js) specify 9 minutes for wall invitations and 23 hours for birthday greetings. At `e47aa545`, the native settings readers returned 60 minutes for both policies on an empty workspace. The same regression confirmed the four other intervals already matched the reference.
