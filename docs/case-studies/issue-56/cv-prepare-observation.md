@@ -783,6 +783,32 @@ scheduled receipt. These tests use a saved-record fixture.
 node --test --test-concurrency=1 --test-name-pattern='standalone maintenance recovers|maintenance skips the latest' js/tests/cv-alias-audit.test.js js/tests/cv-technology-freshness.test.js
 ```
 
+### Restore an owner-started Save observer before refreshing
+
+If the server stops before the owner clicks Save, the saved preparation holds
+the reviewed field and the armed export ID. Previously the audit ignored this
+receipt when the owner supplied the request ID. With new vacancy evidence, it
+replaced the approved review while the native draft was still open.
+
+With alias maintenance enabled, the server can attach once to the owner’s
+existing dedicated editor when the interrupted receipt matches the current
+review and selected field. A workplace uses the native record ID already saved
+by the owner. The new observation has its own receipt and keeps the original
+export ID. It attaches in place with zero navigation or edits. The paired export
+waits for verified owner Save, then rebuilds the review from the two fresh CVs
+and current vacancy evidence.
+
+The restart regression reproduces the missing observer using a persisted About
+receipt and changed vacancy evidence. It verifies zero reads before Save, one
+paired export after Save and the owner’s revised biography in the rebuilt
+review. The workplace test checks exact record identity and rejects an unselected
+field, superseded review, missing résumé or export, application review, and an
+observation already attempted. These checks use isolated fixtures.
+
+```sh
+node --test --test-concurrency=1 --test-name-pattern='explicitly armed standalone workplace|recover-owner-with-new-evidence' js/tests/cv-alias-audit.test.js js/tests/cv-technology-freshness.test.js
+```
+
 ## Retain verified Save after observer cleanup fails
 
 The Save observer persists the exact preparation receipt after the native

@@ -265,6 +265,78 @@ test('maintenance observes its own interrupted standalone editor once without pr
   assert.equal(admissions.length, 1);
 });
 
+test('maintenance restores only an explicitly armed standalone workplace observer', async (t) => {
+  const fingerprint = 'a'.repeat(64);
+  const changeId = 'en:jobs.0.description';
+  for (const [label, overrides, expected] of [
+    ['same reviewed workplace', {}, true],
+    ['different reviewed field', { changeId: 'en:jobs.1.description' }, false],
+    ['different review', { fingerprint: 'b'.repeat(64) }, false],
+    ['no armed export', { refreshExportId: undefined }, false],
+    ['no verified résumé', { hash: null }, false],
+    ['application review', { reviewKind: 'application-bilingual' }, false],
+    ['already tried observing', { observeExisting: true }, false],
+  ]) {
+    await t.test(label, async () => {
+      const later = [];
+      const admissions = [];
+      const latest = {
+        requestId: 'owner-cv-workplace',
+        fingerprint,
+        changeId,
+        recordId: '31415',
+        hash: 'verified-cv',
+        refreshExportId: 'owner-cv-pair',
+        openEditor: true,
+        observeSave: true,
+        state: 'interrupted',
+        providerSaved: false,
+        ...overrides,
+      };
+      const audit = cvAliasAuditFor({
+        config: { browserSlot: 'jobs', everyMs: 1000, prepareAliases: true },
+        getService: () => ({
+          'technology-review-stored': () => ({
+            review: { fingerprint, status: 'reviewed', selected: [changeId] },
+          }),
+          'technology-review-evidence': () => ({ state: 'current' }),
+          'cv-prepare-status': ({ requestId }) => ({
+            preparation: requestId === undefined ? latest : null,
+          }),
+          'cv-prepare': (input) => admissions.push(input),
+        }),
+        allowed: () => true,
+        later,
+      });
+      try {
+        later[0]();
+        await delay(0);
+        assert.equal(admissions.length, expected ? 1 : 0);
+        if (expected) {
+          const [admission] = admissions;
+          assert.match(
+            admission.requestId,
+            /^cv-alias-owner-observe-[a-f0-9]{64}$/u
+          );
+          assert.deepEqual(admission, {
+            browserSlot: 'jobs',
+            fingerprint,
+            changeId,
+            requestId: admission.requestId,
+            recordId: latest.recordId,
+            refreshExportId: latest.refreshExportId,
+            openEditor: true,
+            observeSave: true,
+            observeExisting: true,
+          });
+        }
+      } finally {
+        await audit.stop();
+      }
+    });
+  }
+});
+
 test('new vacancy evidence waits for passive recovery of an interrupted automatic editor', async () => {
   const later = [];
   const firstAction = Promise.withResolvers();

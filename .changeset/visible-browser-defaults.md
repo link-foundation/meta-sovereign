@@ -25,6 +25,10 @@ from both native exports after an explicitly observed owner Save. Keep the
 dedicated CV editor separate from Jobs browsing. The server can opt in to
 periodic local evidence checks for one exact slot (issue #56, HH19 and HH20).
 
+After restart, resume observing an owner-opened HeadHunter editor and keep the
+original paired export request. Refresh only after verified Save (issue #56,
+HH19).
+
 Review a linked Word document containing one inline PNG or JPEG. Bind the
 approved transcription to both the Word document and its embedded picture
 (issue #56, QA24).

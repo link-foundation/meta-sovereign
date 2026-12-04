@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { clearInterval, setInterval } from 'node:timers';
 import { browserName } from '../browser/policy.js';
 import { cvPreparationActive } from './cv-prepare-record.js';
@@ -42,6 +43,21 @@ export const configuredCvAliasAudit = (
 const aliasPreparationId = (fingerprint) => `cv-alias-${fingerprint}`;
 const aliasObservationId = (fingerprint) => `cv-alias-observe-${fingerprint}`;
 const aliasExportId = (fingerprint) => `cv-alias-export-${fingerprint}`;
+const ownerObservationId = (requestId) =>
+  `cv-alias-owner-observe-${createHash('sha256').update(requestId).digest('hex')}`;
+
+const interruptedOwnerAlias = (record, review) =>
+  record?.fingerprint === review.fingerprint &&
+  record.requestId !== aliasPreparationId(review.fingerprint) &&
+  record.requestId !== aliasObservationId(review.fingerprint) &&
+  record.reviewKind === undefined &&
+  review.selected.includes(record.changeId) &&
+  Boolean(record.hash && record.refreshExportId) &&
+  record.openEditor &&
+  record.observeSave &&
+  !record.observeExisting &&
+  record.state === 'interrupted' &&
+  !record.providerSaved;
 
 // Match only this worker's original request and leave its receipt intact.
 const interruptedAlias = (record, requestId, fingerprint, changeId, exportId) =>
@@ -55,20 +71,22 @@ const interruptedAlias = (record, requestId, fingerprint, changeId, exportId) =>
   record.state === 'interrupted' &&
   !record.providerSaved;
 
-const prepareSelectedAlias = async ({
-  service,
-  browserSlot,
-  review,
-  evidence,
-  latest,
-  active,
-}) => {
+const aliasAdmission = (review, latest, evidence) => {
   const { fingerprint } = review;
+  if (interruptedOwnerAlias(latest, review)) {
+    return {
+      changeId: latest.changeId,
+      requestId: ownerObservationId(latest.requestId),
+      refreshExportId: latest.refreshExportId,
+      observeExisting: true,
+      ...(latest.recordId && { recordId: latest.recordId }),
+    };
+  }
   const changeId = ['en:about', 'ru:about'].find((id) =>
     review.selected.includes(id)
   );
   if (!changeId) {
-    return false;
+    return null;
   }
   const preparationId = aliasPreparationId(fingerprint);
   const refreshExportId = aliasExportId(fingerprint);
@@ -83,26 +101,45 @@ const prepareSelectedAlias = async ({
     !recover &&
     (latest?.fingerprint === fingerprint || evidence !== 'current')
   ) {
+    return null;
+  }
+  return {
+    changeId,
+    requestId: recover ? aliasObservationId(fingerprint) : preparationId,
+    refreshExportId,
+    ...(recover && { observeExisting: true }),
+  };
+};
+
+const prepareSelectedAlias = async ({
+  service,
+  browserSlot,
+  review,
+  evidence,
+  latest,
+  active,
+}) => {
+  const admission = aliasAdmission(review, latest, evidence);
+  if (!admission) {
     return false;
   }
-  const requestId = recover ? aliasObservationId(fingerprint) : preparationId;
   const { preparation } = await service['cv-prepare-status']({
     browserSlot,
-    requestId,
+    requestId: admission.requestId,
   });
   if (preparation || !active()) {
-    return recover && cvPreparationActive(preparation?.state);
+    return (
+      Boolean(admission.observeExisting) &&
+      cvPreparationActive(preparation?.state)
+    );
   }
   await service['cv-prepare'](
     {
       browserSlot,
-      fingerprint,
-      changeId,
-      requestId,
-      refreshExportId,
+      fingerprint: review.fingerprint,
+      ...admission,
       openEditor: true,
       observeSave: true,
-      ...(recover && { observeExisting: true }),
     },
     active
   );

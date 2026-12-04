@@ -450,9 +450,15 @@ test(
   }
 );
 
-for (const mode of ['prepare', 'recover', 'recover-with-new-evidence']) {
+for (const mode of [
+  'prepare',
+  'recover',
+  'recover-with-new-evidence',
+  'recover-owner-with-new-evidence',
+]) {
   const recover = mode !== 'prepare';
-  const stale = mode === 'recover-with-new-evidence';
+  const stale = mode.endsWith('-with-new-evidence');
+  const manual = mode.startsWith('recover-owner');
   test(
     `the owning server can ${mode} one opted-in alias, then rebuild an unselected review after Save`,
     { timeout: 5000 },
@@ -469,14 +475,18 @@ for (const mode of ['prepare', 'recover', 'recover-with-new-evidence']) {
           },
           beforeExport: ({ dedicated }) => assert.equal(dedicated, true),
         });
-      const requestId = `cv-alias-${input.fingerprint}`;
+      const requestId = manual
+        ? input.requestId
+        : `cv-alias-${input.fingerprint}`;
       if (recover) {
         await f.store.put({
           ...input,
           id: `jobs-cv-prepare:${requestId}`,
           version: 1,
           requestId,
-          refreshExportId: `cv-alias-export-${input.fingerprint}`,
+          refreshExportId: manual
+            ? input.refreshExportId
+            : `cv-alias-export-${input.fingerprint}`,
           openEditor: true,
           state: 'awaiting-save',
           code: null,
@@ -554,6 +564,7 @@ for (const mode of ['prepare', 'recover', 'recover-with-new-evidence']) {
         assert.equal(armed.preparation.openEditor, true);
         assert.equal(Boolean(armed.preparation.observeExisting), recover);
         if (recover) {
+          assert.notEqual(armed.preparation.requestId, requestId);
           const earlier = await status('cv-prepare-status', { requestId });
           assert.equal(earlier.preparation.state, 'interrupted');
           assert.equal(earlier.preparation.providerSaved, false);
