@@ -69,12 +69,40 @@ export const archivedQuestion = (href) =>
     text: desktopPlain(apiLink.question),
   });
 
-export const seedTelegramDesktopRichStore = async () => {
+export const archivedTableQuestion = (href) => {
+  const { blocks, ...record } = archivedQuestion(href);
+  return {
+    ...record,
+    blocks: [
+      {
+        type: 'table',
+        title: { type: 'empty' },
+        bordered: true,
+        striped: false,
+        compact: false,
+        rows: [
+          {
+            cells: [
+              {
+                text: blocks[0].text,
+                header: false,
+                align: 'left',
+                vertical_align: 'top',
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  };
+};
+
+export const seedTelegramDesktopRichStore = async (
+  rich = archivedQuestion(apiLink.first)
+) => {
   const store = createMemoryStore();
   await store.put(apiLinkRule);
-  await store.put(
-    await importTelegramDesktopRich(archivedQuestion(apiLink.first))
-  );
+  await store.put(await importTelegramDesktopRich(rich));
   await store.put(normalizeAutomation(apiLinkAutomation));
   return store;
 };

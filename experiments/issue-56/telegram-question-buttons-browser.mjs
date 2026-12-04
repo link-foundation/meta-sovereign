@@ -1,6 +1,7 @@
 import { runBrowserScenarios } from '../../js/tests/helpers/e2e-browser-scenarios.mjs';
 import {
   verifyTelegramDesktopRichLinks,
+  verifyTelegramDesktopTableLinks,
   verifyTelegramQuestionButtons,
   verifyTelegramRichLinks,
 } from '../../js/tests/helpers/e2e-question-api-links.mjs';
@@ -12,6 +13,11 @@ const scenarios = [
     verifyTelegramDesktopRichLinks,
   ],
   ['--rich', 'telegram-rich-questions', verifyTelegramRichLinks],
+  [
+    '--desktop-table',
+    'telegram-desktop-table-questions',
+    verifyTelegramDesktopTableLinks,
+  ],
 ];
 const [, group, verify] = scenarios.find(([flag]) =>
   process.argv.includes(flag)

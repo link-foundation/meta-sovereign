@@ -24,6 +24,25 @@ Telegram Desktop saves rich messages under `rich_message`. Import a JSON chat co
 
 The focused checks use a synthetic export through the actual archive parser. They cover concatenated text, explicit and automatic contact links, URL actions, profile links and opaque callbacks. Profile IDs stored as text retain every digit. An imprecise numeric ID stays ineligible for automatic answers, as do streaming, malformed, conflicting and unsupported rich records. Other export block types and authenticated Telegram delivery remain open under QA04.
 
+Bulleted and ordered list items, text and block quotes, and table cells now
+preserve their question text and destinations as well. An earlier parser
+produced the empty-import placeholder for these records. The regression
+checks the exact URL inside each structure, refuses contradictory text and
+block variants and rejects an old approval after a URL-only cell edit.
+Run `node --test --test-concurrency=1 js/tests/question-telegram-rich-links.test.js`
+or use `RUN_BROWSER_E2E=1 node experiments/issue-56/telegram-question-buttons-browser.mjs --desktop-table`
+for the table preview. Node and Deno each passed 19 focused checks including the
+CLI and both Lino encodings. Chromium shows the earlier empty-import preview.
+Chromium, WebKit and Playwright MCP show the corrected table preview with zero
+sends. At 390 px the review fits and the exact URL is plain text. The independent
+fixture returned a 404 for the favicon.
+
+| Before                                                                                                                      | After                                                                                                                          |
+| --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| ![The table question is missing from preview](../../screenshots/issue-56-telegram-desktop-table-questions/before-phone.png) | ![The table question's exact URL requires review](../../screenshots/issue-56-telegram-desktop-table-questions/after-phone.png) |
+
+[Structured export evidence](data/telegram-desktop-rich-blocks.tar.gz) · [File hashes](data/telegram-desktop-rich-blocks.tar.sha256.json).
+
 ```sh
 node --test --test-concurrency=1 js/tests/question-telegram-rich-links.test.js js/tests/question-telegram-buttons.test.js js/tests/question-api-links.test.js
 deno test -A js/tests/question-telegram-rich-links.test.js js/tests/question-telegram-buttons.test.js js/tests/question-api-links.test.js

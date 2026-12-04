@@ -124,6 +124,134 @@ const inlineTarget = (node, string) => {
   }
 };
 
+const structuredBlocks = ({ visit, array, inline, block }) => {
+  const content = (node, allowed, depth) => {
+    switch (node.content) {
+      case 'text':
+        fields(node, [...allowed, 'text']);
+        return { text: inline(node.text, depth + 1) };
+      case 'blocks':
+        fields(node, [...allowed, 'blocks']);
+        return { blocks: array(node.blocks, block, depth + 1) };
+      default:
+        return invalid();
+    }
+  };
+
+  const listItem = (node, depth) => {
+    visit(depth);
+    if (!['none', 'unchecked', 'checked'].includes(node?.task_state)) {
+      invalid();
+    }
+    return {
+      ...content(
+        node,
+        ['task_state', 'content', 'num', 'value', 'item_type'],
+        depth
+      ),
+      checkbox: node.task_state !== 'none',
+      checked: node.task_state === 'checked',
+    };
+  };
+
+  const cell = (node, depth) => {
+    visit(depth);
+    fields(node, [
+      'text',
+      'header',
+      'align',
+      'vertical_align',
+      'colspan',
+      'rowspan',
+    ]);
+    if (
+      typeof node.header !== 'boolean' ||
+      !['left', 'center', 'right'].includes(node.align) ||
+      !['top', 'middle', 'bottom'].includes(node.vertical_align)
+    ) {
+      invalid();
+    }
+    return node.text === undefined
+      ? {}
+      : { text: inline(node.text, depth + 1) };
+  };
+
+  const row = (node, depth) => {
+    visit(depth);
+    fields(node, ['cells']);
+    if (node.cells?.length > 50) {
+      invalid();
+    }
+    return { cells: array(node.cells, cell, depth + 1) };
+  };
+
+  return new Map([
+    [
+      'list',
+      (node, depth) => {
+        const ordered = node.kind === 'ordered';
+        if (!ordered && node.kind !== 'bullet') {
+          invalid();
+        }
+        fields(node, [
+          'type',
+          'kind',
+          'items',
+          ...(ordered ? ['reversed', 'start', 'list_type'] : []),
+        ]);
+        return {
+          className: ordered ? 'PageBlockOrderedList' : 'PageBlockList',
+          items: array(node.items, listItem, depth + 1),
+        };
+      },
+    ],
+    [
+      'quote',
+      (node, depth) => {
+        if (typeof node.pullquote !== 'boolean') {
+          invalid();
+        }
+        return {
+          className:
+            node.content === 'blocks'
+              ? 'PageBlockBlockquoteBlocks'
+              : node.pullquote
+                ? 'PageBlockPullquote'
+                : 'PageBlockBlockquote',
+          ...content(node, ['type', 'content', 'pullquote', 'caption'], depth),
+          caption: inline(node.caption, depth + 1),
+        };
+      },
+    ],
+    [
+      'table',
+      (node, depth) => {
+        fields(node, [
+          'type',
+          'title',
+          'bordered',
+          'striped',
+          'compact',
+          'rows',
+        ]);
+        if (
+          node.rows?.length > 500 ||
+          [node.bordered, node.striped, node.compact].some(
+            (value) => typeof value !== 'boolean'
+          )
+        ) {
+          invalid();
+        }
+        return {
+          className: 'PageBlockTable',
+          title: inline(node.title, depth + 1),
+          rows: array(node.rows, row, depth + 1),
+        };
+      },
+    ],
+  ]);
+};
+
 // Convert the Desktop export format into the same shape used by native history.
 export const telegramDesktopRich = (rich) => {
   fields(rich, ['rtl', 'part', 'blocks']);
@@ -198,12 +326,13 @@ export const telegramDesktopRich = (rich) => {
 
   const block = (node, depth) => {
     visit(depth);
-    const simple = blockText.get(node?.type);
+    const type = node?.type;
+    const simple = blockText.get(type);
     if (simple) {
       fields(node, ['type', 'text']);
       return { className: simple, text: inline(node.text, depth + 1) };
     }
-    switch (node?.type) {
+    switch (type) {
       case 'heading':
         fields(node, ['type', 'text', 'level']);
         if (![1, 2, 3, 4, 5, 6].includes(node.level)) {
@@ -245,10 +374,15 @@ export const telegramDesktopRich = (rich) => {
           buttons: array(node.buttons, pageButton, depth + 1),
         };
       default:
-        return { className: 'PageBlockUnsupported' };
+        return (
+          structured.get(type)?.(node, depth) ?? {
+            className: 'PageBlockUnsupported',
+          }
+        );
     }
   };
 
+  const structured = structuredBlocks({ visit, array, inline, block });
   return {
     className: 'RichMessage',
     part: rich.part,
