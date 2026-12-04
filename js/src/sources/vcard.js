@@ -72,7 +72,7 @@ const logicalLines = (text) => {
   return lines;
 };
 
-const property = (line) => {
+const property = (line, allowedProperties) => {
   let quoted = false;
   let colon = -1;
   for (let i = 0; i < line.length; i += 1) {
@@ -89,6 +89,9 @@ const property = (line) => {
   }
   const [rawName, ...params] = splitValue(line.slice(0, colon), ';');
   const name = rawName.split('.').pop().toUpperCase();
+  if (allowedProperties && !allowedProperties.has(name)) {
+    throw bad('The file contains an unverified vCard property.');
+  }
   let value = line.slice(colon + 1);
   if (params.some((p) => /^ENCODING=QUOTED-PRINTABLE$/i.test(p))) {
     const bytes = [];
@@ -166,7 +169,7 @@ const validateInput = (text) => {
   }
 };
 
-export const parseVcard = (text) => {
+export const parseVcard = (text, { allowedProperties } = {}) => {
   validateInput(text);
   const contacts = [];
   let current = null;
@@ -191,7 +194,7 @@ export const parseVcard = (text) => {
         throw bad('Import at most 20,000 contacts in one file.');
       }
     } else if (current) {
-      append(current, property(line));
+      append(current, property(line, allowedProperties));
     } else {
       throw bad('Choose a .vcf contact export.');
     }

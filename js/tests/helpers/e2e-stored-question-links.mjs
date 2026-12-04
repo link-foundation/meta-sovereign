@@ -19,6 +19,7 @@ export const verifyStoredQuestionLinks = async (
     targets = [target],
     screenshots,
     before = false,
+    beforeMissingDraft = false,
   }
 ) => {
   const fixture = await fixtureFactory();
@@ -49,10 +50,17 @@ export const verifyStoredQuestionLinks = async (
       .getByRole('button', { name: 'Preview', exact: true })
       .click();
     const plan = await decoded(await pending);
-    assert.equal(plan.drafts.length, 1);
-    assert.equal(plan.drafts[0].answer.requiresReview, !before);
+    const expectDraft = !(before && beforeMissingDraft);
+    assert.equal(plan.drafts.length, expectDraft ? 1 : 0);
+    if (expectDraft) {
+      assert.equal(plan.drafts[0].answer.requiresReview, !before);
+    }
     const evidence = page
-      .locator('.automation-plan [data-answer-evidence]')
+      .locator(
+        expectDraft
+          ? '.automation-plan [data-answer-evidence]'
+          : '.automation-plan'
+      )
       .first();
     await evidence.waitFor();
     const destinations = evidence.locator('[data-question-links] code');

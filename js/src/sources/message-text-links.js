@@ -4,6 +4,7 @@ import {
   messageLinkProperties,
 } from '../message-link-targets.js';
 import { metaMessageTargets } from './meta-message-links.js';
+import { telegramContactTargets } from './telegram-contact-targets.js';
 import { vkMessageTargets } from './vk-message-links.js';
 import { whatsappMessageTargets } from './whatsapp-message-fields.js';
 import { xMessageTargets } from './x-message-links.js';
@@ -167,9 +168,12 @@ const telegramLinks = (raw, body) => {
     raw.message !== undefined || raw.text !== undefined
       ? raw.entities
       : raw.caption_entities;
-  return entities === undefined
-    ? archiveLinks(raw, body)
-    : entityLinks(entities, text, body);
+  const links =
+    entities === undefined
+      ? archiveLinks(raw, body)
+      : entityLinks(entities, text, body);
+  const contacts = telegramContactTargets(raw);
+  return contacts ? [...new Set([...(links ?? []), ...contacts])] : links;
 };
 
 const emailNodeTarget = (node) => {
