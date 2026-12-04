@@ -310,10 +310,47 @@ browser admission, and the foreground CLI reports an armed draft and a distinct
 cancellation. An independent 390 px Playwright run confirmed the same receipt
 after reload, with one owner Save and two exports. It logged a favicon 404 and
 a transient loopback asset cache-write error while all assertions passed.
-Authenticated provider verification and the durable edit queue remain open.
+Authenticated provider verification remains open.
 
 [Browser check](../../../js/tests/e2e-cv-workplace-save-browser.mjs) ·
 [Before](../../screenshots/issue-56-cv-workplace-save/review-before.png) ·
 [Awaiting Save](../../screenshots/issue-56-cv-workplace-save/awaiting-owner-save.png) ·
 [Confirmed proposal](../../screenshots/issue-56-cv-workplace-save/confirmed-reviewed-draft.png) ·
 [Confirmed owner revision](../../screenshots/issue-56-cv-workplace-save/confirmed-owner-revision.png)
+
+## Queue a reviewed workplace update
+
+Approve an existing workplace update and choose **Queue approved edit**.
+The CV workspace lists pending requests for the selected browser slot. Choose
+**Prepare queued edit** and review the draft in HeadHunter before using its
+Save control. The foreground commands are `vacancies-cv-workplace-queue-add
+--fingerprint=<approved-fingerprint>`, `vacancies-cv-workplace-queue`, and
+`vacancies-cv-workplace-queue-prepare --fingerprint=<approved-fingerprint>`.
+
+The private queue keeps one entry per approved fingerprint and browser slot.
+Adding a request reads the verified export and stores the intent without
+opening HeadHunter. Preparation checks the same reviewed record and saved
+baseline again. It records the attempt before opening the native editor. The
+queue recovers its status from that attempt's receipt. A native Save verified
+with the reviewed fields completes the exact entry. Cancellation, uncertainty,
+and saving revised fields leave it pending. This follows the pinned
+[owner-requested edit queue](https://github.com/konard/hh-job-application-automation/blob/fa0991b8c2d0896fb3b4be6c69947f0590094b15/src/cv-edit-queue.mjs).
+
+The parent regression found no queue action in the approved workplace panel.
+Focused tests reopened a secret-wrapped Lino archive before and after the
+confirmed Save, rejected a different request's receipt and a cross-site read,
+and checked cancellation and owner revisions through the CLI and both Lino
+encodings. Chromium and WebKit replayed approved and revised saves in owned
+fixtures. Each case verified zero provider writes before the native Save, one
+owner Save, two fresh exports and the correct queue state after reload.
+An independent 390 px Playwright run recovered the pending entry, confirmed
+one owner Save with two exports, and recovered the completed entry after a
+second reload.
+Matching already-open drafts, scheduling and authenticated HeadHunter
+verification remain open.
+
+[Queue regression](../../../js/tests/cv-workplace-queue.test.js) ·
+[Earlier approved review](../../screenshots/issue-56-cv-workplace-queue/queue-before.png) ·
+[Pending after reload](../../screenshots/issue-56-cv-workplace-queue/queue-recovered.png) ·
+[Reviewed Save completed](../../screenshots/issue-56-cv-workplace-queue/queue-confirmed.png) ·
+[Owner revision stays pending](../../screenshots/issue-56-cv-workplace-queue/queue-pending-after-owner-revision.png)

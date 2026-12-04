@@ -80,7 +80,10 @@ export const PreparationReceipt = ({ result, t }) =>
             t(
               result.observeExisting && result.state === 'awaiting-save'
                 ? 'cvPrepare.observingExisting'
-                : `cvPrepare.${result.state}`
+                : result.reviewKind === 'workplace' &&
+                    ['opening', 'preparing'].includes(result.state)
+                  ? `cvWorkplace.${result.state}`
+                  : `cvPrepare.${result.state}`
             )
           ),
           el(
@@ -125,7 +128,9 @@ export const PreparationReceipt = ({ result, t }) =>
                 },
                 t(
                   result.ownerSave.proposalRetained
-                    ? 'cvPrepare.retained'
+                    ? result.reviewKind === 'workplace'
+                      ? 'cvWorkplace.retained'
+                      : 'cvPrepare.retained'
                     : 'cvPrepare.ownerEdits'
                 )
               )

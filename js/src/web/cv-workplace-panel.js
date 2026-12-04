@@ -11,6 +11,7 @@ import {
   cvWorkplaceValues,
   cvWorkplaceRecordId,
 } from '../jobs/cv-workplace-plan.js';
+import { cvPreparationActive } from '../jobs/cv-prepare-record.js';
 
 const el = React.createElement;
 const button = (action, handler, disabled, t) =>
@@ -169,6 +170,20 @@ const Plan = ({ state, idle, ready, t }) => {
                   'prepareAndVerify',
                   state.prepareAndVerify,
                   preparationDisabled,
+                  t
+                )
+              : null,
+            plan.recordId !== null &&
+            !plan.operation &&
+            !plan.experience &&
+            state.queue
+              ? button(
+                  'queueAdd',
+                  () => state.queue.add(plan.fingerprint),
+                  !idle ||
+                    state.queue.items.some(
+                      (item) => item.fingerprint === plan.fingerprint
+                    ),
                   t
                 )
               : null,
@@ -382,6 +397,66 @@ const ExperienceWorkplaceReview = ({ review, idle, ready, t }) => {
     ]
   );
 };
+const WorkplaceQueue = ({ queue, idle, ready, t }) =>
+  queue
+    ? el('section', { className: 'col', 'data-cv-workplace-queue': true }, [
+        el('h4', { key: 'title' }, t('cvWorkplace.queueTitle')),
+        queue.failed
+          ? el(
+              'p',
+              { key: 'failed', role: 'status' },
+              t('cvWorkplace.queueError')
+            )
+          : null,
+        ...queue.items.map((item) => {
+          const observing = cvPreparationActive(item.attemptState);
+          const label =
+            item.status === 'saved'
+              ? 'queueSaved'
+              : observing
+                ? 'queueActive'
+                : item.attemptState === 'saved'
+                  ? 'queueOwnerEdits'
+                  : 'queuePending';
+          return el(
+            'div',
+            {
+              className: 'col',
+              key: item.fingerprint,
+              'data-cv-workplace-queue-item': item.fingerprint,
+              'data-cv-workplace-queue-state': item.status,
+              'data-cv-workplace-queue-attempt': item.attemptState,
+            },
+            [
+              el(
+                'p',
+                { key: 'workplace' },
+                [
+                  item.company,
+                  item.position,
+                  item.language.toUpperCase(),
+                  item.recordId,
+                ].join(' · ')
+              ),
+              el(
+                'p',
+                { key: 'state', className: 'meta', role: 'status' },
+                t(`cvWorkplace.${label}`)
+              ),
+              item.status === 'pending'
+                ? button(
+                    'queuePrepare',
+                    () => queue.prepare(item),
+                    !idle || !ready || observing,
+                    t
+                  )
+                : null,
+            ]
+          );
+        }),
+        button('queueReload', queue.reload, !idle, t),
+      ])
+    : null;
 export const CvWorkplaceReview = ({ state, t }) => {
   const review = state.cvWorkplace;
   const preparation = state.cvTechnology.preparation;
@@ -464,6 +539,7 @@ export const CvWorkplaceReview = ({ state, t }) => {
         ready,
         t,
       }),
+      el(WorkplaceQueue, { key: 'queue', queue: review.queue, idle, ready, t }),
       !preparation.ready
         ? el('p', { key: 'recovery', role: 'status' }, t('cvPrepare.recovery'))
         : null,

@@ -112,6 +112,7 @@ export const handleVacancyRoutes = async (store, req, res, path, ctx) => {
       'technology-review-evidence',
       'cv-workplace-plan-stored',
       'cv-workplace-source',
+      'cv-workplace-queue',
       'cv-watch-status',
       'cv-prepare-status',
       'cv-translation-status',
@@ -171,6 +172,8 @@ export const handleVacancyRoutes = async (store, req, res, path, ctx) => {
       'cv-workplace-dictionaries',
       'cv-workplace-plan',
       'cv-workplace-review',
+      'cv-workplace-queue-add',
+      'cv-workplace-queue-prepare',
       'cv-watch-stop',
     ].includes(operation)
   ) {
@@ -181,7 +184,8 @@ export const handleVacancyRoutes = async (store, req, res, path, ctx) => {
     return json(res, refusal[0], { code: refusal[1] }) ?? true;
   }
   if (
-    (file || operation === 'application-alias-review') &&
+    (file ||
+      ['application-alias-review', 'cv-workplace-queue'].includes(operation)) &&
     !fromApp(req, ctx.allowOrigins)
   ) {
     return json(res, 403, { code: 'forbidden' }) ?? true;

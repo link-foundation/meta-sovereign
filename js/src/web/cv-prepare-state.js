@@ -101,7 +101,7 @@ export const useCvPreparation = ({ api, values, run }) => {
       setCancellation(null);
       setPendingId(requestId);
       pending.current = requestId;
-      const answer = await api.vacancyCvPrepare({
+      const input = {
         browserSlot,
         requestId,
         fingerprint: review.fingerprint,
@@ -126,7 +126,10 @@ export const useCvPreparation = ({ api, values, run }) => {
               }),
             }
           : {}),
-      });
+      };
+      const answer = await (options.queued
+        ? api.vacancyCvWorkplaceQueuePrepare(input)
+        : api.vacancyCvPrepare(input));
       if (current === generation.current) {
         accept(answer, requestId);
       }
@@ -153,6 +156,17 @@ export const useCvPreparation = ({ api, values, run }) => {
         plan.operation === 'add'
           ? { operation: 'add', reviewKind: 'workplace' }
           : { recordId: plan.recordId, reviewKind: 'workplace', observeSave }
+      ),
+    prepareQueuedWorkplace: (item) =>
+      prepare(
+        item,
+        { id: `${item.language}:workplace` },
+        {
+          recordId: item.recordId,
+          reviewKind: 'workplace',
+          observeSave: true,
+          queued: true,
+        }
       ),
     cancel: () =>
       run('cv-prepare-cancel', async () => {

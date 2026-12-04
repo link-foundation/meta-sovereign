@@ -33,6 +33,7 @@ import {
 import { createCvWatchService } from './cv-watch-service.js';
 import { createCvPublicationService } from './cv-publication-service.js';
 import { createCvPrepareService } from './cv-prepare-service.js';
+import { createCvWorkplaceQueue } from './cv-workplace-queue.js';
 import { createCvTranslationService } from './cv-translation-service.js';
 import { createVacancyChoiceService } from './vacancy-choice-service.js';
 import { createVacancySkipService } from './vacancy-skip-service.js';
@@ -310,6 +311,11 @@ const createWorkspaceVacancyService = ({
       ...cvPublication,
     }),
     ...preparation.operations,
+    ...createCvWorkplaceQueue({
+      store,
+      artifactRoot,
+      preparation: preparation.operations,
+    }),
     ...createCvTranslationService({ store, run, ...cvTranslation }),
     async capabilities() {
       return vacancyCapabilities(await availability());

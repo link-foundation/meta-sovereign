@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createCvWorkplaceActions } from './cv-workplace-actions.js';
+import { useCvWorkplaceQueue } from './cv-workplace-queue-state.js';
 
 export const useCvWorkplaceReview = ({ api, values, run, preparation }) => {
   const [operation, setOperation] = useState('update');
@@ -15,6 +16,7 @@ export const useCvWorkplaceReview = ({ api, values, run, preparation }) => {
   const generation = useRef(0);
   const revision = useRef(0);
   const browserSlot = values.browserSlot;
+  const queue = useCvWorkplaceQueue({ api, browserSlot, run, preparation });
   const load = async () => {
     const current = generation.current;
     const read = ++revision.current;
@@ -78,6 +80,7 @@ export const useCvWorkplaceReview = ({ api, values, run, preparation }) => {
     recordId,
     choice,
     loadError,
+    queue,
     ...createCvWorkplaceActions({
       api,
       run,

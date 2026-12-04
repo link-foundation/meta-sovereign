@@ -2465,4 +2465,5 @@ Native profile persistence follow-up:
 - [x] Reproduce the HTTP 400 in both Lino encodings and the missing workplace review action.
 - [x] Verify the exact existing workplace, allow the owner to Save natively, and publish fresh exports with a receipt that distinguishes the reviewed values from the owner's later edits.
 - [x] Check foreground CLI, both Lino encodings, four UI locales, Chromium and WebKit. [Case study and screenshots](cv-prepare-observation.md#verify-a-save-for-a-reviewed-workplace-update)
-- [ ] Verify on the exact hosted revision and an authenticated provider, and finish the durable edit queue.
+- [x] Persist explicit, reviewed existing-workplace requests across archive reopen. A cancelled observation or a Save with revised fields keeps the request pending. An exact native Save verified by fresh exports completes its own request. [Case study and screenshots](cv-prepare-observation.md#queue-a-reviewed-workplace-update)
+- [ ] Verify the exact hosted revision and authenticated HeadHunter behavior, and cover matching already-open drafts and scheduling.

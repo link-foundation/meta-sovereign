@@ -34,6 +34,8 @@ const vacancyCommandExit = (operation, result) =>
     !['published', 'unchanged'].includes(result.publication?.state)) ||
   (operation === 'cv-prepare' &&
     !['prepared', 'saved'].includes(result.preparation?.state)) ||
+  (operation === 'cv-workplace-queue-prepare' &&
+    result.preparation?.ownerSave?.proposalRetained !== true) ||
   (operation === 'cv-translate' && translationIncomplete(result))
     ? 1
     : 0;
@@ -94,6 +96,9 @@ const vacancyOperations = [
   'cv-workplace-plan',
   'cv-workplace-plan-stored',
   'cv-workplace-review',
+  'cv-workplace-queue',
+  'cv-workplace-queue-add',
+  'cv-workplace-queue-prepare',
   'cv-prepare',
   'cv-prepare-status',
   'cv-prepare-cancel',
@@ -234,8 +239,16 @@ export const createVacancyCommands = ({
             vacancyCacheDir: vacancyCacheDir ?? options.vacancyCacheDir,
           });
           try {
-            if (operation === 'cv-prepare' && input.observeSave) {
-              const result = await foregroundCvPreparation(service, input, log);
+            if (
+              (operation === 'cv-prepare' && input.observeSave) ||
+              operation === 'cv-workplace-queue-prepare'
+            ) {
+              const result = await foregroundCvPreparation(
+                service,
+                input,
+                log,
+                operation
+              );
               log(encodeWire(result));
               return vacancyCommandExit(operation, result);
             }

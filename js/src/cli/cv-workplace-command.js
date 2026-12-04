@@ -1,4 +1,5 @@
 import { boundedCommandFile } from './technology-command.js';
+import { randomUUID } from 'node:crypto';
 
 const experienceInput = (args) => {
   if (
@@ -34,6 +35,14 @@ const experienceInput = (args) => {
 };
 
 export const cvWorkplaceCommandInput = async (operation, args) => {
+  if (operation === 'cv-workplace-queue-prepare') {
+    return {
+      browserSlot: args['browser-slot'] ?? 'jobs',
+      fingerprint: args.fingerprint,
+      requestId: args['request-id'] ?? randomUUID(),
+      targetId: args['target-id'],
+    };
+  }
   if (
     operation === 'cv-workplace-plan' &&
     [

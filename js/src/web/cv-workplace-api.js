@@ -5,6 +5,7 @@ import {
 } from '../jobs/cv-workplace-plan.js';
 import { cvWorkplaceMembership } from '../jobs/cv-workplace-membership.js';
 import { storedCvWorkplacePlan } from '../jobs/cv-workplace-plan-storage.js';
+import { cvPrepareReply } from '../jobs/cv-prepare-record.js';
 
 const query = (input) =>
   new URLSearchParams(
@@ -96,7 +97,61 @@ const membershipReply = (answer, input) => {
   }
   return answer;
 };
+const queueItem = (item) => {
+  if (
+    !/^[a-f\d]{64}$/u.test(item?.fingerprint ?? '') ||
+    !/^\d{1,100}$/u.test(item?.recordId ?? '') ||
+    !['en', 'ru'].includes(item.language) ||
+    typeof item.company !== 'string' ||
+    typeof item.position !== 'string' ||
+    !Number.isFinite(Date.parse(item.queuedAt)) ||
+    !['pending', 'saved'].includes(item.status) ||
+    (item.status === 'saved' &&
+      (item.attemptState !== 'saved' ||
+        !Number.isFinite(Date.parse(item.savedAt))))
+  ) {
+    cvWorkplaceFail();
+  }
+  return item;
+};
 export const createCvWorkplaceApi = ({ get, report, local }) => ({
+  vacancyCvWorkplaceQueue: async (input) => {
+    const answer = await get(
+      `/api/vacancies/cv-workplace-queue?${query(input)}`
+    );
+    if (!Array.isArray(answer?.items)) {
+      cvWorkplaceFail();
+    }
+    return { items: answer.items.map(queueItem) };
+  },
+  vacancyCvWorkplaceQueueAdd: async (input) => {
+    const answer = await report(
+      '/api/vacancies/cv-workplace-queue-add',
+      input,
+      {
+        network: true,
+        read: false,
+      }
+    );
+    const item = queueItem(answer?.item);
+    if (item.fingerprint !== input.fingerprint) {
+      cvWorkplaceFail('conflict');
+    }
+    return { item };
+  },
+  vacancyCvWorkplaceQueuePrepare: async (input) => {
+    const { browserSlot, fingerprint, requestId } = input;
+    const raw = await report(
+      '/api/vacancies/cv-workplace-queue-prepare',
+      { browserSlot, fingerprint, requestId },
+      { network: true, read: false }
+    );
+    const answer = cvPrepareReply(raw, input);
+    if (!answer.preparation) {
+      cvWorkplaceFail();
+    }
+    return answer;
+  },
   vacancyCvWorkplaceMembership: async (input) =>
     membershipReply(
       await report('/api/vacancies/cv-workplace-membership', input, {

@@ -59,7 +59,7 @@ const configureReview = async (f, panel, trace = () => {}) => {
 
 export const verifyCvWorkplaceFieldsSave = async (
   browser,
-  { before = false, screenshots } = {}
+  { before = false, screenshots, queue = false } = {}
 ) => {
   for (const revised of before ? [false] : [false, true]) {
     const f = await cvWorkplacePrepareBrowserFixture(browser, {
@@ -77,18 +77,45 @@ export const verifyCvWorkplaceFieldsSave = async (
       const verify = panel.locator(
         '[data-cv-workplace-action="prepareAndVerify"]'
       );
+      const add = panel.locator('[data-cv-workplace-action="queueAdd"]');
+      const queued = panel.locator('[data-cv-workplace-queue-item]');
       const shot = async (name, focus) => {
         await focus.scrollIntoViewIfNeeded();
         await screenshot(page, screenshots, name);
       };
       if (before) {
         await shot(
-          'review-before',
+          queue ? 'queue-before' : 'review-before',
           panel.locator('[data-cv-workplace-action="prepare"]')
         );
       }
       assert.equal(await verify.count(), 1);
-      await clickCvPreparation(page, verify, 'awaiting-save');
+      if (queue) {
+        assert.equal(
+          await add.count(),
+          1,
+          'A reviewed edit can enter the queue'
+        );
+        await add.click();
+        await queued.waitFor();
+        assert.equal(
+          await queued.getAttribute('data-cv-workplace-queue-state'),
+          'pending'
+        );
+        assert.equal(counters.saves, 0);
+        await page.reload();
+        await queued.waitFor();
+        if (!revised) {
+          await shot('queue-recovered', queued);
+        }
+      }
+      await clickCvPreparation(
+        page,
+        queue
+          ? queued.locator('[data-cv-workplace-action="queuePrepare"]')
+          : verify,
+        'awaiting-save'
+      );
       assert.equal(counters.saves, 0);
       assert.equal(await store.get('jobs-cv-snapshots:jobs'), null);
       if (!revised) {
@@ -118,6 +145,15 @@ export const verifyCvWorkplaceFieldsSave = async (
         cvWorkplaceFieldsPatch.industryIds
       );
       assert.equal(counters.saves, 1);
+      if (queue) {
+        await queued
+          .and(
+            panel.locator(
+              `[data-cv-workplace-queue-state="${revised ? 'pending' : 'saved'}"][data-cv-workplace-queue-attempt="saved"]`
+            )
+          )
+          .waitFor();
+      }
       await page.reload();
       await panel.locator('[data-cv-preparation-state="saved"]').waitFor();
       assert.equal(
@@ -126,8 +162,14 @@ export const verifyCvWorkplaceFieldsSave = async (
       );
       assert.equal(counters.saves, 1);
       await shot(
-        revised ? 'confirmed-owner-revision' : 'confirmed-reviewed-draft',
-        receipt
+        queue
+          ? revised
+            ? 'queue-pending-after-owner-revision'
+            : 'queue-confirmed'
+          : revised
+            ? 'confirmed-owner-revision'
+            : 'confirmed-reviewed-draft',
+        queue ? queued : receipt
       );
       assert.deepEqual(f.errors, []);
     } finally {

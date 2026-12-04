@@ -221,6 +221,9 @@ export const VACANCY_HELP = `${APPLICATION_HELP}
   vacancies-cv-workplace-plan --operation=detach --export-id=<id> --resume=<hash> --job-index=<index> --record-id=<existing-id> --file=<reviewed-membership.json|.lino|.bin> [--browser-slot=jobs] [--store=<dir>]
   vacancies-cv-workplace-plan-stored [--fingerprint=<plan-fingerprint>] [--browser-slot=jobs] [--store=<dir>]
   vacancies-cv-workplace-review --fingerprint=<plan-fingerprint> [--browser-slot=jobs] [--store=<dir>]
+  vacancies-cv-workplace-queue [--browser-slot=jobs] [--store=<dir>]
+  vacancies-cv-workplace-queue-add --fingerprint=<approved-fingerprint> [--browser-slot=jobs] [--store=<dir>]
+  vacancies-cv-workplace-queue-prepare --fingerprint=<approved-fingerprint> [--request-id=<uuid>] [--target-id=<existing-tab-id>] [--browser-slot=jobs] [--store=<dir>]
   vacancies-cv-prepare --fingerprint=<review-fingerprint> --change-id=<ru|en>:<about|jobs.N.description|workplace> [--review-kind=workplace] [--record-id=<existing-workplace-id>] [--request-id=<id>] [--target-id=<existing-tab-id>] [--browser-slot=jobs] [--store=<dir>]
     --observe-save=true waits for the owner to click native Save and verifies a fresh provider export for a selected technology change or a reviewed update to an existing workplace. Ctrl+C stops observing.
     --observe-existing=true with --observe-save=true watches the already-open About or workplace draft for the selected CV. Workplace descriptions require --record-id. With --open-editor=true it connects to the existing dedicated browser.

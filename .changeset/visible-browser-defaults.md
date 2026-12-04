@@ -1466,3 +1466,5 @@ fresh export through CV Sync, the CLI and both Lino encodings (issue #56, HH19).
 Verify the owner's native Save after preparing an approved update to an existing
 HeadHunter workplace. Fresh exports and a new receipt show whether the owner
 kept the reviewed fields or changed them before Save (issue #56, HH19 and HH20).
+
+Persist approved existing HeadHunter workplace edits in a private queue shared by the CV workspace and CLI. Keep requests pending until a native owner Save is verified against the reviewed fields and fresh résumé exports.
