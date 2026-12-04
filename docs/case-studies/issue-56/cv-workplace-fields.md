@@ -122,3 +122,25 @@ and every other unchecked issue criterion remain unfinished. This unit does not
 complete HH14–HH20 or issue #56; keep the PR draft and unmerged.
 
 Later pinned-source inspection confirms that empty area changes are explicitly refused by the reference editor as well. Separately reviewed existing shared-record deselection is now verified in [membership evidence](cv-workplace-membership.md); shared copy/new identities and the remaining broad criteria stay unfinished. The original frozen archive retains the earlier investigation state.
+
+## Use the dedicated editor for a queued workplace
+
+A reviewed edit to an existing workplace can wait for the owner in the private
+CV editor profile while Jobs search remains available. Pass `--open-editor=true`
+to `vacancies-cv-workplace-queue-prepare` or `openEditor: true` to the Lino
+operation. To observe an already open draft in that profile, also pass
+`--observe-existing=true` or `observeExisting: true`. The editor choice is part
+of the durable attempt. Reuse the same request ID and editor choice to recover
+its receipt. A caller selecting the dedicated profile must omit a Jobs tab ID.
+
+The queue keeps its existing ordered Save rules. The exact reviewed workplace
+and source are rechecked before editing or adoption. The queue stays pending
+until the owner Save is verified and retains the proposal. The focused
+regression previously returned an attempt attached to the Jobs lane even when
+asked for the dedicated editor. All 17 focused Node checks now pass. The new
+case exercises both Lino encodings, Jobs search during the pending Save and
+one editor admission across replay. The case uses fixture readback evidence.
+
+```sh
+node --test --test-concurrency=1 js/tests/cv-workplace-queue.test.js js/tests/cv-prepare.test.js
+```

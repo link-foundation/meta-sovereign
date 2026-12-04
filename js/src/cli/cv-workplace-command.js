@@ -43,6 +43,7 @@ export const cvWorkplaceCommandInput = async (operation, args) => {
       requestId: args['request-id'] ?? randomUUID(),
       targetId: args['target-id'],
       next: typedFlag(args, 'next', 'boolean'),
+      openEditor: typedFlag(args, 'open-editor', 'boolean'),
       observeExisting: typedFlag(args, 'observe-existing', 'boolean'),
     };
   }

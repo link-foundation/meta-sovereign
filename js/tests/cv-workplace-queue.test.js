@@ -13,6 +13,7 @@ import { decodeWire, LINO_BINARY, LINO_TEXT } from '../src/transport/lino.js';
 import { withRoutes, wirePost } from './helpers/vacancy-routes.mjs';
 import { createLinoTextStore } from '../src/storage/lino-store.js';
 import { wrapSecretStore } from '../src/storage/secret-store.js';
+import { cvWorkplaceCommandInput } from '../src/cli/cv-workplace-command.js';
 
 const reviewUpdate = async (service, proposal) => {
   const { plan } = await service['cv-workplace-plan'](proposal);
@@ -20,6 +21,107 @@ const reviewUpdate = async (service, proposal) => {
     fingerprint: plan.fingerprint,
   });
 };
+
+test('a queued existing workplace can wait for owner Save in a dedicated editor', async () => {
+  const saved = Promise.withResolvers();
+  const fixture = await cvWorkplaceFieldsFixture();
+  const calls = [];
+  const service = createVacancyService({
+    ...fixture.routeOptions.service,
+    store: fixture.store,
+    readSearch: async () => ({ cards: [], batches: 1, limit: 50 }),
+    cvPrepare: {
+      ...fixture.cvPrepare,
+      openEditor: async ({ sourceSlot, hash, observeExisting, run }) => {
+        calls.push({ sourceSlot, hash, observeExisting });
+        await run({});
+      },
+      prepare: ({ withPrepared, change }) => withPrepared(change),
+      observeSave: async ({ change, update }) => {
+        await update({ state: 'awaiting-save' });
+        await saved.promise;
+        return {
+          state: 'saved',
+          ownerSave: {
+            savedAt: new Date().toISOString(),
+            proposalRetained: true,
+            exports: [{ hash: change.hash, sha256: 'a'.repeat(64) }],
+          },
+        };
+      },
+    },
+  });
+  try {
+    const { plan } = await reviewUpdate(service, fixture.proposal);
+    await service['cv-workplace-queue-add']({ fingerprint: plan.fingerprint });
+    const input = await cvWorkplaceCommandInput('cv-workplace-queue-prepare', {
+      fingerprint: plan.fingerprint,
+      'request-id': randomUUID(),
+      'open-editor': 'true',
+      'observe-existing': 'true',
+    });
+    assert.equal(input.openEditor, true);
+    await assert.rejects(
+      service['cv-workplace-queue-prepare']({
+        ...input,
+        targetId: 'earlierTab',
+      }),
+      { code: 'jobs-cv-options' }
+    );
+    const queued = await service['cv-workplace-queue-prepare'](input);
+    assert.equal(queued.preparation.state, 'awaiting-save');
+    assert.equal(queued.preparation.providerSaved, false);
+    assert.equal(queued.preparation.editorBrowserSlot, 'cv-aliases');
+    assert.deepEqual(calls, [
+      {
+        sourceSlot: 'jobs',
+        hash: fixture.proposal.hash,
+        observeExisting: true,
+      },
+    ]);
+    assert.equal(fixture.calls.attached, 0);
+    assert.deepEqual(
+      await service['cv-workplace-queue-prepare'](input),
+      queued
+    );
+    await assert.rejects(
+      service['cv-workplace-queue-prepare']({ ...input, openEditor: false }),
+      { code: 'jobs-cv-conflict' }
+    );
+    assert.equal((await service.search({ query: 'Python' })).batches, 1);
+    saved.resolve();
+    await service['cv-prepare-drain'](queued.preparation);
+    assert.equal(
+      (await service['cv-workplace-queue']({})).items[0].status,
+      'saved'
+    );
+    await withRoutes(async (base, _, { context }) => {
+      context.vacancies = service;
+      for (const type of [LINO_TEXT, LINO_BINARY]) {
+        const api = createVacancyApi({
+          report: async (route, data) => {
+            const result = await wirePost(
+              base,
+              route.split('/').at(-1),
+              data,
+              type
+            );
+            assert.equal(result.status, 200);
+            return result.value;
+          },
+        });
+        const result = await api.vacancyCvWorkplaceQueuePrepare(input);
+        assert.equal(result.preparation.state, 'saved');
+        assert.equal(result.preparation.openEditor, true);
+      }
+    }, fixture.routeOptions);
+    assert.equal(calls.length, 1);
+  } finally {
+    saved.resolve();
+    await service.stop();
+    await fixture.close();
+  }
+});
 
 test('a bilingual workplace pair admits Russian only after the verified English Save', async () => {
   const saves = Array.from({ length: 3 }, () => Promise.withResolvers());

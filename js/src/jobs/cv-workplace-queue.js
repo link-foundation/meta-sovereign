@@ -58,6 +58,7 @@ export const createCvWorkplaceQueue = ({
       requestId: attempt.requestId,
       targetId: attempt.targetId,
       observeExisting: Boolean(attempt.observeExisting),
+      openEditor: Boolean(attempt.openEditor),
     });
     if (receipt?.hash && receipt.hash !== row.hash) {
       cvWorkplaceFail('conflict');
@@ -206,7 +207,7 @@ export const createCvWorkplaceQueue = ({
     await drain({ browserSlot: row.browserSlot, requestId: attempt.requestId });
   };
   const prepare = async (input) => {
-    const { next, observeExisting, targetId, requestId } = input;
+    const { next, observeExisting, openEditor, targetId, requestId } = input;
     const rows = await readQueue();
     const row = await selectRow(rows, input);
     if (!row) {
@@ -215,6 +216,7 @@ export const createCvWorkplaceQueue = ({
     const options = cvPrepareOptions({
       ...preparationInput(row),
       observeExisting,
+      openEditor,
       targetId,
       requestId,
     });
@@ -224,6 +226,7 @@ export const createCvWorkplaceQueue = ({
       if (
         prior.targetId !== options.targetId ||
         prior.observeExisting !== options.observeExisting ||
+        prior.openEditor !== options.openEditor ||
         Boolean(prior.next) !== Boolean(next)
       ) {
         cvWorkplaceFail('conflict');
@@ -258,6 +261,7 @@ export const createCvWorkplaceQueue = ({
           requestId,
           ...(options.targetId && { targetId: options.targetId }),
           ...(options.observeExisting && { observeExisting: true }),
+          ...(options.openEditor && { openEditor: true }),
           ...(next && { next: true }),
         },
       ],

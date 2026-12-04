@@ -55,7 +55,8 @@ import {
 const owners = new WeakMap();
 const editors = new WeakMap();
 const usesStandaloneEditor = (options) =>
-  options?.openEditor === true && options.reviewKind === undefined;
+  options?.openEditor === true &&
+  (options.reviewKind === undefined || options.reviewKind === 'workplace');
 const canShareWithStandaloneEditor = (owner) =>
   owner === 'application' || owner === 'browse';
 const workspaceOwned = (store, owner, ownsEditorSource) => {

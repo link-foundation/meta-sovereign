@@ -80,7 +80,7 @@ export const cvPrepareOptions = (input, { stored = false } = {}) => {
       typeof input.observeSave !== 'boolean') ||
     (input.observeSave === true &&
       workplace &&
-      (input.operation !== undefined || input.openEditor === true)) ||
+      input.operation !== undefined) ||
     (input.observeExisting !== undefined &&
       typeof input.observeExisting !== 'boolean') ||
     (input.observeExisting === true && input.observeSave !== true) ||
