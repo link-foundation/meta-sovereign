@@ -128,6 +128,17 @@ await serveNativeMcpFixture(
           await frame.locator('body').evaluate((_, summary) => {
             globalThis.fixtureRecruiterReuse({ id: 3, summary });
           }, `Похоже, вы отвечали на часть вопросов:\n${recruiterReuseQuestion}: Да.`);
+        } else if (reuseReply && request.url === '/reuse/earlier-link') {
+          await frame
+            .locator(
+              '[data-qa="chatik-chat-message-1"] [data-qa="chat-bubble-text"]'
+            )
+            .evaluate((node) => {
+              const link = document.createElement('a');
+              link.href = 'https://example.test/task';
+              link.textContent = 'Assignment details';
+              node.append(' ', link);
+            });
         } else if (reuseReply && request.url === '/draft/clear') {
           await composer.evaluate((node) => {
             node.value = '';

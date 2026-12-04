@@ -234,7 +234,12 @@ test('confirmed reuse is the only automatic choice permitted alongside manual ch
       reuseLabels[1],
     ],
   ]) {
-    await check({ rows: [reuseSnapshot(answers), {}] }, async (env) => {
+    const row = reuseSnapshot(answers);
+    row.pendingTurn.messages.unshift(
+      { id: '101', body: 'Hello!' },
+      { id: '102', body: reuseQuestion }
+    );
+    await check({ rows: [row, {}] }, async (env) => {
       await saveAnswerRule(env.store, reuseAnswer);
       await saveSettings(env.store, { quietHours: { enabled: false } });
       const result = await env.complete({
@@ -255,6 +260,35 @@ test('confirmed reuse is the only automatic choice permitted alongside manual ch
       assert.deepEqual(env.state.prefills, []);
       const withoutConsent = { ...result, autoReuseAnswers: undefined };
       assert.throws(() => checkUnreadReview(withoutConsent, env.input.id));
+    });
+  }
+});
+
+test('reuse leaves an earlier request or destination in the pending turn for review', async () => {
+  for (const earlier of [
+    { body: 'Assignment details', links: ['https://example.test/task'] },
+    { body: 'Assignment details at https://example.test/task' },
+    { body: 'When can you join an interview?' },
+    { body: 'Please complete the assessment.' },
+  ]) {
+    const row = reuseSnapshot(`${reuseQuestion}: Yes.`);
+    row.pendingTurn.messages.unshift({ id: '102', ...earlier });
+    await check({ rows: [row] }, async (env) => {
+      await saveAnswerRule(env.store, reuseAnswer);
+      await saveSettings(env.store, { quietHours: { enabled: false } });
+      const result = await env.complete({
+        ...env.input,
+        reviewChoices: true,
+        autoReuseAnswers: true,
+      });
+      assert.equal(
+        result.entries[0].answer.phase,
+        'choice-review',
+        earlier.body
+      );
+      assert.equal(result.restoration.heldReview.chat, '8');
+      assert.deepEqual(env.state.sends, []);
+      assert.deepEqual(await listOutbox(env.store), []);
     });
   }
 });

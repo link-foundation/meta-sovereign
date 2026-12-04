@@ -1547,3 +1547,7 @@ when resuming a technology review for one résumé (issue #56, HH15 and HH19).
 
 Let scheduled CV Sync prepare an approved technology change to one exact
 HeadHunter workplace and recover its native record after restart (issue #56, HH19).
+
+Keep HeadHunter answer reuse in review when the pending turn includes an
+assignment link or another request outside the offered summary
+(issue #56, QA04 and HH10).

@@ -2,6 +2,7 @@ import { strictSummaryPairs } from './question-summary.js';
 import { approvedBrowserPlan } from './question-browser-plan.js';
 import { previewAnswer } from './question-store.js';
 import { loadSettings, optOutEntry, quietMsLeft } from './safety.js';
+import { noticeAddsTask, noticeHasLink } from './question-notice-intent.js';
 
 const OFFER =
   /^(?:(?:используем|использовать|использовать ли) (?:эти|те же|ваши) ответы|(?:shall we|would you like to|do you want to) (?:use|reuse) (?:these|the same|your) answers|(?:use|reuse) (?:these|the same|your) answers)\s*[?？]?$/iu;
@@ -49,34 +50,44 @@ export const automaticBrowserReplyAllowed = async (
   );
 };
 
-const offeredPairs = (snapshot) => {
-  const messages = snapshot.pendingTurn?.messages;
-  if (!messages?.length || snapshot.question.links?.length) {
-    return [];
-  }
-  const prefix = lines(snapshot.question.body).slice(0, -1);
-  const prior = messages.slice(0, -1);
+const offeredSummary = (prior, prefix) => {
   const blocks = [...prior.map((row) => lines(row.body)), prefix];
   const header = blocks.findLastIndex((block) => INTRO.test(block[0]?.trim()));
   if (header !== -1) {
-    if (prior.slice(header).some((row) => row.links?.length)) {
-      return [];
-    }
-    return strictSummaryPairs(
-      [
+    return {
+      start: header,
+      body: [
         'Your answers:',
         ...blocks[header].slice(1),
         ...blocks.slice(header + 1).flat(),
-      ].join('\n')
-    );
+      ].join('\n'),
+    };
   }
   if (prefix.length) {
-    return strictSummaryPairs(prefix.join('\n'));
+    return { start: prior.length, body: prefix.join('\n') };
   }
-  const summary = prior.at(-1);
-  return summary && !summary.links?.length
-    ? strictSummaryPairs(summary.body)
-    : [];
+  return { start: prior.length - 1, body: prior.at(-1)?.body };
+};
+
+const offeredPairs = (snapshot) => {
+  const messages = snapshot.pendingTurn?.messages;
+  if (!messages?.length || messages.some(noticeHasLink)) {
+    return [];
+  }
+  const prior = messages.slice(0, -1);
+  const { start, body } = offeredSummary(
+    prior,
+    lines(snapshot.question.body).slice(0, -1)
+  );
+  const pairs = strictSummaryPairs(body);
+  const offeredQuestions = new Set(pairs.map(({ question }) => question));
+  const unrepresentedTask = prior
+    .slice(0, start)
+    .some(
+      (row) =>
+        noticeAddsTask(row.body) && !offeredQuestions.has(row.body.trim())
+    );
+  return unrepresentedTask ? [] : pairs;
 };
 
 const sameAnswer = (first, second) => {

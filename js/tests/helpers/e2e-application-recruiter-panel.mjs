@@ -212,6 +212,15 @@ const verifyRecruiterReuse = async ({
       );
     }, `HeadHunter reuse offer ${id} needs a native choice receipt`);
 
+  const earlier = frame.locator(
+    '[data-qa="chatik-chat-message-1"] [data-qa="chat-bubble-text"]'
+  );
+  await earlier.evaluate((node) => {
+    const link = document.createElement('a');
+    link.href = 'https://example.test/task';
+    link.textContent = 'Assignment details';
+    node.append(' ', link);
+  });
   await offer(3, `${recruiterReuseQuestion}: Yes!`);
   assert.deepEqual(await choices.allTextContents(), recruiterReuseOptions);
   assert.equal(await choices.first().isVisible(), true);
@@ -224,6 +233,15 @@ const verifyRecruiterReuse = async ({
   await composer.evaluate((node) => {
     node.value = '';
   });
+  await setTimeout(1300);
+  if ((await sends()) !== 0) {
+    await shot('reuse-pending-destination-before', nativePanel);
+  }
+  assert.equal(await sends(), 0, 'An earlier assignment link needs review');
+  assert.equal(await outbox(3), null);
+  assert.deepEqual(await choices.allTextContents(), recruiterReuseOptions);
+  await shot('reuse-pending-destination-after', nativePanel);
+  await earlier.locator('a').evaluate((node) => node.remove());
   try {
     await confirm(3, recruiterReuseOptions[0]);
   } catch (error) {

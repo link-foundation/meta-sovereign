@@ -58,3 +58,53 @@ the output of `git show f35d0d64:js/src/web/app.min.js` to a bundle and set
 [Explicit Skip](application-recruiter-panel-skip.md) has separate fixture
 evidence. Authenticated provider acceptance remains open under HH08 and HH10.
 [Pinned HeadHunter requirements](https://github.com/konard/hh-job-application-automation/blob/fa0991b8c2d0896fb3b4be6c69947f0590094b15/docs/requirements/README.md#run-the-application-run)
+
+## Keep earlier pending requests available for review
+
+The summary can start after several pending messages. On `3c545c1b`, a
+recruiter could put an assignment link in an earlier message and get the
+affirmative choice when the later summary matched an approved answer. The
+planner only inspected part of the pending turn for destinations.
+
+The unread watcher and the application recruiter panel now check the entire
+verified pending turn for visible text and provider-supplied destinations.
+Earlier questions, invitations and assignments also hold the choice when
+their exact text has no corresponding question in the summary. An earlier
+greeting and a question repeated in the summary still allow a verified
+affirmative or negative choice.
+
+In the Chromium fixture, the parent sent one affirmative choice while the
+assignment link was present. The correction keeps both native options
+visible and creates no choice outbox entry. Removing the fixture's link
+allows the same affirmative choice to receive its native delivery receipt.
+The same run verifies the negative receipt and confirms that the hidden
+owner draft prevents writes. The focused Node tests also cover an earlier
+plain-text URL, an interview question and an assessment request.
+Node and Deno each passed 39 focused checks. WebKit also passed the
+isolated native reuse scenario after the fixture declared UTF-8 in the
+document head. Without that declaration, WebKit misdecoded the Russian
+labels in the routed document. The registered WebKit group also passed both
+scenarios on rerun after an intermittent exact-reply confirmation timeout.
+
+An independent Playwright MCP check at 390 px recovered the application
+delivery after reload without overflow. The fixture still recorded an open
+recruiter panel, an empty owner-cleared composer, zero recruiter sends and
+zero reuse outbox entries.
+
+```sh
+RUN_BROWSER_E2E=1 E2E_RECRUITER_PANEL_REUSE=1 E2E_RECRUITER_PANEL_IMMEDIATE=1 E2E_RECRUITER_PANEL_SKIP_BINDING=1 node experiments/issue-56/application-recruiter-panel-browser.mjs
+```
+
+For the before state, write
+`git show 3c545c1b:js/src/automation/question-browser-reuse.js` to a file
+and set `APPLICATION_RECRUITER_REUSE_PARENT` to its path. To capture both
+states, set `E2E_ARTIFACT_DIR` to a separate directory for each run.
+
+| Before · Choice sent with a pending link                                                                                       | After · Choices stay available for review                                                                            |
+| ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| ![The affirmative choice is delivered while the link remains](../../screenshots/issue-56-reuse-pending-destination/before.png) | ![Both options remain visible with the earlier link](../../screenshots/issue-56-reuse-pending-destination/after.png) |
+
+[Focused runtime and browser logs](data/reuse-pending-destination.tar.gz)
+
+QA04 and HH10 remain open for complete provider coverage and authenticated
+acceptance.

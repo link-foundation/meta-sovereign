@@ -58,6 +58,8 @@ Current acceptance: **88 of 118 criteria verified; 30 remain unchecked**.
 
 [Questionnaires with an approved no-reply notice](unread-form-approved-notice.md) preserve summary facts and continue after a confirmed Forms handoff. A changed chat or revoked approval holds the current visit with the Forms receipt still available.
 
+[Earlier pending requests before an answer-reuse offer](application-recruiter-panel-reuse.md#keep-earlier-pending-requests-available-for-review) hold the native choice in the application and unread flows. The Chromium fixture verifies both held choices and zero recruiter sends with the earlier link still present. QA04 and HH10 remain open for complete provider coverage.
+
 [Completed summaries anywhere in a no-reply turn](unread-summary-turn.md) retain their own message provenance. The native fixture verifies an approved follow-up, two unapproved facts, zero sends and a preserved draft in the next held chat.
 
 The [complete VD03 review](hosted-vk-independent-20e603f1.md), together with

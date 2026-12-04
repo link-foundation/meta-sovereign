@@ -92,10 +92,10 @@ export const applicationRecruiterPanelFixture = async (
       }
       await route.fulfill({
         contentType: 'text/html; charset=utf-8',
-        body: `<!doctype html><html><body><h2 data-qa="participant-info-title">Recruiter chat</h2>
+        body: `<!doctype html><html><head><meta charset="utf-8"></head><body><h2 data-qa="participant-info-title">Recruiter chat</h2>
           <div data-qa="chatik-header-sub-header"><a href="https://hh.ru/vacancy/123">Python engineer</a></div>
           ${prepareReply ? '<div id="recruiter-messages" style="height:68px;overflow:auto"><div style="height:100px"></div>' : ''}
-          ${quietRecruiter === 'first' ? '' : `<article data-qa="chatik-chat-message-1" data-time="2026-11-24T09:00:00Z"><p data-qa="chat-bubble-text">${recruiterPanelQuestion}</p></article>`}${prepareReply ? '</div>' : ''}
+          ${quietRecruiter === 'first' ? '' : `<article data-qa="chatik-chat-message-1" data-time="2026-11-24T09:00:00Z"><p data-qa="chat-bubble-text">${reuseReply ? recruiterReuseQuestion : recruiterPanelQuestion}</p></article>`}${prepareReply ? '</div>' : ''}
           <label>Your reply <textarea data-qa="text-input">${quietRecruiter ? '' : recruiterPanelDraft}</textarea></label>
           ${
             ownerReply ||

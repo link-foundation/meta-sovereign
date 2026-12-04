@@ -2376,3 +2376,10 @@ Native profile persistence follow-up:
 - [x] Require exact single-CV membership in both the open workplace draft and saved provider record before resuming technology Save observation. [Shared workplace regression](cv-prepare-observation.md#preserve-a-workplace-used-by-multiple-résumés-during-recovery).
 - [x] Admit a selected workplace to scheduled technology maintenance, bind and record its exact saved identity before opening the draft, and restore observation only with that identity. [Scheduled workplace regression](cv-prepare-observation.md#prepare-a-reviewed-workplace-with-scheduled-cv-sync).
 - [ ] Verify exact-source hosted checks, authenticated provider recovery and the remaining HH19 requirements.
+
+### Pending messages before a HeadHunter reuse offer (QA04, HH10)
+
+- [x] Reproduce the automatic affirmative choice with an earlier native assignment link in the same pending turn on `3c545c1b`.
+- [x] Check pending destinations and unmatched requests before planning either reuse choice in the application and unread flows.
+- [x] Verify the native before and after states, zero sends while the link is present, and both affirmative and negative receipts with valid evidence. [Reproduction and screenshots](application-recruiter-panel-reuse.md#keep-earlier-pending-requests-available-for-review)
+- [ ] Verify exact-source hosted checks and authenticated provider acceptance.

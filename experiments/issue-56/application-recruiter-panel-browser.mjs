@@ -4,6 +4,7 @@ import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const parent = process.env.APPLICATION_RECRUITER_PANEL_PARENT;
+const reusePlanner = process.env.APPLICATION_RECRUITER_REUSE_PARENT;
 const learningParent = process.env.E2E_RECRUITER_PANEL_LEARNING_PARENT === '1';
 const prepareReply = process.env.E2E_RECRUITER_PANEL_PREPARE_REPLY === '1';
 const exactReply = process.env.E2E_RECRUITER_PANEL_EXACT_REPLY === '1';
@@ -11,10 +12,14 @@ const terminal = process.env.E2E_RECRUITER_PANEL_TERMINAL === '1';
 const reuseReply = process.env.E2E_RECRUITER_PANEL_REUSE === '1';
 const skipRecruiter = process.env.E2E_RECRUITER_PANEL_SKIP === '1';
 const quietRecruiter = process.env.E2E_RECRUITER_PANEL_QUIET;
-if (parent) {
+if (parent || reusePlanner) {
   const jobs = new URL('../../js/src/jobs/', import.meta.url).href;
   const choiceController = new URL(
     '../../js/src/sources/browser-choice-controller.js',
+    import.meta.url
+  ).href;
+  const reuseModule = new URL(
+    '../../js/src/automation/question-browser-reuse.js',
     import.meta.url
   ).href;
   const files = new Set([
@@ -45,9 +50,16 @@ if (parent) {
   }
   registerHooks({
     load(url, context, nextLoad) {
+      if (reusePlanner && url === reuseModule) {
+        return {
+          format: 'module',
+          source: readFileSync(reusePlanner, 'utf8'),
+          shortCircuit: true,
+        };
+      }
       if (
-        url.startsWith(jobs) ||
-        (quietRecruiter && url === choiceController)
+        parent &&
+        (url.startsWith(jobs) || (quietRecruiter && url === choiceController))
       ) {
         const file = basename(fileURLToPath(url));
         if (files.has(file) || url === choiceController) {
