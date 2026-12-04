@@ -107,3 +107,14 @@ It continues to exercise the production script with successful recovery,
 exhausted transport attempts, and a missing base ref. The Node and Bun
 fixture runs exercise the same functions. Hosted Windows verification
 remains pending.
+
+The [next documentation job](https://github.com/link-foundation/meta-sovereign/actions/runs/47343256241/job/145078631040)
+passes on `f2c507fe`. Its independent
+[lint and format job](https://github.com/link-foundation/meta-sovereign/actions/runs/47343256241/job/145078630867)
+passed the ESLint stage with warnings and stopped in Prettier. Log lines
+1055–1057 identify the new entry in `reference-feature-inventory.md`.
+The inventory is formatted with the repository's Prettier version.
+
+The [job logs and focused results](data/ci-windows-bun-and-format.tar.gz)
+and their [hash manifest](data/ci-windows-bun-and-format.tar.sha256.json)
+also capture the successful WebKit shard 8 on `80d6349a`.
