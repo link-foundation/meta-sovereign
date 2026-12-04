@@ -130,7 +130,7 @@ const routeVacancyFixture = async (
   searchTiming
 ) => {
   const url = new URL(route.request().url());
-  const exported = await exports?.route(route, mode);
+  const exported = await exports?.route?.(route, mode);
   if (exported) {
     return;
   }

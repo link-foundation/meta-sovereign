@@ -124,6 +124,7 @@ export const createResumeExportControl = ({
   occupied,
   prepareReviewRefresh,
   openApplicationEditor,
+  runInStandaloneEditor,
 }) => {
   let current;
   const uncertain = new Set();
@@ -192,7 +193,7 @@ export const createResumeExportControl = ({
     }
     return job;
   };
-  const start = async (input, admissionSignal) => {
+  const start = async (input, admissionSignal, standalone) => {
     admissionSignal?.throwIfAborted();
     const requestId = resumeExportRequestId(input.requestId);
     const options = resumeExportOptions(input);
@@ -200,7 +201,11 @@ export const createResumeExportControl = ({
       hash,
       browserSlot: options.browserSlot,
     }));
-    const signature = JSON.stringify(options);
+    const signature = JSON.stringify(
+      standalone
+        ? { ...options, standalonePreparation: standalone.requestId }
+        : options
+    );
     const id = jobId(requestId);
     const previous = await store.get(id);
     if (previous) {
@@ -238,10 +243,14 @@ export const createResumeExportControl = ({
     };
     const owned = { requestId, controller: new AbortController() };
     current = owned;
-    const runExport = (operation) =>
-      application
+    const runExport = (operation) => {
+      if (standalone) {
+        return runInStandaloneEditor(operation, standalone);
+      }
+      return application
         ? openApplicationEditor.run(operation, application)
         : run(operation);
+    };
     const task = runExport(async (workspaceSignal) => {
       const signal = globalThis.AbortSignal.any([
         workspaceSignal,
@@ -267,7 +276,7 @@ export const createResumeExportControl = ({
           {
             ...providerOptions,
             signal,
-            ...(application && { dedicated: true }),
+            ...((application || standalone) && { dedicated: true }),
           },
           async (change) => {
             const total = change.total ?? job.total;
@@ -330,6 +339,8 @@ export const createResumeExportControl = ({
     },
     start: (input, admissionSignal) =>
       enqueue(() => start(input, admissionSignal)),
+    startInStandaloneEditor: (input, admissionSignal, preparation) =>
+      enqueue(() => start(input, admissionSignal, preparation)),
     reviewScope: async ({ applicationExport, browserSlot }) => {
       const requestId = resumeExportRequestId(applicationExport);
       const id = jobId(requestId);

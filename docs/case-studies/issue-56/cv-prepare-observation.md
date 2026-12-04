@@ -563,3 +563,25 @@ fixture favicon and a transient loopback asset cache-write error.
 [Earlier standalone editor controls](../../screenshots/issue-56-cv-standalone-save-refresh/earlier-standalone-preparation.png) ·
 [Paired refresh armed](../../screenshots/issue-56-cv-standalone-save-refresh/refresh-armed-before-save.png) ·
 [New draft after the owner Save](../../screenshots/issue-56-cv-standalone-save-refresh/fresh-draft-after-owner-save.png)
+
+## Keep vacancy browsing available during a standalone CV review
+
+A vacancy search previously held the main Jobs browser and refused admission
+to the standalone editor. The focused service regression holds a search open,
+arms the exact approved standalone change, verifies the owner Save and begins
+its export while that search remains active. A second search succeeds while
+the paired export is held. A competing write to the bilingual review is refused
+until the export finishes.
+
+The standalone dedicated editor and the exact paired refresh use the same
+separate alias profile. Search, vacancy collection and application browsing
+can continue in their owned Jobs profile while the editor is open. The editor
+releases before the paired export acquires the alias profile. Application
+scoped edit and export operations still use their original request checks.
+
+The focused Node run passed 53 existing and new checks. Chromium and WebKit
+verified one routed vacancy search while the provider draft waited for the
+owner. Playwright MCP repeated the sequence at 390 px, recorded zero search
+page clicks, one owner Save and one paired export, then verified the owner's
+revision in a new draft after reload. It logged two fixture-only resource
+errors, a missing favicon and a transient loopback asset cache-write error.

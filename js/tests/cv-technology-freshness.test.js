@@ -17,7 +17,10 @@ import {
 import { bilingualApplicationCv } from '../../experiments/issue-56/cv-technology-fixture.mjs';
 import { technologyVacancies } from '../../experiments/issue-56/technology-fixture.mjs';
 import { withApplicationRouteFixture } from './helpers/application-controls.mjs';
-import { gate } from '../../experiments/issue-56/vacancy-fixture.mjs';
+import {
+  gate,
+  searchFixture,
+} from '../../experiments/issue-56/vacancy-fixture.mjs';
 
 const savedAt = '2026-11-13T00:00:00.000Z';
 
@@ -54,9 +57,13 @@ const recordSave = async (fixture, source, browserSlot = 'jobs') => {
   });
 };
 
-const standaloneSaveRefreshFixture = async (t) => {
+const standaloneSaveRefreshFixture = async (
+  t,
+  { openEditor, beforeExport } = {}
+) => {
   const ownerSave = gate();
   const f = await cvPrepareFixture({
+    ...(openEditor && { openEditor: (options) => openEditor(f, options) }),
     observeSave: async ({ change, signal, update }) => {
       await update({ state: 'awaiting-save' });
       signal.addEventListener('abort', ownerSave.resolve, { once: true });
@@ -86,6 +93,7 @@ const standaloneSaveRefreshFixture = async (t) => {
   const readResumeExports = async (options, progress) => {
     reads++;
     assert.equal(f.calls.detached, 1);
+    await beforeExport?.(options);
     assert.deepEqual(
       options.resumes,
       f.review.sources.map(({ identity }) => identity.hash)
@@ -147,6 +155,79 @@ test(
     );
     assert.deepEqual(await service['cv-prepare'](input), saved);
     assert.equal(reads(), 1);
+  }
+);
+
+test(
+  'an independent standalone editor and its refreshed pair leave Jobs browsing available',
+  { timeout: 5000 },
+  async (t) => {
+    const reading = gate();
+    const finishSearch = gate();
+    const exporting = gate();
+    const finishExport = gate();
+    const { f, input, ownerSave, options } = await standaloneSaveRefreshFixture(
+      t,
+      {
+        openEditor: async (fixture, { run }) => {
+          const session = await fixture.cvPrepare.attach();
+          try {
+            await run(session);
+          } finally {
+            await session.detach();
+          }
+        },
+        beforeExport: async ({ dedicated }) => {
+          assert.equal(dedicated, true);
+          exporting.resolve();
+          await finishExport.promise;
+        },
+      }
+    );
+    const original = 'https://hh.ru/search/vacancy?text=original';
+    const later = 'https://hh.ru/search/vacancy?text=later';
+    const readSearch = async (url) => {
+      if (new URL(url).searchParams.get('text') === 'original') {
+        reading.resolve();
+        await finishSearch.promise;
+      }
+      return searchFixture(url);
+    };
+    const service = createVacancyService({
+      store: f.store,
+      ...options,
+      readSearch,
+    });
+    t.after(async () => {
+      finishSearch.resolve();
+      finishExport.resolve();
+      await service.stop();
+    });
+    const firstSearch = service.search({ url: original });
+    await Promise.race([reading.promise, firstSearch]);
+    const arm = { ...input, openEditor: true };
+    const prepared = await service['cv-prepare'](arm);
+    assert.equal(prepared.preparation.state, 'awaiting-save');
+    ownerSave.resolve();
+    const saved = await service['cv-prepare-drain'](arm);
+    assert.equal(saved.preparation.refreshExport.state, 'started');
+    await exporting.promise;
+    finishSearch.resolve();
+    await firstSearch;
+    await service.search({ url: later });
+    await assert.rejects(
+      service['technology-review-save']({
+        browserSlot: input.browserSlot,
+        fingerprint: input.fingerprint,
+        selected: f.review.selected,
+      }),
+      { code: 'jobs-busy' }
+    );
+    finishExport.resolve();
+    const job = await service['resume-export-drain']({
+      requestId: input.refreshExportId,
+    });
+    assert.equal(job.reviewRefresh.state, 'rebuilt');
   }
 );
 

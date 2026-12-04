@@ -51,6 +51,15 @@ export const verifyStandaloneCvSaveRefresh = async (
     await f.open();
     await prepare.click();
     await state('awaiting-save').waitFor();
+    const vacancies = page.locator('[data-vacancies]');
+    await vacancies.locator('[data-vacancy-field="query"]').fill('Python');
+    await vacancies.locator('[data-vacancy-action="search"]').click();
+    await vacancies
+      .locator('[data-vacancy-card="https://hh.ru/vacancy/123"]')
+      .waitFor();
+    await state('awaiting-save').waitFor();
+    assert.equal(f.records.length, 1);
+    assert.equal(f.records[0].closed, true);
     const ownerAbout = `${f.change.after}\nOwner reviewed this biography.`;
     await provider.locator('textarea').fill(ownerAbout);
     assert.equal(f.pairReads.length, 0);
@@ -78,7 +87,12 @@ export const verifyStandaloneCvSaveRefresh = async (
     assert.equal(await provider.evaluate(() => globalThis.fixtureSaves), 1);
     assert.deepEqual(f.errors, []);
     await shot(rebuilt, 'fresh-draft-after-owner-save');
-    return { saves: 1, pairedExports: 1, selected: next.selected.length };
+    return {
+      searches: f.records.length,
+      saves: 1,
+      pairedExports: 1,
+      selected: next.selected.length,
+    };
   } finally {
     await f.close();
   }

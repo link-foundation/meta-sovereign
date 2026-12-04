@@ -52,14 +52,20 @@ import {
   applicationOwnsReview,
 } from './application-service.js';
 
-const owners = new WeakSet();
-// A named CV editor may overlap only with the exact source application review.
+const owners = new WeakMap();
 const editors = new WeakMap();
+const usesStandaloneEditor = (options) =>
+  options?.openEditor === true && options.reviewKind === undefined;
+const canShareWithStandaloneEditor = (owner) =>
+  owner === 'application' || owner === 'browse';
 const workspaceOwned = (store, owner, ownsEditorSource) => {
   const editor = editors.get(store);
   return (
     owners.has(store) ||
-    (editor && (editor.localReview || !ownsEditorSource?.(editor))) ||
+    (editor &&
+      (usesStandaloneEditor(editor)
+        ? !canShareWithStandaloneEditor(owner)
+        : editor.localReview || !ownsEditorSource?.(editor))) ||
     (owner !== 'application' && applicationOwned(store)) ||
     (owner !== 'login' && jobLoginOwned(store))
   );
@@ -111,13 +117,16 @@ const createWorkspaceVacancyService = ({
         jobsFailure('stopped', 'Vacancy reading has stopped.')
       );
     }
-    if (
-      workspaceOwned(store, owner, ownsEditorSource) ||
-      (editorOptions &&
-        (applicationOwned(store) ||
-          editorOptions.reviewKind === 'application-bilingual') &&
-        !applicationOwnsReview(store, editorOptions))
-    ) {
+    const standaloneEditor = usesStandaloneEditor(editorOptions);
+    const busy = standaloneEditor
+      ? jobLoginOwned(store) ||
+        (owners.has(store) && !canShareWithStandaloneEditor(owners.get(store)))
+      : workspaceOwned(store, owner, ownsEditorSource) ||
+        (editorOptions &&
+          (applicationOwned(store) ||
+            editorOptions.reviewKind === 'application-bilingual') &&
+          !applicationOwnsReview(store, editorOptions));
+    if (busy || (editorOptions && editors.has(store))) {
       return Promise.reject(
         jobsFailure('busy', 'Another vacancy read owns this workspace.')
       );
@@ -125,7 +134,7 @@ const createWorkspaceVacancyService = ({
     if (editorOptions) {
       editors.set(store, editorOptions);
     } else {
-      owners.add(store);
+      owners.set(store, owner);
     }
     const controller = new AbortController();
     const task = Promise.resolve()
@@ -176,19 +185,19 @@ const createWorkspaceVacancyService = ({
       if (review?.fingerprint !== record.fingerprint) {
         throw jobsFailure('export-conflict', 'Use the exact bilingual review.');
       }
-      return exports.start(
-        {
-          requestId: record.refreshExportId,
-          browserSlot: record.browserSlot,
-          ...(record.reviewKind === 'application-bilingual' && {
-            applicationPreparation: record.requestId,
-          }),
-          refreshReview: record.fingerprint,
-          resumes: review.sources.map(({ identity }) => identity.hash),
-          formats: ['html'],
-        },
-        signal
-      );
+      const input = {
+        requestId: record.refreshExportId,
+        browserSlot: record.browserSlot,
+        ...(record.reviewKind === 'application-bilingual' && {
+          applicationPreparation: record.requestId,
+        }),
+        refreshReview: record.fingerprint,
+        resumes: review.sources.map(({ identity }) => identity.hash),
+        formats: ['html'],
+      };
+      return usesStandaloneEditor(record)
+        ? exports.startInStandaloneEditor(input, signal, record)
+        : exports.start(input, signal);
     },
     ...cvPrepare,
   });
@@ -196,6 +205,8 @@ const createWorkspaceVacancyService = ({
     store,
     run,
     read: readResumeExports,
+    runInStandaloneEditor: (operation, options) =>
+      run(operation, null, options),
     occupied: () => owners.has(store) || editors.has(store),
     openApplicationEditor: {
       scope: async (options) => {
@@ -333,8 +344,11 @@ const createWorkspaceVacancyService = ({
     search: createVacancySearch({ store, run, readSearch, applications }),
     collect(input) {
       const { url, refresh, ...options } = collectionOptions(input);
-      return acknowledgedWrite(store, run, (signal) =>
-        vacancySnapshot(store, readVacancy, url, refresh, signal, options)
+      return acknowledgedWrite(
+        store,
+        (operation) => run(operation, 'browse'),
+        (signal) =>
+          vacancySnapshot(store, readVacancy, url, refresh, signal, options)
       );
     },
     stored: () => acknowledgedRead(store, () => storedVacancies(store)),
@@ -368,7 +382,7 @@ const createVacancySearch =
         applications.retryWaiting,
         applications.skipContext
       );
-    });
+    }, 'browse');
   };
 
 const discoveryRun = (run, applications) => (work) =>
@@ -376,7 +390,7 @@ const discoveryRun = (run, applications) => (work) =>
     ? Promise.reject(
         jobsFailure('busy', 'An application batch owns this workspace.')
       )
-    : run(work);
+    : run(work, 'browse');
 
 const vacancyCapabilities = (browser) => ({
   ...browser,

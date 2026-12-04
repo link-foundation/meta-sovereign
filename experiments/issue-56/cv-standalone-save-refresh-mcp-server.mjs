@@ -9,7 +9,7 @@ await serveNativeMcpFixture(
       refreshPair: true,
       managedEditor: true,
     });
-    return { ...fixture, records: [] };
+    return fixture;
   },
   async (req) => {
     const { provider, counters, pairReads, runtimeStore } = fixture;
