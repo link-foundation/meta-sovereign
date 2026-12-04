@@ -309,6 +309,49 @@ test('context and saved action edits during typing invalidate delivery before an
   }
 });
 
+test('a saved answer revoked during outbox reservation cannot reach the provider', async () => {
+  const store = createMemoryStore();
+  const automation = configured();
+  for (const link of [
+    incoming(1, 'We pay in USD.'),
+    incoming(2, 'What salary expectations?'),
+    rule,
+    payNotice,
+    automation,
+  ]) {
+    await store.put(link);
+  }
+  let flushed = false;
+  store.flush = async () => {
+    const reservations = await store.query(
+      (link) => link.id?.startsWith('outbox:') && link.status === 'sending'
+    );
+    if (!flushed && reservations.length > 0) {
+      flushed = true;
+      await store.delete(rule.id);
+    }
+  };
+  let sends = 0;
+  const runner = createAutomationRunner({
+    store,
+    self: ['me'],
+    send: async () => {
+      sends++;
+      return { status: 'sent' };
+    },
+  });
+  const plan = await runner.plan(automation, {
+    targets: [{ source: 'hh', chat: '1' }],
+  });
+  assert.equal(plan.drafts[0]?.text, '$6000 in USD');
+  const outcome = await runner.deliverDraft(automation, plan.drafts[0]);
+  assert.equal(flushed, true);
+  assert.equal(outcome.status, 'failed');
+  assert.equal(outcome.code, 'answer-review-required');
+  assert.equal(outcome.outbox?.status, 'failed');
+  assert.equal(sends, 0);
+});
+
 test('arbitrary context groups select independently and never leak values across choices', () => {
   const work = {
     key: 'format',

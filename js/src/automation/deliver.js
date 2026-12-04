@@ -51,6 +51,33 @@ const automaticQuota = (automation, reviewed) =>
         runPrefix: `${RUN_PREFIX}${automationKey(automation)}:`,
       };
 
+const checkCurrentAnswer = async (
+  store,
+  automation,
+  draft,
+  { reviewed, clock, log, answerFinalPeriod }
+) => {
+  if (!draft.answer) {
+    return { ok: true };
+  }
+  const valid = await validateAnswerDraft(store, automation, draft, {
+    reviewed,
+    now: clock().getTime(),
+    answerFinalPeriod,
+  });
+  if (!valid.ok) {
+    log({
+      event: 'automation_answer_invalidated',
+      automation: automation.id,
+      source: draft.source,
+      chat: draft.chat,
+      question: draft.answer.message,
+      code: valid.code,
+    });
+  }
+  return valid;
+};
+
 export const createDelivery = ({
   store,
   send,
@@ -64,6 +91,14 @@ export const createDelivery = ({
   setTyping,
   answerFinalPeriod,
 }) => {
+  const checkAnswer = (automation, draft, reviewed) =>
+    checkCurrentAnswer(store, automation, draft, {
+      reviewed,
+      clock,
+      log,
+      answerFinalPeriod,
+    });
+
   /** Send one draft now: typing, the guarded send, ledger, chat history. */
   const execute = async (
     automation,
@@ -117,23 +152,9 @@ export const createDelivery = ({
     }
     await indicateTyping(store, showTyping, automation, draft, signal);
     requireDeliveryOwner(signal);
-    if (draft.answer) {
-      const valid = await validateAnswerDraft(store, automation, draft, {
-        reviewed,
-        now: clock().getTime(),
-        answerFinalPeriod,
-      });
-      if (!valid.ok) {
-        log({
-          event: 'automation_answer_invalidated',
-          automation: automation.id,
-          source: draft.source,
-          chat: draft.chat,
-          question: draft.answer.message,
-          code: valid.code,
-        });
-        return { status: 'failed', ...valid, draft };
-      }
+    const answer = await checkAnswer(automation, draft, reviewed);
+    if (!answer.ok) {
+      return { status: 'failed', ...answer, draft };
     }
     const outcome = await guardedSend({
       store,
@@ -143,13 +164,16 @@ export const createDelivery = ({
       key: deliveryKey(automation, draft, clock, queueKey),
       draft,
       send: async (outgoing) => {
-        const valid = await validatePersonalReplyDraft(
+        const reply = await validatePersonalReplyDraft(
           store,
           automation,
           outgoing,
           self,
           { acknowledged }
         );
+        const valid = reply.ok
+          ? await checkAnswer(automation, outgoing, reviewed)
+          : reply;
         if (!valid.ok) {
           throw Object.assign(new Error(valid.error), {
             code: valid.code,
