@@ -251,6 +251,7 @@ export const verifyCvWorkplaceFieldsSave = async (
   {
     before = false,
     screenshots,
+    queueActionsScreenshot,
     queue = false,
     ordered = false,
     priority = false,
@@ -308,6 +309,11 @@ export const verifyCvWorkplaceFieldsSave = async (
         );
         await add.click();
         await queued.waitFor();
+        if (queueActionsScreenshot && !revised) {
+          await verify.scrollIntoViewIfNeeded();
+          await page.screenshot({ path: queueActionsScreenshot });
+        }
+        assert.equal(await verify.isDisabled(), true);
         if (priority && before) {
           await shot('maintenance-before', maintenance);
           assert.equal(await queueHold.count(), 1);

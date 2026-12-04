@@ -10,6 +10,8 @@ const priority = process.argv.includes('--alias-priority');
 const queue = ordered || priority || process.argv.includes('--queue');
 const open = process.argv.includes('--open');
 const pair = process.argv.includes('--pair');
+const queueActionsScreenshot =
+  process.env.CV_WORKPLACE_QUEUE_ACTIONS_SCREENSHOT;
 const verify = pair
   ? verifyCvWorkplacePairOrder
   : open
@@ -22,16 +24,19 @@ await runBrowserScenarios('cv-workplace-save', [
       queue,
       ordered,
       priority,
-      screenshots: pair
-        ? 'docs/screenshots/issue-56-cv-workplace-queue-pair'
-        : open
-          ? 'docs/screenshots/issue-56-cv-workplace-queue-open'
-          : priority
-            ? 'docs/screenshots/issue-56-cv-workplace-queue-priority'
-            : ordered
-              ? 'docs/screenshots/issue-56-cv-workplace-queue-order'
-              : queue
-                ? 'docs/screenshots/issue-56-cv-workplace-queue'
-                : 'docs/screenshots/issue-56-cv-workplace-save',
+      queueActionsScreenshot,
+      screenshots: queueActionsScreenshot
+        ? undefined
+        : pair
+          ? 'docs/screenshots/issue-56-cv-workplace-queue-pair'
+          : open
+            ? 'docs/screenshots/issue-56-cv-workplace-queue-open'
+            : priority
+              ? 'docs/screenshots/issue-56-cv-workplace-queue-priority'
+              : ordered
+                ? 'docs/screenshots/issue-56-cv-workplace-queue-order'
+                : queue
+                  ? 'docs/screenshots/issue-56-cv-workplace-queue'
+                  : 'docs/screenshots/issue-56-cv-workplace-save',
     }),
 ]);

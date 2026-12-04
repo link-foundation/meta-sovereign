@@ -22,6 +22,60 @@ const reviewUpdate = async (service, proposal) => {
   });
 };
 
+test('a queued workplace requires its queue to start a new Save observer', async () => {
+  const fixture = await cvWorkplaceFieldsFixture({
+    observeSave: async () => ({ state: 'cancelled' }),
+  });
+  const { service, calls } = fixture;
+  try {
+    const { plan } = await reviewUpdate(service, fixture.proposal);
+    await service['cv-workplace-queue-add']({ fingerprint: plan.fingerprint });
+    const input = {
+      fingerprint: plan.fingerprint,
+      changeId: 'en:workplace',
+      reviewKind: 'workplace',
+      recordId: plan.recordId,
+      requestId: randomUUID(),
+      observeSave: true,
+    };
+    await assert.rejects(service['cv-prepare'](input), {
+      code: 'jobs-cv-workplace-pending',
+    });
+    await withRoutes(async (base, _, { context }) => {
+      context.vacancies = service;
+      for (const type of [LINO_TEXT, LINO_BINARY]) {
+        const answer = await wirePost(base, 'cv-prepare', input, type);
+        assert.equal(answer.status, 409);
+        assert.equal(answer.value.code, 'jobs-cv-workplace-pending');
+      }
+    }, fixture.routeOptions);
+    const commands = createVacancyCommands({
+      openStore: async () => fixture.store,
+      artifactRoot: fixture.artifactRoot,
+      cvPrepare: fixture.cvPrepare,
+    });
+    await assert.rejects(
+      commands['vacancies-cv-prepare'](
+        {
+          fingerprint: plan.fingerprint,
+          'change-id': input.changeId,
+          'review-kind': input.reviewKind,
+          'record-id': input.recordId,
+          'observe-save': 'true',
+        },
+        () => assert.fail('A refused observer cannot issue a receipt')
+      ),
+      { code: 'jobs-cv-workplace-pending' }
+    );
+    assert.equal(calls.attached, 0);
+    const { items } = await service['cv-workplace-queue']({});
+    assert.equal(items[0].status, 'pending');
+    assert.equal(items[0].requestId, undefined);
+  } finally {
+    await fixture.close();
+  }
+});
+
 test('a queued existing workplace can wait for owner Save in a dedicated editor', async () => {
   const saved = Promise.withResolvers();
   const fixture = await cvWorkplaceFieldsFixture();
@@ -82,6 +136,16 @@ test('a queued existing workplace can wait for owner Save in a dedicated editor'
     assert.equal(fixture.calls.attached, 0);
     assert.deepEqual(
       await service['cv-workplace-queue-prepare'](input),
+      queued
+    );
+    assert.deepEqual(
+      await service['cv-prepare']({
+        ...input,
+        changeId: 'en:workplace',
+        reviewKind: 'workplace',
+        recordId: plan.recordId,
+        observeSave: true,
+      }),
       queued
     );
     await assert.rejects(

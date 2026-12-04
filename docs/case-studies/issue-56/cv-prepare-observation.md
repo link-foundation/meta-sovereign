@@ -437,6 +437,29 @@ transient loopback asset cache-write error.
 [Next edit available](../../screenshots/issue-56-cv-workplace-queue-order/queue-order-advanced.png) ·
 [Revised Save keeps the next edit waiting](../../screenshots/issue-56-cv-workplace-queue-order/queue-order-held.png)
 
+### Verify an already queued edit through its queue
+
+Approve and enqueue an existing workplace edit. The earlier preview still
+offers **Prepare and verify your HeadHunter Save**. That action can start a
+Save observer whose receipt is absent from the queue. An exact native Save
+through this route leaves the queue item pending.
+
+The direct action now holds new Save observation for that same queued plan.
+Use **Prepare queued edit** or **Verify Save in open draft** to register the
+receipt with its queue item. Plain draft preparation remains available for a
+standalone queued edit, including when the owner wants to inspect the draft
+before arming the observer. An exact earlier request can still replay.
+
+The parent regression reproduces the admitted observer. Node checks cover
+both Lino formats, the foreground CLI, replay, and the existing paired order.
+Chromium and WebKit verify the disabled direct action, owner Save, and the
+pending queue state after a revised Save. An independent phone-width
+Playwright run verified the plain preparation control stayed available and
+the saved queue receipt survived reload with one owner Save and two exports.
+
+[Earlier direct verification control](../../screenshots/issue-56-cv-workplace-queue-admission/before.png) ·
+[Verification through the queue](../../screenshots/issue-56-cv-workplace-queue-admission/after.png)
+
 ## Give reviewed workplace edits priority over alias maintenance
 
 The [pinned experience requirements](https://github.com/konard/hh-job-application-automation/blob/fa0991b8c2d0896fb3b4be6c69947f0590094b15/docs/requirements/experience-sync.md#L70-L73)

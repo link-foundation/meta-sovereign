@@ -91,13 +91,13 @@ const Plan = ({ state, idle, ready, t }) => {
   if (!plan) {
     return null;
   }
+  const queued = state.queue?.items.find(
+    (item) => item.fingerprint === plan.fingerprint
+  );
   const preparationDisabled =
     !idle ||
     !ready ||
-    state.queue?.items.some(
-      (item) =>
-        item.fingerprint === plan.fingerprint && item.counterpartFingerprint
-    ) ||
+    Boolean(queued?.counterpartFingerprint) ||
     Boolean(
       state.native?.active ||
       state.native?.unknown ||
@@ -200,7 +200,7 @@ const Plan = ({ state, idle, ready, t }) => {
               ? button(
                   'prepareAndVerify',
                   state.prepareAndVerify,
-                  preparationDisabled,
+                  preparationDisabled || Boolean(queued),
                   t
                 )
               : null,

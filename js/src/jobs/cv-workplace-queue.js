@@ -321,13 +321,16 @@ export const createCvWorkplaceQueue = ({
       browserSlot: options.browserSlot,
       requestId: options.requestId,
     });
-    if (
-      !existing &&
-      (await readQueue()).some(
-        (row) => row.counterpartFingerprint && sameSelection(row, options)
-      )
-    ) {
-      cvWorkplaceFail('conflict');
+    if (!existing) {
+      const queued = (await readQueue()).find((row) =>
+        sameSelection(row, options)
+      );
+      if (queued?.counterpartFingerprint) {
+        cvWorkplaceFail('conflict');
+      }
+      if (queued && options.observeSave) {
+        cvWorkplaceFail('workplace-pending');
+      }
     }
     return start(options);
   };
