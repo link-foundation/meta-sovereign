@@ -11,6 +11,7 @@ import {
 } from './cv-workplace-plan-storage.js';
 import { cvWorkplacePreparationSource } from './cv-workplace-review-service.js';
 import { cvWorkplaceFail } from './cv-workplace-plan.js';
+import { verifyCvWorkplaceCounterparts } from './cv-workplace-counterpart.js';
 import { saveTechnologyRecord } from './technology-storage.js';
 
 const serialize = createStoreQueue();
@@ -74,19 +75,16 @@ export const createCvWorkplaceQueue = ({
       company: row.company,
       position: row.position,
       queuedAt: row.queuedAt,
+      ...(row.counterpartFingerprint && {
+        counterpartFingerprint: row.counterpartFingerprint,
+      }),
       status: saved ? 'saved' : 'pending',
       ...(attempt && { requestId: attempt.requestId }),
       ...(receipt && { attemptState: receipt.state }),
       ...(saved && { savedAt: receipt.ownerSave.savedAt }),
     };
   };
-  const enqueue = async (input) => {
-    const selection = queueSelection(input);
-    const rows = await readQueue();
-    const existing = rows.find((row) => sameSelection(row, selection));
-    if (existing) {
-      return { item: await summarize(existing) };
-    }
+  const reviewedRow = async (selection, queuedAt) => {
     const { plan } = await storedCvWorkplacePlan(store, selection);
     if (!plan) {
       cvWorkplaceFail('conflict');
@@ -98,15 +96,65 @@ export const createCvWorkplaceQueue = ({
       language: plan.source.identity.language,
       company: plan.desired.company,
       position: plan.desired.position,
-      queuedAt: new Date().toISOString(),
+      queuedAt,
       attempts: [],
     };
     await cvWorkplacePreparationSource(
       { store, artifactRoot },
       preparationInput(row)
     );
+    return { row, plan };
+  };
+  const enqueue = async (input) => {
+    const selection = queueSelection(input);
+    const rows = await readQueue();
+    const existing = rows.find((row) => sameSelection(row, selection));
+    if (existing) {
+      return { item: await summarize(existing) };
+    }
+    const { row } = await reviewedRow(selection, new Date().toISOString());
     await writeQueue([...rows, row]);
     return { item: await summarize(row) };
+  };
+  const enqueuePair = async (input) => {
+    const slot = input.browserSlot;
+    const selections = [input.fingerprint, input.counterpartFingerprint].map(
+      (fingerprint) => queueSelection({ browserSlot: slot, fingerprint })
+    );
+    const rows = await readQueue();
+    const existing = selections.map((entry) =>
+      rows.find((row) => sameSelection(row, entry))
+    );
+    if (existing.some(Boolean)) {
+      const [a, b] = existing;
+      if (
+        !a ||
+        !b ||
+        a.counterpartFingerprint !== b.fingerprint ||
+        b.counterpartFingerprint !== a.fingerprint
+      ) {
+        cvWorkplaceFail('conflict');
+      }
+      const pair = a.language === 'en' ? [a, b] : [b, a];
+      return { items: await Promise.all(pair.map(summarize)) };
+    }
+    const queuedAt = new Date().toISOString();
+    const reviewed = await Promise.all(
+      selections.map((selection) => reviewedRow(selection, queuedAt))
+    );
+    const [english, russian] =
+      reviewed[0].row.language === 'en' ? reviewed : reviewed.reverse();
+    await verifyCvWorkplaceCounterparts(
+      { store, artifactRoot },
+      english.plan,
+      russian.plan
+    );
+    const pair = [
+      { ...english.row, counterpartFingerprint: russian.row.fingerprint },
+      { ...russian.row, counterpartFingerprint: english.row.fingerprint },
+    ];
+    await writeQueue([...rows, ...pair]);
+    return { items: await Promise.all(pair.map(summarize)) };
   };
   const firstPending = async (rows, browserSlot) => {
     for (const row of rows.filter((item) => item.browserSlot === browserSlot)) {
@@ -140,6 +188,23 @@ export const createCvWorkplaceQueue = ({
     }
     return selected;
   };
+  const requireEnglishSave = async (row, rows) => {
+    if (row.language !== 'ru' || !row.counterpartFingerprint) {
+      return;
+    }
+    const english = rows.find(
+      (entry) =>
+        entry.browserSlot === row.browserSlot &&
+        entry.language === 'en' &&
+        entry.fingerprint === row.counterpartFingerprint &&
+        entry.counterpartFingerprint === row.fingerprint
+    );
+    const attempt = english?.attempts.at(-1);
+    if (!savedAsReviewed(await readReceipt(english, attempt))) {
+      cvWorkplaceFail('conflict');
+    }
+    await drain({ browserSlot: row.browserSlot, requestId: attempt.requestId });
+  };
   const prepare = async (input) => {
     const { next, observeExisting, targetId, requestId } = input;
     const rows = await readQueue();
@@ -172,6 +237,7 @@ export const createCvWorkplaceQueue = ({
       }
       return start(options);
     }
+    await requireEnglishSave(row, rows);
     const receipt = await readReceipt(row, current);
     if (savedAsReviewed(receipt) || cvPreparationActive(receipt?.state)) {
       cvWorkplaceFail('conflict');
@@ -213,12 +279,32 @@ export const createCvWorkplaceQueue = ({
     }
     return start(options);
   };
+  const prepareWorkplace = async (options) => {
+    const { preparation: existing } = await status({
+      browserSlot: options.browserSlot,
+      requestId: options.requestId,
+    });
+    if (
+      !existing &&
+      (await readQueue()).some(
+        (row) => row.counterpartFingerprint && sameSelection(row, options)
+      )
+    ) {
+      cvWorkplaceFail('conflict');
+    }
+    return start(options);
+  };
   return {
     'cv-prepare': async (input) => {
       const options = cvPrepareOptions(input);
-      return options.reviewKind
-        ? start(options)
-        : serialize(store, () => prepareAlias(options));
+      switch (options.reviewKind) {
+        case undefined:
+          return serialize(store, () => prepareAlias(options));
+        case 'workplace':
+          return serialize(store, () => prepareWorkplace(options));
+        default:
+          return start(options);
+      }
     },
     'cv-workplace-queue': async (input) => {
       const slot = browserName(input.browserSlot ?? 'jobs');
@@ -227,7 +313,12 @@ export const createCvWorkplaceQueue = ({
       );
       return { items: await Promise.all(rows.map(summarize)) };
     },
-    'cv-workplace-queue-add': (input) => serialize(store, () => enqueue(input)),
+    'cv-workplace-queue-add': (input) =>
+      serialize(store, () =>
+        input.counterpartFingerprint === undefined
+          ? enqueue(input)
+          : enqueuePair(input)
+      ),
     'cv-workplace-queue-prepare': (input) =>
       serialize(store, () => prepare(input)),
   };

@@ -27,6 +27,7 @@ export const cvWorkplaceFollowupState = ({
   job,
   emptyTarget,
   singleTarget,
+  russianJob,
 }) => {
   const ids = [hash, otherHash];
   const original = {
@@ -34,8 +35,15 @@ export const cvWorkplaceFollowupState = ({
     hashes: emptyTarget ? [otherHash] : singleTarget ? [hash] : ids,
   };
   const records = new Map([['123', original]]);
+  if (russianJob) {
+    records.set('456', { job: russianJob, hashes: [otherHash] });
+  }
   let staleDetach = false;
   const dictionaries = cvWorkplaceDictionaryRows();
+  const areas = (language) =>
+    dictionaries.find((row) => row.id === `jobs-areas:${language}`).tree;
+  const areaId = (name) =>
+    [...areas('en'), ...areas('ru')].find((row) => row.name === name)?.id;
   const industries = (language) =>
     dictionaries
       .find((row) => row.id === `jobs-industries:${language}`)
@@ -47,6 +55,10 @@ export const cvWorkplaceFollowupState = ({
     const result = {
       ...sample,
       ...value,
+      area:
+        areas(language).find(({ id }) => id === areaId(value.area))?.name ??
+        value.area ??
+        sample.area,
       industries:
         value.industries?.map(({ id }) =>
           industries(language).find((row) => row.id === id)
@@ -66,14 +78,14 @@ export const cvWorkplaceFollowupState = ({
         attempt.industryText === null
           ? null
           : confirmedCvIndustryIds(attempt.industryText, entries);
+      const previous = records.get(id)?.job ?? job;
       records.set(id, {
         job: {
-          ...job,
+          ...previous,
           ...attempt,
           industries:
             industryIds?.map((id) => entries.find((row) => row.id === id)) ??
-            records.get(id)?.job.industries ??
-            job.industries,
+            previous.industries,
         },
         hashes,
       });

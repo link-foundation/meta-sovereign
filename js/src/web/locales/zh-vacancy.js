@@ -338,6 +338,11 @@ export const zhVacancy = {
   'cvWorkplace.retained': 'HeadHunter 已保存审核过的工作经历字段。',
   'cvWorkplace.queueTitle': '工作经历编辑队列',
   'cvWorkplace.queueAdd': '将已批准的编辑加入队列',
+  'cvWorkplace.queuePairSelect': '选为双语编辑之一',
+  'cvWorkplace.queuePairAdd': '将两项编辑加入队列，英语优先',
+  'cvWorkplace.queuePairClear': '清除配对选择',
+  'cvWorkplace.queuePairSelected':
+    '已选择 {identity}。请审核另一种语言的对应编辑。',
   'cvWorkplace.queuePrepare': '准备队列中的编辑',
   'cvWorkplace.queueWaiting': '正在等待较早的编辑',
   'cvWorkplace.queueObserve': '验证已打开草稿的保存',

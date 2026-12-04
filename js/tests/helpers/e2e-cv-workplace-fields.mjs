@@ -16,9 +16,9 @@ const screenshot = async (target, directory, name, fullPage = false) => {
   }
 };
 
-const configureReview = async (f, panel, trace = () => {}) => {
+const configureReview = async (f, panel, trace = () => {}, language = 'en') => {
   const { identity } = f.data.sources.find(
-    (row) => row.identity.language === 'en'
+    (row) => row.identity.language === language
   );
   await panel
     .locator('[data-cv-workplace-export]')
@@ -28,7 +28,9 @@ const configureReview = async (f, panel, trace = () => {}) => {
   await trace('load-clicked');
   await panel.locator('[data-cv-workplace-fields]').waitFor();
   await trace('fields-loaded');
-  await panel.locator('[data-cv-workplace-record]').fill('123');
+  await panel
+    .locator('[data-cv-workplace-record]')
+    .fill(language === 'en' ? '123' : '456');
   for (const key of [
     'company',
     'position',
@@ -38,7 +40,11 @@ const configureReview = async (f, panel, trace = () => {}) => {
   ]) {
     await panel
       .locator(`[data-cv-workplace-field="${key}"]`)
-      .fill(cvWorkplaceFieldsPatch[key]);
+      .fill(
+        language === 'ru' && key === 'position'
+          ? 'Ведущий инженер'
+          : cvWorkplaceFieldsPatch[key]
+      );
   }
   await panel.locator('[data-cv-workplace-field="current"]').uncheck();
   await panel
@@ -55,6 +61,125 @@ const configureReview = async (f, panel, trace = () => {}) => {
   );
   await panel.locator('[data-cv-workplace-action="approve"]').click();
   await panel.locator('[data-cv-workplace-plan="reviewed"]').waitFor();
+};
+
+export const verifyCvWorkplacePairOrder = async (
+  browser,
+  { before = false, screenshots } = {}
+) => {
+  const f = await cvWorkplacePrepareBrowserFixture(browser, {
+    fieldsMode: true,
+    followupMode: true,
+    singleTarget: true,
+    pairedWorkplace: true,
+  });
+  const { page, provider, counters, store } = f;
+  try {
+    await page.setViewportSize({ width: 390, height: 1100 });
+    await page.goto(`${f.base}/#/cv`);
+    const panel = page.locator('[data-cv-workplace-review]');
+    const action = (name) =>
+      panel.locator(`[data-cv-workplace-action="${name}"]`);
+    const selection = panel.locator('[data-cv-workplace-pair-selected]');
+    const rows = panel.locator('[data-cv-workplace-queue-item]');
+    const english = rows.first();
+    const russian = rows.nth(1);
+    await configureReview(f, panel, undefined, 'ru');
+    if (before) {
+      await action('queueAdd').scrollIntoViewIfNeeded();
+      await screenshot(page, screenshots, 'pair-before');
+      assert.equal(await action('queuePairSelect').count(), 1);
+    }
+    await action('queuePairSelect').click();
+    await selection.waitFor();
+    assert.match(await selection.innerText(), /· RU ·/u);
+    await configureReview(f, panel);
+    await action('queuePairAdd').click();
+    await russian.waitFor();
+    await selection.waitFor({ state: 'detached' });
+    assert.match(await english.innerText(), /· EN · 123/u);
+    assert.match(await russian.innerText(), /· RU · 456/u);
+    const prepare = '[data-cv-workplace-action="queuePrepare"]';
+    const save = '[data-qa="profile-layout-save-button"]';
+    assert.equal(await russian.locator(prepare).count(), 0);
+    assert.equal(counters.saves, 0);
+    await russian.scrollIntoViewIfNeeded();
+    await screenshot(page, screenshots, 'pair-queued');
+    await english.locator(prepare).click();
+    await panel
+      .locator('[data-cv-preparation-state="awaiting-save"]')
+      .waitFor();
+    assert.equal(await russian.locator(prepare).count(), 0);
+    await provider.locator(save).click();
+    await page
+      .locator(
+        '[data-cv-workplace-queue-item][data-cv-workplace-queue-state="saved"]'
+      )
+      .waitFor();
+    await page.reload();
+    await russian.locator(prepare).waitFor();
+    assert.match(await english.innerText(), /· EN · 123/u);
+    assert.equal(counters.saves, 1);
+    assert.equal(counters.attached, 1);
+    await russian.scrollIntoViewIfNeeded();
+    await screenshot(page, screenshots, 'pair-russian-ready');
+    const admission = page.waitForResponse(
+      (response) =>
+        response.request().method() === 'POST' &&
+        new URL(response.url()).pathname ===
+          '/api/vacancies/cv-workplace-queue-prepare'
+    );
+    await russian.locator(prepare).click();
+    const response = await admission;
+    assert.equal(response.status(), 200);
+    const receipt = panel.locator(
+      '[data-cv-preparation-state="awaiting-save"], [data-cv-preparation-state="uncertain"], [data-cv-preparation-state="blocked"]'
+    );
+    await receipt.waitFor();
+    const state = await receipt.getAttribute('data-cv-preparation-state');
+    if (state !== 'awaiting-save') {
+      const expected = f.data.sources.find(
+        (row) => row.identity.language === 'ru'
+      ).cv.jobs[0];
+      console.error('[paired-workplace]', {
+        nativePath: new URL(provider.url()).pathname,
+        charset: await provider.evaluate(
+          () => globalThis.document.characterSet
+        ),
+        hydrated: await provider.evaluate(() => globalThis.fixtureHydrated),
+        exactCompany: await provider
+          .getByRole('heading', { name: expected.company, exact: true })
+          .count(),
+      });
+    }
+    assert.equal(state, 'awaiting-save');
+    const nativeUrl = new URL(provider.url());
+    const russianHash = f.data.sources.find(
+      (row) => row.identity.language === 'ru'
+    ).identity.hash;
+    assert.equal(nativeUrl.pathname, '/profile/edit/experience/456');
+    assert.equal(nativeUrl.searchParams.get('resumeFrom'), russianHash);
+    await provider.locator(save).click();
+    await russian
+      .and(page.locator('[data-cv-workplace-queue-state="saved"]'))
+      .waitFor();
+    await page.reload();
+    await russian
+      .and(page.locator('[data-cv-workplace-queue-state="saved"]'))
+      .waitFor();
+    assert.equal(counters.saves, 2);
+    assert.equal(counters.attached, 2);
+    const { snapshots } = await store.get('jobs-cv-snapshots:jobs');
+    assert.equal(snapshots.length, 2);
+    const saved = snapshots.find(({ hash }) => hash === russianHash);
+    assert.equal(saved.workplace.recordId, '456');
+    assert.equal(saved.cv.jobs[0].position, 'Ведущий инженер');
+    assert.deepEqual(f.errors, []);
+    await russian.scrollIntoViewIfNeeded();
+    await screenshot(page, screenshots, 'pair-saved');
+  } finally {
+    await f.close();
+  }
 };
 
 export const verifyCvWorkplaceFieldsSave = async (

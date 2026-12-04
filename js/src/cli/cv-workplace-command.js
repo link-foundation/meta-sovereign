@@ -66,6 +66,9 @@ export const cvWorkplaceCommandInput = async (operation, args) => {
     jobIndex:
       args['job-index'] === undefined ? undefined : Number(args['job-index']),
   };
+  if (operation === 'cv-workplace-queue-add') {
+    input.counterpartFingerprint = args['counterpart-fingerprint'];
+  }
   if (args.operation !== undefined) {
     input.operation = args.operation;
   }

@@ -104,6 +104,8 @@ const queueItem = (item) => {
     !['en', 'ru'].includes(item.language) ||
     typeof item.company !== 'string' ||
     typeof item.position !== 'string' ||
+    (item.counterpartFingerprint !== undefined &&
+      !/^[a-f\d]{64}$/u.test(item.counterpartFingerprint)) ||
     !Number.isFinite(Date.parse(item.queuedAt)) ||
     !['pending', 'saved'].includes(item.status) ||
     (item.status === 'saved' &&
@@ -133,6 +135,27 @@ export const createCvWorkplaceApi = ({ get, report, local }) => ({
         read: false,
       }
     );
+    if (input.counterpartFingerprint !== undefined) {
+      if (!Array.isArray(answer?.items) || answer.items.length !== 2) {
+        cvWorkplaceFail();
+      }
+      const [english, russian] = answer.items.map(queueItem);
+      if (
+        english.language !== 'en' ||
+        russian.language !== 'ru' ||
+        english.counterpartFingerprint !== russian.fingerprint ||
+        russian.counterpartFingerprint !== english.fingerprint ||
+        ![english.fingerprint, russian.fingerprint].includes(
+          input.fingerprint
+        ) ||
+        ![english.fingerprint, russian.fingerprint].includes(
+          input.counterpartFingerprint
+        )
+      ) {
+        cvWorkplaceFail('conflict');
+      }
+      return { items: [english, russian] };
+    }
     const item = queueItem(answer?.item);
     if (item.fingerprint !== input.fingerprint) {
       cvWorkplaceFail('conflict');

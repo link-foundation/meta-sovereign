@@ -376,6 +376,11 @@ export const enVacancy = {
   'cvWorkplace.retained': 'HeadHunter saved the reviewed workplace fields.',
   'cvWorkplace.queueTitle': 'Workplace edit queue',
   'cvWorkplace.queueAdd': 'Queue approved edit',
+  'cvWorkplace.queuePairSelect': 'Select edit for bilingual pair',
+  'cvWorkplace.queuePairAdd': 'Queue both edits, English first',
+  'cvWorkplace.queuePairClear': 'Clear pair selection',
+  'cvWorkplace.queuePairSelected':
+    'Selected {identity}. Review its counterpart in the other language.',
   'cvWorkplace.queuePrepare': 'Prepare queued edit',
   'cvWorkplace.queueWaiting': 'Waiting for an earlier edit',
   'cvWorkplace.queueObserve': 'Verify Save in open draft',

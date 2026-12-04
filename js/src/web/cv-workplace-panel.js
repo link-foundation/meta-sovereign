@@ -59,6 +59,33 @@ const valueLabel = (plan, field, value, t) => {
   }
   return value || t('cvWorkplace.empty');
 };
+const QueuePlanActions = ({ queue, plan, idle, t }) => {
+  const { fingerprint, source } = plan;
+  const alreadyQueued = queue.items.some(
+    (item) => item.fingerprint === fingerprint
+  );
+  const selected = queue.selected;
+  const canPair =
+    selected &&
+    selected.language !== source.identity.language &&
+    !alreadyQueued;
+  return el('div', { className: 'row wrap' }, [
+    button('queueAdd', () => queue.add(fingerprint), !idle || alreadyQueued, t),
+    selected
+      ? button(
+          'queuePairAdd',
+          () => queue.add(fingerprint, selected.fingerprint),
+          !idle || !canPair,
+          t
+        )
+      : button(
+          'queuePairSelect',
+          () => queue.select(plan),
+          !idle || alreadyQueued,
+          t
+        ),
+  ]);
+};
 const Plan = ({ state, idle, ready, t }) => {
   const plan = state.plan;
   if (!plan) {
@@ -67,6 +94,10 @@ const Plan = ({ state, idle, ready, t }) => {
   const preparationDisabled =
     !idle ||
     !ready ||
+    state.queue?.items.some(
+      (item) =>
+        item.fingerprint === plan.fingerprint && item.counterpartFingerprint
+    ) ||
     Boolean(
       state.native?.active ||
       state.native?.unknown ||
@@ -177,15 +208,13 @@ const Plan = ({ state, idle, ready, t }) => {
             !plan.operation &&
             !plan.experience &&
             state.queue
-              ? button(
-                  'queueAdd',
-                  () => state.queue.add(plan.fingerprint),
-                  !idle ||
-                    state.queue.items.some(
-                      (item) => item.fingerprint === plan.fingerprint
-                    ),
-                  t
-                )
+              ? el(QueuePlanActions, {
+                  key: 'queue-actions',
+                  plan,
+                  queue: state.queue,
+                  idle,
+                  t,
+                })
               : null,
           ],
     ]
@@ -402,6 +431,22 @@ const WorkplaceQueue = ({ queue, idle, ready, t }) => {
   return queue
     ? el('section', { className: 'col', 'data-cv-workplace-queue': true }, [
         el('h4', { key: 'title' }, t('cvWorkplace.queueTitle')),
+        queue.selected
+          ? el('div', { key: 'pair', className: 'col' }, [
+              el(
+                'p',
+                {
+                  key: 'hint',
+                  role: 'status',
+                  'data-cv-workplace-pair-selected': true,
+                },
+                t('cvWorkplace.queuePairSelected', {
+                  identity: `${queue.selected.title} · ${queue.selected.language.toUpperCase()} · ${queue.selected.company} · ${queue.selected.position}`,
+                })
+              ),
+              button('queuePairClear', queue.clearSelection, !idle, t),
+            ])
+          : null,
         queue.failed
           ? el(
               'p',

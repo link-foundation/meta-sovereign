@@ -18,6 +18,7 @@ export const NativeCvWorkplace = ({
   job,
   hash,
   otherHash,
+  russianTarget = false,
   shared = false,
   maxLength = 24000,
   fieldsMode = false,
@@ -153,7 +154,7 @@ export const NativeCvWorkplace = ({
               }
             : undefined,
         }),
-        'English CV',
+        russianTarget ? 'Russian CV' : 'English CV',
       ]),
       el('label', { key: 'other' }, [
         el('input', {
@@ -163,7 +164,7 @@ export const NativeCvWorkplace = ({
           checked,
           onChange: (event) => setChecked(event.target.checked),
         }),
-        'Russian CV',
+        russianTarget ? 'English CV' : 'Russian CV',
       ]),
       el(
         'button',

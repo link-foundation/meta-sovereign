@@ -463,3 +463,41 @@ a favicon 404 and transient loopback asset cache-write errors.
 [Alias action before the fix](../../screenshots/issue-56-cv-workplace-queue-priority/maintenance-before.png) ·
 [Alias action waiting for the reviewed edit](../../screenshots/issue-56-cv-workplace-queue-priority/maintenance-paused.png) ·
 [Alias action available after verified Save](../../screenshots/issue-56-cv-workplace-queue-priority/maintenance-released.png)
+
+## Verify the English workplace Save before preparing Russian
+
+The owner can pair two approved workplace edits from either language in the CV
+review. Both entries commit together. Their original exports must identify one
+unambiguous counterpart by workplace and dates, with distinct native record IDs
+and résumé hashes in the same slot. A repeat with the two reviews reversed
+recovers the same pair. A conflicting or partially queued pair leaves the
+archive intact.
+
+The English row comes first and the Russian row waits for the exact English
+owner Save and editor release. The service enforces that order for both queue
+selectors and refuses a new standalone preparation of a queued review. The
+foreground CLI uses `vacancies-cv-workplace-queue-add --fingerprint=<review>
+--counterpart-fingerprint=<other-review>`. Both Lino encodings accept the same
+review identifiers.
+
+Reproduce the original missing pair flow with the `--before` option on
+`experiments/issue-56/cv-workplace-save-browser.mjs --pair`. The focused
+browser fixture uses two native records, saves English as the owner, reloads,
+then saves Russian as the owner. It validates the Russian record, résumé context,
+and fresh export after the final reload. The Russian list initially served
+UTF-8 bytes without a charset, which the browser decoded as legacy text. The
+corrected fixture declares UTF-8 and preserves the selected résumé context when
+opening either record. It also exposes the same city ID under the corresponding
+English and Russian names so each saved export can be verified.
+
+The focused checks passed in Node, Bun and Deno. Both Chromium and WebKit
+verified two synthetic owner Saves at 390 px. An independent Playwright MCP run
+recorded two editor attachments, two Saves, two fresh exports and zero page
+exceptions. Chromium logged one transient loopback asset cache-write error.
+
+[Earlier review](../../screenshots/issue-56-cv-workplace-queue-pair/pair-before.png) ·
+[Russian edit waiting](../../screenshots/issue-56-cv-workplace-queue-pair/pair-queued.png) ·
+[Russian edit available after English Save](../../screenshots/issue-56-cv-workplace-queue-pair/pair-russian-ready.png) ·
+[Both native Saves verified](../../screenshots/issue-56-cv-workplace-queue-pair/pair-saved.png)
+
+[Queue and language order in the pinned requirements](https://github.com/konard/hh-job-application-automation/blob/fa0991b8c2d0896fb3b4be6c69947f0590094b15/docs/requirements/experience-sync.md#L70-L73)

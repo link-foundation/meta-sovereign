@@ -34,7 +34,7 @@ export const cvPrepareFixture = async ({
   const rows = [...data.rows];
   let review;
   let input;
-  if (!emptyWorkplaces) {
+  if (!emptyWorkplaces && selected.length) {
     const catalog = await service['technology-catalog']();
     const draft = await service['technology-review']({
       ...data.input,

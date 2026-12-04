@@ -7,6 +7,7 @@ const transition = process.argv.includes('--transition');
 const followupMode = transition || process.argv.includes('--followup');
 const addMode = process.argv.includes('--add');
 const stale = process.argv.includes('--stale');
+const pairedWorkplace = process.argv.includes('--pair');
 const singleTarget = process.argv.includes('--single-target');
 const browser = await chromium.launch({
   headless: true,
@@ -20,10 +21,14 @@ const fixture = await cvWorkplacePrepareBrowserFixture(browser, {
   followupMode,
   addMode,
   singleTarget,
+  pairedWorkplace,
 });
 const { identity } = fixture.data.sources.find(
   (row) => row.identity.language === 'en'
 );
+const counterpart = pairedWorkplace
+  ? fixture.data.sources.find((row) => row.identity.language === 'ru').identity
+  : null;
 await fixture.open({ screen: 'overview', shared: !addMode && !singleTarget });
 const control = createServer(async (req, res) => {
   try {
@@ -78,6 +83,9 @@ const control = createServer(async (req, res) => {
     res.end(
       JSON.stringify({
         source: `${identity.exportId}:${identity.hash}`,
+        ...(counterpart && {
+          counterpartSource: `${counterpart.exportId}:${counterpart.hash}`,
+        }),
         ...fixture.counters,
         errors: fixture.errors,
         ...((followupMode || addMode) && {

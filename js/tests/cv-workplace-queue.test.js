@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { setTimeout } from 'node:timers/promises';
 import { cvWorkplaceFieldsFixture } from '../../experiments/issue-56/cv-workplace-fields-fixture.mjs';
+import { bilingualTechnologyCv } from '../../experiments/issue-56/cv-technology-fixture.mjs';
 import { createVacancyService } from '../src/jobs/service.js';
 import { createVacancyCommands } from '../src/cli/vacancy-commands.js';
 import { createVacancyApi } from '../src/web/vacancy-api.js';
@@ -19,6 +20,190 @@ const reviewUpdate = async (service, proposal) => {
     fingerprint: plan.fingerprint,
   });
 };
+
+test('a bilingual workplace pair admits Russian only after the verified English Save', async () => {
+  const saves = Array.from({ length: 3 }, () => Promise.withResolvers());
+  let nextSave = 0;
+  const fixture = await cvWorkplaceFieldsFixture({
+    observeSave: async ({ change, update }) => {
+      const ownerSave = saves[nextSave++];
+      await update({ state: 'awaiting-save' });
+      return {
+        state: 'saved',
+        ownerSave: {
+          savedAt: new Date().toISOString(),
+          proposalRetained: await ownerSave.promise,
+          exports: [{ hash: change.hash, sha256: 'a'.repeat(64) }],
+        },
+      };
+    },
+  });
+  const { service, calls } = fixture;
+  fixture.prepare(({ withPrepared, change }) => withPrepared(change));
+  try {
+    const ruSource = fixture.sources.find(
+      (row) => row.identity.language === 'ru'
+    ).identity;
+    const { plan: en } = await reviewUpdate(service, fixture.proposal);
+    const { plan: ru } = await reviewUpdate(service, {
+      ...fixture.proposal,
+      exportId: ruSource.exportId,
+      hash: ruSource.hash,
+      recordId: '456',
+      fields: { position: 'Новая должность' },
+    });
+    const inputs = {
+      fingerprint: ru.fingerprint,
+      counterpartFingerprint: en.fingerprint,
+    };
+    await assert.rejects(
+      service['cv-workplace-queue-add']({
+        ...inputs,
+        counterpartFingerprint: ru.fingerprint,
+      }),
+      { code: 'jobs-cv-conflict' }
+    );
+    assert.deepEqual(await service['cv-workplace-queue']({}), { items: [] });
+    const commands = createVacancyCommands({
+      openStore: async () => fixture.store,
+      artifactRoot: fixture.artifactRoot,
+    });
+    let queued;
+    assert.equal(
+      await commands['vacancies-cv-workplace-queue-add'](
+        {
+          fingerprint: inputs.fingerprint,
+          'counterpart-fingerprint': inputs.counterpartFingerprint,
+        },
+        (wire) => {
+          queued = decodeWire(wire);
+        }
+      ),
+      0
+    );
+    assert.deepEqual(
+      queued.items.map((row) => [row.language, row.fingerprint]),
+      [
+        ['en', en.fingerprint],
+        ['ru', ru.fingerprint],
+      ]
+    );
+    await withRoutes(async (base) => {
+      for (const type of [LINO_TEXT, LINO_BINARY]) {
+        const api = createVacancyApi({
+          report: async (path, data) => {
+            const result = await wirePost(
+              base,
+              path.split('/').at(-1),
+              data,
+              type
+            );
+            assert.equal(result.status, 200);
+            return result.value;
+          },
+        });
+        assert.deepEqual(
+          await api.vacancyCvWorkplaceQueueAdd({
+            fingerprint: en.fingerprint,
+            counterpartFingerprint: ru.fingerprint,
+          }),
+          queued
+        );
+      }
+    }, fixture.routeOptions);
+    const second = { fingerprint: ru.fingerprint, requestId: randomUUID() };
+    await assert.rejects(service['cv-workplace-queue-prepare'](second), {
+      code: 'jobs-cv-conflict',
+    });
+    await assert.rejects(
+      service['cv-prepare']({
+        ...second,
+        changeId: 'ru:workplace',
+        reviewKind: 'workplace',
+        recordId: ru.recordId,
+      }),
+      { code: 'jobs-cv-conflict' }
+    );
+    assert.equal(calls.attached, 0);
+    const first = await service['cv-workplace-queue-prepare']({
+      next: true,
+      requestId: randomUUID(),
+    });
+    await assert.rejects(service['cv-workplace-queue-prepare'](second), {
+      code: 'jobs-cv-conflict',
+    });
+    saves[0].resolve(false);
+    await service['cv-prepare-drain'](first.preparation);
+    await assert.rejects(service['cv-workplace-queue-prepare'](second), {
+      code: 'jobs-cv-conflict',
+    });
+    assert.equal(calls.attached, 1);
+    const retried = await service['cv-workplace-queue-prepare']({
+      next: true,
+      requestId: randomUUID(),
+    });
+    assert.equal(retried.preparation.language, 'en');
+    saves[1].resolve(true);
+    await service['cv-prepare-drain'](retried.preparation);
+    const russian = await service['cv-workplace-queue-prepare'](second);
+    assert.equal(russian.preparation.language, 'ru');
+    assert.equal(russian.preparation.state, 'awaiting-save');
+    saves[2].resolve(true);
+    await service['cv-prepare-drain'](russian.preparation);
+    const status = await service['cv-workplace-queue']({});
+    assert.deepEqual(
+      status.items.map((row) => row.status),
+      ['saved', 'saved']
+    );
+    assert.equal(calls.attached, 3);
+  } finally {
+    for (const save of saves) {
+      save.resolve(true);
+    }
+    await fixture.close();
+  }
+});
+
+test('bilingual queue admission requires a unique approved counterpart', async () => {
+  const fixture = await cvWorkplaceFieldsFixture({
+    selected: [],
+    sourceCv: (language) => {
+      const cv = bilingualTechnologyCv(language);
+      if (language === 'ru') {
+        cv.jobs.push({
+          ...cv.jobs[0],
+          position: 'Another role in those dates',
+        });
+      }
+      return cv;
+    },
+  });
+  const { service } = fixture;
+  try {
+    const ruSource = fixture.sources.find(
+      (row) => row.identity.language === 'ru'
+    ).identity;
+    const { plan: en } = await reviewUpdate(service, fixture.proposal);
+    const { plan: ru } = await reviewUpdate(service, {
+      ...fixture.proposal,
+      exportId: ruSource.exportId,
+      hash: ruSource.hash,
+      recordId: '456',
+      fields: { position: 'Новая должность' },
+    });
+    await assert.rejects(
+      service['cv-workplace-queue-add']({
+        fingerprint: en.fingerprint,
+        counterpartFingerprint: ru.fingerprint,
+      }),
+      { code: 'jobs-cv-conflict' }
+    );
+    assert.deepEqual(await service['cv-workplace-queue']({}), { items: [] });
+    assert.equal(fixture.calls.attached, 0);
+  } finally {
+    await fixture.close();
+  }
+});
 
 test('standalone alias maintenance waits for queued edits while exact receipts still replay', async () => {
   const saved = Promise.withResolvers();

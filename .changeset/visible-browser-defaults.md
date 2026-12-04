@@ -2,6 +2,9 @@
 'meta-sovereign': minor
 ---
 
+Queue two reviewed bilingual workplace edits together. Prepare the Russian
+counterpart after the English owner's verified Save (issue #56, HH19 and HH20).
+
 Hold new standalone CV alias edits while a reviewed workplace request waits
 for an exact owner Save in the same browser slot (issue #56, HH19 and HH20).
 

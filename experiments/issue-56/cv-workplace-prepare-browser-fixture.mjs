@@ -45,6 +45,7 @@ export const cvWorkplacePrepareBrowserFixture = async (
     addMode = false,
     singleTarget = false,
     experienceMode = false,
+    pairedWorkplace = false,
   } = {}
 ) => {
   const changeId = 'en:jobs.0.description';
@@ -58,8 +59,8 @@ export const cvWorkplacePrepareBrowserFixture = async (
   const [originalJob] = addMode
     ? bilingualTechnologyCv('en').jobs
     : source.cv.jobs;
-  const otherHash = data.sources.find((row) => row.cv.language === 'ru')
-    .identity.hash;
+  const russian = data.sources.find((row) => row.cv.language === 'ru');
+  const otherHash = russian.identity.hash;
   const followup =
     followupMode || addMode
       ? cvWorkplaceFollowupState({
@@ -68,6 +69,7 @@ export const cvWorkplacePrepareBrowserFixture = async (
           job: originalJob,
           emptyTarget: addMode,
           singleTarget,
+          ...(pairedWorkplace && { russianJob: russian.cv.jobs[0] }),
         })
       : null;
   bundle ??= build({
@@ -109,10 +111,21 @@ export const cvWorkplacePrepareBrowserFixture = async (
     captureSave: Boolean(followup),
     discardConfirmation: experienceMode,
   });
-  const html = (saved = false, screen, record) => {
+  const html = (saved, screen, record, url, recordId) => {
+    const russianContext =
+      pairedWorkplace &&
+      (url.searchParams.get('resumeFrom') === otherHash ||
+        url.pathname === `/resume/${otherHash}` ||
+        recordId === '456');
     const value = {
       ...props(saved),
       ...record,
+      ...(russianContext && {
+        hash: otherHash,
+        otherHash: hash,
+        russianTarget: true,
+        ...(record && { target: record.shared, shared: record.target }),
+      }),
       ...(saved &&
         record &&
         options.saved && {
@@ -130,7 +143,7 @@ export const cvWorkplacePrepareBrowserFixture = async (
           }
         : {}),
     };
-    return `<!doctype html><html lang="en"><head><style>body{font:17px system-ui;margin:24px;max-width:850px}textarea{display:block;width:95%;height:300px;margin:16px 0}input,button{margin:6px;padding:10px}label{display:block}</style></head><body>${experienceMode ? '<nav data-qa="mainmenu_applicantProfilePage">Fixture profile</nav>' : ''}<div id="root">${renderToString(React.createElement(screen ? NativeCvWorkplaceList : NativeCvWorkplace, value))}</div><script>globalThis.fixtureProps=${JSON.stringify(value).replaceAll('<', '\\u003c')};globalThis.fixtureDelay=${options.delay ?? 100};globalThis.fixtureInputs=0;globalThis.fixtureSaves=0;globalThis.fixturePickerSaves=0;globalThis.fixtureCancels=0;</script><script src="/fixture.js"></script></body></html>`;
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>body{font:17px system-ui;margin:24px;max-width:850px}textarea{display:block;width:95%;height:300px;margin:16px 0}input,button{margin:6px;padding:10px}label{display:block}</style></head><body>${experienceMode ? '<nav data-qa="mainmenu_applicantProfilePage">Fixture profile</nav>' : ''}<div id="root">${renderToString(React.createElement(screen ? NativeCvWorkplaceList : NativeCvWorkplace, value))}</div><script>globalThis.fixtureProps=${JSON.stringify(value).replaceAll('<', '\\u003c')};globalThis.fixtureDelay=${options.delay ?? 100};globalThis.fixtureInputs=0;globalThis.fixtureSaves=0;globalThis.fixturePickerSaves=0;globalThis.fixtureCancels=0;</script><script src="/fixture.js"></script></body></html>`;
   };
   await native.route('**/*', async (route) => {
     const url = new URL(route.request().url());
@@ -162,8 +175,8 @@ export const cvWorkplacePrepareBrowserFixture = async (
             ? 'overview'
             : undefined;
       return route.fulfill({
-        contentType: 'text/html',
-        body: html(false, screen, record),
+        contentType: 'text/html; charset=utf-8',
+        body: html(false, screen, record, url, recordId),
       });
     }
     counters.reads++;
@@ -173,14 +186,14 @@ export const cvWorkplacePrepareBrowserFixture = async (
       await work();
     }
     return route.fulfill({
-      contentType: 'text/html',
+      contentType: 'text/html; charset=utf-8',
       body: options.challenge
         ? '<input name="captcha">'
         : followup && url.pathname === '/profile/edit/experience'
           ? followup.list()
           : followup && url.pathname === '/resume_converter/resume.txt'
             ? followup.export(url.searchParams.get('hash'))
-            : html(true, undefined, record),
+            : html(true, undefined, record, url, recordId),
     });
   });
   const open = async (next = {}) => {

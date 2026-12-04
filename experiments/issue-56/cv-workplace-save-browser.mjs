@@ -2,22 +2,29 @@ import { runBrowserScenarios } from '../../js/tests/helpers/e2e-browser-scenario
 import {
   verifyCvWorkplaceFieldsSave,
   verifyCvWorkplaceQueueOpenDraft,
+  verifyCvWorkplacePairOrder,
 } from '../../js/tests/helpers/e2e-cv-workplace-fields.mjs';
 
 const ordered = process.argv.includes('--ordered');
 const priority = process.argv.includes('--alias-priority');
 const queue = ordered || priority || process.argv.includes('--queue');
 const open = process.argv.includes('--open');
+const pair = process.argv.includes('--pair');
+const verify = pair
+  ? verifyCvWorkplacePairOrder
+  : open
+    ? verifyCvWorkplaceQueueOpenDraft
+    : verifyCvWorkplaceFieldsSave;
 await runBrowserScenarios('cv-workplace-save', [
   (browser) =>
-    (open ? verifyCvWorkplaceQueueOpenDraft : verifyCvWorkplaceFieldsSave)(
-      browser,
-      {
-        before: process.argv.includes('--before'),
-        queue,
-        ordered,
-        priority,
-        screenshots: open
+    verify(browser, {
+      before: process.argv.includes('--before'),
+      queue,
+      ordered,
+      priority,
+      screenshots: pair
+        ? 'docs/screenshots/issue-56-cv-workplace-queue-pair'
+        : open
           ? 'docs/screenshots/issue-56-cv-workplace-queue-open'
           : priority
             ? 'docs/screenshots/issue-56-cv-workplace-queue-priority'
@@ -26,6 +33,5 @@ await runBrowserScenarios('cv-workplace-save', [
               : queue
                 ? 'docs/screenshots/issue-56-cv-workplace-queue'
                 : 'docs/screenshots/issue-56-cv-workplace-save',
-      }
-    ),
+    }),
 ]);

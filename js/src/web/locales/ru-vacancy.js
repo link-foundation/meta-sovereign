@@ -389,6 +389,11 @@ export const ruVacancy = {
   'cvWorkplace.retained': 'HeadHunter сохранил проверенные поля места работы.',
   'cvWorkplace.queueTitle': 'Очередь правок мест работы',
   'cvWorkplace.queueAdd': 'Добавить одобренную правку в очередь',
+  'cvWorkplace.queuePairSelect': 'Выбрать правку для пары',
+  'cvWorkplace.queuePairAdd': 'Добавить обе правки, английскую первой',
+  'cvWorkplace.queuePairClear': 'Снять выбор правки',
+  'cvWorkplace.queuePairSelected':
+    'Выбрана правка {identity}. Проверьте соответствующую правку на другом языке.',
   'cvWorkplace.queuePrepare': 'Подготовить правку из очереди',
   'cvWorkplace.queueWaiting': 'Ожидает более раннюю правку',
   'cvWorkplace.queueObserve': 'Проверить сохранение открытого черновика',

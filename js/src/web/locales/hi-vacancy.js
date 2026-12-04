@@ -374,6 +374,11 @@ export const hiVacancy = {
   'cvWorkplace.retained': 'HeadHunter ने समीक्षित कार्यस्थल फ़ील्ड सहेजे।',
   'cvWorkplace.queueTitle': 'कार्यस्थल संपादन कतार',
   'cvWorkplace.queueAdd': 'स्वीकृत संपादन कतार में जोड़ें',
+  'cvWorkplace.queuePairSelect': 'दो भाषाओं की जोड़ी के लिए संपादन चुनें',
+  'cvWorkplace.queuePairAdd': 'दोनों संपादन कतार में जोड़ें, अंग्रेज़ी पहले',
+  'cvWorkplace.queuePairClear': 'जोड़ी का चयन हटाएँ',
+  'cvWorkplace.queuePairSelected':
+    '{identity} चुना गया है। दूसरी भाषा में संबंधित संपादन की समीक्षा करें।',
   'cvWorkplace.queuePrepare': 'कतार का संपादन तैयार करें',
   'cvWorkplace.queueWaiting': 'पहले के संपादन की प्रतीक्षा है',
   'cvWorkplace.queueObserve': 'खुले ड्राफ़्ट के सहेजने की पुष्टि करें',
