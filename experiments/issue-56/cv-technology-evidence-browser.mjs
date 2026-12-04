@@ -5,6 +5,9 @@ await runBrowserScenarios('cv-technology-evidence', [
   (browser) =>
     verifyCvTechnologyEvidence(browser, {
       before: process.argv.includes('--before'),
-      screenshots: 'docs/screenshots/issue-56-cv-technology-evidence',
+      workplaceScreenshot: process.env.CV_WORKPLACE_EVIDENCE_SCREENSHOT,
+      screenshots: process.env.CV_WORKPLACE_EVIDENCE_SCREENSHOT
+        ? undefined
+        : 'docs/screenshots/issue-56-cv-technology-evidence',
     }),
 ]);

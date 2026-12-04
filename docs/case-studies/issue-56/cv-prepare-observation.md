@@ -528,6 +528,17 @@ zero provider reads. An independent Playwright MCP run also verified that
 observation remained available and the refreshed selection stayed empty after
 reload. That run logged one transient asset cache-write error on loopback.
 
+The workplace description uses the same hold. With an approved description and
+record ID `123`, the earlier screen enables **Prepare description** after a
+vacancy spelling changes. The focused browser regression reproduces that
+state with the earlier bundle. Chromium and WebKit verify that preparation is
+disabled, observation of an existing native draft stays available, and
+refreshing leaves the new review unselected. The fixture records zero
+provider reads.
+
+[Earlier workplace controls](../../screenshots/issue-56-cv-workplace-vacancy-evidence/before.png) ·
+[Workplace preparation held](../../screenshots/issue-56-cv-workplace-vacancy-evidence/after.png)
+
 [Earlier CV screen](../../screenshots/issue-56-cv-technology-evidence/previous-review-still-offers-native-preparation.png) ·
 [Approval held for refreshed evidence](../../screenshots/issue-56-cv-technology-evidence/stale-review-held-for-refresh.png) ·
 [New draft awaiting approval](../../screenshots/issue-56-cv-technology-evidence/new-draft-awaits-owner-approval.png)

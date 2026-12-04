@@ -2484,4 +2484,6 @@ Native profile persistence follow-up:
 - [x] Reproduce the missing refresh control and out-of-date approval on a saved standalone review after a new vacancy spelling arrives.
 - [x] Hold new native preparation, preserve observation of an existing draft, and rebuild an unselected review from the same verified exports on explicit request.
 - [x] Verify the control and reload at phone width, exact replay and CLI and Lino acknowledgements. [Case and verification](cv-prepare-observation.md#refresh-a-standalone-review-after-new-vacancy-evidence)
-- [ ] Verify on the hosted revision and complete authenticated HeadHunter and the background reviewer.
+- [x] Apply the same evidence hold to approved workplace descriptions. Enter an explicit numeric record and verify that new preparation waits while passive observation is available. [Case and verification](cv-prepare-observation.md#refresh-a-standalone-review-after-new-vacancy-evidence)
+- [x] Verify optional background admission for the ordered workplace queue and one approved About edit at a time. Recover an interrupted About editor in place with one passive observation.
+- [ ] Verify the exact hosted revision, authenticated HeadHunter sessions, and remaining background handling for all approved fields and languages.

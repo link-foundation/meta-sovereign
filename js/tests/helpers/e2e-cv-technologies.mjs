@@ -38,9 +38,38 @@ const verifyReviewedSave = async ({ run, view, page, action, store }) => {
   );
 };
 
+const workplaceDescription = 'en:jobs.0.description';
+
+const verifyWorkplaceEvidenceHold = async ({ page, view, screenshot }) => {
+  const prepare = view.locator(
+    `[data-cv-prepare-change="${workplaceDescription}"]`
+  );
+  await view
+    .locator(`[data-cv-prepare-record="${workplaceDescription}"]`)
+    .fill('123');
+  if (screenshot) {
+    await prepare.evaluate((node) =>
+      node.scrollIntoView({ block: 'center', behavior: 'instant' })
+    );
+    await page.screenshot({ path: screenshot });
+  }
+  assert.equal(
+    await prepare.isDisabled(),
+    true,
+    'New workplace description preparation waits for refreshed vacancy evidence'
+  );
+  assert.equal(
+    await view
+      .locator(`[data-cv-observe-existing="${workplaceDescription}"]`)
+      .isEnabled(),
+    true,
+    'A known existing native draft can still be observed without typing'
+  );
+};
+
 export const verifyCvTechnologyEvidence = async (
   browser,
-  { screenshots, before = false } = {}
+  { screenshots, workplaceScreenshot, before = false } = {}
 ) => {
   const data = await cvTechnologyFixture();
   const fixture = await vacancyBrowserFixture(browser, {
@@ -58,11 +87,9 @@ export const verifyCvTechnologyEvidence = async (
   const shot = async (name) => {
     if (screenshots) {
       await mkdir(screenshots, { recursive: true });
-      await view
-        .locator('[data-cv-technology-action="generate"]')
-        .evaluate((node) =>
-          node.scrollIntoView({ block: 'center', behavior: 'instant' })
-        );
+      await action('generate').evaluate((node) =>
+        node.scrollIntoView({ block: 'center', behavior: 'instant' })
+      );
       await page.screenshot({ path: join(screenshots, `${name}.png`) });
     }
   };
@@ -80,6 +107,9 @@ export const verifyCvTechnologyEvidence = async (
     }
     await action('generate').click();
     await selection.check();
+    await view
+      .locator(`[data-cv-technology-select="${workplaceDescription}"]`)
+      .check();
     await action('save').click();
     await prepare.waitFor();
     const saved = (await reviewed()).review;
@@ -107,6 +137,11 @@ export const verifyCvTechnologyEvidence = async (
       await view.locator('[data-cv-observe-existing="en:about"]').isEnabled(),
       true
     );
+    await verifyWorkplaceEvidenceHold({
+      page,
+      view,
+      screenshot: workplaceScreenshot,
+    });
     await shot('stale-review-held-for-refresh');
     await action('replan').click();
     await plan(saved.fingerprint).waitFor({ state: 'detached' });

@@ -1,7 +1,11 @@
 import { cvPrepareFixture } from './cv-prepare-fixture.mjs';
 import { startServer } from '../../js/src/server/index.js';
 
-const fixture = await cvPrepareFixture();
+const fixture = await cvPrepareFixture(
+  process.argv.includes('--workplace')
+    ? { selected: ['en:about', 'en:jobs.0.description'] }
+    : undefined
+);
 let server;
 try {
   const vacancy = fixture.rows.find((row) =>

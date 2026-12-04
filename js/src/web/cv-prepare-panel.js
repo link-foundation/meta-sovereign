@@ -8,8 +8,17 @@ const el = React.createElement;
 const cancelledPreparation = (state) =>
   state.cancellation ??
   (state.preparation?.state === 'cancelled' ? state.preparation : null);
-const WorkplacePreparation = ({ change, review, state, editor, idle, t }) => {
+const WorkplacePreparation = ({
+  change,
+  review,
+  state,
+  editor,
+  idle,
+  evidenceHeld,
+  t,
+}) => {
   const [recordId, setRecordId] = React.useState('');
+  const ready = idle && state.ready && /^\d{1,100}$/u.test(recordId);
   return el(
     'div',
     { className: 'col', 'data-cv-prepare-workplace': change.id },
@@ -36,7 +45,7 @@ const WorkplacePreparation = ({ change, review, state, editor, idle, t }) => {
         {
           key: 'prepare',
           type: 'button',
-          disabled: !idle || !state.ready || !/^\d{1,100}$/u.test(recordId),
+          disabled: !ready || evidenceHeld,
           onClick: () => state.prepare(review, change, { ...editor, recordId }),
           'data-cv-prepare-change': change.id,
         },
@@ -48,7 +57,7 @@ const WorkplacePreparation = ({ change, review, state, editor, idle, t }) => {
             {
               key: 'observe-existing',
               type: 'button',
-              disabled: !idle || !state.ready || !/^\d{1,100}$/u.test(recordId),
+              disabled: !ready,
               onClick: () =>
                 state.prepare(review, change, {
                   ...editor,
@@ -367,6 +376,7 @@ export const CvPreparation = ({
             state,
             editor,
             idle: editable,
+            evidenceHeld,
             t,
           })
         ),
