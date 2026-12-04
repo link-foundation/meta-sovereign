@@ -227,10 +227,22 @@ export const createLinkedinExperienceReader =
         throw linkedinExportFailure('draft');
       }
       await progress('opening', { headless });
+      check();
+      const current = await evaluate(session, linkedinExperienceGate);
+      check();
+      if (
+        current.url !== existing.url ||
+        current.wall !== existing.wall ||
+        (current.draft && !current.wall) ||
+        (session.page.url && session.page.url() !== current.url)
+      ) {
+        throw linkedinExportFailure('draft');
+      }
       trace('opening');
       await session.commander.goto({
         url: options.url,
         waitUntil: 'domcontentloaded',
+        waitForStableUrlBefore: false,
         timeout: 30000,
         signal: options.signal,
       });

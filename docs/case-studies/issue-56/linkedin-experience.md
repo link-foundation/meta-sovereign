@@ -36,6 +36,32 @@ files, with one Experience load, one About load and zero provider writes.
 [Regression and runtime logs](data/linkedin-experience-blocks.tar.gz) ·
 [SHA-256 manifest](data/linkedin-experience-blocks.tar.sha256.json)
 
+## Keep a draft opened while the export starts
+
+On `30a8c602`, the native export checked the current tab before saving its
+opening status. If the owner opened a biography editor during that write, the
+export could navigate to Experience and replace the draft. The reader now
+checks the same tab again immediately before opening Experience. A newly
+opened editor or changed page stops the export with `cv-linkedin-draft`.
+
+```sh
+node --test --test-concurrency=1 js/tests/cv-linkedin-experience.test.js
+E2E_EXECUTABLE_PATH=/path/to/chromium node experiments/issue-56/linkedin-experience-native.mjs --draft
+```
+
+The fixture opens the biography editor while the export acknowledges opening.
+On the parent, the export completed on a different document. Chromium and
+WebKit now preserve the unsaved biography and initiate zero Experience
+requests. The normal acquisition control still exports grouped jobs,
+biography, skills and media in both Lino encodings.
+
+| Parent reader                                                                                      | Revised reader                                                                                                      |
+| -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| ![Experience replaced the open draft](../../screenshots/issue-56-linkedin-export-draft/before.png) | ![Biography editor remains open with the owner's draft](../../screenshots/issue-56-linkedin-export-draft/after.png) |
+
+[Focused runs and source hashes](data/linkedin-export-draft.tar.gz) ·
+[File manifest](data/linkedin-export-draft.tar.sha256.json)
+
 ## Acquisition and recovery
 
 The selected full experience URL loads once in the fixed, separate, persistent

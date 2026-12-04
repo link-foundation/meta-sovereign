@@ -1,0 +1,16 @@
+{
+  "archive": "linkedin-export-draft.tar.gz",
+  "files": {
+    "linkedin-export-draft-chromium.log": "728b8fbe36db12675860be36c49c003517ba298622c24946298d65419820bd5f",
+    "linkedin-export-draft-control.log": "fdfdac1beebf5ce899a8ae2a55bfe7e8c9eac861c165751c29e5b48e8fe1dc65",
+    "linkedin-export-draft-format.log": "9567cea7019a13984d6256a1d314d11dcc32798532eb69bc474fea6e9dca9dbc",
+    "linkedin-export-draft-inventory-format.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+    "linkedin-export-draft-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "linkedin-export-draft-node.log": "a8e44901f3f31533cc95c3ae4aa973558333e012a3887bae0d637dcad78299d1",
+    "linkedin-export-draft-parent-browser.log": "14a31e99ee1f02e3850b256d27f64b3fd0cc247da79658b4c05abac25546ddfe",
+    "linkedin-export-draft-parent-node.log": "e1f0ce2f01f1963e9dea026cb2eb3dd4eefc6604a8696d37d28eaa69d36a8b88",
+    "linkedin-export-draft-webkit.log": "728b8fbe36db12675860be36c49c003517ba298622c24946298d65419820bd5f",
+    "parent.txt": "06d4292460d66b8cdabb298568fa76082141d4ac703d068a0c0a84334f662770",
+    "source.sha256": "3f39203a6c0d477ce87e7e32687db94829b509ecd0cabfb27b356db196ec1ce7"
+  }
+}

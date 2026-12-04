@@ -10,6 +10,7 @@ import {
   linkedinInspectionConfig,
 } from '../../../experiments/issue-56/linkedin-experience-inspect.mjs';
 import { verifyLinkedinAcquisition } from '../../../experiments/issue-56/linkedin-acquisition-native.mjs';
+import { verifyLinkedinExportDraft } from '../../../experiments/issue-56/linkedin-experience-native.mjs';
 import { verifyLinkedinPositionNative } from '../../../experiments/issue-56/linkedin-position-native.mjs';
 import { verifyLinkedinPositionJob } from '../../../experiments/issue-56/linkedin-position-job-native.mjs';
 import { verifyLinkedinPositionMedia } from '../../../experiments/issue-56/linkedin-position-media-native.mjs';
@@ -57,6 +58,7 @@ export const verifyCvLinkedinPositionReview = async (browser) => {
 
 export const verifyCvLinkedinExperience = async (browser) => {
   const native = await verifyLinkedinAcquisition(browser);
+  const draft = await verifyLinkedinExportDraft(browser);
   const position = await verifyLinkedinPositionNative(browser);
   const positionJob = await verifyLinkedinPositionJob(browser);
   const positionMedia = await verifyLinkedinPositionMedia(browser);
@@ -71,6 +73,7 @@ export const verifyCvLinkedinExperience = async (browser) => {
     page.setDefaultTimeout(10000);
     return {
       native,
+      draft,
       position,
       positionJob,
       positionMedia,

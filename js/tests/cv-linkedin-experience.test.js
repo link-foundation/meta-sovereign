@@ -261,6 +261,42 @@ test('existing drafts, unknown markup, reordered cards and bounded unfinished tr
   }
 });
 
+test('LinkedIn export rechecks the owner tab after reporting opening progress', async () => {
+  for (const change of ['draft', 'navigation']) {
+    let openingReported = false;
+    const url = linkedinExportInput().url;
+    const fixture = await linkedinReaderFixture({
+      gate: ({ navigated }) => ({
+        url:
+          openingReported && !navigated && change === 'navigation'
+            ? linkedinPositionFixtureUrl('1101')
+            : url,
+        draft: openingReported && !navigated && change === 'draft',
+        wall: false,
+        ready: true,
+      }),
+    });
+    try {
+      await assert.rejects(
+        fixture.read(linkedinExportInput(), async (phase) => {
+          if (phase === 'opening') {
+            openingReported = true;
+          }
+        }),
+        { code: 'cv-linkedin-draft' }
+      );
+      assert.equal(openingReported, true);
+      assert.equal(
+        fixture.calls.some(([name]) => name === 'goto'),
+        false
+      );
+      assert.equal(fixture.calls.at(-1)[0], 'detach');
+    } finally {
+      await fixture.close();
+    }
+  }
+});
+
 test('late browser creation is drained on Stop and detach failure removes unacknowledged files', async () => {
   const controller = new AbortController();
   for (const options of [

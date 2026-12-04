@@ -51,6 +51,76 @@ export const linkedinAboutHtml = `<!doctype html><html lang="en"><body><main>
 <button onclick="document.getElementById('tail').textContent='Rust and PostgreSQL.';this.remove()">…see more</button></section>
 </main></body></html>`;
 
+/** An owner can open an editor while the export's progress receipt is saved. */
+export const verifyLinkedinExportDraft = async (browser, screenshot) => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'linkedin-export-draft-'));
+  const store = createMemoryStore();
+  const input = linkedinExportInput('native-browser-draft');
+  const profile = input.url.replace(/details\/experience\/$/u, '');
+  const context = await browser.newContext();
+  let experienceLoads = 0;
+  try {
+    await context.addCookies([
+      {
+        name: 'li_at',
+        value: 'synthetic-cookie',
+        domain: '.linkedin.com',
+        path: '/',
+      },
+    ]);
+    await context.route('**/*', (route) => {
+      const experience = route.request().url() === input.url;
+      assert.ok(experience || route.request().url() === profile);
+      experienceLoads += Number(experience);
+      return route.fulfill({
+        contentType: 'text/html; charset=utf-8',
+        body: experience ? linkedinNativeHtml : linkedinAboutHtml,
+      });
+    });
+    const page = await context.newPage();
+    await page.goto(profile);
+    const read = createLinkedinExperienceReader({
+      store,
+      artifactRoot: path.join(dir, 'artifacts'),
+      profileDir: path.join(dir, 'profile'),
+      openSession: (options) =>
+        openBrowserSession({
+          ...options,
+          launcher: async () => ({ page, close: async () => {} }),
+        }),
+      wait: async () => {},
+    });
+    const result = await read(input, async (phase) => {
+      if (phase === 'opening') {
+        await page.evaluate(() => {
+          const dialog = document.createElement('dialog');
+          dialog.innerHTML = '<label>Biography<textarea></textarea></label>';
+          document.querySelector('main').append(dialog);
+          dialog.showModal();
+        });
+        await page.getByLabel('Biography').fill('Owner’s unsaved biography');
+      }
+    }).then(
+      () => 'exported',
+      (error) => error.code ?? error.message
+    );
+    if (screenshot) {
+      await page.screenshot({ path: screenshot });
+    }
+    assert.equal(result, 'cv-linkedin-draft');
+    assert.equal(page.url(), profile);
+    assert.equal(experienceLoads, 0);
+    assert.equal(
+      await page.getByLabel('Biography').inputValue(),
+      'Owner’s unsaved biography'
+    );
+    return { result, experienceLoads };
+  } finally {
+    await context.close();
+    await rm(dir, { recursive: true, force: true });
+  }
+};
+
 /** Real commander and DOM callbacks; all network is intercepted with synthetic data. */
 export const verifyLinkedinNativeExperience = async (
   browser,
@@ -172,13 +242,19 @@ if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
-  const { chromium } = await import('playwright');
-  const browser = await chromium.launch({
+  const engine = process.env.E2E_BROWSER ?? 'chromium';
+  const browser = await (
+    await import('playwright')
+  )[engine].launch({
     headless: true,
     executablePath: process.env.E2E_EXECUTABLE_PATH ?? '/usr/bin/google-chrome',
   });
   try {
-    console.log(JSON.stringify(await verifyLinkedinNativeExperience(browser)));
+    const result =
+      process.argv[2] === '--draft'
+        ? await verifyLinkedinExportDraft(browser, process.argv[3])
+        : await verifyLinkedinNativeExperience(browser);
+    console.log(JSON.stringify(result));
   } finally {
     await browser.close();
   }
