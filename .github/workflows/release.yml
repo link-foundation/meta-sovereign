@@ -1148,6 +1148,7 @@ jobs:
         if: runner.os == 'Linux'
         env:
           RUNNER_DOCKER_IMAGE: meta-sovereign-web
+          RUNNER_DOCKER_GRAPH_TRACE: '1'
         run: |
           mkdir -p ci-logs
           set -o pipefail

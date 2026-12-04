@@ -14,6 +14,7 @@ import {
 } from '../../js/src/server/runner-transport.js';
 import { createRunnerLauncherPreparation } from '../../js/src/server/runner-dependencies.js';
 import { runnerGraphFixture } from './runner-graph-fixture.mjs';
+import { traceDockerGraph } from './runner-docker-graph-trace.mjs';
 
 const exec = promisify(execFile);
 const fixture = process.env.RUNNER_DOCKER_FIXTURE;
@@ -65,13 +66,17 @@ const prepareLauncher = createRunnerLauncherPreparation({
   probe: withEnvironment(runRunnerCommand),
   run: withEnvironment(createRunnerTransport({ deadlineMs: 100000 })),
 });
+const runCommand =
+  docker && process.env.RUNNER_DOCKER_GRAPH_TRACE === '1'
+    ? traceDockerGraph(runRunnerCommand)
+    : runRunnerCommand;
 const run = async (selected, argv, options) => {
   calls.push(argv);
   const command =
     refuseCleanup && argv[0] === 'docker' && argv[2] === 'rm'
       ? argv.slice(0, 3)
       : argv;
-  const result = await runRunnerCommand(selected, command, options);
+  const result = await runCommand(selected, command, options);
   if (result.code !== 0 && !['screen'].includes(argv[0])) {
     console.log(
       JSON.stringify({ command: argv[0], operation: argv[2], ...result })
