@@ -51,27 +51,23 @@ const interruptedAlias = (record, requestId, fingerprint, changeId, exportId) =>
   record.state === 'interrupted' &&
   !record.providerSaved;
 
-const prepareSelectedAlias = async (service, browserSlot, review, active) => {
-  if (review.status !== 'reviewed') {
-    return;
-  }
+const prepareSelectedAlias = async ({
+  service,
+  browserSlot,
+  review,
+  evidence,
+  latest,
+  active,
+}) => {
+  const { fingerprint } = review;
   const changeId = ['en:about', 'ru:about'].find((id) =>
     review.selected.includes(id)
   );
   if (!changeId) {
-    return;
+    return false;
   }
-  const { fingerprint } = review;
   const preparationId = `cv-alias-${fingerprint}`;
   const refreshExportId = `cv-alias-export-${fingerprint}`;
-  const read = service['cv-prepare-status'];
-  const { preparation: latest } = await read({ browserSlot });
-  if (
-    cvPreparationActive(latest?.state) ||
-    latest?.refreshExport?.state === 'starting'
-  ) {
-    return;
-  }
   const recover = interruptedAlias(
     latest,
     preparationId,
@@ -79,23 +75,67 @@ const prepareSelectedAlias = async (service, browserSlot, review, active) => {
     changeId,
     refreshExportId
   );
-  if (latest?.fingerprint === fingerprint && !recover) {
-    return;
+  if (
+    !recover &&
+    (latest?.fingerprint === fingerprint || evidence !== 'current')
+  ) {
+    return false;
   }
   const requestId = recover ? `cv-alias-observe-${fingerprint}` : preparationId;
-  const { preparation } = await read({ browserSlot, requestId });
-  if (!preparation && active()) {
-    await service['cv-prepare']({
-      browserSlot,
-      fingerprint,
-      changeId,
-      requestId,
-      refreshExportId,
-      openEditor: true,
-      observeSave: true,
-      ...(recover && { observeExisting: true }),
-    });
+  const { preparation } = await service['cv-prepare-status']({
+    browserSlot,
+    requestId,
+  });
+  if (preparation || !active()) {
+    return recover && cvPreparationActive(preparation?.state);
   }
+  await service['cv-prepare']({
+    browserSlot,
+    fingerprint,
+    changeId,
+    requestId,
+    refreshExportId,
+    openEditor: true,
+    observeSave: true,
+    ...(recover && { observeExisting: true }),
+  });
+  return true;
+};
+
+const holdAliasReview = async ({
+  service,
+  browserSlot,
+  review,
+  evidence,
+  prepareAliases,
+  active,
+}) => {
+  if (
+    review.status !== 'reviewed' ||
+    (!prepareAliases && evidence === 'current')
+  ) {
+    return false;
+  }
+  const { preparation: latest } = await service['cv-prepare-status']({
+    browserSlot,
+  });
+  if (
+    cvPreparationActive(latest?.state) ||
+    latest?.refreshExport?.state === 'starting'
+  ) {
+    return latest.fingerprint === review.fingerprint;
+  }
+  return (
+    prepareAliases &&
+    prepareSelectedAlias({
+      service,
+      browserSlot,
+      review,
+      evidence,
+      latest,
+      active,
+    })
+  );
 };
 
 const auditEvidence = async ({
@@ -131,10 +171,19 @@ const auditEvidence = async ({
   }
   const input = { browserSlot, fingerprint: review.fingerprint };
   const evidence = await service['technology-review-evidence'](input);
-  if (evidence.state === 'stale' && active()) {
+  if (!active() || evidence.state === 'superseded') {
+    return;
+  }
+  const hold = await holdAliasReview({
+    service,
+    browserSlot,
+    review,
+    evidence: evidence.state,
+    prepareAliases,
+    active,
+  });
+  if (evidence.state === 'stale' && !hold && active()) {
     await service['technology-review-replan'](input);
-  } else if (evidence.state === 'current' && prepareAliases && active()) {
-    await prepareSelectedAlias(service, browserSlot, review, active);
   }
 };
 

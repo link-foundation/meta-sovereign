@@ -669,6 +669,13 @@ the owner Save is verified. Recovery reads the controlled field without
 opening a new editor, typing into the draft or pressing Save. A missing
 editor or another interruption remains available for manual recovery.
 
+When new vacancy evidence arrives during that interruption, the audit
+reattaches before it replaces the saved review. It holds that review while
+the exact observer waits. A verified Save rebuilds it with both fresh CVs
+and the latest vacancy spellings. If the owner cancels, the audit can
+refresh the review locally from the unchanged CV pair. New editor
+preparation still requires current evidence.
+
 The focused regression previously saw no editor admission on an opted-in
 server with a current approved review. The worker and server checks verify
 that only one request is admitted for the same fingerprint, zero exports run
@@ -676,7 +683,10 @@ before owner Save, the paired export runs once and the new review retains the
 owner's biography. Verification uses isolated provider fixtures.
 The restart test seeds the durable awaiting-Save receipt without a running
 editor worker, reads the interruption and verifies one passive observation
-through the embedded server. The receipt may be recovered only once.
+through the embedded server. It repeats the same flow with a vacancy
+spelling that changed during the interruption. The earlier scheduler
+replaced the stale review before admitting the observer. The focused worker
+regression checks that the owner can still cancel and allow a local refresh.
 
 ```sh
 node --test --test-concurrency=1 js/tests/cv-alias-audit.test.js js/tests/cv-technology-freshness.test.js

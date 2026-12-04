@@ -211,6 +211,89 @@ test('maintenance observes its own interrupted standalone editor once without pr
   assert.equal(admissions.length, 1);
 });
 
+test('new vacancy evidence waits for passive recovery of an interrupted automatic editor', async () => {
+  const later = [];
+  const firstAction = Promise.withResolvers();
+  const readWhileAwaiting = Promise.withResolvers();
+  const replanned = Promise.withResolvers();
+  const fingerprint = 'c'.repeat(64);
+  const browserSlot = 'jobs';
+  const review = { fingerprint, status: 'reviewed', selected: ['en:about'] };
+  const refreshExportId = `cv-alias-export-${fingerprint}`;
+  let latest = {
+    browserSlot,
+    fingerprint,
+    changeId: 'en:about',
+    requestId: `cv-alias-${fingerprint}`,
+    refreshExportId,
+    openEditor: true,
+    observeSave: true,
+    state: 'interrupted',
+    providerSaved: false,
+  };
+  const audit = cvAliasAuditFor({
+    config: { browserSlot, everyMs: 25, prepareAliases: true },
+    getService: () => ({
+      'technology-review-stored': () => ({ review }),
+      'technology-review-evidence': () => ({ state: 'stale' }),
+      'cv-prepare-status': ({ requestId }) => {
+        if (!requestId && latest.state === 'awaiting-save') {
+          readWhileAwaiting.resolve();
+        }
+        return {
+          preparation:
+            !requestId || requestId === latest.requestId ? latest : null,
+        };
+      },
+      'cv-prepare': (input) => {
+        latest = { ...input, state: 'awaiting-save' };
+        firstAction.resolve(input);
+      },
+      'technology-review-replan': (input) => {
+        firstAction.resolve('replan');
+        replanned.resolve(input);
+        review.status = 'draft';
+      },
+    }),
+    allowed: () => true,
+    later,
+  });
+  try {
+    later[0]();
+    assert.deepEqual(
+      await Promise.race([firstAction.promise, delay(250, null)]),
+      {
+        browserSlot,
+        fingerprint,
+        changeId: 'en:about',
+        requestId: `cv-alias-observe-${fingerprint}`,
+        refreshExportId,
+        openEditor: true,
+        observeSave: true,
+        observeExisting: true,
+      }
+    );
+    await Promise.race([
+      readWhileAwaiting.promise,
+      delay(250).then(() => assert.fail('The waiting editor was not checked')),
+    ]);
+    assert.equal(
+      await Promise.race([replanned.promise, delay(50, 'waiting')]),
+      'waiting'
+    );
+    latest = { ...latest, state: 'owner-cancelled' };
+    assert.deepEqual(
+      await Promise.race([replanned.promise, delay(250, null)]),
+      {
+        browserSlot,
+        fingerprint,
+      }
+    );
+  } finally {
+    await audit.stop();
+  }
+});
+
 test(
   'an exact server slot waits for an unlocked workspace before auditing',
   { timeout: 5000 },

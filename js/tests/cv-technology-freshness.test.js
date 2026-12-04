@@ -232,9 +232,11 @@ test(
   }
 );
 
-for (const recover of [false, true]) {
+for (const mode of ['prepare', 'recover', 'recover-with-new-evidence']) {
+  const recover = mode !== 'prepare';
+  const stale = mode === 'recover-with-new-evidence';
   test(
-    `the owning server ${recover ? 'passively recovers' : 'prepares'} one opted-in alias, then rebuilds an unselected review after Save`,
+    `the owning server can ${mode} one opted-in alias, then rebuild an unselected review after Save`,
     { timeout: 5000 },
     async (t) => {
       const { f, input, ownerSave, options, reads } =
@@ -274,6 +276,15 @@ for (const recover of [false, true]) {
         f.prepare(({ observeExisting, withPrepared }) => {
           assert.equal(observeExisting, true);
           return withPrepared({ raw: { kind: 'about' } });
+        });
+      }
+      if (stale) {
+        const vacancy = f.rows.find(({ id }) =>
+          id.startsWith('assignment-vacancy:')
+        );
+        await f.store.put({
+          ...vacancy,
+          skills: [...vacancy.skills, 'POSTGRES'],
         });
       }
       const server = await startServer({
@@ -333,6 +344,16 @@ for (const recover of [false, true]) {
             armed.preparation.refreshExportId
           );
         }
+        if (stale) {
+          assert.equal(
+            (
+              await status('technology-review-evidence', {
+                fingerprint: input.fingerprint,
+              })
+            ).state,
+            'stale'
+          );
+        }
         assert.equal(
           (await status('capabilities')).cvPreparationMaintenanceSlot,
           browserSlot
@@ -344,6 +365,11 @@ for (const recover of [false, true]) {
           ({ review }) => review.status === 'draft'
         );
         assert.deepEqual(review.selected, []);
+        if (stale) {
+          assert.ok(
+            review.observed.some(({ spelling }) => spelling === 'POSTGRES')
+          );
+        }
         assert.equal(
           review.sources.find(({ cv }) => cv.language === 'en').cv.about,
           'Owner retained their revised biography.'
