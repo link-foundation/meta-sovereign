@@ -11,10 +11,20 @@ export const cvPrepareIdentity = (input) => ({
   requestId: resumeExportRequestId(input.requestId),
   browserSlot: browserName(input.browserSlot ?? 'jobs'),
 });
+const numericRecordId = (id) =>
+  typeof id === 'string' && /^\d{1,100}$/u.test(id);
+export const resolvesCvAliasWorkplace = (input) =>
+  input.reviewKind === undefined &&
+  input.changeId?.includes(':jobs.') &&
+  input.recordId === undefined &&
+  input.openEditor === true &&
+  input.observeSave === true &&
+  input.observeExisting !== true &&
+  input.refreshExportId !== undefined;
 const recordMatchesChange = (input) =>
   input.changeId?.endsWith(':about') || input.operation === 'add'
     ? input.recordId === undefined
-    : typeof input.recordId === 'string' && /^\d{1,100}$/u.test(input.recordId);
+    : numericRecordId(input.recordId) || resolvesCvAliasWorkplace(input);
 const editorOptions = ({
   browserSlot = 'jobs',
   editorBrowserSlot,
@@ -252,6 +262,13 @@ const preparedResult = (raw, input) => {
     (raw.state === 'waiting-login' && !options.openEditor) ||
     !['ru', 'en'].includes(raw.language) ||
     !raw.changeId.startsWith(`${raw.language}:`) ||
+    (raw.resolvedRecordId !== undefined &&
+      (!resolvesCvAliasWorkplace(options) ||
+        !numericRecordId(raw.resolvedRecordId))) ||
+    (resolvesCvAliasWorkplace(options) &&
+      observationStates.has(raw.state) &&
+      raw.state !== 'observation-stopped' &&
+      raw.resolvedRecordId === undefined) ||
     (raw.code !== null && !/^jobs-[a-z\d-]+$/u.test(raw.code))
   ) {
     throw cvPrepareFailure('state');
@@ -283,6 +300,7 @@ const preparedResult = (raw, input) => {
   return {
     preparation: {
       ...options,
+      ...(raw.resolvedRecordId && { resolvedRecordId: raw.resolvedRecordId }),
       ...(raw.operation === 'copy' ? { operation: raw.operation } : {}),
       version: 1,
       hash: preparationHash(raw),

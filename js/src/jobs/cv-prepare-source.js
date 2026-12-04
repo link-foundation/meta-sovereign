@@ -40,7 +40,7 @@ const selectedChange = (review, input) => {
     throw cvPrepareFailure('conflict');
   }
   return job
-    ? { ...change, workplace: { recordId: input.recordId, job } }
+    ? { ...change, workplace: { recordId: input.recordId ?? null, job } }
     : change;
 };
 

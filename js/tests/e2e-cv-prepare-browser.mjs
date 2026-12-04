@@ -1,5 +1,6 @@
 import { runBrowserScenarios } from './helpers/e2e-browser-scenarios.mjs';
 import { verifyCvAliasWorkplaceObserver } from '../../experiments/issue-56/cv-alias-workplace-observer.mjs';
+import { verifyCvAliasScheduledWorkplace } from '../../experiments/issue-56/cv-alias-scheduled-workplace.mjs';
 import { verifyCvWorkplacePreparation } from './helpers/e2e-cv-workplace-prepare.mjs';
 import { verifyCvPreparation } from './helpers/e2e-cv-prepare.mjs';
 import { verifyCvPreparationCancellation } from './helpers/e2e-cv-prepare-cancel.mjs';
@@ -18,6 +19,7 @@ await runBrowserScenarios('cv-prepare', [
   verifyCvPreparationCancellation,
   verifyCvWorkplacePreparation,
   verifyCvAliasWorkplaceObserver,
+  verifyCvAliasScheduledWorkplace,
   verifyCvWorkplaceFields,
   verifyCvWorkplaceMembership,
   verifyCvWorkplaceOpening,

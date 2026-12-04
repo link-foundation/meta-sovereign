@@ -45,6 +45,9 @@ const aliasObservationId = (fingerprint) => `cv-alias-observe-${fingerprint}`;
 const aliasExportId = (fingerprint) => `cv-alias-export-${fingerprint}`;
 const ownerObservationId = (requestId) =>
   `cv-alias-owner-observe-${createHash('sha256').update(requestId).digest('hex')}`;
+const aliasRecord = (record) => record?.recordId ?? record?.resolvedRecordId;
+const canObserveAlias = (record) =>
+  record.changeId.endsWith(':about') || Boolean(aliasRecord(record));
 
 const interruptedOwnerAlias = (record, review) =>
   record?.fingerprint === review.fingerprint &&
@@ -52,6 +55,7 @@ const interruptedOwnerAlias = (record, review) =>
   record.requestId !== aliasObservationId(review.fingerprint) &&
   record.reviewKind === undefined &&
   review.selected.includes(record.changeId) &&
+  canObserveAlias(record) &&
   Boolean(record.hash && record.refreshExportId) &&
   record.openEditor &&
   record.observeSave &&
@@ -64,6 +68,7 @@ const interruptedAlias = (record, requestId, fingerprint, changeId, exportId) =>
   record?.requestId === requestId &&
   record.fingerprint === fingerprint &&
   record.changeId === changeId &&
+  canObserveAlias(record) &&
   record.refreshExportId === exportId &&
   record.openEditor &&
   record.observeSave &&
@@ -74,18 +79,26 @@ const interruptedAlias = (record, requestId, fingerprint, changeId, exportId) =>
 const aliasAdmission = (review, latest, evidence) => {
   const { fingerprint } = review;
   if (interruptedOwnerAlias(latest, review)) {
+    const recordId = aliasRecord(latest);
     return {
       changeId: latest.changeId,
       requestId: ownerObservationId(latest.requestId),
       refreshExportId: latest.refreshExportId,
       observeExisting: true,
-      ...(latest.recordId && { recordId: latest.recordId }),
+      ...(recordId && { recordId }),
     };
   }
-  const changeId = ['en:about', 'ru:about'].find((id) =>
-    review.selected.includes(id)
-  );
+  const changeId =
+    ['en:about', 'ru:about'].find((id) => review.selected.includes(id)) ??
+    review.selected.find((id) => id.includes(':jobs.'));
   if (!changeId) {
+    return null;
+  }
+  if (
+    !changeId.endsWith(':about') &&
+    latest?.state === 'interrupted' &&
+    latest.fingerprint !== fingerprint
+  ) {
     return null;
   }
   const preparationId = aliasPreparationId(fingerprint);
@@ -103,11 +116,13 @@ const aliasAdmission = (review, latest, evidence) => {
   ) {
     return null;
   }
+  const recordId = recover ? aliasRecord(latest) : undefined;
   return {
     changeId,
     requestId: recover ? aliasObservationId(fingerprint) : preparationId,
     refreshExportId,
     ...(recover && { observeExisting: true }),
+    ...(recordId && { recordId }),
   };
 };
 

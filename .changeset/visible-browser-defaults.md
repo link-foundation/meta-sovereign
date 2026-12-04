@@ -1544,3 +1544,6 @@ collection in finite discovery. Preserve other tabs when a retained read fails.
 
 Keep native workplace drafts shared by multiple HeadHunter résumés untouched
 when resuming a technology review for one résumé (issue #56, HH15 and HH19).
+
+Let scheduled CV Sync prepare an approved technology change to one exact
+HeadHunter workplace and recover its native record after restart (issue #56, HH19).

@@ -9,12 +9,14 @@ import {
 } from './cv-prepare-workplace.js';
 import { cvPrepareSource } from './cv-prepare-source.js';
 import { observeCvPreparationSave } from './cv-prepare-observation.js';
+import { resolveHhAliasWorkplace } from './cv-experience-workplace-resolve.js';
 import {
   cvPrepareOptions,
   cvPrepareResult,
   cvPrepareFailure,
   cvPrepareIdentity,
   cvPrepareStatus,
+  resolvesCvAliasWorkplace,
 } from './cv-prepare-record.js';
 import { saveTechnologyRecord } from './technology-storage.js';
 import { browserName } from '../browser/policy.js';
@@ -214,10 +216,22 @@ export const createCvPrepareService = ({
             signal.throwIfAborted();
             const prepareSession = async (session) => {
               signal.throwIfAborted();
+              const check = () => signal.throwIfAborted();
+              const target = resolvesCvAliasWorkplace(options)
+                ? await resolveHhAliasWorkplace({ session, change, check })
+                : change;
+              if (target !== change) {
+                record = {
+                  ...record,
+                  resolvedRecordId: target.workplace.recordId,
+                };
+                await save(record.state);
+              }
+              check();
               const result = await prepare({
                 session,
-                change,
-                check: () => signal.throwIfAborted(),
+                change: target,
+                check,
                 phase: save,
                 ...(options.observeExisting && { observeExisting: true }),
                 ...(observation && {
@@ -226,7 +240,7 @@ export const createCvPrepareService = ({
                       store,
                       options,
                       session,
-                      change,
+                      change: target,
                       prepared,
                       signal,
                       update: saveState,

@@ -847,6 +847,31 @@ RUN_BROWSER_E2E=1 node experiments/issue-56/cv-alias-workplace-observer.mjs
 [Before the membership check](../../screenshots/issue-56-cv-alias-workplace-observer/before.png)
 and [after the observer preserved the draft](../../screenshots/issue-56-cv-alias-workplace-observer/after.png).
 
+### Prepare a reviewed workplace with scheduled CV Sync
+
+Enable standalone alias preparation on the selected CV Sync slot and approve a
+workplace description in the saved technology review. Previously a review with
+only a workplace selection received no scheduled preparation.
+
+After confirming the dedicated résumé tab is idle, CV Sync reads the saved
+workplace list and validates each candidate against the approved export. An
+exact match must have the complete baseline and belong to just the reviewed
+résumé. CV Sync records the resolved numeric ID before opening the draft.
+Restart recovery can observe that exact editor in place using the original
+export ID. An interruption without a recorded workplace ID cannot reattach.
+The owner reviews and saves the draft in HeadHunter.
+
+The scheduler regression failed before workplace-only selection was supported.
+It now verifies admission and restart both with and without a durable ID. The
+Chromium and WebKit fixtures verify the selected text, replayed receipt and
+zero Save clicks. Shared membership, duplicate baselines and an owner draft
+opened during discovery all stop before the browser navigates.
+
+```sh
+node --test --test-concurrency=1 --test-name-pattern='durable native identity' js/tests/cv-alias-audit.test.js
+RUN_BROWSER_E2E=1 node experiments/issue-56/cv-alias-scheduled-workplace.mjs
+```
+
 ## Retain verified Save after observer cleanup fails
 
 The Save observer persists the exact preparation receipt after the native

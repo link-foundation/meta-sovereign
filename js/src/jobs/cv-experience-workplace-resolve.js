@@ -3,17 +3,19 @@ import { readCvSavedWorkplaceIds } from './cv-workplace-created.js';
 import { cvWorkplacePlanJob } from './cv-workplace-plan.js';
 import { readCvSavedWorkplace } from './cv-workplace-readback.js';
 import { cvWorkplaceMatchesJob } from './cv-watch-verification.js';
+import { checkHhResumeExportPage } from './cv-experience-browser.js';
 
 /** Bind an approved baseline to one saved record before opening any editor. */
 export const resolveHhExperienceWorkplace = async ({
   session,
   change,
   check,
+  checkPage,
   readIds = readCvSavedWorkplaceIds,
   readWorkplace = readCvSavedWorkplace,
   now = Date.now,
 }) => {
-  if (change.plan.operation === 'add' || change.workplace.recordId !== null) {
+  if (change.plan?.operation === 'add' || change.workplace.recordId !== null) {
     return change;
   }
   const { plan, hash } = change;
@@ -25,9 +27,11 @@ export const resolveHhExperienceWorkplace = async ({
       throw cvPrepareFailure('baseline');
     }
   };
+  await checkPage?.(url);
   const ids = await readIds({ session, check: confirm });
   let matched;
   for (const recordId of ids) {
+    await checkPage?.(url);
     const record = await readWorkplace({
       session,
       attempt: { recordId },
@@ -37,7 +41,9 @@ export const resolveHhExperienceWorkplace = async ({
     if (!target.some((resume) => resume.hash === hash)) {
       continue;
     }
-    const expected = cvWorkplacePlanJob(plan, 'baseline', record.locale);
+    const expected = plan
+      ? cvWorkplacePlanJob(plan, 'baseline', record.locale)
+      : change.workplace.job;
     if (!cvWorkplaceMatchesJob(record, expected, expected.industries)) {
       continue;
     }
@@ -46,6 +52,7 @@ export const resolveHhExperienceWorkplace = async ({
     }
     matched = { recordId, shared: target.length !== 1 };
   }
+  await checkPage?.(url);
   confirm();
   if (!matched || matched.shared) {
     throw cvPrepareFailure(matched ? 'shared' : 'baseline');
@@ -55,3 +62,11 @@ export const resolveHhExperienceWorkplace = async ({
     workplace: { ...change.workplace, recordId: matched.recordId },
   };
 };
+
+export const resolveHhAliasWorkplace = ({ session, change, check }) =>
+  resolveHhExperienceWorkplace({
+    session,
+    change,
+    check,
+    checkPage: (url) => checkHhResumeExportPage(session, url, check),
+  });

@@ -265,6 +265,61 @@ test('maintenance observes its own interrupted standalone editor once without pr
   assert.equal(admissions.length, 1);
 });
 
+test('maintenance prepares a selected workplace and uses its durable native identity on restart', async () => {
+  const fingerprint = 'a'.repeat(64);
+  const changeId = 'en:jobs.1.description';
+  const requestId = `cv-alias-${fingerprint}`;
+  const refreshExportId = `cv-alias-export-${fingerprint}`;
+  const options = { browserSlot: 'jobs', everyMs: 1000, prepareAliases: true };
+  const base = { browserSlot: 'jobs', fingerprint, changeId, refreshExportId };
+  const editor = { openEditor: true, observeSave: true };
+  for (const [latest, expected] of [
+    [null, { ...base, ...editor, requestId }],
+    [{ ...base, ...editor, requestId, state: 'interrupted' }, null],
+    [
+      {
+        ...base,
+        ...editor,
+        requestId,
+        state: 'interrupted',
+        resolvedRecordId: '123',
+      },
+      {
+        ...base,
+        ...editor,
+        requestId: `cv-alias-observe-${fingerprint}`,
+        recordId: '123',
+        observeExisting: true,
+      },
+    ],
+  ]) {
+    const later = [];
+    const admissions = [];
+    const audit = cvAliasAuditFor({
+      config: options,
+      getService: () => ({
+        'technology-review-stored': () => ({
+          review: { fingerprint, status: 'reviewed', selected: [changeId] },
+        }),
+        'technology-review-evidence': () => ({ state: 'current' }),
+        'cv-prepare-status': (input) => ({
+          preparation: input.requestId === undefined ? latest : null,
+        }),
+        'cv-prepare': (input) => admissions.push(input),
+      }),
+      allowed: () => true,
+      later,
+    });
+    try {
+      later[0]();
+      await delay(0);
+    } finally {
+      await audit.stop();
+    }
+    assert.deepEqual(admissions, expected ? [expected] : []);
+  }
+});
+
 test('maintenance restores only an explicitly armed standalone workplace observer', async (t) => {
   const fingerprint = 'a'.repeat(64);
   const changeId = 'en:jobs.0.description';
