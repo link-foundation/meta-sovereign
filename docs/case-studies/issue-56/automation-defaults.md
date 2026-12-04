@@ -125,3 +125,15 @@ and protected-secret contract still needs a source-to-evidence audit alongside
 fresh hosted results. Inventory remains **88 verified / 30 unfinished**.
 [PR #57](https://github.com/link-foundation/meta-sovereign/pull/57) stays draft and
 unmerged; every unfinished requirement remains required.
+
+## Separate release preparation from configuration readback
+
+The [Windows Bun job for `f0341eed`](https://github.com/link-foundation/meta-sovereign/actions/runs/47243028659/job/144742733074) reports the 10-second readiness deadline at line 47021. The private control socket had yet to open while the snapshot copy reached only 879 of 2,341 files at 9.534 seconds, as recorded at line 47035. The independent cold-start test in the same job opened its control socket within the budget.
+
+The readback test now stages a verified snapshot for its private store before starting the CLI. The standard CLI still verifies that snapshot, opens the listener and starts its worker. The test retains the same readiness and overall budgets, public listener and host identity assertions, and all changed, cleared and owner-saved configuration assertions. The independent cold-start and snapshot tampering tests still copy from the checkout.
+
+```sh
+NODE_OPTIONS='--max-old-space-size=384 --import=./experiments/issue-56/rolling-cold-copy-delay.mjs' MS_LIFECYCLE_DEBUG=1 node --test --test-concurrency=1 --test-name-pattern='rolling serve replaces and clears' js/tests/rolling-cli.test.js
+```
+
+The fixture delays exactly one cold CLI copy by 10.5 seconds and reproduces the readiness failure without load generation. The corrected test passes with the delay hook armed. Node, Deno and Bun each pass all seven focused checks. The Bun rerun uses the workflow's existing 30-second test timeout after the local default of five seconds interrupted the independent cold-start case. The archive retains both runs along with the source, reproduction and hosted log excerpt. [Evidence](data/ci-rolling-config-warm.tar.gz) · [File hashes](data/ci-rolling-config-warm.tar.sha256.json)

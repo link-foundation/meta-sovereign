@@ -147,6 +147,9 @@ test(
         }
       );
       const config = `--app-config=${f.file('local')}`;
+      // The first rolling test covers a cold start. Prepare this independent
+      // store before probing the configured CLI so copy time stays in setup.
+      await stageServerRelease({ storeDir: dir });
       const first = invoke(dir, [config]);
       const started = globalThis.performance.now();
       let phase = 'configured host readiness';
