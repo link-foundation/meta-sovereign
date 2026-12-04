@@ -497,13 +497,16 @@ class ApplicationService {
         recovered: Boolean(restored.previous),
         location: record.resumeUrl ? 'questionnaire' : 'vacancy',
       });
-      await record.browser.commander.goto({
+      const navigation = await record.browser.commander.goto({
         url: record.resumeUrl ?? options.formUrl ?? options.url,
         waitUntil: 'domcontentloaded',
         timeout: 30000,
         signal,
       });
       signal.throwIfAborted();
+      if (navigation?.navigated === false) {
+        throw fail('navigation');
+      }
       this.trace({ event: 'application-opening-document-ready' });
       const result = await this.review.inspect(record, signal);
       this.trace({

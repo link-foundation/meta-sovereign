@@ -70,3 +70,26 @@ this event, the durable interrupted receipt and closure. It uses no provider
 account and keeps private error messages out of the trace. Native and fixture
 deadlines are unchanged. Fixing, reproducing and verifying the hosted failure
 remain open.
+
+### Reject a failed navigation before inspecting the existing document
+
+Browser Commander can return an unsuccessful navigation result without
+throwing. In a focused regression an application open returned success
+after inspecting the existing vacancy document even though the navigation
+reported that no new document loaded. The workflow now records an
+interrupted receipt with `jobs-application-navigation` and releases the
+browser before reading the existing document. A loaded verification page
+still reaches manual review when its address differs from the requested
+vacancy.
+
+Run `node --test --test-name-pattern 'unsuccessful application navigation|loaded application verification' js/tests/job-application-pacing.test.js`.
+The original open returned a result in the unsuccessful-navigation case.
+The corrected check verifies zero inspections, an inactive interrupted
+receipt and browser closure. The verification control checks that the live
+window remains available and that no application action was dispatched.
+The [checksummed evidence](data/application-navigation.tar.gz) includes
+54 focused Node checks, 16 each on Deno and Bun, and both native Chromium
+pacing scenarios. The native run observed one owner-authorized fixture
+delivery, zero automatic sends and closure of every owned browser.
+This reproduces a separate opening failure. The earlier hosted interruption
+still requires evidence identifying its cause.

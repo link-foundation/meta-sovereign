@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { applicationPacingFixture } from '../../experiments/issue-56/application-pacing-fixture.mjs';
 import { applicationIdentity as identity } from '../../experiments/issue-56/application-run-fixture.mjs';
+import { vacancySnapshotFixture } from '../../experiments/issue-56/vacancy-fixture.mjs';
 import {
   applicationPacingId,
   readApplicationPacingRow,
@@ -74,6 +75,71 @@ test(
       [{ event: 'application-opening-failed', kind: 'timeout', code: null }]
     );
     assert.equal(JSON.stringify(trace).includes('Private fixture'), false);
+  }
+);
+
+test(
+  'an unsuccessful application navigation cannot inspect the existing document',
+  { timeout: 4000 },
+  async (t) => {
+    let inspected = 0;
+    const f = applicationPacingFixture(t, {
+      openSession: async () => ({
+        commander: {
+          goto: async () => ({
+            navigated: false,
+            verified: false,
+            status: 'failed',
+          }),
+          evaluate: async () => vacancySnapshotFixture(),
+        },
+        close: async () => {
+          f.state.closed++;
+        },
+      }),
+      readPage: async () => {
+        inspected++;
+        return f.state.page;
+      },
+    });
+    await assert.rejects(f.open(), { code: 'jobs-application-navigation' });
+    const status = await f.service['application-status']({
+      url: 'https://hh.ru/vacancy/123',
+      requestId: 'pace-123',
+    });
+    assert.equal(inspected, 0);
+    assert.equal(status.state, 'interrupted');
+    assert.equal(status.active, false);
+    assert.equal(status.code, 'jobs-application-navigation');
+    assert.equal(f.state.closed, 1);
+  }
+);
+
+test(
+  'a loaded application verification document still reaches manual review',
+  { timeout: 4000 },
+  async (t) => {
+    const f = applicationPacingFixture(t, {
+      openSession: async () => ({
+        commander: {
+          goto: async () => ({
+            navigated: true,
+            verified: false,
+            status: 'failed',
+          }),
+        },
+        close: async () => {
+          f.state.closed++;
+        },
+      }),
+    });
+    f.state.page.challenge = true;
+    const status = await f.open();
+    assert.equal(status.state, 'verification');
+    assert.equal(status.active, true);
+    assert.equal(f.state.closed, 0);
+    assert.equal(f.state.entered, 0);
+    assert.equal(f.state.submitted, 0);
   }
 );
 
