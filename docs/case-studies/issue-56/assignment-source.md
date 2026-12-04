@@ -257,3 +257,5 @@ node --test --test-concurrency=1 js/tests/ci-contracts.test.js
 ```
 
 The registration check fails without the dedicated group and all 20 CI contract checks pass after registering it. The isolated local WebKit run also passes with the hosted reduced-effects preload. The earlier hosted response timeout remains unreproduced locally. [Run and source archive](data/forms-assignment-scan-ci.tar.gz) · [SHA-256 manifest](data/forms-assignment-scan-ci.tar.sha256.json)
+
+The successor [lint job](https://github.com/link-foundation/meta-sovereign/actions/runs/47289636090/job/144895051648) flagged the error thrown directly in `finally`. The close helper now reports its error separately when the assignment has already failed. If the assignment succeeds and its close check fails, the close error still fails the test. The changed helper passes ESLint and the scan replay passes with five closed source sessions. [Logs and source](data/forms-assignment-cleanup-ci.tar.gz) · [SHA-256 manifest](data/forms-assignment-cleanup-ci.tar.sha256.json)

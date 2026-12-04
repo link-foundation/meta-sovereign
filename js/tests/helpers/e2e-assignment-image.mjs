@@ -133,6 +133,22 @@ const closeScanReview = async (page, until) => {
   }
 };
 
+const finishImageReview = async ({ page, until, owner, format, failed }) => {
+  try {
+    if (format === 'scan' && !failed && !before) {
+      await closeScanReview(page, until);
+    } else {
+      await closeFormReview(page, until, 'image assignment review closed');
+    }
+    assert(owner.closed, 'the owned form browser closes');
+  } catch (error) {
+    if (!failed) {
+      throw error;
+    }
+    console.error(`[assignment-${format}-cleanup] ${error.message}`);
+  }
+};
+
 const images = {
   image: {
     type: 'image/png',
@@ -375,19 +391,7 @@ const verifyImage = async (
     console.error(`[assignment-${format}] ${error.message}`);
     throw error;
   } finally {
-    try {
-      if (format === 'scan' && !failed && !before) {
-        await closeScanReview(page, until);
-      } else {
-        await closeFormReview(page, until, 'image assignment review closed');
-      }
-      assert(owner.closed, 'the owned form browser closes');
-    } catch (error) {
-      if (!failed) {
-        throw error;
-      }
-      console.error(`[assignment-${format}-cleanup] ${error.message}`);
-    }
+    await finishImageReview({ page, until, owner, format, failed });
   }
 };
 
