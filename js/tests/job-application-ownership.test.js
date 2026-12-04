@@ -189,6 +189,51 @@ test(
 );
 
 test(
+  'Stop reaches browser setup and keeps ownership until setup acknowledges it',
+  { timeout: 3000 },
+  async () => {
+    const fixture = applicationFixture();
+    const launching = Promise.withResolvers();
+    const release = Promise.withResolvers();
+    const service = createVacancyService({
+      ...fixture.serviceOptions,
+      openSession: async ({ signal }) => {
+        launching.resolve(signal);
+        await release.promise;
+        signal?.throwIfAborted();
+        return fixture.serviceOptions.openSession({});
+      },
+    });
+    let pending, cancelling;
+    try {
+      pending = assert.rejects(
+        service['application-open'](applicationInput),
+        (error) => error.name === 'AbortError'
+      );
+      const signal = await launching.promise;
+      cancelling = service.cancel();
+      await nextTurn();
+      assert.equal(signal?.aborted, true);
+      await assert.rejects(fixture.service.search({}), { code: 'jobs-busy' });
+      release.resolve();
+      await pending;
+      assert.deepEqual(await cancelling, { stopped: true });
+      assert.equal(fixture.state.opened, 0);
+      const status = await service['application-status'](applicationInput);
+      assert.equal(status.state, 'interrupted');
+      assert.equal(status.code, null);
+      assert.equal(status.delivery, 'none');
+      assert.equal(status.attempted.enter, false);
+    } finally {
+      release.resolve();
+      await Promise.allSettled([pending, cancelling]);
+      await service.stop();
+      await fixture.close();
+    }
+  }
+);
+
+test(
   'exact automatic submission waits for review and stops when a new question appears',
   { timeout: 3000 },
   async () => {

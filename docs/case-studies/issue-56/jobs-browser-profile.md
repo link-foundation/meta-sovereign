@@ -71,3 +71,17 @@ cancellation and the page closed. All 36 focused tests passed on Node, Deno and
 Bun. The [evidence archive](data/browser-unusable-window.tar.gz) contains both
 native receipts, the failing regressions, the passing results and the exact
 source used. Authenticated HeadHunter acceptance remains open.
+
+## Cancel application browser setup from Stop
+
+Start a vacancy review with browser setup held, then stop the workspace. The
+exact parent fixture received no cancellation signal at setup. Forwarding the
+signal exposed a second failure. The runtime's numeric cancellation code made
+the saved interrupted receipt unreadable after the browser owner was gone.
+
+The application now passes its operation signal to browser setup and keeps the
+workspace reserved until setup acknowledges cancellation. The interrupted
+receipt remains readable, with no browser launch or provider delivery recorded.
+Seven focused ownership checks passed on each of Node, Deno and Bun. The
+[evidence archive](data/application-browser-setup-stop.tar.gz) contains both
+failure logs and the passing checks.

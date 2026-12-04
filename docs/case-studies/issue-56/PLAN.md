@@ -2483,3 +2483,9 @@ next hosted occurrence. See [the investigation](ci-webkit-application-vacancy.md
 - [x] Observe browser termination before navigation, retain opening status during pending writes, and reject unsuccessful navigation.
 - [x] Verify the focused suite on Node, Deno and Bun and the fixed headed Chrome path. [Evidence](jobs-manual-login.md#preserve-browser-termination-during-sign-in-startup)
 - [ ] Verify on the exact hosted revision and complete authenticated HeadHunter acceptance.
+
+### Stop application browser setup (HH01, HH06)
+
+- [x] Reproduce the missing setup signal and invalid interrupted receipt.
+- [x] Forward cancellation and keep workspace ownership through acknowledgement.
+- [x] Verify both receipt recovery and zero provider actions on Node, Deno and Bun. [Evidence](jobs-browser-profile.md#cancel-application-browser-setup-from-stop)

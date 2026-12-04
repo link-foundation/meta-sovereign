@@ -482,6 +482,7 @@ class ApplicationService {
         useCase: 'jobs',
         slot: options.browserSlot,
         headless: options.headless,
+        signal,
       });
       signal.throwIfAborted();
       record.stopFeedback = await this.watchFeedback(record.browser, options);
@@ -526,7 +527,13 @@ class ApplicationService {
     }
     // Other opening failures drain the browser, including failed journal writes.
     record.state = 'interrupted';
-    record.code = error.code ?? 'jobs-application-unavailable';
+    const code = error.code;
+    record.code =
+      error.name === 'AbortError'
+        ? null
+        : typeof code === 'string' && code.length <= 100
+          ? code
+          : 'jobs-application-unavailable';
     try {
       await this.save(record);
     } finally {
