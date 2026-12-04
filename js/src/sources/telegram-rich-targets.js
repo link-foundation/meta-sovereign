@@ -59,7 +59,8 @@ const textUrl = ({ url }) =>
     : telegramUrlTarget(url);
 
 const userTarget = ({ userId }) =>
-  ['string', 'number'].includes(typeof userId) && /^\d{1,20}$/u.test(userId)
+  (typeof userId === 'string' || Number.isSafeInteger(userId)) &&
+  /^[1-9]\d{0,19}$/u.test(userId)
     ? `tg://user?id=${userId}`
     : invalid();
 

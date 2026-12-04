@@ -33,6 +33,7 @@ if desktop:
         'archive-before': 'ℹ fail 1',
         'archive-node': 'ℹ pass 2',
         'archive-deno': '2 passed | 0 failed',
+        'profile-before': '9007199254740992',
     })
 for key, value in expected.items():
     assert value in read(key), key

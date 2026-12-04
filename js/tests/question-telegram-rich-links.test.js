@@ -72,6 +72,25 @@ test('Telegram native rich inline buttons share the same exact destination revie
     sourceMessageLinkProperties(richTelegramMessage([paragraph(button)])),
     { links: [apiLink.first] }
   );
+  const profileButton = (userId) =>
+    richTelegramMessage([
+      paragraph({
+        ...button,
+        type: { className: 'InlineButtonTypeUserProfile', userId },
+      }),
+    ]);
+  assert.deepEqual(
+    sourceMessageLinkProperties(profileButton('9007199254740993')),
+    {
+      links: ['tg://user?id=9007199254740993'],
+    }
+  );
+  assert.deepEqual(
+    sourceMessageLinkProperties(profileButton(Number.MAX_SAFE_INTEGER + 1)),
+    {
+      links: null,
+    }
+  );
 });
 
 test('Telegram native rich text retains source order, including internal anchors and contact destinations', () => {
@@ -215,6 +234,7 @@ test('Telegram Desktop rich exports preserve automatic and explicit contacts and
             requires_password: false,
           }),
           button({ type: 'web_view', url: apiLink.first }),
+          button({ type: 'user_profile', user_id: '9007199254740993' }),
         ],
       },
     ])
@@ -223,6 +243,7 @@ test('Telegram Desktop rich exports preserve automatic and explicit contacts and
     'mailto:Team@example.test',
     'tel:+1234567890',
     apiLink.first,
+    'tg://user?id=9007199254740993',
   ]);
 });
 

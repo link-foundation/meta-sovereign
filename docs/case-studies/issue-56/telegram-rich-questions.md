@@ -22,7 +22,7 @@ Three focused checks reproduced the omission, including a URL nested in a rich b
 
 Telegram Desktop saves rich messages under `rich_message`. Import a JSON chat containing a paragraph with a `text_link` whose visible text matches the saved rule, then open its Automation preview. The earlier parser imported an empty body, so the preview showed zero candidates. The importer now recovers the visible question and lists the literal destination for review. A URL-only edit invalidates the prepared answer at final confirmation. [Pinned Telegram Desktop JSON exporter](https://github.com/telegramdesktop/tdesktop/blob/d9e3a015e30b62e3af643e71d5198bc1c883a09a/Telegram/SourceFiles/export/output/export_output_json.cpp).
 
-The focused checks use a synthetic export through the actual archive parser. They cover concatenated text, explicit and automatic contact links, URL actions and opaque callbacks. Streaming, malformed, conflicting and unsupported rich metadata stays ineligible for automatic answers. Other export block types and authenticated Telegram delivery remain open under QA04.
+The focused checks use a synthetic export through the actual archive parser. They cover concatenated text, explicit and automatic contact links, URL actions, profile links and opaque callbacks. Profile IDs stored as text retain every digit. An imprecise numeric ID stays ineligible for automatic answers, as do streaming, malformed, conflicting and unsupported rich records. Other export block types and authenticated Telegram delivery remain open under QA04.
 
 ```sh
 node --test --test-concurrency=1 js/tests/question-telegram-rich-links.test.js js/tests/question-telegram-buttons.test.js js/tests/question-api-links.test.js
