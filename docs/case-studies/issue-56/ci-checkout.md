@@ -45,3 +45,26 @@ The [archive](data/ci-checkout.tar.gz) and
 the failing regression, current focused results, the complete cancellation log,
 job metadata and pinned checkout input documentation. This change does not claim
 that the separately observed WebKit vacancy-selection failure is resolved.
+
+## Retry a transient latest-base fetch
+
+The [WebKit shard 8 job](https://github.com/link-foundation/meta-sovereign/actions/runs/47333548142/job/145046192909)
+for `a39bec88` retried its checkout after curl 56 and an early EOF at log lines
+115–123. Checkout then succeeded. At lines 431–436 a separate fetch of the
+latest base stopped the job with exit 128 because the runner could not resolve
+`github.com`. This was before browser assertions started.
+
+The shared fresh-merge script now allows two short retries for recognized
+transport errors. An exhausted retry or missing branch still stops validation
+with the Git exit code. The merge preview is used only after a successful
+latest-base fetch. The job deadlines and browser scenarios remain the same.
+
+```sh
+bash -n js/scripts/simulate-fresh-merge.sh
+node --test --test-concurrency=1 js/tests/ci-filtered-checkout.test.js js/tests/ci-cache-policy.test.js
+```
+
+The finite fixture emits the same DNS error once for the successful retry,
+through all attempts for the outage case, and once for a missing base ref.
+The parent fails the first check with 128. All six focused tests pass with
+the retry, including the real local sparse fetch and merge.

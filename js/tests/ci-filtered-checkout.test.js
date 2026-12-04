@@ -9,7 +9,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { delimiter, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { parse } from 'yaml';
@@ -50,6 +50,84 @@ test('runtime CI retains all history with a filtered checkout and the existing d
     ({ name }) => name === 'Simulate fresh merge with base branch (PR only)'
   );
   assert.equal(merge.run, 'bash js/scripts/simulate-fresh-merge.sh');
+});
+
+test('fresh-merge fetch retries transport failures without accepting stale base refs', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'ms-fresh-merge-retry-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  writeFileSync(
+    join(root, 'git'),
+    `#!/usr/bin/env bash
+case "$1" in
+  config) ;;
+  fetch)
+    printf 'fetch\\n' >> fetch-calls
+    case "$TEST_FETCH_MODE:$(wc -l < fetch-calls | tr -d '[:space:]')" in
+      recover:1|offline:*)
+        printf 'fatal: Could not resolve host: github.com\\n' >&2
+        exit 128
+        ;;
+      missing:*)
+        printf "fatal: couldn't find remote ref main\\n" >&2
+        exit 128
+        ;;
+    esac
+    ;;
+  rev-parse) printf 'verified-sha\\n' ;;
+  rev-list) printf '0\\n' ;;
+  *) exit 99 ;;
+esac
+`,
+    { mode: 0o700 }
+  );
+  writeFileSync(
+    join(root, 'sleep'),
+    '#!/usr/bin/env bash\nprintf "%s\\n" "$1" >> waits\n',
+    { mode: 0o700 }
+  );
+  const simulate = (mode) => {
+    for (const log of ['fetch-calls', 'waits']) {
+      writeFileSync(join(root, log), '');
+    }
+    const result = spawnSync(
+      'bash',
+      [
+        fileURLToPath(
+          new URL('../scripts/simulate-fresh-merge.sh', import.meta.url)
+        ),
+      ],
+      {
+        cwd: root,
+        encoding: 'utf8',
+        env: {
+          ...process.env,
+          BASE_REF: 'main',
+          TEST_FETCH_MODE: mode,
+          PATH: `${root}${delimiter}${process.env.PATH}`,
+        },
+      }
+    );
+    return {
+      ...result,
+      calls: readFileSync(join(root, 'fetch-calls'), 'utf8'),
+      waits: readFileSync(join(root, 'waits'), 'utf8'),
+    };
+  };
+  const recovered = simulate('recover');
+  assert.equal(recovered.status, 0, recovered.stderr);
+  assert.equal(recovered.calls, 'fetch\nfetch\n');
+  assert.equal(recovered.waits, '2\n');
+  assert.match(recovered.stdout, /No simulation needed/u);
+  for (const [mode, calls, waits] of [
+    ['offline', 'fetch\nfetch\nfetch\n', '2\n4\n'],
+    ['missing', 'fetch\n', ''],
+  ]) {
+    const failed = simulate(mode);
+    assert.equal(failed.status, 128, failed.stderr);
+    assert.equal(failed.calls, calls);
+    assert.equal(failed.waits, waits);
+    assert.doesNotMatch(failed.stdout, /Latest base branch.*verified-sha/u);
+  }
 });
 
 test(
