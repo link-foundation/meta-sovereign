@@ -43,9 +43,14 @@ could cancel. The revised sequence reloads while viewing the Stories setting,
 checks that the switch is still off, opens Chat, and checks that Chat and the
 profile send no new Stories requests. The initial HTTP/2 assertion and the
 independent column-resize reload still run. Chromium and WebKit pass this
-sequence locally. The macOS hosted job remains the deciding check for the
-reported environment.
+sequence locally. The revised sequence also passed on hosted macOS for
+`678efc2e76cf1070377e5daacb3d2d5da4acd1ea`. The column-resize reload passed in
+602 ms at line 1631, the Stories setting reload in 429 ms at line 1646, and the
+Chat loading suite exited successfully at line 1656. The complete WebKit shard
+finished successfully at 00:42:38 UTC on December 4.
+[Hosted macOS WebKit shard](https://github.com/link-foundation/meta-sovereign/actions/runs/47235375708/job/144715658228)
 
 The [recurrence archive](data/ci-webkit-stories-reload.tar.gz) and
 [manifest](data/ci-webkit-stories-reload.tar.sha256.json) preserve the full
-failing job and the three finite replay logs.
+failing and passing hosted jobs, the matching test sources, and the three
+finite replay logs.
