@@ -63,6 +63,14 @@ const Plan = ({ state, idle, ready, t }) => {
   if (!plan) {
     return null;
   }
+  const preparationDisabled =
+    !idle ||
+    !ready ||
+    Boolean(
+      state.native?.active ||
+      state.native?.unknown ||
+      ['saved', 'unconfirmed', 'interrupted'].includes(state.native?.row?.phase)
+    );
   return el(
     'section',
     { className: 'col', 'data-cv-workplace-plan': plan.status },
@@ -154,18 +162,13 @@ const Plan = ({ state, idle, ready, t }) => {
                 })
               : null,
             plan.recordId !== null || plan.operation === 'add'
+              ? button('prepare', state.prepare, preparationDisabled, t)
+              : null,
+            plan.recordId !== null && !plan.operation && !plan.experience
               ? button(
-                  'prepare',
-                  state.prepare,
-                  !idle ||
-                    !ready ||
-                    Boolean(
-                      state.native?.active ||
-                      state.native?.unknown ||
-                      ['saved', 'unconfirmed', 'interrupted'].includes(
-                        state.native?.row?.phase
-                      )
-                    ),
+                  'prepareAndVerify',
+                  state.prepareAndVerify,
+                  preparationDisabled,
                   t
                 )
               : null,

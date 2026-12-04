@@ -4,6 +4,7 @@ import { monitorCvSaves } from './cv-watch-monitor.js';
 import {
   cvSaveAttempt,
   cvWorkplaceMatchesJob,
+  sameCvWorkplace,
 } from './cv-watch-verification.js';
 import { readCvSavedExports } from './cv-watch-export.js';
 import { verifyOwnerCvSave } from './cv-save-cycle.js';
@@ -97,7 +98,7 @@ export const observeCvPreparationSave = async ({
   durationMs = 30 * 60000,
 }) => {
   const { page } = session;
-  const { raw, after, anchor } = prepared;
+  const { raw, before, after, anchor } = prepared;
   const check = () => signal.throwIfAborted();
   const controls = await hhExperienceWorkplaceControls({
     page,
@@ -130,9 +131,15 @@ export const observeCvPreparationSave = async ({
           initial,
           signal,
           readExports,
-          ...(options.observeExisting && {
-            checkSaved: checkReviewedWorkplace,
-          }),
+          checkSaved: before
+            ? (saved) => {
+                if (!sameCvWorkplace(before, saved)) {
+                  throw cvPrepareFailure('baseline');
+                }
+              }
+            : options.observeExisting
+              ? checkReviewedWorkplace
+              : undefined,
         });
       }
       return true;
@@ -198,8 +205,10 @@ export const observeCvPreparationSave = async ({
     return await publishConfirmed({
       store,
       options,
-      change,
-      attempt,
+      proposalRetained: change.plan
+        ? sameCvWorkplace(after, attempt)
+        : (attempt.kind === 'about' ? attempt.about : attempt.description) ===
+          change.after,
       result: verified,
       check: watcher.confirm,
     });
@@ -219,8 +228,7 @@ export const observeCvPreparationSave = async ({
 const publishConfirmed = async ({
   store,
   options,
-  change,
-  attempt,
+  proposalRetained,
   result,
   check,
 }) => {
@@ -239,9 +247,7 @@ const publishConfirmed = async ({
     state: 'saved',
     ownerSave: {
       savedAt,
-      proposalRetained:
-        (attempt.kind === 'about' ? attempt.about : attempt.description) ===
-        change.after,
+      proposalRetained,
       exports: result.exports.map(({ hash, sha256 }) => ({ hash, sha256 })),
     },
   };

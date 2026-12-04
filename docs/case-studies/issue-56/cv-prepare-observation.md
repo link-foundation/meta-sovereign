@@ -282,3 +282,38 @@ at 390 px.
 
 [Editable selection after close](../../screenshots/issue-56-application-paired-approval-scope/approval-before.png) ·
 [Approved selection stays read-only](../../screenshots/issue-56-application-paired-approval-scope/approval-after.png)
+
+## Verify a Save for a reviewed workplace update
+
+Open CV, load the saved résumé and its workplace, enter the existing native
+record ID, review the field diff, and approve it. Choose **Prepare and verify
+your HeadHunter Save**. The foreground equivalent is
+`vacancies-cv-prepare --review-kind=workplace --change-id=en:workplace --fingerprint=<approved-fingerprint> --record-id=<existing-id> --observe-save=true`.
+The earlier API returned HTTP 400 for this request in both Lino encodings and
+the CV review offered only draft preparation.
+
+The observer checks the reviewed record before attaching, then prepares the
+native field values. It reads the saved workplace and résumé membership before
+arming Save. The owner uses the actual HeadHunter Save control. The receipt
+requires a fresh saved workplace and fresh exports, and identifies whether the
+owner kept the complete proposal. A separate experience review handles its own
+native workflow. Add, copy and detach use their dedicated review and readback.
+
+The focused browser check uses an isolated HeadHunter fixture with a single
+selected résumé. It changes all nine workplace fields, checks zero native
+writes before Save, then confirms one owner click and two fresh exports in each
+run. One case preserves the proposal. The other changes the position before
+Save and verifies that the receipt distinguishes the owner's revision. Both
+cases recover the same receipt after reload. Chromium and WebKit passed the
+check at 390 px. Both Lino encodings also reject an unrelated record before
+browser admission, and the foreground CLI reports an armed draft and a distinct
+cancellation. An independent 390 px Playwright run confirmed the same receipt
+after reload, with one owner Save and two exports. It logged a favicon 404 and
+a transient loopback asset cache-write error while all assertions passed.
+Authenticated provider verification and the durable edit queue remain open.
+
+[Browser check](../../../js/tests/e2e-cv-workplace-save-browser.mjs) ·
+[Before](../../screenshots/issue-56-cv-workplace-save/review-before.png) ·
+[Awaiting Save](../../screenshots/issue-56-cv-workplace-save/awaiting-owner-save.png) ·
+[Confirmed proposal](../../screenshots/issue-56-cv-workplace-save/confirmed-reviewed-draft.png) ·
+[Confirmed owner revision](../../screenshots/issue-56-cv-workplace-save/confirmed-owner-revision.png)

@@ -579,6 +579,7 @@
     "test:e2e:application-bilingual-save-refresh": "node js/tests/e2e-application-bilingual-save-refresh-browser.mjs",
     "test:e2e:application-bilingual-save-refresh:webkit": "E2E_BROWSER=webkit node js/tests/e2e-application-bilingual-save-refresh-browser.mjs",
     "test:e2e:cv-prepare": "node js/tests/e2e-cv-prepare-browser.mjs",
+    "test:e2e:cv-workplace-save": "node js/tests/e2e-cv-workplace-save-browser.mjs",
     "test:e2e:cv-translation": "node js/tests/e2e-cv-translation-browser.mjs",
     "test:e2e:cv-linkedin-experience": "node js/tests/e2e-cv-linkedin-experience-browser.mjs",
     "test:e2e:cv-experience-preparation": "node js/tests/e2e-cv-experience-preparation-browser.mjs",

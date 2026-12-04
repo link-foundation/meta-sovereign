@@ -1,6 +1,8 @@
 import { cvSaveAttempt } from '../../js/src/jobs/cv-watch-verification.js';
+import { confirmedCvIndustryIds } from '../../js/src/jobs/cv-watch-industries.js';
 import { cvWorkplaceListHtml } from './cv-created-workplace-fixture.mjs';
 import { resumeCvFixture, resumeExportHtml } from './resume-export-fixture.mjs';
+import { cvWorkplaceDictionaryRows } from './cv-workplace-fields-fixture.mjs';
 
 const localizedPeriod = (job, language) => {
   const monthName = new Intl.DateTimeFormat(language, {
@@ -33,12 +35,22 @@ export const cvWorkplaceFollowupState = ({
   };
   const records = new Map([['123', original]]);
   let staleDetach = false;
+  const dictionaries = cvWorkplaceDictionaryRows();
+  const industries = (language) =>
+    dictionaries
+      .find((row) => row.id === `jobs-industries:${language}`)
+      .tree.flatMap((group) =>
+        group.industries.map((row) => ({ ...row, parent: group.name }))
+      );
   const localizedJob = (value, language) => {
     const [sample] = resumeCvFixture(language).jobs;
     const result = {
       ...sample,
       ...value,
-      industries: sample.industries,
+      industries:
+        value.industries?.map(({ id }) =>
+          industries(language).find((row) => row.id === id)
+        ) ?? sample.industries,
     };
     return { ...result, period: localizedPeriod(result, language) };
   };
@@ -49,7 +61,22 @@ export const cvWorkplaceFollowupState = ({
       const hashes = attempt.resumes
         .filter((row) => row.checked)
         .map((row) => row.hash);
-      records.set(id, { job: { ...job, ...attempt }, hashes });
+      const entries = industries(attempt.locale);
+      const industryIds =
+        attempt.industryText === null
+          ? null
+          : confirmedCvIndustryIds(attempt.industryText, entries);
+      records.set(id, {
+        job: {
+          ...job,
+          ...attempt,
+          industries:
+            industryIds?.map((id) => entries.find((row) => row.id === id)) ??
+            records.get(id)?.job.industries ??
+            job.industries,
+        },
+        hashes,
+      });
     },
     record(id) {
       const saved = records.get(id);

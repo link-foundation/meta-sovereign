@@ -77,7 +77,14 @@ const preparationSourceForPlan = async (options, input, plan) => {
 /** The exact original export is checked again immediately before browser admission. */
 export const cvWorkplacePreparationSource = async (options, input) => {
   const { plan } = await storedCvWorkplacePlan(options.store, input);
-  if (plan?.experience && plan.operation !== 'add' && plan.recordId === null) {
+  if (
+    (plan?.experience && plan.operation !== 'add' && plan.recordId === null) ||
+    (input.observeSave &&
+      (!plan ||
+        plan.operation ||
+        plan.experience ||
+        plan.recordId !== input.recordId))
+  ) {
     cvWorkplaceFail('conflict');
   }
   return preparationSourceForPlan(options, input, plan);

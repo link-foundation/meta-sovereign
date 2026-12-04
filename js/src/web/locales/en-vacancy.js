@@ -399,6 +399,7 @@ export const enVacancy = {
   'cvWorkplace.propose': 'Review proposed changes',
   'cvWorkplace.approve': 'Approve these changes',
   'cvWorkplace.prepare': 'Prepare this native workplace draft',
+  'cvWorkplace.prepareAndVerify': 'Prepare and verify your HeadHunter Save',
   'cvWorkplace.reload': 'Reload saved review',
   'cvWorkplace.status': 'Check preparation status',
   'cvWorkplace.cancel': 'Stop preparation',

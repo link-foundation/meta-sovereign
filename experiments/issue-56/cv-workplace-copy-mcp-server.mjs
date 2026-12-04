@@ -7,6 +7,7 @@ const transition = process.argv.includes('--transition');
 const followupMode = transition || process.argv.includes('--followup');
 const addMode = process.argv.includes('--add');
 const stale = process.argv.includes('--stale');
+const singleTarget = process.argv.includes('--single-target');
 const browser = await chromium.launch({
   headless: true,
   executablePath: process.env.E2E_EXECUTABLE_PATH,
@@ -18,11 +19,12 @@ const fixture = await cvWorkplacePrepareBrowserFixture(browser, {
   copyMode: true,
   followupMode,
   addMode,
+  singleTarget,
 });
 const { identity } = fixture.data.sources.find(
   (row) => row.identity.language === 'en'
 );
-await fixture.open({ screen: 'overview', shared: !addMode });
+await fixture.open({ screen: 'overview', shared: !addMode && !singleTarget });
 const control = createServer(async (req, res) => {
   try {
     if (req.method === 'GET' && req.url === '/native') {

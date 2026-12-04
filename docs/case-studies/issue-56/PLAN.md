@@ -2459,3 +2459,10 @@ Native profile persistence follow-up:
 - [x] Verify foreground CLI and both Lino encodings, Chromium, WebKit and independent phone-width Playwright MCP. [Case study](cv-prepare-observation.md#notice-changed-vacancy-evidence-before-approval)
 - [x] Require exact paired-export provenance for rebuilt approvals after an application closes. Reproduce the earlier HTTP 200 and editable approved selection, and verify refusal in both Lino encodings and a locked selection in Chromium. [Case study](cv-prepare-observation.md#keep-the-rebuilt-approval-tied-to-its-export)
 - [ ] Verify the exact hosted revision, authenticated behavior and durable pending edits.
+
+### Confirm an owner Save for a reviewed workplace update (HH19 and HH20)
+
+- [x] Reproduce the HTTP 400 in both Lino encodings and the missing workplace review action.
+- [x] Verify the exact existing workplace, allow the owner to Save natively, and publish fresh exports with a receipt that distinguishes the reviewed values from the owner's later edits.
+- [x] Check foreground CLI, both Lino encodings, four UI locales, Chromium and WebKit. [Case study and screenshots](cv-prepare-observation.md#verify-a-save-for-a-reviewed-workplace-update)
+- [ ] Verify on the exact hosted revision and an authenticated provider, and finish the durable edit queue.

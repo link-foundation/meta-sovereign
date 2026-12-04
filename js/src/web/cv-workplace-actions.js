@@ -151,6 +151,7 @@ export const createCvWorkplaceActions = ({
         );
       }),
     prepare: () => preparation.prepareWorkplace(plan),
+    prepareAndVerify: () => preparation.prepareWorkplace(plan, true),
     reload: () => run('cv-workplace-plan-stored', load),
   };
 };

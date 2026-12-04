@@ -366,7 +366,7 @@ export const prepareNativeCvWorkplaceEdit = async ({
     }
     traceCvWatch('workplace-fields-prepared', { state: 'prepared' });
     if (withPrepared) {
-      return await withPrepared({ raw, after, anchor, baseline });
+      return await withPrepared({ raw, before, after, anchor, baseline });
     }
   } finally {
     await anchor.dispose();

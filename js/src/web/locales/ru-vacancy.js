@@ -412,6 +412,8 @@ export const ruVacancy = {
   'cvWorkplace.propose': 'Проверить предлагаемые изменения',
   'cvWorkplace.approve': 'Одобрить эти изменения',
   'cvWorkplace.prepare': 'Подготовить нативный черновик места работы',
+  'cvWorkplace.prepareAndVerify':
+    'Подготовить черновик и проверить сохранение на HeadHunter',
   'cvWorkplace.reload': 'Обновить сохранённую проверку',
   'cvWorkplace.status': 'Проверить статус подготовки',
   'cvWorkplace.cancel': 'Остановить подготовку',

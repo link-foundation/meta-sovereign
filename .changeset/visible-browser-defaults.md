@@ -1462,3 +1462,7 @@ both Lino encodings (issue #56, QA24).
 Observe an already-open HeadHunter About draft from a selected CV review.
 Keep the owner's text and focus intact and verify the owner Save against a
 fresh export through CV Sync, the CLI and both Lino encodings (issue #56, HH19).
+
+Verify the owner's native Save after preparing an approved update to an existing
+HeadHunter workplace. Fresh exports and a new receipt show whether the owner
+kept the reviewed fields or changed them before Save (issue #56, HH19 and HH20).

@@ -360,6 +360,7 @@ export const zhVacancy = {
   'cvWorkplace.propose': '审核拟议更改',
   'cvWorkplace.approve': '批准这些更改',
   'cvWorkplace.prepare': '准备此工作经历的原生草稿',
+  'cvWorkplace.prepareAndVerify': '准备草稿并验证在 HeadHunter 中的保存',
   'cvWorkplace.reload': '重新加载已保存的审核',
   'cvWorkplace.status': '检查准备状态',
   'cvWorkplace.cancel': '停止准备',

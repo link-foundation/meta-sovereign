@@ -397,6 +397,8 @@ export const hiVacancy = {
   'cvWorkplace.propose': 'प्रस्तावित बदलावों की समीक्षा करें',
   'cvWorkplace.approve': 'इन बदलावों को स्वीकृति दें',
   'cvWorkplace.prepare': 'इस कार्यस्थल का मूल ड्राफ़्ट तैयार करें',
+  'cvWorkplace.prepareAndVerify':
+    'ड्राफ़्ट तैयार करें और HeadHunter में सहेजने की पुष्टि करें',
   'cvWorkplace.reload': 'सहेजी गई समीक्षा फिर लोड करें',
   'cvWorkplace.status': 'तैयारी की स्थिति जाँचें',
   'cvWorkplace.cancel': 'तैयारी रोकें',

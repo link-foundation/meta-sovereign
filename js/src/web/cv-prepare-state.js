@@ -146,13 +146,13 @@ export const useCvPreparation = ({ api, values, run }) => {
         observeSave: true,
         ...editorOptions,
       }),
-    prepareWorkplace: (plan) =>
+    prepareWorkplace: (plan, observeSave) =>
       prepare(
         plan,
         { id: `${plan.source.identity.language}:workplace` },
         plan.operation === 'add'
           ? { operation: 'add', reviewKind: 'workplace' }
-          : { recordId: plan.recordId, reviewKind: 'workplace' }
+          : { recordId: plan.recordId, reviewKind: 'workplace', observeSave }
       ),
     cancel: () =>
       run('cv-prepare-cancel', async () => {

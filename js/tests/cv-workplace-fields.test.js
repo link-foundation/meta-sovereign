@@ -250,6 +250,42 @@ test('bounded localized dictionaries retain stable IDs and refuse duplicate name
 });
 
 for (const type of [LINO_TEXT, LINO_BINARY]) {
+  test(`reviewed workplace Save observation stays bound to its exact record through ${type}`, async () => {
+    const f = await cvWorkplaceFieldsFixture({
+      observeSave: async ({ change, update }) => {
+        assert.equal(change.plan.recordId, '123');
+        await update({ state: 'awaiting-save' });
+        return { state: 'owner-cancelled' };
+      },
+    });
+    f.prepare(({ withPrepared }) => withPrepared({}));
+    try {
+      const { plan } = await approve(f);
+      await withRoutes(async (base) => {
+        const wrong = await wirePost(
+          base,
+          'cv-prepare',
+          { ...preparation(plan), observeSave: true, recordId: '456' },
+          type
+        );
+        assert.equal(wrong.status, 200);
+        assert.equal(wrong.value.preparation.state, 'failed');
+        assert.equal(wrong.value.preparation.code, 'jobs-cv-conflict');
+        assert.equal(f.calls.attached, 0);
+
+        const input = { ...preparation(plan), observeSave: true };
+        const answer = await wirePost(base, 'cv-prepare', input, type);
+        assert.equal(answer.status, 200);
+        assert.equal(answer.value.preparation.state, 'awaiting-save');
+        assert.equal(answer.value.preparation.recordId, '123');
+        assert.equal(answer.value.preparation.providerSaved, false);
+        assert.equal(f.calls.attached, 1);
+      }, f.routeOptions);
+    } finally {
+      await f.close();
+    }
+  });
+
   test(`review, approval and preparation share identity through trusted ${type}`, async () => {
     const f = await cvWorkplaceFieldsFixture();
     try {
@@ -377,6 +413,56 @@ test('CLI field files and offline UI review preserve approval and reject mismatc
   }
 });
 
+test('workplace Save verification admits a reviewed update in the foreground CLI', async () => {
+  const f = await cvWorkplaceFieldsFixture({
+    observeSave: async ({ update }) => {
+      await update({ state: 'awaiting-save' });
+      return { state: 'owner-cancelled' };
+    },
+  });
+  f.prepare(({ withPrepared }) => withPrepared({}));
+  try {
+    const { plan } = await approve(f);
+    const commands = createVacancyCommands({
+      openStore: async () => f.store,
+      artifactRoot: f.artifactRoot,
+      cvPrepare: f.cvPrepare,
+    });
+    const receipts = [];
+    await commands['vacancies-cv-prepare'](
+      {
+        fingerprint: plan.fingerprint,
+        'review-kind': 'workplace',
+        'change-id': 'en:workplace',
+        'record-id': plan.recordId,
+        'observe-save': 'true',
+      },
+      (wire) => receipts.push(decodeWire(wire).preparation)
+    );
+    assert.deepEqual(
+      receipts.map(({ state }) => state),
+      ['awaiting-save', 'owner-cancelled']
+    );
+    assert.ok(receipts.every((receipt) => !receipt.providerSaved));
+    assert.equal(f.calls.attached, 1);
+    for (const options of [
+      { operation: 'add', recordId: undefined },
+      { observeExisting: true },
+      { openEditor: true },
+    ]) {
+      assert.throws(() =>
+        cvPrepareOptions({
+          ...preparation(plan),
+          observeSave: true,
+          ...options,
+        })
+      );
+    }
+  } finally {
+    await f.close();
+  }
+});
+
 test('four locales render approved field differences with native-draft and owner-Save guidance', async () => {
   const f = await cvWorkplaceFieldsFixture();
   try {
@@ -401,6 +487,9 @@ test('four locales render approved field differences with native-draft and owner
       assert.ok(html.includes('ArtBridge'));
       assert.ok(html.includes('Moscow'));
       assert.ok(html.includes(translate(locale, 'cvWorkplace.prepare')));
+      assert.ok(
+        html.includes(translate(locale, 'cvWorkplace.prepareAndVerify'))
+      );
     }
   } finally {
     await f.close();

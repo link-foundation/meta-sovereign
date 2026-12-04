@@ -16,7 +16,7 @@ const screenshot = async (target, directory, name, fullPage = false) => {
   }
 };
 
-const configureReview = async (f, panel, trace) => {
+const configureReview = async (f, panel, trace = () => {}) => {
   const { identity } = f.data.sources.find(
     (row) => row.identity.language === 'en'
   );
@@ -55,6 +55,85 @@ const configureReview = async (f, panel, trace) => {
   );
   await panel.locator('[data-cv-workplace-action="approve"]').click();
   await panel.locator('[data-cv-workplace-plan="reviewed"]').waitFor();
+};
+
+export const verifyCvWorkplaceFieldsSave = async (
+  browser,
+  { before = false, screenshots } = {}
+) => {
+  for (const revised of before ? [false] : [false, true]) {
+    const f = await cvWorkplacePrepareBrowserFixture(browser, {
+      fieldsMode: true,
+      followupMode: true,
+      singleTarget: true,
+    });
+    const { page, provider, counters, store } = f;
+    try {
+      await page.setViewportSize({ width: 390, height: 1100 });
+      await page.goto(`${f.base}/#/cv`);
+      const panel = page.locator('[data-cv-workplace-review]');
+      await configureReview(f, panel);
+      const receipt = panel.locator('[data-cv-preparation-state]');
+      const verify = panel.locator(
+        '[data-cv-workplace-action="prepareAndVerify"]'
+      );
+      const shot = async (name, focus) => {
+        await focus.scrollIntoViewIfNeeded();
+        await screenshot(page, screenshots, name);
+      };
+      if (before) {
+        await shot(
+          'review-before',
+          panel.locator('[data-cv-workplace-action="prepare"]')
+        );
+      }
+      assert.equal(await verify.count(), 1);
+      await clickCvPreparation(page, verify, 'awaiting-save');
+      assert.equal(counters.saves, 0);
+      assert.equal(await store.get('jobs-cv-snapshots:jobs'), null);
+      if (!revised) {
+        await shot('awaiting-owner-save', receipt);
+      }
+      const position = revised
+        ? 'Owner revised the role'
+        : cvWorkplaceFieldsPatch.position;
+      if (revised) {
+        await provider.locator('input[name="position"]').fill(position);
+      }
+      await provider.locator('[data-qa="profile-layout-save-button"]').click();
+      await panel.locator('[data-cv-preparation-state="saved"]').waitFor();
+      const requestId = await receipt.getAttribute(
+        'data-cv-preparation-request'
+      );
+      const saved = await store.get(`jobs-cv-prepare:${requestId}`);
+      assert.equal(saved.ownerSave.proposalRetained, !revised);
+      assert.equal(saved.recordId, '123');
+      assert.equal(saved.ownerSave.exports.length, 2);
+      const { snapshots } = await store.get('jobs-cv-snapshots:jobs');
+      const job = snapshots.find(({ hash }) => hash === saved.hash).cv.jobs[0];
+      assert.equal(job.company, cvWorkplaceFieldsPatch.company);
+      assert.equal(job.position, position);
+      assert.deepEqual(
+        job.industries.map(({ id }) => id),
+        cvWorkplaceFieldsPatch.industryIds
+      );
+      assert.equal(counters.saves, 1);
+      await page.reload();
+      await panel.locator('[data-cv-preparation-state="saved"]').waitFor();
+      assert.equal(
+        await receipt.getAttribute('data-cv-preparation-request'),
+        requestId
+      );
+      assert.equal(counters.saves, 1);
+      await shot(
+        revised ? 'confirmed-owner-revision' : 'confirmed-reviewed-draft',
+        receipt
+      );
+      assert.deepEqual(f.errors, []);
+    } finally {
+      await f.close();
+    }
+  }
 };
 const verifyOwnerConflicts = async (f, prepare, page) => {
   const { provider } = f;
