@@ -28,6 +28,12 @@ expected = {
     'webkit-after': '"requiresReview":true',
     'mcp-server': '"sends":0,"liveProvider":false,"resourcesClosed":true',
 }
+if desktop:
+    expected.update({
+        'archive-before': 'ℹ fail 1',
+        'archive-node': 'ℹ pass 2',
+        'archive-deno': '2 passed | 0 failed',
+    })
 for key, value in expected.items():
     assert value in read(key), key
 for key in ('browser-before', 'browser-after', 'webkit-after'):
@@ -67,6 +73,7 @@ if desktop:
     paths += [
         'js/src/sources/telegram.js',
         'js/src/sources/telegram-desktop-rich.js',
+        'js/tests/archive-upload.test.js',
         f'ci-logs/{prefix}-build.log',
         f'ci-logs/{prefix}-prettier.log',
     ]

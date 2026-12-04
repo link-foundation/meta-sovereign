@@ -25,6 +25,7 @@ import {
   apiLinkAutomation,
   apiLinkRule,
 } from '../../experiments/issue-56/question-api-links-fixture.mjs';
+import { archivedQuestion } from '../../experiments/issue-56/question-telegram-rich-fixture.mjs';
 import { zipOf } from './helpers/zip-fixture.js';
 
 const withRoutes = async (extra, run) => {
@@ -170,6 +171,45 @@ test('Telegram ZIP uploads read the exact vCard beside the Desktop JSON', async 
       await importCard([`export/${sidecar}`, card.slice(0, -1)]),
       null
     );
+    assert.deepEqual(await readdir(path.join(storeDir, 'uploads')), []);
+  });
+});
+
+test('Telegram rich ZIP uploads preserve the parsed question and exact destination in the shared store', async () => {
+  await withRoutes({}, async ({ base, store, storeDir }) => {
+    const uploadQuestion = async (target) => {
+      const archive = JSON.stringify({
+        id: '7',
+        type: 'personal_chat',
+        messages: [
+          {
+            id: '8',
+            type: 'message',
+            from_id: 'user8',
+            date: '2026-11-15T00:00:00Z',
+            rich_message: archivedQuestion(target),
+          },
+        ],
+      });
+      const response = await upload(
+        base,
+        'telegram',
+        'Telegram.zip',
+        zipOf([['export/result.json', archive, 8]])
+      );
+      assert.equal(response.status, 200);
+      assert.equal((await response.json()).imported, 1);
+      return store.get('msg:telegram:8');
+    };
+    const message = await uploadQuestion(apiLink.first);
+    assert.equal(message.body, apiLink.question);
+    assert.deepEqual(message.links, [apiLink.first]);
+    const plan = planAutomation([apiLinkRule, message], apiLinkAutomation, {
+      self: ['me'],
+      targets: [{ source: 'telegram', chat: '7' }],
+    });
+    assert.equal(plan.drafts[0].answer.requiresReview, true);
+    assert.equal((await uploadQuestion('http://')).links, null);
     assert.deepEqual(await readdir(path.join(storeDir, 'uploads')), []);
   });
 });

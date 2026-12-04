@@ -32,6 +32,8 @@ RUN_BROWSER_E2E=1 node experiments/issue-56/telegram-question-buttons-browser.mj
 
 Four focused checks failed with the earlier parser and metadata reader. Node and Deno each passed 25 after the correction. Chromium and WebKit showed the exact target and required review. A separate Playwright MCP check found the same plain-text destination at 390 px, with zero sends, page exceptions or horizontal overflow. The fixture returned a 404 for the favicon. [Evidence](data/telegram-desktop-rich-questions.tar.gz) · [File hashes](data/telegram-desktop-rich-questions.tar.sha256.json).
 
+The actual ZIP upload route also has a regression for the earlier empty question. Two upload checks pass in Node and Deno. They retain the destination in the shared store, keep malformed destinations ineligible and confirm temporary upload cleanup. [ZIP upload test](../../../js/tests/archive-upload.test.js).
+
 | Before                                                                                                                                | After                                                                                                                                        |
 | ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | ![Earlier preview leaves out the imported rich question](../../screenshots/issue-56-telegram-desktop-rich-questions/before-phone.png) | ![Imported question reveals its destination and requires review](../../screenshots/issue-56-telegram-desktop-rich-questions/after-phone.png) |
