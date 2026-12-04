@@ -1395,6 +1395,11 @@ additional documents belong in the private draft. Keep their verified URLs
 and evidence in the shared Forms review, CLI and Lino recovery (issue #56,
 QA24).
 
+Review a captured PNG assignment and keep the owner's transcription tied to
+the exact image and final URL across Forms, CLI and both Lino encodings.
+Refuse changed sources before drafting and preserve the private review for
+recovery (issue #56, QA24).
+
 Receive signed WhatsApp Cloud messages on an opt-in private server and show
 the latest saved receipt in Connections and the CLI. Keep replies in shared
 review until the owner chooses a destination (issue #56, QA02, QA04, QA06).

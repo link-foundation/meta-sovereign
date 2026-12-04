@@ -2225,7 +2225,8 @@ Native profile persistence follow-up:
 - [x] Expose finite read-only source inspection through the same owned browser, CLI and both Lino encodings. Let the owner select each additional document in order. Admit only links observed in a source already selected for the current review, and refuse a changed selection, incomplete read or exceeded text/document budget before drafting.
 - [x] Carry each reviewed source through the private draft, the copy/employer checks, the model's instruction context and publication recovery. Show the captured documents in Forms and preserve the original single-source flow and previously saved drafts.
 - [x] Verify parent failures, selected and unselected destinations, deeper selections, changed links, cycle and bound handling, both transports, and the Forms review with before/after screenshots. [Results and screenshots](assignment-source.md#review-additional-instruction-links).
-- [ ] Complete image-only assignment reading, authenticated provider acceptance and native desktop notification verification for QA24.
+- [x] Add an owner-reviewed transcription for an explicitly selected static PNG and bind it to the owned capture across Forms, CLI and both Lino encodings. Verify the parent refusal, changed-image refusal and private draft recovery. [Reproduction and screenshots](assignment-source.md#review-a-linked-image).
+- [ ] Complete remaining image-only formats, transcription assistance, authenticated provider acceptance and native desktop notification verification for QA24.
 
 ### Review WhatsApp contact cards in pending turns (QA04)
 

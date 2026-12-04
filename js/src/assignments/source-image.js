@@ -1,0 +1,177 @@
+import { modelFingerprint } from '../automation/answer-model-context.js';
+import {
+  assignmentFailure,
+  assignmentSourceUrl,
+  assignmentText,
+} from './validation.js';
+import { MAX_ADDITIONAL_ASSIGNMENT_SOURCES } from './source-links.js';
+
+export const ASSIGNMENT_IMAGE_TYPE = 'image/png';
+export const ASSIGNMENT_IMAGE_LIMIT = 512 * 1024;
+export const REVIEWABLE_IMAGE_SCOPE = 'image-transcription-required';
+export const REVIEWED_IMAGE_SCOPE = 'reviewed-image-text';
+const PNG_SIGNATURE = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
+const PNG_HEADER = 0x49484452;
+const PNG_DATA = 0x49444154;
+const PNG_END = 0x49454e44;
+const PNG_ANIMATION = 0x6163544c;
+const validDimensions = (width, height) =>
+  Number.isInteger(width) &&
+  Number.isInteger(height) &&
+  width > 0 &&
+  height > 0 &&
+  width <= 4096 &&
+  height <= 4096 &&
+  width * height <= 8_000_000;
+
+export const assignmentImageMetadata = (image) => {
+  const { type, sha256, width, height } = image ?? {};
+  if (
+    type !== ASSIGNMENT_IMAGE_TYPE ||
+    typeof sha256 !== 'string' ||
+    !/^[a-f\d]{64}$/u.test(sha256) ||
+    !validDimensions(width, height)
+  ) {
+    throw assignmentFailure(
+      'source-unreadable',
+      'The instruction image was not readable.'
+    );
+  }
+  return { type, sha256, width, height };
+};
+
+const pngDimensions = (bytes) => {
+  if (
+    bytes.length < 45 ||
+    bytes.length > ASSIGNMENT_IMAGE_LIMIT ||
+    !PNG_SIGNATURE.every((byte, index) => byte === bytes[index])
+  ) {
+    return null;
+  }
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  if (view.getUint32(8) !== 13 || view.getUint32(12) !== PNG_HEADER) {
+    return null;
+  }
+  const width = view.getUint32(16);
+  const height = view.getUint32(20);
+  if (!validDimensions(width, height)) {
+    return null;
+  }
+  let data = false;
+  for (let cursor = 33; cursor + 12 <= bytes.length;) {
+    const length = view.getUint32(cursor);
+    const chunk = view.getUint32(cursor + 4);
+    cursor += length + 12;
+    if (
+      cursor > bytes.length ||
+      chunk === PNG_ANIMATION ||
+      chunk === PNG_HEADER
+    ) {
+      return null;
+    }
+    if (chunk === PNG_DATA && length > 0) {
+      data = true;
+    }
+    if (chunk === PNG_END) {
+      return data && length === 0 && cursor === bytes.length
+        ? { width, height }
+        : null;
+    }
+  }
+  return null;
+};
+
+export const inspectAssignmentImage = async (bytes) => {
+  const dimensions = pngDimensions(bytes);
+  const digest =
+    dimensions && (await globalThis.crypto.subtle.digest('SHA-256', bytes));
+  return assignmentImageMetadata({
+    type: ASSIGNMENT_IMAGE_TYPE,
+    sha256:
+      digest &&
+      Array.from(new Uint8Array(digest), (byte) =>
+        byte.toString(16).padStart(2, '0')
+      ).join(''),
+    ...dimensions,
+  });
+};
+
+export const assignmentImageFingerprint = ({ requestedUrl, url, image }) =>
+  modelFingerprint([
+    REVIEWABLE_IMAGE_SCOPE,
+    requestedUrl,
+    url,
+    assignmentImageMetadata(image),
+  ]);
+
+export const assignmentImagePreview = async (value, image) => {
+  let bytes;
+  try {
+    if (
+      typeof value === 'string' &&
+      value.length <= Math.ceil(ASSIGNMENT_IMAGE_LIMIT / 3) * 4
+    ) {
+      const binary = globalThis.atob(value);
+      if (globalThis.btoa(binary) === value) {
+        bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+      }
+    }
+  } catch {
+    // The byte validation below reports invalid base64 as an unreadable preview.
+  }
+  if (!bytes) {
+    throw assignmentFailure(
+      'source-unreadable',
+      'The instruction image preview was not readable.'
+    );
+  }
+  const actual = await inspectAssignmentImage(bytes);
+  if (
+    actual.sha256 !== image.sha256 ||
+    actual.width !== image.width ||
+    actual.height !== image.height
+  ) {
+    throw assignmentFailure(
+      'source-changed',
+      'The instruction image preview changed.'
+    );
+  }
+  return value;
+};
+
+export const assignmentTranscriptions = (value = []) => {
+  if (
+    !Array.isArray(value) ||
+    value.length > MAX_ADDITIONAL_ASSIGNMENT_SOURCES + 1
+  ) {
+    throw assignmentFailure(
+      'input',
+      'Invalid reviewed instruction transcriptions.'
+    );
+  }
+  const byUrl = new Map();
+  let length = 0;
+  for (const entry of value) {
+    const url = assignmentSourceUrl(entry?.url);
+    const text = assignmentText(
+      entry?.text,
+      30000,
+      'instruction transcription'
+    );
+    length += text.length;
+    const fingerprint = entry?.fingerprint;
+    if (
+      byUrl.has(url) ||
+      length > 30000 ||
+      typeof fingerprint !== 'string' ||
+      !/^[a-f\d]{64}$/u.test(fingerprint)
+    ) {
+      throw assignmentFailure(
+        'input',
+        'Invalid reviewed instruction transcriptions.'
+      );
+    }
+    byUrl.set(url, { fingerprint, text });
+  }
+  return byUrl;
+};

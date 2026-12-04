@@ -9,6 +9,14 @@ import {
   assignmentSourceSelection,
   captureAssignmentSources,
 } from './source-links.js';
+import {
+  assignmentImageFingerprint,
+  assignmentImageMetadata,
+  assignmentImagePreview,
+  assignmentTranscriptions,
+  REVIEWABLE_IMAGE_SCOPE,
+  REVIEWED_IMAGE_SCOPE,
+} from './source-image.js';
 export const PROVIDED_ASSIGNMENT_SCOPE = 'owner-provided-text';
 export const PDF_ASSIGNMENT_SCOPE = 'pdf-text-layer';
 export const DOCX_ASSIGNMENT_SCOPE = 'docx-body-text';
@@ -17,7 +25,8 @@ export const isLinkedAssignmentScope = (scope) =>
   scope === 'visible-document-text' ||
   scope === PDF_ASSIGNMENT_SCOPE ||
   scope === DOCX_ASSIGNMENT_SCOPE ||
-  scope === TEXT_ATTACHMENT_SCOPE;
+  scope === TEXT_ATTACHMENT_SCOPE ||
+  scope === REVIEWED_IMAGE_SCOPE;
 const validCapture = (value) =>
   typeof value === 'string' &&
   value.length <= 40 &&
@@ -64,11 +73,17 @@ export const assignmentSourceReceipt = async (value, requestedUrl) => {
     capturedAt: value.capturedAt,
     complete: true,
     scope: value.scope,
+    ...(value.scope === REVIEWED_IMAGE_SCOPE && {
+      image: assignmentImageMetadata(value.image),
+    }),
   };
   const { text: _text, complete: _complete, ...evidence } = source;
   const content = [source.url, source.title, source.text];
   if (source.scope !== 'visible-document-text') {
     content.unshift(source.scope);
+  }
+  if (source.image) {
+    content.push(source.image);
   }
   if (value.instructionLinks !== undefined) {
     source.instructionLinks = assignmentInstructionLinks(
@@ -109,12 +124,66 @@ const providedAssignmentSource = async (value, capturedAt) => {
   };
 };
 
+const changedImage = () =>
+  assignmentFailure(
+    'source-changed',
+    'The reviewed instruction image changed.'
+  );
+
+const resolveImage = async (value, url, transcriptions, preview) => {
+  if (value.requestedUrl !== url || !validCapture(value.capturedAt)) {
+    throw changedImage();
+  }
+  const image = assignmentImageMetadata(value.image);
+  const source = {
+    requestedUrl: url,
+    url: assignmentSourceUrl(value.url),
+    title: '',
+    capturedAt: value.capturedAt,
+    image,
+  };
+  const fingerprint = await assignmentImageFingerprint(source);
+  if (preview) {
+    return {
+      source: { ...source, text: '' },
+      evidence: { ...source, fingerprint, scope: REVIEWABLE_IMAGE_SCOPE },
+      preview: await assignmentImagePreview(value.preview, image),
+    };
+  }
+  const review = transcriptions.get(url);
+  if (!review) {
+    throw assignmentFailure(
+      'image-review-required',
+      'Inspect the instruction image and review its transcription before drafting.'
+    );
+  }
+  if (review.fingerprint !== fingerprint) {
+    throw changedImage();
+  }
+  transcriptions.delete(url);
+  return assignmentSourceReceipt(
+    {
+      ...source,
+      text: review.text,
+      complete: true,
+      scope: REVIEWED_IMAGE_SCOPE,
+    },
+    url
+  );
+};
+
 const readAssignmentDocument =
-  ({ readSource, signal }, discover) =>
+  ({ readSource, signal }, { discover, preview, transcriptions }) =>
   async (url) => {
     signal.throwIfAborted();
-    const read = await readSource(url, { signal, discover });
+    const read = await readSource(url, { signal, discover, preview });
     signal.throwIfAborted();
+    if (read?.image) {
+      return resolveImage(read, url, transcriptions, preview);
+    }
+    if (transcriptions?.has(url)) {
+      throw changedImage();
+    }
     return assignmentSourceReceipt(read, url);
   };
 
@@ -125,15 +194,16 @@ export const inspectAssignmentSource = async (context, input) => {
   );
   const documents = await captureAssignmentSources(
     selection,
-    readAssignmentDocument(context, true)
+    readAssignmentDocument(context, { discover: true, preview: true })
   );
   return {
     ok: true,
     state: 'source-inspected',
-    documents: documents.map(({ from, source, evidence }) => ({
+    documents: documents.map(({ from, source, evidence, preview }) => ({
       ...(from === undefined ? {} : { from }),
       evidence,
       links: source.instructionLinks ?? [],
+      ...(preview !== undefined && { preview }),
     })),
   };
 };
@@ -156,6 +226,13 @@ const sourceWithLinks = ([root, ...additional]) => ({
 });
 
 export const resolveAssignmentSource = async (context, input) => {
+  const transcriptions = assignmentTranscriptions(input.sourceTranscriptions);
+  if (transcriptions.size && input.sourceUrl === undefined) {
+    throw assignmentFailure(
+      'input',
+      'Select a linked instruction image first.'
+    );
+  }
   if (input.sourceLinks !== undefined && input.sourceUrl === undefined) {
     throw assignmentFailure('input', 'Select an instruction document first.');
   }
@@ -181,15 +258,20 @@ export const resolveAssignmentSource = async (context, input) => {
     input.sourceUrl,
     input.sourceLinks
   );
-  if (selection.length === 1) {
-    return readAssignmentDocument(context, false)(selection[0].url);
-  }
-  return sourceWithLinks(
-    await captureAssignmentSources(
-      selection,
-      readAssignmentDocument(context, true)
+  if (
+    [...transcriptions.keys()].some(
+      (url) => !selection.some((entry) => entry.url === url)
     )
-  );
+  ) {
+    throw changedImage();
+  }
+  const read = readAssignmentDocument(context, {
+    discover: selection.length > 1,
+    transcriptions,
+  });
+  return selection.length === 1
+    ? read(selection[0].url)
+    : sourceWithLinks(await captureAssignmentSources(selection, read));
 };
 
 const savedLinkEvidence = async (source, saved) => {
@@ -231,6 +313,15 @@ const savedLinkEvidence = async (source, saved) => {
   }
 };
 
+const savedEvidenceFields = [
+  'fingerprint',
+  'requestedUrl',
+  'url',
+  'title',
+  'capturedAt',
+  'scope',
+];
+
 export const checkSavedAssignmentSource = async (record) => {
   if (!record.source && !record.draft.sourceEvidence) {
     return;
@@ -247,12 +338,8 @@ export const checkSavedAssignmentSource = async (record) => {
         : await assignmentSourceReceipt(record.source, saved?.requestedUrl);
   if (
     !saved ||
-    evidence.fingerprint !== saved.fingerprint ||
-    evidence.requestedUrl !== saved.requestedUrl ||
-    evidence.url !== saved.url ||
-    evidence.title !== saved.title ||
-    evidence.capturedAt !== saved.capturedAt ||
-    evidence.scope !== saved.scope ||
+    savedEvidenceFields.some((field) => evidence[field] !== saved[field]) ||
+    JSON.stringify(evidence.image) !== JSON.stringify(saved.image) ||
     JSON.stringify(evidence.additional) !== JSON.stringify(saved.additional)
   ) {
     throw assignmentFailure(

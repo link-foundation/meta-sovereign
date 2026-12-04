@@ -108,4 +108,24 @@ The focused Chromium and WebKit scenarios use the production web bundle and isol
 
 [Desktop before](../../screenshots/issue-56-assignment-source-graph-before-desktop.png) · [Desktop after](../../screenshots/issue-56-assignment-source-graph-after-desktop.png)
 
-QA24 still requires authenticated provider acceptance, image-only source handling and native notification verification on the remaining desktop platforms.
+QA24 still requires authenticated provider acceptance, the remaining image-only formats and native notification verification on the remaining desktop platforms.
+
+## Review a linked image
+
+On `ff58a125`, open the linked image fixture, plan the form, select the cookie-protected instruction link and request a draft. The redirect succeeds, but Forms reports `assignment-source-unreadable` and the model stays idle. The direct-source regression reproduces the refusal on the same parent. The browser comparison uses the same isolated form, source and model fixtures.
+
+Select **Inspect instruction links** to open the captured static PNG preview. The reader fetches the exact observed URL through its owned browser context. The SHA-256 hash and dimensions bind the preview to the requested and resolved URLs. Inspection does not read other links or run the model. Transcribe the image to enable drafting. A new draft checks the current capture against the reviewed fingerprint. Changed bytes or a changed redirect require renewed review. The private draft retains the text and provenance for restoration and publication checks. The captured image is returned only during inspection.
+
+The focused Chromium and WebKit checks verify two refusals before model use, four closed source reads, one model call with the exact transcribed instructions and zero submissions. Independent Playwright MCP verifies the disabled draft control, resolved link and no overflow at 390 pixels. Its fixtures report one model call, closed browsers and zero external writes. It recorded favicon 404s and a browser cache-write error during reload, with no page exceptions. Node, Deno and Bun each pass 31 focused cases covering the reader, preview verification, saved evidence, both Lino encodings and a private CLI transcription file alongside existing text and PDF regressions.
+
+```sh
+RUN_BROWSER_E2E=1 FORMS_ASSIGNMENT_IMAGE_ONLY=1 E2E_BROWSER=chromium node js/tests/e2e-forms-reader-browser.mjs
+```
+
+![Before, the linked PNG produces an unreadable-instructions refusal](../../screenshots/issue-56-assignment-image-before.png)
+
+![The captured PNG and its transcription field](../../screenshots/issue-56-assignment-image-review.png)
+
+![After, the private draft shows the reviewed image source](../../screenshots/issue-56-assignment-image-after.png)
+
+Automatic recognition, additional image formats, image-only PDFs and drawings in Word remain open. The [offline OCR trial](assignment-image-feasibility.md) records feasibility on a synthetic fixture. [CLI and Lino guide](../../ASSIGNMENT-PUBLICATION.md) · [Browser regression](../../../js/tests/helpers/e2e-assignment-image.mjs) · [Tests and source snapshot](data/assignment-image-review.tar.gz) · [File hashes](data/assignment-image-review.tar.sha256.json)

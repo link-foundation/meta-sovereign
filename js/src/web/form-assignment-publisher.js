@@ -6,12 +6,17 @@ import {
   PDF_ASSIGNMENT_SCOPE,
   PROVIDED_ASSIGNMENT_SCOPE,
 } from '../assignments/source.js';
+import {
+  REVIEWABLE_IMAGE_SCOPE,
+  REVIEWED_IMAGE_SCOPE,
+} from '../assignments/source-image.js';
 import { assignmentDraftRefusalKey } from './form-assignment-publisher-api.js';
 import { AssignmentSourceLinks } from './form-assignment-source-links.js';
 const el = React.createElement;
 const sourceLabels = {
   [DOCX_ASSIGNMENT_SCOPE]: 'assignment.instructions-docx-used',
   [PDF_ASSIGNMENT_SCOPE]: 'assignment.instructions-pdf-used',
+  [REVIEWED_IMAGE_SCOPE]: 'assignment.instructions-image-used',
 };
 
 const SourceEvidence = ({ evidence }) => {
@@ -278,7 +283,7 @@ const PublisherFields = ({
       {
         key: 'draft',
         type: 'submit',
-        disabled: disabled || !sourceReady,
+        disabled: disabled || !sourceReady || sourceOptions?.needsTranscription,
         'data-action': 'draft-assignment',
       },
       t(working === 'drafting' ? 'assignment.drafting' : 'assignment.draft')
@@ -413,6 +418,7 @@ export const FormAssignmentPublisher = ({
   const [sourceText, setSourceText] = useState('');
   const [selectedSources, setSelectedSources] = useState([]);
   const [sourceDocuments, setSourceDocuments] = useState(null);
+  const [transcriptions, setTranscriptions] = useState({});
   const [employers, setEmployers] = useState('');
   const [refresh, setRefresh] = useState(false);
   const [draft, setDraft] = useState(null);
@@ -425,7 +431,16 @@ export const FormAssignmentPublisher = ({
   const clearSourceLinks = () => {
     setSelectedSources([]);
     setSourceDocuments(null);
+    setTranscriptions({});
   };
+  const reviewedImages = (sourceDocuments ?? [])
+    .filter(({ evidence }) => evidence.scope === REVIEWABLE_IMAGE_SCOPE)
+    .map(({ evidence: { requestedUrl: url, fingerprint } }) => ({
+      url,
+      fingerprint,
+      text: transcriptions[fingerprint] ?? '',
+    }));
+  const needsTranscription = reviewedImages.some(({ text }) => !text.trim());
   useEffect(() => {
     setDraft(null);
     setAttempted(false);
@@ -457,6 +472,18 @@ export const FormAssignmentPublisher = ({
         sourceLinks: selection,
       });
       setSourceDocuments(documents);
+      setTranscriptions((value) =>
+        Object.fromEntries(
+          documents
+            .filter(({ evidence }) =>
+              Object.hasOwn(value, evidence.fingerprint)
+            )
+            .map(({ evidence }) => [
+              evidence.fingerprint,
+              value[evidence.fingerprint],
+            ])
+        )
+      );
       if (selection !== selectedSources) {
         setSelectedSources(selection);
         setDraft(null);
@@ -474,6 +501,9 @@ export const FormAssignmentPublisher = ({
         vacancyUrl: vacancyUrl || undefined,
         sourceUrl: sourceUrl || undefined,
         ...(selectedSources.length ? { sourceLinks: selectedSources } : {}),
+        ...(reviewedImages.length
+          ? { sourceTranscriptions: reviewedImages }
+          : {}),
         sourceText: sourceText.trim() ? sourceText : undefined,
         employers: employers
           .split('\n')
@@ -527,6 +557,7 @@ export const FormAssignmentPublisher = ({
           )
         );
         setSourceDocuments(null);
+        setTranscriptions({});
         setSourceText(text ?? '');
         setDraft(saved);
         setAttempted(issued);
@@ -554,6 +585,17 @@ export const FormAssignmentPublisher = ({
               documents: sourceDocuments,
               selection: selectedSources,
               inspect: inspectSource,
+              transcriptions,
+              needsTranscription,
+              review: (fingerprint, text) => {
+                setTranscriptions((value) => ({
+                  ...value,
+                  [fingerprint]: text,
+                }));
+                setDraft(null);
+                setResult(null);
+                setError(null);
+              },
               clear: () => {
                 clearSourceLinks();
                 setDraft(null);

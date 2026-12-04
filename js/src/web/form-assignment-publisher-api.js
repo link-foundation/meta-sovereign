@@ -11,6 +11,7 @@ import {
 } from '../assignments/templates.js';
 import {
   PROVIDED_ASSIGNMENT_SCOPE,
+  assignmentSourceReceipt,
   isLinkedAssignmentScope,
   providedAssignmentFingerprint,
 } from '../assignments/source.js';
@@ -20,6 +21,14 @@ import {
   assignmentInstructionLinks,
   assignmentSourceSelection,
 } from '../assignments/source-links.js';
+import {
+  assignmentImageFingerprint,
+  assignmentImageMetadata,
+  assignmentImagePreview,
+  assignmentTranscriptions,
+  REVIEWABLE_IMAGE_SCOPE,
+  REVIEWED_IMAGE_SCOPE,
+} from '../assignments/source-image.js';
 
 const unconfirmed = () =>
   Object.assign(new Error('The assignment result was not confirmed.'), {
@@ -31,6 +40,10 @@ const draftRefusals = new Map([
   ['assignment-source-unavailable', 'assignment.instructions-unavailable'],
   ['assignment-source-timeout', 'assignment.instructions-timeout'],
   ['assignment-source-changed', 'assignment.instructions-links-changed'],
+  [
+    'assignment-image-review-required',
+    'assignment.instructions-image-review-required',
+  ],
 ]);
 export const assignmentDraftRefusalKey = (code) => draftRefusals.get(code);
 const uuid = (value) =>
@@ -44,13 +57,24 @@ const validSourceBinding = (evidence) =>
   Number.isFinite(Date.parse(evidence.capturedAt)) &&
   typeof evidence.fingerprint === 'string' &&
   /^[a-f\d]{64}$/u.test(evidence.fingerprint);
-const validLinkedSource = (evidence, url) =>
+const validLinkedBinding = (evidence, url) =>
   validSourceBinding(evidence) &&
   evidence.requestedUrl === url &&
   evidence.url === assignmentSourceUrl(evidence.url) &&
   typeof evidence.title === 'string' &&
-  evidence.title.length <= 500 &&
-  isLinkedAssignmentScope(evidence.scope);
+  evidence.title.length <= 500;
+const validLinkedSource = (evidence, url) => {
+  if (
+    !validLinkedBinding(evidence, url) ||
+    !isLinkedAssignmentScope(evidence.scope)
+  ) {
+    return false;
+  }
+  if (evidence.scope === REVIEWED_IMAGE_SCOPE) {
+    assignmentImageMetadata(evidence.image);
+  }
+  return true;
+};
 
 const validAdditionalSources = (additional = [], selection) =>
   Array.isArray(additional) &&
@@ -67,9 +91,41 @@ const draftSourceLinks = (source) =>
     url: document.requestedUrl,
   }));
 
+const validReviewedImages = async (evidence, sourceTranscriptions) => {
+  const reviews = assignmentTranscriptions(sourceTranscriptions);
+  const documents = [
+    evidence,
+    ...(evidence.additional ?? []).map(({ document }) => document),
+  ];
+  const reviewed = documents.filter(
+    ({ scope }) => scope === REVIEWED_IMAGE_SCOPE
+  );
+  if (reviews.size !== reviewed.length) {
+    return false;
+  }
+  for (const document of reviewed) {
+    const review = reviews.get(document.requestedUrl);
+    if (
+      !review ||
+      review.fingerprint !== (await assignmentImageFingerprint(document))
+    ) {
+      return false;
+    }
+    const confirmed = await assignmentSourceReceipt(
+      { ...document, text: review.text, complete: true },
+      document.requestedUrl
+    );
+    if (confirmed.evidence.fingerprint !== document.fingerprint) {
+      return false;
+    }
+  }
+  return true;
+};
+
 const validSource = async (
   evidence,
-  { sourceUrl: url, sourceText: text, sourceLinks }
+  { sourceUrl: url, sourceText: text, sourceLinks, sourceTranscriptions },
+  restoring
 ) => {
   if (text !== undefined) {
     return (
@@ -85,9 +141,14 @@ const validSource = async (
     return evidence === undefined;
   }
   const [root, ...selection] = assignmentSourceSelection(url, sourceLinks);
+  if (
+    !validLinkedSource(evidence, root.url) ||
+    !validAdditionalSources(evidence.additional, selection)
+  ) {
+    return false;
+  }
   return (
-    validLinkedSource(evidence, root.url) &&
-    validAdditionalSources(evidence.additional, selection)
+    restoring || (await validReviewedImages(evidence, sourceTranscriptions))
   );
 };
 const validLanguage = (draft, requested) =>
@@ -108,10 +169,10 @@ const validDraftIdentity = async (draft, input) => {
     draft.assignmentRevision === input.revision
   );
 };
-const validDraft = async (draft, input) =>
+const validDraft = async (draft, input, restoring) =>
   draft?.target === input.target &&
   (await validDraftIdentity(draft, input)) &&
-  (await validSource(draft.sourceEvidence, input)) &&
+  (await validSource(draft.sourceEvidence, input, restoring)) &&
   validLanguage(draft, input.languageOverride) &&
   draft.visibility === input.visibility &&
   publicText(draft.title, 200) &&
@@ -132,7 +193,7 @@ const confirmVacancy = async (draft, requested) => {
     throw unconfirmed();
   }
 };
-const confirmedDraft = async (result, input) => {
+const confirmedDraft = async (result, input, restoring = false) => {
   const draft = result?.draft;
   if (
     result?.ok !== true ||
@@ -140,7 +201,7 @@ const confirmedDraft = async (result, input) => {
     !/^assignment-draft:[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/u.test(
       draft?.id
     ) ||
-    !(await validDraft(draft, input))
+    !(await validDraft(draft, input, restoring))
   ) {
     throw unconfirmed();
   }
@@ -182,11 +243,16 @@ export const inspectFormAssignmentSource = async (report, input) => {
     throw unconfirmed();
   }
   const prior = new Map();
-  const documents = result.documents.map(({ evidence, from, links }, index) => {
+  const documents = [];
+  for (const [
+    index,
+    { evidence, from, links, preview },
+  ] of result.documents.entries()) {
     const expected = selection[index];
+    const image = evidence?.scope === REVIEWABLE_IMAGE_SCOPE;
     if (
       from !== expected.from ||
-      !validLinkedSource(evidence, expected.url) ||
+      !validLinkedBinding(evidence, expected.url) ||
       (from !== undefined &&
         !prior.get(from)?.some((link) => link.url === expected.url)) ||
       prior.has(evidence.url)
@@ -194,9 +260,29 @@ export const inspectFormAssignmentSource = async (report, input) => {
       throw unconfirmed();
     }
     const candidates = assignmentInstructionLinks(links);
+    if (image) {
+      if (
+        candidates.length ||
+        evidence.fingerprint !== (await assignmentImageFingerprint(evidence))
+      ) {
+        throw unconfirmed();
+      }
+      await assignmentImagePreview(preview, evidence.image);
+    } else if (
+      preview !== undefined ||
+      !validLinkedSource(evidence, expected.url) ||
+      evidence.scope === REVIEWED_IMAGE_SCOPE
+    ) {
+      throw unconfirmed();
+    }
     prior.set(evidence.url, candidates);
-    return { evidence, from, links: candidates };
-  });
+    documents.push({
+      evidence,
+      from,
+      links: candidates,
+      ...(image && { preview }),
+    });
+  }
   return { ...result, documents };
 };
 
@@ -213,15 +299,19 @@ export const restoreFormAssignment = async (report, input) => {
   ) {
     throw unconfirmed();
   }
-  return confirmedDraft(result, {
-    ...input,
-    target,
-    visibility: result.draft?.visibility,
-    sourceUrl: result.draft?.sourceEvidence?.requestedUrl,
-    sourceText: result.sourceText,
-    sourceLinks: draftSourceLinks(result.draft?.sourceEvidence),
-    languageOverride: result.draft?.languageOverride,
-  });
+  return confirmedDraft(
+    result,
+    {
+      ...input,
+      target,
+      visibility: result.draft?.visibility,
+      sourceUrl: result.draft?.sourceEvidence?.requestedUrl,
+      sourceText: result.sourceText,
+      sourceLinks: draftSourceLinks(result.draft?.sourceEvidence),
+      languageOverride: result.draft?.languageOverride,
+    },
+    true
+  );
 };
 const validAssociation = (assignment, draft) =>
   assignment?.state === 'verified' &&

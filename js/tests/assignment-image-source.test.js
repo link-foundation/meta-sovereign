@@ -1,0 +1,234 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createAssignmentPublisher } from '../src/assignments/service.js';
+import {
+  assignmentImagePreview,
+  inspectAssignmentImage,
+} from '../src/assignments/source-image.js';
+import { testAssignmentCommand } from '../src/cli/test-assignment-command.js';
+import { startServer } from '../src/server/index.js';
+import {
+  encodeWire,
+  LINO_BINARY,
+  LINO_TEXT,
+  readWireResponse,
+} from '../src/transport/lino.js';
+import { createFormsApi } from '../src/web/forms-api.js';
+import { assignmentPublisherFixture } from '../../experiments/issue-56/assignment-publisher-fixture.mjs';
+
+import {
+  assignmentImageText,
+  readAssignmentImageFixture,
+} from '../../experiments/issue-56/assignment-image-fixture.mjs';
+
+const sourceUrl = 'https://instructions.example.test/assignment';
+const resolvedUrl = 'https://instructions.example.test/instructions.png';
+const text = assignmentImageText;
+const png = await readAssignmentImageFixture();
+const digest = createHash('sha256').update(png).digest('hex');
+const capture = {
+  requestedUrl: sourceUrl,
+  url: resolvedUrl,
+  capturedAt: '2026-01-01T00:00:00Z',
+  image: { type: 'image/png', sha256: digest, width: 420, height: 190 },
+};
+
+const readImage = async (_url, { preview }) => ({
+  ...capture,
+  ...(preview && { preview: png.toString('base64') }),
+});
+
+test('the image reader refuses oversized, animated, truncated and mislabeled bytes', async () => {
+  assert.deepEqual(await inspectAssignmentImage(png), capture.image);
+  const tooWide = Buffer.from(png);
+  tooWide.writeUInt32BE(5000, 16);
+  const animated = Buffer.from(png);
+  animated.write('acTL', 37);
+  for (const invalid of [
+    tooWide,
+    animated,
+    png.subarray(0, -1),
+    new Uint8Array(512 * 1024 + 1),
+    Buffer.from('<svg></svg>'),
+  ]) {
+    await assert.rejects(inspectAssignmentImage(invalid), {
+      code: 'assignment-source-unreadable',
+    });
+  }
+  await assert.rejects(assignmentImagePreview('%%%%', capture.image), {
+    code: 'assignment-source-unreadable',
+  });
+  await assert.rejects(
+    assignmentImagePreview(png.toString('base64'), {
+      ...capture.image,
+      sha256: 'a'.repeat(64),
+    }),
+    { code: 'assignment-source-changed' }
+  );
+});
+
+test('inspect and review the exact image before drafting or restoring assignment instructions', async (t) => {
+  const env = await assignmentPublisherFixture();
+  let current = capture;
+  const publisher = createAssignmentPublisher({
+    ...env,
+    readSource: async (url, { preview }) => {
+      assert.equal(url, sourceUrl);
+      return {
+        ...current,
+        ...(preview ? { preview: png.toString('base64') } : {}),
+      };
+    },
+  });
+  t.after(env.publisher.stop);
+  t.after(publisher.stop);
+  const input = { ...env.input, sourceUrl };
+  const inspected = await publisher.inspectSource(input);
+  const [document] = inspected.documents;
+  assert.equal(document.evidence.requestedUrl, sourceUrl);
+  assert.equal(document.evidence.url, resolvedUrl);
+  assert.equal(document.evidence.scope, 'image-transcription-required');
+  assert.equal(document.preview, png.toString('base64'));
+  assert.deepEqual(document.evidence.image, capture.image);
+  assert.equal(env.state.modelCalls.length, 0);
+  await assert.rejects(publisher.draft(input), {
+    code: 'assignment-image-review-required',
+  });
+  const reviewed = {
+    ...input,
+    sourceTranscriptions: [
+      { url: sourceUrl, fingerprint: document.evidence.fingerprint, text },
+    ],
+  };
+  current = { ...capture, image: { ...capture.image, sha256: 'a'.repeat(64) } };
+  await assert.rejects(publisher.draft(reviewed), {
+    code: 'assignment-source-changed',
+  });
+  current = {
+    ...capture,
+    url: 'https://instructions.example.test/other.png',
+  };
+  await assert.rejects(publisher.draft(reviewed), {
+    code: 'assignment-source-changed',
+  });
+  assert.equal(env.state.modelCalls.length, 0);
+  current = capture;
+  const { draft } = await publisher.draft(reviewed);
+  assert.equal(draft.sourceEvidence.scope, 'reviewed-image-text');
+  assert.deepEqual(draft.sourceEvidence.image, capture.image);
+  assert.ok(env.state.modelCalls[0].prompt.includes(text));
+  assert.ok(!JSON.stringify(draft).includes(document.preview));
+  assert.deepEqual((await publisher.restore(input)).draft, draft);
+  const record = await env.store.get(draft.id);
+  record.source.image.sha256 = 'a'.repeat(64);
+  await env.store.put(record);
+  await assert.rejects(publisher.publish({ draftId: draft.id }), {
+    code: 'assignment-source-changed',
+  });
+  assert.ok(!env.state.calls.includes('create'));
+});
+
+test(
+  'reviewed image transcription works through both Lino encodings and a private CLI file',
+  { timeout: 15000 },
+  async (t) => {
+    const env = await assignmentPublisherFixture();
+    t.after(env.publisher.stop);
+    const staging = await mkdtemp(join(tmpdir(), 'assignment-transcription-'));
+    t.after(() => rm(staging, { recursive: true, force: true }));
+    const file = join(staging, 'transcription.lino');
+    const server = await startServer({
+      store: env.store,
+      port: 0,
+      log: null,
+      enableSync: false,
+      enableHandlers: false,
+      automations: { scheduler: false },
+      answerModel: { draft: env.modelRunner, stop: async () => {} },
+      forms: { readAssignmentSource: readImage, assignmentGithub: env.github },
+    });
+    t.after(() => server.close());
+    const base = `http://127.0.0.1:${server.port}`;
+    let reviews;
+    for (const media of [LINO_TEXT, LINO_BINARY]) {
+      const report = async (path, body) =>
+        readWireResponse(
+          await fetch(base + path, {
+            method: 'POST',
+            headers: { accept: media, 'content-type': media },
+            body: encodeWire(body, media),
+          })
+        );
+      const api = createFormsApi({ report, local: {}, get: async () => null });
+      const remoteCli = testAssignmentCommand({
+        openStore: () => assert.fail('remote inspect opened a local store'),
+      });
+      const receipts = [];
+      await remoteCli(
+        {
+          'inspect-source': sourceUrl,
+          server: base,
+          binary: media === LINO_BINARY,
+        },
+        (line) => receipts.push(JSON.parse(line))
+      );
+      const input = {
+        standalone: true,
+        target: 'fixture-owner/image-assignment',
+        sourceUrl,
+        visibility: 'private',
+      };
+      const inspected = await api.inspectFormAssignmentSource(input);
+      assert.deepEqual(
+        inspected.documents[0].evidence,
+        receipts[0].documents[0].evidence
+      );
+      reviews = [
+        {
+          url: sourceUrl,
+          fingerprint: inspected.documents[0].evidence.fingerprint,
+          text,
+        },
+      ];
+      const { draft } = await api.draftFormAssignment({
+        ...input,
+        sourceTranscriptions: reviews,
+      });
+      assert.equal(draft.sourceEvidence.image.sha256, digest);
+      assert.deepEqual((await api.restoreFormAssignment(input)).draft, draft);
+      await assert.rejects(
+        api.draftFormAssignment({
+          ...input,
+          sourceTranscriptions: [...reviews, ...reviews],
+        })
+      );
+    }
+    await writeFile(file, encodeWire(reviews, LINO_TEXT), { mode: 0o600 });
+    const cli = testAssignmentCommand({
+      openStore: async () => env.store,
+      readAssignmentSource: readImage,
+      assignmentGithub: env.github,
+      modelRunner: env.modelRunner,
+    });
+    const receipts = [];
+    const args = {
+      _: ['fixture-owner/cli-image'],
+      source: sourceUrl,
+      'source-transcriptions': file,
+      'dry-run': true,
+    };
+    assert.equal(await cli(args, (line) => receipts.push(JSON.parse(line))), 0);
+    assert.equal(receipts[0].draft.sourceEvidence.image.sha256, digest);
+    assert.equal(env.state.modelCalls.length, 3);
+    assert.ok(
+      env.state.modelCalls.every(
+        ({ prompt }) => JSON.parse(prompt).assignment === text
+      )
+    );
+    assert.ok(!env.state.calls.includes('create'));
+  }
+);

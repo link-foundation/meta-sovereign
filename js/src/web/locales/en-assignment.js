@@ -12,7 +12,7 @@ export const enAssignment = {
   'assignment.instructions-select': 'Choose a link or enter a URL',
   'assignment.instructions-required': 'Instruction document URL',
   'assignment.instructions-hint':
-    'Open HTML, plain text, Markdown, a PDF with selectable text or a Word document with body text in a separate browser.',
+    'Open HTML, plain text, Markdown, a PDF with selectable text or a Word document with body text. Inspect a static PNG before transcribing it.',
   'assignment.instructions-inspect': 'Inspect instruction links',
   'assignment.instructions-inspecting': 'Inspecting instruction links…',
   'assignment.instructions-no-more-links':
@@ -20,7 +20,7 @@ export const enAssignment = {
   'assignment.instructions-include-link': 'Read {label}',
   'assignment.instructions-clear-links': 'Clear selected links ({count})',
   'assignment.instructions-links-changed':
-    'The instruction links changed. Inspect the document again.',
+    'The instruction sources changed. Inspect the document again.',
   'assignment.instructions-unreadable':
     'The complete instructions could not be read. If the page asks you to sign in or verify, complete that step first. You can also use a readable text version.',
   'assignment.instructions-unavailable':
@@ -30,6 +30,15 @@ export const enAssignment = {
   'assignment.instructions-used': 'Instructions used: {title}',
   'assignment.instructions-pdf-used': 'PDF text used: {title}',
   'assignment.instructions-docx-used': 'Word document text used: {title}',
+  'assignment.instructions-image-review-required':
+    'Inspect the instruction link and transcribe the captured image before drafting.',
+  'assignment.instructions-image-preview': 'Captured assignment instructions',
+  'assignment.instructions-image-preview-failed':
+    'The captured image could not be displayed. Inspect the instruction link again or use a readable copy.',
+  'assignment.instructions-image-transcription':
+    'Transcribe all instructions shown in the captured image',
+  'assignment.instructions-image-used':
+    'Reviewed image transcription for {title}',
   'assignment.target': 'GitHub owner/repository',
   'assignment.visibility': 'Repository visibility',
   'assignment.visibility.private': 'Private',

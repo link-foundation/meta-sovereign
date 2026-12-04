@@ -10,7 +10,7 @@ import { markdownAssignmentLinks } from './source-markdown-links.js';
 /** Explicit instruction URLs use a separate profile, never the review browser. */
 export const createAssignmentSourceReader =
   ({ store, openSession }) =>
-  async (value, { signal, discover = false } = {}) => {
+  async (value, { signal, discover = false, preview = false } = {}) => {
     const url = assignmentSourceUrl(value);
     return readAssignmentPage({
       store,
@@ -36,9 +36,14 @@ export const createAssignmentSourceReader =
               }),
           }
         : {}),
-      readResponse: readAssignmentAttachment,
-      validate: async (read) =>
-        (
+      readResponse: (options) =>
+        readAssignmentAttachment({ ...options, preview }),
+      validate: async (read) => {
+        const capturedAt = new Date().toISOString();
+        if (read?.image) {
+          return { ...read, requestedUrl: url, capturedAt };
+        }
+        return (
           await assignmentSourceReceipt(
             {
               ...read,
@@ -51,10 +56,11 @@ export const createAssignmentSourceReader =
                   assignmentSourceUrl(read.url)
                 )),
               requestedUrl: url,
-              capturedAt: new Date().toISOString(),
+              capturedAt,
             },
             url
           )
-        ).source,
+        ).source;
+      },
     });
   };

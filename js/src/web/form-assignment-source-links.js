@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useId, useState } from 'react';
 import { useT } from './i18n.js';
 import { MAX_ADDITIONAL_ASSIGNMENT_SOURCES } from '../assignments/source-links.js';
+import { REVIEWABLE_IMAGE_SCOPE } from '../assignments/source-image.js';
 
 const el = React.createElement;
 const readableUrl = (value) => {
@@ -14,6 +15,60 @@ const readableUrl = (value) => {
   } catch {
     return false;
   }
+};
+
+const ImageTranscription = ({
+  document: { evidence, preview },
+  text,
+  review,
+  disabled,
+}) => {
+  const t = useT();
+  const id = useId();
+  const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
+  return el('div', { className: 'col', 'data-assignment-image-review': '' }, [
+    el('img', {
+      key: 'preview',
+      src: `data:${evidence.image.type};base64,${preview}`,
+      alt: t('assignment.instructions-image-preview'),
+      width: evidence.image.width,
+      height: evidence.image.height,
+      style: { maxWidth: '100%', height: 'auto', alignSelf: 'start' },
+      onLoad: ({ currentTarget }) => {
+        const valid =
+          currentTarget.naturalWidth === evidence.image.width &&
+          currentTarget.naturalHeight === evidence.image.height;
+        setLoaded(valid);
+        setFailed(!valid);
+      },
+      onError: () => {
+        setLoaded(false);
+        setFailed(true);
+      },
+    }),
+    failed
+      ? el(
+          'p',
+          { key: 'error', role: 'alert' },
+          t('assignment.instructions-image-preview-failed')
+        )
+      : null,
+    el(
+      'label',
+      { key: 'label', htmlFor: id },
+      t('assignment.instructions-image-transcription')
+    ),
+    el('textarea', {
+      key: 'text',
+      id,
+      rows: 4,
+      maxLength: 30000,
+      disabled: disabled || !loaded,
+      value: text,
+      onChange: (event) => review(evidence.fingerprint, event.target.value),
+    }),
+  ]);
 };
 
 const SourceLinkList = ({ documents, selection, inspect, disabled }) => {
@@ -73,6 +128,8 @@ export const AssignmentSourceLinks = ({
   selection,
   inspect,
   clear,
+  transcriptions,
+  review,
 }) => {
   const t = useT();
   if (!readableUrl(url)) {
@@ -129,7 +186,7 @@ export const AssignmentSourceLinks = ({
           )
         )
       : null,
-    documents
+    documents?.some(({ evidence }) => evidence.scope !== REVIEWABLE_IMAGE_SCOPE)
       ? el(SourceLinkList, {
           key: 'links',
           documents,
@@ -138,5 +195,16 @@ export const AssignmentSourceLinks = ({
           disabled,
         })
       : null,
+    ...(documents ?? [])
+      .filter(({ evidence }) => evidence.scope === REVIEWABLE_IMAGE_SCOPE)
+      .map((document) =>
+        el(ImageTranscription, {
+          key: document.evidence.fingerprint,
+          document,
+          text: transcriptions[document.evidence.fingerprint] ?? '',
+          review,
+          disabled,
+        })
+      ),
   ]);
 };

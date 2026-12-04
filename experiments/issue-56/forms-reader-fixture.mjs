@@ -12,6 +12,7 @@ import {
   assignmentSourceMarkdown,
 } from './assignment-source-fixture.mjs';
 import { assignmentPdfFixture } from './assignment-pdf-fixture.mjs';
+import { readAssignmentImageFixture } from './assignment-image-fixture.mjs';
 import {
   assignmentDocxFixture,
   DOCX_TYPE,
@@ -81,6 +82,9 @@ const simplePages = {
   '/assignment-linked-docx': assignmentSectionHtml(
     linkedTaskSection.replace('/source-redirect', '/docx-source-redirect')
   ),
+  '/assignment-linked-image': assignmentSectionHtml(
+    linkedTaskSection.replace('/source-redirect', '/image-source-redirect')
+  ),
   '/assignment-linked': assignmentSectionHtml(linkedTaskSection),
   '/assignment': assignmentFixtureHtml,
   '/captcha': captchaFixtureHtml,
@@ -103,6 +107,7 @@ const assignmentRedirects = new Map([
   ['/attachment-invalid-redirect', '/attachment-instructions-invalid'],
   ['/docx-source-redirect', '/docx-instructions'],
   ['/docx-invalid-redirect', '/docx-instructions-invalid'],
+  ['/image-source-redirect', '/image-instructions.png'],
 ]);
 const pdf = assignmentPdfFixture();
 const unreadablePdf = assignmentPdfFixture(['Visible instructions.', '']);
@@ -159,10 +164,10 @@ const formsFixtureMediaType = (url) =>
     ? 'text/markdown; charset=utf-8'
     : 'text/html';
 
-const serveAssignmentDocument = (req, res) => {
+const serveAssignmentDocument = (req, res, image) => {
   const redirect = assignmentRedirects.get(req.url.split('?')[0]);
   if (redirect) {
-    if (/^\/(?:pdf|attachment|docx)-instructions/u.test(redirect)) {
+    if (/^\/(?:pdf|attachment|docx|image)-instructions/u.test(redirect)) {
       res.setHeader('set-cookie', 'assignment-fixture=owner; HttpOnly; Path=/');
     }
     res.writeHead(302, { location: redirect }).end();
@@ -180,11 +185,26 @@ const serveAssignmentDocument = (req, res) => {
     serveDocx(req, res);
     return true;
   }
+  if (req.url === '/image-instructions.png') {
+    if (!req.headers.cookie?.includes('assignment-fixture=owner')) {
+      res.writeHead(403).end('Sign in');
+    } else {
+      res
+        .writeHead(200, {
+          'content-type': 'image/png',
+          'content-length': image.length,
+          'cache-control': 'no-store',
+        })
+        .end(image);
+    }
+    return true;
+  }
   return false;
 };
 
 export const startFormsFixture = async () => {
   const requests = [];
+  let image = await readAssignmentImageFixture();
   let submits = 0;
   const child = createServer((req, res) => {
     requests.push({ server: 'child', method: req.method, url: req.url });
@@ -227,7 +247,7 @@ export const startFormsFixture = async () => {
       submits++;
     }
     res.setHeader('content-type', formsFixtureMediaType(req.url));
-    if (serveAssignmentDocument(req, res)) {
+    if (serveAssignmentDocument(req, res, image)) {
       return;
     }
     if (req.url.startsWith('/automatic')) {
@@ -320,6 +340,9 @@ for(const name of ['password','resume'])Object.defineProperty(document.querySele
     requests,
     get submits() {
       return submits;
+    },
+    setAssignmentImage(bytes) {
+      image = bytes;
     },
     async close() {
       await Promise.all([

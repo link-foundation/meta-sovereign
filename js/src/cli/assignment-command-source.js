@@ -2,6 +2,8 @@ import { constants } from 'node:fs';
 import { open } from 'node:fs/promises';
 import { addAbortSignal } from 'node:stream';
 import { providedAssignmentText } from '../assignments/source.js';
+import { assignmentTranscriptions } from '../assignments/source-image.js';
+import { decodeWire } from '../transport/lino.js';
 
 const byteLimit = 120000;
 const invalidInstructions = () =>
@@ -9,17 +11,22 @@ const invalidInstructions = () =>
     'Use a regular UTF-8 instruction file or piped text within 30,000 characters.'
   );
 
-const fromFile = async (name, signal) => {
+const fromFile = async (
+  name,
+  signal,
+  limit = byteLimit,
+  invalid = invalidInstructions
+) => {
   const file = await open(name, constants.O_RDONLY | constants.O_NONBLOCK);
   try {
     const stat = await file.stat();
-    if (!stat.isFile() || stat.size > byteLimit) {
-      throw invalidInstructions();
+    if (!stat.isFile() || stat.size > limit) {
+      throw invalid();
     }
     const bytes = Buffer.alloc(stat.size + 1);
     let offset = 0;
     while (offset < bytes.length) {
-      signal.throwIfAborted();
+      signal?.throwIfAborted();
       const { bytesRead } = await file.read(
         bytes,
         offset,
@@ -31,11 +38,31 @@ const fromFile = async (name, signal) => {
       offset += bytesRead;
     }
     if (offset !== stat.size) {
-      throw invalidInstructions();
+      throw invalid();
     }
     return bytes.subarray(0, offset);
   } finally {
     await file.close();
+  }
+};
+
+export const readAssignmentTranscriptions = async (path) => {
+  if (path === undefined) {
+    return undefined;
+  }
+  const invalid = () =>
+    new Error(
+      'Use a regular Lino file with reviewed instruction transcriptions.'
+    );
+  if (typeof path !== 'string' || !path.trim()) {
+    throw invalid();
+  }
+  try {
+    const bytes = await fromFile(path, undefined, 256 * 1024, invalid);
+    const reviews = assignmentTranscriptions(decodeWire(bytes));
+    return [...reviews].map(([url, review]) => ({ url, ...review }));
+  } catch {
+    throw invalid();
   }
 };
 

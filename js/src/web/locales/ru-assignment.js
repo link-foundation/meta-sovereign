@@ -17,14 +17,14 @@ export const ruAssignment = {
   'assignment.instructions-select': 'Выберите ссылку или введите URL',
   'assignment.instructions-required': 'URL документа с заданием',
   'assignment.instructions-hint':
-    'В отдельном браузере можно открыть HTML, обычный текст, Markdown, PDF с выделяемым текстом или документ Word с текстом в основной части.',
+    'Откройте HTML, обычный текст, Markdown, PDF с выделяемым текстом или документ Word с текстом в основной части. Проверьте статичное изображение PNG, прежде чем переписывать текст.',
   'assignment.instructions-inspect': 'Проверить ссылки на инструкции',
   'assignment.instructions-inspecting': 'Проверяем ссылки на инструкции…',
   'assignment.instructions-no-more-links': 'Других ссылок на инструкции нет.',
   'assignment.instructions-include-link': 'Прочитать «{label}»',
   'assignment.instructions-clear-links': 'Очистить выбранные ссылки ({count})',
   'assignment.instructions-links-changed':
-    'Ссылки на инструкции изменились. Проверьте документ ещё раз.',
+    'Источники инструкций изменились. Проверьте документ ещё раз.',
   'assignment.instructions-unreadable':
     'Не удалось прочитать задание целиком. Если страница требует входа или проверки, сначала завершите этот шаг. Можно также указать читаемую текстовую версию.',
   'assignment.instructions-unavailable':
@@ -35,6 +35,16 @@ export const ruAssignment = {
   'assignment.instructions-pdf-used': 'Использованный текст PDF: {title}',
   'assignment.instructions-docx-used':
     'Использованный текст документа Word: {title}',
+  'assignment.instructions-image-review-required':
+    'Откройте ссылку на инструкции и перепишите текст с изображения перед созданием черновика.',
+  'assignment.instructions-image-preview':
+    'Сохранённое изображение с инструкциями',
+  'assignment.instructions-image-preview-failed':
+    'Не удалось показать изображение. Откройте ссылку ещё раз или используйте читаемую копию.',
+  'assignment.instructions-image-transcription':
+    'Перепишите все инструкции с изображения',
+  'assignment.instructions-image-used':
+    'Проверенная расшифровка изображения {title}',
   'assignment.target': 'Владелец/репозиторий GitHub',
   'assignment.visibility': 'Видимость репозитория',
   'assignment.visibility.private': 'Приватный',

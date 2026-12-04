@@ -4,7 +4,9 @@ async (page) => {
   const format = location.searchParams.get('source');
   const prefix = format ? `${format}-` : '';
   const url = new URL(`/${prefix}source-redirect`, form).href;
-  const finalUrl = new URL(`/${prefix}instructions`, form).href;
+  const image = format === 'image';
+  const finalUrl = new URL(`/${prefix}instructions${image ? '.png' : ''}`, form)
+    .href;
   const requests = [];
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
@@ -49,6 +51,26 @@ async (page) => {
   const selected = await publisher
     .locator('[data-assignment-publish-input="source"]')
     .inputValue();
+  let disabledBeforeTranscription;
+  if (image) {
+    await publisher
+      .locator('[data-action="inspect-assignment-source"]')
+      .click();
+    const preview = publisher.locator('[data-assignment-image-review]');
+    const picture = preview.locator('img');
+    await picture.waitFor();
+    if (
+      !(await picture.getAttribute('src')).startsWith('data:image/png;base64,')
+    ) {
+      throw new Error('Review did not use the captured PNG');
+    }
+    disabledBeforeTranscription = await draft.isDisabled();
+    await preview
+      .locator('textarea')
+      .fill(
+        'Assess the warehouse inventory process. Include a weekly audit schedule and assign responsibility for incomplete records.'
+      );
+  }
   const requestsBeforeDraft = requests.length;
   await draft.click();
   const evidence = publisher.locator('[data-assignment-source-evidence]');
@@ -63,6 +85,7 @@ async (page) => {
   await page.locator('[data-form-review]').waitFor({ state: 'detached' });
   const result = {
     disabledBeforeSelection,
+    disabledBeforeTranscription,
     choices,
     selected,
     requestsBeforeDraft,
@@ -76,10 +99,13 @@ async (page) => {
     !disabledBeforeSelection ||
     choices.join('|') !== `|${url}` ||
     selected !== url ||
-    requestsBeforeDraft ||
+    requestsBeforeDraft !== (image ? 1 : 0) ||
     resolved !== finalUrl ||
     (format === 'pdf' && !evidenceText.startsWith('PDF text used')) ||
-    requests.join(',') !== 'draft' ||
+    (image &&
+      (!disabledBeforeTranscription ||
+        !evidenceText.startsWith('Reviewed image transcription'))) ||
+    requests.join(',') !== (image ? 'sources,draft' : 'draft') ||
     width.content > width.viewport ||
     errors.length
   ) {

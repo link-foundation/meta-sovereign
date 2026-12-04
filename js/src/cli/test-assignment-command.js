@@ -13,6 +13,7 @@ import { loadFormInspection } from './forms-inspection-file.js';
 import { withAnswerModel } from './answer-model-commands.js';
 import {
   assignmentSourceArguments,
+  readAssignmentTranscriptions,
   readAssignmentCommandText,
 } from './assignment-command-source.js';
 import {
@@ -37,11 +38,12 @@ const sourceLinks = (args) =>
     ? undefined
     : decodeWire(args['source-links']);
 
-const assignmentOptions = (args, languageOverride) => ({
+const assignmentOptions = (args, languageOverride, sourceTranscriptions) => ({
   visibility: args.visibility ?? 'private',
   vacancyUrl: args.vacancy,
   sourceUrl: args.source,
   sourceLinks: sourceLinks(args),
+  sourceTranscriptions,
   languageOverride,
   vacancy: args['vacancy-snapshot']
     ? decodeWire(args['vacancy-snapshot'])
@@ -108,6 +110,7 @@ const commandDraft = async ({
   github,
   publisher,
   languageOverride,
+  sourceTranscriptions,
   name,
 }) => {
   const assignment = await commandAssignment({
@@ -123,7 +126,7 @@ const commandDraft = async ({
     await publisher.draft({
       ...assignment,
       target,
-      ...assignmentOptions(args, languageOverride),
+      ...assignmentOptions(args, languageOverride, sourceTranscriptions),
     })
   ).draft;
 };
@@ -147,6 +150,7 @@ const checkRecoveryOptions = (args, dryRun, languageOverride) => {
   if (
     args.from !== undefined ||
     args.source !== undefined ||
+    args['source-transcriptions'] !== undefined ||
     args['source-links'] !== undefined ||
     args['inspect-source'] !== undefined
   ) {
@@ -163,6 +167,7 @@ const inspectSource = async (args, openStore, readSource) => {
     args.from !== undefined ||
     args.file !== undefined ||
     args.url !== undefined ||
+    args['source-transcriptions'] !== undefined ||
     args.source !== undefined
   ) {
     throw new Error(
@@ -211,12 +216,16 @@ export const testAssignmentCommand =
     } else {
       assignmentTarget(name?.includes('/') ? name : `owner/${name ?? ''}`);
     }
+    const sourceTranscriptions = await readAssignmentTranscriptions(
+      args['source-transcriptions']
+    );
     if (usesActiveAssignmentServer(args, source)) {
       return activeAssignmentCommand({
         args,
         source,
         dryRun,
-        context: () => assignmentOptions(args, languageOverride),
+        context: () =>
+          assignmentOptions(args, languageOverride, sourceTranscriptions),
         target: () =>
           resolveTarget(
             name,
@@ -264,6 +273,7 @@ export const testAssignmentCommand =
             github,
             publisher,
             languageOverride,
+            sourceTranscriptions,
             name,
           });
           if (dryRun) {
