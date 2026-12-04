@@ -192,3 +192,9 @@ checks still enforce the same limit and verify the required documents.
 - [x] Reproduce the missing proposal on the published parent while the native questionnaire remains open.
 - [x] Verify settled text edits on full forms and popups and native choices on the full form. Verify repeat deduplication, verification holds, remounts, prefill, test mode and zero submissions in Chromium and WebKit. [Evidence](application-owner-answers.md)
 - [ ] Verify the mandatory browser check on GitHub Actions and complete authenticated manual review behavior.
+
+### Preserve the default timeout for persistent CV browsers (HH01, HH14, HH21)
+
+- [x] Reproduce SDK validation failing before Chromium opens when a CV caller omits the idle timeout.
+- [x] Verify default and explicit timeout propagation, exact native tab reattachment and confirmed process exit. [Evidence](browser-closure.md#inherit-the-browsers-default-idle-timeout)
+- [ ] Complete hosted, Jobs retention and authenticated provider verification.

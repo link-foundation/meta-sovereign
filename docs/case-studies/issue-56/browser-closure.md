@@ -68,3 +68,28 @@ independent UI evidence. Scoped static checks pass; full platform, duplication
 and browser matrices remain in hosted CI. No inventory criterion is accepted
 by this correction: **88 verified / 30 unfinished** remains unchanged in
 [PR #57](https://github.com/link-foundation/meta-sovereign/pull/57).
+
+## Inherit the browser's default idle timeout
+
+The HeadHunter CV editor and LinkedIn experience readers request a persistent
+browser without an explicit idle timeout. In `b697b1f8`, the shared launcher
+supplied `idleTimeoutMs: undefined`. Browser-commander spread the supplied
+property over its 30-minute default, then rejected the resulting value at
+startup. The native regression fails with `RangeError: idleTimeoutMs must be
+positive` before launching Chromium.
+
+```sh
+node experiments/issue-56/persistent-close-probe.mjs --default-idle --reuse
+node experiments/issue-56/persistent-close-probe.mjs --reuse
+```
+
+The launcher now leaves the SDK setting absent when the caller provides no
+timeout and forwards explicit values. The native probe verifies the 30-minute
+default, an explicit fixture timeout, reattachment to the same target with its
+original DOM, and actual process exit when Close returns. Both runs use an
+isolated Chromium profile with fixture HTML. The focused run passes 31 Node
+checks and eight each on Deno and Bun. [Reproduction and verification logs](data/persistent-default-idle.tar.gz)
+
+HH01 still requires retention controls for the Jobs workflows and
+authenticated acceptance. Provider-authenticated CV reading and editing remain
+open under the corresponding HeadHunter and LinkedIn criteria.

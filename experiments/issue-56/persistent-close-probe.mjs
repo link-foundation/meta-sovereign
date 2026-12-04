@@ -8,6 +8,8 @@ import * as bc from 'browser-commander';
 import { launchPersistentBrowser } from '../../js/src/cv/persistent-browser.js';
 
 const directory = await mkdtemp(join(tmpdir(), 'ms-persistent-close-'));
+const defaultIdle = process.argv.includes('--default-idle');
+const idle = defaultIdle ? {} : { idleMs: 86400000 };
 let raw;
 let browser;
 let reattached;
@@ -44,7 +46,7 @@ try {
     headless: true,
     executablePath:
       process.env.E2E_EXECUTABLE_PATH || '/opt/google/chrome/chrome',
-    idleMs: 86400000,
+    ...idle,
     args: ['--no-sandbox', '--disable-dev-shm-usage'],
   });
   assert(raw.browserProcess);
@@ -52,14 +54,20 @@ try {
     await readFile(join(directory, '.browser-commander-session.json'), 'utf8')
   );
   assert.equal(metadata.pid, raw.browserProcess.pid);
+  assert.equal(metadata.idleTimeoutMs, defaultIdle ? 30 * 60000 : idle.idleMs);
   await browser.page.setContent('<h1>Private persistent close fixture</h1>');
   if (process.argv.includes('--reuse')) {
     reattached = await launchPersistentBrowser({
       bc,
       profileDir: directory,
-      idleMs: 86400000,
+      ...idle,
       targetId: browser.persistent.targetId,
     });
+    assert.equal(reattached.persistent.targetId, browser.persistent.targetId);
+    assert.equal(
+      await reattached.page.locator('h1').textContent(),
+      'Private persistent close fixture'
+    );
   }
   const began = Date.now();
   await (reattached || browser).close();
@@ -72,6 +80,7 @@ try {
     JSON.stringify({
       persistentCloseProbe: true,
       reattached: Boolean(reattached),
+      idleTimeoutMs: metadata.idleTimeoutMs,
       exitedAtReturn,
       exitObservedAfterMs: Date.now() - began,
       liveProvider: false,

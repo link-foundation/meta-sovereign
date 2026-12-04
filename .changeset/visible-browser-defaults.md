@@ -1520,3 +1520,6 @@ discovery. Preserve the observed résumé when replaying a saved discovery.
 
 Save settled owner edits to supported native HeadHunter questionnaire fields as
 private, unapproved answer proposals during manual review, including popups.
+
+Apply the browser's default 30-minute idle timeout when persistent CV workflows
+open a browser without choosing a timeout.

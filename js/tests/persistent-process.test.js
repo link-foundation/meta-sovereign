@@ -31,6 +31,36 @@ const nativePage = () => ({
 });
 
 test(
+  'persistent opens inherit the SDK idle limit unless a limit was chosen',
+  bounded,
+  () =>
+    fixture(async (profileDir) => {
+      const observed = [];
+      const bc = {
+        connectOrLaunch: async (options) => {
+          observed.push(options);
+          return {
+            page: nativePage(),
+            browserProcess: { pid: process.pid, exitCode: 0 },
+            close: async () => {},
+          };
+        },
+      };
+      for (const idleMs of [undefined, 45000]) {
+        const session = await launchPersistentBrowser({
+          bc,
+          profileDir,
+          prepare: async () => {},
+          idleMs,
+        });
+        await session.close();
+      }
+      assert.equal(Object.hasOwn(observed[0], 'idleTimeoutMs'), false);
+      assert.equal(observed[1].idleTimeoutMs, 45000);
+    })
+);
+
+test(
   'a failed persistent target read drains its captured owner before returning',
   bounded,
   () =>

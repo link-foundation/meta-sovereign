@@ -54,7 +54,7 @@ export const launchPersistentBrowser = async ({
     engine: 'playwright',
     userDataDir: profileDir,
     remoteDebuggingPort: await debuggingPort(profileDir),
-    idleTimeoutMs: idleMs,
+    ...(idleMs === undefined ? {} : { idleTimeoutMs: idleMs }),
   });
   let close = () => session.close();
   const releaseOnOpenFailure = () =>
