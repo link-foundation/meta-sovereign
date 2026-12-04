@@ -137,3 +137,26 @@ NODE_OPTIONS='--max-old-space-size=384 --import=./experiments/issue-56/rolling-c
 ```
 
 The fixture delays exactly one cold CLI copy by 10.5 seconds and reproduces the readiness failure without load generation. The corrected test passes with the delay hook armed. Node, Deno and Bun each pass all seven focused checks. The Bun rerun uses the workflow's existing 30-second test timeout after the local default of five seconds interrupted the independent cold-start case. The archive retains both runs along with the source, reproduction and hosted log excerpt. [Evidence](data/ci-rolling-config-warm.tar.gz) · [File hashes](data/ci-rolling-config-warm.tar.sha256.json)
+
+## Stage the release before testing archive configuration
+
+The Windows Node shard at `bfe7756a` reached the initial readiness deadline
+in the separate inherited-vacancy-archive case. Its named pipe did not exist
+when readiness expired. The earlier configuration test passed in the same job.
+The archive case was still building a fresh release before starting its host.
+A single 10.5-second delay in the spawned CLI's first copy reproduces the
+missing control endpoint locally. [Windows Node job](https://github.com/link-foundation/meta-sovereign/actions/runs/47249473130/job/144763931365)
+
+Staging the verified release during fixture setup isolates the archive assertions
+from release copying. The test still starts the real host, checks the inherited
+archive, clears it on a rolling replacement and restores it on the next one.
+The separate cold-start test continues to exercise checkout preparation. There
+are no changes to application startup or readiness deadlines.
+
+```sh
+MS_LIFECYCLE_DEBUG=1 NODE_OPTIONS='--import=./experiments/issue-56/rolling-cold-copy-delay.mjs' node --test --test-concurrency=1 --test-name-pattern 'clears a removed vacancy archive' js/tests/rolling-cli.test.js
+```
+
+The delayed case fails once on the parent and passes once after staging. Node,
+Deno and Bun each pass all seven focused rolling checks. [Run evidence](data/ci-rolling-archive.tar.gz)
+· [File hashes](data/ci-rolling-archive.tar.sha256.json)

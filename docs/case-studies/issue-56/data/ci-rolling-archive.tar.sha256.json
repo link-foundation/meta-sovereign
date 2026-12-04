@@ -1,0 +1,21 @@
+{
+  "archive": "ci-rolling-archive.tar.gz",
+  "files": {
+    "before/js/tests/rolling-cli.test.js": "50b9c8680c7c2046d1997bc0a6523ffb36ba3785caed6b0d37424a39c6dd916b",
+    "ci-logs/local-rolling-archive-after.log": "155bd5e4b6ccb9e1a83bd7c545be8791bf711369c7d5109c950f57582639f922",
+    "ci-logs/local-rolling-archive-before.log": "b56cfd0b625fcf82dcac8fa05c68df4b79b7c915397fa2c60c488aedaab07275",
+    "ci-logs/local-rolling-archive-bun.log": "1f14bbd875b691891a10c178a499bc42d3c087b30551e07e8a44dd0737fb658a",
+    "ci-logs/local-rolling-archive-deno.log": "29b1910318a37794c2a7f658dabfcf71cb5fd2fdc94d69cb5ab9d85323b9f680",
+    "ci-logs/local-rolling-archive-hosted.log": "f6d405bcfca34059b257884207364e9baf60d19d7ddbf70422c4ac4c6946900e",
+    "ci-logs/local-rolling-archive-node.log": "c782148c42c407ef290f106b5c5fdc71ad5f8387465e698a22c9081368cfeb02",
+    "docs/case-studies/issue-56/automation-defaults.md": "09a29d68b37e99fc4a48c3bd8d6e95bb32c9176b456c64d1ac0822025799c73a",
+    "experiments/issue-56/archive-evidence.py": "23f160d291f56617115191c7af8faa17485051893bf84a4b77203043a5422a7f",
+    "experiments/issue-56/collect-ci-rolling-archive.py": "3aaceceef06bc2e382cc204704fbbb993f1d45211de1188586aaa336216da944",
+    "experiments/issue-56/evidence_bundle.py": "8aa39f36205717af9e62c8c8c1d324061952752c34d7517b11e0513878d9dc03",
+    "experiments/issue-56/rolling-cold-copy-delay.mjs": "488115d437f94c713dcbf89fc418b18d711ff7b69fd60956dbd4019dbb775865",
+    "js/src/server/rolling-release.js": "aefbe66ef463a6d8c1f96c4dbbea9cd87a79031b7798fd83e7d803399e1e4067",
+    "js/tests/helpers/rolling-cli-readiness.mjs": "9b1e4d6abedd1e5aec301d950ddb8ecefd74fb62f2f6395c1edb7bd62af0f853",
+    "js/tests/rolling-cli.test.js": "4819f8455a4c0908a2b9c09246713889000510a8bfefd16c1469308f019bf7d8",
+    "metadata.json": "02b1c05cef7b0bcf6901baa19cf7f1ca81722b172a8a97afdaead0f55242ccb1"
+  }
+}

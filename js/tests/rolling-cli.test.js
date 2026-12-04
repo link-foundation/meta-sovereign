@@ -277,13 +277,7 @@ test(
     const archive = path.join(root, 'archive');
     const configuration = path.join(root, 'workspace.lenv');
     const flags = [`--configuration=${configuration}`];
-    await mkdir(archive);
-    await writeFile(configuration, '');
-    await writeFile(
-      path.join(archive, '123.lino'),
-      legacyNotation(legacyVacancy())
-    );
-    const first = invoke(dir, flags, { VACANCY_CACHE_DIR: archive });
+    let first;
     const stored = async (port) =>
       readWireResponse(
         await fetch(`http://127.0.0.1:${port}/api/vacancies/stored`, {
@@ -291,6 +285,15 @@ test(
         })
       );
     try {
+      await mkdir(archive);
+      await writeFile(configuration, '');
+      await writeFile(
+        path.join(archive, '123.lino'),
+        legacyNotation(legacyVacancy())
+      );
+      // The independent cold-start test already verifies release preparation.
+      await stageServerRelease({ storeDir: dir });
+      first = invoke(dir, flags, { VACANCY_CACHE_DIR: archive });
       const initial = await statusWhenReady(dir);
       const original = await stored(initial.port);
       assert.equal(original.entries.length, 1);
@@ -312,8 +315,10 @@ test(
       assert.match(restored.output, /server upgraded/);
       assert.deepEqual((await stored(initial.port)).entries, original.entries);
     } finally {
-      first.child.kill('SIGTERM');
-      await first.ended;
+      if (first) {
+        first.child.kill('SIGTERM');
+        await first.ended;
+      }
       await rm(root, { force: true, recursive: true });
     }
   }
