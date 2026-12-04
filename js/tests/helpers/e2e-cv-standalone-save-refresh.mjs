@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { cvPrepareBrowserFixture } from '../../../experiments/issue-56/cv-prepare-browser-fixture.mjs';
+import { waitForCvSaveObservation } from './e2e-cv-prepare-recovery.mjs';
 
 export const verifyAutomaticStandaloneAlias = async (
   browser,
@@ -113,6 +114,13 @@ export const verifyStandaloneCvSaveRefresh = async (
   );
   const state = (value) =>
     panel.locator(`[data-cv-preparation-state="${value}"]`);
+  const observeSave = () =>
+    waitForCvSaveObservation({
+      page,
+      button: prepare,
+      receipt: state('awaiting-save'),
+      counters: f.counters,
+    });
   const shot = async (target, name) => {
     if (screenshots) {
       await mkdir(screenshots, { recursive: true });
@@ -134,15 +142,13 @@ export const verifyStandaloneCvSaveRefresh = async (
     }
     await arm.check();
     await shot(arm, 'refresh-armed-before-save');
-    await prepare.click();
-    await state('awaiting-save').waitFor();
+    await observeSave();
     assert.equal(f.pairReads.length, 0);
     await provider.locator('[data-qa="resume-partial-edit-cancel"]').click();
     await state('owner-cancelled').waitFor();
     assert.equal(f.pairReads.length, 0);
     await f.open();
-    await prepare.click();
-    await state('awaiting-save').waitFor();
+    await observeSave();
     const vacancies = page.locator('[data-vacancies]');
     await vacancies.locator('[data-vacancy-field="query"]').fill('Python');
     await vacancies.locator('[data-vacancy-action="search"]').click();

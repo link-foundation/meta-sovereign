@@ -178,3 +178,38 @@ The fixture uses a local page. Live sign-in remains unverified under HH01.
 ```sh
 RUN_BROWSER_E2E=1 E2E_BROWSER=webkit node js/tests/e2e-jobs-manual-login-browser.mjs
 ```
+
+## Trace the hosted editor and assignment timeouts
+
+The [December 4 browser run](https://github.com/link-foundation/meta-sovereign/actions/runs/47431193507)
+for `7b3f810b` had four timeouts waiting for `awaiting-save`.
+These occurred in the [bilingual application editor, lines 1660–1671](https://github.com/link-foundation/meta-sovereign/actions/runs/47431193507/job/145407530070),
+[standalone Chromium editor, lines 1909–1920](https://github.com/link-foundation/meta-sovereign/actions/runs/47431193507/job/145407530130),
+[Chromium managed observation, lines 1215–1226](https://github.com/link-foundation/meta-sovereign/actions/runs/47431193507/job/145407530213),
+and [WebKit managed observation, lines 955–966](https://github.com/link-foundation/meta-sovereign/actions/runs/47431193507/job/145407530353).
+The existing logs show the missing receipt but leave the preparation request's
+result unknown. The fixture now reports up to eight preparation and status
+requests, status codes, recognized receipt states and aggregate browser
+attachment and navigation counts on failure. An injected HTTP 409 in WebKit
+confirmed the diagnostic retained the refusal code and excluded the fixture's
+response details. The current isolated Chromium runs passed the managed
+observation, standalone Save and refresh, and application résumé comparison
+with tracing enabled. The registered bilingual WebKit case also passed with
+one owner Save, two paired exports and zero application actions. A separate
+fixture injected HTTP 409 and verified the trace emitted `jobs-cv-conflict`
+without writing any response detail or attaching an editor.
+
+The [WebKit assignment scan, lines 3147–3163](https://github.com/link-foundation/meta-sovereign/actions/runs/47431193507/job/145407530262)
+timed out waiting for a draft response. The scan now identifies which of its
+three draft attempts failed and, with input tracing enabled, whether the
+request started and whether the control was disabled. The isolated registered
+WebKit case passed with two expected refusals, one model call, closed sources
+and zero submissions. The same hosted job recorded an application-open HTTP
+400 and an `interrupted` receipt before the ready wait expired (lines 895–911).
+The pacing check now reports the bounded server refusal code for that request.
+The focused WebKit pacing cases confirmed one owner delivery, zero automatic
+sends and browser cleanup.
+These changes preserve the existing waits and delivery assertions. The hosted
+causes remain unconfirmed.
+
+[Hosted excerpts and local traces](data/hosted-fixture-traces.tar.gz)

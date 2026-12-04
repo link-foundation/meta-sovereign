@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { cvPrepareBrowserFixture } from '../../../experiments/issue-56/cv-prepare-browser-fixture.mjs';
+import { waitForCvSaveObservation } from './e2e-cv-prepare-recovery.mjs';
 
 const verifyNewReview = async ({
   f,
@@ -86,8 +87,15 @@ export const verifyCvPreparationObservation = async (
   const panel = page.locator('[data-cv-preparation]');
   const state = (value) =>
     panel.locator(`[data-cv-preparation-state="${value}"]`);
-  const start = () =>
-    panel.locator('[data-cv-prepare-change="en:about"]').click();
+  const prepare = panel.locator('[data-cv-prepare-change="en:about"]');
+  const observeSave = () =>
+    waitForCvSaveObservation({
+      page,
+      button: prepare,
+      receipt: state('awaiting-save'),
+      counters: f.counters,
+      timeout: 8000,
+    });
   const dedicated = panel.locator('[data-cv-prepare-open-editor]');
   const observation = panel.locator('[data-cv-prepare-observe-save]');
   const count = () => provider.evaluate(() => globalThis.fixtureSaves);
@@ -104,7 +112,7 @@ export const verifyCvPreparationObservation = async (
       await observation.waitFor();
       assert.equal(await dedicated.count(), 0);
       await shot('review-before');
-      await start();
+      await prepare.click();
       await state('prepared').waitFor();
       await shot('before');
       return;
@@ -117,8 +125,7 @@ export const verifyCvPreparationObservation = async (
     } else {
       await observation.check();
     }
-    await start();
-    await state('awaiting-save').waitFor({ timeout: 8000 });
+    await observeSave();
     if (managedEditor) {
       await state('awaiting-save')
         .getByText(/cv-aliases/u)
@@ -130,8 +137,7 @@ export const verifyCvPreparationObservation = async (
     assert.equal(await count(), 0);
     await f.open();
 
-    await start();
-    await state('awaiting-save').waitFor({ timeout: 8000 });
+    await observeSave();
     assert.equal(
       await provider.locator('textarea').inputValue(),
       f.change.after

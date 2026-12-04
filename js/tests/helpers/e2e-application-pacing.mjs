@@ -44,11 +44,27 @@ const tracePacingStart = async ({ page, base, records, errors }) => {
       const { observation, started } = tracked;
       observation.outcome = outcome;
       observation.elapsedMs = Date.now() - started;
+      return observation;
     }
   };
-  page.on('response', (response) =>
-    finish(response.request(), response.status())
-  );
+  page.on('response', async (response) => {
+    const observation = finish(response.request(), response.status());
+    if (!observation || response.status() < 400) {
+      return;
+    }
+    try {
+      const { code } = decodeWire(
+        await response.body(),
+        response.headers()['content-type'],
+        { jsonCompatibility: true }
+      );
+      if (typeof code === 'string' && /^jobs-[a-z-]{1,70}$/u.test(code)) {
+        observation.code = code;
+      }
+    } catch {
+      observation.unreadableOutcome = true;
+    }
+  });
   page.on('requestfailed', (request) => finish(request, 'network-failure'));
   return async () => {
     const markers = await page.evaluate(() => ({

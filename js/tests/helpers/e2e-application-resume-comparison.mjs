@@ -3,6 +3,7 @@ import { applicationResumeComparisonFixture } from '../../../experiments/issue-5
 import { routePublishedWebBundle } from '../../../experiments/issue-56/published-web-bundle.mjs';
 import { applicationPanelBrowser } from './application-panel-browser.mjs';
 import { nativeApplicationForm } from './application-native-request.mjs';
+import { waitForCvSaveObservation } from './e2e-cv-prepare-recovery.mjs';
 
 const verifyAliasDraft = async (
   fixture,
@@ -58,8 +59,12 @@ const verifyAliasDraft = async (
     await controls.close(owned);
     assert.equal(await action('close').isDisabled(), true);
   }
-  await command(managed ? 'open-editor' : 'prepare').click();
-  await receipt('awaiting-save').waitFor();
+  await waitForCvSaveObservation({
+    page,
+    button: command(managed ? 'open-editor' : 'prepare'),
+    receipt: receipt('awaiting-save'),
+    counters: native.counters,
+  });
   if (separate) {
     assert.equal(await action('close').isEnabled(), true);
     assert.equal(owned.isClosed(), false);

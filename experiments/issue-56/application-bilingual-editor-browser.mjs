@@ -6,6 +6,7 @@ import { routePublishedWebBundle } from './published-web-bundle.mjs';
 import { runBrowserScenarios } from '../../js/tests/helpers/e2e-browser-scenarios.mjs';
 import { applicationPanelBrowser } from '../../js/tests/helpers/application-panel-browser.mjs';
 import { nativeApplicationForm } from '../../js/tests/helpers/application-native-request.mjs';
+import { waitForCvSaveObservation } from '../../js/tests/helpers/e2e-cv-prepare-recovery.mjs';
 import { decodeWire } from '../../js/src/transport/lino.js';
 
 const captureViewport = async (target, page, capture, name) => {
@@ -393,11 +394,13 @@ const verifyEditor = async (browser, flags, captureEvidence = false) => {
       await optIn.check();
       await shot('armed');
     }
-    await prepare.click();
-    await editor
-      .locator('[data-cv-preparation-state="awaiting-save"]')
-      .waitFor();
     const { native } = fixture;
+    await waitForCvSaveObservation({
+      page,
+      button: prepare,
+      receipt: editor.locator('[data-cv-preparation-state="awaiting-save"]'),
+      counters: native.counters,
+    });
     assert.equal(native.exportReads(), 0);
     assert.equal(fixture.pairReads.length, 0);
     assert.equal(

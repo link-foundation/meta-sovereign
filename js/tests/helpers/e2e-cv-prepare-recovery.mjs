@@ -1,4 +1,92 @@
 import assert from 'node:assert/strict';
+import { decodeWire } from '../../src/transport/lino.js';
+
+/** Record only the preparation protocol and receipt states on a failed wait. */
+export const waitForCvSaveObservation = async ({
+  page,
+  button,
+  receipt,
+  counters,
+  timeout,
+}) => {
+  const wait = async () => {
+    await button.click();
+    await receipt.waitFor({ timeout });
+  };
+  if (process.env.CI_CV_WORKPLACE_DEBUG !== '1') {
+    return wait();
+  }
+  const requests = new Map();
+  const start = (request) => {
+    const path = new URL(request.url()).pathname;
+    if (
+      requests.size < 8 &&
+      [
+        '/api/vacancies/cv-prepare',
+        '/api/vacancies/cv-prepare-status',
+      ].includes(path)
+    ) {
+      requests.set(request, { operation: path.split('/').at(-1) });
+    }
+  };
+  const failed = (request) => {
+    const entry = requests.get(request);
+    if (entry) {
+      entry.status = 'network-failure';
+    }
+  };
+  const respond = async (response) => {
+    const entry = requests.get(response.request());
+    if (!entry) {
+      return;
+    }
+    entry.status = response.status();
+    try {
+      const { code, preparation } = decodeWire(
+        await response.body(),
+        response.headers()['content-type'],
+        { jsonCompatibility: true }
+      );
+      if (typeof code === 'string' && /^jobs-[a-z-]{1,70}$/u.test(code)) {
+        entry.code = code;
+      }
+      if (/^[a-z-]{1,30}$/u.test(preparation?.state ?? '')) {
+        entry.state = preparation.state;
+      }
+    } catch {
+      entry.unreadable = true;
+    }
+  };
+  page.on('request', start);
+  page.on('requestfailed', failed);
+  page.on('response', respond);
+  try {
+    await wait();
+  } catch (error) {
+    const states = await page
+      .locator('[data-cv-preparation-state]')
+      .evaluateAll((nodes) =>
+        nodes.slice(0, 8).map((node) => node.dataset.cvPreparationState)
+      )
+      .catch(() => []);
+    const { attached, detached, navigations } = counters;
+    console.error(
+      '[cv-save-observation]',
+      JSON.stringify({
+        requests: [...requests.values()],
+        states,
+        attached,
+        detached,
+        navigations,
+      })
+    );
+    throw error;
+  } finally {
+    page.off('request', start);
+    page.off('requestfailed', failed);
+    page.off('response', respond);
+  }
+};
 
 export const verifyCvPreparationRecovery = async ({
   run,

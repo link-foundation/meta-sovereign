@@ -27,17 +27,53 @@ const capture = async (page, locator, format, state) => {
     path: `docs/screenshots/issue-56-assignment-${label}-${state}.png`,
   });
 };
-const click = async (page, button, action) => {
+const click = async (page, button, action, step = action) => {
+  const matches = (item) =>
+    item.url().endsWith(`/api/forms/assignment/${action}`);
+  const debug = process.env.CI_RESUME_INPUT_DEBUG === '1';
+  let requestState = 'not-seen';
+  const observe = (request) => {
+    if (matches(request)) {
+      requestState = 'pending';
+    }
+  };
+  const failed = (request) => {
+    if (matches(request)) {
+      requestState = 'failed';
+    }
+  };
+  if (debug) {
+    page.on('request', observe);
+    page.on('requestfailed', failed);
+  }
   try {
     const [response] = await Promise.all([
-      page.waitForResponse((item) =>
-        item.url().endsWith(`/api/forms/assignment/${action}`)
-      ),
+      page.waitForResponse(matches),
       button.click(),
     ]);
+    requestState = response.status();
     return await decoded(response);
   } catch (error) {
-    throw new Error(`Assignment ${action}: ${error.message}`, { cause: error });
+    if (debug) {
+      const controls = await button
+        .evaluateAll((buttons) =>
+          buttons.slice(0, 3).map((node) => ({
+            disabled: node.matches(':disabled'),
+            focused: document.activeElement === node,
+          }))
+        )
+        .catch(() => []);
+      console.error(
+        '[assignment-image-action]',
+        JSON.stringify({ step, requestState, controls })
+      );
+    }
+    throw new Error(`Assignment ${step}: ${error.message}`, { cause: error });
+  } finally {
+    if (debug) {
+      page.off('request', observe);
+      page.off('requestfailed', failed);
+    }
   }
 };
 
@@ -267,7 +303,7 @@ const verifyImage = async (
     await control
       .locator('[data-assignment-publish-input="detected-source"]')
       .selectOption(sourceUrl);
-    const refused = await click(page, draft, 'draft');
+    const refused = await click(page, draft, 'draft', 'unreviewed draft');
     assert(
       refused.code ===
         (before
@@ -342,14 +378,14 @@ const verifyImage = async (
     }
     await field.fill(ownerText);
     fixture.setAssignmentImage(await image.replacement(), path);
-    const changed = await click(page, draft, 'draft');
+    const changed = await click(page, draft, 'draft', 'changed-source draft');
     assert(
       changed.code === 'assignment-source-changed' &&
         publication.state.modelCalls.length === modelCalls,
       'changed image cannot reuse the reviewed text'
     );
     fixture.setAssignmentImage(await image.read(), path);
-    const accepted = await click(page, draft, 'draft');
+    const accepted = await click(page, draft, 'draft', 'reviewed-source draft');
     const saved = accepted.draft?.sourceEvidence;
     assert(
       accepted.ok &&
