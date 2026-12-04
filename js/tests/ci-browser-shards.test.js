@@ -84,6 +84,7 @@ test('vacancy selection has its own budget while retaining every native scenario
       'verifyVacancySearchUrl',
       'verifyVacancyLoading',
       'verifyVacancyModern',
+      'verifyVacancySearchBackoff',
     ].sort()
   );
   assert.deepEqual(groups, [
@@ -98,6 +99,7 @@ test('vacancy selection has its own budget while retaining every native scenario
   ]);
   assert.deepEqual(registeredScenarios(['vacancy-blank-search']), [
     'verifyBlankVacancySearch',
+    'verifyVacancySearchBackoff',
   ]);
 });
 

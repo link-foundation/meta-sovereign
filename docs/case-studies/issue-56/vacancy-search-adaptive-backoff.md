@@ -24,3 +24,7 @@ The focused tests also inspect all retry intervals through the ten-minute cap, e
 ![The completed discovery receipt at phone width](../../screenshots/issue-56-vacancy-search-backoff/phone.png)
 
 The [run and source archive](data/vacancy-search-adaptive-backoff.tar.gz) and [hash manifest](data/vacancy-search-adaptive-backoff.tar.sha256.json) preserve the regression and verification.
+
+## Hosted browser inventory
+
+The [hosted workflow contract job](https://github.com/link-foundation/meta-sovereign/actions/runs/47233715722/job/144708832227) for `76de0f63` failed at lines 654–685. The blank-search browser group registered the new adaptive scenario, and the inventory contract still expected the earlier list. The local contract reproduced the same mismatch. The updated contract requires both blank-search scenarios in that group, and all 15 focused browser registry checks pass. The [registry evidence archive](data/vacancy-backoff-registry.tar.gz) and [manifest](data/vacancy-backoff-registry.tar.sha256.json) retain the source and both results.
