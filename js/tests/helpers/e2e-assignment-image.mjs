@@ -4,6 +4,7 @@ import { assert } from './e2e-chat.mjs';
 import { closeFormReview, decoded, openFormPlan } from './e2e-form-review.mjs';
 import {
   assignmentImageText,
+  readAssignmentGifFixture,
   readAssignmentImageFixture,
   readAssignmentPhotoFixture,
   readAssignmentWebpFixture,
@@ -55,6 +56,18 @@ const images = {
     extension: 'webp',
     read: readAssignmentWebpFixture,
     replacement: () => readAssignmentWebpFixture(true),
+  },
+  gif: {
+    type: 'image/gif',
+    extension: 'gif',
+    read: readAssignmentGifFixture,
+    replacement: async () => {
+      const gif = await readAssignmentGifFixture();
+      return Buffer.concat([
+        gif.subarray(0, -1),
+        Buffer.from([0x21, 0xfe, 1, 0x41, 0, 0x3b]),
+      ]);
+    },
   },
   scan: {
     type: 'image/png',
@@ -242,5 +255,7 @@ export const verifyLinkedAssignmentPhoto = (context) =>
   verifyImage(context, 'photo');
 export const verifyLinkedAssignmentWebp = (context) =>
   verifyImage(context, 'webp');
+export const verifyLinkedAssignmentGif = (context) =>
+  verifyImage(context, 'gif');
 export const verifyLinkedAssignmentScan = (context) =>
   verifyImage(context, 'scan');

@@ -1,3 +1,12 @@
+### December 4 linked still GIF assignment instructions (QA24)
+
+- [x] Reproduce the refusal on the linked, cookie-protected GIF fixture
+      and through CLI source inspection.
+- [x] Verify still-image structure and bind the transcription to the captured
+      bytes and final URL. See [linked GIF](assignment-source.md#review-a-linked-still-gif).
+- [ ] Confirm the current hosted visual-instructions group, broader scan
+      recognition, native notifications and authenticated provider acceptance.
+
 ### December 4 native and exported contact cards (QA04)
 
 - [x] Reproduce the dropped Telegram contact-and-question preview and the

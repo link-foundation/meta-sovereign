@@ -22,6 +22,7 @@ import { assignmentPublisherFixture } from '../../experiments/issue-56/assignmen
 
 import {
   assignmentImageText,
+  readAssignmentGifFixture,
   readAssignmentImageFixture,
   readAssignmentPhotoFixture,
   readAssignmentWebpFixture,
@@ -96,6 +97,60 @@ test('JPEG review rejects truncated, oversized and multi-picture captures', asyn
 });
 
 const webp = await readAssignmentWebpFixture();
+const gif = await readAssignmentGifFixture();
+const gifComment = 13 + 3 * (2 << (gif[10] & 7));
+const gifFrame = gifComment + 4 + gif[gifComment + 2];
+
+test('a linked still GIF retains its logical screen and exact review bytes', async () => {
+  const legacy = Buffer.concat([
+    Buffer.from('GIF87a'),
+    gif.subarray(6, gifComment),
+    gif.subarray(gifFrame),
+  ]);
+  const displayControl = Buffer.concat([
+    gif.subarray(0, gifFrame),
+    Buffer.from([0x21, 0xf9, 4, 0, 0, 0, 0, 0]),
+    gif.subarray(gifFrame),
+  ]);
+  for (const bytes of [gif, legacy, displayControl]) {
+    assert.deepEqual(await inspectAssignmentImage(bytes, 'image/gif'), {
+      type: 'image/gif',
+      sha256: createHash('sha256').update(bytes).digest('hex'),
+      width: 420,
+      height: 190,
+    });
+  }
+});
+
+test('GIF instruction images refuse multiple graphics and malformed containers', async () => {
+  assert.equal(gif.readUInt16BE(gifComment), 0x21fe);
+  assert.equal(gif[gifFrame], 0x2c);
+  const overflow = Buffer.from(gif);
+  overflow.writeUInt16LE(1, gifFrame + 1);
+  const unsupportedGraphic = Buffer.from([0x21, 0x01, 0]);
+  const brokenControl = Buffer.from([0x21, 0xf9, 4, 0, 0, 0, 0, 1]);
+  for (const invalid of [
+    gif.subarray(0, -1),
+    Buffer.concat([gif, Buffer.alloc(1)]),
+    Buffer.concat([gif.subarray(0, -1), gif.subarray(gifFrame)]),
+    Buffer.concat([
+      gif.subarray(0, gifFrame),
+      unsupportedGraphic,
+      gif.subarray(gifFrame),
+    ]),
+    Buffer.concat([
+      gif.subarray(0, gifFrame),
+      brokenControl,
+      gif.subarray(gifFrame),
+    ]),
+    overflow,
+    png,
+  ]) {
+    await assert.rejects(inspectAssignmentImage(invalid, 'image/gif'), {
+      code: 'assignment-source-unreadable',
+    });
+  }
+});
 const extendedWebp = (frame, flags = 0, width = 420, height = 190) => {
   const header = Buffer.alloc(18);
   header.write('VP8X');
@@ -371,6 +426,16 @@ verifyTranscriptionProtocols('WebP', {
     sha256: createHash('sha256').update(webp).digest('hex'),
   },
   preview: webp.toString('base64'),
+});
+verifyTranscriptionProtocols('GIF', {
+  ...capture,
+  url: 'https://instructions.example.test/instructions.gif',
+  image: {
+    ...capture.image,
+    type: 'image/gif',
+    sha256: createHash('sha256').update(gif).digest('hex'),
+  },
+  preview: gif.toString('base64'),
 });
 verifyTranscriptionProtocols('PDF scan', {
   ...capture,

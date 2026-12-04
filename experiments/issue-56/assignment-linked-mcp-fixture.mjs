@@ -113,6 +113,7 @@ try {
     'image',
     'photo',
     'webp',
+    'gif',
     'scan',
   ].find(
     (format) =>

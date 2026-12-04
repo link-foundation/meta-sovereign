@@ -23,3 +23,5 @@ export const readAssignmentWebpFixture = (lossy = false) =>
       import.meta.url
     )
   );
+export const readAssignmentGifFixture = () =>
+  readFile(new URL('./assignment-image-fixture.gif', import.meta.url));

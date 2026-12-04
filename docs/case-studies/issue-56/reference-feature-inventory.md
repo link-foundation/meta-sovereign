@@ -93,6 +93,8 @@ Partial QA02 and QA06 include [edited answer history](question-archive-revisions
 
 [Linked static WebP images](assignment-source.md#review-a-linked-webp) use the same owner review with bounded RIFF and frame validation. Chromium and WebKit verify image decoding, exact redirect and transcription evidence, and refusal if the captured bytes change. QA24 remains open.
 
+[Linked still GIF images](assignment-source.md#review-a-linked-still-gif) join the same exact-source owner review. Chromium, WebKit and phone-width Playwright MCP verify the preview and private draft. Node, Bun and Deno verify GIF structure, CLI and both Lino encodings. QA24 remains open.
+
 [Linked single-page PDF scans](assignment-source.md#review-a-linked-single-page-pdf-scan) also preserve the original PDF hash and its captured page hash through owner transcription and the same controls. QA24 remains open.
 
 [Held assignment notices](forms-assignment-prerequisite.md#owner-attention-for-a-held-assignment) reach the shared attention panel, foreground Forms console and desktop notification dispatcher. Both Lino encodings, Chromium and phone Playwright MCP exercise the exact plan and verification cleanup. Authenticated and native platform acceptance remain open for QA24.

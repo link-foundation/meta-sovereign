@@ -17,6 +17,7 @@ import {
 } from './assignment-pdf-fixture.mjs';
 import {
   readAssignmentImageFixture,
+  readAssignmentGifFixture,
   readAssignmentWebpFixture,
   readAssignmentPhotoFixture,
 } from './assignment-image-fixture.mjs';
@@ -98,6 +99,9 @@ const simplePages = {
   '/assignment-linked-webp': assignmentSectionHtml(
     linkedTaskSection.replace('/source-redirect', '/webp-source-redirect')
   ),
+  '/assignment-linked-gif': assignmentSectionHtml(
+    linkedTaskSection.replace('/source-redirect', '/gif-source-redirect')
+  ),
   '/assignment-linked-scan': assignmentSectionHtml(
     linkedTaskSection.replace('/source-redirect', '/scan-source-redirect')
   ),
@@ -126,6 +130,7 @@ const assignmentRedirects = new Map([
   ['/image-source-redirect', '/image-instructions.png'],
   ['/photo-source-redirect', '/photo-instructions.jpg'],
   ['/webp-source-redirect', '/webp-instructions.webp'],
+  ['/gif-source-redirect', '/gif-instructions.gif'],
   ['/scan-source-redirect', '/scan-instructions.pdf'],
 ]);
 const pdf = assignmentPdfFixture();
@@ -187,7 +192,7 @@ const serveAssignmentDocument = (req, res, images) => {
   const redirect = assignmentRedirects.get(req.url.split('?')[0]);
   if (redirect) {
     if (
-      /^\/(?:pdf|attachment|docx|image|photo|webp|scan)-instructions/u.test(
+      /^\/(?:pdf|attachment|docx|image|photo|webp|gif|scan)-instructions/u.test(
         redirect
       )
     ) {
@@ -250,6 +255,10 @@ export const startFormsFixture = async () => {
     [
       '/webp-instructions.webp',
       { type: 'image/webp', bytes: await readAssignmentWebpFixture() },
+    ],
+    [
+      '/gif-instructions.gif',
+      { type: 'image/gif', bytes: await readAssignmentGifFixture() },
     ],
     [
       '/scan-instructions.pdf',

@@ -12,6 +12,7 @@ import {
   verifyLinkedAssignmentImage,
   verifyLinkedAssignmentPhoto,
   verifyLinkedAssignmentWebp,
+  verifyLinkedAssignmentGif,
   verifyLinkedAssignmentScan,
 } from './helpers/e2e-assignment-image.mjs';
 import {
@@ -417,6 +418,7 @@ const formGroups = {
     verifyLinkedAssignmentPhoto,
     verifyLinkedAssignmentScan,
     verifyLinkedAssignmentWebp,
+    verifyLinkedAssignmentGif,
   ],
   'forms-assignment-linked-instructions': [
     verifyLinkedAssignmentInstructions,
@@ -523,6 +525,7 @@ const verifyCustomOnly = async ({ page, until }) => {
     ['ASSIGNMENT_IMAGE', verifyLinkedAssignmentImage],
     ['ASSIGNMENT_PHOTO', verifyLinkedAssignmentPhoto],
     ['ASSIGNMENT_WEBP', verifyLinkedAssignmentWebp],
+    ['ASSIGNMENT_GIF', verifyLinkedAssignmentGif],
     ['ASSIGNMENT_SCAN', verifyLinkedAssignmentScan],
     ['CAPTCHA', verifyFormCaptchaUi],
     ['AUTOMATIC', verifyFormAutomaticUi],

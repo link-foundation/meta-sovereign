@@ -168,6 +168,45 @@ RUN_BROWSER_E2E=1 FORMS_ASSIGNMENT_WEBP_ONLY=1 E2E_BROWSER=chromium node js/test
 
 Node, Deno and Bun each pass 39 focused cases, including CLI transcription and restoration through both Lino encodings. Chromium and WebKit pass the linked JPEG, scanned PDF and WebP group. Each WebP run records two refusals, one model call, four closed source reads and zero submissions. Independent Playwright MCP verifies the exact resolved link and disabled draft control at 390 pixels, with no overflow or page exceptions. Its console reports two missing favicons and one bundle cache-write error during navigation. The fixture closes both source sessions and records one model call and zero external writes. QA24 still requires authenticated provider acceptance, additional image and scan coverage, recognition and native notification verification. [Regression](../../../js/tests/assignment-image-source.test.js) · [Evidence archive](data/assignment-webp-review.tar.gz) · [File hashes](data/assignment-webp-review.tar.sha256.json)
 
+### Review a linked still GIF
+
+At `b5635a31`, the owned browser follows the GIF fixture's redirect and
+receives the image, then Forms refuses the instructions as unreadable. The
+same bytes fail image inspection and CLI transcription. The fixture derives
+the 420 × 190 GIF from the existing PNG using Pillow 11.3.0.
+
+The reader checks the GIF87a or GIF89a header, logical screen, color tables,
+image bounds, data blocks and trailer. A review requires one image. A second
+image, unknown extension, malformed block or frame outside the logical screen
+leaves the source unreadable. Existing byte and canvas limits apply. Forms
+enables transcription after the captured image loads with its expected
+dimensions. [GIF89a specification, sections 17–24 and 27](https://www.w3.org/Graphics/GIF/spec-gif89a.txt).
+
+```sh
+RUN_BROWSER_E2E=1 FORMS_ASSIGNMENT_GIF_ONLY=1 E2E_BROWSER=chromium node js/tests/e2e-forms-reader-browser.mjs
+node --test --test-name-pattern=GIF js/tests/assignment-image-source.test.js
+```
+
+Chromium and WebKit each verify two refusals, one model call, four closed
+source sessions and zero form submissions. Adding a GIF comment changes the
+source fingerprint and invalidates the previously reviewed text even though
+the rendered picture stays identical. Restoring the captured bytes allows
+one draft with the exact owner transcription and the resolved image URL.
+Node and Bun each pass 23 focused image and PDF-reader checks. Deno passes all
+12 focused image and private transcription checks. The regression exercises
+CLI and both Lino encodings. Independent Playwright MCP verifies native decoding
+at 420 × 190 pixels, the disabled draft control before transcription and zero
+horizontal overflow at 390 pixels. Its fixture closes both source sessions and
+records one model call, zero form submissions and zero external writes. QA24
+still requires broader scan coverage, recognition, native notifications and
+authenticated provider acceptance. [Test evidence and source snapshot](data/assignment-gif-review.tar.gz) · [File hashes](data/assignment-gif-review.tar.sha256.json)
+
+![Earlier Forms refusal for the linked GIF](../../screenshots/issue-56-assignment-gif-before.png)
+
+![Still GIF preview and transcription field](../../screenshots/issue-56-assignment-gif-review.png)
+
+![Private draft with the exact reviewed GIF source](../../screenshots/issue-56-assignment-gif-after.png)
+
 ### Review a linked single-page PDF scan
 
 At `cf61447b`, select the instruction link in the linked-scan fixture and request a draft. The cookie-protected PDF redirects successfully and Forms reports that the instructions could not be read. The focused reader regression reproduces the refusal. The bounded PDF.js probe shows zero text items and one RGB image that covers the complete 420 × 190 page.
