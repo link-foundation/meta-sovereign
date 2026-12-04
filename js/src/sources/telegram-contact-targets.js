@@ -22,6 +22,44 @@ const invalid = () =>
     code: 'question-links-invalid',
   });
 const MAX_INLINE_VCARD_BYTES = 64 * 1024;
+const desktopCardPath = /^(?:[\w-]+\/)*contacts\/contact_\d+\.vcard$/u;
+const validCardSize = (size) =>
+  Number.isSafeInteger(size) && size > 0 && size <= MAX_INLINE_VCARD_BYTES;
+
+/** Resolve a Desktop sidecar inside the exact export containing result.json. */
+export const readTelegramArchiveContact = async (message, context) => {
+  const {
+    contact_information: info,
+    contact_vcard: name,
+    contact_vcard_file_size: size,
+    ...fields
+  } = message;
+  const entry = context?.entryName;
+  if (
+    !info ||
+    fields.contact !== undefined ||
+    fields.media?.className === 'MessageMediaContact' ||
+    typeof name !== 'string' ||
+    name.length > 200 ||
+    !desktopCardPath.test(name) ||
+    !validCardSize(size) ||
+    typeof entry !== 'string' ||
+    !/(?:^|\/)result\.json$/iu.test(entry)
+  ) {
+    return message;
+  }
+  const root = entry.slice(0, -'result.json'.length);
+  try {
+    const bytes = await context.readExact?.(root + name, size);
+    if (bytes) {
+      const vcard = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+      return { ...fields, contact: { phone_number: info.phone_number, vcard } };
+    }
+  } catch {
+    // Keep the unresolved sidecar as a refusal in the normalized message.
+  }
+  return message;
+};
 
 const inlineVcard = (text) => {
   if (text === undefined || text === '') {

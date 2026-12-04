@@ -18,6 +18,7 @@
 
 import { buildMessageLink } from './link.js';
 import { sourceMessageLinkProperties } from './message-text-links.js';
+import { readTelegramArchiveContact } from './telegram-contact-targets.js';
 import { contentSticker } from './sticker.js';
 import { greetingEmoji } from '../greetings/detect.js';
 import { DEFAULT_TIMEOUT_MS, timedRequest } from './http.js';
@@ -669,7 +670,7 @@ export const createTelegramBotLive = ({
 
 export const telegramSource = {
   name: SOURCE,
-  async parseArchive(archive) {
+  async parseArchive(archive, context) {
     const chats = archiveChats(parseArchiveObject(archive));
     const out = [];
     const seen = new Set();
@@ -682,18 +683,19 @@ export const telegramSource = {
         const id = String(msg.id);
         const externalId = seen.has(id) ? `${chatId}:${id}` : id;
         seen.add(id);
+        const body = messageText(msg);
+        const raw =
+          msg.contact_vcard === undefined
+            ? msg
+            : await readTelegramArchiveContact(msg, context);
         out.push(
           buildMessageLink({
             source: SOURCE,
             externalId,
             sender: senderId(msg),
             chat: chatId,
-            body: messageText(msg),
-            ...sourceMessageLinkProperties({
-              source: SOURCE,
-              body: messageText(msg),
-              raw: msg,
-            }),
+            body,
+            ...sourceMessageLinkProperties({ source: SOURCE, body, raw }),
             timestamp: messageTimestamp(msg),
             replyTo: msg.reply_to_message_id
               ? String(msg.reply_to_message_id)

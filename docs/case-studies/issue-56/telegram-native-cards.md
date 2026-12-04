@@ -36,5 +36,18 @@ reported zero sends and closed its resources. The console records a favicon 404.
 ![Preview with exact destinations and a review requirement](../../screenshots/issue-56-telegram-native-card/after.png)
 ![Independent phone-width review](../../screenshots/issue-56-telegram-native-card/mcp-phone.png)
 
-Authenticated provider receipts, archive sidecar import, and the other
-remaining QA04 cases still require verification.
+Telegram Desktop ZIP uploads also read the card from the exact export folder
+that contains `result.json`. The importer checks for a unique member and
+verifies its declared byte count, ZIP checksum, UTF-8 encoding and card
+structure. Missing files, duplicate names and references outside that export
+folder leave the contact unavailable for reuse. [Desktop sidecar writer](https://github.com/telegramdesktop/tdesktop/blob/b16daff6df63e8a812bc2b52a04ff243f67a7d3f/Telegram/SourceFiles/export/data/export_data_types.cpp#L1581).
+
+Run `node --test --test-name-pattern='Telegram ZIP uploads' js/tests/archive-upload.test.js`
+for the HTTP upload regression. The previous importer returned `links: null`
+for the valid nested export. The corrected importer returns all three
+destinations, and the same check covers wrong-root, duplicate, and
+incorrect-size entries. Focused upload, media and Telegram question tests
+passed on Node, Bun and Deno.
+
+Authenticated provider receipts and the other remaining QA04 cases still
+require verification.

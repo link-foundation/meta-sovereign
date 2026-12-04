@@ -111,6 +111,61 @@ test('a WhatsApp zip keeps its media in the store', async () => {
   });
 });
 
+test('Telegram ZIP uploads read the exact vCard beside the Desktop JSON', async () => {
+  const sidecar = 'chats/chat_001/contacts/contact_1.vcard';
+  const card = [
+    'BEGIN:VCARD',
+    'VERSION:3.0',
+    'FN:Fixture Recruiter',
+    'EMAIL:Team@example.test',
+    'URL:https://example.test/assignment?revision=One#Review',
+    'END:VCARD',
+  ].join('\r\n');
+  const result = JSON.stringify({
+    id: '7',
+    type: 'personal_chat',
+    messages: [
+      {
+        id: '1',
+        type: 'message',
+        from_id: 'user8',
+        date: '2026-11-15T00:00:00Z',
+        text: '',
+        contact_information: { phone_number: '+1 202 555 0146' },
+        contact_vcard: sidecar,
+        contact_vcard_file_size: Buffer.byteLength(card),
+      },
+    ],
+  });
+  const decoy = [sidecar, card.replace('revision=One', 'revision=Two')];
+  const matching = [`export/${sidecar}`, card, 8];
+  await withRoutes({}, async ({ base, store, storeDir }) => {
+    const importCard = async (...entries) => {
+      const response = await upload(
+        base,
+        'telegram',
+        'Telegram.zip',
+        zipOf([['export/result.json', result], ...entries])
+      );
+      assert.equal(response.status, 200);
+      assert.equal((await response.json()).imported, 1);
+      return (await store.get('msg:telegram:1')).links;
+    };
+    assert.deepEqual(await importCard(decoy, matching), [
+      'tel:+12025550146',
+      'mailto:Team@example.test',
+      'https://example.test/assignment?revision=One#Review',
+    ]);
+    assert.equal(await importCard(decoy), null);
+    assert.equal(await importCard(matching, matching), null);
+    assert.equal(
+      await importCard([`export/${sidecar}`, card.slice(0, -1)]),
+      null
+    );
+    assert.deepEqual(await readdir(path.join(storeDir, 'uploads')), []);
+  });
+});
+
 test('a file with nothing to import is a 400 in the uniform shape', async () => {
   await withRoutes({}, async ({ base, store }) => {
     const answer = await upload(
