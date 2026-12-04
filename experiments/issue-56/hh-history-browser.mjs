@@ -14,6 +14,7 @@ import { openChatApp } from '../../js/tests/helpers/e2e-chat.mjs';
 import {
   verifyHhAnswerRevisions,
   verifyHhHistory,
+  verifyHhRecording,
 } from '../../js/tests/helpers/e2e-hh-history.mjs';
 import {
   TUTORIAL_STORAGE_KEY,
@@ -45,10 +46,11 @@ if (before) {
   }
 }
 const store = createMemoryStore();
+const recording = process.env.HH_HISTORY_RECORDING_ONLY === '1';
 const revisions = process.env.HH_HISTORY_REVISIONS_ONLY === '1';
 if (revisions) {
   await seedHhAnswerRevisions(store);
-} else {
+} else if (!recording) {
   await store.putMany(await source.parseArchive(hhHistoryFixture()));
 }
 const { page, base, until, finish } = await openChatApp('hh-history', {
@@ -61,7 +63,22 @@ await page.addInitScript(
     value: JSON.stringify({ off: true, v: TUTORIAL_VERSION }),
   }
 );
+if (recording && process.argv.includes('--without-card-backdrop')) {
+  await page.addInitScript(() => {
+    globalThis.addEventListener('DOMContentLoaded', () => {
+      const style = globalThis.document.createElement('style');
+      style.textContent = `.connections-card.glass {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }`;
+      globalThis.document.head.append(style);
+    });
+  });
+}
 await finish(() => {
+  if (recording) {
+    return verifyHhRecording({ page, base, store });
+  }
   if (!revisions) {
     return verifyHhHistory({
       page,

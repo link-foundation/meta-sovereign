@@ -37,3 +37,26 @@ completion evidence.
 
 ![Before: the parent is closed](../../screenshots/issue-56-ci-legacy-disclosure/before.png)
 ![After: actual import completes](../../screenshots/issue-56-ci-legacy-disclosure/after.png)
+
+## Separate local WebKit timeout in HeadHunter Connections
+
+The focused local WebKit Questions group on `13582600` passed the legacy
+profile scenario in 8,035 ms. It later timed out at **Enter manually** in the
+HeadHunter recording-import case. The locator resolved the button and stalled
+while checking visibility, enabled state and layout stability. The failure
+screenshot then timed out. The WebKit process had reached about 1.7 GiB of
+resident memory, with 2.98 GB charged to the 3.14 GB cgroup and zero OOM kills.
+
+The existing HeadHunter experiment can replay just the recording import.
+It reached the same click timeout in isolation. Suppressing backdrop blur on
+the connection cards in a second run left both timeouts in place. The
+experiment records an unresolved WebKit click failure alongside the distinct
+hosted legacy-profile failure.
+
+[Isolated browser log](data/hh-recording-isolated-webkit.txt) ·
+[Browser log with card blur disabled](data/hh-recording-no-card-backdrop-webkit.txt)
+
+```sh
+RUN_BROWSER_E2E=1 E2E_BROWSER=webkit HH_HISTORY_RECORDING_ONLY=1 node experiments/issue-56/hh-history-browser.mjs
+RUN_BROWSER_E2E=1 E2E_BROWSER=webkit HH_HISTORY_RECORDING_ONLY=1 node experiments/issue-56/hh-history-browser.mjs --without-card-backdrop
+```

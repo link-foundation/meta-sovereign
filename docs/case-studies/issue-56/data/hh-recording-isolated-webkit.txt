@@ -1,0 +1,17 @@
+[e2e-hh-history] request failed {"url":"http://127.0.0.1:40149/api/telegram/accounts-events","navigation":false,"error":"Load request cancelled"}
+[e2e-hh-history] request failed {"url":"http://127.0.0.1:40149/api/events","navigation":false,"error":"Load request cancelled"}
+[e2e-hh-history] request failed {"url":"http://127.0.0.1:40149/api/events","navigation":false,"error":"Load request cancelled"}
+[e2e-hh-history] request failed {"url":"http://127.0.0.1:40149/api/telegram/accounts-events","navigation":false,"error":"Load request cancelled"}
+[e2e-hh-history] request failed {"url":"http://127.0.0.1:40149/api/telegram/accounts-events","navigation":false,"error":"Load request cancelled"}
+[e2e-hh-history] request failed {"url":"http://127.0.0.1:40149/api/telegram/accounts-events","navigation":false,"error":"Load request cancelled"}
+[e2e-hh-history] FAIL (webkit): locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('article[data-provider-id="hh"] [data-action="open-connection-detail"]')
+    - locator resolved to <button class="" type="button" data-mode="manual" data-target-provider="hh" data-action="open-connection-detail">Enter manually</button>
+  - attempting click action
+    - waiting for element to be visible, enabled and stable
+
+[e2e-hh-history] screenshot failed: page.screenshot: Timeout 30000ms exceeded.
+Call log:
+  - taking page screenshot
+
