@@ -38,6 +38,25 @@ completion evidence.
 ![Before: the parent is closed](../../screenshots/issue-56-ci-legacy-disclosure/before.png)
 ![After: actual import completes](../../screenshots/issue-56-ci-legacy-disclosure/after.png)
 
+## Record the disclosure decision on each native node
+
+The legacy import timed out again in [WebKit shard 9](https://github.com/link-foundation/meta-sovereign/actions/runs/47317647636/job/144991434949) on
+`81be0020`. The log at lines 884–905 shows a closed parent and a hidden nested
+summary, with no recorded click or toggle in the failing document. The
+trace did not show whether the helper had already found the parent open.
+
+The test trace now records the state checked by the disclosure helper and
+uses the same node identity for the check, trusted click and native toggle.
+It also records the parent state when the nested disclosure is checked. The
+focused WebKit run completed the legacy import and saved the reviewed profile.
+It recorded the closed parent on node 1, the trusted click and open toggle on
+that node, then the nested check on node 2 with the parent open. This confirms
+the diagnostic on a working path. The earlier hosted failure remains unexplained.
+
+```sh
+RUN_BROWSER_E2E=1 E2E_BROWSER=webkit node experiments/issue-56/legacy-profile-browser.mjs --trace-disclosures
+```
+
 ## Separate local WebKit timeout in HeadHunter Connections
 
 The focused local WebKit Questions group on `13582600` passed the legacy

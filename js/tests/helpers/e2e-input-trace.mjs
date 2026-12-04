@@ -94,21 +94,19 @@ export const traceBrowserDetails = (page, selector) =>
     const nodes = new WeakMap();
     let next = 0;
     const trace = (globalThis.browserDetailsTrace = []);
-    const record = (event) => {
-      const target = event.target?.closest?.('details');
+    const record = (target, type, trusted = null) => {
       const root = target?.closest(rootSelector);
-      if (
-        !root ||
-        (event.type === 'click' && !event.target.closest('summary'))
-      ) {
+      if (!root) {
         return;
       }
       if (!nodes.has(target)) {
         nodes.set(target, ++next);
       }
       trace.push({
-        type: event.type,
+        type,
         node: nodes.get(target),
+        trusted,
+        root: target === root,
         open: target.open,
         rootOpen: root.open,
         summary: target
@@ -119,7 +117,17 @@ export const traceBrowserDetails = (page, selector) =>
         trace.shift();
       }
     };
+    globalThis.recordBrowserDisclosureCheck = (target) =>
+      record(target, 'check');
     for (const type of ['click', 'toggle']) {
-      globalThis.addEventListener(type, record, true);
+      globalThis.addEventListener(
+        type,
+        (event) => {
+          if (type !== 'click' || event.target?.closest?.('summary')) {
+            record(event.target?.closest?.('details'), type, event.isTrusted);
+          }
+        },
+        true
+      );
     }
   }, selector);

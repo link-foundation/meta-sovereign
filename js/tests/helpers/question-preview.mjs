@@ -1,7 +1,11 @@
 // Identical fragment URLs can retain the document and native disclosure state.
 // Open through a visible summary only when needed; never toggle an open section.
 export const openQuestionDisclosure = async (disclosure) => {
-  if (!(await disclosure.evaluate((node) => node.open))) {
+  const isOpen = await disclosure.evaluate((node) => {
+    globalThis.recordBrowserDisclosureCheck?.(node);
+    return node.open;
+  });
+  if (!isOpen) {
     await disclosure.locator(':scope > summary').click();
   }
 };
