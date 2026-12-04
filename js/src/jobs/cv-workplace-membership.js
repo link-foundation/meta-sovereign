@@ -10,6 +10,13 @@ export const cvWorkplaceUsesMembership = (operation) =>
 export const cvWorkplaceCreatesRecord = (operation) =>
   operation === 'add' || operation === 'copy';
 
+export const requireSingleCvWorkplace = (resumes, hash) => {
+  const selected = resumes.filter(({ checked }) => checked);
+  if (selected.length !== 1 || selected[0].hash !== hash) {
+    cvWorkplaceFail('shared');
+  }
+};
+
 /** Use the complete shared roster for either the original or its target-only copy. */
 export const cvWorkplaceMembership = (rows, hash, operation = 'detach') => {
   resumeHash(hash);

@@ -1541,3 +1541,6 @@ when the saved vacancy was loaded without opening the browser (issue #56, HH01).
 
 Keep the opted-in HeadHunter browser across résumé lookup, search and vacancy
 collection in finite discovery. Preserve other tabs when a retained read fails.
+
+Keep native workplace drafts shared by multiple HeadHunter résumés untouched
+when resuming a technology review for one résumé (issue #56, HH15 and HH19).

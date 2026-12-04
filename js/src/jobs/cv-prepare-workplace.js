@@ -12,6 +12,7 @@ import { traceCvWatch } from './cv-watch-trace.js';
 import { prepareNativeCvWorkplaceEdit } from './cv-workplace-edit-native.js';
 import { cvWorkplacePlanJob } from './cv-workplace-plan.js';
 import { readCvWorkplaceControls } from './cv-workplace-controls.js';
+import { requireSingleCvWorkplace } from './cv-workplace-membership.js';
 import {
   cvWorkplaceEditorUrl,
   openNativeCvWorkplace,
@@ -77,6 +78,9 @@ export const observeNativeCvWorkplace = async ({
     const after = cvSaveAttempt(raw);
     if (change.plan && !matchesOpenWorkplaceReview(after, change)) {
       throw cvPrepareFailure('draft');
+    }
+    if (!change.plan) {
+      requireSingleCvWorkplace(after.resumes, change.hash);
     }
     return await withPrepared({
       raw,
@@ -156,10 +160,7 @@ export const prepareNativeCvWorkplace = async ({
   const { form: before, control } = await wait(
     ({ control }) => control.ready && control.controlled && control.writable
   );
-  const selected = before.resumes.filter((row) => row.checked);
-  if (selected.length !== 1 || selected[0].hash !== change.hash) {
-    throw cvPrepareFailure('shared');
-  }
+  requireSingleCvWorkplace(before.resumes, change.hash);
   const saved = await readCvSavedWorkplace({ session, attempt: before, check });
   if (
     !sameCvWorkplace(before, saved) ||

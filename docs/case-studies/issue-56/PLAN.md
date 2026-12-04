@@ -2373,4 +2373,5 @@ Native profile persistence follow-up:
 - [x] Reproduce the interrupted receipt after restart with an owner-supplied request ID, a preexisting About draft and a reviewed bilingual pair.
 - [x] Attach to the exact existing editor and keep the original refresh request. Retain the reviewed workplace ID where present and reject superseded reviews.
 - [x] Verify preserved draft text, one owner Save and one paired export in isolated Chromium and WebKit fixtures. [Reproduction and screenshots](cv-prepare-observation.md#restore-an-owner-started-save-observer-before-refreshing).
+- [x] Require exact single-CV membership in both the open workplace draft and saved provider record before resuming technology Save observation. [Shared workplace regression](cv-prepare-observation.md#preserve-a-workplace-used-by-multiple-résumés-during-recovery).
 - [ ] Verify exact-source hosted checks, authenticated provider recovery and the remaining HH19 requirements.

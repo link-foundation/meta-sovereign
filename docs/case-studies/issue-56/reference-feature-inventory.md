@@ -14,6 +14,8 @@ Current acceptance: **88 of 118 criteria verified; 30 remain unchecked**.
 
 [Owner-opened editor recovery](cv-prepare-observation.md#restore-an-owner-started-save-observer-before-refreshing) reconnects after restart without changing the owner’s draft. It keeps the original paired export request and waits for verified Save. HH19 still requires authenticated verification and broader workflow coverage.
 
+[Shared workplace recovery](cv-prepare-observation.md#preserve-a-workplace-used-by-multiple-résumés-during-recovery) requires the reviewed résumé to be the only selected résumé in the open draft and saved record before a passive technology observer arms. Chromium and WebKit fixtures verify both refusal paths and single-résumé recovery. HH15, HH17 and HH19 still require authenticated verification.
+
 [Current CV coverage](cv-technologies.md#verify-current-coverage-after-a-native-save) rechecks the exact bilingual exports before announcing completion. A verified Save prompts for fresh exports and preserves the earlier report for review. HH19 and HH20 still require authenticated provider verification.
 
 [Malformed technology names](cv-technologies.md#audit-malformed-native-skill-names) remain visible with suggested spellings and prevent a completed coverage result. The audit preserves earlier fingerprints and leaves native Skills editing to the owner.

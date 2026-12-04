@@ -822,6 +822,31 @@ node --test --test-concurrency=1 --test-name-pattern='explicitly armed standalon
 RUN_BROWSER_E2E=1 node experiments/issue-56/cv-owner-observer-browser.mjs
 ```
 
+### Preserve a workplace used by multiple résumés during recovery
+
+Review a workplace technology change for the English CV and open the exact
+native draft. Select both the English and Russian CVs in the editor, then
+start passive Save observation. The previous build reports that it is
+watching for Save even though the review covers only one CV.
+
+The observer now checks the selected CV in the open form and in a read of
+the saved workplace without native checkbox preselection. A shared record
+returns `jobs-cv-shared` before the observer can claim it is ready. Both
+checks preserve the draft text and membership, with zero navigation, Save
+clicks or snapshot updates. The same observer still arms for an exact
+single-CV workplace. Copy and detach use their separately reviewed plans.
+
+The focused Chromium and WebKit regression exercises shared live and saved
+membership independently, and confirms that single-CV observation still
+works. All three scenarios use the checked-in native fixture.
+
+```sh
+RUN_BROWSER_E2E=1 node experiments/issue-56/cv-alias-workplace-observer.mjs
+```
+
+[Before the membership check](../../screenshots/issue-56-cv-alias-workplace-observer/before.png)
+and [after the observer preserved the draft](../../screenshots/issue-56-cv-alias-workplace-observer/after.png).
+
 ## Retain verified Save after observer cleanup fails
 
 The Save observer persists the exact preparation receipt after the native

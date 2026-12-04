@@ -3,6 +3,7 @@ import { hhExperienceWorkplaceControls } from './cv-experience-workplace-control
 import { monitorCvSaves } from './cv-watch-monitor.js';
 import {
   cvSaveAttempt,
+  cvWorkplaceSaveResumes,
   cvWorkplaceMatchesJob,
   sameCvWorkplace,
 } from './cv-watch-verification.js';
@@ -13,7 +14,10 @@ import { publishCvSave } from './cv-watch-publication.js';
 import { cvWatchUrl } from './cv-watch-browser.js';
 import { cvPrepareFailure } from './cv-prepare-record.js';
 import { cvWorkplacePlanJob } from './cv-workplace-plan.js';
-import { sameCvMembership } from './cv-workplace-membership.js';
+import {
+  requireSingleCvWorkplace,
+  sameCvMembership,
+} from './cv-workplace-membership.js';
 
 const sameTarget = (before, after) =>
   before.kind === after.kind &&
@@ -116,7 +120,17 @@ export const observeCvPreparationSave = async ({
     check,
     capture: async (initial) => {
       if (initial.kind === 'workplace') {
+        const passiveAlias = options.observeExisting && !change.plan;
+        if (passiveAlias) {
+          requireSingleCvWorkplace(
+            cvWorkplaceSaveResumes(initial),
+            change.hash
+          );
+        }
         const checkReviewedWorkplace = (saved) => {
+          if (passiveAlias) {
+            requireSingleCvWorkplace(saved.resumes, change.hash);
+          }
           const job = change.plan
             ? cvWorkplacePlanJob(change.plan, 'baseline', saved.locale)
             : change.workplace.job;
