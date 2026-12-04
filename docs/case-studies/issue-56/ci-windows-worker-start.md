@@ -21,3 +21,13 @@ Two targeted checks cover interpreter overlap and child closure on stage refusal
 [Windows Deno shard 2 on `4e282474`](https://github.com/link-foundation/meta-sovereign/actions/runs/47291791531/job/144903573662) passed 2,825 tests and 57 steps and failed the same cold CLI test. Job log lines 23062–23096 show the idle interpreter reporting ready in 89 ms and verified staging completing in 2,970 ms. The host wrote initialization after 5,177 ms. The worker began importing immediately and emitted a single baseline sample at 5,179 ms. The named pipe was still absent after 10,346 ms. The final error and count are at lines 24536–24559.
 
 The trace now records when the host requests and writes the verified entry and when the child starts and finishes loading it before initialization. Set `MS_LIFECYCLE_DEBUG=1` to emit the phase timeline. The focused bootstrap test verifies the ordering. The two gaps still require a hosted Windows trace: the interval between verified staging and initialization and the unfinished application import.
+
+In the next hosted run, `7bb34be0` completed the Windows Deno shard with 2,826
+passed and six ignored (job log line 24553). The cold host reported ready at
+7,271 ms (line 23062). Request, pipe write and child receipt all landed within
+2 ms of each other, beginning at 2,952 ms. Loading the worker entry then took
+1,759 ms. Application import took another 2,042 ms (lines 23087–23096).
+The configured host was ready in 4,446 ms (line 23128). This run stayed within
+the original bound and gives a successful trace for comparison with the earlier
+cold-start failure.
+[Hosted Windows job](https://github.com/link-foundation/meta-sovereign/actions/runs/47297856042/job/144926573925)
