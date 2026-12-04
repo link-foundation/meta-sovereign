@@ -89,6 +89,8 @@ export const readApplicationJournal = (row, key) => {
   }
   const restored = {
     ...row,
+    // Older opening failures copied the DOMException AbortError number.
+    code: row.state === 'interrupted' && row.code === 20 ? null : row.code,
     resumeUrl: applicationResumeUrl(row.resumeUrl, key.url),
     popupReview: applicationPopupCheckpoint(row.popupReview, row),
     resumePreference: applicationResumePreference(row.resumePreference),

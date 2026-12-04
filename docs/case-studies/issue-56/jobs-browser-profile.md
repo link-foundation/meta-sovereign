@@ -85,3 +85,11 @@ receipt remains readable, with no browser launch or provider delivery recorded.
 Seven focused ownership checks passed on each of Node, Deno and Bun. The
 [evidence archive](data/application-browser-setup-stop.tar.gz) contains both
 failure logs and the passing checks.
+
+### Read interrupted receipts from older runs
+
+The previous writer could also persist the numeric `AbortError` code when
+Stop arrived after setup. Older interrupted receipts carrying this code now
+load after a restart. The reader still refuses other numeric codes and the
+same code on any other state. Eight focused checks passed on each of Node,
+Deno and Bun. [Before and after evidence](data/application-legacy-abort.tar.gz)

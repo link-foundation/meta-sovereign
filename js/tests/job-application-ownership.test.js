@@ -273,6 +273,33 @@ test(
 );
 
 test(
+  'an interrupted receipt written with the legacy AbortError code survives restart',
+  { timeout: 3000 },
+  async () => {
+    const fixture = applicationFixture();
+    const service = createVacancyService(fixture.serviceOptions);
+    try {
+      const { revision } =
+        await fixture.service['application-open'](applicationInput);
+      await fixture.service.stop();
+      const [row] = await fixture.store.query();
+      await fixture.store.put({ ...row, state: 'interrupted', code: 20 });
+      const status = await service['application-status'](applicationInput);
+      assert.equal(status.state, 'interrupted');
+      assert.equal(status.revision, revision);
+      assert.equal(status.active, false);
+      assert.equal(status.code, null);
+      assert.equal(status.delivery, 'none');
+      assert.equal(fixture.state.opened, 1);
+      assert.equal(fixture.state.entered, 0);
+    } finally {
+      await service.stop();
+      await fixture.close();
+    }
+  }
+);
+
+test(
   'unknown, malformed or mismatched journals never launch a recovery browser',
   { timeout: 3000 },
   async () => {
@@ -284,6 +311,8 @@ test(
       const [row] = await fixture.store.query();
       for (const altered of [
         { ...row, version: 9 },
+        { ...row, state: 'ready', code: 20 },
+        { ...row, state: 'interrupted', code: 21 },
         { ...row, signature: 'mismatch' },
         { ...row, requestId: 'foreign' },
         { ...row, attempted: { enter: 'yes', submit: false } },
