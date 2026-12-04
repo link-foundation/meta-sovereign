@@ -377,7 +377,46 @@ export const createCvPrepareService = ({
     });
   };
 
+  const resumeCvAliasRefresh = (identity, active) => {
+    if (lane.current || lane.observation || !active()) {
+      return;
+    }
+    return enqueue(async () => {
+      const raw = await store.get(recordId(identity.requestId));
+      if (
+        !raw ||
+        raw.refreshExport ||
+        stopped ||
+        !active() ||
+        lane.observation
+      ) {
+        return;
+      }
+      const { preparation } = cvPrepareStatus(
+        cvPrepareResult(raw, identity),
+        false
+      );
+      if (
+        !preparation?.providerSaved ||
+        preparation.reviewKind !== undefined ||
+        !preparation.openEditor ||
+        preparation.refreshExport?.state !== 'interrupted'
+      ) {
+        return;
+      }
+      const job = await refreshPair(preparation);
+      await saveTechnologyRecord(store, {
+        ...raw,
+        refreshExport: {
+          state: job.state === 'interrupted' ? 'interrupted' : 'started',
+        },
+        updatedAt: new Date().toISOString(),
+      });
+    });
+  };
+
   return {
+    resumeCvAliasRefresh,
     stop: () => {
       stopped = true;
       ownedObservation?.controller.abort();

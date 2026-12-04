@@ -6,6 +6,8 @@ import { cvPrepareFixture } from '../../experiments/issue-56/cv-prepare-fixture.
 import { saveFreshReviewExport } from '../../experiments/issue-56/experience-review-fixture.mjs';
 import { createVacancyApi } from '../src/web/vacancy-api.js';
 import { createVacancyService } from '../src/jobs/service.js';
+import { cvAliasAuditFor } from '../src/jobs/cv-alias-audit.js';
+import { resumeExportOptions } from '../src/jobs/resume-export-options.js';
 import { startServer } from '../src/server/index.js';
 import { decodeWire, LINO_BINARY, LINO_TEXT } from '../src/transport/lino.js';
 import { wirePost, withRoutes } from './helpers/vacancy-routes.mjs';
@@ -158,6 +160,130 @@ test(
     assert.equal(reads(), 1);
   }
 );
+
+for (const admitted of [false, true]) {
+  test(
+    `standalone maintenance recovers a verified Save ${admitted ? 'without replaying an admitted export' : 'before paired export admission'}`,
+    { timeout: 5000 },
+    async (t) => {
+      const { f, input, options, reads } = await standaloneSaveRefreshFixture(
+        t,
+        {
+          openEditor: () =>
+            assert.fail('A verified Save must not open the editor again'),
+          beforeExport: ({ dedicated }) => assert.equal(dedicated, true),
+        }
+      );
+      const requestId = `cv-alias-${input.fingerprint}`;
+      const refreshExportId = `cv-alias-export-${input.fingerprint}`;
+      const source = f.review.sources.find(({ cv }) => cv.language === 'en');
+      const { hash, sha256 } = source.identity;
+      await recordSave(f, source);
+      f.calls.detached = 1;
+      await f.store.put({
+        ...input,
+        id: `jobs-cv-prepare:${requestId}`,
+        version: 1,
+        requestId,
+        refreshExportId,
+        openEditor: true,
+        state: 'saved',
+        code: null,
+        hash,
+        language: 'en',
+        providerSaved: true,
+        ownerSave: {
+          savedAt,
+          proposalRetained: false,
+          exports: [{ hash, sha256 }],
+        },
+        startedAt: savedAt,
+        updatedAt: savedAt,
+      });
+      await f.store.put({
+        id: `jobs-cv-prepare-latest:${input.browserSlot}`,
+        requestId,
+      });
+      if (admitted) {
+        const exportOptions = resumeExportOptions({
+          browserSlot: input.browserSlot,
+          refreshReview: input.fingerprint,
+          resumes: f.review.sources.map(({ identity }) => identity.hash),
+          formats: ['html'],
+        });
+        await f.store.put({
+          id: `jobs-resume-request:${refreshExportId}`,
+          version: 1,
+          signature: JSON.stringify({
+            ...exportOptions,
+            standalonePreparation: requestId,
+          }),
+          requestId: refreshExportId,
+          state: 'running',
+          total: null,
+          results: [],
+          code: null,
+        });
+      }
+      const service = createVacancyService({ store: f.store, ...options });
+      const later = [];
+      const audit = cvAliasAuditFor({
+        config: {
+          browserSlot: input.browserSlot,
+          everyMs: 25,
+          prepareAliases: true,
+        },
+        getService: () => service,
+        later,
+        allowed: () => true,
+      });
+      t.after(async () => {
+        await audit.stop();
+        await service.stop();
+      });
+      const readStatus = () =>
+        service['cv-prepare-status']({
+          browserSlot: input.browserSlot,
+          requestId,
+        });
+      assert.deepEqual((await readStatus()).preparation.refreshExport, {
+        state: 'interrupted',
+      });
+      later[0]();
+      const readRecord = () => f.store.get(`jobs-cv-prepare:${requestId}`);
+      for (let attempt = 0; attempt < 30; attempt++) {
+        if ((await readRecord()).refreshExport) {
+          break;
+        }
+        await delay(25);
+      }
+      assert.deepEqual((await readRecord()).refreshExport, {
+        state: admitted ? 'interrupted' : 'started',
+      });
+      const exported = await service['resume-export-drain']({
+        requestId: refreshExportId,
+      });
+      assert.equal(f.calls.prepared, 0);
+      if (admitted) {
+        assert.equal(exported.state, 'interrupted');
+        assert.equal(exported.code, 'jobs-export-interrupted');
+        assert.equal(reads(), 0);
+        assert.equal(
+          (await service['technology-review-stored'](input)).review.fingerprint,
+          input.fingerprint
+        );
+        return;
+      }
+      assert.equal(exported.state, 'completed');
+      assert.equal(exported.reviewRefresh.state, 'rebuilt');
+      assert.equal(reads(), 1);
+      assert.equal(
+        (await service['technology-review-stored'](input)).review.fingerprint,
+        exported.reviewRefresh.fingerprint
+      );
+    }
+  );
+}
 
 test(
   'an independent standalone editor and its refreshed pair leave Jobs browsing available',

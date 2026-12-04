@@ -332,6 +332,7 @@ const createWorkspaceVacancyService = ({
       artifactRoot,
       preparation: preparation.operations,
     }),
+    resumeCvAliasRefresh: preparation.resumeCvAliasRefresh,
     ...createCvTranslationService({ store, run, ...cvTranslation }),
     async capabilities() {
       return {

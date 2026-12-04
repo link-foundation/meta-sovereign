@@ -700,3 +700,22 @@ editor and the retained biography in a draft with no selections.
 
 [Earlier manual preparation](../../screenshots/issue-56-cv-standalone-save-refresh/earlier-standalone-preparation.png) ·
 [Automatic preparation waiting for owner Save](../../screenshots/issue-56-cv-automatic-alias/awaiting-owner-save.png)
+
+## Recover the paired export after a verified Save
+
+An interruption can leave a verified owner Save in storage while the paired
+export has no admission receipt. The audit previously stopped at the stale CV
+pair and left the confirmed Save waiting for another owner action.
+
+With automatic alias maintenance enabled, the server matches the same
+standalone About review and its original preparation or observation receipt.
+It uses the original export ID and the existing draft-safe browser checks. A
+newly admitted export reads both CVs and rebuilds an unselected review. If the
+export ID already has an interrupted receipt, the server preserves it for
+review. Neither recovery repeats the native Save or enters the saved editor.
+
+The restart regression persists a verified Save, starts a new service and
+expects the original linked export to rebuild the pair. The earlier audit
+left the refresh interrupted with zero export reads. A second fixture seeds
+an already-admitted export and checks that recovery reports the interruption
+with zero new provider reads.
