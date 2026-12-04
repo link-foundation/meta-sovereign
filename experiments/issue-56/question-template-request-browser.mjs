@@ -1,5 +1,6 @@
 import { runBrowserScenarios } from '../../js/tests/helpers/e2e-browser-scenarios.mjs';
 import {
+  verifyTemplateArabicQuestionGuards,
   verifyTemplateAssessmentGuards,
   verifyTemplateBoundaryGuards,
   verifyTemplatePrefixGuards,
@@ -7,13 +8,15 @@ import {
 } from '../../js/tests/helpers/e2e-question-templates.mjs';
 
 const variants = [
+  ['arabic-question', verifyTemplateArabicQuestionGuards],
   ['boundary', verifyTemplateBoundaryGuards],
   ['prefix', verifyTemplatePrefixGuards],
   ['request', verifyTemplateRequestGuards],
   ['assessment', verifyTemplateAssessmentGuards],
 ];
-const [kind, verify] =
-  variants.find(([name]) => process.argv.includes(`--${name}`)) ?? variants[2];
+const [kind, verify] = variants.find(([name]) =>
+  process.argv.includes(`--${name}`)
+) ?? ['request', verifyTemplateRequestGuards];
 
 await runBrowserScenarios(`question-template-${kind}`, [
   (browser) =>

@@ -77,3 +77,22 @@ RUN_BROWSER_E2E=1 E2E_BROWSER=chromium E2E_EXECUTABLE_PATH=/opt/google/chrome/ch
 ![After, the assessment stays visible and the reply remains empty pending review](../../screenshots/issue-56-template-assessment/assessment-guard-after-phone.png)
 
 [Evidence archive](data/question-template-assessment.tar.gz) · [Entry hashes](data/question-template-assessment.tar.sha256.json). Authenticated provider contexts and exact hosted verification remain open for QA04.
+
+## Arabic question punctuation marks an added clause
+
+Save `Do you have experience? …` with the approved answer `Five years.` in **Automation → Questions and answers**. Inspect the fixture conversation containing `Do you have experience? متى يمكنك البدء في العمل معنا؟`. The Arabic question asks when the candidate can start working with the team. On `b851f083`, the shared matcher drops the Arabic question mark and lets the wildcard absorb the extra question. The browser fills the approved experience answer and enables Send.
+
+The matcher now treats the Arabic question mark as the same clause boundary as the ASCII and full-width marks. The shared question recognizer also identifies an explicit Arabic question when it appears alone. An owner-approved Arabic template still matches a single question with either an Arabic or an ASCII mark. Ordinary acknowledgments after the saved question still match.
+
+Five focused checks fail against the parent. Node, Deno and Bun each pass all 71 focused checks with the fix, including CLI planning, both Lino encodings and six provider fixtures that create zero drafts for the added question. Chromium preserves the full incoming text, leaves the reply empty and disables Send. Playwright MCP verifies that state at 390 × 844 with no page exceptions or horizontal overflow. The MCP console records a favicon 404 and a cache-write error for the app bundle. The fixture closes with zero provider clicks and sends.
+
+```sh
+node --test --test-concurrency=1 js/tests/{question-template-workflows,question-language,question-template-links,question-notice-policy,question-automation}.test.js
+RUN_BROWSER_E2E=1 E2E_BROWSER=chromium E2E_EXECUTABLE_PATH=/opt/google/chrome/chrome node experiments/issue-56/question-template-request-browser.mjs --arabic-question
+```
+
+![Before, the additional question inherits approval and fills the experience answer](../../screenshots/issue-56-template-arabic-boundary/arabic-question-guard-before-phone.png)
+
+![After, the full message remains visible with an empty reply and disabled Send](../../screenshots/issue-56-template-arabic-boundary/arabic-question-guard-after-phone.png)
+
+[Evidence archive](data/question-template-arabic-boundary.tar.gz) · [Entry hashes](data/question-template-arabic-boundary.tar.sha256.json). Exact hosted verification and the remaining authenticated contexts stay open for QA04.

@@ -25,7 +25,7 @@ const fold = (text, { caseSensitive = false } = {}) => {
 };
 const WORD =
   /[$€£₽₹¥]|\.?[\p{L}\p{N}][\p{L}\p{M}\p{N}\u200c\u200d]*(?:[+#]{1,2}|(?:[./:@_-][\p{L}\p{N}][\p{L}\p{M}\p{N}\u200c\u200d]*)+)?/gu;
-const BOUNDARY = String.raw`\?|(?<sentence>[.!。।]+|\r?\n[^\S\r\n]*\r?\n)`;
+const BOUNDARY = String.raw`(?<question>[?؟])|(?<sentence>[.!。।]+|\r?\n[^\S\r\n]*\r?\n)`;
 const MESSAGE_TOKEN = new RegExp(`(?:${WORD.source})|${BOUNDARY}`, 'gu');
 const PATTERN_TOKEN = new RegExp(`…|(?:${WORD.source})\\*?|${BOUNDARY}`, 'gu');
 export const questionWords = (text, options) =>
@@ -64,7 +64,11 @@ const templateTokens = (text, expression) => {
     }
     return [
       {
-        value: match.groups.sentence ? '.' : match[0],
+        value: match.groups.question
+          ? '?'
+          : match.groups.sentence
+            ? '.'
+            : match[0],
         index: match.index,
         end: match.index + match[0].length,
       },

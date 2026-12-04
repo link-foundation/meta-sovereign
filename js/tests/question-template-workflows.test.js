@@ -20,6 +20,7 @@ import {
 import {
   templateExample as example,
   templateAddressExamples,
+  templateArabicQuestionExample,
   templateAssessmentExample,
   templateBoundaryExample,
   templateLinkExample,
@@ -174,6 +175,27 @@ test('a wildcard cannot move a question or acquire a new sentence or ask', () =>
   }
 });
 
+test('Arabic question marks bind their clauses without hiding an added question', () => {
+  const { pattern, question } = templateArabicQuestionExample;
+  assert.equal(matchQuestion(pattern, question), null);
+  assert.equal(
+    matchQuestion(pattern, 'Do you have experience? متى تبدأ؟'),
+    null
+  );
+  assert.equal(
+    matchQuestion('هل لديك خبرة في …؟', 'هل لديك خبرة في بايثون؟'),
+    'template'
+  );
+  assert.equal(
+    matchQuestion('هل لديك خبرة في …؟', 'هل لديك خبرة في بايثون?'),
+    'template'
+  );
+  assert.equal(
+    matchQuestion(pattern, 'Do you have experience? شكرا.'),
+    'template'
+  );
+});
+
 const verifyControlPlan = async (example, match, requiresReview) => {
   const store = createMemoryStore();
   const cli = createAutomationCommands({ openStore: async () => store });
@@ -216,6 +238,7 @@ test('CLI and offline controls preserve templates and hold added links or reques
   await verifyControlPlan(templateBoundaryExample, 'unanswered', true);
   await verifyControlPlan(templatePrefixExample, 'unanswered', true);
   await verifyControlPlan(templateAssessmentExample, 'unanswered', true);
+  await verifyControlPlan(templateArabicQuestionExample, 'unanswered', true);
   for (const sample of templateAddressExamples) {
     await verifyControlPlan(sample, sample.reviewMatch, true);
   }
@@ -248,6 +271,7 @@ test(
           [templateBoundaryExample, 'unanswered', true],
           [templatePrefixExample, 'unanswered', true],
           [templateAssessmentExample, 'unanswered', true],
+          [templateArabicQuestionExample, 'unanswered', true],
           ...templateAddressExamples.map((sample) => [
             sample,
             sample.reviewMatch,
@@ -327,5 +351,43 @@ test('saved template scope and approval survive the shared provider runner', asy
     );
     assert.equal(sent.length, 1, source);
     assert.equal(sent[0].text, example.answer, source);
+  }
+});
+
+test('the shared provider runner creates no draft for an added Arabic question', async () => {
+  const { id, pattern, question, answer } = templateArabicQuestionExample;
+  for (const source of [
+    'hh',
+    'telegram',
+    'vk',
+    'email',
+    'facebook',
+    'whatsapp',
+  ]) {
+    const store = createMemoryStore();
+    await saveAnswerRule(store, {
+      id,
+      question: pattern,
+      answers: [{ text: answer, approved: true }],
+    });
+    const automation = normalizeAutomation({
+      id: 'multilingual-templates',
+      action: { kind: 'answer-questions' },
+      conditions: { mutual: false, cooldownDays: 0 },
+      pacing: { typing: false },
+    });
+    await store.put({
+      id: `msg:${source}:7:1`,
+      source,
+      chat: '7',
+      sender: 'them',
+      body: question,
+      timestamp: new Date().toISOString(),
+    });
+    const runner = createAutomationRunner({ store, self: ['me'] });
+    const plan = await runner.plan(automation, {
+      targets: [{ source, chat: '7' }],
+    });
+    assert.equal(plan.drafts.length, 0, source);
   }
 });

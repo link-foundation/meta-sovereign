@@ -1,6 +1,7 @@
 import { mcpInspectionCode } from './mcp-inspection-code.mjs';
 import {
   templateAddressExamples,
+  templateArabicQuestionExample,
   templateAssessmentExample,
   templateBoundaryExample,
   templatePrefixExample,
@@ -66,6 +67,13 @@ export const templateBoundaryMcpCode = (base) =>
     base,
     ...templateBoundaryExample,
     surface: 'boundary',
+  });
+
+export const templateArabicQuestionMcpCode = (base) =>
+  mcpInspectionCode(inspect, {
+    base,
+    ...templateArabicQuestionExample,
+    surface: 'arabic-question',
   });
 
 export const templatePrefixMcpCode = (base) =>

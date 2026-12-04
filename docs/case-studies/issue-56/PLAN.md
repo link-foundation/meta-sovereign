@@ -2501,3 +2501,10 @@ next hosted occurrence. See [the investigation](ci-webkit-application-vacancy.md
 - [x] Reproduce the missing cancellation signal on the parent in both owners and with an owned headed browser.
 - [x] Forward cancellation to document readiness and keep the workspace reserved through cleanup.
 - [x] Verify the inactive receipts and zero provider submissions. [Evidence](jobs-manual-login.md#stop-while-a-sign-in-or-vacancy-document-loads)
+
+### Recognize Arabic question punctuation in saved templates (QA04)
+
+- [x] Reproduce the inherited approval on the parent in the CLI, both Lino encodings and Chromium.
+- [x] Bind explicit Arabic question marks to the saved clause. Verify one-question templates and ordinary acknowledgments still qualify.
+- [x] Verify 71 focused checks per runtime, zero provider drafts and the phone-width review. [Evidence](question-template-requests.md#arabic-question-punctuation-marks-an-added-clause)
+- [ ] Confirm exact hosted and authenticated provider verification.

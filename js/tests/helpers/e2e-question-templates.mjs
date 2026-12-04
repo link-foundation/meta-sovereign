@@ -7,6 +7,7 @@ import { assertViewportFits } from './e2e-viewport.mjs';
 import {
   templateExample as example,
   templateAddressExamples,
+  templateArabicQuestionExample,
   templateAssessmentExample,
   templateBoundaryExample,
   templateContactExample,
@@ -163,7 +164,15 @@ const verifyTemplateGuard = async (
         const protectedMatch =
           kind === 'link' || kind === 'contact' ? 'approximate' : 'unanswered';
         assert.equal(review.plan.match, before ? 'template' : protectedMatch);
-        if (['assessment', 'boundary', 'ipv6', 'prefix'].includes(kind)) {
+        if (
+          [
+            'arabic-question',
+            'assessment',
+            'boundary',
+            'ipv6',
+            'prefix',
+          ].includes(kind)
+        ) {
           const draft = ui.controls.locator('[data-browser-text-draft]');
           assert.equal(await draft.inputValue(), before ? example.answer : '');
           assert.equal(
@@ -192,6 +201,7 @@ const verifyTemplateGuard = async (
       }
     );
     const receipt = {
+      'arabic-question': 'arabicQuestionRequiresReview',
       assessment: 'assessmentRequiresReview',
       boundary: 'separateQuestionRequiresReview',
       contact: 'bareEmailRequiresReview',
@@ -210,6 +220,14 @@ const verifyTemplateGuard = async (
     await ui.close();
   }
 };
+
+export const verifyTemplateArabicQuestionGuards = (browser, options) =>
+  verifyTemplateGuard(
+    browser,
+    templateArabicQuestionExample,
+    'arabic-question',
+    options
+  );
 
 export const verifyTemplateLinkGuards = (browser, options) =>
   verifyTemplateGuard(browser, templateLinkExample, 'link', options);

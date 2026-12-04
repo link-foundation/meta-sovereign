@@ -56,13 +56,13 @@ const questionFragment = (fragment) => {
   );
 };
 
-/** Explicit marks, short interrogatives, or factual requests in EN/RU/HI/ZH. */
+/** Explicit marks in any language, or verbal question forms in EN/RU/HI/ZH. */
 export const isQuestion = (text) => {
   const value = String(text ?? '').trim();
   if (!value || value.length > MAX_QUESTION_LENGTH) {
     return false;
   }
-  if (/[?？]/u.test(value)) {
+  if (/[?？؟]/u.test(value)) {
     return true;
   }
   // Keep sentence-ending punctuation for the historical EN/RU guard:

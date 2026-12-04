@@ -89,6 +89,8 @@ Partial QA02 and QA06 include [edited answer history](question-archive-revisions
 
 [Added assessments and delivery requests](question-template-requests.md#an-assessment-or-delivery-request-follows-an-approved-question) require fresh review in shared question and notice planning. Parent CLI and Lino failures, 71 focused checks per runtime and Chromium and Playwright MCP comparisons capture the correction. QA04 remains open.
 
+[Arabic question punctuation](question-template-requests.md#arabic-question-punctuation-marks-an-added-clause) keeps a second explicit question from inheriting a saved template's approval. The CLI, both Lino encodings, six shared provider plans and the Chromium review verify the hold. QA04 remains open.
+
 [WhatsApp Cloud question destinations](question-whatsapp-links.md) preserve referral links, contact-card websites, emails and phone numbers, and nested media captions from supplied native payloads. Parent failures, the CLI, both Lino encodings and production browser receipts verify the shared review of a bodyless card followed by a question. Authenticated receipt and the complete QA04 scope remain open.
 
 [Telegram native contact cards](telegram-native-cards.md) and [WhatsApp ZIP contacts](question-whatsapp-links.md#contact-cards-in-an-exported-chat-zip) retain exact contact destinations in the next question's review. The Telegram preview has Chromium, WebKit and phone-width MCP receipts. HTTP ZIP upload regressions verify exact member selection on all three runtimes. Authenticated provider verification and the remaining QA04 contexts are open.

@@ -57,6 +57,13 @@ export const templateBoundaryExample = {
   answer: 'Five years.',
 };
 
+export const templateArabicQuestionExample = {
+  id: 'experience-arabic-question-template',
+  pattern: 'Do you have experience? …',
+  question: 'Do you have experience? متى يمكنك البدء في العمل معنا؟',
+  answer: 'Five years.',
+};
+
 export const templatePrefixExample = {
   id: 'experience-prefix-template',
   pattern: '您有相关经验*？',

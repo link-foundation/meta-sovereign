@@ -116,6 +116,12 @@ test('template gaps cannot absorb an unmarked question in any supported language
   );
 });
 
+test('native Arabic question punctuation identifies an explicit question', () => {
+  assert.equal(asksQuestion('متى تبدأ؟'), true);
+  assert.equal(isQuestion('متى تبدأ؟'), true);
+  assert.equal(asksQuestion('شكرا.'), false);
+});
+
 test('announcements, thanks and lookalike words do not become questions', () => {
   for (const text of [
     'We will contact you later.',
