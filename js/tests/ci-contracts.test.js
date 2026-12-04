@@ -361,6 +361,8 @@ test('vacancy reads and local analysis have independent mandatory browser budget
     'vacancy-technologies': 'verifyVacancyTechnologies',
     'cv-technologies': 'verifyCvTechnologies',
     'application-bilingual-draft': 'verifyApplicationBilingualDraft',
+    'application-bilingual-save-refresh':
+      'verifyApplicationBilingualSaveRefresh',
     'cv-save-watch': 'verifyCvSaveWatch',
     'cv-hidden-employer': 'verifyCvHiddenEmployer',
     'cv-created-workplace-buttons': 'verifyCvCreatedWorkplaceButtons',

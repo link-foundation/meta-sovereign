@@ -123,6 +123,23 @@ export const useResumeExports = ({ api, values, run }) => {
       setStatusLost(false);
       return answer;
     });
+  const openReceipt = (id) =>
+    run('resume-export-recover', async () => {
+      const current = generation.current;
+      const answer = await api.vacancyResumeExportStatus({ requestId: id });
+      if (current === generation.current) {
+        setRequestId(id);
+        setJob(answer);
+        setStatusLost(false);
+        try {
+          globalThis.localStorage?.setItem(requestKey(values.browserSlot), id);
+        } catch {
+          // The receipt is available for this mounted view.
+        }
+        await refresh();
+      }
+      return answer;
+    });
   return {
     job,
     requestId,
@@ -145,14 +162,8 @@ export const useResumeExports = ({ api, values, run }) => {
         ...(refreshReview && { refreshReview }),
         ...(applicationPreparation && { applicationPreparation }),
       }),
-    recover: () =>
-      run('resume-export-recover', async () => {
-        const answer = await api.vacancyResumeExportStatus({ requestId });
-        setJob(answer);
-        setStatusLost(false);
-        await refresh();
-        return answer;
-      }),
+    openReceipt,
+    recover: () => openReceipt(requestId),
     stop: () =>
       run('resume-export-cancel', async () => {
         const answer = await api.vacancyResumeExportCancel({ requestId });

@@ -82,6 +82,7 @@ export const CvTechnologyReview = ({ state, t }) => {
     saved.providerSaved &&
     saved.applicationRequestId === application?.requestId &&
     saved.applicationUrl === application?.url;
+  const queuedExport = scopedSave && saved.refreshExport;
   const showRefreshResult =
     refreshResult?.state === 'rebuilt'
       ? refreshResult.fingerprint === review.review?.fingerprint
@@ -156,6 +157,31 @@ export const CvTechnologyReview = ({ state, t }) => {
             refreshResult.state === 'rebuilt'
               ? t('cvTechnology.refreshRebuilt')
               : `${t('cvTechnology.refreshFailed')} (${refreshResult.code})`
+          )
+        : null,
+      queuedExport?.state === 'starting' || queuedExport?.state === 'failed'
+        ? el(
+            'p',
+            { key: 'queued-export-status', role: 'status' },
+            queuedExport.state === 'starting'
+              ? t('cvPrepare.refreshStarting')
+              : `${t('cvTechnology.refreshFailed')} (${queuedExport.code})`
+          )
+        : null,
+      (queuedExport?.state === 'started' ||
+        queuedExport?.state === 'interrupted') &&
+      saved.refreshExportId !== exportJob?.requestId
+        ? el(
+            'button',
+            {
+              key: 'queued-export-receipt',
+              type: 'button',
+              disabled: (!idle && !canEditDuringApplication) || exporting,
+              'data-cv-technology-action': 'refresh-receipt',
+              onClick: () =>
+                state.resumeExports.openReceipt(saved.refreshExportId),
+            },
+            t('cvPrepare.refreshReceipt')
           )
         : null,
       ...languageChoices.map((language, index) =>

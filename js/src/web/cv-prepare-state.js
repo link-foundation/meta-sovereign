@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { cvPreparationActive } from '../jobs/cv-prepare-record.js';
 
+const activePreparation = (receipt) =>
+  cvPreparationActive(receipt?.state) ||
+  receipt?.refreshExport?.state === 'starting';
+
 export const useCvPreparation = ({ api, values, run }) => {
   const [preparation, setPreparation] = useState(null);
   const [cancellation, setCancellation] = useState(null);
@@ -14,7 +18,7 @@ export const useCvPreparation = ({ api, values, run }) => {
   const browserSlot = values.browserSlot;
   const key = `meta-sovereign:cv-preparation:${browserSlot}`;
   const accept = (answer, requestId) => {
-    const terminal = !cvPreparationActive(answer.preparation?.state);
+    const terminal = !activePreparation(answer.preparation);
     const cancelled = answer.preparation?.state === 'cancelled';
     const known = !requestId || Boolean(answer.preparation);
     setPreparation(answer.preparation);
@@ -58,7 +62,7 @@ export const useCvPreparation = ({ api, values, run }) => {
     };
   }, [api, browserSlot]);
   const observing =
-    preparation?.observeSave === true && cvPreparationActive(preparation.state);
+    preparation?.observeSave === true && activePreparation(preparation);
   useEffect(() => {
     if (!observing) {
       return;
@@ -107,6 +111,9 @@ export const useCvPreparation = ({ api, values, run }) => {
         ...(options.operation ? { operation: options.operation } : {}),
         ...(options.observeSave ? { observeSave: true } : {}),
         ...(options.observeExisting ? { observeExisting: true } : {}),
+        ...(options.refreshAfterSave && {
+          refreshExportId: globalThis.crypto.randomUUID(),
+        }),
         ...(options.openEditor && { openEditor: true }),
         ...(options.reviewKind === 'application-alias' ||
         options.reviewKind === 'application-bilingual'

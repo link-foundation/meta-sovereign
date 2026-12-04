@@ -148,6 +148,7 @@ export const CvPreparation = ({
   const [limit, setLimit] = React.useState(10);
   const [observeSave, setObserveSave] = React.useState(false);
   const [useDedicatedEditor, setUseDedicatedEditor] = React.useState(false);
+  const [refreshApplication, setRefreshApplication] = React.useState(null);
   const openEditor =
     (useDedicatedEditor || Boolean(application)) &&
     state.browserSlot !== HH_ALIAS_EDITOR_SLOT;
@@ -155,6 +156,11 @@ export const CvPreparation = ({
     openEditor,
     observeSave: observeSave || openEditor,
     ...(application && { reviewKind: 'application-bilingual', application }),
+    ...(application &&
+      refreshApplication &&
+      sameCvReviewApplication(refreshApplication, application) && {
+        refreshAfterSave: true,
+      }),
   };
   const saved =
     review?.status === 'reviewed' &&
@@ -244,6 +250,22 @@ export const CvPreparation = ({
               onChange: (event) => setObserveSave(event.target.checked),
             }),
             el('span', { key: 'label' }, t('cvPrepare.observeSave')),
+          ])
+        : null,
+      application && changes.length
+        ? el('label', { key: 'refresh-after-save' }, [
+            el('input', {
+              key: 'checkbox',
+              type: 'checkbox',
+              checked: Boolean(editor.refreshAfterSave),
+              disabled: !editable || !state.ready,
+              'data-cv-prepare-refresh-after-save': true,
+              onChange: (event) =>
+                setRefreshApplication(
+                  event.target.checked ? application : null
+                ),
+            }),
+            el('span', { key: 'label' }, t('cvPrepare.refreshAfterSave')),
           ])
         : null,
       el('div', { key: 'actions', className: 'row' }, [

@@ -279,6 +279,11 @@ export const enVacancy = {
   'cvWatch.loadError':
     'The connection or saved state could not be confirmed. Existing snapshots are retained; reload before starting again.',
   'cvPrepare.observeSave': 'Verify the native Save',
+  'cvPrepare.refreshAfterSave':
+    'Export both CVs and rebuild the review after Save',
+  'cvPrepare.refreshStarting':
+    'Starting the paired export after the verified Save.',
+  'cvPrepare.refreshReceipt': 'Show paired export receipt',
   'cvPrepare.observeExisting': 'Observe Save in open About draft',
   'cvPrepare.observeWorkplace': 'Observe Save in open workplace draft',
   'cvPrepare.observingExisting':

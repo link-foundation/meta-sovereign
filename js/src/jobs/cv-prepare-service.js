@@ -14,7 +14,7 @@ import {
   cvPrepareResult,
   cvPrepareFailure,
   cvPrepareIdentity,
-  cvPreparationActive,
+  cvPrepareStatus,
 } from './cv-prepare-record.js';
 import { saveTechnologyRecord } from './technology-storage.js';
 import { browserName } from '../browser/policy.js';
@@ -94,6 +94,7 @@ export const createCvPrepareService = ({
   openEditor,
   prepare = prepareNativeCvChange,
   observeSave = observeCvPreparationSave,
+  refreshPair,
 }) => {
   const lane = preparationLane(store);
   let stopped = false;
@@ -117,20 +118,7 @@ export const createCvPrepareService = ({
       browserSlot,
       requestId,
     });
-    const { preparation } = answer;
-    if (!preparation) {
-      return answer;
-    }
-    return {
-      preparation:
-        cvPreparationActive(preparation.state) && lane.current !== requestId
-          ? {
-              ...preparation,
-              state: 'interrupted',
-              code: 'jobs-cv-interrupted',
-            }
-          : preparation,
-    };
+    return cvPrepareStatus(answer, lane.current === requestId);
   };
   const start = async (options, observation) => {
     assertRunning(stopped);
@@ -161,13 +149,19 @@ export const createCvPrepareService = ({
         updatedAt: startedAt,
         code: null,
       };
-      const saveState = async ({ state, code = null, ownerSave }) => {
+      const saveState = async ({
+        state,
+        code = null,
+        ownerSave,
+        refreshExport,
+      }) => {
         const next = {
           ...record,
           state,
           code,
           providerSaved: state === 'saved',
           ...(ownerSave && { ownerSave }),
+          ...(refreshExport && { refreshExport }),
           updatedAt: new Date().toISOString(),
         };
         const receipt = cvPrepareResult(next);
@@ -179,6 +173,7 @@ export const createCvPrepareService = ({
       };
       const save = (state, code) => saveState({ state, code });
       lane.current = options.requestId;
+      let editorReleased = false;
       try {
         await save('starting');
         await saveTechnologyRecord(store, {
@@ -273,7 +268,31 @@ export const createCvPrepareService = ({
           },
           separateApplicationEditor ? options : undefined
         );
+        editorReleased = true;
+        if (record.providerSaved && options.refreshExportId) {
+          const signal = observation.controller.signal;
+          const refreshExport = await Promise.resolve()
+            .then(() => {
+              signal.throwIfAborted();
+              return refreshPair(record, signal);
+            })
+            .then(
+              () => ({ state: 'started' }),
+              (error) => ({
+                state: 'failed',
+                code: /^jobs-[a-z\d-]+$/u.test(error?.code ?? '')
+                  ? error.code
+                  : signal.aborted
+                    ? 'jobs-export-cancelled'
+                    : 'jobs-export-unavailable',
+              })
+            );
+          await saveState({ state: 'saved', refreshExport });
+        }
       } catch (error) {
+        if (editorReleased) {
+          throw error;
+        }
         if (record.providerSaved) {
           await save('saved', 'jobs-cv-editor-release');
           return status(options);

@@ -166,6 +166,12 @@ test('technology draft Save verification has mandatory native browser coverage',
     ),
     ['verifyApplicationBilingualDraft']
   );
+  assert.deepEqual(
+    registeredScenarios(
+      registry.filter((name) => name === 'application-bilingual-save-refresh')
+    ),
+    ['verifyApplicationBilingualSaveRefresh']
+  );
 });
 
 test('all résumé preparation scenarios run once within separate browser budgets', () => {

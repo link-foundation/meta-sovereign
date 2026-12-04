@@ -8,8 +8,8 @@ export const APPLICATION_CV_COMMANDS = [
   'cv-review',
   'cv-draft <ru-export-id> <ru-hash> <en-export-id> <en-hash>',
   'cv-approve-draft <review-fingerprint> <change-id>[,<change-id>...]',
-  'cv-prepare <review-fingerprint> <change-id> [record-id]',
-  'cv-observe-existing <review-fingerprint> <change-id> [record-id]',
+  'cv-prepare <review-fingerprint> <change-id> [record-id] [--refresh=<export-id>]',
+  'cv-observe-existing <review-fingerprint> <change-id> [record-id] [--refresh=<export-id>]',
   'cv-status <preparation-id>',
   'cv-stop <preparation-id>',
   'cv-export-pair <preparation-id> [export-id]',
@@ -49,21 +49,27 @@ export const applicationCvControl = (service) => {
   const readReview = (receipt) =>
     service['technology-review-stored']({ browserSlot: receipt.browserSlot });
   const prepare = (
-    [fingerprint, changeId, recordId],
+    [fingerprint, changeId, ...args],
     receipt,
     observeExisting
-  ) =>
-    service['cv-prepare']({
+  ) => {
+    const refresh = args.at(-1)?.startsWith('--refresh=') ? args.pop() : null;
+    if (args.length > 1) {
+      throw jobsFailure('application-command', 'Use a listed CV command.');
+    }
+    return service['cv-prepare']({
       ...applicationScope(receipt),
       requestId: randomUUID(),
       reviewKind: 'application-bilingual',
       fingerprint,
       changeId,
-      recordId,
+      recordId: args[0],
       openEditor: true,
       observeSave: true,
       ...(observeExisting && { observeExisting: true }),
+      ...(refresh && { refreshExportId: refresh.slice('--refresh='.length) }),
     });
+  };
   const preparationStatus = async (requestId, receipt) => {
     const scope = applicationScope(receipt);
     const result = await service['cv-prepare-status']({
@@ -122,10 +128,10 @@ export const applicationCvControl = (service) => {
           selected: selected.split(','),
         }),
     ],
-    'cv-prepare': [2, 3, (args, receipt) => prepare(args, receipt, false)],
+    'cv-prepare': [2, 4, (args, receipt) => prepare(args, receipt, false)],
     'cv-observe-existing': [
       2,
-      3,
+      4,
       (args, receipt) => prepare(args, receipt, true),
     ],
     'cv-status': [

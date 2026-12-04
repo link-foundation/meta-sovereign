@@ -20,7 +20,7 @@ import {
 import { bilingualRefreshAfter } from './cv-watch-record.js';
 import { saveTechnologyRecord } from './technology-storage.js';
 
-const storedReview = async (store, input) => {
+export const storedBilingualCvReview = async (store, input) => {
   const browserSlot = browserName(input.browserSlot ?? 'jobs');
   const row = await store.get(`jobs-cv-technology-review:${browserSlot}`);
   if (!row) {
@@ -106,7 +106,7 @@ export const prepareBilingualReviewRefresh = async (
   { browserSlot, resumes, refreshReview },
   signal
 ) => {
-  const { review } = await storedReview(store, { browserSlot });
+  const { review } = await storedBilingualCvReview(store, { browserSlot });
   if (
     review?.fingerprint !== refreshReview ||
     !review.sources.every(({ identity }) => resumes.includes(identity.hash)) ||
@@ -131,7 +131,7 @@ export const prepareBilingualReviewRefresh = async (
       signal
     );
     const next = await draft({ sources, catalog, observed, signal });
-    const current = await storedReview(store, { browserSlot });
+    const current = await storedBilingualCvReview(store, { browserSlot });
     if (current.review?.fingerprint !== refreshReview) {
       throw technologyFailure('conflict');
     }
@@ -151,7 +151,7 @@ export const createCvTechnologyService = ({
 }) => ({
   'technology-review-stored': (input) =>
     read(async () => {
-      const { review } = await storedReview(store, input);
+      const { review } = await storedBilingualCvReview(store, input);
       const refreshAfter =
         review &&
         (await bilingualRefreshAfter(
@@ -185,7 +185,9 @@ export const createCvTechnologyService = ({
         signal
       );
       if (application) {
-        const { review } = await storedReview(store, { browserSlot });
+        const { review } = await storedBilingualCvReview(store, {
+          browserSlot,
+        });
         if (
           review?.status === 'draft' &&
           sameCvReviewApplication(application, review.application) &&
@@ -210,7 +212,7 @@ export const createCvTechnologyService = ({
   'technology-review-save': (input) =>
     writeApproval(async (signal, evidence) => {
       const browserSlot = browserName(input.browserSlot ?? 'jobs');
-      const { review } = await storedReview(store, { browserSlot });
+      const { review } = await storedBilingualCvReview(store, { browserSlot });
       const catalog = await storedTechnologyCatalog(store);
       const scoped =
         input.applicationExport !== undefined ||

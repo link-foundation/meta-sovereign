@@ -192,7 +192,8 @@ export const createResumeExportControl = ({
     }
     return job;
   };
-  const start = async (input) => {
+  const start = async (input, admissionSignal) => {
+    admissionSignal?.throwIfAborted();
     const requestId = resumeExportRequestId(input.requestId);
     const options = resumeExportOptions(input);
     const pair = options.resumes?.map((hash) => ({
@@ -214,6 +215,7 @@ export const createResumeExportControl = ({
     const application = options.applicationPreparation
       ? await openApplicationEditor.scope(options)
       : null;
+    admissionSignal?.throwIfAborted();
     if (current) {
       throw jobsFailure('busy', 'Another resume export is still owned.');
     }
@@ -253,9 +255,14 @@ export const createResumeExportControl = ({
       const rebuild =
         refreshReview && (await prepareReviewRefresh(options, signal));
       signal.throwIfAborted();
+      admissionSignal?.throwIfAborted();
       await save();
       admitted(resumeExportJob(job));
+      const admissionCancelled = admissionSignal?.aborted;
       try {
+        if (admissionCancelled) {
+          throw jobsFailure('export-cancelled', 'The export was stopped.');
+        }
         await read(
           {
             ...providerOptions,
@@ -292,7 +299,7 @@ export const createResumeExportControl = ({
         }
         job.state = 'completed';
       } catch (error) {
-        job.state = signal.aborted ? 'stopped' : 'failed';
+        job.state = signal.aborted || admissionCancelled ? 'stopped' : 'failed';
         job.code = /^(?:jobs|assignment)-[a-z\d-]+$/u.test(error.code ?? '')
           ? error.code
           : 'jobs-export-unavailable';
@@ -315,7 +322,8 @@ export const createResumeExportControl = ({
   };
   return {
     status,
-    start: (input) => enqueue(() => start(input)),
+    start: (input, admissionSignal) =>
+      enqueue(() => start(input, admissionSignal)),
     approvalScope: async ({ applicationExport, fingerprint, browserSlot }) => {
       const requestId = resumeExportRequestId(applicationExport);
       const id = jobId(requestId);

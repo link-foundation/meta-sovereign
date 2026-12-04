@@ -49,6 +49,7 @@ const applicationReviewOptions = (input) => {
     if (
       input.applicationUrl !== undefined ||
       input.applicationRequestId !== undefined ||
+      input.refreshExportId !== undefined ||
       (input.editorBrowserSlot !== undefined && input.openEditor !== true)
     ) {
       throw cvPrepareFailure('options');
@@ -57,6 +58,7 @@ const applicationReviewOptions = (input) => {
   }
   if (
     input.observeSave !== true ||
+    (!bilingual && input.refreshExportId !== undefined) ||
     (bilingual
       ? input.openEditor !== true
       : !input.changeId?.endsWith(':about'))
@@ -67,6 +69,9 @@ const applicationReviewOptions = (input) => {
     reviewKind: input.reviewKind,
     applicationUrl: assignmentVacancyUrl(input.applicationUrl),
     applicationRequestId: resumeExportRequestId(input.applicationRequestId),
+    ...(input.refreshExportId !== undefined && {
+      refreshExportId: resumeExportRequestId(input.refreshExportId),
+    }),
   };
 };
 export const cvPrepareOptions = (input, { stored = false } = {}) => {
@@ -216,6 +221,24 @@ const confirmedOwnerSave = (raw) => {
   };
 };
 
+const confirmedRefreshExport = (raw, options) => {
+  if (raw.refreshExport === undefined) {
+    return {};
+  }
+  const { state, code } = raw.refreshExport ?? {};
+  if (
+    !options.refreshExportId ||
+    !raw.providerSaved ||
+    !['starting', 'started', 'failed', 'interrupted'].includes(state) ||
+    (state === 'failed'
+      ? !/^jobs-[a-z\d-]+$/u.test(code ?? '')
+      : code !== undefined)
+  ) {
+    throw cvPrepareFailure('state');
+  }
+  return { refreshExport: { state, ...(code && { code }) } };
+};
+
 const preparedResult = (raw, input) => {
   const options = cvPrepareOptions(raw ?? {}, { stored: true });
   if (
@@ -241,6 +264,7 @@ const preparedResult = (raw, input) => {
       'applicationUrl',
       'applicationRequestId',
       'editorBrowserSlot',
+      'refreshExportId',
     ].some((key) => input[key] !== undefined && input[key] !== options[key]) ||
     (input.openEditor !== undefined &&
       input.openEditor !== Boolean(options.openEditor)) ||
@@ -263,6 +287,7 @@ const preparedResult = (raw, input) => {
       code: raw.code,
       providerSaved: raw.providerSaved,
       ...confirmedOwnerSave(raw),
+      ...confirmedRefreshExport(raw, options),
       startedAt: raw.startedAt,
       updatedAt: raw.updatedAt,
     },
@@ -286,4 +311,33 @@ export const cvPrepareReply = (raw, input) => {
     throw cvPrepareFailure('state');
   }
   return cvPrepareResult(raw.preparation, input);
+};
+
+export const cvPrepareStatus = (answer, isRunning) => {
+  const { preparation } = answer;
+  if (!isRunning && cvPreparationActive(preparation?.state)) {
+    return {
+      preparation: {
+        ...preparation,
+        state: 'interrupted',
+        code: 'jobs-cv-interrupted',
+      },
+    };
+  }
+  if (
+    preparation?.providerSaved &&
+    preparation.refreshExportId &&
+    !preparation.refreshExport
+  ) {
+    return {
+      preparation: {
+        ...preparation,
+        refreshExport:
+          preparation.code === 'jobs-cv-editor-release'
+            ? { state: 'failed', code: preparation.code }
+            : { state: isRunning ? 'starting' : 'interrupted' },
+      },
+    };
+  }
+  return answer;
 };

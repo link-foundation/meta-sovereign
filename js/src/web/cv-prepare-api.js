@@ -3,7 +3,7 @@ import {
   cvPrepareResult,
   cvPrepareReply,
   cvPrepareIdentity,
-  cvPreparationActive,
+  cvPrepareStatus,
 } from '../jobs/cv-prepare-record.js';
 import { modelFingerprint } from '../automation/answer-model-context.js';
 
@@ -83,14 +83,6 @@ export const createCvPrepareApi = ({ get, report, local }) => ({
     const row = requestId
       ? await store.get(`jobs-cv-prepare:${requestId}`)
       : null;
-    const answer = cvPrepareResult(row ?? null, input);
-    if (cvPreparationActive(answer.preparation?.state)) {
-      answer.preparation = {
-        ...answer.preparation,
-        state: 'interrupted',
-        code: 'jobs-cv-interrupted',
-      };
-    }
-    return answer;
+    return cvPrepareStatus(cvPrepareResult(row ?? null, input), false);
   },
 });

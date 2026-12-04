@@ -43,15 +43,28 @@ const afterOwnerSave = async (fixture, source) => {
   };
 };
 
-for (const batch of [false, true]) {
+for (const [batch, automaticRefresh] of [
+  [false, false],
+  [true, false],
+  [false, true],
+  [true, true],
+]) {
   test(
-    `a foreground ${batch ? 'paused batch' : 'application'} can prepare, refresh and approve its exact bilingual review`,
+    `a foreground ${batch ? 'paused batch' : 'application'} can prepare, ${automaticRefresh ? 'automatically refresh' : 'refresh'} and approve its exact bilingual review`,
     { timeout: 5000 },
     async (t) => {
       const ownerSave = Promise.withResolvers();
+      let editorRuns = 0;
       const cv = await cvPrepareFixture({
         sourceCv: bilingualApplicationCv,
-        openEditor: ({ run }) => run({}),
+        openEditor: async ({ run }) => {
+          editorRuns++;
+          try {
+            await run({});
+          } finally {
+            editorRuns--;
+          }
+        },
         observeSave: async ({ update, signal }) => {
           await update({ state: 'awaiting-save' });
           const stopped = Promise.withResolvers();
@@ -91,6 +104,7 @@ for (const batch of [false, true]) {
       const reads = [];
       const readResumeExports = async ({ resumes, dedicated }, progress) => {
         assert(dedicated);
+        assert.equal(editorRuns, 0);
         await progress({ total: 2 });
         for (const { identity, cv: source } of cv.review.sources) {
           assert(resumes.includes(identity.hash));
@@ -131,29 +145,46 @@ for (const batch of [false, true]) {
         const approved = last().review.fingerprint;
         yield 'cv-status unrelated';
         assert.equal(last().code, 'jobs-cv-conflict');
-        yield `cv-observe-existing ${approved} en:about`;
+        const stoppedExport = automaticRefresh ? 'stopped-cv-pair' : null;
+        yield `cv-observe-existing ${approved} en:about${stoppedExport ? ` --refresh=${stoppedExport}` : ''}`;
         assert.equal(last().preparation.state, 'awaiting-save');
         assert.equal(last().preparation.observeExisting, true);
         yield `cv-stop ${last().preparation.requestId}`;
         assert.equal(last().preparation.state, 'observation-stopped');
-        yield `cv-prepare ${approved} en:about`;
+        if (stoppedExport) {
+          yield `cv-export-status ${stoppedExport}`;
+          assert.equal(last().code, 'jobs-export-conflict');
+        }
+        const exportId = 'application-cv-pair';
+        yield `cv-prepare ${approved} en:about${automaticRefresh ? ` --refresh=${exportId}` : ''}`;
         const { preparation } = last();
         assert.equal(preparation.state, 'awaiting-save');
+        assert.equal(
+          preparation.refreshExportId,
+          automaticRefresh ? exportId : undefined
+        );
         yield `cv-export-pair ${preparation.requestId}`;
         assert.equal(last().code, 'jobs-export-conflict');
         assert.equal(reads.length, 0);
         ownerSave.resolve();
         for (let attempt = 0; attempt < 20; attempt++) {
           yield `cv-status ${preparation.requestId}`;
-          if (last().preparation.providerSaved) {
+          if (
+            last().preparation.providerSaved &&
+            (!automaticRefresh ||
+              last().preparation.refreshExport?.state === 'started')
+          ) {
             break;
           }
           await delay(20);
         }
         assert(last().preparation.providerSaved);
-        const exportId = 'application-cv-pair';
-        yield `cv-export-pair ${preparation.requestId} ${exportId}`;
-        assert.equal(last().requestId, exportId);
+        if (automaticRefresh) {
+          assert.equal(last().preparation.refreshExport?.state, 'started');
+        } else {
+          yield `cv-export-pair ${preparation.requestId} ${exportId}`;
+          assert.equal(last().requestId, exportId);
+        }
         yield 'cv-export-stop unrelated';
         assert.equal(last().code, 'jobs-export-conflict');
         for (let attempt = 0; attempt < 30; attempt++) {

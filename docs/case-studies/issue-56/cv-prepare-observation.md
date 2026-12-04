@@ -185,3 +185,30 @@ in its own budget. The [previous workflow contract](https://github.com/link-foun
 also expected two observation checks where four were registered. The contract
 now accounts for both existing-editor checks and the separate retry check.
 [Logs and source](data/application-bilingual-repeat.tar.gz) · [SHA-256 manifest](data/application-bilingual-repeat.tar.sha256.json)
+
+## Arm the paired refresh before saving
+
+In an active application or paused batch, open the approved bilingual CV change.
+Select **Export both CVs and rebuild the review after Save** in the preparation panel. For
+the foreground CLI, add `--refresh=<export-id>` to `cv-prepare` or
+`cv-observe-existing`. The selection defaults to off. The paired refresh waits
+for fresh verification of the owner’s native Save and for the dedicated editor
+lease to release. It then exports the original two CVs and prepares a local draft
+with no approved changes selected.
+
+Use the preparation status to check dispatch. In the web panel, open the paired
+export receipt before reviewing the rebuilt draft. In the CLI, use
+`cv-export-status <export-id>` and the same application scope. Reloading can
+recover the receipt without starting a new export. If the editor cannot
+disconnect, the preparation retains the verified Save and reports that the
+scheduled refresh failed.
+
+The foreground tests cover both Lino encodings with a single application and a
+paused batch. The browser check clicks the owned fixture’s native Save, verifies
+one saved snapshot and two paired reads, then reloads and explicitly approves a
+local selection. The fixture records zero application writes.
+
+[Arm the refresh](../../screenshots/issue-56-application-refresh-after-save/refresh-armed.png) ·
+[Open the paired export receipt](../../screenshots/issue-56-application-refresh-after-save/refresh-ready.png) ·
+[Review the rebuilt draft](../../screenshots/issue-56-application-refresh-after-save/refresh-rebuilt.png) ·
+[Verify local approval after reload](../../screenshots/issue-56-application-refresh-after-save/refresh-approved.png)

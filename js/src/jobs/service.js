@@ -26,7 +26,10 @@ import {
   createTechnologyService,
   storedVacancies,
 } from './technology-service.js';
-import { prepareBilingualReviewRefresh } from './cv-technology-service.js';
+import {
+  prepareBilingualReviewRefresh,
+  storedBilingualCvReview,
+} from './cv-technology-service.js';
 import { createCvWatchService } from './cv-watch-service.js';
 import { createCvPublicationService } from './cv-publication-service.js';
 import { createCvPrepareService } from './cv-prepare-service.js';
@@ -166,6 +169,23 @@ const createWorkspaceVacancyService = ({
     run,
     runWithEditor: (operation, options) =>
       run(operation, 'application', options),
+    refreshPair: async (record, signal) => {
+      const { review } = await storedBilingualCvReview(store, record);
+      if (review?.fingerprint !== record.fingerprint) {
+        throw jobsFailure('export-conflict', 'Use the exact bilingual review.');
+      }
+      return exports.start(
+        {
+          requestId: record.refreshExportId,
+          browserSlot: record.browserSlot,
+          applicationPreparation: record.requestId,
+          refreshReview: record.fingerprint,
+          resumes: review.sources.map(({ identity }) => identity.hash),
+          formats: ['html'],
+        },
+        signal
+      );
+    },
     ...cvPrepare,
   });
   const exports = createResumeExportControl({
