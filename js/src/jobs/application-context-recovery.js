@@ -77,6 +77,7 @@ export class ApplicationContextRecovery {
         url: record.url,
         waitUntil: 'domcontentloaded',
         timeout: 30000,
+        signal,
       });
       policy();
       const page = await service.readPage(record.browser, record.url);
@@ -111,6 +112,7 @@ export class ApplicationContextRecovery {
         url: formUrl,
         waitUntil: 'domcontentloaded',
         timeout: 30000,
+        signal,
       });
     }
   }

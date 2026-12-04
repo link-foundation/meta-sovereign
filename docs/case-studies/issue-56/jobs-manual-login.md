@@ -237,3 +237,18 @@ HH_LOGIN_STARTUP_STOP_CHECK=1 xvfb-run -a node experiments/issue-56/job-login-he
 
 [Parent failures and corrected evidence](data/jobs-stop-browser-navigation.tar.gz) ·
 [File hashes](data/jobs-stop-browser-navigation.tar.sha256.json).
+
+## Stop while recovering a questionnaire’s vacancy context
+
+Opening a direct questionnaire saves the actual owner answers before visiting
+the vacancy for missing context. The same workspace signal now reaches both
+the vacancy navigation and the return to the questionnaire. Stop closes the
+browser once and retains the acknowledged draft for explicit recovery.
+
+Two fixtures on `97098c78` hold either navigation and reproduce the missing
+signal. With the signal passed through, neither case enters or submits an
+application. The saved draft retains the owner answer and cover letter.
+All 22 focused checks pass on Node, Deno and Bun.
+
+[Both navigation cases and source evidence](data/application-stop-context-navigation.tar.gz) ·
+[File hashes](data/application-stop-context-navigation.tar.sha256.json).

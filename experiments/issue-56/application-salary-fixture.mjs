@@ -36,7 +36,7 @@ export const salaryApplicationFixture = async (
     const goto = browser.commander.goto;
     browser.commander.goto = async (input) => {
       f.state.contextVisits.push(input.url);
-      await f.onGoto?.(input.url);
+      await f.onGoto?.(input.url, input);
       await goto(input);
       if (input.url === applicationFormUrl && !f.state.directSeeded) {
         f.state.directSeeded = true;

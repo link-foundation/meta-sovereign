@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { setImmediate as nextTurn } from 'node:timers/promises';
 import {
   salaryApplicationFixture,
   refuseApplicationDrafts,
@@ -147,6 +148,50 @@ test(
     assert.equal(f.state.submitted, 0);
   }
 );
+
+for (const leg of ['vacancy', 'return']) {
+  test(
+    `Stop during the ${leg} navigation retains the private application draft`,
+    limits,
+    async (t) => {
+      const f = await salaryApplicationFixture(t);
+      const navigating = Promise.withResolvers();
+      const release = Promise.withResolvers();
+      const navigationCount = leg === 'vacancy' ? 2 : 3;
+      f.onGoto = async (_url, { signal }) => {
+        if (f.state.contextVisits.length === navigationCount) {
+          navigating.resolve(signal);
+          await release.promise;
+          signal?.throwIfAborted();
+        }
+      };
+      const opening = assert.rejects(open(f, { formUrl: applicationFormUrl }), {
+        name: 'AbortError',
+      });
+      const signal = await navigating.promise;
+      const stop = f.service.cancel();
+      try {
+        await nextTurn();
+        assert.equal(signal?.aborted, true);
+        assert.equal(f.state.closed, 0);
+      } finally {
+        release.resolve();
+        await Promise.allSettled([opening, stop]);
+      }
+      await opening;
+      assert.deepEqual(await stop, { stopped: true });
+      assert.equal(f.state.closed, 1);
+      assert.equal(f.state.contextVisits.length, navigationCount);
+      assert.equal(f.state.submitted, 0);
+      const saved = await f.store.get('secret:jobs-application:jobs:123');
+      assert.deepEqual(
+        saved.draft.fields.map(({ value }) => value),
+        ['Actual owner experience', 'Actual owner letter']
+      );
+      assert.deepEqual(saved.attempted, { enter: false, submit: false });
+    }
+  );
+}
 
 test(
   'a missing full vacancy returns to the preserved form and holds sending',
