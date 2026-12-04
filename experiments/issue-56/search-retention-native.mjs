@@ -21,6 +21,9 @@ const html = `<!doctype html><article data-qa="vacancy-serp__vacancy">
 </article>`;
 const vacancyHtml = `<!doctype html><h1 data-qa="vacancy-title">Python engineer</h1>
 <div data-qa="vacancy-description"><p>Fixture description.</p></div>`;
+const resumeHtml = `<!doctype html><div data-qa="resume">
+<a data-qa="resume-card-link-fixture_cv" href="https://hh.ru/resume/fixture_cv">Python engineer</a>
+</div>`;
 const handleFixture = (route) => {
   const url = new URL(route.request().url());
   if (url.origin !== 'https://hh.ru') {
@@ -31,7 +34,9 @@ const handleFixture = (route) => {
       ? html
       : url.pathname === '/vacancy/123'
         ? vacancyHtml
-        : null;
+        : url.pathname === '/applicant/resumes'
+          ? resumeHtml
+          : null;
   return body
     ? route.fulfill({ contentType: 'text/html; charset=utf-8', body })
     : route.abort('blockedbyclient');
@@ -134,6 +139,10 @@ const verify = async () => {
       await verifyFailedRead(service, initial);
       return;
     }
+    if (process.argv.includes('--discovery')) {
+      await verifyDiscovery(service, initial);
+      return;
+    }
     const owner = await openNative(defaultOptions);
     const context = owner.page.context();
     const other = await context.newPage();
@@ -187,6 +196,51 @@ const verify = async () => {
     await service.stop();
     await cleanup();
   }
+};
+
+const verifyDiscovery = async (service, initial) => {
+  const input = {
+    requestId: 'native-retained-discovery',
+    confirm: true,
+    latestResume: true,
+    resumeLanguage: 'any',
+    headless: true,
+    keepBrowserOpen: true,
+    browserIdleTimeout: 1,
+    salaryLadder: false,
+    durationMs: 120000,
+  };
+  await service['discovery-start'](input);
+  await service['discovery-drain'](input);
+  const { discovery } = await service['discovery-status'](input);
+  assert.equal(discovery.phase, 'completed', discovery.code);
+  assert.equal(discovery.options.search.resume, 'fixture_cv');
+  assert.equal(discovery.options.browserIdleTimeout, 1);
+  assert.equal(discovery.entries[0].card.title, 'Python engineer');
+  assert.equal(discovery.entries.length, 1);
+  const retained = await readMetadata();
+  assert.equal(retained.targetId, initial.targetId);
+  assert.equal(retained.pid, initial.pid);
+  assert.equal(records.length, 4);
+  assert(
+    records.every(
+      (record) => record.target === initial.targetId && record.detached
+    )
+  );
+  assert.equal((await service.stored()).entries.length, 1);
+  await service['discovery-start'](input);
+  assert.equal(records.length, 4);
+  console.log(
+    JSON.stringify({
+      resumeSelected: true,
+      descriptionsSaved: 1,
+      retainedSteps: records.length,
+      sameProcess: true,
+      sameTarget: true,
+      replayOpenedBrowser: false,
+      providerRequests: 0,
+    })
+  );
 };
 
 const verifyFailedRead = async (service, initial) => {

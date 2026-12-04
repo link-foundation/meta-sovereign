@@ -124,8 +124,9 @@ export const createVacancyCommands = ({
                         ])
                       ),
                       salary: typedFlag(args, 'salary', 'number'),
-                      ...(['search', 'collect'].includes(operation) &&
-                        readBrowserSettings(args)),
+                      ...(['search', 'collect', 'discovery-start'].includes(
+                        operation
+                      ) && readBrowserSettings(args)),
                       ...(await discoveryCommandSettings(
                         operation,
                         args,

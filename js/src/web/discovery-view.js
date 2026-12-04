@@ -200,6 +200,20 @@ const DiscoveryReceipt = ({ job, t }) =>
     },
     [
       el('p', { key: 'phase' }, t(`discovery.phase.${job.phase}`)),
+      job.options.keepBrowserOpen
+        ? el(
+            'p',
+            {
+              key: 'browser',
+              className: 'meta',
+              'data-discovery-browser-retention': true,
+            },
+            t('discovery.browserRetention', {
+              slot: job.options.browserSlot,
+              minutes: job.options.browserIdleTimeout,
+            })
+          )
+        : null,
       el(
         'p',
         {
@@ -303,6 +317,7 @@ const DiscoveryReceipt = ({ job, t }) =>
 const discoveryStartDisabled = (state, frozen, valid, latestResume) =>
   frozen ||
   !valid ||
+  state.discoveryRetentionValid === false ||
   !state.discovery.known ||
   Boolean(state.busy) ||
   !(latestResume ? state.validLatestResumeSearch : state.valid) ||

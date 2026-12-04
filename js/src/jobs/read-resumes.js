@@ -112,8 +112,13 @@ export const createResumeListReader =
       platform: 'hh',
       slot: options.browserSlot,
       useCase: 'jobs',
-      browserOptions:
-        options.headless === undefined ? {} : { headless: options.headless },
+      browserOptions: {
+        ...(options.headless === undefined
+          ? {}
+          : { headless: options.headless }),
+        ...(options.retention && { retention: options.retention }),
+      },
+      release: options.release,
       kind: 'resumes',
       url: HH_RESUMES_URL,
       read: readResumeListDocument,

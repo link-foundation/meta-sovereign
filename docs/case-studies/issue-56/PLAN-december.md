@@ -221,5 +221,6 @@ checks still enforce the same limit and verify the required documents.
 
 - [x] Reproduce the missing retained receipt at the parent revision.
 - [x] Verify typed CLI and Lino requests, the CV settings, guarded tab reuse and watchdog expiry. [Evidence](search-browser-retention.md)
+- [x] Keep the opted-in browser across finite discovery and recover the same receipt without reopening it. [Evidence](search-browser-retention.md#retain-one-browser-across-discovery-reads)
 - [x] Verify reuse across live collection and forced refresh, and report when collection came from the cache. [Evidence](search-browser-retention.md#reuse-the-browser-for-explicit-vacancy-collection)
 - [ ] Integrate the remaining HeadHunter workflows and verify with an authenticated account.

@@ -3,6 +3,7 @@ import path from 'node:path';
 import { acquireStoreLock } from '../storage/store-lock.js';
 import { assignmentVacancyUrl } from '../assignments/validation.js';
 import { jobsFailure } from './options.js';
+import { HH_RESUMES_URL } from './resume-list.js';
 import { hhSearchBase } from './search-url.js';
 
 export const hasRetainedBrowser = (profileDir) =>
@@ -66,7 +67,7 @@ const hasOwnerDialog = () =>
 
 const canReplaceReadPage = async (page) => {
   const url = page.url();
-  if (!isSearchPage(url) && !isVacancyPage(url)) {
+  if (!isSearchPage(url) && !isVacancyPage(url) && url !== HH_RESUMES_URL) {
     return false;
   }
   try {
@@ -119,7 +120,7 @@ const checkTabs = async (session, retention, signal) => {
   if (!available) {
     throw jobsFailure(
       'browser-in-use',
-      'Finish any active form or verification and return to a HeadHunter vacancy or search page, or choose another slot.'
+      'Finish any active form or verification and return to a HeadHunter vacancy, search or résumé list, or choose another slot.'
     );
   }
   if (retention?.singleTab) {

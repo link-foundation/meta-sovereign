@@ -15,6 +15,7 @@ import {
 } from '../src/web/vacancy-search-input.js';
 import { createVacancyApi } from '../src/web/vacancy-api.js';
 import { withRoutes, wirePost } from './helpers/vacancy-routes.mjs';
+import { resumeListFixture } from '../../experiments/issue-56/resume-list-fixture.mjs';
 import {
   fakeVacancySession,
   gate,
@@ -52,6 +53,16 @@ const vacancyDocument = () => ({
   ...vacancySnapshotFixture(),
   challenge: false,
 });
+const discoveryDocument = (destination) => {
+  const { pathname } = new URL(destination);
+  if (pathname === '/applicant/resumes') {
+    return resumeListFixture();
+  }
+  if (pathname === '/vacancy/123') {
+    return vacancyDocument();
+  }
+  return searchFixture(destination);
+};
 
 test('foreground CLI retention is opt-in and accepts a typed idle limit', async (t) => {
   const calls = [];
@@ -117,6 +128,37 @@ test('collection CLI only reports a retained browser after a live read', async (
     ['retained', 'cache-only']
   );
   assert.deepEqual(calls, [{ persistent: true, idleMs: 420000 }, 'detach']);
+});
+
+test('discovery CLI keeps its typed browser settings through the completed run', async (t) => {
+  const calls = [];
+  const output = [];
+  const storeDir = await tempDir(t);
+  const commands = createVacancyCommands({
+    openStore: async () => createMemoryStore(),
+    openSession: opener(calls, discoveryDocument),
+  });
+  assert.equal(
+    await commands['vacancies-discovery-start'](
+      parseArgs([
+        `--store=${storeDir}`,
+        '--request-id=retained-cli-discovery',
+        '--latest-resume',
+        '--resume-language=any',
+        '--no-salary-ladder',
+        '--keep-browser-open',
+        '--browser-idle-timeout=7',
+        '--no-single-tab',
+      ]),
+      (value) => output.push(decodeWire(value))
+    ),
+    0
+  );
+  const { discovery } = output.at(-1);
+  assert.equal(discovery.phase, 'completed');
+  assert.equal(discovery.options.browserIdleTimeout, 7);
+  assert.equal(discovery.options.singleTab, false);
+  assert.equal(calls.filter((event) => event === 'detach').length, 3);
 });
 
 for (const media of [LINO_TEXT, LINO_BINARY]) {
@@ -189,6 +231,61 @@ for (const media of [LINO_TEXT, LINO_BINARY]) {
           storeDir,
           readVacancy: undefined,
           openSession: opener(calls, vacancyDocument),
+        },
+      }
+    );
+  });
+
+  test(`discovery freezes the requested retained browser through ${media}`, async (t) => {
+    const calls = [];
+    const storeDir = await tempDir(t);
+    await withRoutes(
+      async (base, _requests, { context }) => {
+        const request = {
+          ...keep,
+          confirm: true,
+          latestResume: true,
+          resumeLanguage: 'any',
+          requestId: 'retained-discovery',
+          salaryLadder: false,
+        };
+        const started = await wirePost(base, 'discovery-start', request, media);
+        assert.equal(started.status, 200);
+        await context.vacancies['discovery-drain'](request);
+        const repeated = await wirePost(
+          base,
+          'discovery-start',
+          request,
+          media
+        );
+        assert.equal(repeated.value.discovery.phase, 'completed');
+        assert.equal(repeated.value.discovery.entries.length, 1);
+        assert.equal(repeated.value.discovery.options.keepBrowserOpen, true);
+        assert.equal(repeated.value.discovery.options.browserIdleTimeout, 7);
+        assert.equal(repeated.value.discovery.options.singleTab, false);
+        assert.equal(calls.length, 6);
+        for (let index = 0; index < calls.length; index += 2) {
+          assert.deepEqual(calls[index], { persistent: true, idleMs: 420000 });
+          assert.equal(calls[index + 1], 'detach');
+        }
+        const changed = await wirePost(
+          base,
+          'discovery-start',
+          {
+            ...request,
+            browserIdleTimeout: 8,
+          },
+          media
+        );
+        assert.equal(changed.value.code, 'jobs-discovery-conflict');
+      },
+      {
+        service: {
+          storeDir,
+          readResumes: undefined,
+          readSearch: undefined,
+          readVacancy: undefined,
+          openSession: opener(calls, discoveryDocument),
         },
       }
     );

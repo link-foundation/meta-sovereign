@@ -27,6 +27,8 @@ export const ruDiscovery = {
     'Сохранённый поиск: {query} · Резюме: {resume} · До {pages} страниц / {maximum} вакансий',
   'discovery.useBatch': 'Использовать завершённый поиск в пакете',
   'discovery.batchSource': 'Источник вакансий {requestId}',
+  'discovery.browserRetention':
+    'Для слота {slot} запрошено сохранение браузера с тайм-аутом бездействия {minutes} мин.',
   'discovery.phase.running': 'Идёт сбор вакансий',
   'discovery.phase.completed': 'Сбор завершён в заданных пределах',
   'discovery.phase.stopped':

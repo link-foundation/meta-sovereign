@@ -1,4 +1,9 @@
-import { hhSearchUrl, jobsBrowserOptions, jobsFailure } from './options.js';
+import {
+  hhSearchUrl,
+  jobsBrowserOptions,
+  jobsFailure,
+  jobsSearchBrowserOptions,
+} from './options.js';
 import { resumeExportRequestId } from './resume-export-options.js';
 import { resumeChoiceOptions } from './resume-list.js';
 import { validateVacancySearch } from './search-result.js';
@@ -32,6 +37,7 @@ export const discoveryKey = (input) => {
 };
 export const discoveryOptions = (input, resolved = false) => {
   const key = discoveryKey(input);
+  const { retention, ...browser } = jobsSearchBrowserOptions(input);
   const search = frozenSearch(input.search ?? input);
   if (
     (input.latestResume !== undefined &&
@@ -65,7 +71,12 @@ export const discoveryOptions = (input, resolved = false) => {
   });
   return {
     ...key,
-    ...jobsBrowserOptions(input),
+    ...browser,
+    ...(retention && {
+      keepBrowserOpen: true,
+      browserIdleTimeout: retention.idleMs / 60000,
+      singleTab: retention.singleTab,
+    }),
     search,
     ...(input.latestResume ? { latestResume: true } : {}),
     // Keep the original default request shape so older receipts can replay.

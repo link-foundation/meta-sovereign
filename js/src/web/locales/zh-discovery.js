@@ -25,6 +25,8 @@ export const zhDiscovery = {
     '已保存搜索：{query} · 简历：{resume} · 最多 {pages} 页 / {maximum} 个职位',
   'discovery.useBatch': '在批次中使用已完成的搜索',
   'discovery.batchSource': '搜索来源 {requestId}',
+  'discovery.browserRetention':
+    '已请求保留槽位 {slot} 的浏览器，空闲超时为 {minutes} 分钟。',
   'discovery.phase.running': '正在发现职位',
   'discovery.phase.completed': '已在设定范围内完成',
   'discovery.phase.stopped': '发现已停止；保留已确认的结果',

@@ -105,8 +105,24 @@ against the intercepted fixture. A failed vacancy navigation leaves the
 unrelated draft intact, preserves the process and target and adds no saved
 vacancy. No provider request was sent.
 
+### Retain one browser across discovery reads
+
+The CLI, Lino and the CV workspace accept the same opt-in for finite
+discovery. A run saves the requested timeout and tab preference with its
+other limits. The receipt reports that choice. Replaying a completed request
+opens no browser, and changing the timeout requires a new request ID.
+
+Run `node experiments/issue-56/search-retention-native.mjs --discovery`.
+Starting from a retained search, the isolated Chromium fixture reads the
+latest résumé, runs discovery search and collects one vacancy description.
+All four live operations detach from the same process and tab. Replay
+performs no additional browser operation. No provider request was sent.
+
+[Before discovery retention](data/discovery-retention-before.png) ·
+[After discovery retention](data/discovery-retention-after.png)
+
 ## Open verification
 
-Discovery, applications and manual login still need their own retention
-controls and lifecycle verification. These tests use fixture pages.
-Authenticated HeadHunter behavior and HH01 as a whole remain unverified.
+Applications and manual login still need their own retention controls and
+lifecycle verification. Authenticated HeadHunter behavior and HH01 as a
+whole remain unverified.

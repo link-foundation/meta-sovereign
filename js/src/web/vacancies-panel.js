@@ -190,7 +190,11 @@ export const useVacancies = (api, workplaceSelection) => {
       setBusy('');
     }
   };
-  const discovery = useVacancyDiscovery({ api, values });
+  const discovery = useVacancyDiscovery({
+    api,
+    values,
+    retentionSupported: capabilities?.discoveryBrowserRetention === true,
+  });
   const application = useApplication({
     api,
     values,
@@ -342,6 +346,9 @@ export const useVacancies = (api, workplaceSelection) => {
       capabilities?.collect === true &&
       (capabilities?.collectionBrowserRetention !== true ||
         validRetention(values)),
+    discoveryRetentionValid:
+      capabilities?.discoveryBrowserRetention !== true ||
+      validRetention(values),
     search,
     collect,
     resumeLists,

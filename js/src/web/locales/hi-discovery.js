@@ -27,6 +27,8 @@ export const hiDiscovery = {
     'सहेजी खोज: {query} · रेज़्यूमे: {resume} · अधिकतम {pages} पृष्ठ / {maximum} रिक्तियाँ',
   'discovery.useBatch': 'पूरी हुई खोज को बैच में इस्तेमाल करें',
   'discovery.batchSource': 'खोज स्रोत {requestId}',
+  'discovery.browserRetention':
+    'स्लॉट {slot} का ब्राउज़र {minutes} मिनट तक निष्क्रिय रहने पर बंद करने का अनुरोध किया गया है।',
   'discovery.phase.running': 'खोज चल रही है',
   'discovery.phase.completed': 'खोज तय सीमा के भीतर पूरी हुई',
   'discovery.phase.stopped': 'खोज रुकी; पुष्ट नतीजे सुरक्षित हैं',

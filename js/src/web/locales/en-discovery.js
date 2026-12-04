@@ -27,6 +27,8 @@ export const enDiscovery = {
     'Saved search: {query} · Resume: {resume} · Up to {pages} pages / {maximum} vacancies',
   'discovery.useBatch': 'Use completed discovery in batch',
   'discovery.batchSource': 'Discovery source {requestId}',
+  'discovery.browserRetention':
+    'Browser retention requested for slot {slot} with a {minutes} min idle timeout.',
   'discovery.phase.running': 'Discovery is running',
   'discovery.phase.completed': 'Discovery finished within its limits',
   'discovery.phase.stopped': 'Discovery stopped; acknowledged results retained',

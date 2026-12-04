@@ -1,6 +1,12 @@
 import { saveAcknowledgedRecord } from '../storage/acknowledged-record.js';
 import { acknowledgedRead, acknowledgedWrite } from './acknowledged-store.js';
-import { hhSearchUrl, jobsBrowserOptions, jobsFailure } from './options.js';
+import {
+  hhSearchUrl,
+  jobsBrowserOptions,
+  jobsFailure,
+  jobsSearchBrowserOptions,
+} from './options.js';
+import { retainJobReadBrowser } from './browser-slot-owner.js';
 import { ownedVacancySnapshot } from '../assignments/vacancy.js';
 import { clearRunVacancies } from '../assignments/vacancy-run-context.js';
 import { storedVacancyChoices } from './vacancy-choice-service.js';
@@ -190,7 +196,7 @@ class VacancyDiscovery {
           url: card.url,
           refresh: options.refresh,
           signal,
-          browserOptions: options,
+          browserOptions: { ...options, ...owned.browser },
           owner: this,
         })
       );
@@ -269,6 +275,7 @@ class VacancyDiscovery {
       const result = confirmedVacancySearch(
         await this.readSearch(hhSearchUrl(search), {
           ...options,
+          ...owned.browser,
           signal,
           discoveryBudgetMs: Math.max(
             1,
@@ -316,6 +323,7 @@ class VacancyDiscovery {
     const began = this.now();
     const { options, resumeChoice } = await this.resolveSearch(
       owned.options,
+      owned.browser,
       signal
     );
     const ladder = freshSalaryLadder(options, began);
@@ -366,7 +374,7 @@ class VacancyDiscovery {
       });
     }
   }
-  async resolveSearch(options, signal) {
+  async resolveSearch(options, browser, signal) {
     if (!options.latestResume) {
       return { options };
     }
@@ -375,10 +383,9 @@ class VacancyDiscovery {
       globalThis.AbortSignal.timeout(options.durationMs),
     ]);
     lookupSignal.throwIfAborted();
-    const { browserSlot, headless } = options;
+    const { browserSlot } = options;
     const raw = await this.readResumes({
-      browserSlot,
-      headless,
+      ...browser,
       signal: lookupSignal,
     });
     lookupSignal.throwIfAborted();
@@ -453,9 +460,16 @@ class VacancyDiscovery {
       throw jobsFailure('busy', 'Another discovery is still owned.');
     }
     const admission = Promise.withResolvers();
+    const browser = jobsSearchBrowserOptions(options);
     const owned = {
       key: options,
       options,
+      browser: {
+        ...browser,
+        ...(browser.retention && {
+          release: retainJobReadBrowser(browser.browserSlot, browser.retention),
+        }),
+      },
       record: null,
       controller: new AbortController(),
     };

@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { discoveryOptions } from '../jobs/discovery-data.js';
 import { useWorkspaceJob } from './workspace-job-state.js';
-import { vacancySearchInput } from './vacancy-search-input.js';
+import {
+  vacancyReadRetention,
+  vacancySearchInput,
+} from './vacancy-search-input.js';
 
 export const vacancyDiscoveryDefaults = Object.freeze({
   maxPages: 10,
@@ -13,7 +16,7 @@ export const vacancyDiscoveryDefaults = Object.freeze({
   salaryLadder: true,
 });
 
-export const useVacancyDiscovery = ({ api, values }) => {
+export const useVacancyDiscovery = ({ api, values, retentionSupported }) => {
   const [bounds, setBounds] = useState(vacancyDiscoveryDefaults);
   const state = useWorkspaceJob({
     api,
@@ -34,6 +37,7 @@ export const useVacancyDiscovery = ({ api, values }) => {
           0
         ),
         ...bounds,
+        ...vacancyReadRetention(values, retentionSupported),
         requestId: globalThis.crypto.randomUUID(),
         confirm: true,
       }),
