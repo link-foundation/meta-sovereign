@@ -212,6 +212,10 @@ export const enVacancy = {
     'Both fresh exports are ready. Build a new review to continue.',
   'cvTechnology.refreshPair': 'Export both selected CVs',
   'cvTechnology.replan': 'Update draft from saved vacancy evidence',
+  'cvTechnology.evidence.stale':
+    'Saved vacancy evidence or the catalog changed. Update the draft before approving it.',
+  'cvTechnology.evidence.superseded':
+    'This draft changed in another session. Reload the saved review.',
   'cvTechnology.refreshRebuild': 'Export both and rebuild review',
   'cvTechnology.refreshRebuilt': 'A new draft review is ready.',
   'cvTechnology.refreshFailed':

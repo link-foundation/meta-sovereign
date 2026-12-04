@@ -256,6 +256,17 @@ for (const [type, inBatch] of [
             opened.requestId
           );
           const fingerprint = job.value.reviewRefresh.fingerprint;
+          const checkEvidence = (fingerprint, browserSlot = 'jobs') =>
+            api.vacancyCvTechnologyReviewEvidence({ browserSlot, fingerprint });
+          assert.equal(await checkEvidence(fingerprint), 'current');
+          await assert.rejects(
+            resumeCvPrompt(`cv-evidence other-export ${fingerprint}`, opened),
+            { code: 'jobs-export-conflict' }
+          );
+          assert.equal(
+            await checkEvidence(fingerprint, 'another-slot'),
+            'superseded'
+          );
           const selected = ['ru:about'];
           const originalScope = {
             fingerprint,
@@ -280,6 +291,14 @@ for (const [type, inBatch] of [
             ...archive,
             skills: [...archive.skills, 'Git'],
           });
+          assert.equal(await checkEvidence(fingerprint), 'stale');
+          assert.deepEqual(
+            await resumeCvPrompt(
+              `cv-evidence ${job.value.requestId} ${fingerprint}`,
+              opened
+            ),
+            { fingerprint, state: 'stale' }
+          );
           const stale = await wirePost(
             base,
             'technology-review-save',
@@ -307,6 +326,18 @@ for (const [type, inBatch] of [
           });
           assert.equal(replan.review.status, 'draft');
           assert.notEqual(replan.review.fingerprint, fingerprint);
+          assert.equal(await checkEvidence(fingerprint), 'superseded');
+          assert.equal(
+            await checkEvidence(replan.review.fingerprint),
+            'current'
+          );
+          assert.deepEqual(
+            await resumeCvPrompt(
+              `cv-evidence ${job.value.requestId} ${replan.review.fingerprint}`,
+              opened
+            ),
+            { fingerprint: replan.review.fingerprint, state: 'current' }
+          );
           assert.deepEqual(replan.review.selected, []);
           assert.deepEqual(replan.review.sources, unchanged.review.sources);
           assert(

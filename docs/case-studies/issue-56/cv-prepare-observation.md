@@ -240,3 +240,28 @@ explicit local approval after reload.
 [Earlier stale approval](../../screenshots/issue-56-application-paired-replan/refresh-before.png) ·
 [Stale draft after refusal](../../screenshots/issue-56-application-paired-replan/refresh-stale.png) ·
 [Updated draft after reload](../../screenshots/issue-56-application-paired-replan/refresh-replanned.png)
+
+## Notice changed vacancy evidence before approval
+
+With a paired draft open, select an intended change and add a new canonical
+spelling to the saved vacancy archive. The earlier browser kept Approve
+enabled until the owner clicked and the server refused it. The paired draft
+now checks saved evidence when the view is visible, repeats every 30 seconds,
+and checks again when the tab becomes visible. When evidence changes, the view
+keeps the existing selection visible and holds approval until the owner
+chooses **Update draft from saved vacancy evidence**. If the stored draft was
+replaced, the owner can reload it.
+
+The foreground command `cv-evidence <export-id> <review-fingerprint>` returns
+the exact fingerprint and `current`, `stale` or `superseded`. The evidence check
+reads the saved catalog and vacancy archive. It makes no provider request.
+Approval still validates the current evidence and exact exports at commit time.
+
+The owned fixture passed in Chromium, WebKit and independent Playwright MCP
+at 390 px. Each verified one owner Save, one readback, two paired exports,
+explicit approval after reload and zero application writes. The independent
+browser logged a missing fixture favicon.
+
+[Earlier enabled Approve](../../screenshots/issue-56-application-paired-evidence/refresh-before.png) ·
+[Evidence warning before approval](../../screenshots/issue-56-application-paired-evidence/refresh-stale.png) ·
+[Updated draft after reload](../../screenshots/issue-56-application-paired-evidence/refresh-replanned.png)

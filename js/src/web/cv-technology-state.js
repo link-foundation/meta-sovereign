@@ -60,6 +60,7 @@ export const useCvTechnologyReview = ({
     choices,
     selected,
     loadError,
+    checkEvidence: api.vacancyCvTechnologyReviewEvidence,
     choose: (language, value) =>
       setChoices((old) => ({ ...old, [language]: value })),
     select: (id, checked) =>

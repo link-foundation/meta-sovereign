@@ -180,6 +180,32 @@ export const createCvTechnologyService = ({
         ));
       return { review, ...(refreshAfter && { refreshAfter }) };
     }),
+  'technology-review-evidence': (input, paired) =>
+    read(async () => {
+      const { fingerprint } = input;
+      if (
+        typeof fingerprint !== 'string' ||
+        !/^[a-f0-9]{64}$/u.test(fingerprint)
+      ) {
+        throw technologyFailure('conflict');
+      }
+      const { review } = await storedBilingualCvReview(store, input);
+      if (
+        review?.status !== 'draft' ||
+        review.fingerprint !== fingerprint ||
+        (paired && !belongsToPairedExport(review, paired))
+      ) {
+        return { fingerprint, state: 'superseded' };
+      }
+      const catalog = await storedTechnologyCatalog(store);
+      const unchanged =
+        catalog.revision === review.catalog.revision &&
+        sameSpellings(
+          await readObservedSpellings(catalog, readVacancies),
+          review.observed
+        );
+      return { fingerprint, state: unchanged ? 'current' : 'stale' };
+    }),
   'technology-review': (input) =>
     write(async (signal, evidence) => {
       const browserSlot = browserName(input.browserSlot ?? 'jobs');

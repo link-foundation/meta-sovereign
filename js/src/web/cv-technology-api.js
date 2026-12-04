@@ -41,6 +41,19 @@ export const createCvTechnologyApi = ({ get, report, local }) => ({
       }),
       input
     ),
+  vacancyCvTechnologyReviewEvidence: async ({ browserSlot, fingerprint }) => {
+    const query = new URLSearchParams({ browserSlot, fingerprint });
+    const result = await get(
+      `/api/vacancies/technology-review-evidence?${query}`
+    );
+    if (
+      result?.fingerprint !== fingerprint ||
+      !['current', 'stale', 'superseded'].includes(result.state)
+    ) {
+      throw new Error('jobs-technology-unconfirmed');
+    }
+    return result.state;
+  },
   vacancyCvTechnologyReviewStored: async ({ browserSlot }) => {
     const value = await get(
       `/api/vacancies/technology-review-stored?${new URLSearchParams({ browserSlot })}`

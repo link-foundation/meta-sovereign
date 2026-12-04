@@ -75,6 +75,7 @@ const replyVacancy = (res, result, file, operation) => {
   if (
     ['login-attention', 'application-attention'].includes(operation) ||
     operation === 'application-alias-review' ||
+    operation === 'technology-review-evidence' ||
     operation.startsWith('cv-workplace-')
   ) {
     res.setHeader('cache-control', 'no-store');
@@ -108,6 +109,7 @@ export const handleVacancyRoutes = async (store, req, res, path, ctx) => {
       'technology-catalog',
       'technology-analysis-stored',
       'technology-review-stored',
+      'technology-review-evidence',
       'cv-workplace-plan-stored',
       'cv-workplace-source',
       'cv-watch-status',

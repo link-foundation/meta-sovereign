@@ -9,6 +9,59 @@ const el = React.createElement;
 const exportKey = ({ exportId, hash }) => `${exportId}:${hash}`;
 const languageChoices = ['ru', 'en'];
 
+const usePairedEvidence = (check, browserSlot, fingerprint) => {
+  const [result, setResult] = React.useState(null);
+  React.useEffect(() => {
+    if (!check || !fingerprint) {
+      return;
+    }
+    const document = globalThis.document;
+    let active = true;
+    let pending = false;
+    let done = false;
+    let timer;
+    setResult(null);
+    const poll = async () => {
+      if (!active || pending || done || document.visibilityState === 'hidden') {
+        return;
+      }
+      globalThis.clearTimeout(timer);
+      pending = true;
+      try {
+        const state = await check({ browserSlot, fingerprint });
+        if (active) {
+          done = state !== 'current';
+          setResult((previous) =>
+            previous?.state === state &&
+            previous.browserSlot === browserSlot &&
+            previous.fingerprint === fingerprint
+              ? previous
+              : { browserSlot, fingerprint, state }
+          );
+        }
+      } catch {
+        // The server still rechecks evidence at approval. Retry only the read.
+      } finally {
+        pending = false;
+        if (active && !done) {
+          timer = globalThis.setTimeout(poll, 30_000);
+        }
+      }
+    };
+    void poll();
+    document.addEventListener('visibilitychange', poll);
+    return () => {
+      active = false;
+      globalThis.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', poll);
+    };
+  }, [check, browserSlot, fingerprint]);
+  return result?.browserSlot === browserSlot &&
+    result?.fingerprint === fingerprint
+    ? result.state
+    : null;
+};
+
 const selectableExports = ({ cvTechnology: review, resumeExports, values }) => {
   const refreshAfter = Date.parse(review.refreshAfter);
   const needsRefresh = Boolean(review.refreshAfter);
@@ -101,6 +154,12 @@ export const CvTechnologyReview = ({ state, t }) => {
     review.review?.status === 'draft'
       ? exportJob.requestId
       : undefined;
+  const evidence = usePairedEvidence(
+    review.checkEvidence,
+    state.values.browserSlot,
+    applicationExport && !needsRefresh ? review.review.fingerprint : undefined
+  );
+  const heldByEvidence = evidence !== null && evidence !== 'current';
   const exporting = state.resumeExports?.job?.state === 'running';
   const reviewer = review.review?.application;
   const approvalScope = reviewer
@@ -131,11 +190,23 @@ export const CvTechnologyReview = ({ state, t }) => {
     {
       className: 'col',
       'data-cv-technology-review': true,
+      'data-cv-technology-evidence': evidence,
       'aria-label': t('cvTechnology.title'),
     },
     [
       el('h3', { key: 'title' }, t('cvTechnology.title')),
       el('p', { key: 'hint', className: 'meta' }, t('cvTechnology.hint')),
+      heldByEvidence
+        ? el(
+            'p',
+            {
+              key: 'evidence-status',
+              role: 'status',
+              'data-cv-technology-evidence-notice': evidence,
+            },
+            t(`cvTechnology.evidence.${evidence}`)
+          )
+        : null,
       needsRefresh
         ? el(
             'p',
@@ -151,7 +222,7 @@ export const CvTechnologyReview = ({ state, t }) => {
             )
           )
         : null,
-      showRefreshResult
+      showRefreshResult && !heldByEvidence
         ? el(
             'p',
             {
@@ -257,7 +328,7 @@ export const CvTechnologyReview = ({ state, t }) => {
               {
                 key: 'replan',
                 type: 'button',
-                disabled: state.technology.dirty,
+                disabled: state.technology.dirty || evidence === 'superseded',
                 onClick: () => review.replan(applicationExport),
                 'data-cv-technology-action': 'replan',
               },
@@ -285,7 +356,7 @@ export const CvTechnologyReview = ({ state, t }) => {
           {
             key: 'reload',
             type: 'button',
-            disabled: !idle,
+            disabled: !idle && evidence !== 'superseded',
             onClick: review.reload,
             'data-cv-technology-action': 'reload',
           },
@@ -304,6 +375,7 @@ export const CvTechnologyReview = ({ state, t }) => {
             idle:
               ((idle && !reviewer) || Boolean(approvalScope)) &&
               !needsRefresh &&
+              !heldByEvidence &&
               !state.technology.dirty,
             t,
           })

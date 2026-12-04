@@ -2451,3 +2451,10 @@ Native profile persistence follow-up:
 - [x] Reproduce the disabled controls and the `jobs-busy` Lino response.
 - [x] Bind the draft and its local approval to the original application and verified pair. Verify CLI, both Lino encodings, Chromium, WebKit and phone-width Playwright MCP. [Case study and evidence](cv-prepare-observation.md#start-the-bilingual-review-during-the-application)
 - [ ] Check the exact hosted revision and continue scheduling, per-field replanning and authenticated HeadHunter acceptance.
+
+### Track changes to an open paired CV draft (HH19)
+
+- [x] Reproduce the enabled Approve control with changed vacancy evidence and the unavailable read-only status command.
+- [x] Check the stored catalog and canonical vacancy spellings by draft fingerprint. Hold approval when the paired view learns that evidence changed or the draft was replaced, and keep the owner's selection visible until an explicit update.
+- [x] Verify foreground CLI and both Lino encodings, Chromium, WebKit and independent phone-width Playwright MCP. [Case study](cv-prepare-observation.md#notice-changed-vacancy-evidence-before-approval)
+- [ ] Verify the exact hosted revision, authenticated behavior and durable pending edits.

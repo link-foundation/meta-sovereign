@@ -100,27 +100,66 @@ const rebuildDraft = async (
   return true;
 };
 
-const replanWithNewVacancy = async (fixture, review, capture, before) => {
+const replanWithNewVacancy = async (
+  fixture,
+  review,
+  capture,
+  before,
+  evidenceBefore
+) => {
   const { page, store } = fixture;
   const storedReview = () => store.get('jobs-cv-technology-review:jobs');
   const { review: stale } = await storedReview();
+  const select = review.locator('[data-cv-technology-select="ru:about"]');
+  await select.check();
+  const save = review.locator('[data-cv-technology-action="save"]');
+  const evidence = review.locator(
+    '[data-cv-technology-evidence-notice="stale"]'
+  );
+  const recheck = async () => {
+    await page.bringToFront();
+    await page.evaluate(() => {
+      globalThis.document.dispatchEvent(
+        new globalThis.Event('visibilitychange')
+      );
+    });
+  };
+  if (!before && !evidenceBefore) {
+    await recheck();
+    await review
+      .and(page.locator('[data-cv-technology-evidence="current"]'))
+      .waitFor();
+  }
   const vacancy = (await vacancyCacheRows(store)).find(({ url }) =>
     url.endsWith('/124')
   );
   assert(vacancy);
   await store.put({ ...vacancy, skills: [...vacancy.skills, 'Git'] });
-  const select = review.locator('[data-cv-technology-select="ru:about"]');
-  await select.check();
-  const save = review.locator('[data-cv-technology-action="save"]');
-  const refused = page.waitForResponse(
-    (response) =>
-      response.url().endsWith('/technology-review-save') &&
-      response.request().method() === 'POST'
-  );
-  await save.click();
-  const status = (await refused).status();
+  await recheck();
+  if (before || evidenceBefore) {
+    const receipt = page.waitForResponse(
+      (response) =>
+        response.url().endsWith('/technology-review-save') &&
+        response.request().method() === 'POST'
+    );
+    assert(await save.isEnabled());
+    if (evidenceBefore) {
+      await captureViewport(save, page, capture, 'before');
+    }
+    await save.click();
+    assert.equal((await receipt).status(), before ? 200 : 409);
+  } else {
+    await evidence.waitFor();
+    assert(await save.isDisabled());
+    assert(await select.isChecked());
+    assert.equal(
+      await review
+        .locator('[data-cv-technology-refresh-result="rebuilt"]')
+        .count(),
+      0
+    );
+  }
   if (before) {
-    assert.equal(status, 200);
     const approved = review.getByText(
       'Selected changes saved as a local review.',
       { exact: false }
@@ -132,7 +171,6 @@ const replanWithNewVacancy = async (fixture, review, capture, before) => {
     await captureViewport(approved, page, capture, 'before');
     return false;
   }
-  assert.equal(status, 409);
   assert.equal((await storedReview()).review.fingerprint, stale.fingerprint);
   const replan = review.locator('[data-cv-technology-action="replan"]');
   await captureViewport(replan, page, capture, 'stale');
@@ -162,8 +200,11 @@ const verifyEditor = async (browser, flags, captureEvidence = false) => {
   const batchMode = batchBefore || flags.includes('--batch');
   const refreshAfterSave = flags.includes('--refresh-after-save');
   const replanBefore = flags.includes('--replan-before');
+  const evidenceBefore = flags.includes('--evidence-before');
   const replanAfterVacancy =
-    replanBefore || flags.includes('--replan-after-vacancy-change');
+    replanBefore ||
+    evidenceBefore ||
+    flags.includes('--replan-after-vacancy-change');
   const approve =
     refreshAfterSave ||
     batchMode ||
@@ -182,7 +223,9 @@ const verifyEditor = async (browser, flags, captureEvidence = false) => {
   const prepare = editor.locator('[data-cv-prepare-change="en:about"]');
   const review = page.locator('[data-cv-technology-review]');
   const screenshotDirectory = replanAfterVacancy
-    ? 'issue-56-application-paired-replan'
+    ? replanBefore
+      ? 'issue-56-application-paired-replan'
+      : 'issue-56-application-paired-evidence'
     : refreshAfterSave
       ? 'issue-56-application-refresh-after-save'
       : batchMode
@@ -233,6 +276,13 @@ const verifyEditor = async (browser, flags, captureEvidence = false) => {
     }
     if (replanBefore) {
       await routePublishedWebBundle(page, '386ed127', [
+        'js/src/web/cv-technology-api.js',
+        'js/src/web/cv-technology-review.js',
+        'js/src/web/cv-technology-state.js',
+      ]);
+    }
+    if (evidenceBefore) {
+      await routePublishedWebBundle(page, '7bb34be0', [
         'js/src/web/cv-technology-api.js',
         'js/src/web/cv-technology-review.js',
         'js/src/web/cv-technology-state.js',
@@ -313,7 +363,13 @@ const verifyEditor = async (browser, flags, captureEvidence = false) => {
       const reviewable =
         rebuilt &&
         (!replanAfterVacancy ||
-          (await replanWithNewVacancy(fixture, review, capture, replanBefore)));
+          (await replanWithNewVacancy(
+            fixture,
+            review,
+            capture,
+            replanBefore,
+            evidenceBefore
+          )));
       if (reviewable && approve) {
         approved = await approveDraft(fixture, review, capture, approveBefore);
       }

@@ -44,7 +44,7 @@ export const observedVacancySpellings = ({ catalog, vacancies, signal }) => {
   let scanned = 0;
   let count = 0;
   for (const vacancy of vacancies) {
-    signal.throwIfAborted();
+    signal?.throwIfAborted();
     scanned += vacancy.skills.reduce(
       (size, skill) => size + skill.length,
       vacancy.description.length
