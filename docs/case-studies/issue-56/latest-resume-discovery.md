@@ -51,8 +51,43 @@ during search or batch admission. An empty acknowledged search creates no
 application receipt. All 28 focused tests pass on Node and on Deno.
 The [logs and source snapshots](data/suggested-application-cli.tar.gz) and
 [hash manifest](data/suggested-application-cli.tar.sha256.json) retain the
-parent failure and the current results. The actual provider and a combined
-Lino/UI start still require verification.
+parent failure and the current results.
+
+In **CV Sync**, enter the cover letter, configure the discovery limits and batch
+settings, and check the batch confirmation. Choose **Find suggestions and
+start batch** to begin both stages in the selected slot. The action is
+available when neither a direct source nor a saved discovery is selected. During
+discovery, **Stop suggestions and batch** prevents batch admission. The ordinary
+batch controls take over after admission. The suggested receipt shows the
+observed résumé and eligible count after reload.
+
+Lino text and binary expose the same actions at
+`POST /api/vacancies/application-suggested-start`,
+`GET /api/vacancies/application-suggested-status`, and
+`POST /api/vacancies/application-suggested-stop`. Start takes the existing batch
+settings, `confirm: true`, and optional `discoveryMaxPages` and
+`discoveryMaxVacancies` limits. Status and Stop address the same browser slot
+and request ID. Preview retains the owner’s Send confirmation setting and
+makes no native application clicks.
+
+The parent Chromium bundle has no combined action. The focused Chromium
+fixture showed two eligible vacancies over two search pages and restored the
+receipt after reload with zero provider clicks. Both Lino encodings covered
+the exact same saved receipt, slot isolation, changed settings, empty or
+unconfirmed input, and stopping during search and durable admission.
+Node and Deno each passed 18 focused checks. The independent 390-pixel
+Playwright MCP run verified the singular receipt after reload and recorded one
+Start request with no page errors.
+The [test and browser archive](data/suggested-application-interfaces.tar.gz)
+and [hash manifest](data/suggested-application-interfaces.tar.sha256.json)
+retain the verification.
+
+| Before                                                                                                        | After                                                                                                                 |
+| ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| ![Existing batch controls](../../screenshots/issue-56-suggested-application/suggested-application-before.png) | ![Combined suggested-vacancy start](../../screenshots/issue-56-suggested-application/suggested-application-after.png) |
+
+[Restored phone preview](../../screenshots/issue-56-suggested-application/suggested-application-after-phone.png) and
+[Playwright MCP phone preview](../../screenshots/issue-56-suggested-application/suggested-application-mcp-phone.png).
 
 The completed discovery can be selected in the existing application batch. The
 batch still requires its own confirmation and uses its normal application
@@ -74,7 +109,7 @@ node --test --test-concurrency=1 js/tests/job-vacancy-discovery.test.js \
 
 The Chromium fixture uses the real browser readers and serves an inert
 HeadHunter DOM before the first search. The native scenario is also registered
-in `js/tests/e2e-vacancy-discovery-browser.mjs` and passed locally in Chromium
+in `js/tests/e2e-vacancy-discovery-settings-browser.mjs` and passed locally in Chromium
 and WebKit. Node and Deno each passed 37 focused checks.
 An independent Playwright MCP run at 390 pixels sent one Start
 request, restored the résumé after reload, and recorded no page errors.

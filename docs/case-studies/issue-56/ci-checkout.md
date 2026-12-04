@@ -168,3 +168,18 @@ reopen fixture now reports observed phase, state, reason, outbox status, and
 ownership if its finite wait expires, while it keeps checking the durable
 positive or unknown result. The [Windows Bun job](https://github.com/link-foundation/meta-sovereign/actions/runs/47345822003/job/145093000857)
 passed with the Bash startup-hook fixture.
+
+## Split vacancy browser scenarios at their existing deadline
+
+[WebKit shard 7](https://github.com/link-foundation/meta-sovereign/actions/runs/47345822003/job/145092999424)
+on `270ddc1e` passed three vacancy discovery scenarios in 46.8, 40.9 and 37.6
+seconds (log lines 955–970). It entered salary-ladder verification before the
+180-second subprocess deadline and exited with `ETIMEDOUT` (lines 972–981).
+The runner now registers the three discovery scenarios, the discovery settings
+and latest-résumé scenarios, and the one-step suggestions scenario as three
+independently sharded groups. The subprocess deadline is unchanged. The
+[full shard log](data/ci-webkit-vacancy-group-270ddc1e.tar.gz) retains all timings.
+
+[WebKit shard 3](https://github.com/link-foundation/meta-sovereign/actions/runs/47345822003/job/145092999698)
+passed on the same head. The [Windows Bun fresh-merge fixture](https://github.com/link-foundation/meta-sovereign/actions/runs/47345822003/job/145093000857)
+passed at lines 9089–9090.
