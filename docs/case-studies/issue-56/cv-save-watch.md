@@ -156,9 +156,11 @@ stays draft and unmerged.
 
 ## Same-URL Add fixture after native list verification
 
-The [Chromium shard 7 log](https://github.com/link-foundation/meta-sovereign/actions/runs/47259475540/job/144797546118)
-for `41723740` times out at the Save assertion in
-`e2e-cv-watch-transitions.mjs` (job log lines 1094–1114). The reduced-effects
+Both shard 7 jobs for `41723740` time out at the Save assertion in
+`e2e-cv-watch-transitions.mjs`. Chromium records it at lines 1094–1114 and
+WebKit at lines 837–853. [Chromium log](https://github.com/link-foundation/meta-sovereign/actions/runs/47259475540/job/144797546118)
+· [WebKit log](https://github.com/link-foundation/meta-sovereign/actions/runs/47259475540/job/144797545633).
+The reduced-effects
 replay with `CI_CV_WATCH_DEBUG=1` records three IDs from the visible list and
 five `jobs-cv-record` readback refusals. The fixture rendered two decorative
 rows alongside its only saved record. Its native Add form also sent the owner
