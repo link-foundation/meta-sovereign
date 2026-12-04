@@ -17,6 +17,11 @@ const defaultOptions = { profileDir, headless: true, persistent: true };
 const records = [];
 let loginNavigations = 0;
 let loginPage;
+let openDraftAfterRead = false;
+const pendingDraft = 'Owner entered this workplace before the search finished.';
+const draftFixture = `<!doctype html><meta charset="utf-8"><style>
+body{font:16px system-ui;margin:32px} main{max-width:510px;padding:20px;border:1px solid #bbb;border-radius:8px} textarea{display:block;width:100%;margin-top:8px;font:inherit;box-sizing:border-box;padding:8px}
+</style><main><h1>Work experience</h1><label>Description <textarea rows="4"></textarea></label></main>`;
 const html = `<!doctype html><article data-qa="vacancy-serp__vacancy">
 <a data-qa="serp-item__title" href="https://hh.ru/vacancy/123">Python engineer</a>
 <span data-qa="vacancy-serp__vacancy-employer">Fixture employer</span>
@@ -45,7 +50,9 @@ const handleFixture = (route) => {
         ? vacancyHtml
         : url.pathname === '/applicant/resumes'
           ? resumeHtml
-          : null;
+          : url.pathname === '/profile/edit/experience'
+            ? draftFixture
+            : null;
   return body
     ? route.fulfill({ contentType: 'text/html; charset=utf-8', body })
     : route.abort('blockedbyclient');
@@ -93,6 +100,30 @@ const openSession = async (options) => {
     detached: false,
   };
   records.push(record);
+  if (
+    process.argv.includes('--serve') &&
+    process.argv.includes('--owner-draft-at-cleanup') &&
+    record.reused &&
+    records.length === 2
+  ) {
+    openDraftAfterRead = true;
+  }
+  const evaluate = session.commander.evaluate.bind(session.commander);
+  session.commander.evaluate = async (...args) => {
+    const result = await evaluate(...args);
+    if (openDraftAfterRead) {
+      openDraftAfterRead = false;
+      const ownerPage = await session.page.context().newPage();
+      await ownerPage.goto('https://hh.ru/profile/edit/experience');
+      await ownerPage.locator('textarea').fill(pendingDraft);
+      if (process.env.OWNER_DRAFT_BEFORE_SCREENSHOT) {
+        await ownerPage.locator('main').screenshot({
+          path: process.env.OWNER_DRAFT_BEFORE_SCREENSHOT,
+        });
+      }
+    }
+    return result;
+  };
   return {
     ...session,
     ...(session.detach && {
@@ -147,6 +178,10 @@ const verify = async () => {
     const initial = await readMetadata();
     if (process.argv.includes('--owner-dialog')) {
       await verifyOwnerDialog(search, initial);
+      return;
+    }
+    if (process.argv.includes('--owner-draft-at-cleanup')) {
+      await verifyOwnerDraftAtCleanup(search, initial);
       return;
     }
     if (process.argv.includes('--collect')) {
@@ -218,6 +253,48 @@ const verify = async () => {
     await service.stop();
     await cleanup();
   }
+};
+
+const verifyOwnerDraftAtCleanup = async (search, initial) => {
+  openDraftAfterRead = true;
+  const result = await search({ keepBrowserOpen: false, query: 'Rust' });
+  assert.equal(result.cards.length, 1);
+  const stopped = records.at(-1);
+  console.log(
+    JSON.stringify({ closed: stopped.closed, detached: stopped.detached })
+  );
+  assert.equal(stopped.detached, true);
+  assert.equal(stopped.closed, false);
+  const retained = await readMetadata();
+  assert.equal(retained.targetId, initial.targetId);
+  assert.equal(retained.pid, initial.pid);
+  const inspected = await openNative(defaultOptions);
+  try {
+    const draft = inspected.page
+      .context()
+      .pages()
+      .find((tab) => tab.url() === 'https://hh.ru/profile/edit/experience');
+    assert.equal(await draft.locator('textarea').inputValue(), pendingDraft);
+    if (process.env.OWNER_DRAFT_AFTER_SCREENSHOT) {
+      await draft.locator('main').screenshot({
+        path: process.env.OWNER_DRAFT_AFTER_SCREENSHOT,
+      });
+    }
+    await draft.close();
+  } finally {
+    await inspected.detach();
+  }
+  await search({ keepBrowserOpen: false });
+  await assert.rejects(readMetadata(), { code: 'ENOENT' });
+  assert.equal(records.at(-1).closed, true);
+  console.log(
+    JSON.stringify({
+      ownerDraftPreserved: true,
+      sameSearchTarget: true,
+      idleBrowserClosedAfterNextSearch: true,
+      providerRequests: 0,
+    })
+  );
 };
 
 const verifyLoginVisibility = async (service, search, initial) => {

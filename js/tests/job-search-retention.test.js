@@ -524,3 +524,38 @@ test('a failed opted-in read detaches the reused browser with other owner tabs',
   await browser.close();
   assert.deepEqual(calls, ['detach']);
 });
+
+test('a read with retention off preserves a draft opened before cleanup', async (t) => {
+  const profileDir = await tempDir(t);
+  const calls = [];
+  const draft = { url: () => 'about:blank', evaluate: async () => false };
+  let busy = false;
+  const page = {
+    url: () => url,
+    evaluate: async () => busy,
+    context: () => ({ pages: () => tabs }),
+  };
+  let tabs = [page];
+  const open = async () => ({
+    reused: true,
+    page,
+    detach: async () => calls.push('detach'),
+    close: async () => calls.push('close'),
+  });
+  const read = () => openJobBrowserSlot(open, { profileDir, readOnly: true });
+  const first = await read();
+  tabs = [page, draft];
+  await first.close();
+  assert.deepEqual(calls, ['detach']);
+
+  tabs = [page];
+  const second = await read();
+  busy = true;
+  await second.close();
+  assert.deepEqual(calls, ['detach', 'detach']);
+
+  busy = false;
+  const idle = await read();
+  await idle.close();
+  assert.deepEqual(calls, ['detach', 'detach', 'close']);
+});

@@ -141,28 +141,38 @@ export const canReturnToJobRead = async (page) =>
   (await allReplaceable([page])) &&
   !blankTabs.includes(page.url());
 
-const closeResumeExport = async (session) => {
+const closeReusedReader = async (session, admittedTabs, resumeExport) => {
   const { page } = session;
-  const ownsOnlyTab = () => {
-    const tabs = page.context?.()?.pages();
-    return tabs?.length === 1 && tabs[0] === page;
+  const context = page.context?.();
+  const tabs = context?.pages() ?? [];
+  const sameTabs = () => {
+    const current = context.pages();
+    return (
+      current.length === tabs.length &&
+      current.every((tab) => tabs.includes(tab))
+    );
   };
   if (
-    !ownsOnlyTab() ||
-    !(await allReplaceable([page], undefined, true)) ||
-    !ownsOnlyTab()
+    !tabs.includes(page) ||
+    (resumeExport && tabs.length !== 1) ||
+    tabs.some((tab) => !admittedTabs.includes(tab)) ||
+    !(await allReplaceable(tabs, undefined, resumeExport)) ||
+    !sameTabs()
   ) {
     return session.detach();
   }
   return session.close();
 };
 
-const closeReadSession = (session, preserve, resumeExport) => {
+const closeReadSession = (
+  session,
+  { preserve, readOnly, resumeExport, admittedTabs }
+) => {
   if (preserve) {
     return session.detach();
   }
-  return resumeExport && session.reused
-    ? closeResumeExport(session)
+  return session.reused && (readOnly || resumeExport)
+    ? closeReusedReader(session, admittedTabs, resumeExport)
     : session.close();
 };
 
@@ -199,6 +209,7 @@ const checkTabs = async (session, retention, signal) => {
   if (retention?.singleTab) {
     await Promise.all(otherPages.map((tab) => tab.close()));
   }
+  return [page, ...otherPages];
 };
 
 export const retainJobReadBrowser = (slot, retention) => async (session) => {
@@ -232,6 +243,7 @@ export const openJobBrowserSlot = async (
     retention,
     retryableClose = false,
     requireVisible,
+    readOnly,
     resumeExport,
     ...options
   }
@@ -259,9 +271,10 @@ export const openJobBrowserSlot = async (
         idleMs,
       }),
     });
+    let admittedTabs;
     try {
       checkVisibility(session, requireVisible);
-      await checkTabs(session, retention, options.signal);
+      admittedTabs = await checkTabs(session, retention, options.signal);
     } catch (error) {
       await (session.reused ? session.detach() : session.close());
       throw error;
@@ -287,7 +300,13 @@ export const openJobBrowserSlot = async (
       ...(persistent && { idleMs }),
       close: () =>
         finish(
-          () => closeReadSession(session, preserve, resumeExport),
+          () =>
+            closeReadSession(session, {
+              preserve,
+              readOnly,
+              resumeExport,
+              admittedTabs,
+            }),
           retryableClose
         ),
       ...(session.detach && {

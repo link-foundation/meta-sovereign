@@ -244,6 +244,7 @@ export const createVacancySearchReader =
       slot: browserSlot,
       useCase: 'jobs',
       browserOptions: {
+        readOnly: true,
         ...(headless === undefined ? {} : { headless }),
         ...(retention && { retention }),
       },

@@ -236,6 +236,8 @@ Partial HH01/HH06/HH07 and assignment privacy extension: [HH CV and assignment v
 
 Partial HH01: [Search, collection and finite discovery browser retention](search-browser-retention.md) verifies opt-in reuse of the same native process and tab, bounded idle expiry, owner-tab protection, cache-only receipts, and controls through CLI, both Lino encodings and the packaged CV view.
 
+Partial HH01, HH02, HH03 and HH16: [Cleanup checks the live browser tabs](search-browser-retention.md#preserve-a-draft-opened-while-a-read-finishes) before closing a reused account window. Native Chromium preserves the owner’s newly opened workplace draft with retention off and closes the idle browser after the next read. Authenticated verification remains open.
+
 Partial HH02/HH03/HH06/HH08 extension: [HH discovery verification holds](hh-discovery-boundaries.md) block résumé, search and vacancy payload reads before inspecting visible HH text inputs or existing widgets. Blocked receipts cannot become observed empty results or cached vacancy prose. Safe daily-limit backup/dismissal, authenticated scope, paced batches and all 81 original unchecked rows remain required.
 
 Partial HH06/HH08 extension: [HH CAPTCHA answer privacy](hh-captcha-boundaries.md) recognizes visible native text gates before reading values, instructions or HTML, even with a completed unrelated token. Daily-limit priority, manual completion and dispatch guards remain intact. Authenticated scope, daily-limit backup/dismissal, pacing and full reference parity remain unfinished; no original row is complete.

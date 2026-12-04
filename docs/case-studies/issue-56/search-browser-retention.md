@@ -121,6 +121,31 @@ performs no additional browser operation. No provider request was sent.
 [Before discovery retention](data/discovery-retention-before.png) ·
 [After discovery retention](data/discovery-retention-after.png)
 
+### Preserve a draft opened while a read finishes
+
+Start a HeadHunter search with retention enabled, then run another search in
+the same slot with retention off. Open a workplace draft after the reader
+captures the search results. On `bd70f3dd`, cleanup closed the whole browser,
+including the new draft, even though the read itself succeeded. Reused search,
+vacancy and résumé readers now check for new tabs and recheck the complete
+tab set for open forms before closing. If an owner opened a new tab or an
+active form, the reader detaches. When the remaining tabs are still idle, the
+next read can close the browser normally.
+
+Run `node experiments/issue-56/search-retention-native.mjs --owner-draft-at-cleanup`.
+The Chromium fixture verifies that the returned search result and original
+process and browser target are preserved, alongside the exact synthetic
+workplace text. Closing the draft allows the next read to close the idle
+browser. Playwright MCP independently exercised the CV view with two successful
+searches and then a `409` guard when the draft was still open. The page retained
+the previous search result and displayed instructions for the blocked search.
+No live HeadHunter requests were made.
+
+[Draft before the old reader closed it](../../screenshots/issue-56-search-owner-draft/before.png) ·
+[Same draft after the fixed reader finished](../../screenshots/issue-56-search-owner-draft/after.png) ·
+[CV view with the follow-up search held](../../screenshots/issue-56-search-owner-draft/mcp-hold.png) ·
+[Focused evidence](data/job-read-owner-draft.tar.gz)
+
 ## Open verification
 
 Applications and manual login still need their own retention controls and

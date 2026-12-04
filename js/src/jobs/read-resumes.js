@@ -113,6 +113,7 @@ export const createResumeListReader =
       slot: options.browserSlot,
       useCase: 'jobs',
       browserOptions: {
+        readOnly: true,
         ...(options.headless === undefined
           ? {}
           : { headless: options.headless }),

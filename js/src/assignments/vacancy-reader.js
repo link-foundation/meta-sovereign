@@ -150,6 +150,7 @@ export const createAssignmentVacancyReader =
       slot: browserSlot,
       useCase,
       browserOptions: {
+        ...(useCase === 'jobs' && { readOnly: true }),
         ...(headless === undefined ? {} : { headless }),
         ...(retention && { retention }),
       },
