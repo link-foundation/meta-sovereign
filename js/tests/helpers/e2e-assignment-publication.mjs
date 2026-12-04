@@ -425,6 +425,7 @@ export const verifyLinkedAssignmentInstructions = async ({
   );
   const draft = control.locator('[data-action="draft-assignment"]');
   const mode = process.env.FORMS_ASSIGNMENT_LINKED_SCREENSHOTS;
+  let phase = 'select-source';
   let failed = false;
   try {
     await control
@@ -455,7 +456,9 @@ export const verifyLinkedAssignmentInstructions = async ({
       (await source.inputValue()) === sourceUrl && sourceReads.length === reads,
       'choosing the URL causes no navigation'
     );
+    phase = 'draft-selected-source';
     const result = await request(page, control, 'draft');
+    phase = 'verify-source-evidence';
     if (mode === format) {
       await captureLinkedDocument(page, control, format, result.ok);
     }
@@ -492,6 +495,7 @@ export const verifyLinkedAssignmentInstructions = async ({
       );
     }
     if (unreadable) {
+      phase = 'reject-unreadable-source';
       await rejectUnreadableInstructions(
         page,
         control,
@@ -505,6 +509,7 @@ export const verifyLinkedAssignmentInstructions = async ({
         'unreadable instructions close before additional model execution'
       );
     }
+    phase = 'verify-owner-form';
     assert(
       (await owner.page.locator('[name="english"]').inputValue()) === '' &&
         fixture.submits === 0,
@@ -524,7 +529,20 @@ export const verifyLinkedAssignmentInstructions = async ({
     );
   } catch (error) {
     failed = true;
-    console.error(`[assignment-linked-${format}]`, error.message);
+    console.error(
+      `[assignment-linked-${format}]`,
+      JSON.stringify({
+        phase,
+        sourceSessions: sourceReads.slice(reads).map(({ closed }) => closed),
+        modelCalls: publication.state.modelCalls.length - modelCalls,
+        requests: fixture.requests
+          .filter(({ url }) =>
+            [...paths, unreadable].includes(url.split('?')[0])
+          )
+          .map(({ method, url }) => ({ method, path: url.split('?')[0] })),
+      }),
+      error.message
+    );
     throw error;
   } finally {
     await closeLinkedReview({ page, until, owner, format, failed });
