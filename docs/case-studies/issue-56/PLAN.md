@@ -1,3 +1,11 @@
+### December 4 Telegram button destinations (QA04)
+
+- [x] Reproduce the omitted destination through the source adapters and the shared browser preview.
+- [x] Bind literal destinations from Bot API, MTProto and Desktop keyboards to the question turn and final review.
+- [x] Verify the CLI and both Lino encodings, and preserve the Chromium comparison. Confirm review in WebKit and phone-width Playwright MCP. See [Telegram buttons](telegram-question-buttons.md).
+- [ ] Check the exact hosted revision.
+- [ ] Verify authenticated receipt and the remaining QA04 contexts.
+
 ### December 4 linked still GIF assignment instructions (QA24)
 
 - [x] Reproduce the refusal on the linked, cookie-protected GIF fixture

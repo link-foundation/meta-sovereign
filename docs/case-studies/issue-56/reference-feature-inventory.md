@@ -77,6 +77,8 @@ Partial QA02 and QA06 include [edited answer history](question-archive-revisions
 
 [Telegram native contact cards](telegram-native-cards.md) and [WhatsApp ZIP contacts](question-whatsapp-links.md#contact-cards-in-an-exported-chat-zip) retain exact contact destinations in the next question's review. The Telegram preview has Chromium, WebKit and phone-width MCP receipts. HTTP ZIP upload regressions verify exact member selection on all three runtimes. Authenticated provider verification and the remaining QA04 contexts are open.
 
+[Telegram button destinations](telegram-question-buttons.md) now reach the shared reviewer from Bot API, MTProto and Telegram Desktop JSON imports. Editing only the button URL invalidates a prepared answer. Authenticated provider verification and the remaining QA04 contexts are open.
+
 [Saved WhatsApp Cloud webhook events](question-whatsapp-links.md#import-a-saved-cloud-webhook-event) import through the CLI, both Lino encodings and Connections. Online import feeds the shared Automation preview, and offline import remains available in the device’s Chat. QA02, QA04 and QA06 remain open for authenticated receipt and complete provider history.
 
 [WhatsApp Cloud delivery receipts](whatsapp-delivery-receipts.md) preserve Meta's outgoing message ID and move the same Chat message from API acceptance through matching signed delivery events. Replays produce one provider request, and acceptance or failure supplies no learned answer. Authenticated delivery and historical retrieval remain open for QA02 and QA06.

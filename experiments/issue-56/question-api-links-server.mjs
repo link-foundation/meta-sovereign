@@ -3,6 +3,7 @@ import {
   seedApiContactStore,
   seedApiLinkStore,
 } from './question-api-links-fixture.mjs';
+import { seedTelegramButtonStore } from './question-telegram-buttons-fixture.mjs';
 
 export const questionApiLinksServer = async (
   seedStore = seedApiLinkStore,
@@ -48,8 +49,10 @@ export const serveQuestionLinkFixture = (fixture) => {
 };
 
 if (process.argv.includes('--serve') && !process.argv.includes('--email')) {
-  const seed = process.argv.includes('--telegram-contact')
-    ? seedApiContactStore
-    : seedApiLinkStore;
+  const seed = process.argv.includes('--telegram-buttons')
+    ? seedTelegramButtonStore
+    : process.argv.includes('--telegram-contact')
+      ? seedApiContactStore
+      : seedApiLinkStore;
   serveQuestionLinkFixture(await questionApiLinksServer(seed));
 }

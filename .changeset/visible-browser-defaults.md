@@ -2,6 +2,10 @@
 'meta-sovereign': minor
 ---
 
+Require review when an approved Telegram question includes a URL button.
+Preserve the destination from Bot API, MTProto and Desktop exports, and
+invalidate a prepared answer when the destination changes (issue #56, QA04).
+
 Offer local English transcription suggestions for exact captured assignment
 images and supported scans. Review and edit the transcription before drafting
 through Forms, CLI or Lino (issue #56, QA24).
