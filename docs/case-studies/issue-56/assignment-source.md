@@ -337,3 +337,22 @@ Forty-five focused Node checks passed. The linked WebKit group with tracing
 passed all five formats locally, including one model call only after each
 complete source read and zero form submissions. The hosted timeout has
 yet to recur with phase tracing enabled.
+
+## Discard source results after Stop or a deadline
+
+Source validation may finish after the reader has closed its browser. The
+reader used to accept a validated document even if the owner stopped the
+operation or the deadline elapsed while validation was pending.
+
+The shared reader now checks cancellation again after validation. The tests
+hold validation until each cancellation signal fires and reproduce both
+missing rejections on the original code. The corrected reader closes its
+owned session once and rejects the late result with the original Stop or
+deadline code.
+
+```sh
+node --test --test-concurrency=1 js/tests/browser-preparation-owners.test.js
+```
+
+[Regression and focused runtime logs](data/assignment-validation-after-abort.tar.gz)
+· [File hashes](data/assignment-validation-after-abort.tar.sha256.json)

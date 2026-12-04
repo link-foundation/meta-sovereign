@@ -83,6 +83,54 @@ for (const mode of ['stop', 'deadline']) {
   );
 }
 
+for (const mode of ['stop', 'deadline']) {
+  test(
+    `assignment ${mode} discards a late validated document`,
+    bounded,
+    async () => {
+      const owner = new AbortController();
+      let ownedSignal;
+      let closes = 0;
+      const reading = readAssignmentPage({
+        openSession: async ({ signal }) => {
+          ownedSignal = signal;
+          return {
+            commander: {
+              goto: async () => ({
+                navigated: true,
+                verified: true,
+                status: 'ready',
+              }),
+            },
+            close: async () => {
+              closes++;
+            },
+          };
+        },
+        platform: 'forms',
+        kind: 'source',
+        signal: owner.signal,
+        deadlineMs: mode === 'deadline' ? 50 : 5000,
+        execute: async () => 'assignment instructions',
+        validate: async (value) => {
+          if (mode === 'stop') {
+            owner.abort();
+          }
+          await cancellation(ownedSignal);
+          return value;
+        },
+      });
+      await assert.rejects(reading, {
+        code:
+          mode === 'deadline'
+            ? 'assignment-source-timeout'
+            : 'assignment-stopped',
+      });
+      assert.equal(closes, 1);
+    }
+  );
+}
+
 test(
   'closing a form review cancels and drains pending browser preparation',
   bounded,

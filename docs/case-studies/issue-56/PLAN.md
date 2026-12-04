@@ -1,5 +1,10 @@
 See the [HeadHunter CV verification plan](cv-verification-plan.md) for the application, queue, coverage and native Save checklists.
 
+### December 4 cancellation during assignment source validation (QA24)
+
+- [x] Reproduce the accepted late result after Stop or expiry. Keep the original error and drain the browser once. [Regression](assignment-source.md#discard-source-results-after-stop-or-a-deadline)
+- [ ] Inspect exact-source hosted tests and complete authenticated source review acceptance.
+
 ### December 4 composed HeadHunter search URLs (HH02)
 
 - [x] Reproduce the excess filter count and browser admission for an oversized percent-encoded search. Check final URL bounds through direct search and discovery with 48 focused checks per runtime. [Search URL evidence](vacancy-search-url.md#validate-the-final-url-after-adding-filters)

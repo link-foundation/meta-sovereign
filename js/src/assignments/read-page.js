@@ -227,6 +227,7 @@ export const readAssignmentPage = async ({
     check();
     trace('source-validation-started');
     const result = await validate(value);
+    check();
     trace('source-validation-finished');
     return result;
   } catch (error) {
