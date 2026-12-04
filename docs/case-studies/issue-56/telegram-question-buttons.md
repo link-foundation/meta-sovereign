@@ -14,6 +14,8 @@ RUN_BROWSER_E2E=1 node experiments/issue-56/telegram-question-buttons-browser.mj
 
 Six regressions failed before the change. The focused set passed 16 checks each in Node and Deno, including the shared CLI, text and binary Lino and one-time confirmed delivery to a local send stub. Chromium and WebKit showed the destination and stayed at zero sends. Independent Playwright MCP reproduced the review at 390 px with no horizontal scrolling or page exceptions. Its console recorded a missing fixture favicon. Authenticated receipt and the remaining QA04 contexts are open.
 
+[Focused evidence archive](data/telegram-question-buttons.tar.gz) · [SHA-256 manifest](data/telegram-question-buttons.tar.sha256.json)
+
 | Before                                                                                                                      | After                                                                                                                         |
 | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | ![Exact match shows approval without the button URL](../../screenshots/issue-56-telegram-question-buttons/before-phone.png) | ![Exact match lists the button URL and requires review](../../screenshots/issue-56-telegram-question-buttons/after-phone.png) |

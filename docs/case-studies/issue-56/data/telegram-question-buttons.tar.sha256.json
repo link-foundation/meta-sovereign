@@ -1,0 +1,28 @@
+{
+  "archive": "telegram-question-buttons.tar.gz",
+  "files": {
+    "js/src/sources/message-text-links.js": "b8d3e4343e19562a8c9b530c90500bf499c11db6fa966c5a4086957be7d29a1c",
+    "js/src/sources/telegram-button-targets.js": "fa525d308120a2e2d18c4fd0bcd021b208e29d930e912141cef523975d82db02",
+    "js/tests/question-telegram-buttons.test.js": "5e8689960a069a564398098c2be5b46b36aedbe768a2eb22a1a35db18d4c6ad8",
+    "js/tests/helpers/e2e-question-api-links.mjs": "312eea51e2a0f6c63f215606699667bca00009debf8a6b91b3814fe027fc0a8c",
+    "js/tests/e2e-question-templates-browser.mjs": "47f2d72357de0618ed87aa897e9c4336a64d8451563498a5b7ef3d318c2f4ec2",
+    "experiments/issue-56/question-telegram-buttons-fixture.mjs": "bbfed7af657a5af9d2a06178140ceca7b2d020d2be6308dc642f60167ffb1053",
+    "experiments/issue-56/question-api-links-server.mjs": "5c0c681e2fe66605f6a8869ee944304ce42415e714483c8b3e3fbb73e19dc313",
+    "experiments/issue-56/telegram-question-buttons-browser.mjs": "9e1fa85c81b4132a456c3e65e96ee698a42d680afc858995efde2d5b773fb5ed",
+    "experiments/issue-56/collect-telegram-question-buttons.py": "1b663d4138fa2b47e628f8ac481055836a3ea9043c3bd386376544dc0f70d77d",
+    "ci-logs/local-telegram-buttons-node-before.log": "2d26064636eef949cbb99a7c4a5d74b36dddd72e0207fdd7d043361f0d73f847",
+    "ci-logs/local-telegram-buttons-node-after.log": "8b670b5da091cd58df45b830efcee2a4dd98a5daf4bfcde3ddd1f893e83b990d",
+    "ci-logs/local-telegram-buttons-deno-after.log": "e1eb84fef59aa36a396330adf58a0f39a69aedc5410cf99b363cb8babacaeee3",
+    "ci-logs/local-telegram-buttons-browser-before.log": "b6cc8a4103f07b5256fdde9d5a2680d534ec9584fcddc56675b353a36a5dd377",
+    "ci-logs/local-telegram-buttons-browser-after.log": "b828e00b89f4356faf31ccd1f4df1aa261df8df2758c13c0cf6d7dcbb5c659da",
+    "ci-logs/local-telegram-buttons-webkit-after.log": "2b3b2f5c1c259f793f685390ec198ad17d264ac98fd851b481ca36969808b1c0",
+    "ci-logs/local-telegram-buttons-mcp-server.log": "2f336a4041b6650334d54087843164297329470c5b1c11d5bdbdb642424ba423",
+    "ci-logs/local-telegram-buttons-eslint.log": "f70f0e703e2a2ac47b3df86701f6a0766d8644dbdbe18947ea07dc024c30bf2a",
+    "ci-logs/local-telegram-buttons-secretlint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docs/screenshots/issue-56-telegram-question-buttons/after-phone.png": "712742724050798ff10ca704f2cc7c98b08303702017223c4c24cd5dc61cc524",
+    "docs/screenshots/issue-56-telegram-question-buttons/after.png": "c99a6a67bb4705e1f9b16d446df37bd58d3e8fc5af63a30ea6d0a57386a04a54",
+    "docs/screenshots/issue-56-telegram-question-buttons/before-phone.png": "ffbede54e5fff9758f6a653414309af960df88ab8ebbfdae4f588d3fa82f6907",
+    "docs/screenshots/issue-56-telegram-question-buttons/before.png": "529e1e5414f9245c078b87114a985ed437a8b272db1453027b9fa134c894767d",
+    "before/js/src/sources/message-text-links.js": "f094782dd9eb94bc9cff346834e253e473d5af0ef2497e376187090f1dcbd757"
+  }
+}
