@@ -6,6 +6,7 @@ import { routePublishedWebBundle } from './published-web-bundle.mjs';
 import { runBrowserScenarios } from '../../js/tests/helpers/e2e-browser-scenarios.mjs';
 import { applicationPanelBrowser } from '../../js/tests/helpers/application-panel-browser.mjs';
 import { nativeApplicationForm } from '../../js/tests/helpers/application-native-request.mjs';
+import { decodeWire } from '../../js/src/transport/lino.js';
 
 const captureViewport = async (target, page, capture, name) => {
   await target.evaluate((node) => node.scrollIntoView({ block: 'center' }));
@@ -33,6 +34,52 @@ const applicationActions = (page) =>
     globalThis.applicationEntries,
     globalThis.applicationAttempts,
   ]);
+
+const holdFirstEvidenceRead = async (page) => {
+  const path = /\/technology-review-evidence\?/u;
+  const captured = Promise.withResolvers();
+  const release = Promise.withResolvers();
+  await page.route(
+    path,
+    async (route) => {
+      try {
+        const response = await route.fetch();
+        captured.resolve(response);
+        await release.promise;
+        await route.fulfill({ response });
+      } catch (error) {
+        captured.reject(error);
+        throw error;
+      }
+    },
+    { times: 1 }
+  );
+  void captured.promise.catch(() => {});
+  return {
+    wait: async () => {
+      let timer;
+      const deadline = new Promise((_, reject) => {
+        timer = setTimeout(
+          () =>
+            reject(new Error('The paired review did not read its evidence.')),
+          10_000
+        );
+      });
+      try {
+        const response = await Promise.race([captured.promise, deadline]);
+        assert.equal(response.status(), 200);
+        assert.equal(
+          decodeWire(await response.body(), response.headers()['content-type'])
+            .state,
+          'current'
+        );
+      } finally {
+        clearTimeout(timer);
+      }
+    },
+    release: release.resolve,
+  };
+};
 
 const approveDraft = async (fixture, review, capture, approveBefore) => {
   const { page } = fixture;
@@ -69,7 +116,7 @@ const rebuildDraft = async (
   fixture,
   review,
   capture,
-  { approve, rebuildBefore, refreshAfterSave }
+  { approve, rebuildBefore, refreshAfterSave, beforeReload }
 ) => {
   const { page } = fixture;
   const replan = review.locator(
@@ -90,6 +137,7 @@ const rebuildDraft = async (
     '[data-cv-technology-refresh-result="rebuilt"]'
   );
   await rebuilt.waitFor();
+  await beforeReload?.();
   await page.reload();
   await rebuilt.waitFor();
   assert.equal(fixture.pairReads.length, 2);
@@ -105,7 +153,8 @@ const replanWithNewVacancy = async (
   review,
   capture,
   before,
-  evidenceBefore
+  evidenceBefore,
+  heldRead
 ) => {
   const { page, store } = fixture;
   const storedReview = () => store.get('jobs-cv-technology-review:jobs');
@@ -124,19 +173,15 @@ const replanWithNewVacancy = async (
       );
     });
   };
-  if (!before && !evidenceBefore) {
-    await recheck();
-    await review
-      .and(page.locator('[data-cv-technology-evidence="current"]'))
-      .waitFor();
-  }
   const vacancy = (await vacancyCacheRows(store)).find(({ url }) =>
     url.endsWith('/124')
   );
   assert(vacancy);
-  await store.put({ ...vacancy, skills: [...vacancy.skills, 'Git'] });
-  await recheck();
+  const updateEvidence = () =>
+    store.put({ ...vacancy, skills: [...vacancy.skills, 'Git'] });
   if (before || evidenceBefore) {
+    await updateEvidence();
+    await recheck();
     const receipt = page.waitForResponse(
       (response) =>
         response.url().endsWith('/technology-review-save') &&
@@ -149,7 +194,15 @@ const replanWithNewVacancy = async (
     await save.click();
     assert.equal((await receipt).status(), before ? 200 : 409);
   } else {
-    await evidence.waitFor();
+    await recheck();
+    await heldRead.wait();
+    await updateEvidence();
+    await recheck();
+    heldRead.release();
+    await evidence.waitFor().catch(async (error) => {
+      await captureViewport(save, page, capture, 'before');
+      throw error;
+    });
     assert(await save.isDisabled());
     assert(await select.isChecked());
     assert.equal(
@@ -201,10 +254,13 @@ const verifyEditor = async (browser, flags, captureEvidence = false) => {
   const refreshAfterSave = flags.includes('--refresh-after-save');
   const replanBefore = flags.includes('--replan-before');
   const evidenceBefore = flags.includes('--evidence-before');
+  const raceBefore = flags.includes('--evidence-race-before');
+  const raceEvidence = raceBefore || flags.includes('--evidence-race');
   const approvalScopeBefore = flags.includes('--approval-scope-before');
   const replanAfterVacancy =
     replanBefore ||
     evidenceBefore ||
+    raceEvidence ||
     flags.includes('--replan-after-vacancy-change');
   const approve =
     refreshAfterSave ||
@@ -223,19 +279,21 @@ const verifyEditor = async (browser, flags, captureEvidence = false) => {
   const editor = page.locator('[data-cv-preparation]');
   const prepare = editor.locator('[data-cv-prepare-change="en:about"]');
   const review = page.locator('[data-cv-technology-review]');
-  const screenshotDirectory = replanAfterVacancy
-    ? replanBefore
-      ? 'issue-56-application-paired-replan'
-      : 'issue-56-application-paired-evidence'
-    : refreshAfterSave
-      ? 'issue-56-application-refresh-after-save'
-      : batchMode
-        ? 'issue-56-batch-cv-review'
-        : approve
-          ? 'issue-56-application-review-approval'
-          : rebuild
-            ? 'issue-56-application-paired-rebuild'
-            : 'issue-56-application-bilingual-editor';
+  const screenshotDirectory = raceEvidence
+    ? 'issue-56-application-evidence-race'
+    : replanAfterVacancy
+      ? replanBefore
+        ? 'issue-56-application-paired-replan'
+        : 'issue-56-application-paired-evidence'
+      : refreshAfterSave
+        ? 'issue-56-application-refresh-after-save'
+        : batchMode
+          ? 'issue-56-batch-cv-review'
+          : approve
+            ? 'issue-56-application-review-approval'
+            : rebuild
+              ? 'issue-56-application-paired-rebuild'
+              : 'issue-56-application-bilingual-editor';
   const takeScreenshot = controls.screenshot(
     captureEvidence ? `docs/screenshots/${screenshotDirectory}` : null,
     refreshAfterSave
@@ -256,6 +314,7 @@ const verifyEditor = async (browser, flags, captureEvidence = false) => {
     await editor.evaluate((node) => node.scrollIntoView({ block: 'center' }));
     await capture(name, editor);
   };
+  let heldRead;
   try {
     if (before || rebuildBefore || approveBefore || batchBefore) {
       await routePublishedWebBundle(
@@ -291,6 +350,11 @@ const verifyEditor = async (browser, flags, captureEvidence = false) => {
     }
     if (approvalScopeBefore) {
       await routePublishedWebBundle(page, '69c45bbe', [
+        'js/src/web/cv-technology-review.js',
+      ]);
+    }
+    if (raceBefore) {
+      await routePublishedWebBundle(page, '298a116a', [
         'js/src/web/cv-technology-review.js',
       ]);
     }
@@ -365,6 +429,11 @@ const verifyEditor = async (browser, flags, captureEvidence = false) => {
         approve,
         rebuildBefore,
         refreshAfterSave,
+        beforeReload: async () => {
+          if (replanAfterVacancy && !replanBefore && !evidenceBefore) {
+            heldRead = await holdFirstEvidenceRead(page);
+          }
+        },
       });
       const reviewable =
         rebuilt &&
@@ -374,7 +443,8 @@ const verifyEditor = async (browser, flags, captureEvidence = false) => {
             review,
             capture,
             replanBefore,
-            evidenceBefore
+            evidenceBefore,
+            heldRead
           )));
       if (reviewable && approve) {
         approved = await approveDraft(fixture, review, capture, approveBefore);
@@ -417,6 +487,7 @@ const verifyEditor = async (browser, flags, captureEvidence = false) => {
       applicationActions: 0,
     };
   } finally {
+    heldRead?.release();
     await fixture.close();
   }
 };

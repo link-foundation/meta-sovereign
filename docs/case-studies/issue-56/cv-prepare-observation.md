@@ -257,6 +257,23 @@ the exact fingerprint and `current`, `stale` or `superseded`. The evidence check
 reads the saved catalog and vacancy archive. It makes no provider request.
 Approval still validates the current evidence and exact exports at commit time.
 
+[Hosted Chromium shard 2](https://github.com/link-foundation/meta-sovereign/actions/runs/47302195620/job/144939103083)
+timed out waiting for the stale-evidence notice. Job log lines 2885–2910
+identify the paired browser scenario. A visibility event could arrive while
+the previous read was pending and be dropped until the 30-second poll.
+The focused regression holds a completed `current` response in flight,
+changes the saved vacancy, dispatches another visibility event, and releases
+the response. The parent reproduces the hosted timeout. The view now
+coalesces overlapping visibility events into one immediate follow-up read.
+Chromium and WebKit verified that the warning appears, approval is held,
+the selection survives, and the draft can be rebuilt and approved explicitly.
+The scenario recorded one owner Save, one readback, two paired exports,
+and zero application writes.
+
+[Earlier draft after the dropped event](../../screenshots/issue-56-application-evidence-race/refresh-before.png) ·
+[Warning after the follow-up read](../../screenshots/issue-56-application-evidence-race/refresh-stale.png) ·
+[Rebuilt draft](../../screenshots/issue-56-application-evidence-race/refresh-replanned.png)
+
 The owned fixture passed in Chromium, WebKit and independent Playwright MCP
 at 390 px. Each verified one owner Save, one readback, two paired exports,
 explicit approval after reload and zero application writes. The independent

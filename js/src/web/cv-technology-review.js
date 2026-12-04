@@ -18,11 +18,16 @@ const usePairedEvidence = (check, browserSlot, fingerprint) => {
     const document = globalThis.document;
     let active = true;
     let pending = false;
+    let recheck = false;
     let done = false;
     let timer;
     setResult(null);
     const poll = async () => {
-      if (!active || pending || done || document.visibilityState === 'hidden') {
+      if (!active || done || document.visibilityState === 'hidden') {
+        return;
+      }
+      if (pending) {
+        recheck = true;
         return;
       }
       globalThis.clearTimeout(timer);
@@ -44,7 +49,8 @@ const usePairedEvidence = (check, browserSlot, fingerprint) => {
       } finally {
         pending = false;
         if (active && !done) {
-          timer = globalThis.setTimeout(poll, 30_000);
+          timer = globalThis.setTimeout(poll, recheck ? 0 : 30_000);
+          recheck = false;
         }
       }
     };
