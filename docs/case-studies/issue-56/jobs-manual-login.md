@@ -265,8 +265,8 @@ xvfb-run -a node --max-old-space-size=384 \
   experiments/issue-56/search-retention-native.mjs --serve --reuse-login-handoff
 ```
 
-| Before | Confirmed interval |
-| --- | --- |
+| Before                                                                                     | Confirmed interval                                                                          |
+| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
 | ![Disabled one-minute request during sign-in](data/manual-login-effective-idle-before.png) | ![Confirmed two-minute interval during sign-in](data/manual-login-effective-idle-after.png) |
 
 ![Confirmed two-minute interval after reload at phone width](data/manual-login-effective-idle-recovered.png)
