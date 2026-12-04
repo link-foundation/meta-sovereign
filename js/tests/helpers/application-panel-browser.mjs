@@ -2,6 +2,69 @@ import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
+const selectionPaths = [
+  '/api/vacancies/search',
+  '/api/vacancies/collect',
+  '/api/vacancies/application-status',
+];
+
+const traceSelection = ({ page, base, errors, records }) => {
+  const requests = new Map();
+  const recordRequest = (request, outcome) => {
+    const url = new URL(request.url());
+    if (url.origin === base && selectionPaths.includes(url.pathname)) {
+      requests.set(url.pathname, outcome);
+    }
+  };
+  const pending = (request) => recordRequest(request, 'pending');
+  const response = (reply) => recordRequest(reply.request(), reply.status());
+  const failed = (request) => recordRequest(request, 'network-failure');
+  page.on('request', pending);
+  page.on('response', response);
+  page.on('requestfailed', failed);
+  return {
+    async report(stage, expected) {
+      const markers = await page
+        .evaluate(
+          (selector) => ({
+            cards: document.querySelectorAll('[data-vacancy-card]').length,
+            selected: Boolean(
+              document.querySelector('[data-vacancy-snapshot]')
+            ),
+            vacancyError: Boolean(
+              document.querySelector('[data-vacancy-error]')
+            ),
+            applicationPanel: Boolean(
+              document.querySelector('[data-application-panel]')
+            ),
+            expected: Boolean(document.querySelector(selector)),
+            unknown: Boolean(
+              document.querySelector('[data-application-unknown]')
+            ),
+          }),
+          expected
+        )
+        .catch(() => null);
+      console.error(
+        '[application-selection]',
+        JSON.stringify({
+          stage,
+          requests: Object.fromEntries(requests),
+          markers,
+          pageErrors: errors.length,
+          browsers: records.length,
+          openBrowsers: records.filter((record) => !record.closed).length,
+        })
+      );
+    },
+    close() {
+      page.off('request', pending);
+      page.off('response', response);
+      page.off('requestfailed', failed);
+    },
+  };
+};
+
 /** Operate the production panel in an isolated vacancy fixture. */
 export const applicationPanelBrowser = (fixture) => {
   const { page } = fixture;
@@ -86,22 +149,34 @@ export const applicationPanelBrowser = (fixture) => {
       );
     },
     async select(expected = '[data-application-missing]') {
-      await page.goto(`${fixture.base}/#/cv`);
+      const trace = traceSelection(fixture);
       const vacancies = page.locator('[data-vacancies]');
-      await vacancies.locator('[data-vacancy-field="query"]').fill('Python');
-      await vacancies.locator('[data-vacancy-action="search"]').click();
-      await vacancies
-        .locator('[data-vacancy-action="collect"]')
-        .first()
-        .click();
-      await panel.locator(expected).waitFor();
-      const languagePolicy = panel.locator(
-        '[data-application-option="autoSelectResumeLanguage"]'
-      );
-      if (await languagePolicy.count()) {
-        await languagePolicy.uncheck();
+      let stage = 'search';
+      try {
+        await page.goto(`${fixture.base}/#/cv`);
+        await vacancies.locator('[data-vacancy-field="query"]').fill('Python');
+        await vacancies.locator('[data-vacancy-action="search"]').click();
+        stage = 'collect';
+        await vacancies
+          .locator('[data-vacancy-action="collect"]')
+          .first()
+          .click();
+        stage = 'application-status';
+        await panel.locator(expected).waitFor();
+        stage = 'language-policy';
+        const languagePolicy = panel.locator(
+          '[data-application-option="autoSelectResumeLanguage"]'
+        );
+        if (await languagePolicy.count()) {
+          await languagePolicy.uncheck();
+        }
+        return vacancies;
+      } catch (error) {
+        await trace.report(stage, expected);
+        throw error;
+      } finally {
+        trace.close();
       }
-      return vacancies;
     },
   };
 };

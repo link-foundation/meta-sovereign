@@ -118,3 +118,28 @@ The inventory is formatted with the repository's Prettier version.
 The [job logs and focused results](data/ci-windows-bun-and-format.tar.gz)
 and their [hash manifest](data/ci-windows-bun-and-format.tar.sha256.json)
 also capture the successful WebKit shard 8 on `80d6349a`.
+
+## Diagnose the application selection timeout
+
+[WebKit shard 3](https://github.com/link-foundation/meta-sovereign/actions/runs/47340025747/job/145069576684)
+on `80d6349a` timed out after clicking Collect in the native application
+search-route scenario. Log lines 1004–1028 show the ten-second wait for the
+empty application receipt, before the test chose either application route.
+Both application routes and the delivered return passed in a focused Linux
+WebKit rerun. The cause of the macOS timeout remains unconfirmed.
+
+On selection failure, the shared browser fixture now reports the stage,
+HTTP progress for the three exact fixture operation paths, DOM marker
+counts and the number of open fixture browser sessions. It records no
+request bodies, query values, page text or provider data. Successful
+selection stays silent and the fixture removes its listeners in both cases.
+The existing assertion still fails at the same deadline.
+
+Run the [focused experiment](../../../experiments/issue-56/application-selection-diagnostic.mjs)
+with `RUN_BROWSER_E2E=1 E2E_BROWSER=webkit node experiments/issue-56/application-selection-diagnostic.mjs`.
+A local 503 after a successful search reported the collection failure
+without showing an application status request. Removing the synthetic
+failure restored selection without emitting another diagnostic. The
+[archive](data/ci-application-selection.tar.gz) and
+[hash manifest](data/ci-application-selection.tar.sha256.json) preserve
+the hosted log and both local reproductions.

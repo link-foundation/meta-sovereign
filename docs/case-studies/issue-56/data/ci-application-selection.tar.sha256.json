@@ -1,0 +1,11 @@
+{
+  "archive": "ci-application-selection.tar.gz",
+  "files": {
+    "ci-logs/application-selection-diagnostic-webkit.log": "552c0ddcec90074008b4a8baaef3bc15015f855be93d794776bd842638460968",
+    "ci-logs/hosted-80d6349a-145069576684.log": "e6142ae4bd354950c484a7e9301c18aaf481a311fc5337f36b0b916d149d48cf",
+    "ci-logs/hosted-80d6349a-application-route-local-webkit.log": "94797a598c89a331b7892f023aef37881648f5fc520c9a940b09ad170e5f3c22",
+    "experiments/issue-56/application-selection-diagnostic.mjs": "3bd4f76d990d37662fd071c27cf8f2346cccf3ce3b1c463288ca69f2616c9b2b",
+    "js/tests/helpers/application-panel-browser.mjs": "7abbdf43f7d6e73e818025141fb491bc095eb1213bb3a5730215cb7f486bc8e0",
+    "metadata.json": "c9c96f234ac21b399434601c854de87d32c7c624cf91437daf6a9b0443c96ccc"
+  }
+}
