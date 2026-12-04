@@ -11,7 +11,7 @@ import { waitReconciled } from './helpers/reconciliation.mjs';
 for (const erased of [false, true]) {
   test(
     `durable reopen reconciles an offline ${erased ? 'deletion' : 'edit'} and preserves it on disk`,
-    { timeout: 10000 },
+    { timeout: process.platform === 'win32' ? 35000 : 10000 },
     async () => {
       const dir = await mkdtemp(path.join(os.tmpdir(), 'ms-reconcile-'));
       let a;

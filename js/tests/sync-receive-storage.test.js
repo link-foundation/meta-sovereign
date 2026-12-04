@@ -145,7 +145,7 @@ const durableFactories = {
 for (const [name, open] of Object.entries(durableFactories)) {
   test(
     `${name} atomic receives persist without echoing or serializing mutation provenance`,
-    { timeout: 10000 },
+    { timeout: process.platform === 'win32' ? 35000 : 10000 },
     async () => {
       const dir = await mkdtemp(path.join(os.tmpdir(), 'ms-sync-receive-'));
       let store;

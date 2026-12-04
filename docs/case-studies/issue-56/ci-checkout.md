@@ -143,3 +143,28 @@ failure restored selection without emitting another diagnostic. The
 [archive](data/ci-application-selection.tar.gz) and
 [hash manifest](data/ci-application-selection.tar.sha256.json) preserve
 the hosted log and both local reproductions.
+
+## Windows durability timing on `270ddc1e`
+
+[Windows Node shard 3](https://github.com/link-foundation/meta-sovereign/actions/runs/47345822003/job/145093001040)
+reported three LinkedIn exports still reading after the fixture's three-second
+deadline at log lines 26178–26203. The VK desktop and friends restart tests hit
+their ten-second limits at lines 26205–26211. A sequential reproduction on the
+same runner also timed out in the managed atomic receive, both durable sync
+reconciliation paths, and VK desktop at lines 26353–26368.
+
+The failure-only filesystem artifact captured 113 completed flush operations
+over the traced fixtures. They took 43.33 seconds in total and the longest was
+1.4076 seconds. The five traces, job output, and a path-free timing summary
+are in [the evidence archive](data/ci-windows-durability-270ddc1e.tar.gz).
+The serial reproduction and completed slow calls distinguish disk latency from
+an unresolved asynchronous operation. The affected tests retain bounded
+Windows-specific deadlines and the same durability assertions on all platforms.
+
+[Windows Deno shard 2](https://github.com/link-foundation/meta-sovereign/actions/runs/47345822003/job/145093000984)
+reported one missing positive rejection receipt at lines 24879–24885.
+That log cannot distinguish slow receipt persistence from a refusal. The
+reopen fixture now reports observed phase, state, reason, outbox status, and
+ownership if its finite wait expires, while it keeps checking the durable
+positive or unknown result. The [Windows Bun job](https://github.com/link-foundation/meta-sovereign/actions/runs/47345822003/job/145093000857)
+passed with the Bash startup-hook fixture.

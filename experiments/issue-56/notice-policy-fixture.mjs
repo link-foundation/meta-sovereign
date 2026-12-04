@@ -116,15 +116,26 @@ export const noticePolicyFixture = async (options = {}) => {
     confirm: true,
     noticeReplies: true,
   };
-  const until = async (predicate) => {
-    for (let tries = 0; tries < 250; tries++) {
-      const result = await browser.watchStatus(input);
+  const until = async (predicate, timeoutMs = 1000) => {
+    const deadline = performance.now() + timeoutMs;
+    let result;
+    do {
+      result = await browser.watchStatus(input);
       if (predicate(result)) {
         return result;
       }
       await delay(4);
-    }
-    assert.fail('Finite notice watcher condition was not reached');
+    } while (performance.now() < deadline);
+    assert.fail(
+      'Finite notice watcher condition was not reached ' +
+        JSON.stringify({
+          phase: result.phase,
+          state: result.state,
+          reason: result.reason,
+          outbox: result.outbox?.status,
+          owned: result.owned,
+        })
+    );
   };
   return { ...env, browser, review, input, until };
 };

@@ -24,7 +24,7 @@ import { createWirePost } from './helpers/http-wire.mjs';
 
 test(
   'desktop quota ranks mutuals, protects priority order and cannot be inflated by repeated review or reopen',
-  { timeout: 10000 },
+  { timeout: process.platform === 'win32' ? 35000 : 10000 },
   async () => {
     const dir = await mkdtemp(join(tmpdir(), 'vk-desktop-'));
     let store;

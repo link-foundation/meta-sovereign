@@ -2,7 +2,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 
 /** Bound elapsed time inside the existing test deadline, independent of disk I/O count. */
 export const settledLinkedinFixture = async (read) => {
-  const deadline = Date.now() + 3000;
+  const deadline = Date.now() + (process.platform === 'win32' ? 12000 : 3000);
   let row;
   while (Date.now() < deadline) {
     row = await read();

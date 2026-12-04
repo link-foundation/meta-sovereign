@@ -239,7 +239,7 @@ test('rate refusal is not retried and unknown effects remain blocked through fre
 
 test(
   'real Lino restart retains confirmed receipts, scheduling interval and unknown write outcomes',
-  { timeout: 10000 },
+  { timeout: process.platform === 'win32' ? 35000 : 10000 },
   async () => {
     const dir = await mkdtemp(join(tmpdir(), 'vk-friends-'));
     const adapter = friendsAdapter();

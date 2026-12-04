@@ -12,10 +12,12 @@ import {
   rejectionText,
 } from '../../experiments/issue-56/notice-policy-fixture.mjs';
 
+const durableWatchDeadline = process.platform === 'win32' ? 12000 : 3000;
+
 for (const uncertain of [false, true]) {
   test(
     `reopened Lino retains rejection policy and ${uncertain ? 'unknown holds' : 'full positive receipts'} without resuming or repeating`,
-    { timeout: 10000 },
+    { timeout: process.platform === 'win32' ? 35000 : 10000 },
     async () => {
       const directory = await mkdtemp(join(tmpdir(), 'ms-notice-restart-'));
       const file = join(directory, 'store.lino');
@@ -30,8 +32,10 @@ for (const uncertain of [false, true]) {
           ...(uncertain ? { issue: async () => ({ via: 'browser' }) } : {}),
         });
         await env.browser.watchStart(env.input);
-        const first = await env.until((s) =>
-          uncertain ? s.phase === 'unknown' && !s.owned : s.phase === 'sent'
+        const first = await env.until(
+          (s) =>
+            uncertain ? s.phase === 'unknown' && !s.owned : s.phase === 'sent',
+          durableWatchDeadline
         );
         const original = env.input;
         await env.browser.close();
@@ -58,8 +62,10 @@ for (const uncertain of [false, true]) {
         env.state.snapshot = noticeSnapshot(env.state.rows);
         env.input.review = (await env.browser.inspect(env.review.target)).id;
         await env.browser.watchStart(env.input);
-        const retained = await env.until((s) =>
-          uncertain ? s.phase === 'unknown' && !s.owned : s.phase === 'sent'
+        const retained = await env.until(
+          (s) =>
+            uncertain ? s.phase === 'unknown' && !s.owned : s.phase === 'sent',
+          durableWatchDeadline
         );
         assert.equal(retained.selection.key, first.selection.key);
         assert.deepEqual(env.state.sends, []);
