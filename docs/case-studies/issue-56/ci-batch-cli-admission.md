@@ -67,7 +67,13 @@ published head `09db5984` in
 [Windows Node](https://github.com/link-foundation/meta-sovereign/actions/runs/47309281593/job/144963229275)
 (log lines 21454–21474),
 [Windows Deno](https://github.com/link-foundation/meta-sovereign/actions/runs/47309281593/job/144963228639)
-(23714–23738), Windows Bun (9082–9184) and Ubuntu Bun (9052–9154).
+(23714–23738),
+[Ubuntu Deno](https://github.com/link-foundation/meta-sovereign/actions/runs/47309281593/job/144963229509)
+(5293–5312),
+[Windows Bun](https://github.com/link-foundation/meta-sovereign/actions/runs/47309281593/job/144963228470)
+(9082–9184) and
+[Ubuntu Bun](https://github.com/link-foundation/meta-sovereign/actions/runs/47309281593/job/144963228529)
+(9052–9154).
 
 Both entrypoint admission and vacancy dispatch now derive their names from
 the same vacancy operation catalog. The regression invokes all three
