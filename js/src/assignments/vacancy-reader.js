@@ -136,6 +136,8 @@ export const createAssignmentVacancyReader =
       browserSlot = 'assignment-vacancy',
       headless,
       useCase = 'assignments',
+      retention,
+      release,
     } = {}
   ) => {
     const url = assignmentVacancyUrl(value);
@@ -147,7 +149,11 @@ export const createAssignmentVacancyReader =
       platform: 'hh',
       slot: browserSlot,
       useCase,
-      browserOptions: headless === undefined ? {} : { headless },
+      browserOptions: {
+        ...(headless === undefined ? {} : { headless }),
+        ...(retention && { retention }),
+      },
+      release,
       kind: 'vacancy',
       read: readAssignmentVacancyDocument,
       execute: (session, check) =>

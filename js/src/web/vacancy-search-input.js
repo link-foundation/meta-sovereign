@@ -25,15 +25,20 @@ export const vacancySearchInput = (
   headless: values.mode === 'inherit' ? undefined : values.mode === 'headless',
 });
 
+export const vacancyReadRetention = (values, supported) =>
+  supported
+    ? {
+        keepBrowserOpen: values.keepBrowserOpen,
+        ...(values.keepBrowserOpen && {
+          browserIdleTimeout: Number(values.browserIdleTimeout),
+          singleTab: values.singleTab,
+        }),
+      }
+    : {};
+
 export const foregroundVacancySearchInput = (values, page, retention) => ({
   ...vacancySearchInput(values, page),
-  ...(retention && {
-    keepBrowserOpen: values.keepBrowserOpen,
-    ...(values.keepBrowserOpen && {
-      browserIdleTimeout: Number(values.browserIdleTimeout),
-      singleTab: values.singleTab,
-    }),
-  }),
+  ...vacancyReadRetention(values, retention),
 });
 
 export const vacancyUrlFilterDisabled = (values, key) =>

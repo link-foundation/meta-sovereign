@@ -74,8 +74,27 @@ controllers contending for the same profile via a symlink, and receipt validatio
 in the web client. The CV view accepts retention only when the connected server
 advertises it.
 
+## Reuse the browser for explicit vacancy collection
+
+On the earlier CV view, collect a vacancy after a search with retention
+enabled. The read closes the native process while the preceding search receipt
+remains visible. Search, Collect and Refresh now share the retention settings
+for the selected slot. The result reports the effective mode and idle limit
+after a live read. A cache hit reports that it used the saved description.
+Browser receipts are omitted from persisted vacancy snapshots.
+
+Run `node experiments/issue-56/search-retention-native.mjs --collect`.
+The isolated Chromium fixture verifies live collection, a cache hit with no
+browser launch, a forced refresh, another search and closure after opting out.
+The live reads use the original process and browser target. The CLI and both
+Lino media types exercise the same receipt distinction.
+
+[Before collection retention](data/vacancy-collection-before.png) ·
+[After a live read](data/vacancy-collection-retained.png) ·
+[After a cache hit](data/vacancy-collection-cached.png)
+
 ## Open verification
 
-Discovery, collection, applications and manual login still need their own
-retention controls and lifecycle verification. This test uses fixture pages,
-so authenticated HeadHunter behavior and HH01 as a whole remain unverified.
+Discovery, applications and manual login still need their own retention
+controls and lifecycle verification. These tests use fixture pages.
+Authenticated HeadHunter behavior and HH01 as a whole remain unverified.

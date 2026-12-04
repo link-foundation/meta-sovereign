@@ -1,6 +1,7 @@
 import { access, mkdir, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { acquireStoreLock } from '../storage/store-lock.js';
+import { assignmentVacancyUrl } from '../assignments/validation.js';
 import { jobsFailure } from './options.js';
 import { hhSearchBase } from './search-url.js';
 
@@ -42,6 +43,14 @@ const isSearchPage = (url) => {
   }
 };
 
+const isVacancyPage = (url) => {
+  try {
+    return assignmentVacancyUrl(url) === url;
+  } catch {
+    return false;
+  }
+};
+
 const hasOwnerDialog = () =>
   Array.from(
     globalThis.document.querySelectorAll(
@@ -55,9 +64,9 @@ const hasOwnerDialog = () =>
     return visibility !== 'hidden' && visibility !== 'collapse';
   });
 
-const canReplaceSearchPage = async (page) => {
+const canReplaceReadPage = async (page) => {
   const url = page.url();
-  if (!isSearchPage(url)) {
+  if (!isSearchPage(url) && !isVacancyPage(url)) {
     return false;
   }
   try {
@@ -83,7 +92,7 @@ const allReplaceable = async (tabs, signal) => {
   try {
     return await Promise.race([
       stopped,
-      Promise.all(tabs.map(canReplaceSearchPage)).then((checks) =>
+      Promise.all(tabs.map(canReplaceReadPage)).then((checks) =>
         checks.every(Boolean)
       ),
     ]);
@@ -110,12 +119,35 @@ const checkTabs = async (session, retention, signal) => {
   if (!available) {
     throw jobsFailure(
       'browser-in-use',
-      'Return this slot to the HeadHunter search tab or choose another slot.'
+      'Finish any active form or verification and return to a HeadHunter vacancy or search page, or choose another slot.'
     );
   }
   if (retention?.singleTab) {
     await Promise.all(otherPages.map((tab) => tab.close()));
   }
+};
+
+export const retainJobReadBrowser = (slot, retention) => async (session) => {
+  const headless = session.policy?.headless;
+  if (
+    !session.detach ||
+    session.page?.isClosed?.() ||
+    typeof headless !== 'boolean'
+  ) {
+    throw jobsFailure(
+      'browser-retention',
+      'The retained HeadHunter browser could not be confirmed.'
+    );
+  }
+  await session.detach();
+  return {
+    browser: {
+      state: 'retained',
+      slot,
+      idleTimeoutMs: retention.idleMs,
+      headless,
+    },
+  };
 };
 
 /** Hold the account profile until the active browser controller settles. */

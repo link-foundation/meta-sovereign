@@ -4,12 +4,16 @@ import { hiDiscovery } from './hi-discovery.js';
 import { hiApplication } from './hi-application.js';
 export const hiVacancy = {
   'vacancy.keepBrowserOpen': 'खोज ब्राउज़र खुला रखें',
+  'vacancy.keepVacancyBrowserOpen': 'रिक्तियों का ब्राउज़र खुला रखें',
   'vacancy.singleTab': 'दोबारा खोजते समय अतिरिक्त खोज टैब बंद करें',
+  'vacancy.singleVacancyTab':
+    'दोबारा इस्तेमाल करते समय अतिरिक्त रिक्ति और खोज टैब बंद करें',
   'vacancy.browserIdleTimeout': 'निष्क्रिय समय सीमा (मिनट)',
   'vacancy.browserRetained':
-    'पिछली खोज ने स्लॉट {slot} को खुला छोड़ा। निष्क्रिय समय सीमा {minutes} मिनट है।',
+    'पिछली बार रिक्तियाँ पढ़ने के बाद स्लॉट {slot} खुला रहा। निष्क्रिय समय सीमा {minutes} मिनट है।',
+  'vacancy.browserCacheOnly': 'सहेजी गई रिक्ति ब्राउज़र खोले बिना लोड हुई।',
   'vacancy.browserInUse':
-    'ब्राउज़र में HeadHunter के खोज पृष्ठ पर लौटें या कोई दूसरा स्लॉट चुनें।',
+    'खुला फ़ॉर्म या सत्यापन पूरा करके HeadHunter के रिक्ति या खोज पृष्ठ पर लौटें, या कोई दूसरा स्लॉट चुनें।',
   'vacancy.appliedAt': 'HH पर आवेदन की पुष्टि: {date}',
   ...deferredQuestionsLocale('hi'),
   'vacancySkip.clear-vacancy_unavailable':

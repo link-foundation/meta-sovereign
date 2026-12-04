@@ -19,10 +19,21 @@ const html = `<!doctype html><article data-qa="vacancy-serp__vacancy">
 <a data-qa="serp-item__title" href="https://hh.ru/vacancy/123">Python engineer</a>
 <span data-qa="vacancy-serp__vacancy-employer">Fixture employer</span>
 </article>`;
+const vacancyHtml = `<!doctype html><h1 data-qa="vacancy-title">Python engineer</h1>
+<div data-qa="vacancy-description"><p>Fixture description.</p></div>`;
 const handleFixture = (route) => {
   const url = new URL(route.request().url());
-  return url.origin === 'https://hh.ru' && url.pathname === '/search/vacancy'
-    ? route.fulfill({ contentType: 'text/html; charset=utf-8', body: html })
+  if (url.origin !== 'https://hh.ru') {
+    return route.abort('blockedbyclient');
+  }
+  const body =
+    url.pathname === '/search/vacancy'
+      ? html
+      : url.pathname === '/vacancy/123'
+        ? vacancyHtml
+        : null;
+  return body
+    ? route.fulfill({ contentType: 'text/html; charset=utf-8', body })
     : route.abort('blockedbyclient');
 };
 const controlledLaunch = (settings) => ({
@@ -115,6 +126,10 @@ const verify = async () => {
       await verifyOwnerDialog(search, initial);
       return;
     }
+    if (process.argv.includes('--collect')) {
+      await verifyCollection(service, search, initial);
+      return;
+    }
     const owner = await openNative(defaultOptions);
     const context = owner.page.context();
     const other = await context.newPage();
@@ -168,6 +183,51 @@ const verify = async () => {
     await service.stop();
     await cleanup();
   }
+};
+
+const verifyCollection = async (service, search, initial) => {
+  const url = 'https://hh.ru/vacancy/123';
+  const options = {
+    url,
+    headless: true,
+    keepBrowserOpen: true,
+    browserIdleTimeout: 1,
+  };
+  const live = await service.collect(options);
+  assert.equal(live.description, 'Fixture description.');
+  assert.equal(live.browser?.state, 'retained');
+  assert.equal(live.browser.idleTimeoutMs, 60000);
+  const afterLive = await readMetadata();
+  assert.equal(afterLive.pid, initial.pid);
+  assert.equal(afterLive.targetId, initial.targetId);
+  const opened = records.length;
+  const cached = await service.collect(options);
+  assert.equal(cached.description, live.description);
+  assert.deepEqual(cached.browser, {
+    state: 'cache-only',
+    slot: live.browser.slot,
+  });
+  assert.equal(records.length, opened);
+  const refreshed = await service.collect({ ...options, refresh: true });
+  assert.equal(refreshed.browser?.state, 'retained');
+  assert.equal((await readMetadata()).targetId, initial.targetId);
+  assert.equal((await search()).browser.state, 'retained');
+  assert.equal((await readMetadata()).pid, initial.pid);
+  await search({ keepBrowserOpen: false });
+  await assert.rejects(readMetadata(), { code: 'ENOENT' });
+  assert(records.every((record) => record.target === initial.targetId));
+  assert(records.at(-1).closed);
+  console.log(
+    JSON.stringify({
+      retainedCollection: true,
+      cachedCollectionOpenedBrowser: false,
+      retainedRefresh: true,
+      sameProcess: true,
+      sameTarget: true,
+      defaultClosed: true,
+      providerRequests: 0,
+    })
+  );
 };
 
 const verifyOwnerDialog = async (search, initial) => {

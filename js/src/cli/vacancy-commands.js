@@ -61,7 +61,7 @@ const discoveryCommandSettings = async (operation, args, configuration) => ({
     typedFlag(args, 'no-salary-ladder', 'boolean') === true ? false : undefined,
 });
 
-const searchBrowserSettings = (args) => {
+const readBrowserSettings = (args) => {
   const multipleTabs = typedFlag(args, 'no-single-tab', 'boolean');
   return {
     keepBrowserOpen: typedFlag(args, 'keep-browser-open', 'boolean'),
@@ -124,8 +124,8 @@ export const createVacancyCommands = ({
                         ])
                       ),
                       salary: typedFlag(args, 'salary', 'number'),
-                      ...(operation === 'search' &&
-                        searchBrowserSettings(args)),
+                      ...(['search', 'collect'].includes(operation) &&
+                        readBrowserSettings(args)),
                       ...(await discoveryCommandSettings(
                         operation,
                         args,

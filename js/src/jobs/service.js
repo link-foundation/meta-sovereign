@@ -1,5 +1,6 @@
 import { browserAvailability } from '../cv/browser.js';
 import { jobBrowserDependencies } from './browser-dependencies.js';
+import { retainJobReadBrowser } from './browser-slot-owner.js';
 import { createJobLoginService, jobLoginOwned } from './login-service.js';
 import { createAssignmentVacancyReader } from '../assignments/vacancy-reader.js';
 import { configureVacancyArchive } from '../assignments/vacancy-archive.js';
@@ -374,7 +375,7 @@ const createWorkspaceVacancyService = ({
         store,
         (operation) => run(operation, 'browse'),
         (signal) =>
-          vacancySnapshot(store, readVacancy, url, refresh, signal, options)
+          collectVacancy({ store, readVacancy, url, refresh, signal, options })
       );
     },
     stored: () => acknowledgedRead(store, () => storedVacancies(store)),
@@ -393,6 +394,47 @@ const createWorkspaceVacancyService = ({
       }));
     },
   };
+};
+
+const collectVacancy = async ({
+  store,
+  readVacancy,
+  url,
+  refresh,
+  signal,
+  options,
+}) => {
+  if (!options.retention) {
+    return vacancySnapshot(store, readVacancy, url, refresh, signal, options);
+  }
+  let browser = { state: 'cache-only', slot: options.browserSlot };
+  const release = retainJobReadBrowser(options.browserSlot, options.retention);
+  const capture = async (target, browserOptions) => {
+    const snapshot = await readVacancy(target, { ...browserOptions, release });
+    const receipt = snapshot.browser;
+    if (
+      receipt?.state !== 'retained' ||
+      receipt.slot !== options.browserSlot ||
+      receipt.idleTimeoutMs !== options.retention.idleMs ||
+      typeof receipt.headless !== 'boolean'
+    ) {
+      throw jobsFailure(
+        'browser-retention',
+        'The retained vacancy browser was not confirmed.'
+      );
+    }
+    browser = receipt;
+    return snapshot;
+  };
+  const saved = await vacancySnapshot(
+    store,
+    capture,
+    url,
+    refresh,
+    signal,
+    options
+  );
+  return { ...saved, browser };
 };
 
 const createVacancySearch =
@@ -425,6 +467,7 @@ const vacancyCapabilities = (browser) => ({
   ...browser,
   search: browser.available === true,
   searchBrowserRetention: browser.available === true,
+  collectionBrowserRetention: browser.available === true,
   manualLogin: browser.available === true,
   manualLoginAttention: true,
   discovery: browser.available === true,

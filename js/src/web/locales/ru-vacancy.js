@@ -4,12 +4,17 @@ import { ruDiscovery } from './ru-discovery.js';
 import { ruApplication } from './ru-application.js';
 export const ruVacancy = {
   'vacancy.keepBrowserOpen': 'Оставить браузер поиска открытым',
+  'vacancy.keepVacancyBrowserOpen': 'Оставить браузер вакансий открытым',
   'vacancy.singleTab': 'Закрывать лишние вкладки поиска при повторном запуске',
+  'vacancy.singleVacancyTab':
+    'Закрывать лишние вкладки вакансий и поиска при повторном запуске',
   'vacancy.browserIdleTimeout': 'Время простоя (минуты)',
   'vacancy.browserRetained':
-    'После последнего поиска слот {slot} остался открытым. Время простоя — {minutes} мин.',
+    'После последнего чтения вакансий слот {slot} остался открытым. Время простоя — {minutes} мин.',
+  'vacancy.browserCacheOnly':
+    'Сохранённая вакансия загружена без открытия браузера.',
   'vacancy.browserInUse':
-    'Вернитесь в браузере на страницу поиска HeadHunter или выберите другой слот.',
+    'Завершите работу с формой или проверкой и вернитесь к вакансии или поиску на HeadHunter либо выберите другой слот.',
   'vacancy.appliedAt': 'Отклик подтверждён на HH: {date}',
   ...deferredQuestionsLocale('ru'),
   'vacancySkip.clear-vacancy_unavailable':

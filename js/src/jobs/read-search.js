@@ -2,6 +2,7 @@ import { readAssignmentPage } from '../assignments/read-page.js';
 import { readHydratedDocument } from '../assignments/vacancy-loading.js';
 import { jobsFailure, sameSearch } from './options.js';
 import { validateVacancySearch } from './search-result.js';
+import { retainJobReadBrowser } from './browser-slot-owner.js';
 export { validateVacancySearch } from './search-result.js';
 
 export const readVacancySearchDocument = (reload = null) => {
@@ -231,24 +232,6 @@ const readLoadedSearch = async (session, url, { adaptive, ...options }) => {
   }
 };
 
-const releaseSearchBrowser = (slot, retention) => async (session) => {
-  if (!session.detach || session.page?.isClosed?.()) {
-    throw jobsFailure(
-      'search-unavailable',
-      'The search browser did not stay open.'
-    );
-  }
-  await session.detach();
-  return {
-    browser: {
-      state: 'retained',
-      slot,
-      idleTimeoutMs: retention.idleMs,
-      headless: session.policy?.headless,
-    },
-  };
-};
-
 export const createVacancySearchReader =
   ({ store, openSession, searchTiming }) =>
   (url, { signal, browserSlot, headless, discoveryBudgetMs, retention }) =>
@@ -266,7 +249,7 @@ export const createVacancySearchReader =
       },
       kind: 'vacancy-search',
       deadlineMs: discoveryBudgetMs,
-      release: retention && releaseSearchBrowser(browserSlot, retention),
+      release: retention && retainJobReadBrowser(browserSlot, retention),
       read: readVacancySearchDocument,
       execute: (session, check) =>
         readLoadedSearch(session, url, {

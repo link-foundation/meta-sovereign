@@ -1526,3 +1526,7 @@ open a browser without choosing a timeout.
 
 Report the native headed or headless mode when Forms or CV reattaches to an
 already-running browser. The next fresh launch applies the new preference.
+
+Keep the HeadHunter browser open on request across search, full vacancy
+collection, and refresh. Guard owner dialogs before reusing a tab and show
+when the saved vacancy was loaded without opening the browser (issue #56, HH01).

@@ -129,7 +129,7 @@ export const collectionOptions = (input) => {
   return {
     url: assignmentVacancyUrl(input.url),
     refresh: input.refresh === true,
-    ...jobsBrowserOptions(input),
+    ...jobsSearchBrowserOptions(input),
   };
 };
 

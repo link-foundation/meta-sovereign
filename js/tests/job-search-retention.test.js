@@ -19,6 +19,8 @@ import {
   fakeVacancySession,
   gate,
   searchFixture,
+  vacancySnapshotFixture,
+  vacancyUrl,
 } from '../../experiments/issue-56/vacancy-fixture.mjs';
 
 const url = 'https://hh.ru/search/vacancy';
@@ -29,20 +31,27 @@ const tempDir = async (t) => {
   return directory;
 };
 
-const opener = (calls) => async (options) => {
-  calls.push({ persistent: options.persistent, idleMs: options.idleMs });
-  let destination;
-  const session = fakeVacancySession();
-  session.commander.goto = async ({ url: value }) => {
-    destination = value;
-    return { navigated: true, verified: true, status: 'ready' };
+const opener =
+  (calls, document = searchFixture) =>
+  async (options) => {
+    calls.push({ persistent: options.persistent, idleMs: options.idleMs });
+    let destination;
+    const session = fakeVacancySession();
+    session.commander.goto = async ({ url: value }) => {
+      destination = value;
+      return { navigated: true, verified: true, status: 'ready' };
+    };
+    session.commander.evaluate = async () => document(destination);
+    session.policy = { headless: false };
+    session.detach = async () => calls.push('detach');
+    session.close = async () => calls.push('close');
+    return session;
   };
-  session.commander.evaluate = async () => searchFixture(destination);
-  session.policy = { headless: false };
-  session.detach = async () => calls.push('detach');
-  session.close = async () => calls.push('close');
-  return session;
-};
+
+const vacancyDocument = () => ({
+  ...vacancySnapshotFixture(),
+  challenge: false,
+});
 
 test('foreground CLI retention is opt-in and accepts a typed idle limit', async (t) => {
   const calls = [];
@@ -81,6 +90,35 @@ test('foreground CLI retention is opt-in and accepts a typed idle limit', async 
   });
 });
 
+test('collection CLI only reports a retained browser after a live read', async (t) => {
+  const calls = [];
+  const output = [];
+  const storeDir = await tempDir(t);
+  const store = createMemoryStore();
+  const commands = createVacancyCommands({
+    openStore: async () => store,
+    openSession: opener(calls, vacancyDocument),
+  });
+  const run = () =>
+    commands['vacancies-collect'](
+      parseArgs([
+        `--store=${storeDir}`,
+        `--url=${vacancyUrl}`,
+        '--keep-browser-open',
+        '--browser-idle-timeout=7',
+        '--no-single-tab',
+      ]),
+      (value) => output.push(decodeWire(value))
+    );
+  assert.equal(await run(), 0);
+  assert.equal(await run(), 0);
+  assert.deepEqual(
+    output.map(({ browser }) => browser.state),
+    ['retained', 'cache-only']
+  );
+  assert.deepEqual(calls, [{ persistent: true, idleMs: 420000 }, 'detach']);
+});
+
 for (const media of [LINO_TEXT, LINO_BINARY]) {
   test(`foreground browser retention crosses ${media}`, async (t) => {
     const calls = [];
@@ -109,6 +147,48 @@ for (const media of [LINO_TEXT, LINO_BINARY]) {
           storeDir,
           readSearch: undefined,
           openSession: opener(calls),
+        },
+      }
+    );
+  });
+
+  test(`collection retention distinguishes a native read and cache reuse through ${media}`, async (t) => {
+    const calls = [];
+    const storeDir = await tempDir(t);
+    await withRoutes(
+      async (base) => {
+        const request = { url: vacancyUrl, ...keep };
+        const first = await wirePost(base, 'collect', request, media);
+        assert.equal(first.status, 200);
+        assert.equal(first.value.browser.state, 'retained');
+        assert.equal(first.value.browser.idleTimeoutMs, 420000);
+
+        const cached = await wirePost(base, 'collect', request, media);
+        assert.equal(cached.status, 200);
+        assert.deepEqual(cached.value.browser, {
+          state: 'cache-only',
+          slot: 'jobs',
+        });
+        assert.equal(cached.value.id, first.value.id);
+        assert.equal(cached.value.description, first.value.description);
+
+        const plain = await wirePost(
+          base,
+          'collect',
+          { url: vacancyUrl },
+          media
+        );
+        assert.equal(plain.value.browser, undefined);
+        assert.deepEqual(calls, [
+          { persistent: true, idleMs: 420000 },
+          'detach',
+        ]);
+      },
+      {
+        service: {
+          storeDir,
+          readVacancy: undefined,
+          openSession: opener(calls, vacancyDocument),
         },
       }
     );
@@ -170,6 +250,23 @@ test('the web API only displays a retained receipt for the requested slot and ti
       code: 'jobs-unconfirmed',
     });
   }
+});
+
+test('a forced collection refresh cannot claim it used only the cache', async () => {
+  const api = createVacancyApi({
+    report: async () => ({
+      ...vacancySnapshotFixture(),
+      browser: { state: 'cache-only', slot: 'jobs' },
+    }),
+  });
+  const input = { url: vacancyUrl, ...keep };
+  assert.deepEqual((await api.vacancyCollect(input)).browser, {
+    state: 'cache-only',
+    slot: 'jobs',
+  });
+  await assert.rejects(api.vacancyCollect({ ...input, refresh: true }), {
+    code: 'jobs-unconfirmed',
+  });
 });
 
 test('a symlink cannot claim the leased profile while a retained session detaches', async (t) => {

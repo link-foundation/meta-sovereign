@@ -179,7 +179,7 @@ export const VACANCY_HELP = `${APPLICATION_HELP}
   vacancies-discovery-status|vacancies-discovery-stop [--request-id=<id>] [--browser-slot=jobs] [--store=<dir>]
     Finite native pagination and acknowledged description collection; no applications. Start owns the foreground until completion; SIGINT/SIGTERM stop and drain it. Saved status and repeated IDs never resume discovery. To start an application batch from eligible results, pass the completed discovery's exact request ID and browser slot to vacancies-application-batch. Stop requires a request ID.
   vacancies-search [--url=<HH search URL>] [--query=<text>] [--resume=<hash>] [--area=<id>] [--salary=<amount>] [--currency=RUR|USD|EUR] [--remote=true|false] [--order=salary_desc|publication_time|relevance] [--page=0] [--skip-responded=true|false] [--exclude-text=<literal-lines>] [--browser-slot=jobs] [--headless=true|false] [--keep-browser-open=true|false] [--browser-idle-timeout=30] [--no-single-tab] [--store=<dir>]
-  vacancies-collect --url=<hh-vacancy-url> [--refresh=true|false] [--browser-slot=jobs] [--headless=true|false] [--store=<dir>]
+  vacancies-collect --url=<hh-vacancy-url> [--refresh=true|false] [--browser-slot=jobs] [--headless=true|false] [--keep-browser-open] [--browser-idle-timeout=30] [--no-single-tab] [--store=<dir>]
   vacancies-stored [--store=<dir>]
   vacancies-choices-stored [--browser-slot=jobs] [--store=<dir>]
   vacancies-skips-stored [--browser-slot=jobs] [--store=<dir>]

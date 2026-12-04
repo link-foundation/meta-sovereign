@@ -4,6 +4,7 @@ import { useDates, useT } from './i18n.js';
 import { hhSearchUrl } from '../jobs/options.js';
 import {
   foregroundVacancySearchInput,
+  vacancyReadRetention,
   vacancySearchInput as searchInput,
   vacancyUrlFilterDisabled,
 } from './vacancy-search-input.js';
@@ -158,6 +159,7 @@ export const useVacancies = (api, workplaceSelection) => {
   const [capabilities, setCapabilities] = useState(null);
   const [stored, setStored] = useState([]);
   const [result, setResult] = useState(null);
+  const [browserReceipt, setBrowserReceipt] = useState(null);
   const [selected, setSelected] = useState(null);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
@@ -262,6 +264,7 @@ export const useVacancies = (api, workplaceSelection) => {
       const answer = await api.vacancySearch(input);
       if (Array.isArray(answer?.cards)) {
         setResult({ ...answer, input: { ...values } });
+        setBrowserReceipt(answer.browser ?? null);
         persistSettings(values);
       }
       return answer;
@@ -274,15 +277,22 @@ export const useVacancies = (api, workplaceSelection) => {
         refresh,
         browserSlot: options.browserSlot,
         headless: options.headless,
+        ...vacancyReadRetention(
+          values,
+          capabilities?.collectionBrowserRetention === true
+        ),
       });
       if (answer?.url === url && answer.title && answer.description) {
+        const { browser, ...snapshot } = answer;
+        setBrowserReceipt(browser ?? null);
         setSelected({
-          ...answer,
+          ...snapshot,
           applicationSearchUrl: result?.url ?? hhSearchUrl(options),
         });
         setStored((rows) =>
-          [answer, ...rows.filter((row) => row.url !== url)].slice(0, 100)
+          [snapshot, ...rows.filter((row) => row.url !== url)].slice(0, 100)
         );
+        persistSettings(values);
       }
       return answer;
     });
@@ -300,6 +310,7 @@ export const useVacancies = (api, workplaceSelection) => {
     capabilities,
     stored,
     result,
+    browserReceipt,
     selected,
     setSelected,
     busy: loginBusy(jobLogin) || operationBusy,
@@ -326,6 +337,11 @@ export const useVacancies = (api, workplaceSelection) => {
       !values.searchUrl &&
       validSearch({ ...values, resume: '' }),
     browserValid,
+    collectionValid:
+      browserValid &&
+      capabilities?.collect === true &&
+      (capabilities?.collectionBrowserRetention !== true ||
+        validRetention(values)),
     search,
     collect,
     resumeLists,
@@ -409,6 +425,7 @@ const Fields = ({ state, t }) => {
             values: state.values,
             update,
             t,
+            collection: state.capabilities.collectionBrowserRetention === true,
           })
         : null,
       state.values.searchUrl
@@ -434,8 +451,8 @@ const Fields = ({ state, t }) => {
   );
 };
 
-const SearchBrowserFields = ({ values, update, t }) => {
-  const check = (key) =>
+const SearchBrowserFields = ({ values, update, t, collection }) => {
+  const check = (key, label = key) =>
     el('label', { key, className: 'check' }, [
       el('input', {
         key: 'input',
@@ -444,13 +461,16 @@ const SearchBrowserFields = ({ values, update, t }) => {
         'data-vacancy-field': key,
         onChange: (event) => update(key, event.target.checked),
       }),
-      el('span', { key: 'label' }, t(`vacancy.${key}`)),
+      el('span', { key: 'label' }, t(`vacancy.${label}`)),
     ]);
   return el(
     'div',
     { className: 'row', 'data-vacancy-browser-retention': true },
     [
-      check('keepBrowserOpen'),
+      check(
+        'keepBrowserOpen',
+        collection ? 'keepVacancyBrowserOpen' : undefined
+      ),
       values.keepBrowserOpen
         ? el('label', { key: 'idle', className: 'chat-form-field' }, [
             el(
@@ -472,7 +492,9 @@ const SearchBrowserFields = ({ values, update, t }) => {
             }),
           ])
         : null,
-      values.keepBrowserOpen ? check('singleTab') : null,
+      values.keepBrowserOpen
+        ? check('singleTab', collection ? 'singleVacancyTab' : undefined)
+        : null,
     ]
   );
 };
@@ -536,7 +558,7 @@ const Results = ({ state, t, idle, live }) => {
                   'collect',
                   t('vacancy.collect'),
                   () => state.collect(card.url),
-                  !idle || state.capabilities?.collect !== true
+                  !idle || !state.collectionValid
                 ),
                 el(VacancyChoiceControls, {
                   key: `choice:${state.values.browserSlot}`,
@@ -657,7 +679,7 @@ const Snapshot = ({ state, t, idle }) => {
             'refresh',
             t('vacancy.refresh'),
             () => state.collect(state.selected.url, true),
-            !idle || state.capabilities?.collect !== true
+            !idle || !state.collectionValid
           ),
         ]
       )
@@ -758,19 +780,23 @@ export const VacanciesScreen = ({ state }) => {
               : `${t(state.error.startsWith('jobs-technology') ? 'technology.failed' : state.error.startsWith('jobs-application') ? 'application.failed' : 'vacancy.failed')} (${state.error})`
           )
         : null,
-      state.result?.browser?.state === 'retained' && idle
+      state.browserReceipt && idle
         ? el(
             'p',
             {
               key: 'retained',
               className: 'meta',
               role: 'status',
-              'data-vacancy-retained': true,
+              'data-vacancy-retained':
+                state.browserReceipt.state === 'retained' || undefined,
+              'data-vacancy-browser-state': state.browserReceipt.state,
             },
-            t('vacancy.browserRetained', {
-              slot: state.result.browser.slot,
-              minutes: state.result.browser.idleTimeoutMs / 60000,
-            })
+            state.browserReceipt.state === 'retained'
+              ? t('vacancy.browserRetained', {
+                  slot: state.browserReceipt.slot,
+                  minutes: state.browserReceipt.idleTimeoutMs / 60000,
+                })
+              : t('vacancy.browserCacheOnly')
           )
         : null,
       el(Results, { key: 'results', state, t, idle, live }),

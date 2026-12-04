@@ -224,7 +224,7 @@ Partial HH06/HH08 extension: [daily-limit CAPTCHA coexistence](application-limit
 
 Partial HH01/HH06/HH07 and assignment privacy extension: [HH CV and assignment verification holds](hh-content-boundaries.md) stop content reads at native text gates, including a late workplace recheck and inert saved records. Parent regressions and focused/native evidence preserve ordinary reads; no original incomplete row is marked complete.
 
-Partial HH01: [Search browser retention](search-browser-retention.md) verifies opt-in reuse of the same native process and tab, bounded idle expiry, owner-tab protection, and controls through CLI, both Lino encodings and the packaged CV view.
+Partial HH01: [Search and explicit collection browser retention](search-browser-retention.md) verifies opt-in reuse of the same native process and tab, bounded idle expiry, owner-tab protection, cache-only receipts, and controls through CLI, both Lino encodings and the packaged CV view.
 
 Partial HH02/HH03/HH06/HH08 extension: [HH discovery verification holds](hh-discovery-boundaries.md) block résumé, search and vacancy payload reads before inspecting visible HH text inputs or existing widgets. Blocked receipts cannot become observed empty results or cached vacancy prose. Safe daily-limit backup/dismissal, authenticated scope, paced batches and all 81 original unchecked rows remain required.
 

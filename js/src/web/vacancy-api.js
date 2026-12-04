@@ -49,16 +49,25 @@ const confirmedResumes = (answer, input) => {
   }
   return { ...list, selection: choice };
 };
-const confirmedSearchBrowser = (browser, input) => {
+const confirmedReadBrowser = (browser, input, collection = false) => {
+  const slot = input.browserSlot ?? 'jobs';
+  if (
+    collection &&
+    input.refresh !== true &&
+    browser?.state === 'cache-only' &&
+    browser.slot === slot
+  ) {
+    return { state: 'cache-only', slot };
+  }
   if (
     browser?.state !== 'retained' ||
-    browser.slot !== (input.browserSlot ?? 'jobs') ||
+    browser.slot !== slot ||
     browser.idleTimeoutMs !== (input.browserIdleTimeout ?? 30) * 60000 ||
     typeof browser.headless !== 'boolean'
   ) {
     throw jobsFailure(
       'unconfirmed',
-      'The retained search browser was not confirmed.'
+      'The vacancy browser receipt was not confirmed.'
     );
   }
   return {
@@ -88,6 +97,9 @@ const confirmed = (operation, answer, input) => {
     return {
       id: answer.id,
       ...vacancyContent(answer, assignmentVacancyUrl(input.url)),
+      ...(input.keepBrowserOpen === true && {
+        browser: confirmedReadBrowser(answer.browser, input, true),
+      }),
     };
   }
   const result = confirmedVacancySearch(answer, input);
@@ -95,7 +107,7 @@ const confirmed = (operation, answer, input) => {
     ...result,
     capturedAt: answer.capturedAt,
     ...(input.keepBrowserOpen === true && {
-      browser: confirmedSearchBrowser(answer.browser, input),
+      browser: confirmedReadBrowser(answer.browser, input),
     }),
     ...(answer.selection === undefined
       ? {}
