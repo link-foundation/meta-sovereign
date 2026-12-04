@@ -80,10 +80,11 @@ export const createCvWorkplaceQueue = ({
       ...(row.counterpartFingerprint && {
         counterpartFingerprint: row.counterpartFingerprint,
       }),
-      status: saved ? 'saved' : 'pending',
+      status: saved ? 'saved' : row.withdrawnAt ? 'withdrawn' : 'pending',
       ...(attempt && { requestId: attempt.requestId }),
       ...(receipt && { attemptState: receipt.state }),
       ...(saved && { savedAt: receipt.ownerSave.savedAt }),
+      ...(row.withdrawnAt && { withdrawnAt: row.withdrawnAt }),
     };
   };
   const reviewedRow = async (selection, queuedAt) => {
@@ -160,6 +161,9 @@ export const createCvWorkplaceQueue = ({
   };
   const firstPending = async (rows, browserSlot) => {
     for (const row of rows.filter((item) => item.browserSlot === browserSlot)) {
+      if (row.withdrawnAt) {
+        continue;
+      }
       const attempt = row.attempts.at(-1);
       if (!savedAsReviewed(await readReceipt(row, attempt))) {
         return row;
@@ -168,6 +172,50 @@ export const createCvWorkplaceQueue = ({
       await drain({ browserSlot, requestId: attempt.requestId });
     }
     return undefined;
+  };
+  const withdraw = async (input) => {
+    const selection = queueSelection(input);
+    const rows = await readQueue();
+    const row = rows.find((item) => sameSelection(item, selection));
+    if (!row) {
+      cvWorkplaceFail('conflict');
+    }
+    const related = rows.filter(
+      (item) =>
+        item === row ||
+        (item.browserSlot === row.browserSlot &&
+          item.fingerprint === row.counterpartFingerprint &&
+          item.counterpartFingerprint === row.fingerprint)
+    );
+    if (row.counterpartFingerprint && related.length !== 2) {
+      cvWorkplaceFail('conflict');
+    }
+    const items = await Promise.all(related.map(summarize));
+    const selected = items.find((item) => item.fingerprint === row.fingerprint);
+    if (
+      selected.status === 'saved' ||
+      items.some((item) => cvPreparationActive(item.attemptState))
+    ) {
+      cvWorkplaceFail('conflict');
+    }
+    const withdrawnAt = new Date().toISOString();
+    const updated = new Map(
+      related.flatMap((item, index) =>
+        items[index].status === 'pending'
+          ? [[item, { ...item, withdrawnAt }]]
+          : []
+      )
+    );
+    if (updated.size) {
+      await writeQueue(rows.map((item) => updated.get(item) ?? item));
+    }
+    return {
+      items: items.map((item, index) =>
+        updated.has(related[index])
+          ? { ...item, status: 'withdrawn', withdrawnAt }
+          : item
+      ),
+    };
   };
   const selectRow = async (rows, input) => {
     if (input.next !== undefined && typeof input.next !== 'boolean') {
@@ -237,10 +285,13 @@ export const createCvWorkplaceQueue = ({
       if (receipt) {
         return { preparation: receipt };
       }
-      if (prior !== current) {
+      if (prior !== current || row.withdrawnAt) {
         cvWorkplaceFail('conflict');
       }
       return permitted() ? start(options) : undefined;
+    }
+    if (row.withdrawnAt) {
+      cvWorkplaceFail('conflict');
     }
     await requireEnglishSave(row, rows);
     const receipt = await readReceipt(row, current);
@@ -329,7 +380,7 @@ export const createCvWorkplaceQueue = ({
         cvWorkplaceFail('conflict');
       }
       if (queued && options.observeSave) {
-        cvWorkplaceFail('workplace-pending');
+        cvWorkplaceFail(queued.withdrawnAt ? 'conflict' : 'workplace-pending');
       }
     }
     return start(options);
@@ -361,6 +412,8 @@ export const createCvWorkplaceQueue = ({
       ),
     'cv-workplace-queue-prepare': (input) =>
       serialize(store, () => prepare(input)),
+    'cv-workplace-queue-withdraw': (input) =>
+      serialize(store, () => withdraw(input)),
     maintainCvWorkplaceQueue: (input) =>
       serialize(store, () => maintain(input)),
   };

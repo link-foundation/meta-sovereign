@@ -22,6 +22,75 @@ const reviewUpdate = async (service, proposal) => {
   });
 };
 
+test('withdrawing the pending workplace preserves its review and releases the next edit', async (t) => {
+  const {
+    service,
+    calls,
+    proposal,
+    store,
+    artifactRoot,
+    cvPrepare,
+    routeOptions,
+    close,
+  } = await cvWorkplaceFieldsFixture();
+  t.after(close);
+  const first = (await reviewUpdate(service, proposal)).plan;
+  const second = (
+    await reviewUpdate(service, {
+      ...proposal,
+      fields: { ...proposal.fields, description: 'Another reviewed edit.' },
+    })
+  ).plan;
+  for (const { fingerprint } of [first, second]) {
+    await service['cv-workplace-queue-add']({ fingerprint });
+  }
+  const selection = { fingerprint: first.fingerprint };
+  await withRoutes(async (base, _, { context }) => {
+    context.vacancies = service;
+    for (const type of [LINO_TEXT, LINO_BINARY]) {
+      const answer = await wirePost(
+        base,
+        'cv-workplace-queue-withdraw',
+        selection,
+        type
+      );
+      assert.equal(answer.status, 200);
+      assert.equal(answer.value.items[0].status, 'withdrawn');
+      assert.equal(answer.value.items[0].fingerprint, first.fingerprint);
+    }
+  }, routeOptions);
+  const commands = createVacancyCommands({
+    openStore: async () => store,
+    artifactRoot,
+    cvPrepare,
+  });
+  const output = [];
+  assert.equal(
+    await commands['vacancies-cv-workplace-queue-withdraw'](selection, (line) =>
+      output.push(line)
+    ),
+    0
+  );
+  assert.equal(decodeWire(output.at(-1)).items[0].status, 'withdrawn');
+  await assert.rejects(
+    service['cv-workplace-queue-prepare']({
+      ...selection,
+      requestId: randomUUID(),
+    }),
+    { code: 'jobs-cv-conflict' }
+  );
+  const queue = await service['cv-workplace-queue']({});
+  assert.deepEqual(
+    queue.items.map((row) => row.status),
+    ['withdrawn', 'pending']
+  );
+  assert.equal(
+    (await service['cv-workplace-queue-add'](selection)).item.status,
+    'withdrawn'
+  );
+  assert.equal(calls.attached, 0);
+});
+
 test('a queued workplace requires its queue to start a new Save observer', async () => {
   const fixture = await cvWorkplaceFieldsFixture({
     observeSave: async () => ({ state: 'cancelled' }),
@@ -295,6 +364,9 @@ test('a bilingual workplace pair admits Russian only after the verified English 
       next: true,
       requestId: randomUUID(),
     });
+    await assert.rejects(service['cv-workplace-queue-withdraw'](second), {
+      code: 'jobs-cv-conflict',
+    });
     await assert.rejects(service['cv-workplace-queue-prepare'](second), {
       code: 'jobs-cv-conflict',
     });
@@ -329,6 +401,74 @@ test('a bilingual workplace pair admits Russian only after the verified English 
     await fixture.close();
   }
 });
+
+for (const englishSaved of [false, true]) {
+  test(`withdrawal preserves verified work in an ${englishSaved ? 'already started' : 'untouched'} bilingual pair`, async (t) => {
+    const saved = Promise.withResolvers();
+    const fixture = await cvWorkplaceFieldsFixture({
+      observeSave: async ({ change, update }) => {
+        await update({ state: 'awaiting-save' });
+        await saved.promise;
+        return {
+          state: 'saved',
+          ownerSave: {
+            savedAt: new Date().toISOString(),
+            proposalRetained: true,
+            exports: [{ hash: change.hash, sha256: 'a'.repeat(64) }],
+          },
+        };
+      },
+    });
+    t.after(async () => {
+      saved.resolve();
+      await fixture.close();
+    });
+    const { service, calls, proposal } = fixture;
+    fixture.prepare(({ withPrepared, change }) => withPrepared(change));
+    const ruSource = fixture.sources.find(
+      ({ identity }) => identity.language === 'ru'
+    ).identity;
+    const { plan: en } = await reviewUpdate(service, proposal);
+    const { plan: ru } = await reviewUpdate(service, {
+      ...proposal,
+      exportId: ruSource.exportId,
+      hash: ruSource.hash,
+      recordId: '456',
+      fields: { position: 'Новая должность' },
+    });
+    const selection = { fingerprint: ru.fingerprint };
+    await service['cv-workplace-queue-add']({
+      ...selection,
+      counterpartFingerprint: en.fingerprint,
+    });
+    if (englishSaved) {
+      const { preparation } = await service['cv-workplace-queue-prepare']({
+        next: true,
+        requestId: randomUUID(),
+      });
+      saved.resolve();
+      await service['cv-prepare-drain'](preparation);
+    }
+    const result = await service['cv-workplace-queue-withdraw'](selection);
+    assert.deepEqual(
+      result.items.map((row) => row.status),
+      [englishSaved ? 'saved' : 'withdrawn', 'withdrawn']
+    );
+    assert.deepEqual(
+      await service['cv-workplace-queue-withdraw'](selection),
+      result
+    );
+    assert.deepEqual(await service['cv-workplace-queue']({}), result);
+    assert.equal(
+      await service.maintainCvWorkplaceQueue({
+        browserSlot: 'jobs',
+        active: () => true,
+      }),
+      false
+    );
+    assert.equal(calls.attached, englishSaved ? 1 : 0);
+  });
+}
 
 test('maintenance only observes an interrupted dedicated draft once', async () => {
   const fixture = await cvWorkplaceFieldsFixture();

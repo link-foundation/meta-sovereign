@@ -69,6 +69,18 @@ export const useCvWorkplaceQueue = ({ api, browserSlot, run, preparation }) => {
         }
         return answer;
       }),
+    withdraw: (item) =>
+      run('cv-workplace-queue-withdraw', async () => {
+        const current = generation.current;
+        const answer = await api.vacancyCvWorkplaceQueueWithdraw({
+          browserSlot,
+          fingerprint: item.fingerprint,
+        });
+        if (current === generation.current) {
+          await load();
+        }
+        return answer;
+      }),
     dedicatedEditor: editorSlot === browserSlot,
     setDedicatedEditor: (enabled) =>
       setEditorSlot(enabled ? browserSlot : null),

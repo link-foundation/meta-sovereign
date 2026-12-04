@@ -107,14 +107,34 @@ const queueItem = (item) => {
     (item.counterpartFingerprint !== undefined &&
       !/^[a-f\d]{64}$/u.test(item.counterpartFingerprint)) ||
     !Number.isFinite(Date.parse(item.queuedAt)) ||
-    !['pending', 'saved'].includes(item.status) ||
+    !['pending', 'saved', 'withdrawn'].includes(item.status) ||
     (item.status === 'saved' &&
       (item.attemptState !== 'saved' ||
-        !Number.isFinite(Date.parse(item.savedAt))))
+        !Number.isFinite(Date.parse(item.savedAt)))) ||
+    (item.status === 'withdrawn' &&
+      !Number.isFinite(Date.parse(item.withdrawnAt)))
   ) {
     cvWorkplaceFail();
   }
   return item;
+};
+const queueWithdrawalReply = (answer, fingerprint) => {
+  if (!Array.isArray(answer?.items) || ![1, 2].includes(answer.items.length)) {
+    cvWorkplaceFail();
+  }
+  const items = answer.items.map(queueItem);
+  const selected = items.find((item) => item.fingerprint === fingerprint);
+  const counterpart = items.find((item) => item !== selected);
+  if (
+    selected?.status !== 'withdrawn' ||
+    selected.counterpartFingerprint !== counterpart?.fingerprint ||
+    (counterpart &&
+      (counterpart.counterpartFingerprint !== selected.fingerprint ||
+        counterpart.status === 'pending'))
+  ) {
+    cvWorkplaceFail('conflict');
+  }
+  return { items };
 };
 export const createCvWorkplaceApi = ({ get, report, local }) => ({
   vacancyCvWorkplaceQueue: async (input) => {
@@ -161,6 +181,17 @@ export const createCvWorkplaceApi = ({ get, report, local }) => ({
       cvWorkplaceFail('conflict');
     }
     return { item };
+  },
+  vacancyCvWorkplaceQueueWithdraw: async (input) => {
+    const answer = await report(
+      '/api/vacancies/cv-workplace-queue-withdraw',
+      input,
+      {
+        network: true,
+        read: false,
+      }
+    );
+    return queueWithdrawalReply(answer, input.fingerprint);
   },
   vacancyCvWorkplaceQueuePrepare: async (input) => {
     const {

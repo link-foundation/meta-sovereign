@@ -46,6 +46,7 @@ export const vacancyOperations = [
   'cv-workplace-queue',
   'cv-workplace-queue-add',
   'cv-workplace-queue-prepare',
+  'cv-workplace-queue-withdraw',
   'cv-prepare',
   'cv-prepare-status',
   'cv-prepare-cancel',

@@ -255,9 +255,15 @@ export const verifyCvWorkplaceFieldsSave = async (
     queue = false,
     ordered = false,
     priority = false,
+    withdrawOnly = false,
   } = {}
 ) => {
-  for (const revised of before || priority ? [false] : [false, true]) {
+  const revisions = withdrawOnly
+    ? [true]
+    : before || priority
+      ? [false]
+      : [false, true];
+  for (const revised of revisions) {
     const f = await cvWorkplacePrepareBrowserFixture(browser, {
       fieldsMode: true,
       followupMode: true,
@@ -335,7 +341,7 @@ export const verifyCvWorkplaceFieldsSave = async (
           await panel.locator('[data-cv-workplace-plan="reviewed"]').waitFor();
           await add.click();
           await successor.waitFor();
-          if (before) {
+          if (before && !withdrawOnly) {
             await shot('queue-order-before', entries.last());
           }
           assert.equal(await successorPrepare.count(), 0);
@@ -413,11 +419,21 @@ export const verifyCvWorkplaceFieldsSave = async (
         requestId
       );
       assert.equal(counters.saves, 1);
+      if (ordered && revised) {
+        await verifyWorkplaceWithdrawal({
+          page,
+          queued,
+          successorPrepare,
+          counters,
+          screenshots,
+          before,
+        });
+      }
       if (priority) {
         await queueHold.waitFor({ state: 'detached' });
         await shot('maintenance-released', queued);
       }
-      if (!priority) {
+      if (!priority && !withdrawOnly) {
         await shot(
           queue
             ? ordered
@@ -438,6 +454,39 @@ export const verifyCvWorkplaceFieldsSave = async (
       await f.close();
     }
   }
+};
+
+const verifyWorkplaceWithdrawal = async ({
+  page,
+  queued,
+  successorPrepare,
+  counters,
+  screenshots,
+  before,
+}) => {
+  const withdraw = queued.locator('[data-cv-workplace-action="queueWithdraw"]');
+  if (before) {
+    await queued.scrollIntoViewIfNeeded();
+    await screenshot(page, screenshots, 'before');
+  }
+  await withdraw.click(before ? { timeout: 2000 } : {});
+  const withdrawn = queued.and(
+    page.locator('[data-cv-workplace-queue-state="withdrawn"]')
+  );
+  await withdrawn.waitFor();
+  await successorPrepare.waitFor();
+  if (screenshots) {
+    await withdrawn.scrollIntoViewIfNeeded();
+    await screenshot(page, screenshots, 'after');
+  }
+  await page.reload();
+  await withdrawn.waitFor();
+  await successorPrepare.waitFor();
+  assert.equal(
+    await withdrawn.getAttribute('data-cv-workplace-queue-attempt'),
+    'saved'
+  );
+  assert.equal(counters.saves, 1, 'withdrawal never clicks the native editor');
 };
 export const verifyCvWorkplaceQueueOpenDraft = async (
   browser,

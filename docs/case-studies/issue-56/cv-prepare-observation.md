@@ -460,6 +460,26 @@ the saved queue receipt survived reload with one owner Save and two exports.
 [Earlier direct verification control](../../screenshots/issue-56-cv-workplace-queue-admission/before.png) ·
 [Verification through the queue](../../screenshots/issue-56-cv-workplace-queue-admission/after.png)
 
+## Withdraw a pending workplace edit
+
+When an owner saves revised workplace fields, the original exact review stays pending. The earlier workflow kept that edit at the front of the queue, holding the next edit even when the owner had moved on or the original export no longer matched. The browser regression reproduced this by queueing two edits, saving different fields for the first, confirming the native export, and trying to withdraw the original review. The previous browser bundle had no withdrawal control. The previous route returned an unsupported wire response for the action in both Lino formats.
+
+CV Sync now offers **Withdraw queued edit**. An inactive pending item leaves scheduling but stays visible with its exact reviewed fields and any previous preparation receipt. Withdrawing a bilingual edit withdraws both pending counterparts together. After a verified English Save, only the pending Russian edit can be withdrawn, and its English Save remains recorded. Any active preparation or observation holds withdrawal. The action changes the private queue and makes zero provider writes.
+
+```sh
+meta-sovereign vacancies-cv-workplace-queue-withdraw --fingerprint="$fingerprint"
+node --test --test-concurrency=1 js/tests/cv-workplace-queue.test.js js/tests/cv-workplace-fields.test.js
+RUN_BROWSER_E2E=1 E2E_BROWSER=chromium node experiments/issue-56/cv-workplace-save-browser.mjs --withdraw
+```
+
+The trusted POST `/api/vacancies/cv-workplace-queue-withdraw` takes the same fingerprint and optional browser slot in both Lino encodings. Replaying a withdrawal returns the original withdrawn state. A withdrawn plan cannot start another queue attempt. Use a new review to queue a subsequent edit.
+
+The 25 focused Node checks cover private queue state, both Lino encodings, the foreground CLI, active-observer refusal and paired withdrawal before and after the first Save. Chromium and WebKit verify that a revised owner Save stays available after withdrawal and reload, while the next edit becomes actionable. Independent Playwright MCP verifies the same queue transition and reload at 390 px before any editor opens, with zero native Saves, zero snapshots and zero page errors.
+
+| Before | After |
+| --- | --- |
+| ![The later edit waits behind the original pending review](../../screenshots/issue-56-cv-workplace-queue-withdrawal/before.png) | ![The original review is withdrawn and the later edit is available](../../screenshots/issue-56-cv-workplace-queue-withdrawal/after.png) |
+
 ## Give reviewed workplace edits priority over alias maintenance
 
 The [pinned experience requirements](https://github.com/konard/hh-job-application-automation/blob/fa0991b8c2d0896fb3b4be6c69947f0590094b15/docs/requirements/experience-sync.md#L70-L73)

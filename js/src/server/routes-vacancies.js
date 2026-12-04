@@ -175,6 +175,7 @@ export const handleVacancyRoutes = async (store, req, res, path, ctx) => {
       'cv-workplace-review',
       'cv-workplace-queue-add',
       'cv-workplace-queue-prepare',
+      'cv-workplace-queue-withdraw',
       'cv-watch-stop',
     ].includes(operation)
   ) {

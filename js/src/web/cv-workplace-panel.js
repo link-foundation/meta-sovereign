@@ -426,6 +426,21 @@ const ExperienceWorkplaceReview = ({ review, idle, ready, t }) => {
     ]
   );
 };
+const queueStatusKey = (item, first, observing) => {
+  if (item.status === 'saved') {
+    return 'queueSaved';
+  }
+  if (item.status === 'withdrawn') {
+    return 'queueWithdrawn';
+  }
+  if (observing) {
+    return 'queueActive';
+  }
+  if (item !== first) {
+    return 'queueWaiting';
+  }
+  return item.attemptState === 'saved' ? 'queueOwnerEdits' : 'queuePending';
+};
 const WorkplaceQueue = ({ queue, idle, ready, t }) => {
   const first = queue?.items.find((item) => item.status === 'pending');
   return queue
@@ -470,17 +485,7 @@ const WorkplaceQueue = ({ queue, idle, ready, t }) => {
           ]),
         ...queue.items.map((item) => {
           const observing = cvPreparationActive(item.attemptState);
-          const waiting = item.status === 'pending' && item !== first;
-          const label =
-            item.status === 'saved'
-              ? 'queueSaved'
-              : observing
-                ? 'queueActive'
-                : waiting
-                  ? 'queueWaiting'
-                  : item.attemptState === 'saved'
-                    ? 'queueOwnerEdits'
-                    : 'queuePending';
+          const label = queueStatusKey(item, first, observing);
           return el(
             'div',
             {
@@ -506,18 +511,35 @@ const WorkplaceQueue = ({ queue, idle, ready, t }) => {
                 { key: 'state', className: 'meta', role: 'status' },
                 t(`cvWorkplace.${label}`)
               ),
-              item === first
+              item.status === 'pending'
                 ? el('div', { key: 'actions', className: 'row' }, [
+                    item === first &&
+                      button(
+                        'queuePrepare',
+                        () => queue.prepare(item),
+                        !idle || !ready || observing,
+                        t
+                      ),
+                    item === first &&
+                      button(
+                        'queueObserve',
+                        () => queue.prepare(item, true),
+                        !idle || !ready || observing,
+                        t
+                      ),
                     button(
-                      'queuePrepare',
-                      () => queue.prepare(item),
-                      !idle || !ready || observing,
-                      t
-                    ),
-                    button(
-                      'queueObserve',
-                      () => queue.prepare(item, true),
-                      !idle || !ready || observing,
+                      item.counterpartFingerprint
+                        ? 'queueWithdrawPair'
+                        : 'queueWithdraw',
+                      () => queue.withdraw(item),
+                      !idle ||
+                        observing ||
+                        queue.items.some(
+                          (candidate) =>
+                            candidate.fingerprint ===
+                              item.counterpartFingerprint &&
+                            cvPreparationActive(candidate.attemptState)
+                        ),
                       t
                     ),
                   ])

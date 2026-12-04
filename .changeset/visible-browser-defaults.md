@@ -5,6 +5,10 @@
 Queue two reviewed bilingual workplace edits together. Prepare the Russian
 counterpart after the English owner's verified Save (issue #56, HH19 and HH20).
 
+Withdraw an inactive pending workplace edit from CV Sync, the CLI or Lino.
+Release the next pending edit and retain the withdrawn review and previous
+Save receipts (issue #56, HH17 and HH19).
+
 Refresh a standalone bilingual draft from the current local vacancy evidence or
 from both native exports after an explicitly observed owner Save. Keep the
 dedicated CV editor separate from Jobs browsing. The server can opt in to
