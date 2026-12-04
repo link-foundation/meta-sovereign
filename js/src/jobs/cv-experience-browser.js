@@ -27,7 +27,7 @@ const readHhExperiencePage = (draft) => {
         globalThis.getComputedStyle(node).visibility === 'visible'
     );
   const challenge = visible(
-    'input[name*="captcha"],.smart-captcha,[data-smartcaptcha],.g-recaptcha,.h-captcha,.cf-turnstile'
+    'input[name*="captcha"],iframe[src*="captcha"],[data-qa="captcha"],.smart-captcha,[data-smartcaptcha],.g-recaptcha,.h-captcha,.cf-turnstile'
   );
   const login =
     visible('[data-qa="account-login-form"]') ||
@@ -69,15 +69,16 @@ const idlePage = (value) => {
   return { login };
 };
 
+const occupiedSlot = (page) =>
+  page.isClosed() ||
+  page
+    .context()
+    .pages()
+    .some((tab) => tab !== page);
+
 const idleSlot = async ({ page }, check) => {
   check();
-  if (
-    page.isClosed() ||
-    page
-      .context()
-      .pages()
-      .some((tab) => tab !== page)
-  ) {
+  if (occupiedSlot(page)) {
     throw cvPrepareFailure('draft');
   }
   const url = page.url();
@@ -88,6 +89,7 @@ const idleSlot = async ({ page }, check) => {
   const document = await page.evaluate(readHhExperiencePage, cvDraftSelectors);
   check();
   if (
+    occupiedSlot(page) ||
     page.url() !== url ||
     document.draft ||
     (document.dialog &&
@@ -101,6 +103,26 @@ const idleSlot = async ({ page }, check) => {
     ...document,
     signedOut: state.login || document.signedOut,
   };
+};
+
+export const checkHhAliasExportPage = async (session, expectedUrl, check) => {
+  const { page } = session;
+  if (page.url() !== expectedUrl) {
+    throw cvPrepareFailure('draft');
+  }
+  const state = await idleSlot(session, check).catch(() => {
+    check();
+    throw cvPrepareFailure('draft');
+  });
+  if (
+    page.url() !== expectedUrl ||
+    occupiedSlot(page) ||
+    !state.ready ||
+    state.signedOut ||
+    state.challenge
+  ) {
+    throw cvPrepareFailure('draft');
+  }
 };
 
 const seedHhExperience = async ({ page, attach, check }) => {
@@ -168,6 +190,22 @@ const waitForHhCv = async ({
   };
   const signedIn = (state) =>
     state.ready && state.signedIn && !state.signedOut && !state.challenge;
+  const waitForLogin = async (initial) => {
+    if (session.policy?.headless) {
+      throw cvPrepareFailure('login-required');
+    }
+    await phase('waiting-login');
+    const deadline = now() + loginMs;
+    let current = initial;
+    while (!signedIn(current) && now() < deadline) {
+      await wait(500, signal);
+      current = await idleSlot(session, check);
+    }
+    if (!signedIn(current)) {
+      throw cvPrepareFailure('login-required');
+    }
+    return current;
+  };
   let state = await idleSlot(session, check);
   let seeded = false;
   if (state.blank) {
@@ -178,32 +216,28 @@ const waitForHhCv = async ({
     await navigate();
     state = await idleSlot(session, check);
   }
-  if (state.signedOut && !seeded) {
+  if (state.signedOut && !state.challenge && !seeded) {
     seeded = await seedHhExperience({ page, attach, check });
     if (seeded) {
-      await idleSlot(session, check);
+      state = await idleSlot(session, check);
+      if (state.signedOut && !state.challenge) {
+        await navigate();
+        state = await idleSlot(session, check);
+      }
+    }
+  }
+  if (!signedIn(state)) {
+    state = await waitForLogin(state);
+  }
+  if (page.url() !== target) {
+    state = await idleSlot(session, check);
+    if (!signedIn(state)) {
+      throw cvPrepareFailure('login-required');
+    }
+    if (page.url() !== target) {
       await navigate();
       state = await idleSlot(session, check);
     }
-  }
-  if (!signedIn(state)) {
-    if (session.policy?.headless) {
-      throw cvPrepareFailure('login-required');
-    }
-    await phase('waiting-login');
-    const deadline = now() + loginMs;
-    while (!signedIn(state) && now() < deadline) {
-      await wait(500, signal);
-      state = await idleSlot(session, check);
-    }
-  }
-  if (!signedIn(state)) {
-    throw cvPrepareFailure('login-required');
-  }
-  if (page.url() !== target) {
-    await idleSlot(session, check);
-    await navigate();
-    state = await idleSlot(session, check);
   }
   if (page.url() !== target || !signedIn(state)) {
     throw cvPrepareFailure('page');

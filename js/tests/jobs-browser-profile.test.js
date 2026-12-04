@@ -206,6 +206,54 @@ test(
 );
 
 test(
+  'an owner verification opened after admission is preserved in the dedicated alias profile',
+  { timeout: 5000 },
+  async (t) => {
+    const { storeDir } = await fixture(t);
+    const url = 'https://hh.ru/applicant/resumes';
+    let checks = 0;
+    let navigations = 0;
+    let detaches = 0;
+    let executions = 0;
+    const page = {
+      url: () => url,
+      isClosed: () => false,
+      context: () => ({ pages: () => [page] }),
+      evaluate: async () => ({
+        ready: true,
+        signedIn: true,
+        challenge: ++checks >= 2,
+      }),
+      async goto() {
+        navigations++;
+      },
+    };
+    await assert.rejects(
+      withHhAliasEditor({
+        storeDir,
+        sourceSlot: 'jobs',
+        hash: 'owned-cv',
+        signal: new AbortController().signal,
+        phase: () => assert.fail('This browser was already admitted'),
+        open: async () => ({
+          page,
+          detach: async () => detaches++,
+        }),
+        run: () => executions++,
+      }),
+      (error) => {
+        assert.equal(navigations, 0, 'An owner verification must stay open');
+        return error.code === 'jobs-cv-login-required';
+      }
+    );
+    assert.equal(checks, 2);
+    assert.equal(navigations, 0);
+    assert.equal(executions, 0);
+    assert.equal(detaches, 1);
+  }
+);
+
+test(
   'a locked legacy main or slots profile is retained without mistaking its parent for an account',
   { timeout: 5000 },
   async (t) => {

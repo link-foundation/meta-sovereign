@@ -66,3 +66,43 @@ navigation paths.
 
 [Focused runs and source hashes](data/cv-dedicated-draft-navigation.tar.gz)
 · [File manifest](data/cv-dedicated-draft-navigation.tar.sha256.json).
+
+## Keep edits opened during a paired résumé export
+
+The export-only profile on `eba8d357` checked the tab when it attached.
+Publishing the pair size and publishing the first verified export both yield
+to the owner. In those two gaps, opening the Phone editor still let the next
+navigation replace the unsaved draft. Both original runs exported both
+résumés and lost the form.
+
+Each dedicated export now confirms the exact source URL and inspects the open
+tab immediately before issuing its navigation. A changed document, a second
+tab, open editing controls, or an active sign-in or verification screen stops
+the export. The export returns `jobs-cv-draft` and detaches its controller from
+the owner's browser. The previous verified artifact remains available if the
+owner opened the draft after the first export. The initial dedicated profile
+also rechecks the sign-in state before switching away from an already open
+page. If a verification screen appeared after admission, it leaves that
+screen available and reports `jobs-cv-login-required`.
+
+```sh
+RUN_BROWSER_E2E=1 node experiments/issue-56/dedicated-resume-export-browser.mjs
+RUN_BROWSER_E2E=1 node experiments/issue-56/dedicated-resume-export-browser.mjs --control
+node --test --test-concurrency=1 js/tests/jobs-browser-profile.test.js
+```
+
+The Chromium and WebKit fixtures preserve the original URL and Phone field.
+The case that edits the list stops before the first download and publishes no
+artifact. The case that edits the first résumé confirms exactly one download
+and one durable artifact. The normal Chromium control confirms both
+language-tagged snapshots and leaves the separate Jobs tab in place. The
+verification-screen test counts the actual navigation calls before and after
+the change. These fixtures use synthetic documents and do not reach
+authenticated HeadHunter.
+
+| Parent after opening a draft between exports                                                                             | Revised export leaves the native draft in place                                                                   |
+| ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| ![The second résumé replaced the first résumé and its Phone editor](../../screenshots/issue-56-hh-pair-draft/before.png) | ![The first résumé still shows the owner's draft Phone field](../../screenshots/issue-56-hh-pair-draft/after.png) |
+
+[Focused logs and source hashes](data/hh-pair-draft.tar.gz)
+· [File manifest](data/hh-pair-draft.tar.sha256.json).

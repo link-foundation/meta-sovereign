@@ -24,7 +24,10 @@ import {
   resumeExportResult,
 } from './resume-export-result.js';
 import { jobsFailure } from './options.js';
-import { withHhAliasExport } from './cv-experience-browser.js';
+import {
+  checkHhAliasExportPage,
+  withHhAliasExport,
+} from './cv-experience-browser.js';
 
 const derivedFiles = (cv) => ({
   markdown: resumeCvText(cv, true),
@@ -69,6 +72,7 @@ const extractCv = async ({
 
 const exportResume = async ({
   entry,
+  sourceUrl,
   artifactRoot,
   exportId,
   session,
@@ -83,11 +87,15 @@ const exportResume = async ({
   await ensurePrivateDir(folder);
   let published = false;
   try {
+    if (options.dedicated) {
+      await checkHhAliasExportPage(session, sourceUrl, check);
+    }
     const navigation = await session.commander.goto({
       url: entry.url,
       waitUntil: 'domcontentloaded',
       timeout: 30000,
       signal: options.signal,
+      ...(options.dedicated && { waitForStableUrlBefore: false }),
     });
     check();
     if (
@@ -210,9 +218,11 @@ export const createResumeExportReader =
       await progress({ total: entries.length });
       const exportId = randomUUID();
       const results = [];
+      let sourceUrl = HH_RESUMES_URL;
       for (const entry of entries) {
         const result = await exportResume({
           entry,
+          sourceUrl,
           artifactRoot,
           exportId,
           session,
@@ -222,6 +232,7 @@ export const createResumeExportReader =
           fetchIndustries,
           fetchAreas,
         });
+        sourceUrl = entry.url;
         results.push(result);
         await progress({ result });
       }
