@@ -230,3 +230,11 @@ The Windows result still requires an exact successor workflow. The
 [archive](data/ci-suggestions-signals-f8a430ad.tar.gz) and
 [hash manifest](data/ci-suggestions-signals-f8a430ad.tar.sha256.json) preserve
 the six full hosted logs, the local failure and the successful checks.
+
+[Linux Bun](https://github.com/link-foundation/meta-sovereign/actions/runs/47355824069/job/145124678393)
+at lines 738–829 and
+[macOS Node shard 5](https://github.com/link-foundation/meta-sovereign/actions/runs/47355824069/job/145124676122)
+at lines 8970–8996 also show the missing capability field. The assertion change
+applies to the same test across all platforms. Both additional full logs are
+preserved in the [follow-up archive](data/ci-suggestions-signals-f8a430ad-follow-up.tar.gz)
+with their [file hashes](data/ci-suggestions-signals-f8a430ad-follow-up.tar.sha256.json).
