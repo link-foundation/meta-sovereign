@@ -844,7 +844,11 @@ export const verifyAssignmentPublicationUi = async ({
   if (process.env.ASSIGNMENT_PUBLICATION_BEFORE === '1') {
     await layouts(page, 'before', page.locator('[data-form-assignment]'));
   }
-  const control = page.locator('[data-assignment-publisher]');
+  const control = page.locator(
+    '[data-form-assignment] [data-assignment-publisher]'
+  );
+  // The wire response can arrive before the SPA commits the assignment panel.
+  await control.waitFor();
   assert(
     (await control.count()) === 1,
     'server-backed assignment publisher exists'

@@ -629,6 +629,11 @@ const verifyCustomOnly = async ({ page, until }) => {
 await app.finish(async () => {
   try {
     const { page, base, until } = app;
+    if (process.env.FORMS_PUBLICATION_RENDER_PROBE === '1') {
+      const { delayFirstPublicationPlan } =
+        await import('../../experiments/issue-56/forms-publication-render-probe.mjs');
+      await delayFirstPublicationPlan(page);
+    }
     await page.goto(
       `${base}/#/${process.env.FORMS_READER_BEFORE === '1' ? 'cv' : 'forms'}`
     );

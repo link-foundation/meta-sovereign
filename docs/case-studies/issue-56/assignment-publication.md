@@ -36,4 +36,16 @@ Independent Playwright MCP repeats draft → uncertain → reopen/restore → ve
 
 The [evidence archive](data/assignment-publication.tar.gz) and [manifest](data/assignment-publication.tar.sha256.json) retain source, primary research, failing-before checks, focused results, production/MCP evidence and screenshot hashes. Recollect with [collect-assignment-publication.py](../../../experiments/issue-56/collect-assignment-publication.py). See [user/CLI/API documentation](../../ASSIGNMENT-PUBLICATION.md).
 
+### Wait for the assignment publisher to render
+
+Hosted WebKit started the publication scenario and failed its immediate publisher count at log lines 887–895. Playwright had received the plan, while the application's fetch handler still needed to render its assignment panel. [Hosted WebKit log](https://github.com/link-foundation/meta-sovereign/actions/runs/47328327293/job/145032198481)
+
+The [render probe](../../../experiments/issue-56/forms-publication-render-probe.mjs) delays delivery of the first real plan response to the application by 1.2 seconds. Playwright still receives the response normally. Run the focused regression using the installed Playwright WebKit executable.
+
+```sh
+RUN_BROWSER_E2E=1 E2E_BROWSER=webkit FORMS_PUBLICATION_ONLY=1 FORMS_PUBLICATION_RENDER_PROBE=1 node --max-old-space-size=384 js/tests/e2e-forms-reader-browser.mjs
+```
+
+The old assertion failed with the same message as hosted CI. Waiting for the panel's publisher control before counting it let the scenario finish with one verified repository, one verified issue, and zero employer-form submissions.
+
 Authenticated live provider/model execution, linked-document acquisition, complete assignment handoff/notifications and every other unchecked issue criterion remain unfinished. Hosted CI retains the full runtime/browser matrix. Preceding head `55189505` passes Chromium and the completed runtime jobs, but macOS Node shard 1/2 exceeded the existing ten-minute job deadline: job 130341086349 started at 05:24:39 UTC; tests began at 05:27:59 and cancellation is at log line 3544 (05:34:51). GitHub annotations explicitly identify the job deadline. This is incomplete validation, with no assertion failure shown; balancing the hosted shard workload remains required. The archive preserves its metadata, annotation and raw log. WebKit is still running at collection. PR 57 stays draft and unmerged.
