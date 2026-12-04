@@ -58,7 +58,8 @@ async (page) => {
     const refusal = await admission;
     await hold.waitFor();
     const requestCleared = await page.evaluate(
-      () => !localStorage.getItem('meta-sovereign:cv-preparation:jobs')
+      () =>
+        !globalThis.localStorage.getItem('meta-sovereign:cv-preparation:jobs')
     );
     if (
       refusal.status() !== 409 ||
@@ -95,7 +96,7 @@ async (page) => {
       holdReleased: (await hold.count()) === 0,
       saves: final.saves,
       exports: final.snapshots.length,
-      width: await page.evaluate(() => innerWidth),
+      width: await page.evaluate(() => globalThis.innerWidth),
       errors,
     };
   } finally {
