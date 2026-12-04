@@ -29,8 +29,7 @@ const claim = async (profileDir) => {
   }
 };
 
-const isSearchPage = (page) => {
-  const url = page.url();
+const isSearchPage = (url) => {
   if (
     ['about:blank', 'chrome://newtab/', 'chrome://whats-new/'].includes(url)
   ) {
@@ -43,7 +42,57 @@ const isSearchPage = (page) => {
   }
 };
 
-const checkTabs = async (session, retention) => {
+const hasOwnerDialog = () =>
+  Array.from(
+    globalThis.document.querySelectorAll(
+      'dialog[open], [role="dialog"], [data-qa="modal-overlay"], textarea, [contenteditable="true"], [data-qa="account-login-form"], [data-qa="captcha"], iframe[src*="captcha"], input[name="captcha"], input[data-qa="account-captcha-input"], input[name="captchaText"], .smart-captcha, .g-recaptcha, .h-captcha'
+    )
+  ).some((node) => {
+    if (!node.getClientRects().length) {
+      return false;
+    }
+    const visibility = globalThis.getComputedStyle(node).visibility;
+    return visibility !== 'hidden' && visibility !== 'collapse';
+  });
+
+const canReplaceSearchPage = async (page) => {
+  const url = page.url();
+  if (!isSearchPage(url)) {
+    return false;
+  }
+  try {
+    const busy = await page.evaluate(hasOwnerDialog);
+    return busy === false && page.url() === url;
+  } catch {
+    return false;
+  }
+};
+
+const allReplaceable = async (tabs, signal) => {
+  const deadline = globalThis.AbortSignal.any(
+    [signal, globalThis.AbortSignal.timeout(3000)].filter(Boolean)
+  );
+  if (deadline.aborted) {
+    return false;
+  }
+  let interrupted;
+  const stopped = new Promise((resolve) => {
+    interrupted = () => resolve(false);
+    deadline.addEventListener('abort', interrupted, { once: true });
+  });
+  try {
+    return await Promise.race([
+      stopped,
+      Promise.all(tabs.map(canReplaceSearchPage)).then((checks) =>
+        checks.every(Boolean)
+      ),
+    ]);
+  } finally {
+    deadline.removeEventListener('abort', interrupted);
+  }
+};
+
+const checkTabs = async (session, retention, signal) => {
   if (!session.reused && !retention?.singleTab) {
     return;
   }
@@ -52,10 +101,13 @@ const checkTabs = async (session, retention) => {
     (tab) => tab !== page
   );
   const shouldCloseOthers = !retention || retention.singleTab;
-  if (
-    (session.reused && !isSearchPage(page)) ||
-    (shouldCloseOthers && otherPages.some((tab) => !isSearchPage(tab)))
-  ) {
+  const affected = [
+    ...(session.reused ? [page] : []),
+    ...(shouldCloseOthers ? otherPages : []),
+  ];
+  const available = await allReplaceable(affected, signal);
+  signal?.throwIfAborted();
+  if (!available) {
     throw jobsFailure(
       'browser-in-use',
       'Return this slot to the HeadHunter search tab or choose another slot.'
@@ -87,7 +139,7 @@ export const openJobBrowserSlot = async (
       }),
     });
     try {
-      await checkTabs(session, retention);
+      await checkTabs(session, retention, options.signal);
     } catch (error) {
       await (session.reused ? session.detach() : session.close());
       throw error;

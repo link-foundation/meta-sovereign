@@ -51,6 +51,23 @@ owner's file, and allows a later acquisition once the file is removed. The
 regression is in `js/tests/store-exclusive-race.test.js` and passes on Node,
 Deno and Bun.
 
+## Protect a draft on the retained search URL
+
+HeadHunter can open an application dialog while the tab keeps its search URL.
+The exact parent permitted reuse in that state, so the new navigation could
+discard an unsent letter. Before replacing the retained tab or closing extra
+search tabs, the slot now checks their current documents for visible dialogs,
+editable prose, sign-in or verification. The check reads element presence and
+visibility only. If the check times out, the document moves or the request is
+cancelled, the current request releases its controller without closing a reused
+browser.
+
+Run `node experiments/issue-56/search-retention-native.mjs --owner-dialog`
+with the installed Chromium. The parent misses the expected refusal. The fix
+preserves the unsent letter on both the retained tab and an extra tab. Once
+the dialog is hidden, the next search closes the extra tab and reuses the
+original process and target. The original lifecycle probe still passes.
+
 Focused contract tests in `js/tests/job-search-retention.test.js` verify typed
 CLI and Lino requests, rejected limits, cancellation during detach, distinct
 controllers contending for the same profile via a symlink, and receipt validation

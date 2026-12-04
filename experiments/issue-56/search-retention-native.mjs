@@ -111,6 +111,10 @@ const verify = async () => {
     assert.equal(first.browser?.state, 'retained');
     assert.equal(first.browser.idleTimeoutMs, 60000);
     const initial = await readMetadata();
+    if (process.argv.includes('--owner-dialog')) {
+      await verifyOwnerDialog(search, initial);
+      return;
+    }
     const owner = await openNative(defaultOptions);
     const context = owner.page.context();
     const other = await context.newPage();
@@ -164,6 +168,62 @@ const verify = async () => {
     await service.stop();
     await cleanup();
   }
+};
+
+const verifyOwnerDialog = async (search, initial) => {
+  const letter =
+    '<dialog open><textarea>Unsent owner letter</textarea></dialog>';
+  const owner = await openNative(defaultOptions);
+  const originalUrl = owner.page.url();
+  await owner.page.setContent(letter);
+  await owner.detach();
+
+  await assert.rejects(search({ query: 'Rust', singleTab: false }), {
+    code: 'jobs-browser-in-use',
+  });
+  const inspected = await openNative(defaultOptions);
+  assert.equal(inspected.page.url(), originalUrl);
+  assert.equal(
+    await inspected.page.locator('textarea').inputValue(),
+    'Unsent owner letter'
+  );
+  await inspected.page.setContent(html);
+  const extra = await inspected.page.context().newPage();
+  await extra.goto(originalUrl);
+  await extra.setContent(letter);
+  await inspected.detach();
+
+  await assert.rejects(search(), { code: 'jobs-browser-in-use' });
+  const twoTabs = await openNative(defaultOptions);
+  const draft = twoTabs.page
+    .context()
+    .pages()
+    .find((tab) => tab !== twoTabs.page);
+  assert.equal(draft.url(), originalUrl);
+  assert.equal(
+    await draft.locator('textarea').inputValue(),
+    'Unsent owner letter'
+  );
+  await draft.setContent(`<dialog><textarea>Hidden</textarea></dialog>${html}`);
+  await twoTabs.detach();
+
+  const final = await search({ query: 'Rust' });
+  assert.equal(final.browser.state, 'retained');
+  const reused = await readMetadata();
+  assert.equal(reused.targetId, initial.targetId);
+  assert.equal(reused.pid, initial.pid);
+  const tabs = await openNative(defaultOptions);
+  assert.equal(tabs.page.context().pages().length, 1);
+  await tabs.detach();
+  console.log(
+    JSON.stringify({
+      retainedDialogPreserved: true,
+      extraDialogPreserved: true,
+      hiddenDialogAllowed: true,
+      sameTarget: true,
+      providerRequests: 0,
+    })
+  );
 };
 
 const serve = async () => {

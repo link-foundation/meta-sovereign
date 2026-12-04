@@ -247,3 +247,63 @@ test('refusing a retained tab outside the search leaves the owner document open'
   });
   assert.deepEqual(calls, ['detach']);
 });
+
+test('a same-URL owner dialog protects both the retained tab and an extra tab', async (t) => {
+  const profileDir = await tempDir(t);
+  const calls = [];
+  for (const ownerInOtherTab of [false, true]) {
+    const active = { url: () => url, evaluate: async () => !ownerInOtherTab };
+    const other = {
+      url: () => url,
+      evaluate: async () => ownerInOtherTab,
+      close: async () => calls.push('close tab'),
+    };
+    active.context = () => ({ pages: () => [active, other] });
+    const open = async () => ({
+      reused: true,
+      page: active,
+      detach: async () => calls.push('detach'),
+      close: async () => calls.push('close browser'),
+    });
+    await assert.rejects(
+      openJobBrowserSlot(open, {
+        profileDir,
+        retention: { idleMs: 60000, singleTab: true },
+      }),
+      { code: 'jobs-browser-in-use' }
+    );
+  }
+  assert.deepEqual(calls, ['detach', 'detach']);
+});
+
+test('cancellation while checking the live document detaches a reused browser', async (t) => {
+  const profileDir = await tempDir(t);
+  const controller = new AbortController();
+  const checking = gate();
+  const response = gate();
+  const calls = [];
+  const open = async () => ({
+    reused: true,
+    page: {
+      url: () => url,
+      evaluate: () => {
+        checking.resolve();
+        return response.promise;
+      },
+    },
+    detach: async () => calls.push('detach'),
+    close: async () => calls.push('close'),
+  });
+  try {
+    const outcome = assert.rejects(
+      openJobBrowserSlot(open, { profileDir, signal: controller.signal }),
+      { name: 'AbortError' }
+    );
+    await checking.promise;
+    controller.abort();
+    await outcome;
+    assert.deepEqual(calls, ['detach']);
+  } finally {
+    response.resolve(false);
+  }
+});
