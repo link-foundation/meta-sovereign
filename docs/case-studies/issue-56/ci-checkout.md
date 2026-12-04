@@ -198,3 +198,35 @@ format issue at lines 570–573. The Windows notice fixture now uses
 `globalThis.performance` and a template string, retaining its original timing
 and failure detail. The [archive](data/ci-suggestions-contract-22efa621.tar.gz)
 preserves both full job logs and the targeted local results.
+
+## Verify the unavailable capability and the supported terminal signal
+
+On `f8a430ad`, [Linux Node](https://github.com/link-foundation/meta-sovereign/actions/runs/47355824069/job/145124677082)
+and [Windows Node shard 2](https://github.com/link-foundation/meta-sovereign/actions/runs/47355824069/job/145124678218)
+failed the same full capability comparison. Linux log lines 10084–10109 and
+Windows lines 22282–22307 show the additional `suggestedApplications: false`
+field. The fixture now checks that unavailable capability explicitly. Its
+previous assertion reproduces the failure locally.
+
+The same capability assertion also failed in
+[Windows Bun](https://github.com/link-foundation/meta-sovereign/actions/runs/47355824069/job/145124676294)
+at lines 67911–67996,
+[Windows Deno shard 3](https://github.com/link-foundation/meta-sovereign/actions/runs/47355824069/job/145124677982)
+at lines 27180–27206, and
+[Linux Deno shard 3](https://github.com/link-foundation/meta-sovereign/actions/runs/47355824069/job/145124678469)
+at lines 4880–4901.
+
+[Windows Deno shard 1](https://github.com/link-foundation/meta-sovereign/actions/runs/47355824069/job/145124677776)
+timed out at lines 24885 and 24895 during the two synthetic `SIGTERM` checks.
+Deno's Windows signal handling supports `SIGINT` for Ctrl+C and excludes
+`SIGTERM`. The two tests now emit `SIGINT` on Windows and `SIGTERM` on POSIX
+and immediately assert that a listener received the event. They still check
+drain completion, the terminal receipt and that discovery cannot dispatch an
+application after cancellation. Their five-second timeout is unchanged.
+[Deno signal reference](https://docs.deno.com/api/deno/~/Deno.addSignalListener)
+
+The focused vacancy and CLI tests pass 19 cases each in Node and Deno on Linux.
+The Windows result still requires an exact successor workflow. The
+[archive](data/ci-suggestions-signals-f8a430ad.tar.gz) and
+[hash manifest](data/ci-suggestions-signals-f8a430ad.tar.sha256.json) preserve
+the six full hosted logs, the local failure and the successful checks.

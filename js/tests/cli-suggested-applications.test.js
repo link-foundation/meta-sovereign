@@ -11,6 +11,9 @@ import { discoveryFixture } from '../../experiments/issue-56/discovery-fixture.m
 import { applicationBatchFixture } from '../../experiments/issue-56/application-batch-fixture.mjs';
 import { resumeListFixture } from '../../experiments/issue-56/resume-list-fixture.mjs';
 
+// Deno's Windows signal shim registers the Ctrl+C handler and ignores SIGTERM.
+const interruptSignal = process.platform === 'win32' ? 'SIGINT' : 'SIGTERM';
+
 const setup = async (t, options) => {
   const directory = await mkdtemp(join(tmpdir(), 'suggested-application-'));
   t.after(() => rm(directory, { recursive: true, force: true }));
@@ -132,7 +135,10 @@ test(
     });
     const result = f.run();
     await search.promise;
-    process.emit('SIGTERM');
+    assert.ok(
+      process.emit(interruptSignal),
+      `Missing ${interruptSignal} handler`
+    );
     assert.equal(await result, 130);
     assert.equal(f.output.at(-1).discovery.phase, 'stopped');
     assert.equal(f.batch.state.submitted, 0);
@@ -192,7 +198,10 @@ test(
       () => {}
     );
     await begun.promise;
-    process.emit('SIGTERM');
+    assert.ok(
+      process.emit(interruptSignal),
+      `Missing ${interruptSignal} handler`
+    );
     admitted.resolve();
     assert.equal(await result, 0);
     assert.deepEqual(effects, ['admitted', 'stopped']);

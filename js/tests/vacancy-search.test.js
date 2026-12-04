@@ -412,6 +412,7 @@ test('capabilities report missing browser support without pretending to apply', 
       cvSaveWatch: false,
       cvSnapshotPublication: true,
       applicationReview: false,
+      suggestedApplications: false,
       applicationAttention: true,
       apply: false,
     });
