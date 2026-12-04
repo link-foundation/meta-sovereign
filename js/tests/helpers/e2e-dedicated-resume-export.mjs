@@ -3,12 +3,39 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { makeBrowserCommander } from 'browser-commander';
 import { createMemoryStore } from '../../src/storage/universal.js';
+import { openJobBrowserSlot } from '../../src/jobs/browser-slot-owner.js';
 import { withHhAliasExport } from '../../src/jobs/cv-experience-browser.js';
 import { resumeExportProvider } from '../../../experiments/issue-56/resume-export-provider.mjs';
 import { resumeListHtml } from '../../../experiments/issue-56/resume-list-fixture.mjs';
 
 const account =
   '<header data-qa="mainmenu_applicantProfilePage">Fixture account</header>';
+
+const routeResumeExport = async (route, provider) => {
+  if (await provider.route(route)) {
+    return;
+  }
+  const url = route.request().url();
+  if (url === 'https://hh.ru/applicant/resumes') {
+    await route.fulfill({
+      contentType: 'text/html',
+      body: `${account}${resumeListHtml()}`,
+    });
+    return;
+  }
+  if (
+    ['english', 'russian-old'].some(
+      (hash) => url === `https://hh.ru/resume/${hash}`
+    )
+  ) {
+    await route.fulfill({
+      contentType: 'text/html',
+      body: `${account}<h1>Owned CV fixture</h1>`,
+    });
+    return;
+  }
+  await route.abort('blockedbyclient');
+};
 
 const verifyDraftOutcome = async ({
   page,
@@ -18,6 +45,7 @@ const verifyDraftOutcome = async ({
   draftAt,
   draftUrl,
   detached,
+  closed,
   sourceUnchanged,
 }) => {
   const expected =
@@ -33,6 +61,7 @@ const verifyDraftOutcome = async ({
       await store.query((row) => row.id?.startsWith('jobs-resume-artifact:'))
     ).map(({ hash }) => hash),
     detaches: detached,
+    closes: closed,
     sourceUnchanged,
   };
   assert.deepEqual(observed, {
@@ -42,6 +71,7 @@ const verifyDraftOutcome = async ({
     downloads: expected,
     published: expected.map(({ hash }) => hash),
     detaches: 1,
+    closes: 0,
     sourceUnchanged: true,
   });
   return {
@@ -51,7 +81,7 @@ const verifyDraftOutcome = async ({
   };
 };
 
-const readDedicatedPair = async (browser, { draftAt, capture } = {}) => {
+const readPair = async (browser, { draftAt, capture, retained } = {}) => {
   const provider = await resumeExportProvider();
   const source = await browser.newContext();
   const isolated = await browser.newContext();
@@ -61,36 +91,45 @@ const readDedicatedPair = async (browser, { draftAt, capture } = {}) => {
     const page = await isolated.newPage();
     const applicationHtml = await application.content();
     await provider.prepare(isolated);
-    await isolated.route('**/*', async (route) => {
-      if (await provider.route(route)) {
-        return;
-      }
-      if (route.request().url() === 'https://hh.ru/applicant/resumes') {
-        await route.fulfill({
-          contentType: 'text/html',
-          body: `${account}${resumeListHtml()}`,
-        });
-        return;
-      }
-      if (
-        ['english', 'russian-old'].some(
-          (hash) => route.request().url() === `https://hh.ru/resume/${hash}`
-        )
-      ) {
-        await route.fulfill({
-          contentType: 'text/html',
-          body: `${account}<h1>Owned CV fixture</h1>`,
-        });
-        return;
-      }
-      await route.abort('blockedbyclient');
-    });
+    await isolated.route('**/*', (route) => routeResumeExport(route, provider));
     let detached = 0;
+    let closed = 0;
+    const openBrowser = async () => {
+      const commander = makeBrowserCommander({
+        page,
+        enableNetworkTracking: false,
+        enableNavigationManager: false,
+        enableDialogManager: false,
+      });
+      return {
+        page,
+        commander,
+        reused: Boolean(retained),
+        close: async () => {
+          closed++;
+          await commander.destroy();
+        },
+        detach: async () => {
+          detached++;
+          await commander.destroy();
+        },
+      };
+    };
+    if (retained) {
+      await page.goto('https://hh.ru/applicant/resumes');
+    }
     const store = createMemoryStore();
     const read = provider.service({
       store,
       storeDir: provider.artifactRoot,
-      openSession: () => assert.fail('The Jobs browser must stay untouched.'),
+      openSession: retained
+        ? (options) =>
+            openJobBrowserSlot(openBrowser, {
+              ...options,
+              profileDir: join(provider.artifactRoot, 'jobs-profile'),
+              persistent: true,
+            })
+        : () => assert.fail('The Jobs browser must stay untouched.'),
       openAliasExport: (options) =>
         withHhAliasExport({
           ...options,
@@ -100,20 +139,7 @@ const readDedicatedPair = async (browser, { draftAt, capture } = {}) => {
               profileDir,
               /browser-profiles\/cv-aliases\/cv-aliases$/u
             );
-            const commander = makeBrowserCommander({
-              page,
-              enableNetworkTracking: false,
-              enableNavigationManager: false,
-              enableDialogManager: false,
-            });
-            return {
-              page,
-              commander,
-              detach: async () => {
-                detached++;
-                await commander.destroy();
-              },
-            };
+            return openBrowser();
           },
           attach: async () => {
             throw new Error('The dedicated fixture is already signed in.');
@@ -127,7 +153,7 @@ const readDedicatedPair = async (browser, { draftAt, capture } = {}) => {
         resumes: ['english', 'russian-old'],
         formats: ['html'],
         browserSlot: 'jobs',
-        dedicated: true,
+        dedicated: !retained,
         signal: new AbortController().signal,
       },
       async (change) => {
@@ -161,6 +187,7 @@ const readDedicatedPair = async (browser, { draftAt, capture } = {}) => {
         draftAt,
         draftUrl,
         detached,
+        closed,
         sourceUnchanged: (await application.content()) === applicationHtml,
       });
     }
@@ -180,11 +207,13 @@ const readDedicatedPair = async (browser, { draftAt, capture } = {}) => {
       ]
     );
     assert.equal(progress[0].total, 2);
-    assert.equal(detached, 1);
+    assert.equal(detached, retained ? 0 : 1);
+    assert.equal(closed, retained ? 1 : 0);
     assert.equal(await application.content(), applicationHtml);
     return {
-      dedicatedDownloads: 2,
+      downloads: 2,
       detaches: detached,
+      closes: closed,
       originalPageChanged: false,
     };
   } finally {
@@ -192,12 +221,12 @@ const readDedicatedPair = async (browser, { draftAt, capture } = {}) => {
   }
 };
 
-export const verifyDedicatedResumePair = (browser) =>
-  readDedicatedPair(browser);
+export const verifyDedicatedResumePair = (browser, { retained } = {}) =>
+  readPair(browser, { retained });
 
 export const verifyDedicatedResumeDraft = async (
   browser,
-  { only, screenshots } = {}
+  { only, screenshots, retained } = {}
 ) => {
   const capture =
     screenshots &&
@@ -207,7 +236,10 @@ export const verifyDedicatedResumeDraft = async (
     });
   const results = [];
   for (const draftAt of only ? [only] : ['list', 'first']) {
-    results.push(await readDedicatedPair(browser, { draftAt, capture }));
+    results.push(await readPair(browser, { draftAt, capture, retained }));
   }
   return results;
 };
+
+export const verifyRetainedResumeExportDraft = (browser) =>
+  verifyDedicatedResumeDraft(browser, { retained: true });

@@ -127,3 +127,31 @@ serve a new read. All 29 focused retention and profile tests pass.
 
 [Focused logs and source hashes](data/retained-resume-draft.tar.gz)
 · [File manifest](data/retained-resume-draft.tar.sha256.json).
+
+## Preserve a draft during an export in the retained Jobs slot
+
+The ordinary paired export could also replace an owner draft after its initial
+slot check. On `1876f35a`, the Chromium fixture opened the Phone editor after the
+first download. The export navigated to the second résumé, lost the draft and
+called the browser's close operation.
+
+When an ordinary export reuses a browser, it now checks the owner tab before
+each navigation. If the owner opened a form, the export stops with
+`jobs-cv-draft`, keeps any previously verified download, and detaches the
+controller. Cleanup also detaches from a reused browser when it finds another
+tab or cannot verify that the résumé page is safe to close. An uninterrupted
+pair still publishes two exports and closes normally.
+
+```sh
+RUN_BROWSER_E2E=1 node experiments/issue-56/dedicated-resume-export-browser.mjs --retained
+RUN_BROWSER_E2E=1 node experiments/issue-56/dedicated-resume-export-browser.mjs --retained --control
+```
+
+Chromium and WebKit fixtures verify the form after the list and after the first
+export, with zero and one verified downloads respectively. Both also verify the
+uninterrupted pair. The browser fixtures use intercepted responses and a
+controlled browser connection. Authenticated HeadHunter verification remains
+open.
+
+[Draft lost before the fix](../../screenshots/issue-56-hh-retained-export-draft/before.png)
+· [Draft preserved after the fix](../../screenshots/issue-56-hh-retained-export-draft/after.png).

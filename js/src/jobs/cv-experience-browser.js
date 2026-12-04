@@ -105,7 +105,7 @@ const idleSlot = async ({ page }, check) => {
   };
 };
 
-export const checkHhAliasExportPage = async (session, expectedUrl, check) => {
+export const checkHhResumeExportPage = async (session, expectedUrl, check) => {
   const { page } = session;
   if (page.url() !== expectedUrl) {
     throw cvPrepareFailure('draft');

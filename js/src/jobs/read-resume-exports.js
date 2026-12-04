@@ -25,7 +25,7 @@ import {
 } from './resume-export-result.js';
 import { jobsFailure } from './options.js';
 import {
-  checkHhAliasExportPage,
+  checkHhResumeExportPage,
   withHhAliasExport,
 } from './cv-experience-browser.js';
 
@@ -87,15 +87,16 @@ const exportResume = async ({
   await ensurePrivateDir(folder);
   let published = false;
   try {
-    if (options.dedicated) {
-      await checkHhAliasExportPage(session, sourceUrl, check);
+    const guardOwnerPage = options.dedicated || session.reused;
+    if (guardOwnerPage) {
+      await checkHhResumeExportPage(session, sourceUrl, check);
     }
     const navigation = await session.commander.goto({
       url: entry.url,
       waitUntil: 'domcontentloaded',
       timeout: 30000,
       signal: options.signal,
-      ...(options.dedicated && { waitForStableUrlBefore: false }),
+      ...(guardOwnerPage && { waitForStableUrlBefore: false }),
     });
     check();
     if (
@@ -257,8 +258,10 @@ export const createResumeExportReader =
       useCase: 'jobs',
       kind: 'resume-export',
       url: HH_RESUMES_URL,
-      browserOptions:
-        options.headless === undefined ? {} : { headless: options.headless },
+      browserOptions: {
+        resumeExport: true,
+        ...(options.headless !== undefined && { headless: options.headless }),
+      },
       deadlineMs: 30 * 60000,
       validate: (value) => value,
       execute,

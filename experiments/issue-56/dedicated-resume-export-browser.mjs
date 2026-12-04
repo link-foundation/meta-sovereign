@@ -7,14 +7,16 @@ import {
 const only = ['list', 'first'].find((stage) =>
   process.argv.includes(`--${stage}`)
 );
+const retained = process.argv.includes('--retained');
 const verifyDraft = (browser) =>
   verifyDedicatedResumeDraft(browser, {
     only,
+    retained,
     screenshots: process.env.ISSUE56_SCREENSHOTS,
   });
 
 await runBrowserScenarios('dedicated-resume-export', [
   ...(process.argv.includes('--control')
-    ? [verifyDedicatedResumePair]
+    ? [(browser) => verifyDedicatedResumePair(browser, { retained })]
     : [verifyDraft]),
 ]);

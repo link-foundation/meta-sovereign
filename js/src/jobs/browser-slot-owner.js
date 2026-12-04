@@ -90,15 +90,21 @@ const hasOwnerDialog = (resumeDraft) => {
   });
 };
 
-const canReplaceReadPage = async (page) => {
+const canReplaceReadPage = async (page, resumeExport = false) => {
   const url = page.url();
-  if (!isSearchPage(url) && !isVacancyPage(url) && url !== HH_RESUMES_URL) {
+  const resumePage =
+    url === HH_RESUMES_URL ||
+    (resumeExport && /^https:\/\/hh\.ru\/resume\/[a-zA-Z\d_-]+$/u.test(url));
+  const replaceable = resumeExport
+    ? resumePage
+    : resumePage || isSearchPage(url) || isVacancyPage(url);
+  if (!replaceable) {
     return false;
   }
   try {
     const busy = await page.evaluate(
       hasOwnerDialog,
-      url === HH_RESUMES_URL ? cvDraftSelectors : null
+      resumePage ? cvDraftSelectors : null
     );
     return busy === false && page.url() === url;
   } catch {
@@ -106,7 +112,7 @@ const canReplaceReadPage = async (page) => {
   }
 };
 
-const allReplaceable = async (tabs, signal) => {
+const allReplaceable = async (tabs, signal, resumeExport) => {
   const deadline = globalThis.AbortSignal.any(
     [signal, globalThis.AbortSignal.timeout(3000)].filter(Boolean)
   );
@@ -121,9 +127,9 @@ const allReplaceable = async (tabs, signal) => {
   try {
     return await Promise.race([
       stopped,
-      Promise.all(tabs.map(canReplaceReadPage)).then((checks) =>
-        checks.every(Boolean)
-      ),
+      Promise.all(
+        tabs.map((tab) => canReplaceReadPage(tab, resumeExport))
+      ).then((checks) => checks.every(Boolean)),
     ]);
   } finally {
     deadline.removeEventListener('abort', interrupted);
@@ -134,6 +140,31 @@ export const canReturnToJobRead = async (page) =>
   !blankTabs.includes(page.url()) &&
   (await allReplaceable([page])) &&
   !blankTabs.includes(page.url());
+
+const closeResumeExport = async (session) => {
+  const { page } = session;
+  const ownsOnlyTab = () => {
+    const tabs = page.context?.()?.pages();
+    return tabs?.length === 1 && tabs[0] === page;
+  };
+  if (
+    !ownsOnlyTab() ||
+    !(await allReplaceable([page], undefined, true)) ||
+    !ownsOnlyTab()
+  ) {
+    return session.detach();
+  }
+  return session.close();
+};
+
+const closeReadSession = (session, preserve, resumeExport) => {
+  if (preserve) {
+    return session.detach();
+  }
+  return resumeExport && session.reused
+    ? closeResumeExport(session)
+    : session.close();
+};
 
 const checkVisibility = (session, requireVisible) => {
   if (requireVisible && session.policy?.headless === true) {
@@ -196,7 +227,14 @@ export const retainJobReadBrowser = (slot, retention) => async (session) => {
 /** Hold the account profile until the active browser controller settles. */
 export const openJobBrowserSlot = async (
   open,
-  { profileDir, retention, retryableClose = false, requireVisible, ...options }
+  {
+    profileDir,
+    retention,
+    retryableClose = false,
+    requireVisible,
+    resumeExport,
+    ...options
+  }
 ) => {
   options.signal?.throwIfAborted();
   const lease = await claim(profileDir);
@@ -249,7 +287,7 @@ export const openJobBrowserSlot = async (
       ...(persistent && { idleMs }),
       close: () =>
         finish(
-          () => (preserve ? session.detach() : session.close()),
+          () => closeReadSession(session, preserve, resumeExport),
           retryableClose
         ),
       ...(session.detach && {
