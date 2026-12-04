@@ -68,3 +68,28 @@ The finite fixture emits the same DNS error once for the successful retry,
 through all attempts for the outage case, and once for a missing base ref.
 The parent fails the first check with 128. All six focused tests pass with
 the retry, including the real local sparse fetch and merge.
+
+## Skip historical blobs for browser jobs
+
+The same WebKit job spent about eleven minutes in the initial checkout and
+its retry. Its full-history fetch transferred historical file contents.
+The browser job now uses checkout's `blob:none` filter, as the runtime job
+already does. It still checks out every current file. The browser fixtures
+include a tracked image under `docs/screenshots`.
+
+The focused workflow assertion fails on the previous browser job. A bounded
+local Git repository verifies that the filtered browser checkout retains a
+merge base and the current fixture files, while leaving an older blob
+unfetched. The local runtime sparse-checkout and fresh-base checks also run
+against the same fixture.
+
+The pinned [checkout action source](https://github.com/actions/checkout/blob/v7.0.1/src/git-source-provider.ts)
+passes the explicit filter to Git and checks out the selected ref.
+
+The [job log archive](data/ci-browser-and-docs-december-4.tar.gz) and its
+[hash manifest](data/ci-browser-and-docs-december-4.tar.sha256.json) preserve
+the checkout failure, the adjacent successful Forms job and the following
+documentation check. The documentation gate reported 2,509 lines in
+`PLAN.md` at log lines 249–253. Its recent CV checklists are now in the
+[CV verification plan](cv-verification-plan.md), and both mandatory
+documentation scripts pass locally.

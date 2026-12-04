@@ -14,13 +14,17 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { parse } from 'yaml';
 
-const runtimeJob = parse(
+const workflowJobs = parse(
   readFileSync(
     new URL('../../.github/workflows/release.yml', import.meta.url),
     'utf8'
   )
-).jobs.test;
+).jobs;
+const runtimeJob = workflowJobs.test;
 const checkoutInputs = runtimeJob.steps.find((step) =>
+  step.uses?.startsWith('actions/checkout@')
+).with;
+const browserCheckout = workflowJobs['e2e-browser'].steps.find((step) =>
   step.uses?.startsWith('actions/checkout@')
 ).with;
 
@@ -31,6 +35,25 @@ function assertWorktree(checkout, archived, required) {
   for (const path of required) {
     assert.equal(existsSync(join(checkout, path)), true, path);
   }
+}
+
+function assertBrowserWorktree(git, { root, source, paths, shared }) {
+  const browser = join(root, 'browser');
+  git(
+    root,
+    'clone',
+    `--filter=${browserCheckout.filter}`,
+    pathToFileURL(source).href,
+    browser
+  );
+  assertWorktree(browser, [], paths);
+  assert.equal(git(browser, 'merge-base', 'HEAD', 'origin/main'), shared);
+  const unusedBlob = git(source, 'rev-parse', `${shared}~6:historical.bin`);
+  assert.ok(
+    git(browser, 'rev-list', '--objects', '--missing=print', '--all')
+      .split('\n')
+      .includes(`?${unusedBlob}`)
+  );
 }
 
 test('runtime CI retains all history with a filtered checkout and the existing deadline', () => {
@@ -50,6 +73,13 @@ test('runtime CI retains all history with a filtered checkout and the existing d
     ({ name }) => name === 'Simulate fresh merge with base branch (PR only)'
   );
   assert.equal(merge.run, 'bash js/scripts/simulate-fresh-merge.sh');
+});
+
+test('browser CI skips historical blobs and checks out every current fixture', () => {
+  assert.equal(browserCheckout.filter, 'blob:none');
+  assert.equal(browserCheckout['fetch-depth'], 0);
+  assert.equal(browserCheckout['persist-credentials'], false);
+  assert.equal(browserCheckout['sparse-checkout'], undefined);
 });
 
 test('fresh-merge fetch retries transport failures without accepting stale base refs', (t) => {
@@ -201,6 +231,8 @@ test(
     git(source, 'add', '.');
     git(source, 'commit', '-m', 'advance base');
     git(source, 'checkout', 'feature');
+    const paths = [...archived, ...required];
+    assertBrowserWorktree(git, { root, source, paths, shared });
     git(
       root,
       'clone',

@@ -690,6 +690,8 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+          # Browser cases also read files under docs/screenshots from the current tree.
+          filter: blob:none
       - name: Test the fresh merge
         if: github.event_name == 'pull_request'
         env:
