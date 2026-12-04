@@ -1,5 +1,7 @@
 import { parentPort, workerData } from 'node:worker_threads';
+import { createHash } from 'node:crypto';
 import { getDocument } from 'pdfjs-serverless';
+import { MAX_SCAN_PIXELS, readScannedPdfPage } from './source-pdf-scan.js';
 
 const MAX_PAGES = 20;
 const MAX_TEXT_LENGTH = 30000;
@@ -30,14 +32,17 @@ const readPageText = async (page, budget) => {
   }
 };
 
-const readDocumentText = async (data) => {
+const readDocument = async (data) => {
+  const pdfSha256 = createHash('sha256').update(data).digest('hex');
   const loading = getDocument({
     data,
+    maxImageSize: MAX_SCAN_PIXELS,
     stopAtErrors: true,
     useSystemFonts: false,
     disableFontFace: true,
     useWorkerFetch: false,
     useWasm: false,
+    isEvalSupported: false,
     verbosity: 0,
   });
   try {
@@ -54,6 +59,10 @@ const readDocumentText = async (data) => {
       const page = await doc.getPage(index);
       const text = await readPageText(page, budget);
       if (!text) {
+        if (text === '' && doc.numPages === 1) {
+          const bytes = await readScannedPdfPage(doc, page);
+          return bytes && { bytes, pdfSha256 };
+        }
         return null;
       }
       pages.push(text);
@@ -66,7 +75,7 @@ const readDocumentText = async (data) => {
 };
 
 try {
-  parentPort.postMessage(await readDocumentText(workerData));
+  parentPort.postMessage(await readDocument(workerData));
 } catch {
   parentPort.postMessage(null);
 } finally {

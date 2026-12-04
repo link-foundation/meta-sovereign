@@ -16,7 +16,7 @@ export const hiAssignment = {
   'assignment.instructions-select': 'लिंक चुनें या URL डालें',
   'assignment.instructions-required': 'निर्देश दस्तावेज़ का URL',
   'assignment.instructions-hint':
-    'HTML, सादा पाठ, Markdown, चयन योग्य पाठ वाला PDF या मुख्य भाग में पाठ वाला Word दस्तावेज़ खोलें। स्थिर PNG या JPEG का पाठ लिखने से पहले उसे जाँचें।',
+    'HTML, सादा पाठ, Markdown, चयन योग्य पाठ वाला PDF या मुख्य भाग में पाठ वाला Word दस्तावेज़ खोलें। PNG, JPEG या समर्थित एक-पृष्ठ PDF स्कैन का पाठ लिखने से पहले उसे जाँचें।',
   'assignment.instructions-inspect': 'निर्देशों के लिंक देखें',
   'assignment.instructions-inspecting': 'निर्देशों के लिंक जाँचे जा रहे हैं…',
   'assignment.instructions-no-more-links': 'निर्देशों के और लिंक नहीं मिले।',
@@ -41,6 +41,11 @@ export const hiAssignment = {
   'assignment.instructions-image-transcription':
     'कैप्चर की गई छवि में दिख रहे सभी निर्देश लिखें',
   'assignment.instructions-image-used': '{title} की समीक्षा की गई छवि का पाठ',
+  'assignment.instructions-scan-preview': 'कैप्चर किया गया PDF पृष्ठ',
+  'assignment.instructions-scan-transcription':
+    'कैप्चर किए गए PDF पृष्ठ पर दिख रहे सभी निर्देश लिखें',
+  'assignment.instructions-scan-used':
+    '{title} के PDF स्कैन का समीक्षा किया गया पाठ',
   'assignment.instructions-docx-used':
     'Word दस्तावेज़ का इस्तेमाल किया गया पाठ: {title}',
   'assignment.target': 'GitHub मालिक/रिपॉज़िटरी',

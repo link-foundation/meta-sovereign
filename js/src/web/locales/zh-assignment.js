@@ -16,7 +16,7 @@ export const zhAssignment = {
   'assignment.instructions-select': '选择链接或输入网址',
   'assignment.instructions-required': '任务说明文档网址',
   'assignment.instructions-hint':
-    '打开 HTML、纯文本、Markdown、文字可选中的 PDF 或正文包含文本的 Word 文档。转录静态 PNG 或 JPEG 前，请先检查图片。',
+    '打开 HTML、纯文本、Markdown、文字可选中的 PDF 或正文包含文本的 Word 文档。转录 PNG、JPEG 或受支持的单页 PDF 扫描件前，请先检查预览。',
   'assignment.instructions-inspect': '检查说明链接',
   'assignment.instructions-inspecting': '正在检查说明链接…',
   'assignment.instructions-no-more-links': '没有找到更多说明链接。',
@@ -39,6 +39,10 @@ export const zhAssignment = {
     '无法显示捕获的图片。请重新检查说明链接或使用可读副本。',
   'assignment.instructions-image-transcription': '转录捕获图片中的全部说明',
   'assignment.instructions-image-used': '已审核 {title} 的图片转录文本',
+  'assignment.instructions-scan-preview': '捕获的 PDF 页面',
+  'assignment.instructions-scan-transcription':
+    '转录捕获的 PDF 页面上显示的全部说明',
+  'assignment.instructions-scan-used': '已审核 {title} 的 PDF 扫描件转录文本',
   'assignment.target': 'GitHub 所有者/仓库',
   'assignment.visibility': '仓库可见性',
   'assignment.visibility.private': '私有',

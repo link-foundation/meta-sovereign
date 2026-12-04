@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { assert } from './e2e-chat.mjs';
 import { closeFormReview, decoded, openFormPlan } from './e2e-form-review.mjs';
 import {
@@ -7,6 +8,7 @@ import {
   readAssignmentPhotoFixture,
 } from '../../../experiments/issue-56/assignment-image-fixture.mjs';
 import { seedAssignmentAnswers } from '../../../experiments/issue-56/forms-assignment-fixture.mjs';
+import { assignmentScanFixture } from '../../../experiments/issue-56/assignment-pdf-fixture.mjs';
 
 const before = process.env.FORMS_ASSIGNMENT_IMAGE_SCREENSHOTS === 'before';
 const screenshots = process.env.FORMS_ASSIGNMENT_IMAGE_SCREENSHOTS === 'after';
@@ -45,6 +47,15 @@ const images = {
       const jpeg = await readAssignmentPhotoFixture();
       jpeg[14] ^= 1; // Change only the horizontal density of the generated JFIF.
       return jpeg;
+    },
+  },
+  scan: {
+    type: 'image/png',
+    extension: 'pdf',
+    read: async () => assignmentScanFixture(await readAssignmentPhotoFixture()),
+    replacement: async () => {
+      const pdf = assignmentScanFixture(await readAssignmentPhotoFixture());
+      return Buffer.concat([pdf, Buffer.from('\n% Updated fixture source\n')]);
     },
   },
 };
@@ -96,11 +107,18 @@ const verifyImage = async (
     }
     const result = await click(page, inspect, 'sources');
     const { evidence, preview } = result.documents[0];
+    const pdfSha256 =
+      format === 'scan'
+        ? createHash('sha256')
+            .update(await image.read())
+            .digest('hex')
+        : undefined;
     assert(
       result.ok &&
         evidence.requestedUrl === sourceUrl &&
         evidence.url === resolved &&
-        evidence.image.type === image.type,
+        evidence.image.type === image.type &&
+        evidence.image.pdfSha256 === pdfSha256,
       'exact redirect evidence'
     );
     const review = control.locator('[data-assignment-image-review]');
@@ -117,7 +135,7 @@ const verifyImage = async (
     assert(
       (await review.locator('img').getAttribute('src')) ===
         `data:${image.type};base64,${preview}`,
-      'owned preview uses the exact attachment bytes'
+      'preview renders the captured image'
     );
     assert(
       publication.state.modelCalls.length === modelCalls,
@@ -141,7 +159,8 @@ const verifyImage = async (
     assert(
       accepted.ok &&
         saved.scope === 'reviewed-image-text' &&
-        saved.image.sha256 === evidence.image.sha256,
+        saved.image.sha256 === evidence.image.sha256 &&
+        saved.image.pdfSha256 === pdfSha256,
       'draft is bound to the reviewed image'
     );
     const link = control.locator('[data-assignment-source-evidence] a');
@@ -150,6 +169,14 @@ const verifyImage = async (
       (await link.getAttribute('href')) === resolved,
       'review preserves the resolved image URL'
     );
+    if (format === 'scan') {
+      assert(
+        (await link.textContent()).startsWith(
+          'Reviewed PDF scan transcription'
+        ),
+        'draft displays the reviewed scanned PDF source'
+      );
+    }
     assert(
       JSON.parse(publication.state.modelCalls.at(-1).prompt).linkedInstructions
         .text === assignmentImageText,
@@ -199,3 +226,5 @@ export const verifyLinkedAssignmentImage = (context) =>
   verifyImage(context, 'image');
 export const verifyLinkedAssignmentPhoto = (context) =>
   verifyImage(context, 'photo');
+export const verifyLinkedAssignmentScan = (context) =>
+  verifyImage(context, 'scan');

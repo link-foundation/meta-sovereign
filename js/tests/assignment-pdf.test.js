@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
+import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { createAssignmentSourceReader } from '../src/assignments/source-reader.js';
 import { assignmentSourceReceipt } from '../src/assignments/source.js';
+import { assignmentImagePreview } from '../src/assignments/source-image.js';
 import { zipOf } from './helpers/zip-fixture.js';
 import {
   assignmentDocxFixture,
@@ -11,8 +13,10 @@ import {
 } from '../../experiments/issue-56/assignment-docx-fixture.mjs';
 import {
   assignmentPdfFixture,
+  assignmentScanFixture,
   PDF_INSTRUCTION_PAGES,
 } from '../../experiments/issue-56/assignment-pdf-fixture.mjs';
+import { readAssignmentPhotoFixture } from '../../experiments/issue-56/assignment-image-fixture.mjs';
 
 const requested = 'https://assignments.example.test/start';
 const resolved = 'https://instructions.example.test/attachment';
@@ -191,6 +195,52 @@ test('malformed, textless-page and over-budget PDFs refuse without returning par
   ]) {
     const { read, events } = fixture(data);
     await assert.rejects(read(requested), {
+      code: 'assignment-source-unreadable',
+    });
+    assert.equal(events.at(-1), 'session-closed');
+  }
+});
+
+test('a PDF scan exposes a complete bounded preview and retains the original PDF hash', async () => {
+  const photo = await readAssignmentPhotoFixture();
+  const data = assignmentScanFixture(photo);
+  const { read, events } = fixture(data, { delayed: true });
+  const source = await read(requested, { preview: true });
+  assert.equal(source.requestedUrl, requested);
+  assert.equal(source.url, resolved);
+  assert.deepEqual(source.image, {
+    type: 'image/png',
+    sha256: createHash('sha256')
+      .update(Buffer.from(source.preview, 'base64'))
+      .digest('hex'),
+    pdfSha256: createHash('sha256').update(data).digest('hex'),
+    width: 420,
+    height: 190,
+  });
+  assert.equal(
+    await assignmentImagePreview(source.preview, source.image),
+    source.preview
+  );
+  assert.equal(source.text, undefined);
+  assert.ok(events.includes('download-cancelled'));
+  assert.ok(events.includes('session-closed'));
+  const { read: readBack } = fixture(data);
+  const fresh = await readBack(requested);
+  assert.deepEqual(fresh.image, source.image);
+  assert.equal(fresh.preview, undefined);
+});
+
+test('an incomplete PDF scan never falls back to a partial image preview', async () => {
+  const photo = await readAssignmentPhotoFixture();
+  for (const options of [
+    { drawing: '0 0 110 110 re f' },
+    { width: 419 },
+    { rotation: 90 },
+    { annotation: true },
+    { pages: 2 },
+  ]) {
+    const { read, events } = fixture(assignmentScanFixture(photo, options));
+    await assert.rejects(read(requested, { preview: true }), {
       code: 'assignment-source-unreadable',
     });
     assert.equal(events.at(-1), 'session-closed');

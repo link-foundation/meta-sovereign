@@ -28,13 +28,18 @@ const ImageTranscription = ({
 }) => {
   const t = useT();
   const id = useId();
+  const scannedPdf = Boolean(evidence.image.pdfSha256);
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
   return el('div', { className: 'col', 'data-assignment-image-review': '' }, [
     el('img', {
       key: 'preview',
       src: `data:${evidence.image.type};base64,${preview}`,
-      alt: t('assignment.instructions-image-preview'),
+      alt: t(
+        scannedPdf
+          ? 'assignment.instructions-scan-preview'
+          : 'assignment.instructions-image-preview'
+      ),
       width: evidence.image.width,
       height: evidence.image.height,
       style: { maxWidth: '100%', height: 'auto', alignSelf: 'start' },
@@ -64,7 +69,11 @@ const ImageTranscription = ({
     el(
       'label',
       { key: 'label', htmlFor: id },
-      t('assignment.instructions-image-transcription')
+      t(
+        scannedPdf
+          ? 'assignment.instructions-scan-transcription'
+          : 'assignment.instructions-image-transcription'
+      )
     ),
     el('textarea', {
       key: 'text',

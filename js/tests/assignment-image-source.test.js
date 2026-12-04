@@ -25,6 +25,7 @@ import {
   readAssignmentImageFixture,
   readAssignmentPhotoFixture,
 } from '../../experiments/issue-56/assignment-image-fixture.mjs';
+import { assignmentScanFixture } from '../../experiments/issue-56/assignment-pdf-fixture.mjs';
 
 const sourceUrl = 'https://instructions.example.test/assignment';
 const resolvedUrl = 'https://instructions.example.test/instructions.png';
@@ -183,103 +184,135 @@ test('inspect and review the exact image before drafting or restoring assignment
   assert.ok(!env.state.calls.includes('create'));
 });
 
-test(
-  'reviewed image transcription works through both Lino encodings and a private CLI file',
-  { timeout: 15000 },
-  async (t) => {
-    const env = await assignmentPublisherFixture();
-    t.after(env.publisher.stop);
-    const staging = await mkdtemp(join(tmpdir(), 'assignment-transcription-'));
-    t.after(() => rm(staging, { recursive: true, force: true }));
-    const file = join(staging, 'transcription.lino');
-    const server = await startServer({
-      store: env.store,
-      port: 0,
-      log: null,
-      enableSync: false,
-      enableHandlers: false,
-      automations: { scheduler: false },
-      answerModel: { draft: env.modelRunner, stop: async () => {} },
-      forms: { readAssignmentSource: readImage, assignmentGithub: env.github },
-    });
-    t.after(() => server.close());
-    const base = `http://127.0.0.1:${server.port}`;
-    let reviews;
-    for (const media of [LINO_TEXT, LINO_BINARY]) {
-      const report = async (path, body) =>
-        readWireResponse(
-          await fetch(base + path, {
-            method: 'POST',
-            headers: { accept: media, 'content-type': media },
-            body: encodeWire(body, media),
+const verifyTranscriptionProtocols = (format, imageCapture) =>
+  test(
+    `reviewed ${format} transcription works through both Lino encodings and a private CLI file`,
+    { timeout: 15000 },
+    async (t) => {
+      const env = await assignmentPublisherFixture();
+      t.after(env.publisher.stop);
+      const staging = await mkdtemp(
+        join(tmpdir(), 'assignment-transcription-')
+      );
+      t.after(() => rm(staging, { recursive: true, force: true }));
+      const file = join(staging, 'transcription.lino');
+      const readSource = async (url, options) => ({
+        ...(await readImage(url, options)),
+        ...imageCapture,
+      });
+      const server = await startServer({
+        store: env.store,
+        port: 0,
+        log: null,
+        enableSync: false,
+        enableHandlers: false,
+        automations: { scheduler: false },
+        answerModel: { draft: env.modelRunner, stop: async () => {} },
+        forms: {
+          readAssignmentSource: readSource,
+          assignmentGithub: env.github,
+        },
+      });
+      t.after(() => server.close());
+      const base = `http://127.0.0.1:${server.port}`;
+      let reviews;
+      for (const media of [LINO_TEXT, LINO_BINARY]) {
+        const report = async (path, body) =>
+          readWireResponse(
+            await fetch(base + path, {
+              method: 'POST',
+              headers: { accept: media, 'content-type': media },
+              body: encodeWire(body, media),
+            })
+          );
+        const api = createFormsApi({
+          report,
+          local: {},
+          get: async () => null,
+        });
+        const remoteCli = testAssignmentCommand({
+          openStore: () => assert.fail('remote inspect opened a local store'),
+        });
+        const receipts = [];
+        await remoteCli(
+          {
+            'inspect-source': sourceUrl,
+            server: base,
+            binary: media === LINO_BINARY,
+          },
+          (line) => receipts.push(JSON.parse(line))
+        );
+        const input = {
+          standalone: true,
+          target: 'fixture-owner/image-assignment',
+          sourceUrl,
+          visibility: 'private',
+        };
+        const inspected = await api.inspectFormAssignmentSource(input);
+        assert.deepEqual(
+          inspected.documents[0].evidence,
+          receipts[0].documents[0].evidence
+        );
+        reviews = [
+          {
+            url: sourceUrl,
+            fingerprint: inspected.documents[0].evidence.fingerprint,
+            text,
+          },
+        ];
+        const { draft } = await api.draftFormAssignment({
+          ...input,
+          sourceTranscriptions: reviews,
+        });
+        assert.deepEqual(draft.sourceEvidence.image, imageCapture.image);
+        assert.deepEqual((await api.restoreFormAssignment(input)).draft, draft);
+        await assert.rejects(
+          api.draftFormAssignment({
+            ...input,
+            sourceTranscriptions: [...reviews, ...reviews],
           })
         );
-      const api = createFormsApi({ report, local: {}, get: async () => null });
-      const remoteCli = testAssignmentCommand({
-        openStore: () => assert.fail('remote inspect opened a local store'),
+      }
+      await writeFile(file, encodeWire(reviews, LINO_TEXT), { mode: 0o600 });
+      const cli = testAssignmentCommand({
+        openStore: async () => env.store,
+        readAssignmentSource: readSource,
+        assignmentGithub: env.github,
+        modelRunner: env.modelRunner,
       });
       const receipts = [];
-      await remoteCli(
-        {
-          'inspect-source': sourceUrl,
-          server: base,
-          binary: media === LINO_BINARY,
-        },
-        (line) => receipts.push(JSON.parse(line))
-      );
-      const input = {
-        standalone: true,
-        target: 'fixture-owner/image-assignment',
-        sourceUrl,
-        visibility: 'private',
+      const args = {
+        _: ['fixture-owner/cli-image'],
+        source: sourceUrl,
+        'source-transcriptions': file,
+        'dry-run': true,
       };
-      const inspected = await api.inspectFormAssignmentSource(input);
+      assert.equal(
+        await cli(args, (line) => receipts.push(JSON.parse(line))),
+        0
+      );
       assert.deepEqual(
-        inspected.documents[0].evidence,
-        receipts[0].documents[0].evidence
+        receipts[0].draft.sourceEvidence.image,
+        imageCapture.image
       );
-      reviews = [
-        {
-          url: sourceUrl,
-          fingerprint: inspected.documents[0].evidence.fingerprint,
-          text,
-        },
-      ];
-      const { draft } = await api.draftFormAssignment({
-        ...input,
-        sourceTranscriptions: reviews,
-      });
-      assert.equal(draft.sourceEvidence.image.sha256, digest);
-      assert.deepEqual((await api.restoreFormAssignment(input)).draft, draft);
-      await assert.rejects(
-        api.draftFormAssignment({
-          ...input,
-          sourceTranscriptions: [...reviews, ...reviews],
-        })
+      assert.equal(env.state.modelCalls.length, 3);
+      assert.ok(
+        env.state.modelCalls.every(
+          ({ prompt }) => JSON.parse(prompt).assignment === text
+        )
       );
+      assert.ok(!env.state.calls.includes('create'));
     }
-    await writeFile(file, encodeWire(reviews, LINO_TEXT), { mode: 0o600 });
-    const cli = testAssignmentCommand({
-      openStore: async () => env.store,
-      readAssignmentSource: readImage,
-      assignmentGithub: env.github,
-      modelRunner: env.modelRunner,
-    });
-    const receipts = [];
-    const args = {
-      _: ['fixture-owner/cli-image'],
-      source: sourceUrl,
-      'source-transcriptions': file,
-      'dry-run': true,
-    };
-    assert.equal(await cli(args, (line) => receipts.push(JSON.parse(line))), 0);
-    assert.equal(receipts[0].draft.sourceEvidence.image.sha256, digest);
-    assert.equal(env.state.modelCalls.length, 3);
-    assert.ok(
-      env.state.modelCalls.every(
-        ({ prompt }) => JSON.parse(prompt).assignment === text
-      )
-    );
-    assert.ok(!env.state.calls.includes('create'));
-  }
-);
+  );
+
+verifyTranscriptionProtocols('image', capture);
+verifyTranscriptionProtocols('PDF scan', {
+  ...capture,
+  url: 'https://instructions.example.test/instructions.pdf',
+  image: {
+    ...capture.image,
+    pdfSha256: createHash('sha256')
+      .update(assignmentScanFixture(await readAssignmentPhotoFixture()))
+      .digest('hex'),
+  },
+});

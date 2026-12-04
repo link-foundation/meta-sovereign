@@ -11,7 +11,10 @@ import {
   assignmentSourceHtml,
   assignmentSourceMarkdown,
 } from './assignment-source-fixture.mjs';
-import { assignmentPdfFixture } from './assignment-pdf-fixture.mjs';
+import {
+  assignmentPdfFixture,
+  assignmentScanFixture,
+} from './assignment-pdf-fixture.mjs';
 import {
   readAssignmentImageFixture,
   readAssignmentPhotoFixture,
@@ -91,6 +94,9 @@ const simplePages = {
   '/assignment-linked-photo': assignmentSectionHtml(
     linkedTaskSection.replace('/source-redirect', '/photo-source-redirect')
   ),
+  '/assignment-linked-scan': assignmentSectionHtml(
+    linkedTaskSection.replace('/source-redirect', '/scan-source-redirect')
+  ),
   '/assignment-linked': assignmentSectionHtml(linkedTaskSection),
   '/assignment': assignmentFixtureHtml,
   '/captcha': captchaFixtureHtml,
@@ -115,6 +121,7 @@ const assignmentRedirects = new Map([
   ['/docx-invalid-redirect', '/docx-instructions-invalid'],
   ['/image-source-redirect', '/image-instructions.png'],
   ['/photo-source-redirect', '/photo-instructions.jpg'],
+  ['/scan-source-redirect', '/scan-instructions.pdf'],
 ]);
 const pdf = assignmentPdfFixture();
 const unreadablePdf = assignmentPdfFixture(['Visible instructions.', '']);
@@ -174,7 +181,9 @@ const formsFixtureMediaType = (url) =>
 const serveAssignmentDocument = (req, res, images) => {
   const redirect = assignmentRedirects.get(req.url.split('?')[0]);
   if (redirect) {
-    if (/^\/(?:pdf|attachment|docx|image|photo)-instructions/u.test(redirect)) {
+    if (
+      /^\/(?:pdf|attachment|docx|image|photo|scan)-instructions/u.test(redirect)
+    ) {
       res.setHeader('set-cookie', 'assignment-fixture=owner; HttpOnly; Path=/');
     }
     res.writeHead(302, { location: redirect }).end();
@@ -202,6 +211,9 @@ const serveAssignmentDocument = (req, res, images) => {
           'content-type': image.type,
           'content-length': image.bytes.length,
           'cache-control': 'no-store',
+          ...(image.type === 'application/pdf' && {
+            'content-disposition': 'attachment; filename="instructions.pdf"',
+          }),
         })
         .end(image.bytes);
     }
@@ -212,6 +224,7 @@ const serveAssignmentDocument = (req, res, images) => {
 
 export const startFormsFixture = async () => {
   const requests = [];
+  const photo = await readAssignmentPhotoFixture();
   const images = new Map([
     [
       '/image-instructions.png',
@@ -224,8 +237,12 @@ export const startFormsFixture = async () => {
       '/photo-instructions.jpg',
       {
         type: 'image/jpeg',
-        bytes: await readAssignmentPhotoFixture(),
+        bytes: photo,
       },
+    ],
+    [
+      '/scan-instructions.pdf',
+      { type: 'application/pdf', bytes: assignmentScanFixture(photo) },
     ],
   ]);
   let submits = 0;

@@ -11,6 +11,7 @@ import {
 import {
   verifyLinkedAssignmentImage,
   verifyLinkedAssignmentPhoto,
+  verifyLinkedAssignmentScan,
 } from './helpers/e2e-assignment-image.mjs';
 import {
   verifyStandaloneAssignmentUi,
@@ -410,9 +411,10 @@ const verifyLimits = async (page) => {
 };
 
 const formGroups = {
-  'forms-assignment-source-graph': [
-    verifyLinkedAssignmentSourceGraph,
+  'forms-assignment-source-graph': [verifyLinkedAssignmentSourceGraph],
+  'forms-assignment-visual-instructions': [
     verifyLinkedAssignmentPhoto,
+    verifyLinkedAssignmentScan,
   ],
   'forms-assignment': [
     verifyFormAssignmentUi,
@@ -516,6 +518,7 @@ const verifyCustomOnly = async ({ page, until }) => {
     ['ASSIGNMENT_DOCX', verifyLinkedDocx],
     ['ASSIGNMENT_IMAGE', verifyLinkedAssignmentImage],
     ['ASSIGNMENT_PHOTO', verifyLinkedAssignmentPhoto],
+    ['ASSIGNMENT_SCAN', verifyLinkedAssignmentScan],
     ['CAPTCHA', verifyFormCaptchaUi],
     ['AUTOMATIC', verifyFormAutomaticUi],
     ['MATCHING', verifyFormMatchingUi],

@@ -1416,3 +1416,7 @@ Offer an application About draft when a reviewed vacancy spelling belongs to
 a technology already verified in the résumé's workplace descriptions or skills.
 Keep the biography and existing categories and require an explicit native Save
 with fresh export verification (issue #56, HH19 and HH20).
+
+Review a linked single-page PDF scan in Forms, CLI and both Lino encodings.
+Keep the owner's transcription bound to the exact PDF, page preview and
+resolved URL (issue #56, QA24).

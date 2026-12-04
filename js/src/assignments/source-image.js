@@ -33,19 +33,29 @@ const validDimensions = (width, height) =>
   width * height <= 8_000_000;
 
 export const assignmentImageMetadata = (image) => {
-  const { type, sha256, width, height } = image ?? {};
+  const { type, sha256, width, height, pdfSha256 } = image ?? {};
   if (
     !isAssignmentImageType(type) ||
     typeof sha256 !== 'string' ||
     !/^[a-f\d]{64}$/u.test(sha256) ||
-    !validDimensions(width, height)
+    !validDimensions(width, height) ||
+    (pdfSha256 !== undefined &&
+      (type !== PNG_IMAGE_TYPE ||
+        typeof pdfSha256 !== 'string' ||
+        !/^[a-f\d]{64}$/u.test(pdfSha256)))
   ) {
     throw assignmentFailure(
       'source-unreadable',
       'The instruction image was not readable.'
     );
   }
-  return { type, sha256, width, height };
+  return {
+    type,
+    sha256,
+    width,
+    height,
+    ...(pdfSha256 === undefined ? {} : { pdfSha256 }),
+  };
 };
 
 const pngDimensions = (bytes) => {

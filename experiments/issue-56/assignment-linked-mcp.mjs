@@ -4,8 +4,9 @@ async (page) => {
   const format = location.searchParams.get('source');
   const prefix = format ? `${format}-` : '';
   const url = new URL(`/${prefix}source-redirect`, form).href;
-  const image = format === 'image' || format === 'photo';
-  const extension = { image: '.png', photo: '.jpg' }[format] ?? '';
+  const image = ['image', 'photo', 'scan'].includes(format);
+  const extension =
+    { image: '.png', photo: '.jpg', scan: '.pdf' }[format] ?? '';
   const imageType = format === 'photo' ? 'image/jpeg' : 'image/png';
   const finalUrl = new URL(`/${prefix}instructions${extension}`, form).href;
   const requests = [];
@@ -107,7 +108,11 @@ async (page) => {
     (format === 'pdf' && !evidenceText.startsWith('PDF text used')) ||
     (image &&
       (!disabledBeforeTranscription ||
-        !evidenceText.startsWith('Reviewed image transcription'))) ||
+        !evidenceText.startsWith(
+          format === 'scan'
+            ? 'Reviewed PDF scan transcription'
+            : 'Reviewed image transcription'
+        ))) ||
     requests.join(',') !== (image ? 'sources,draft' : 'draft') ||
     width.content > width.viewport ||
     errors.length

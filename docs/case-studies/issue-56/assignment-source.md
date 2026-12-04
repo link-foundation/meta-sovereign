@@ -128,7 +128,7 @@ RUN_BROWSER_E2E=1 FORMS_ASSIGNMENT_IMAGE_ONLY=1 E2E_BROWSER=chromium node js/tes
 
 ![After, the private draft shows the reviewed image source](../../screenshots/issue-56-assignment-image-after.png)
 
-Automatic recognition, additional image formats, image-only PDFs and drawings in Word remain open. The [offline OCR trial](assignment-image-feasibility.md) records feasibility on a synthetic fixture. [CLI and Lino guide](../../ASSIGNMENT-PUBLICATION.md) · [Browser regression](../../../js/tests/helpers/e2e-assignment-image.mjs) · [Tests and source snapshot](data/assignment-image-review.tar.gz) · [File hashes](data/assignment-image-review.tar.sha256.json)
+Automatic recognition, additional image formats, general scanned PDFs and drawings in Word remain open. The [offline OCR trial](assignment-image-feasibility.md) records feasibility on a synthetic fixture. [CLI and Lino guide](../../ASSIGNMENT-PUBLICATION.md) · [Browser regression](../../../js/tests/helpers/e2e-assignment-image.mjs) · [Tests and source snapshot](data/assignment-image-review.tar.gz) · [File hashes](data/assignment-image-review.tar.sha256.json)
 
 ### Review a linked JPEG
 
@@ -149,3 +149,23 @@ RUN_BROWSER_E2E=1 FORMS_ASSIGNMENT_PHOTO_ONLY=1 E2E_BROWSER=chromium node js/tes
 ![After, the private draft shows the reviewed JPEG source](../../screenshots/issue-56-assignment-photo-after.png)
 
 [Tests and source snapshot](data/assignment-photo-review.tar.gz) · [File hashes](data/assignment-photo-review.tar.sha256.json)
+
+### Review a linked single-page PDF scan
+
+At `cf61447b`, select the instruction link in the linked-scan fixture and request a draft. The cookie-protected PDF redirects successfully and Forms reports that the instructions could not be read. The focused reader regression reproduces the refusal. The bounded PDF.js probe shows zero text items and one RGB image that covers the complete 420 × 190 page.
+
+Select **Inspect instruction links** and transcribe the captured page. PDF.js accepts the scan path only for a single page with an unrotated, full-page RGB image and no annotations, forms, scripts or additional drawing operations. The isolated worker limits the scan to one million pixels. The original PDF is bounded to 2 MiB and the generated PNG preview to 512 KiB. Ordinary selectable-text PDFs keep their existing text-layer path.
+
+The review fingerprint covers the complete PDF hash, the preview hash, the requested URL and the resolved URL. The browser regression appends a harmless comment to the original PDF while leaving the rendered pixels unchanged. The earlier transcription then refuses without a model call. Restoring the original file allows one draft with the exact owner text. The private draft keeps both hashes and the transcription without retaining the preview bytes.
+
+```sh
+RUN_BROWSER_E2E=1 FORMS_ASSIGNMENT_SCAN_ONLY=1 E2E_BROWSER=chromium node js/tests/e2e-forms-reader-browser.mjs
+```
+
+![Before, the scanned PDF produces an unreadable-instructions refusal](../../screenshots/issue-56-assignment-scan-before.png)
+
+![The captured PDF page and its transcription field](../../screenshots/issue-56-assignment-scan-review.png)
+
+![After, the private draft lists the reviewed PDF scan](../../screenshots/issue-56-assignment-scan-after.png)
+
+Node, Deno and Bun each pass 44 focused checks covering the original reader, scan refusal and provenance, private CLI transcription, both Lino encodings and restoration. The Chromium and WebKit visual-instructions group records two refusals, one model call, four closed source reads and zero submissions per scenario. Independent Playwright MCP verifies the disabled draft control, resolved PDF and zero horizontal overflow at 390 pixels. It reports no page exceptions, a cache-write error during reload and a missing favicon. The fixture records two closed source sessions, one model call and zero external writes. QA24 still requires more scanned formats, automatic recognition, native notification verification and authenticated provider acceptance. [CLI guide](../../ASSIGNMENT-PUBLICATION.md) · [Regression](../../../js/tests/helpers/e2e-assignment-image.mjs) · [Tests and source snapshot](data/assignment-scan-review.tar.gz) · [File hashes](data/assignment-scan-review.tar.sha256.json)

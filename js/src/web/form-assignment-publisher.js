@@ -21,6 +21,9 @@ const sourceLabels = {
 
 const SourceEvidence = ({ evidence }) => {
   const t = useT();
+  const label = evidence.image?.pdfSha256
+    ? 'assignment.instructions-scan-used'
+    : (sourceLabels[evidence.scope] ?? 'assignment.instructions-used');
   return el('p', { 'data-assignment-source-evidence': '' }, [
     evidence.scope === PROVIDED_ASSIGNMENT_SCOPE
       ? t('assignment.instructions-pasted')
@@ -32,7 +35,7 @@ const SourceEvidence = ({ evidence }) => {
             target: '_blank',
             rel: 'noreferrer',
           },
-          t(sourceLabels[evidence.scope] ?? 'assignment.instructions-used', {
+          t(label, {
             title: evidence.title || evidence.url,
           })
         ),

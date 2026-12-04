@@ -112,6 +112,7 @@ try {
     'docx',
     'image',
     'photo',
+    'scan',
   ].find(
     (format) =>
       process.env[`FORMS_ASSIGNMENT_${format.toUpperCase()}_ONLY`] === '1'
