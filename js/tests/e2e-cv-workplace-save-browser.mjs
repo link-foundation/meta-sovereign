@@ -3,6 +3,7 @@ import {
   verifyCvWorkplaceFieldsSave,
   verifyCvWorkplaceQueueOpenDraft,
   verifyCvWorkplacePairOrder,
+  verifyCvWorkplaceAutomaticQueue,
 } from './helpers/e2e-cv-workplace-fields.mjs';
 
 const verifyQueuedWorkplaceSave = (browser) =>
@@ -12,4 +13,5 @@ await runBrowserScenarios('cv-workplace-save', [
   verifyQueuedWorkplaceSave,
   verifyCvWorkplaceQueueOpenDraft,
   verifyCvWorkplacePairOrder,
+  verifyCvWorkplaceAutomaticQueue,
 ]);

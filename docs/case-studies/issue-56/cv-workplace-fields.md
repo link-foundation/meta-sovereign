@@ -166,8 +166,9 @@ already approved and queued workplace at a time in the dedicated editor. The
 embedding equivalent is `vacancies.cvAliasAudit` with `browserSlot` and
 `prepareWorkplaces: true`. The review queue has priority over ordinary alias
 audits in this mode. It advances only after verified owner Save and editor
-release. The owner can inspect the queue or refresh the latest preparation
-status from the CV panel.
+release. The CV panel for the configured Jobs slot automatically shows the
+latest preparation receipt and refreshes the queue after the owner Save is
+confirmed. Manual status refresh remains available.
 
 An interrupted dedicated preparation produces a single passive observation of
 its exact reviewed draft. This path attaches to the existing profile and
@@ -186,3 +187,13 @@ passed. These tests use private fixture readbacks.
 ```sh
 node --test --test-concurrency=1 js/tests/cv-alias-audit.test.js js/tests/cv-workplace-queue.test.js js/tests/cv-prepare.test.js
 ```
+
+The earlier CV panel stayed on the queued row while the owner editor was open.
+The browser regression now checks that the waiting receipt appears without a
+manual status request and that the row advances only after the fixture's owner
+Save. Chromium, WebKit and an independent Playwright MCP run verified the
+flow at 390 px with one dedicated editor and one explicit owner Save.
+
+| Earlier CV panel                                                                                                                             | CV panel after automatic admission                                                                                               |
+| -------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| ![Queued row while the earlier CV panel waits for manual refresh](../../screenshots/issue-56-cv-workplace-automatic-queue/earlier-queue.png) | ![Automatic preparation waiting for owner Save](../../screenshots/issue-56-cv-workplace-automatic-queue/awaiting-owner-save.png) |

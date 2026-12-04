@@ -9,6 +9,7 @@ const addMode = process.argv.includes('--add');
 const stale = process.argv.includes('--stale');
 const pairedWorkplace = process.argv.includes('--pair');
 const singleTarget = process.argv.includes('--single-target');
+const automaticQueue = process.argv.includes('--automatic-queue');
 const browser = await chromium.launch({
   headless: true,
   executablePath: process.env.E2E_EXECUTABLE_PATH,
@@ -22,7 +23,8 @@ const fixture = await cvWorkplacePrepareBrowserFixture(browser, {
   addMode,
   singleTarget,
   pairedWorkplace,
-  dedicatedEditor: pairedWorkplace,
+  dedicatedEditor: pairedWorkplace || automaticQueue,
+  automaticQueue,
 });
 const { identity } = fixture.data.sources.find(
   (row) => row.identity.language === 'en'

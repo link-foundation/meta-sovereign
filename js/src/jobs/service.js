@@ -105,6 +105,7 @@ const createWorkspaceVacancyService = ({
   cvPublication = {},
   cvPrepare = {},
   cvTranslation = {},
+  cvAliasAudit,
   application = {},
   discovery = {},
   login = {},
@@ -333,7 +334,12 @@ const createWorkspaceVacancyService = ({
     }),
     ...createCvTranslationService({ store, run, ...cvTranslation }),
     async capabilities() {
-      return vacancyCapabilities(await availability());
+      return {
+        ...vacancyCapabilities(await availability()),
+        ...(cvAliasAudit?.prepareWorkplaces && {
+          cvWorkplaceMaintenanceSlot: cvAliasAudit.browserSlot,
+        }),
+      };
     },
     'resume-export': exports.start,
     'resume-export-status': exports.status,

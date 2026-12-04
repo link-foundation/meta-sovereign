@@ -190,6 +190,62 @@ export const verifyCvWorkplacePairOrder = async (
   }
 };
 
+export const verifyCvWorkplaceAutomaticQueue = async (
+  browser,
+  { screenshots, beforeBundle } = {}
+) => {
+  const f = await cvWorkplacePrepareBrowserFixture(browser, {
+    fieldsMode: true,
+    followupMode: true,
+    singleTarget: true,
+    dedicatedEditor: true,
+    automaticQueue: true,
+  });
+  const { page, provider, counters } = f;
+  try {
+    if (beforeBundle) {
+      await page.route('**/app.min.js', (route) =>
+        route.fulfill({
+          path: beforeBundle,
+          contentType: 'application/javascript',
+        })
+      );
+    }
+    await page.setViewportSize({ width: 390, height: 1100 });
+    await page.goto(`${f.base}/#/cv`);
+    const panel = page.locator('[data-cv-workplace-review]');
+    await configureReview(f, panel);
+    await panel.locator('[data-cv-workplace-action="queueAdd"]').click();
+    const queued = panel.locator('[data-cv-workplace-queue-item]');
+    const awaiting = panel.locator(
+      '[data-cv-preparation-state="awaiting-save"]'
+    );
+    const editor = provider.locator('[data-qa="profile-layout-save-button"]');
+    await editor.waitFor();
+    if (screenshots) {
+      await queued.scrollIntoViewIfNeeded();
+      await screenshot(page, screenshots, 'automatic-queue-native-open');
+    }
+    await awaiting.waitFor();
+    assert.equal(
+      await panel.locator('[data-cv-preparation-recovery]').count(),
+      0
+    );
+    assert.equal(counters.dedicatedOpened, 1);
+    assert.equal(counters.saves, 0);
+    await awaiting.scrollIntoViewIfNeeded();
+    await screenshot(page, screenshots, 'automatic-queue-awaiting-save');
+    await editor.click();
+    await queued
+      .and(panel.locator('[data-cv-workplace-queue-state="saved"]'))
+      .waitFor();
+    assert.equal(counters.saves, 1);
+    assert.deepEqual(f.errors, []);
+  } finally {
+    await f.close();
+  }
+};
+
 export const verifyCvWorkplaceFieldsSave = async (
   browser,
   {

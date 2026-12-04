@@ -612,8 +612,16 @@ export const CvWorkplaceReview = ({ state, t }) => {
         t,
       }),
       el(WorkplaceQueue, { key: 'queue', queue: review.queue, idle, ready, t }),
-      !preparation.ready
-        ? el('p', { key: 'recovery', role: 'status' }, t('cvPrepare.recovery'))
+      preparation.needsRecovery
+        ? el(
+            'p',
+            {
+              key: 'recovery',
+              role: 'status',
+              'data-cv-preparation-recovery': true,
+            },
+            t('cvPrepare.recovery')
+          )
         : null,
       el('div', { key: 'recovery-actions', className: 'row' }, [
         button('status', preparation.reload, !idle, t),

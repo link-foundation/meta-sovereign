@@ -183,7 +183,12 @@ export const useVacancies = (api, workplaceSelection) => {
   application.discoveryRunning = discovering;
   const resumeExports = useResumeExports({ api, values, run });
   const technology = useTechnologyAnalysis({ api, values, run });
-  const preparation = useCvPreparation({ api, values, run });
+  const preparation = useCvPreparation({
+    api,
+    values,
+    run,
+    maintenanceSlot: capabilities?.cvWorkplaceMaintenanceSlot,
+  });
   const cvSaveWatch = useCvSaveWatch({ api, values, run });
   const receipt = preparation.preparation;
   const refreshKey = [

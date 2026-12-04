@@ -5,7 +5,7 @@ const activePreparation = (receipt) =>
   cvPreparationActive(receipt?.state) ||
   receipt?.refreshExport?.state === 'starting';
 
-export const useCvPreparation = ({ api, values, run }) => {
+export const useCvPreparation = ({ api, values, run, maintenanceSlot }) => {
   const [preparation, setPreparation] = useState(null);
   const [cancellation, setCancellation] = useState(null);
   const [pendingId, setPendingId] = useState(null);
@@ -64,26 +64,29 @@ export const useCvPreparation = ({ api, values, run }) => {
   }, [api, browserSlot]);
   const observing =
     preparation?.observeSave === true && activePreparation(preparation);
+  const observedId = observing ? preparation.requestId : null;
+  const monitoring = maintenanceSlot === browserSlot;
   useEffect(() => {
-    if (!observing) {
+    if (!observedId && !monitoring) {
       return;
     }
     let timer;
     let disposed = false;
+    const interval = observedId ? 1000 : 3000;
     const poll = async () => {
-      if (preparation.requestId !== cancelling.current) {
-        await load(preparation.requestId).catch(() => {});
+      if (observedId ? observedId !== cancelling.current : !pending.current) {
+        await load(observedId).catch(() => {});
       }
       if (!disposed) {
-        timer = globalThis.setTimeout(poll, 1000);
+        timer = globalThis.setTimeout(poll, interval);
       }
     };
-    timer = globalThis.setTimeout(poll, 1000);
+    timer = globalThis.setTimeout(poll, interval);
     return () => {
       disposed = true;
       globalThis.clearTimeout(timer);
     };
-  }, [api, browserSlot, observing, preparation?.requestId]);
+  }, [api, browserSlot, observedId, monitoring]);
   const prepare = (review, change, options = {}) =>
     run('cv-prepare', async () => {
       if (!permitted.current) {
@@ -160,6 +163,7 @@ export const useCvPreparation = ({ api, values, run }) => {
     lastQueueRefusal,
     canCancel: Boolean(pendingId && !ready),
     ready,
+    needsRecovery: !ready && !activePreparation(preparation),
     prepare,
     prepareApplicationAliases: (review, editorOptions) =>
       prepare(review, review.change, {

@@ -47,6 +47,7 @@ export const cvWorkplacePrepareBrowserFixture = async (
     experienceMode = false,
     pairedWorkplace = false,
     dedicatedEditor = false,
+    automaticQueue = false,
   } = {}
 ) => {
   const changeId = 'en:jobs.0.description';
@@ -282,6 +283,13 @@ export const cvWorkplacePrepareBrowserFixture = async (
       exports: {
         service: () => ({
           artifactRoot: data.artifactRoot,
+          ...(automaticQueue && {
+            cvAliasAudit: {
+              browserSlot: 'jobs',
+              everyMs: 250,
+              prepareWorkplaces: true,
+            },
+          }),
           ...(followup && {
             cvWatch: {
               attach,
