@@ -93,3 +93,17 @@ documentation check. The documentation gate reported 2,509 lines in
 `PLAN.md` at log lines 249–253. Its recent CV checklists are now in the
 [CV verification plan](cv-verification-plan.md), and both mandatory
 documentation scripts pass locally.
+
+## Load the retry fixture inside Bash
+
+The [Windows Bun job](https://github.com/link-foundation/meta-sovereign/actions/runs/47340025747/job/145069577807)
+on `80d6349a` reached the retry test and failed before its simulated fetch.
+Log lines 9090–9113 show that `git config` reached the real Git executable
+outside a repository and returned 128. The test had used Windows path
+separators to expose extensionless shell shims through `PATH`.
+
+The test now loads its Git and sleep functions through Bash's startup file.
+It continues to exercise the production script with successful recovery,
+exhausted transport attempts, and a missing base ref. The Node and Bun
+fixture runs exercise the same functions. Hosted Windows verification
+remains pending.

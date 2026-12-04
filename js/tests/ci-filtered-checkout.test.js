@@ -9,7 +9,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { delimiter, join } from 'node:path';
+import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { parse } from 'yaml';
@@ -86,9 +86,9 @@ test('fresh-merge fetch retries transport failures without accepting stale base 
   const root = mkdtempSync(join(tmpdir(), 'ms-fresh-merge-retry-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   writeFileSync(
-    join(root, 'git'),
-    `#!/usr/bin/env bash
-case "$1" in
+    join(root, 'merge-fixture.bash'),
+    `git() {
+  case "$1" in
   config) ;;
   fetch)
     printf 'fetch\\n' >> fetch-calls
@@ -106,14 +106,12 @@ case "$1" in
   rev-parse) printf 'verified-sha\\n' ;;
   rev-list) printf '0\\n' ;;
   *) exit 99 ;;
-esac
-`,
-    { mode: 0o700 }
-  );
-  writeFileSync(
-    join(root, 'sleep'),
-    '#!/usr/bin/env bash\nprintf "%s\\n" "$1" >> waits\n',
-    { mode: 0o700 }
+  esac
+}
+sleep() {
+  printf "%s\\n" "$1" >> waits
+}
+`
   );
   const simulate = (mode) => {
     for (const log of ['fetch-calls', 'waits']) {
@@ -133,7 +131,7 @@ esac
           ...process.env,
           BASE_REF: 'main',
           TEST_FETCH_MODE: mode,
-          PATH: `${root}${delimiter}${process.env.PATH}`,
+          BASH_ENV: './merge-fixture.bash',
         },
       }
     );
