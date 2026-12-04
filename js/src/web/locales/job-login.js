@@ -3,6 +3,10 @@ const entries = {
     title: 'HH sign-in browser',
     hint: 'Use the selected slot to sign in or complete CAPTCHA yourself. End manual sign-in before reading vacancies. Login is not verified automatically; cookies stay in this workspace’s private browser profile. The window closes after 30 minutes.',
     keepOption: 'Offer to keep this sign-in browser open for reuse',
+    idleMinutes:
+      'Configured idle timeout is {count, plural, one {# minute} other {# minutes}}.',
+    idleSeconds:
+      'Configured idle timeout is {count, plural, one {# second} other {# seconds}}.',
     release: 'End sign-in and keep browser open',
     handoffPage:
       'Return to an HH vacancy, search or résumé list with any forms and verification prompts closed before keeping the browser open.',
@@ -45,6 +49,10 @@ const entries = {
     hint: 'Войдите или пройдите CAPTCHA самостоятельно в выбранном слоте. Завершите ручной вход перед чтением вакансий. Вход автоматически не проверяется; cookies хранятся в личном профиле браузера этого рабочего пространства. Окно закроется через 30 минут.',
     keepOption:
       'Разрешить оставить браузер входа открытым для повторного использования',
+    idleMinutes:
+      'Настроенный тайм-аут простоя составляет {count, plural, one {# минуту} few {# минуты} many {# минут} other {# минуты}}.',
+    idleSeconds:
+      'Настроенный тайм-аут простоя составляет {count, plural, one {# секунду} few {# секунды} many {# секунд} other {# секунды}}.',
     release: 'Завершить вход и оставить браузер открытым',
     handoffPage:
       'Вернитесь к вакансии, поиску или списку резюме HH и закройте формы и окна проверки.',
@@ -84,6 +92,8 @@ const entries = {
     title: 'HH 登录浏览器',
     hint: '请在所选槽位中自行登录或完成验证码。读取职位前请结束手动登录。系统不会自动验证登录；Cookie 保留在此工作区的私有浏览器配置中。窗口将在 30 分钟后关闭。',
     keepOption: '允许保留登录浏览器以便复用',
+    idleMinutes: '已配置的空闲超时为 {count, plural, other {# 分钟}}。',
+    idleSeconds: '已配置的空闲超时为 {count, plural, other {# 秒}}。',
     release: '结束手动登录并保持浏览器开启',
     handoffPage:
       '请返回 HH 职位、搜索或简历列表，并关闭表单及验证提示，然后再保留浏览器。',
@@ -116,6 +126,10 @@ const entries = {
     title: 'HH साइन-इन ब्राउज़र',
     hint: 'चुने स्लॉट में स्वयं साइन इन करें या CAPTCHA पूरा करें। रिक्तियाँ पढ़ने से पहले मैन्युअल साइन-इन समाप्त करें। लॉगिन अपने आप सत्यापित नहीं होता; कुकी इस कार्यक्षेत्र की निजी ब्राउज़र प्रोफ़ाइल में रहती हैं। विंडो 30 मिनट बाद बंद होगी।',
     keepOption: 'दोबारा उपयोग के लिए साइन-इन ब्राउज़र खुला रखने की अनुमति दें',
+    idleMinutes:
+      'कॉन्फ़िगर की गई निष्क्रिय समय सीमा {count, plural, other {# मिनट}} है।',
+    idleSeconds:
+      'कॉन्फ़िगर की गई निष्क्रिय समय सीमा {count, plural, other {# सेकंड}} है।',
     release: 'साइन-इन समाप्त करें और ब्राउज़र खुला रखें',
     handoffPage:
       'ब्राउज़र खुला रखने से पहले किसी HH रिक्ति, खोज या रिज़्यूमे सूची पर लौटें और फ़ॉर्म तथा सत्यापन संदेश बंद करें।',

@@ -497,6 +497,19 @@ const verifyOwnerDialog = async (search, initial) => {
 };
 
 const serve = async () => {
+  const reuse = process.argv.includes('--reuse-login-handoff');
+  if (reuse) {
+    const service = createVacancyService({ store, ...browser });
+    try {
+      await service.search({
+        headless: false,
+        keepBrowserOpen: true,
+        browserIdleTimeout: 2,
+      });
+    } finally {
+      await service.stop();
+    }
+  }
   const server = await startServer({
     localUi: true,
     port: 0,
@@ -521,7 +534,7 @@ const serve = async () => {
       (error) => console.error(error)
     );
   };
-  if (process.argv.includes('--login-handoff')) {
+  if (reuse || process.argv.includes('--login-handoff')) {
     process.on('SIGUSR2', returnToSearch);
   }
   await new Promise((resolve) => {

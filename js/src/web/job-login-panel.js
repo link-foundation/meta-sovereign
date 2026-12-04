@@ -108,6 +108,20 @@ const retentionSettings = (control, t, disabled) =>
         }),
       ]),
   ]);
+const idleSetting = (login, t) => {
+  const ms = login?.browserIdleTimeoutMs ?? login?.retainedIdleTimeoutMs;
+  if (!ms) {
+    return null;
+  }
+  const inMinutes = ms % 60000 === 0;
+  return el(
+    'p',
+    { key: 'idle', className: 'meta', 'data-job-login-idle': ms },
+    t(inMinutes ? 'jobLogin.idleMinutes' : 'jobLogin.idleSeconds', {
+      count: ms / (inMinutes ? 60000 : 1000),
+    })
+  );
+};
 export const JobLoginPanel = ({ state, t }) => {
   const control = state.jobLogin;
   if (
@@ -145,7 +159,8 @@ export const JobLoginPanel = ({ state, t }) => {
       el('h3', { key: 'title' }, t('jobLogin.title')),
       el('p', { key: 'hint', className: 'meta' }, t('jobLogin.hint')),
       state.capabilities?.manualLoginRetention === true &&
-        retentionSettings(control, t, control.busy || login?.active === true),
+        login?.active !== true &&
+        retentionSettings(control, t, control.busy),
       el('div', { key: 'actions', className: 'row' }, [
         button(
           'open',
@@ -163,6 +178,7 @@ export const JobLoginPanel = ({ state, t }) => {
         { key: 'state', role: 'status', 'data-job-login-state': status },
         t(loginStatusKey(status, login?.code))
       ),
+      control.known && idleSetting(login, t),
       canRelease &&
         control.error !== 'jobs-login-handoff-page' &&
         el(

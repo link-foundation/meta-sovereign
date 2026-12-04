@@ -245,6 +245,35 @@ xvfb-run -a node --max-old-space-size=384 \
 [Before and after logs and focused checks](data/manual-login-retained-timeout.tar.gz) ·
 [File hashes](data/manual-login-retained-timeout.tar.sha256.json).
 
+### Show the confirmed idle setting in CV Sync
+
+On `186a78d2`, a sign-in that requested one minute could attach to a
+two-minute browser. The CV panel continued to show the disabled one-minute
+input, and its recovered receipt omitted the interval. The panel now shows
+the confirmed setting during sign-in and after handoff. New requests still
+have their own editable settings. An unconfirmed receipt omits the interval.
+
+Run the isolated, headed fixture below and open its loopback URL at `/#/cv`.
+Opt into handoff with one minute and open sign-in. The fixture preloads a
+two-minute browser. Send `SIGUSR2` to the fixture PID to return its synthetic
+tab to search. End sign-in with handoff and reload CV Sync. Both the active
+and recovered panels should show two minutes. Stop the fixture with
+`SIGTERM` to drain the retained browser.
+
+```sh
+xvfb-run -a node --max-old-space-size=384 \
+  experiments/issue-56/search-retention-native.mjs --serve --reuse-login-handoff
+```
+
+| Before | Confirmed interval |
+| --- | --- |
+| ![Disabled one-minute request during sign-in](data/manual-login-effective-idle-before.png) | ![Confirmed two-minute interval during sign-in](data/manual-login-effective-idle-after.png) |
+
+![Confirmed two-minute interval after reload at phone width](data/manual-login-effective-idle-recovered.png)
+
+[Focused checks and fixture logs](data/manual-login-effective-idle.tar.gz) ·
+[File hashes](data/manual-login-effective-idle.tar.sha256.json).
+
 ## Return to the current sign-in window
 
 The original CV controls showed the held window only in CV. Switching to a

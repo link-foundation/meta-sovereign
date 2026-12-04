@@ -520,7 +520,7 @@ for (const locale of ['en', 'ru', 'zh', 'hi']) {
           locale,
           React.createElement(JobLoginPanel, {
             state: { ...base, jobLogin: { ...base.jobLogin, ...jobLogin } },
-            t: (key) => translate(locale, key),
+            t: (key, vars) => translate(locale, key, vars),
           })
         );
       const idle = render({});
@@ -563,15 +563,51 @@ for (const locale of ['en', 'ru', 'zh', 'hi']) {
                   state: 'browser-open',
                   active: true,
                   canRetainBrowser: true,
+                  browserIdleTimeoutMs: 120000,
                 },
               },
             },
           },
-          t: (key) => translate(locale, key),
+          t: (key, vars) => translate(locale, key, vars),
         })
       );
       assert.match(optedIn, /data-job-login-action="release"/u);
       assert.ok(optedIn.includes(translate(locale, 'jobLogin.handoffPage')));
+      assert.match(optedIn, /data-job-login-idle="120000"/u);
+      assert.ok(
+        optedIn.includes(
+          translate(locale, 'jobLogin.idleMinutes', { count: 2 })
+        )
+      );
+      assert.doesNotMatch(optedIn, /type="number"/u);
+      const retained = render({
+        receipt: {
+          login: {
+            state: 'retained',
+            active: false,
+            retainedIdleTimeoutMs: 90500,
+          },
+        },
+      });
+      assert.match(retained, /data-job-login-idle="90500"/u);
+      assert.ok(
+        retained.includes(
+          translate(locale, 'jobLogin.idleSeconds', { count: 90.5 })
+        )
+      );
+      assert.doesNotMatch(
+        render({
+          known: false,
+          receipt: {
+            login: {
+              state: 'retained',
+              active: false,
+              retainedIdleTimeoutMs: 90500,
+            },
+          },
+        }),
+        /data-job-login-idle/u
+      );
       const failure = render({
         receipt: { login: { state: 'close-failed', active: true } },
       });
