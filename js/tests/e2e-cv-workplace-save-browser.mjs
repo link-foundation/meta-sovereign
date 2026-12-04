@@ -1,7 +1,13 @@
 import { runBrowserScenarios } from './helpers/e2e-browser-scenarios.mjs';
-import { verifyCvWorkplaceFieldsSave } from './helpers/e2e-cv-workplace-fields.mjs';
+import {
+  verifyCvWorkplaceFieldsSave,
+  verifyCvWorkplaceQueueOpenDraft,
+} from './helpers/e2e-cv-workplace-fields.mjs';
 
 const verifyQueuedWorkplaceSave = (browser) =>
   verifyCvWorkplaceFieldsSave(browser, { queue: true });
 
-await runBrowserScenarios('cv-workplace-save', [verifyQueuedWorkplaceSave]);
+await runBrowserScenarios('cv-workplace-save', [
+  verifyQueuedWorkplaceSave,
+  verifyCvWorkplaceQueueOpenDraft,
+]);

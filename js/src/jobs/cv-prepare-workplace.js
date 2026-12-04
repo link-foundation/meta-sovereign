@@ -10,6 +10,7 @@ import { prepareCvControlledText } from './cv-prepare-text.js';
 import { cvPrepareFailure } from './cv-prepare-record.js';
 import { traceCvWatch } from './cv-watch-trace.js';
 import { prepareNativeCvWorkplaceEdit } from './cv-workplace-edit-native.js';
+import { cvWorkplacePlanJob } from './cv-workplace-plan.js';
 import { readCvWorkplaceControls } from './cv-workplace-controls.js';
 import {
   cvWorkplaceEditorUrl,
@@ -19,6 +20,15 @@ import {
 const selector =
   'textarea[data-qa="resume-editor-experience-description-input"]';
 const workplaceAnchor = 'input[name="company"]';
+const matchesOpenWorkplaceReview = (form, change) => {
+  const selected = form.resumes.filter(({ checked }) => checked);
+  const expected = cvWorkplacePlanJob(change.plan, 'desired', form.locale);
+  return (
+    selected.length === 1 &&
+    selected[0].hash === change.hash &&
+    cvWorkplaceMatchesJob(form, expected, expected.industries)
+  );
+};
 
 /** Observe the reviewed workplace in place while the owner controls its fields. */
 export const observeNativeCvWorkplace = async ({
@@ -64,9 +74,13 @@ export const observeNativeCvWorkplace = async ({
     ) {
       throw cvPrepareFailure('draft');
     }
+    const after = cvSaveAttempt(raw);
+    if (change.plan && !matchesOpenWorkplaceReview(after, change)) {
+      throw cvPrepareFailure('draft');
+    }
     return await withPrepared({
       raw,
-      after: cvSaveAttempt(raw),
+      after,
       anchor: anchors[0],
     });
   } finally {

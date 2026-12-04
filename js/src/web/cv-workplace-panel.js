@@ -444,12 +444,20 @@ const WorkplaceQueue = ({ queue, idle, ready, t }) =>
                 t(`cvWorkplace.${label}`)
               ),
               item.status === 'pending'
-                ? button(
-                    'queuePrepare',
-                    () => queue.prepare(item),
-                    !idle || !ready || observing,
-                    t
-                  )
+                ? el('div', { key: 'actions', className: 'row' }, [
+                    button(
+                      'queuePrepare',
+                      () => queue.prepare(item),
+                      !idle || !ready || observing,
+                      t
+                    ),
+                    button(
+                      'queueObserve',
+                      () => queue.prepare(item, true),
+                      !idle || !ready || observing,
+                      t
+                    ),
+                  ])
                 : null,
             ]
           );

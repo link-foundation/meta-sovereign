@@ -388,6 +388,7 @@ export const ruVacancy = {
   'cvWorkplace.queueTitle': 'Очередь правок мест работы',
   'cvWorkplace.queueAdd': 'Добавить одобренную правку в очередь',
   'cvWorkplace.queuePrepare': 'Подготовить правку из очереди',
+  'cvWorkplace.queueObserve': 'Проверить сохранение открытого черновика',
   'cvWorkplace.queueReload': 'Обновить очередь',
   'cvWorkplace.queueError': 'Не удалось загрузить очередь правок мест работы.',
   'cvWorkplace.queuePending': 'Ожидается сохранение владельцем',

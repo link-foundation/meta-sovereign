@@ -346,11 +346,40 @@ owner Save, two fresh exports and the correct queue state after reload.
 An independent 390 px Playwright run recovered the pending entry, confirmed
 one owner Save with two exports, and recovered the completed entry after a
 second reload.
-Matching already-open drafts, scheduling and authenticated HeadHunter
-verification remain open.
+Scheduling and authenticated HeadHunter verification remain open.
 
 [Queue regression](../../../js/tests/cv-workplace-queue.test.js) ·
 [Earlier approved review](../../screenshots/issue-56-cv-workplace-queue/queue-before.png) ·
 [Pending after reload](../../screenshots/issue-56-cv-workplace-queue/queue-recovered.png) ·
 [Reviewed Save completed](../../screenshots/issue-56-cv-workplace-queue/queue-confirmed.png) ·
 [Owner revision stays pending](../../screenshots/issue-56-cv-workplace-queue/queue-pending-after-owner-revision.png)
+
+## Verify Save in an already-open queued draft
+
+When the exact reviewed draft is open in HeadHunter, choose **Verify Save in
+open draft** on its queue entry. The foreground command uses
+`vacancies-cv-workplace-queue-prepare --fingerprint=<approved-fingerprint>
+--observe-existing=true`. The process checks the native record, the selected
+résumé, and the complete reviewed fields in the current form. It corroborates
+the original reviewed baseline and résumé membership from saved provider
+readback. Only the owner's native Save and its confirmed exports advance the
+queue. Observation leaves the current tab and draft in place.
+
+The parent service treated the observation request as ordinary preparation, and
+the parent UI offered only **Prepare queued edit**. The browser test prepares
+the reviewed draft, introduces a different owner value, and verifies that the
+observer refuses it without changing fields or navigating. It then restores
+the reviewed value, observes the open draft without typing or navigation,
+confirms one native owner Save, and recovers the completed queue item after
+reload. Replaying a request ID in a different mode is refused.
+
+Chromium and WebKit passed the browser regression at 390 px. An independent
+Playwright run recovered the open draft after reload and recorded zero
+navigation and Save calls during observation, followed by one native Save
+and two fresh exports. It recovered the completed queue item after another
+reload. The browser logged a favicon 404 and a loopback asset cache-write
+error. The fixture reported zero errors.
+
+[Parent queue](../../screenshots/issue-56-cv-workplace-queue-open/open-draft-before.png) ·
+[Open draft observation](../../screenshots/issue-56-cv-workplace-queue-open/open-draft-observed.png) ·
+[Recovered verification](../../screenshots/issue-56-cv-workplace-queue-open/open-draft-confirmed.png)

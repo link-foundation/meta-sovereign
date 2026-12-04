@@ -447,7 +447,7 @@ test('workplace Save verification admits a reviewed update in the foreground CLI
     assert.equal(f.calls.attached, 1);
     for (const options of [
       { operation: 'add', recordId: undefined },
-      { observeExisting: true },
+      { observeExisting: true, observeSave: false },
       { openEditor: true },
     ]) {
       assert.throws(() =>

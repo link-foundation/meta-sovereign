@@ -140,13 +140,21 @@ export const createCvWorkplaceApi = ({ get, report, local }) => ({
     return { item };
   },
   vacancyCvWorkplaceQueuePrepare: async (input) => {
-    const { browserSlot, fingerprint, requestId } = input;
+    const { browserSlot, fingerprint, requestId, observeExisting } = input;
     const raw = await report(
       '/api/vacancies/cv-workplace-queue-prepare',
-      { browserSlot, fingerprint, requestId },
+      {
+        browserSlot,
+        fingerprint,
+        requestId,
+        ...(observeExisting && { observeExisting: true }),
+      },
       { network: true, read: false }
     );
-    const answer = cvPrepareReply(raw, input);
+    const answer = cvPrepareReply(raw, {
+      ...input,
+      observeExisting: Boolean(observeExisting),
+    });
     if (!answer.preparation) {
       cvWorkplaceFail();
     }

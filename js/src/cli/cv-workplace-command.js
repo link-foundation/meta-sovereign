@@ -1,5 +1,6 @@
 import { boundedCommandFile } from './technology-command.js';
 import { randomUUID } from 'node:crypto';
+import { typedFlag } from './lino-args.js';
 
 const experienceInput = (args) => {
   if (
@@ -41,6 +42,7 @@ export const cvWorkplaceCommandInput = async (operation, args) => {
       fingerprint: args.fingerprint,
       requestId: args['request-id'] ?? randomUUID(),
       targetId: args['target-id'],
+      observeExisting: typedFlag(args, 'observe-existing', 'boolean'),
     };
   }
   if (

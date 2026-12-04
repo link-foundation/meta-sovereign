@@ -373,6 +373,7 @@ export const hiVacancy = {
   'cvWorkplace.queueTitle': 'कार्यस्थल संपादन कतार',
   'cvWorkplace.queueAdd': 'स्वीकृत संपादन कतार में जोड़ें',
   'cvWorkplace.queuePrepare': 'कतार का संपादन तैयार करें',
+  'cvWorkplace.queueObserve': 'खुले ड्राफ़्ट के सहेजने की पुष्टि करें',
   'cvWorkplace.queueReload': 'कतार फिर से लोड करें',
   'cvWorkplace.queueError': 'कार्यस्थल संपादन कतार लोड नहीं हो सकी।',
   'cvWorkplace.queuePending': 'मालिक के सहेजने की प्रतीक्षा है',

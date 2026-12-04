@@ -47,6 +47,7 @@ export const createCvWorkplaceQueue = ({
     }
     const { preparation: receipt } = await status({
       ...preparationInput(row),
+      observeExisting: false,
       ...attempt,
     });
     if (receipt?.hash && receipt.hash !== row.hash) {
@@ -100,7 +101,7 @@ export const createCvWorkplaceQueue = ({
     return { item: await summarize(row) };
   };
   const prepare = async (input) => {
-    const { targetId, requestId } = input;
+    const { observeExisting, targetId, requestId } = input;
     const selection = queueSelection(input);
     const rows = await readQueue();
     const row = rows.find((item) => sameSelection(item, selection));
@@ -109,6 +110,7 @@ export const createCvWorkplaceQueue = ({
     }
     const options = cvPrepareOptions({
       ...preparationInput(row),
+      observeExisting,
       targetId,
       requestId,
     });
@@ -117,7 +119,10 @@ export const createCvWorkplaceQueue = ({
       (attempt) => attempt.requestId === requestId
     );
     if (prior) {
-      if (prior.targetId !== options.targetId) {
+      if (
+        prior.targetId !== options.targetId ||
+        prior.observeExisting !== options.observeExisting
+      ) {
         cvWorkplaceFail('conflict');
       }
       const receipt = await readReceipt(row, prior);
@@ -147,7 +152,11 @@ export const createCvWorkplaceQueue = ({
       ...row,
       attempts: [
         ...row.attempts,
-        { requestId, ...(options.targetId && { targetId: options.targetId }) },
+        {
+          requestId,
+          ...(options.targetId && { targetId: options.targetId }),
+          ...(options.observeExisting && { observeExisting: true }),
+        },
       ],
     };
     await writeQueue(rows.map((item) => (item === row ? next : item)));

@@ -177,6 +177,76 @@ export const verifyCvWorkplaceFieldsSave = async (
     }
   }
 };
+export const verifyCvWorkplaceQueueOpenDraft = async (
+  browser,
+  { before = false, screenshots } = {}
+) => {
+  const f = await cvWorkplacePrepareBrowserFixture(browser, {
+    fieldsMode: true,
+    followupMode: true,
+    singleTarget: true,
+  });
+  const { page, provider, counters } = f;
+  const shot = async (name, focus) => {
+    if (screenshots) {
+      await focus.scrollIntoViewIfNeeded();
+      await screenshot(page, screenshots, name);
+    }
+  };
+  try {
+    await page.setViewportSize({ width: 390, height: 1100 });
+    await page.goto(`${f.base}/#/cv`);
+    const panel = page.locator('[data-cv-workplace-review]');
+    await configureReview(f, panel);
+    await panel.locator('[data-cv-workplace-action="queueAdd"]').click();
+    const queued = panel.locator('[data-cv-workplace-queue-item]');
+    await queued.waitFor();
+    const observe = queued.locator('[data-cv-workplace-action="queueObserve"]');
+    if (before) {
+      await shot('open-draft-before', queued);
+      assert.equal(
+        await observe.count(),
+        1,
+        'The queue can observe an open draft'
+      );
+      return;
+    }
+    await clickCvPreparation(
+      page,
+      panel.locator('[data-cv-workplace-action="prepare"]'),
+      'prepared'
+    );
+    const navigations = counters.navigations;
+    const role = provider.locator('input[name="position"]');
+    await role.fill('Separate owner draft');
+    await clickCvPreparation(page, observe, 'failed');
+    assert.equal(await role.inputValue(), 'Separate owner draft');
+    assert.equal(counters.navigations, navigations);
+    assert.equal(counters.saves, 0);
+    await role.fill(cvWorkplaceFieldsPatch.position);
+    const read = () => provider.evaluate(readCvEditorDocument);
+    const draft = await read();
+    await clickCvPreparation(page, observe, 'awaiting-save');
+    assert.deepEqual(await read(), draft);
+    assert.equal(counters.navigations, navigations);
+    assert.equal(counters.saves, 0);
+    const armed = panel.locator('[data-cv-preparation-state="awaiting-save"]');
+    await shot('open-draft-observed', armed);
+    await provider.locator('[data-qa="profile-layout-save-button"]').click();
+    await queued
+      .and(panel.locator('[data-cv-workplace-queue-state="saved"]'))
+      .waitFor();
+    await page.reload();
+    await queued
+      .and(panel.locator('[data-cv-workplace-queue-state="saved"]'))
+      .waitFor();
+    assert.equal(counters.saves, 1);
+    assert.deepEqual(f.errors, []);
+    await shot('open-draft-confirmed', queued);
+  } finally {
+    await f.close();
+  }
+};
 const verifyOwnerConflicts = async (f, prepare, page) => {
   const { provider } = f;
 

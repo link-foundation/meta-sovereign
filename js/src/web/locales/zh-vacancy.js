@@ -337,6 +337,7 @@ export const zhVacancy = {
   'cvWorkplace.queueTitle': '工作经历编辑队列',
   'cvWorkplace.queueAdd': '将已批准的编辑加入队列',
   'cvWorkplace.queuePrepare': '准备队列中的编辑',
+  'cvWorkplace.queueObserve': '验证已打开草稿的保存',
   'cvWorkplace.queueReload': '重新加载队列',
   'cvWorkplace.queueError': '无法加载工作经历编辑队列。',
   'cvWorkplace.queuePending': '等待所有者保存',

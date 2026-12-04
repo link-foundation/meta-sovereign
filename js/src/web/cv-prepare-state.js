@@ -157,7 +157,7 @@ export const useCvPreparation = ({ api, values, run }) => {
           ? { operation: 'add', reviewKind: 'workplace' }
           : { recordId: plan.recordId, reviewKind: 'workplace', observeSave }
       ),
-    prepareQueuedWorkplace: (item) =>
+    prepareQueuedWorkplace: (item, observeExisting = false) =>
       prepare(
         item,
         { id: `${item.language}:workplace` },
@@ -165,6 +165,7 @@ export const useCvPreparation = ({ api, values, run }) => {
           recordId: item.recordId,
           reviewKind: 'workplace',
           observeSave: true,
+          observeExisting,
           queued: true,
         }
       ),

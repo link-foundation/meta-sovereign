@@ -243,3 +243,52 @@ test('workplace queue protects owner data and keeps revised and cancelled attemp
     await fixture.close();
   }
 });
+
+test('a queued observation can verify an already-open draft and binds replay to that mode', async () => {
+  const fixture = await cvWorkplaceFieldsFixture();
+  const { service, calls } = fixture;
+  const seen = [];
+  fixture.prepare(({ observeExisting, change, withPrepared }) => {
+    seen.push(observeExisting);
+    if (observeExisting) {
+      return withPrepared(change);
+    }
+    return { state: 'save-unconfirmed' };
+  });
+  const queued = createVacancyService({
+    ...fixture.routeOptions.service,
+    store: fixture.store,
+    cvPrepare: {
+      ...fixture.cvPrepare,
+      observeSave: async () => ({ state: 'owner-cancelled' }),
+    },
+  });
+  try {
+    const { plan } = await reviewUpdate(service, fixture.proposal);
+    const input = {
+      fingerprint: plan.fingerprint,
+      requestId: randomUUID(),
+      observeExisting: true,
+    };
+    await queued['cv-workplace-queue-add'](input);
+    const { preparation } = await queued['cv-workplace-queue-prepare'](input);
+    assert.equal(preparation.observeExisting, true);
+    assert.equal(preparation.state, 'owner-cancelled');
+    assert.deepEqual(seen, [true]);
+    await assert.rejects(
+      queued['cv-workplace-queue-prepare']({
+        ...input,
+        observeExisting: false,
+      }),
+      { code: 'jobs-cv-conflict' }
+    );
+    assert.equal(calls.attached, 1);
+    assert.equal(
+      (await queued['cv-workplace-queue']({})).items[0].status,
+      'pending'
+    );
+  } finally {
+    await queued.stop();
+    await fixture.close();
+  }
+});
