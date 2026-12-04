@@ -65,6 +65,35 @@ test('stale reviews and missing artifact bytes fail durably before attaching', a
     assert.equal(f.calls.attached, 0);
   });
 });
+test('new vacancy spelling evidence holds a reviewed native edit before browser attachment', async () => {
+  await withFixture(async (f) => {
+    const vacancy = f.rows.find((row) =>
+      row.id.startsWith('assignment-vacancy:')
+    );
+    await f.store.put({ ...vacancy, skills: [...vacancy.skills, 'POSTGRES'] });
+    const result = await f.service['cv-prepare'](f.input);
+    assert.equal(result.preparation.state, 'failed');
+    assert.equal(result.preparation.code, 'jobs-cv-conflict');
+    assert.equal(f.calls.attached, 0);
+    assert.deepEqual(
+      (await f.service['technology-review-stored']({ browserSlot: 'jobs' }))
+        .review,
+      f.review
+    );
+    f.prepare(async ({ observeExisting }) => {
+      assert.equal(observeExisting, true);
+      return { state: 'save-unconfirmed', code: 'jobs-cv-observer' };
+    });
+    const observation = await f.service['cv-prepare']({
+      ...f.input,
+      requestId: randomUUID(),
+      observeSave: true,
+      observeExisting: true,
+    });
+    assert.equal(observation.preparation.state, 'save-unconfirmed');
+    assert.deepEqual(f.calls, { attached: 1, detached: 1, prepared: 0 });
+  });
+});
 test('unselected About changes and workplace inputs cannot acquire an editor', async () => {
   await withFixture(async (f) => {
     await assert.rejects(

@@ -97,7 +97,9 @@ export const useCvTechnologyReview = ({
         return accept(
           await api.vacancyCvTechnologyReviewReplan({
             browserSlot,
-            applicationExport,
+            ...(applicationExport
+              ? { applicationExport }
+              : { fingerprint: review?.fingerprint }),
           }),
           current,
           review?.fingerprint

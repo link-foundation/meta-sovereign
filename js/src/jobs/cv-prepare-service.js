@@ -88,6 +88,7 @@ export const createCvPrepareService = ({
   store,
   artifactRoot,
   applicationArtifactRoot,
+  readVacancies,
   run,
   runWithEditor = run,
   attach = attachCvWatchBrowser,
@@ -192,7 +193,12 @@ export const createCvPrepareService = ({
                 ])
               : workerSignal;
             signal.throwIfAborted();
-            const sources = { store, artifactRoot, applicationArtifactRoot };
+            const sources = {
+              store,
+              artifactRoot,
+              applicationArtifactRoot,
+              readVacancies,
+            };
             const change = await cvPrepareSource(sources, options);
             record = {
               ...record,

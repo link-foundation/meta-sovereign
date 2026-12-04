@@ -73,6 +73,16 @@ const sameSpellings = (first, second) =>
 const sameSources = async (first, second) =>
   (await modelFingerprint(first)) === (await modelFingerprint(second));
 
+const standaloneReview = (review) =>
+  Boolean(review && !review.application && !review.applicationExport);
+
+export const cvReviewEvidenceMatches = async (review, catalog, readVacancies) =>
+  catalog.revision === review.catalog.revision &&
+  sameSpellings(
+    await readObservedSpellings(catalog, readVacancies),
+    review.observed
+  );
+
 const draft = async ({
   sources,
   catalog,
@@ -80,6 +90,7 @@ const draft = async ({
   signal,
   application,
   applicationExport,
+  replannedFrom,
 }) => {
   const report = buildCvTechnologyReview({ sources, catalog, observed });
   signal.throwIfAborted();
@@ -93,7 +104,56 @@ const draft = async ({
     createdAt: new Date().toISOString(),
     ...(application && { application }),
     ...(applicationExport && { applicationExport }),
+    ...(replannedFrom && { replannedFrom }),
   });
+};
+
+const replanStandaloneReview = async (
+  { store, artifactRoot, readVacancies },
+  { browserSlot: slot, fingerprint, application },
+  signal
+) => {
+  const browserSlot = browserName(slot ?? 'jobs');
+  const { review } = await storedBilingualCvReview(store, { browserSlot });
+  if (
+    typeof fingerprint !== 'string' ||
+    !/^[a-f0-9]{64}$/u.test(fingerprint) ||
+    application !== undefined ||
+    !standaloneReview(review) ||
+    (review.fingerprint !== fingerprint &&
+      !(review.status === 'draft' && review.replannedFrom === fingerprint))
+  ) {
+    throw technologyFailure('conflict');
+  }
+  const sources = await currentSources(
+    { store, artifactRoot },
+    {
+      browserSlot,
+      exports: review.sources.map((source) => source.identity),
+    }
+  );
+  if (!(await sameSources(sources, review.sources))) {
+    throw technologyFailure('conflict');
+  }
+  const catalog = await storedTechnologyCatalog(store);
+  const observed = await readObservedSpellings(catalog, readVacancies, signal);
+  signal.throwIfAborted();
+  if (
+    review.replannedFrom === fingerprint ||
+    (catalog.revision === review.catalog.revision &&
+      sameSpellings(observed, review.observed))
+  ) {
+    return { review };
+  }
+  const next = await draft({
+    sources,
+    catalog,
+    observed,
+    signal,
+    replannedFrom: fingerprint,
+  });
+  signal.throwIfAborted();
+  return save(store, next);
 };
 
 const belongsToPairedExport = (review, paired) =>
@@ -191,19 +251,18 @@ export const createCvTechnologyService = ({
       }
       const { review } = await storedBilingualCvReview(store, input);
       if (
-        review?.status !== 'draft' ||
-        review.fingerprint !== fingerprint ||
+        review?.fingerprint !== fingerprint ||
+        (!standaloneReview(review) && review.status !== 'draft') ||
         (paired && !belongsToPairedExport(review, paired))
       ) {
         return { fingerprint, state: 'superseded' };
       }
       const catalog = await storedTechnologyCatalog(store);
-      const unchanged =
-        catalog.revision === review.catalog.revision &&
-        sameSpellings(
-          await readObservedSpellings(catalog, readVacancies),
-          review.observed
-        );
+      const unchanged = await cvReviewEvidenceMatches(
+        review,
+        catalog,
+        readVacancies
+      );
       return { fingerprint, state: unchanged ? 'current' : 'stale' };
     }),
   'technology-review': (input) =>
@@ -254,8 +313,19 @@ export const createCvTechnologyService = ({
       signal.throwIfAborted();
       return save(store, next);
     }, input),
-  'technology-review-replan': (input) =>
-    writePairedReview(async (signal, _, paired) => {
+  'technology-review-replan': (input) => {
+    if (input.applicationExport === undefined) {
+      return write(
+        (signal) =>
+          replanStandaloneReview(
+            { store, artifactRoot, readVacancies },
+            input,
+            signal
+          ),
+        {}
+      );
+    }
+    return writePairedReview(async (signal, _, paired) => {
       const browserSlot = paired.scope.browserSlot;
       const { review } = await storedBilingualCvReview(store, { browserSlot });
       if (
@@ -297,7 +367,8 @@ export const createCvTechnologyService = ({
       });
       signal.throwIfAborted();
       return save(store, next);
-    }, input),
+    }, input);
+  },
   'technology-review-save': (input) =>
     writeApproval(async (signal, evidence, paired) => {
       const browserSlot = browserName(input.browserSlot ?? 'jobs');

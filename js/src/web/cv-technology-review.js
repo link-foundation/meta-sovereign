@@ -9,7 +9,7 @@ const el = React.createElement;
 const exportKey = ({ exportId, hash }) => `${exportId}:${hash}`;
 const languageChoices = ['ru', 'en'];
 
-const usePairedEvidence = (check, browserSlot, fingerprint) => {
+const useReviewEvidence = (check, browserSlot, fingerprint) => {
   const [result, setResult] = React.useState(null);
   React.useEffect(() => {
     if (!check || !fingerprint) {
@@ -160,15 +160,18 @@ export const CvTechnologyReview = ({ state, t }) => {
     review.review?.status === 'draft'
       ? exportJob.requestId
       : undefined;
-  const evidence = usePairedEvidence(
+  const reviewer = review.review?.application;
+  const scopedReview = Boolean(reviewer || review.review?.applicationExport);
+  const standalone = review.review && !scopedReview;
+  const evidence = useReviewEvidence(
     review.checkEvidence,
     state.values.browserSlot,
-    applicationExport && !needsRefresh ? review.review.fingerprint : undefined
+    (standalone || applicationExport) && !needsRefresh
+      ? review.review.fingerprint
+      : undefined
   );
   const heldByEvidence = evidence !== null && evidence !== 'current';
   const exporting = state.resumeExports?.job?.state === 'running';
-  const reviewer = review.review?.application;
-  const scopedReview = Boolean(reviewer || review.review?.applicationExport);
   const approvalScope = reviewer
     ? review.review.status === 'draft' &&
       applicationScope &&
@@ -329,13 +332,16 @@ export const CvTechnologyReview = ({ state, t }) => {
               t('cvTechnology.refreshRebuild')
             )
           : null,
-        applicationExport
+        applicationExport || (standalone && evidence === 'stale')
           ? el(
               'button',
               {
                 key: 'replan',
                 type: 'button',
-                disabled: state.technology.dirty || evidence === 'superseded',
+                disabled:
+                  state.technology.dirty ||
+                  evidence === 'superseded' ||
+                  (!applicationExport && !idle),
                 onClick: () => review.replan(applicationExport),
                 'data-cv-technology-action': 'replan',
               },
@@ -398,6 +404,7 @@ export const CvTechnologyReview = ({ state, t }) => {
               (item) => item.status === 'pending'
             ),
             readOnly: needsRefresh,
+            evidenceHeld: standalone && heldByEvidence,
             t,
           })
         : null,

@@ -28,6 +28,8 @@ export const vacancyOperations = [
   'technology-review',
   'technology-review-stored',
   'technology-review-save',
+  'technology-review-evidence',
+  'technology-review-replan',
   'cv-watch',
   'cv-watch-status',
   'cv-watch-stop',

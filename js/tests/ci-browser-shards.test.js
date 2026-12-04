@@ -160,6 +160,9 @@ test('technology draft Save verification has mandatory native browser coverage',
       'verifyCvObserveWorkplace',
     ]
   );
+  assert.deepEqual(registeredScenarios(['cv-technology-evidence']), [
+    'verifyCvTechnologyEvidence',
+  ]);
   assert.deepEqual(
     registeredScenarios(
       registry.filter((name) => name === 'application-bilingual-draft')

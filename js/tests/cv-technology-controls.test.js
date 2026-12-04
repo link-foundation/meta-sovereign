@@ -31,7 +31,7 @@ const fixtureTest = async (work) => {
   }
 };
 for (const type of [LINO_TEXT, LINO_BINARY]) {
-  test(`bilingual review routes authenticate generation and selected saves through ${type}`, async () => {
+  test(`bilingual review routes authenticate generation, approval and evidence review through ${type}`, async () => {
     await fixtureTest(async (data) =>
       withRoutes(
         async (base, calls) => {
@@ -73,6 +73,39 @@ for (const type of [LINO_TEXT, LINO_BINARY]) {
               response.headers.get('content-type')
             ),
             saved.value
+          );
+          const identity = {
+            browserSlot: 'jobs',
+            fingerprint: saved.value.review.fingerprint,
+          };
+          const vacancy = data.rows.find((row) =>
+            row.id.startsWith('assignment-vacancy:')
+          );
+          await data.store.put({
+            ...vacancy,
+            skills: [...vacancy.skills, 'POSTGRES'],
+          });
+          const stale = await fetch(
+            `${base}/api/vacancies/technology-review-evidence?${new URLSearchParams(identity)}`,
+            { headers: { accept: type } }
+          );
+          assert.equal(stale.status, 200);
+          assert.deepEqual(decodeWire(await stale.arrayBuffer(), type), {
+            fingerprint: identity.fingerprint,
+            state: 'stale',
+          });
+          const refreshed = await wirePost(
+            base,
+            'technology-review-replan',
+            identity,
+            type
+          );
+          assert.equal(refreshed.status, 200);
+          assert.equal(refreshed.value.review.status, 'draft');
+          assert.deepEqual(refreshed.value.review.selected, []);
+          assert.equal(
+            refreshed.value.review.replannedFrom,
+            identity.fingerprint
           );
           assert.equal(
             (
@@ -126,7 +159,18 @@ test('CLI accepts two exact exports and acknowledges only explicitly selected lo
     assert.equal(saved.review.status, 'reviewed');
     await commands['vacancies-technology-review-stored']({}, log);
     assert.deepEqual(output.at(-1), saved);
-    assert.equal(closes, 3);
+    const identity = { fingerprint: saved.review.fingerprint };
+    assert.equal(
+      await commands['vacancies-technology-review-evidence'](identity, log),
+      0
+    );
+    assert.deepEqual(output.at(-1), { ...identity, state: 'current' });
+    assert.equal(
+      await commands['vacancies-technology-review-replan'](identity, log),
+      0
+    );
+    assert.deepEqual(output.at(-1), saved);
+    assert.equal(closes, 5);
     assert.match(VACANCY_HELP, /--ru-export-id/u);
   });
 });

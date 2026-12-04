@@ -167,6 +167,7 @@ const createWorkspaceVacancyService = ({
     store,
     artifactRoot,
     applicationArtifactRoot,
+    readVacancies: async () => (await storedVacancies(store)).entries,
     run,
     runWithEditor: (operation, options) =>
       run(operation, 'application', options),

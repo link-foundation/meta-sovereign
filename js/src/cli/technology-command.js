@@ -20,6 +20,13 @@ const reviewInput = (operation, args) => {
         typeof args.selected === 'string' ? args.selected.split(',') : [],
     };
   }
+  if (!/^[a-f0-9]{64}$/.test(args.fingerprint ?? '')) {
+    throw new Error('Use --fingerprint=<review-fingerprint>.');
+  }
+  return {
+    browserSlot: args['browser-slot'] ?? 'jobs',
+    fingerprint: args.fingerprint,
+  };
 };
 
 /** Bounded explicit catalog file; JSON and both typed Lino encodings are accepted. */

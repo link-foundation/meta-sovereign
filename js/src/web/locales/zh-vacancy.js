@@ -194,11 +194,11 @@ export const zhVacancy = {
     'HeadHunter 已确认保存。请重新导出选中的两份简历，再生成新的审阅。',
   'cvTechnology.refreshReady': '两份最新导出均已就绪。请生成新的审阅以继续。',
   'cvTechnology.refreshPair': '导出选中的两份简历',
-  'cvTechnology.replan': '根据已保存的职位证据更新草稿',
+  'cvTechnology.replan': '根据已保存的职位证据更新审阅',
   'cvTechnology.evidence.stale':
-    '已保存的职位证据或目录已更新。请先更新草稿，再批准。',
+    '已保存的职位证据或目录已更新。请先更新审阅，再批准或准备修改。',
   'cvTechnology.evidence.superseded':
-    '此草稿已在另一个会话中更改。请重新加载已保存的审阅。',
+    '此审阅已在另一个会话中更改。请重新加载已保存的审阅。',
   'cvTechnology.refreshRebuild': '导出两份简历并生成新审阅',
   'cvTechnology.refreshRebuilt': '新的审阅草稿已就绪。',
   'cvTechnology.refreshFailed': '两份导出均已就绪。无法生成新的审阅。',

@@ -147,6 +147,7 @@ export const CvPreparation = ({
   review,
   idle,
   readOnly,
+  evidenceHeld,
   application,
   workplaceQueued,
   t,
@@ -295,7 +296,7 @@ export const CvPreparation = ({
               {
                 key: change.id,
                 type: 'button',
-                disabled: !editable || !state.ready,
+                disabled: !editable || !state.ready || evidenceHeld,
                 onClick: () => state.prepare(review, change, editor),
                 'data-cv-prepare-change': change.id,
               },

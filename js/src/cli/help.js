@@ -205,6 +205,8 @@ export const VACANCY_HELP = `${APPLICATION_HELP}
   vacancies-technology-analysis-stored [--browser-slot=jobs] [--store=<dir>]
   vacancies-technology-review --ru-export-id=<id> --ru-resume=<hash> --en-export-id=<id> --en-resume=<hash> --revision=<catalog-revision> [--browser-slot=jobs] [--store=<dir>]
   vacancies-technology-review-stored [--browser-slot=jobs] [--store=<dir>]
+  vacancies-technology-review-evidence --fingerprint=<review-fingerprint> [--browser-slot=jobs] [--store=<dir>]
+  vacancies-technology-review-replan --fingerprint=<review-fingerprint> [--browser-slot=jobs] [--store=<dir>]
   vacancies-technology-review-save --fingerprint=<review-fingerprint> --selected=<change-id>,<change-id> [--browser-slot=jobs] [--store=<dir>]
   vacancies-cv-watch [--request-id=<id>] [--duration-ms=900000] [--target-id=<existing-tab-id>] [--browser-slot=jobs] [--store=<dir>]
   vacancies-cv-watch-status [--request-id=<id>] [--browser-slot=jobs] [--store=<dir>]

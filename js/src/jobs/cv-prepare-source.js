@@ -16,6 +16,7 @@ import {
   applicationAliasReview,
 } from './application-alias-review.js';
 import { applicationBilingualChange } from './cv-application-evidence.js';
+import { cvReviewEvidenceMatches } from './cv-technology-service.js';
 
 const applicationIdentity = (input) => ({
   url: input.applicationUrl,
@@ -45,7 +46,12 @@ const selectedChange = (review, input) => {
 
 /** Revalidate the approved plan and its exact private source before touching a tab. */
 export const cvPrepareSource = async (
-  { store, artifactRoot, applicationArtifactRoot = artifactRoot },
+  {
+    store,
+    artifactRoot,
+    applicationArtifactRoot = artifactRoot,
+    readVacancies,
+  },
   input
 ) => {
   if (input.reviewKind === 'application-alias') {
@@ -87,6 +93,14 @@ export const cvPrepareSource = async (
     throw cvPrepareFailure('conflict');
   }
   const change = selectedChange(review, input);
+  if (
+    !input.reviewKind &&
+    !input.observeExisting &&
+    readVacancies &&
+    !(await cvReviewEvidenceMatches(review, catalog, readVacancies))
+  ) {
+    throw cvPrepareFailure('conflict');
+  }
   for (const evidence of review.sources) {
     const current = await verifiedTechnologyCv(
       { store, artifactRoot },

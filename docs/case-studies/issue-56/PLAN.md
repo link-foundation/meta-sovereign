@@ -2471,3 +2471,10 @@ Native profile persistence follow-up:
 - [x] Give reviewed workplace edits priority before ordinary alias maintenance. Verify exact receipt replay and a stale second client in the independent mobile fixture. [Case study and screenshots](cv-prepare-observation.md#give-reviewed-workplace-edits-priority-over-alias-maintenance)
 - [x] Queue two approved counterparts as one edit pair. Verify that only an exact English Save releases the Russian edit and that both native receipts recover after reload. [Case study and screenshots](cv-prepare-observation.md#verify-the-english-workplace-save-before-preparing-russian)
 - [ ] Verify the exact hosted revision and authenticated HeadHunter behavior, and cover background scheduling.
+
+### December 4 standalone CV review vacancy freshness (HH19 and HH20)
+
+- [x] Reproduce the missing refresh control and out-of-date approval on a saved standalone review after a new vacancy spelling arrives.
+- [x] Hold new native preparation, preserve observation of an existing draft, and rebuild an unselected review from the same verified exports on explicit request.
+- [x] Verify the control and reload at phone width, exact replay and CLI and Lino acknowledgements. [Case and verification](cv-prepare-observation.md#refresh-a-standalone-review-after-new-vacancy-evidence)
+- [ ] Verify on the hosted revision and complete authenticated HeadHunter and the background reviewer.

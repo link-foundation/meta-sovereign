@@ -501,3 +501,35 @@ exceptions. Chromium logged one transient loopback asset cache-write error.
 [Both native Saves verified](../../screenshots/issue-56-cv-workplace-queue-pair/pair-saved.png)
 
 [Queue and language order in the pinned requirements](https://github.com/konard/hh-job-application-automation/blob/fa0991b8c2d0896fb3b4be6c69947f0590094b15/docs/requirements/experience-sync.md#L70-L73)
+
+## Refresh a standalone review after new vacancy evidence
+
+Save an approved bilingual review and record a new spelling for a known
+technology in the vacancy archive. The earlier CV screen offers the native
+preparation and has no refresh action for that review. The Chrome fixture
+reproduces this with `experiments/issue-56/cv-technology-evidence-browser.mjs
+--before` against the previous web bundle.
+
+The CV screen checks current evidence against the saved review. A change holds
+new preparation and leaves passive observation of an already-open draft
+available. Updating creates a draft from the same exact Russian and English
+exports and the current catalog and vacancy spellings. The draft begins with
+an empty selection. A replay of the request recovers the draft by its preceding
+fingerprint. An evidence check with an older fingerprint reports that the
+review was superseded. The foreground commands are
+`vacancies-technology-review-evidence --fingerprint=<review>` and
+`vacancies-technology-review-replan --fingerprint=<review>`. Both Lino encodings
+use the same fingerprint and browser slot.
+
+The focused Node tests passed all 65 cases, including evidence refresh,
+preparation admission, both Lino encodings and the existing application flows.
+Chromium and WebKit verified the hold, draft refresh and reload at 390 px with
+zero provider reads. An independent Playwright MCP run also verified that
+observation remained available and the refreshed selection stayed empty after
+reload. That run logged one transient asset cache-write error on loopback.
+
+[Earlier CV screen](../../screenshots/issue-56-cv-technology-evidence/previous-review-still-offers-native-preparation.png) ·
+[Approval held for refreshed evidence](../../screenshots/issue-56-cv-technology-evidence/stale-review-held-for-refresh.png) ·
+[New draft awaiting approval](../../screenshots/issue-56-cv-technology-evidence/new-draft-awaits-owner-approval.png)
+
+[Vacancy-triggered audits in the pinned requirements](https://github.com/konard/hh-job-application-automation/blob/fa0991b8c2d0896fb3b4be6c69947f0590094b15/docs/requirements/experience-sync.md#L25-L31)

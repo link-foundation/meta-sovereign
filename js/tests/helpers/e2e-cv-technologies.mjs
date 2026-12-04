@@ -38,6 +38,102 @@ const verifyReviewedSave = async ({ run, view, page, action, store }) => {
   );
 };
 
+export const verifyCvTechnologyEvidence = async (
+  browser,
+  { screenshots, before = false } = {}
+) => {
+  const data = await cvTechnologyFixture();
+  const fixture = await vacancyBrowserFixture(browser, {
+    exports: { service: () => ({ artifactRoot: data.artifactRoot }) },
+  });
+  const { page, store, records } = fixture;
+  const view = page.locator('[data-cv-technology-review]');
+  const action = (name) =>
+    view.locator(`[data-cv-technology-action="${name}"]`);
+  const reviewed = () => store.get('jobs-cv-technology-review:jobs');
+  const selection = view.locator('[data-cv-technology-select="en:about"]');
+  const prepare = view.locator('[data-cv-prepare-change="en:about"]');
+  const plan = (fingerprint) =>
+    view.locator(`[data-cv-technology-plan="${fingerprint}"]`);
+  const shot = async (name) => {
+    if (screenshots) {
+      await mkdir(screenshots, { recursive: true });
+      await view
+        .locator('[data-cv-technology-action="generate"]')
+        .evaluate((node) =>
+          node.scrollIntoView({ block: 'center', behavior: 'instant' })
+        );
+      await page.screenshot({ path: join(screenshots, `${name}.png`) });
+    }
+  };
+  try {
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const row of data.rows) {
+      await store.put(row);
+    }
+    await page.goto(`${fixture.base}/#/cv`);
+    for (const [index, language] of ['ru', 'en'].entries()) {
+      const { exportId, hash } = data.receipts[index];
+      await view
+        .locator(`[data-cv-technology-export="${language}"]`)
+        .selectOption(`${exportId}:${hash}`);
+    }
+    await action('generate').click();
+    await selection.check();
+    await action('save').click();
+    await prepare.waitFor();
+    const saved = (await reviewed()).review;
+    const source = data.rows.find((row) =>
+      row.id.startsWith('assignment-vacancy:')
+    );
+    await store.put({ ...source, skills: [...source.skills, 'POSTGRES'] });
+    await page.reload();
+    await plan(saved.fingerprint).waitFor();
+    if (before) {
+      await shot('previous-review-still-offers-native-preparation');
+      assert.equal(
+        await action('replan').count(),
+        1,
+        'Expected a vacancy evidence refresh action'
+      );
+      return;
+    }
+    await view
+      .locator('[data-cv-technology-evidence-notice="stale"]')
+      .waitFor();
+    assert.equal(await prepare.isDisabled(), true);
+    await view.locator('[data-cv-prepare-observe-save]').check();
+    assert.equal(
+      await view.locator('[data-cv-observe-existing="en:about"]').isEnabled(),
+      true
+    );
+    await shot('stale-review-held-for-refresh');
+    await action('replan').click();
+    await plan(saved.fingerprint).waitFor({ state: 'detached' });
+    const updated = (await reviewed()).review;
+    assert.equal(updated.status, 'draft');
+    assert.deepEqual(updated.sources, saved.sources);
+    assert.deepEqual(updated.selected, []);
+    assert.equal(await selection.isChecked(), false);
+    assert.equal(await action('save').isDisabled(), true);
+    assert.ok(updated.observed.some(({ spelling }) => spelling === 'POSTGRES'));
+    await shot('new-draft-awaits-owner-approval');
+    await page.reload();
+    await plan(updated.fingerprint).waitFor();
+    assert.equal(await selection.isChecked(), false);
+    assert.equal(records.length, 0);
+    assert.deepEqual(fixture.errors, []);
+    return {
+      previousApprovalHeld: true,
+      freshSelection: true,
+      providerReads: 0,
+    };
+  } finally {
+    await fixture.close();
+    await data.close();
+  }
+};
+
 export const verifyCvTechnologies = async (
   browser,
   { screenshots, before = false } = {}

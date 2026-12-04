@@ -29,6 +29,11 @@ const reviewShape = (review) => {
     review.sources.length !== 2 ||
     !Array.isArray(review.observed) ||
     review.observed.length > 2048 ||
+    (review.replannedFrom !== undefined &&
+      (typeof review.replannedFrom !== 'string' ||
+        !/^[a-f0-9]{64}$/u.test(review.replannedFrom) ||
+        review.application !== undefined ||
+        review.applicationExport !== undefined)) ||
     !Number.isFinite(Date.parse(review.createdAt)) ||
     !['draft', 'reviewed'].includes(review.status)
   ) {

@@ -13,11 +13,15 @@ export const createCvTechnologyApi = ({ get, report, local }) => ({
   vacancyCvTechnologyReviewReplan: async ({
     browserSlot,
     applicationExport,
+    fingerprint,
   }) => {
     const answer = await confirmedCvTechnologyReview(
       await report(
         '/api/vacancies/technology-review-replan',
-        { browserSlot, applicationExport },
+        {
+          browserSlot,
+          ...(applicationExport ? { applicationExport } : { fingerprint }),
+        },
         {
           network: true,
           read: false,
@@ -25,10 +29,16 @@ export const createCvTechnologyApi = ({ get, report, local }) => ({
       ),
       { browserSlot }
     );
-    if (
-      answer.review?.status !== 'draft' ||
-      answer.review.applicationExport !== applicationExport
-    ) {
+    const review = answer.review;
+    const matches = applicationExport
+      ? review?.status === 'draft' &&
+        review.applicationExport === applicationExport
+      : review &&
+        !review.application &&
+        !review.applicationExport &&
+        (review.fingerprint === fingerprint ||
+          (review.status === 'draft' && review.replannedFrom === fingerprint));
+    if (!matches) {
       throw new Error('jobs-technology-unconfirmed');
     }
     return answer;

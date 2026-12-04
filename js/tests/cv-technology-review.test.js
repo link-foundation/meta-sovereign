@@ -439,6 +439,44 @@ test('cached vacancy spelling evidence reaches each relevant position and remain
     }
   );
 });
+test('new vacancy spelling evidence refreshes the exact standalone review without carrying approval', async () => {
+  await withCvTechnologyFixture(async ({ service, input, store, rows }) => {
+    const { review: draft } = await service['technology-review'](input);
+    const { review: approved } = await service['technology-review-save']({
+      browserSlot: 'jobs',
+      fingerprint: draft.fingerprint,
+      selected: ['en:about'],
+    });
+    const request = { browserSlot: 'jobs', fingerprint: approved.fingerprint };
+    const evidence = service['technology-review-evidence'];
+    const replan = service['technology-review-replan'];
+    assert.deepEqual(await evidence(request), {
+      fingerprint: request.fingerprint,
+      state: 'current',
+    });
+    assert.deepEqual(await replan(request), { review: approved });
+    const vacancy = rows.find((row) =>
+      row.id.startsWith('assignment-vacancy:')
+    );
+    await store.put({ ...vacancy, skills: [...vacancy.skills, 'POSTGRES'] });
+    assert.equal((await evidence(request)).state, 'stale');
+
+    const { review: replacement } = await replan(request);
+    assert.deepEqual(replacement.sources, approved.sources);
+    assert.equal(replacement.status, 'draft');
+    assert.deepEqual(replacement.selected, []);
+    assert.ok(replacement.observed.some((row) => row.spelling === 'POSTGRES'));
+    assert.deepEqual(await replan(request), { review: replacement });
+    assert.equal((await evidence(request)).state, 'superseded');
+    await assert.rejects(
+      replan({ ...request, fingerprint: draft.fingerprint }),
+      {
+        code: 'jobs-technology-conflict',
+      }
+    );
+  });
+});
+
 test('Stop drains an issued durable local write before releasing shared ownership', async () => {
   await withCvTechnologyFixture(async ({ service, input, store }) => {
     const flushing = gate();
