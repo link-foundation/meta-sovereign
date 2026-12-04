@@ -324,7 +324,7 @@ export const createResumeExportControl = ({
     status,
     start: (input, admissionSignal) =>
       enqueue(() => start(input, admissionSignal)),
-    approvalScope: async ({ applicationExport, fingerprint, browserSlot }) => {
+    reviewScope: async ({ applicationExport, browserSlot }) => {
       const requestId = resumeExportRequestId(applicationExport);
       const id = jobId(requestId);
       const raw = await store.get(id);
@@ -342,8 +342,7 @@ export const createResumeExportControl = ({
       const { reviewRefresh } = await status({ requestId });
       if (
         reviewRefresh?.state !== 'rebuilt' ||
-        !reviewRefresh.applicationRequestId ||
-        reviewRefresh.fingerprint !== fingerprint
+        !reviewRefresh.applicationRequestId
       ) {
         throw technologyFailure('conflict');
       }
@@ -358,7 +357,7 @@ export const createResumeExportControl = ({
       if (scope.applicationRequestId !== reviewRefresh.applicationRequestId) {
         throw technologyFailure('conflict');
       }
-      return scope;
+      return { scope, fingerprint: reviewRefresh.fingerprint, requestId };
     },
     cancel: (input, application) =>
       enqueue(async () => {

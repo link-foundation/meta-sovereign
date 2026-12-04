@@ -87,6 +87,7 @@ export const createTechnologyService = ({
         ? acknowledgedWrite(store, run, operation)
         : runApplicationReview(operation, input);
     },
+    writePairedReview: runApplicationReview,
     read: (operation) => acknowledgedRead(store, operation),
   }),
   'technology-catalog': () =>

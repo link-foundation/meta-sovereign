@@ -10,6 +10,29 @@ export const createCvTechnologyApi = ({ get, report, local }) => ({
       }),
       input
     ),
+  vacancyCvTechnologyReviewReplan: async ({
+    browserSlot,
+    applicationExport,
+  }) => {
+    const answer = await confirmedCvTechnologyReview(
+      await report(
+        '/api/vacancies/technology-review-replan',
+        { browserSlot, applicationExport },
+        {
+          network: true,
+          read: false,
+        }
+      ),
+      { browserSlot }
+    );
+    if (
+      answer.review?.status !== 'draft' ||
+      answer.review.applicationExport !== applicationExport
+    ) {
+      throw new Error('jobs-technology-unconfirmed');
+    }
+    return answer;
+  },
   vacancyCvTechnologyReviewSave: async (input) =>
     confirmedCvTechnologyReview(
       await report('/api/vacancies/technology-review-save', input, {

@@ -90,6 +90,18 @@ export const useCvTechnologyReview = ({
             : undefined
         );
       }),
+    replan: (applicationExport) =>
+      run('technology-review-replan', async () => {
+        const current = generation.current;
+        return accept(
+          await api.vacancyCvTechnologyReviewReplan({
+            browserSlot,
+            applicationExport,
+          }),
+          current,
+          review?.fingerprint
+        );
+      }),
     save: (approvalScope) =>
       run('technology-review-save', async () => {
         const current = generation.current;

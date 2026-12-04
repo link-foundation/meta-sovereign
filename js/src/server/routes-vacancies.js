@@ -157,6 +157,7 @@ export const handleVacancyRoutes = async (store, req, res, path, ctx) => {
       'technology-analyze',
       'technology-review',
       'technology-review-save',
+      'technology-review-replan',
       'cv-watch',
       'cv-publish-plan',
       'cv-publish',

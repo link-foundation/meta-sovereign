@@ -218,6 +218,7 @@ export const ruVacancy = {
   'cvTechnology.refreshReady':
     'Оба свежих экспорта готовы. Создайте новую проверку, чтобы продолжить.',
   'cvTechnology.refreshPair': 'Экспортировать оба выбранных резюме',
+  'cvTechnology.replan': 'Обновить черновик по сохранённым вакансиям',
   'cvTechnology.refreshRebuild': 'Экспортировать оба резюме и обновить план',
   'cvTechnology.refreshRebuilt': 'Новый черновик плана готов.',
   'cvTechnology.refreshFailed':

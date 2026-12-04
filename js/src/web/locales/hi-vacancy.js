@@ -213,6 +213,7 @@ export const hiVacancy = {
   'cvTechnology.refreshReady':
     'दोनों नए एक्सपोर्ट तैयार हैं। जारी रखने के लिए नई समीक्षा बनाएं।',
   'cvTechnology.refreshPair': 'चुने गए दोनों CV एक्सपोर्ट करें',
+  'cvTechnology.replan': 'सहेजे गए नौकरी के प्रमाण से मसौदा अपडेट करें',
   'cvTechnology.refreshRebuild': 'दोनों CV एक्सपोर्ट करके नई समीक्षा बनाएँ',
   'cvTechnology.refreshRebuilt': 'समीक्षा का नया ड्राफ़्ट तैयार है।',
   'cvTechnology.refreshFailed':

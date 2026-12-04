@@ -212,3 +212,31 @@ local selection. The fixture records zero application writes.
 [Open the paired export receipt](../../screenshots/issue-56-application-refresh-after-save/refresh-ready.png) ·
 [Review the rebuilt draft](../../screenshots/issue-56-application-refresh-after-save/refresh-rebuilt.png) ·
 [Verify local approval after reload](../../screenshots/issue-56-application-refresh-after-save/refresh-approved.png)
+
+## Update a paired draft after new vacancy evidence
+
+A paired export can finish before another vacancy is collected. To reproduce the
+earlier behavior, finish the paired export, add a newly observed spelling to the
+saved vacancy archive, and approve a change in the earlier draft. The earlier
+server accepted the stale fingerprint because it checked vacancy spellings for
+initial application drafts only.
+
+Approval now checks current canonical spellings before saving a new selection.
+Choose **Update draft from saved vacancy evidence** to rebuild a paired draft
+from its same two verified exports while the originating application remains
+open. For the foreground CLI, use `cv-replan <export-id>` and then
+`cv-approve <export-id> <change-id> <review-fingerprint>` with the updated
+fingerprint. The same evidence produces the same draft on retry. A changed
+draft starts with no changes selected and reload preserves its association with
+the paired receipt.
+
+The regression covers single applications and paused batches in both Lino
+encodings. It refuses approval of the stale fingerprint and refuses a replan
+requested through another application. The same two exported files supply the
+updated draft, and there are zero additional provider reads or application
+writes. The hosted Chromium and WebKit fixture exercises refusal, replan and
+explicit local approval after reload.
+
+[Earlier stale approval](../../screenshots/issue-56-application-paired-replan/refresh-before.png) ·
+[Stale draft after refusal](../../screenshots/issue-56-application-paired-replan/refresh-stale.png) ·
+[Updated draft after reload](../../screenshots/issue-56-application-paired-replan/refresh-replanned.png)

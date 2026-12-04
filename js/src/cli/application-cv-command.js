@@ -15,7 +15,8 @@ export const APPLICATION_CV_COMMANDS = [
   'cv-export-pair <preparation-id> [export-id]',
   'cv-export-status <export-id>',
   'cv-export-stop <export-id>',
-  'cv-approve <export-id> <change-id>[,<change-id>...]',
+  'cv-replan <export-id>',
+  'cv-approve <export-id> <change-id>[,<change-id>...] [review-fingerprint]',
 ];
 
 const applicationScope = ({ url, requestId, browserSlot }) => ({
@@ -186,10 +187,21 @@ export const applicationCvControl = (service) => {
       1,
       ([requestId], receipt) => exportOperation('cancel', requestId, receipt),
     ],
+    'cv-replan': [
+      1,
+      1,
+      async ([applicationExport], receipt) => {
+        await exportOperation('status', applicationExport, receipt);
+        return service['technology-review-replan']({
+          browserSlot: receipt.browserSlot,
+          applicationExport,
+        });
+      },
+    ],
     'cv-approve': [
       2,
-      2,
-      async ([applicationExport, selected], receipt) => {
+      3,
+      async ([applicationExport, selected, fingerprint], receipt) => {
         const { reviewRefresh } = await exportOperation(
           'status',
           applicationExport,
@@ -201,7 +213,7 @@ export const applicationCvControl = (service) => {
         return service['technology-review-save']({
           browserSlot: receipt.browserSlot,
           applicationExport,
-          fingerprint: reviewRefresh.fingerprint,
+          fingerprint: fingerprint ?? reviewRefresh.fingerprint,
           selected: selected.split(','),
         });
       },

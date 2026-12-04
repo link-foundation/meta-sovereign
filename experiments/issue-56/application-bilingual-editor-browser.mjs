@@ -1,4 +1,5 @@
 import { pathToFileURL } from 'node:url';
+import { vacancyCacheRows } from '../../js/src/assignments/vacancy-archive.js';
 import assert from 'node:assert/strict';
 import { applicationResumeComparisonFixture } from './application-resume-comparison-fixture.mjs';
 import { routePublishedWebBundle } from './published-web-bundle.mjs';
@@ -99,6 +100,60 @@ const rebuildDraft = async (
   return true;
 };
 
+const replanWithNewVacancy = async (fixture, review, capture, before) => {
+  const { page, store } = fixture;
+  const storedReview = () => store.get('jobs-cv-technology-review:jobs');
+  const { review: stale } = await storedReview();
+  const vacancy = (await vacancyCacheRows(store)).find(({ url }) =>
+    url.endsWith('/124')
+  );
+  assert(vacancy);
+  await store.put({ ...vacancy, skills: [...vacancy.skills, 'Git'] });
+  const select = review.locator('[data-cv-technology-select="ru:about"]');
+  await select.check();
+  const save = review.locator('[data-cv-technology-action="save"]');
+  const refused = page.waitForResponse(
+    (response) =>
+      response.url().endsWith('/technology-review-save') &&
+      response.request().method() === 'POST'
+  );
+  await save.click();
+  const status = (await refused).status();
+  if (before) {
+    assert.equal(status, 200);
+    const approved = review.getByText(
+      'Selected changes saved as a local review.',
+      { exact: false }
+    );
+    await approved.waitFor();
+    const { review: accepted } = await storedReview();
+    assert.equal(accepted.previousFingerprint, stale.fingerprint);
+    assert(!accepted.observed.some(({ spelling }) => spelling === 'Git'));
+    await captureViewport(approved, page, capture, 'before');
+    return false;
+  }
+  assert.equal(status, 409);
+  assert.equal((await storedReview()).review.fingerprint, stale.fingerprint);
+  const replan = review.locator('[data-cv-technology-action="replan"]');
+  await captureViewport(replan, page, capture, 'stale');
+  await replan.click();
+  const plan = review.locator(
+    `[data-cv-technology-plan]:not([data-cv-technology-plan="${stale.fingerprint}"])`
+  );
+  await plan.waitFor();
+  const fingerprint = await plan.getAttribute('data-cv-technology-plan');
+  const { review: updated } = await storedReview();
+  assert.equal(updated.fingerprint, fingerprint);
+  assert.deepEqual(updated.sources, stale.sources);
+  assert(updated.observed.some(({ spelling }) => spelling === 'Git'));
+  assert.equal(await select.isChecked(), false);
+  assert.equal(fixture.pairReads.length, 2);
+  await page.reload();
+  await plan.waitFor();
+  await captureViewport(replan, page, capture, 'replanned');
+  return true;
+};
+
 const verifyEditor = async (browser, flags, captureEvidence = false) => {
   const before = flags.includes('--before');
   const rebuildBefore = flags.includes('--rebuild-before');
@@ -106,6 +161,9 @@ const verifyEditor = async (browser, flags, captureEvidence = false) => {
   const batchBefore = flags.includes('--batch-before');
   const batchMode = batchBefore || flags.includes('--batch');
   const refreshAfterSave = flags.includes('--refresh-after-save');
+  const replanBefore = flags.includes('--replan-before');
+  const replanAfterVacancy =
+    replanBefore || flags.includes('--replan-after-vacancy-change');
   const approve =
     refreshAfterSave ||
     batchMode ||
@@ -123,16 +181,18 @@ const verifyEditor = async (browser, flags, captureEvidence = false) => {
   const editor = page.locator('[data-cv-preparation]');
   const prepare = editor.locator('[data-cv-prepare-change="en:about"]');
   const review = page.locator('[data-cv-technology-review]');
-  const screenshotDirectory = refreshAfterSave
-    ? 'issue-56-application-refresh-after-save'
-    : batchMode
-      ? 'issue-56-batch-cv-review'
-      : approve
-        ? 'issue-56-application-review-approval'
-        : rebuild
-          ? 'issue-56-application-paired-rebuild'
-          : 'issue-56-application-bilingual-editor';
-  const capture = controls.screenshot(
+  const screenshotDirectory = replanAfterVacancy
+    ? 'issue-56-application-paired-replan'
+    : refreshAfterSave
+      ? 'issue-56-application-refresh-after-save'
+      : batchMode
+        ? 'issue-56-batch-cv-review'
+        : approve
+          ? 'issue-56-application-review-approval'
+          : rebuild
+            ? 'issue-56-application-paired-rebuild'
+            : 'issue-56-application-bilingual-editor';
+  const takeScreenshot = controls.screenshot(
     captureEvidence ? `docs/screenshots/${screenshotDirectory}` : null,
     refreshAfterSave
       ? 'refresh'
@@ -144,6 +204,10 @@ const verifyEditor = async (browser, flags, captureEvidence = false) => {
             ? 'paired'
             : 'bilingual'
   );
+  const capture = (name, target) =>
+    !replanAfterVacancy || ['before', 'stale', 'replanned'].includes(name)
+      ? takeScreenshot(name, target)
+      : undefined;
   const shot = async (name) => {
     await editor.evaluate((node) => node.scrollIntoView({ block: 'center' }));
     await capture(name, editor);
@@ -166,6 +230,13 @@ const verifyEditor = async (browser, flags, captureEvidence = false) => {
           'js/src/web/cv-technology-view.js',
         ]
       );
+    }
+    if (replanBefore) {
+      await routePublishedWebBundle(page, '386ed127', [
+        'js/src/web/cv-technology-api.js',
+        'js/src/web/cv-technology-review.js',
+        'js/src/web/cv-technology-state.js',
+      ]);
     }
     await controls.select();
     await panel
@@ -239,7 +310,11 @@ const verifyEditor = async (browser, flags, captureEvidence = false) => {
         rebuildBefore,
         refreshAfterSave,
       });
-      if (rebuilt && approve) {
+      const reviewable =
+        rebuilt &&
+        (!replanAfterVacancy ||
+          (await replanWithNewVacancy(fixture, review, capture, replanBefore)));
+      if (reviewable && approve) {
         approved = await approveDraft(fixture, review, capture, approveBefore);
       }
       assert.equal(owned.isClosed(), false);
@@ -260,6 +335,7 @@ const verifyEditor = async (browser, flags, captureEvidence = false) => {
       freshExports: 1,
       pairedExports: fixture.pairReads.length,
       approved,
+      ...(replanBefore && { staleApprovalAccepted: true }),
       applicationActions: 0,
     };
   } finally {
@@ -268,7 +344,10 @@ const verifyEditor = async (browser, flags, captureEvidence = false) => {
 };
 
 export const verifyApplicationBilingualSaveRefresh = (browser) =>
-  verifyEditor(browser, ['--refresh-after-save']);
+  verifyEditor(browser, [
+    '--refresh-after-save',
+    '--replan-after-vacancy-change',
+  ]);
 
 if (
   process.argv[1] &&

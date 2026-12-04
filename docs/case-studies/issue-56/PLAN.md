@@ -1,3 +1,10 @@
+### December 4 paired draft vacancy freshness (HH19 and HH20)
+
+- [x] Reproduce acceptance of a stale paired draft after new vacancy evidence on the published parent.
+- [x] Recheck vacancy evidence before approval and rebuild using the current stored pair. Keep the new draft unselected and bind foreground approval to the new fingerprint.
+- [x] Verify an active application and paused batch in both Lino encodings and verify reload, replan and explicit approval in a browser. [Case and verification](cv-prepare-observation.md#update-a-paired-draft-after-new-vacancy-evidence)
+- [ ] Verify hosted and authenticated behavior and complete background scheduling and pending-edit parity.
+
 ### December 4 paired refresh after an owner Save (HH19 and HH20)
 
 - [x] Preserve verified Save evidence through a dedicated editor disconnect error. [Case and verification](cv-prepare-observation.md#recover-a-verified-save-after-disconnect-fails)

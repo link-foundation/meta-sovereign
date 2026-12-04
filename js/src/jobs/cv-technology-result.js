@@ -168,6 +168,12 @@ export const confirmedCvTechnologyReview = async (value, input) => {
   ) {
     fail();
   }
+  if (review.applicationExport !== undefined) {
+    resumeExportRequestId(review.applicationExport);
+    if (review.application !== undefined) {
+      fail();
+    }
+  }
   const report = buildCvTechnologyReview(review);
   if (
     (await modelFingerprint(report)) !== (await modelFingerprint(review.report))

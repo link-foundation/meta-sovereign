@@ -294,11 +294,11 @@ const createWorkspaceVacancyService = ({
         );
       },
       runApplicationReview: async (operation, input) => {
-        const scope = await exports.approvalScope(input);
+        const paired = await exports.reviewScope(input);
         return acknowledgedWrite(
           store,
-          (task) => run(task, 'application', scope),
-          operation
+          (task) => run(task, 'application', paired.scope),
+          (signal) => operation(signal, undefined, paired)
         );
       },
     }),

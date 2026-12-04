@@ -73,7 +73,14 @@ const sameSpellings = (first, second) =>
 const sameSources = async (first, second) =>
   (await modelFingerprint(first)) === (await modelFingerprint(second));
 
-const draft = async ({ sources, catalog, observed, signal, application }) => {
+const draft = async ({
+  sources,
+  catalog,
+  observed,
+  signal,
+  application,
+  applicationExport,
+}) => {
   const report = buildCvTechnologyReview({ sources, catalog, observed });
   signal.throwIfAborted();
   return fingerprintTechnologyReview({
@@ -85,8 +92,19 @@ const draft = async ({ sources, catalog, observed, signal, application }) => {
     selected: [],
     createdAt: new Date().toISOString(),
     ...(application && { application }),
+    ...(applicationExport && { applicationExport }),
   });
 };
+
+const belongsToPairedExport = (review, paired) =>
+  Boolean(
+    review &&
+    (review.applicationExport
+      ? review.applicationExport === paired.requestId
+      : [review.fingerprint, review.previousFingerprint].includes(
+          paired.fingerprint
+        ))
+  );
 
 const requireApplicationSource = (evidence, sources) => {
   if (
@@ -147,6 +165,7 @@ export const createCvTechnologyService = ({
   readVacancies,
   write,
   writeApproval,
+  writePairedReview,
   read,
 }) => ({
   'technology-review-stored': (input) =>
@@ -209,8 +228,52 @@ export const createCvTechnologyService = ({
       signal.throwIfAborted();
       return save(store, next);
     }, input),
+  'technology-review-replan': (input) =>
+    writePairedReview(async (signal, _, paired) => {
+      const browserSlot = paired.scope.browserSlot;
+      const { review } = await storedBilingualCvReview(store, { browserSlot });
+      if (
+        review?.status !== 'draft' ||
+        !belongsToPairedExport(review, paired)
+      ) {
+        throw technologyFailure('conflict');
+      }
+      const sources = await currentSources(
+        { store, artifactRoot },
+        {
+          browserSlot,
+          exports: review.sources.map((source) => source.identity),
+        }
+      );
+      if (!(await sameSources(sources, review.sources))) {
+        throw technologyFailure('conflict');
+      }
+      const catalog = await storedTechnologyCatalog(store);
+      const observed = await readObservedSpellings(
+        catalog,
+        readVacancies,
+        signal
+      );
+      if (
+        review.applicationExport === paired.requestId &&
+        catalog.revision === review.catalog.revision &&
+        sameSpellings(observed, review.observed)
+      ) {
+        signal.throwIfAborted();
+        return { review };
+      }
+      const next = await draft({
+        sources,
+        catalog,
+        observed,
+        signal,
+        applicationExport: paired.requestId,
+      });
+      signal.throwIfAborted();
+      return save(store, next);
+    }, input),
   'technology-review-save': (input) =>
-    writeApproval(async (signal, evidence) => {
+    writeApproval(async (signal, evidence, paired) => {
       const browserSlot = browserName(input.browserSlot ?? 'jobs');
       const { review } = await storedBilingualCvReview(store, { browserSlot });
       const catalog = await storedTechnologyCatalog(store);
@@ -223,6 +286,7 @@ export const createCvTechnologyService = ({
         review.previousFingerprint === input.fingerprint;
       if (
         !review ||
+        (paired && !belongsToPairedExport(review, paired)) ||
         !sameCvReviewApplication(input.application, review.application) ||
         (!replay &&
           (review.fingerprint !== input.fingerprint ||
@@ -256,15 +320,13 @@ export const createCvTechnologyService = ({
           { ...input, revision: catalog.revision }
         );
       }
-      if (review.application) {
-        const observed = await readObservedSpellings(
-          catalog,
-          readVacancies,
-          signal
-        );
-        if (!sameSpellings(observed, review.observed)) {
-          throw technologyFailure('conflict');
-        }
+      const observed = await readObservedSpellings(
+        catalog,
+        readVacancies,
+        signal
+      );
+      if (!sameSpellings(observed, review.observed)) {
+        throw technologyFailure('conflict');
       }
       const { fingerprint: _old, ...content } = review;
       const next = await fingerprintTechnologyReview({

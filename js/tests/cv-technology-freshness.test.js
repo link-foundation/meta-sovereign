@@ -257,14 +257,14 @@ for (const [type, inBatch] of [
           );
           const fingerprint = job.value.reviewRefresh.fingerprint;
           const selected = ['ru:about'];
-          const scope = {
+          const originalScope = {
             fingerprint,
             selected,
             applicationExport: job.value.requestId,
           };
           for (const invalid of [
-            { ...scope, applicationExport: 'other-export' },
-            { ...scope, fingerprint: f.review.fingerprint },
+            { ...originalScope, applicationExport: 'other-export' },
+            { ...originalScope, fingerprint: f.review.fingerprint },
           ]) {
             const refusal = await wirePost(
               base,
@@ -274,6 +274,59 @@ for (const [type, inBatch] of [
             );
             assert.equal(refusal.status, 409);
           }
+          const archive = f.rows.find(({ url }) => url?.endsWith('/124'));
+          assert(archive);
+          await f.store.put({
+            ...archive,
+            skills: [...archive.skills, 'Git'],
+          });
+          const stale = await wirePost(
+            base,
+            'technology-review-save',
+            originalScope,
+            type
+          );
+          assert.equal(stale.status, 409);
+          assert.equal(stale.value.code, 'jobs-technology-conflict');
+          const unchanged = await api.vacancyCvTechnologyReviewStored({
+            browserSlot: 'jobs',
+          });
+          assert.equal(unchanged.review.fingerprint, fingerprint);
+          assert.equal(unchanged.review.status, 'draft');
+          assert.equal(reads, 1);
+          await assert.rejects(
+            resumeCvPrompt(`cv-replan ${job.value.requestId}`, {
+              ...opened,
+              requestId: 'other-application',
+            }),
+            { code: 'jobs-export-conflict' }
+          );
+          const replan = await api.vacancyCvTechnologyReviewReplan({
+            browserSlot: 'jobs',
+            applicationExport: job.value.requestId,
+          });
+          assert.equal(replan.review.status, 'draft');
+          assert.notEqual(replan.review.fingerprint, fingerprint);
+          assert.deepEqual(replan.review.selected, []);
+          assert.deepEqual(replan.review.sources, unchanged.review.sources);
+          assert(
+            replan.review.observed.some(({ spelling }) => spelling === 'Git')
+          );
+          assert.deepEqual(
+            await resumeCvPrompt(`cv-replan ${job.value.requestId}`, opened),
+            replan
+          );
+          await assert.rejects(
+            resumeCvPrompt(
+              `cv-approve ${job.value.requestId} ru:about`,
+              opened
+            ),
+            { code: 'jobs-technology-conflict' }
+          );
+          const scope = {
+            ...originalScope,
+            fingerprint: replan.review.fingerprint,
+          };
           const approved = await wirePost(
             base,
             'technology-review-save',
@@ -281,7 +334,17 @@ for (const [type, inBatch] of [
             type
           );
           assert.equal(approved.status, 200);
-          assert.equal(approved.value.review.previousFingerprint, fingerprint);
+          assert.equal(
+            approved.value.review.previousFingerprint,
+            scope.fingerprint
+          );
+          assert.deepEqual(
+            await resumeCvPrompt(
+              `cv-approve ${job.value.requestId} ru:about ${scope.fingerprint}`,
+              opened
+            ),
+            approved.value
+          );
           assert.deepEqual(approved.value.review.selected, selected);
           const replay = await wirePost(
             base,

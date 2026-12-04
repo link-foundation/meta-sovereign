@@ -76,6 +76,11 @@ export const CvTechnologyReview = ({ state, t }) => {
     );
   const exportJob = state.resumeExports?.job;
   const refreshResult = exportJob?.reviewRefresh;
+  const replanned = Boolean(
+    exportJob &&
+    review.review?.status === 'draft' &&
+    review.review.applicationExport === exportJob.requestId
+  );
   const saved = review.preparation?.preparation;
   const scopedSave =
     saved?.reviewKind === 'application-bilingual' &&
@@ -85,15 +90,15 @@ export const CvTechnologyReview = ({ state, t }) => {
   const queuedExport = scopedSave && saved.refreshExport;
   const showRefreshResult =
     refreshResult?.state === 'rebuilt'
-      ? refreshResult.fingerprint === review.review?.fingerprint
+      ? replanned || refreshResult.fingerprint === review.review?.fingerprint
       : refreshResult && needsRefresh;
   const applicationExport =
     canEditDuringApplication &&
     (!pausedBatch || scopedSave) &&
     refreshResult?.state === 'rebuilt' &&
     refreshResult.applicationRequestId === application.requestId &&
-    refreshResult.fingerprint === review.review?.fingerprint &&
-    review.review.status === 'draft'
+    (replanned || refreshResult.fingerprint === review.review?.fingerprint) &&
+    review.review?.status === 'draft'
       ? exportJob.requestId
       : undefined;
   const exporting = state.resumeExports?.job?.state === 'running';
@@ -244,6 +249,19 @@ export const CvTechnologyReview = ({ state, t }) => {
                 'data-cv-technology-action': 'refresh-rebuild',
               },
               t('cvTechnology.refreshRebuild')
+            )
+          : null,
+        applicationExport
+          ? el(
+              'button',
+              {
+                key: 'replan',
+                type: 'button',
+                disabled: state.technology.dirty,
+                onClick: () => review.replan(applicationExport),
+                'data-cv-technology-action': 'replan',
+              },
+              t('cvTechnology.replan')
             )
           : null,
         el(
