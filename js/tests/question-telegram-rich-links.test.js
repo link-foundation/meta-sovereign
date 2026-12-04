@@ -12,9 +12,14 @@ import {
 } from '../../experiments/issue-56/question-api-links-fixture.mjs';
 import {
   anchoredQuestion,
+  archivedQuestion,
+  desktopPlain,
+  desktopRich,
+  importTelegramDesktopRich,
   paragraph,
   plain,
   richTelegramMessage,
+  seedTelegramDesktopRichStore,
   seedTelegramRichStore,
 } from '../../experiments/issue-56/question-telegram-rich-fixture.mjs';
 
@@ -152,6 +157,95 @@ test('Telegram partial, malformed and stale rich metadata cannot authorize an an
 test('Telegram native rich destinations reach the CLI and text and binary Lino', async () => {
   await assertQuestionLinkSurfaces({
     store: await seedTelegramRichStore(),
+    automation: apiLinkAutomation,
+    target: apiLink.first,
+  });
+});
+
+test('Telegram Desktop rich exports retain the visible question and exact hidden destination', async () => {
+  const message = await importTelegramDesktopRich(
+    archivedQuestion(apiLink.first)
+  );
+  assert.equal(message.body, apiLink.question);
+  assert.deepEqual(message.links, [apiLink.first]);
+  const [draft] = plan(message).drafts;
+  assert.equal(draft.answer.requiresReview, true);
+  const store = createMemoryStore();
+  await store.put(message);
+  assert.equal(
+    (
+      await validateAnswerDraft(store, apiLinkAutomation, draft, {
+        reviewed: true,
+      })
+    ).ok,
+    true
+  );
+  await store.put(
+    await importTelegramDesktopRich(archivedQuestion(apiLink.second))
+  );
+  assert.equal(
+    (
+      await validateAnswerDraft(store, apiLinkAutomation, draft, {
+        reviewed: true,
+      })
+    ).code,
+    'answer-changed'
+  );
+});
+
+test('Telegram Desktop rich exports preserve automatic and explicit contacts and distinguish URL and callback buttons', async () => {
+  const text = {
+    type: 'concat',
+    text: [
+      { type: 'email', text: desktopPlain('Team@example.test') },
+      { type: 'phone', phone: '+1234567890', text: desktopPlain('Call') },
+    ],
+  };
+  const button = (action) => ({ text: desktopPlain('Open'), button: action });
+  const message = await importTelegramDesktopRich(
+    desktopRich(text, [
+      {
+        type: 'button_row',
+        alignment: 'left',
+        buttons: [
+          button({
+            type: 'callback',
+            data: '',
+            dataBase64: 'YWJj',
+            requires_password: false,
+          }),
+          button({ type: 'web_view', url: apiLink.first }),
+        ],
+      },
+    ])
+  );
+  assert.deepEqual(message.links, [
+    'mailto:Team@example.test',
+    'tel:+1234567890',
+    apiLink.first,
+  ]);
+});
+
+test('Telegram Desktop partial, unsupported, conflicting and malformed rich records fail closed', async () => {
+  const text = desktopPlain(apiLink.question);
+  for (const [exported, extra] of [
+    [{ ...desktopRich(text), part: true }],
+    [desktopRich(text, [{ type: 'future', href: apiLink.first }])],
+    [desktopRich({ ...text, href: apiLink.first })],
+    [desktopRich({ type: 'text_link', href: 'http://', text })],
+    [desktopRich(text), { text: apiLink.question }],
+    [desktopRich(text), { richMessage: { className: 'RichMessage' } }],
+    [desktopRich({ type: 'concat', text: Array(513).fill(text) })],
+  ]) {
+    const message = await importTelegramDesktopRich(exported, extra);
+    assert.equal(message.links, null);
+    assert.equal(plan(message).drafts.length, 0);
+  }
+});
+
+test('Telegram Desktop rich export destinations reach the CLI and text and binary Lino', async () => {
+  await assertQuestionLinkSurfaces({
+    store: await seedTelegramDesktopRichStore(),
     automation: apiLinkAutomation,
     target: apiLink.first,
   });

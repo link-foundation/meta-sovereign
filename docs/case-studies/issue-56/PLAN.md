@@ -12,7 +12,8 @@
 - [x] Verify exact prepared-answer invalidation, bounded rich metadata, the CLI and both Lino encodings. See [Telegram rich review](telegram-rich-questions.md).
 - [x] Preserve the Chromium comparison and verify WebKit and Playwright MCP.
 - [ ] Inspect exact hosted CI.
-- [ ] Verify rich Desktop archive imports, authenticated receipt and remaining QA04 contexts.
+- [x] Import supported Desktop `rich_message` blocks through the same review. Verify both Lino encodings and the shared browser, and preserve the earlier empty-import preview. See [Desktop rich export review](telegram-rich-questions.md#rich-messages-in-telegram-desktop-exports).
+- [ ] Verify additional Desktop block types, authenticated receipt and remaining QA04 contexts.
 
 ### December 4 linked still GIF assignment instructions (QA24)
 

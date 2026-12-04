@@ -8,6 +8,7 @@ invalidate a prepared answer when the destination changes (issue #56, QA04).
 
 Review destinations in native Telegram rich questions before delivering a
 saved answer. Partial rich updates wait for complete content (issue #56, QA04).
+Review supported Telegram Desktop rich JSON imports through the same workflow.
 
 Offer local English transcription suggestions for exact captured assignment
 images and supported scans. Review and edit the transcription before drafting

@@ -6,6 +6,7 @@ import {
 import { metaMessageTargets } from './meta-message-links.js';
 import { telegramButtonTargets } from './telegram-button-targets.js';
 import { telegramContactTargets } from './telegram-contact-targets.js';
+import { telegramDesktopRich } from './telegram-desktop-rich.js';
 import { telegramRichTargets } from './telegram-rich-targets.js';
 import { vkMessageTargets } from './vk-message-links.js';
 import { whatsappMessageTargets } from './whatsapp-message-fields.js';
@@ -173,14 +174,41 @@ const telegramTextLinks = (raw, text, body) => {
   return contacts ? [...new Set([...(links ?? []), ...contacts])] : links;
 };
 
-/** Telegram API offsets are UTF-16; Desktop exports carry rich text segments. */
+const telegramDesktopLinks = (raw, body, buttons) => {
+  if (
+    [
+      'message',
+      'text',
+      'caption',
+      'entities',
+      'text_entities',
+      'caption_entities',
+      'richMessage',
+    ].some((key) => raw[key] !== undefined)
+  ) {
+    invalid();
+  }
+  return [
+    ...telegramRichTargets(telegramDesktopRich(raw.rich_message), body),
+    ...(telegramContactTargets(raw) ?? []),
+    ...(buttons ?? []),
+  ];
+};
+
+const telegramRawText = ({ message, text, caption }) =>
+  message ?? text ?? caption;
+
+/** Telegram API offsets are UTF-16. Desktop exports use structured text. */
 const telegramLinks = (raw, body) => {
   if (!raw || typeof raw !== 'object') {
     return undefined;
   }
-  const text = raw.message ?? raw.text ?? raw.caption;
-  const links = telegramTextLinks(raw, text, body);
+  const text = telegramRawText(raw);
   const buttons = telegramButtonTargets(raw);
+  if (raw.rich_message !== undefined) {
+    return telegramDesktopLinks(raw, body, buttons);
+  }
+  const links = telegramTextLinks(raw, text, body);
   if (raw.richMessage !== undefined) {
     if (text && text !== body) {
       invalid();

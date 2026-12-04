@@ -1,0 +1,268 @@
+import { richPlainText } from './telegram-instant-view-shape.js';
+
+const invalid = () => {
+  throw Object.assign(
+    new Error('Telegram Desktop rich metadata is unverified.'),
+    {
+      code: 'question-links-invalid',
+    }
+  );
+};
+
+const fields = (node, allowed) => {
+  if (
+    !node ||
+    typeof node !== 'object' ||
+    Array.isArray(node) ||
+    Object.keys(node).some((key) => !allowed.includes(key))
+  ) {
+    invalid();
+  }
+};
+
+const textWrappers = new Map([
+  ['bold', 'TextBold'],
+  ['italic', 'TextItalic'],
+  ['underline', 'TextUnderline'],
+  ['strikethrough', 'TextStrike'],
+  ['code', 'TextFixed'],
+  ['subscript', 'TextSubscript'],
+  ['superscript', 'TextSuperscript'],
+  ['marked', 'TextMarked'],
+  ['spoiler', 'TextSpoiler'],
+  ['mention', 'TextMention'],
+  ['hashtag', 'TextHashtag'],
+  ['bot_command', 'TextBotCommand'],
+  ['cashtag', 'TextCashtag'],
+  ['bank_card', 'TextBankCard'],
+  ['ton_address', 'TextTonAddress'],
+  ['link', 'TextAutoUrl'],
+]);
+
+const buttonActions = new Map([
+  ['url', ['InlineButtonTypeUrl', 'url']],
+  ['auth', ['InlineButtonTypeUrlAuth', 'url', 'forward_text', 'button_id']],
+  ['web_view', ['InlineButtonTypeWebView', 'url']],
+  [
+    'callback',
+    ['InlineButtonTypeCallback', 'data', 'dataBase64', 'requires_password'],
+  ],
+  [
+    'callback_with_password',
+    ['InlineButtonTypeCallback', 'data', 'dataBase64', 'requires_password'],
+  ],
+  ['user_profile', ['InlineButtonTypeUserProfile', 'user_id']],
+  ['copy_text', ['InlineButtonTypeCopyText', 'copy_text']],
+  ['disabled', ['InlineButtonTypeDisabled']],
+  ['game', ['InlineButtonTypeCallbackGame']],
+  ['buy', ['InlineButtonTypeBuy']],
+  [
+    'switch_inline',
+    ['InlineButtonTypeSwitchInline', 'query', 'same_peer', 'peer_types'],
+  ],
+  [
+    'switch_inline_same',
+    ['InlineButtonTypeSwitchInline', 'query', 'same_peer', 'peer_types'],
+  ],
+]);
+
+const buttonType = (action, string) => {
+  const spec = buttonActions.get(action?.type);
+  if (!spec) {
+    invalid();
+  }
+  const [className, ...allowed] = spec;
+  fields(action, ['type', ...allowed]);
+  if (allowed.includes('url')) {
+    return { className, url: string(action.url) };
+  }
+  if (className === 'InlineButtonTypeUserProfile') {
+    return { className, userId: string(action.user_id) };
+  }
+  return { className };
+};
+
+const blockText = new Map([
+  ['paragraph', 'PageBlockParagraph'],
+  ['footer', 'PageBlockFooter'],
+  ['thinking', 'PageBlockThinking'],
+]);
+
+const contact = (node, key, explicit, automatic, string) => {
+  fields(node, ['type', 'text', key]);
+  return node[key] === undefined
+    ? { className: automatic }
+    : { className: explicit, [key]: string(node[key]) };
+};
+
+const inlineTarget = (node, string) => {
+  switch (node.type) {
+    case 'text_link':
+      fields(node, ['type', 'text', 'href', 'webpage_id']);
+      return { className: 'TextUrl', url: string(node.href) };
+    case 'email':
+      return contact(node, 'email', 'TextEmail', 'TextAutoEmail', string);
+    case 'phone':
+      return contact(node, 'phone', 'TextPhone', 'TextAutoPhone', string);
+    case 'mention_name':
+      fields(node, ['type', 'text', 'user_id']);
+      return { className: 'TextMentionName', userId: string(node.user_id) };
+    case 'anchor':
+      fields(node, ['type', 'text', 'name']);
+      return { className: 'TextAnchor', name: string(node.name) };
+    case 'button':
+      fields(node, ['type', 'text', 'button', 'style']);
+      return {
+        className: 'TextButton',
+        type: buttonType(node.button, string),
+      };
+    default: {
+      fields(node, ['type', 'text']);
+      const className = textWrappers.get(node.type);
+      return className ? { className } : invalid();
+    }
+  }
+};
+
+// Convert the Desktop export format into the same shape used by native history.
+export const telegramDesktopRich = (rich) => {
+  fields(rich, ['rtl', 'part', 'blocks']);
+  if (typeof rich.part !== 'boolean' || typeof rich.rtl !== 'boolean') {
+    invalid();
+  }
+  let count = 0;
+  let characters = 0;
+  const visit = (depth) => {
+    if (++count > 512 || depth > 10) {
+      invalid();
+    }
+  };
+  const string = (value) => {
+    if (typeof value !== 'string' || (characters += value.length) > 12000) {
+      invalid();
+    }
+    return value;
+  };
+  const array = (value, member, depth) => {
+    if (!Array.isArray(value) || value.length > 512 - count) {
+      invalid();
+    }
+    return value.map((node) => member(node, depth));
+  };
+
+  const inline = (node, depth) => {
+    visit(depth);
+    switch (node?.type) {
+      case 'empty':
+        fields(node, ['type']);
+        return { className: 'TextEmpty' };
+      case 'plain':
+        fields(node, ['type', 'text']);
+        return { className: 'TextPlain', text: string(node.text) };
+      case 'concat':
+        fields(node, ['type', 'text']);
+        return {
+          className: 'TextConcat',
+          texts: array(node.text, inline, depth + 1),
+        };
+      case 'custom_emoji':
+        fields(node, ['type', 'text', 'document_id']);
+        return {
+          className: 'TextCustomEmoji',
+          alt: string(node.text),
+          documentId: string(node.document_id),
+        };
+      case 'math':
+        fields(node, ['type', 'source']);
+        return { className: 'TextMath', source: string(node.source) };
+      default:
+        if (!node?.type) {
+          invalid();
+        }
+        return {
+          ...inlineTarget(node, string),
+          text: inline(node.text, depth + 1),
+        };
+    }
+  };
+
+  const pageButton = (node, depth) => {
+    visit(depth);
+    fields(node, ['text', 'button', 'style']);
+    return {
+      className: 'PageButton',
+      type: buttonType(node.button, string),
+      text: inline(node.text, depth + 1),
+    };
+  };
+
+  const block = (node, depth) => {
+    visit(depth);
+    const simple = blockText.get(node?.type);
+    if (simple) {
+      fields(node, ['type', 'text']);
+      return { className: simple, text: inline(node.text, depth + 1) };
+    }
+    switch (node?.type) {
+      case 'heading':
+        fields(node, ['type', 'text', 'level']);
+        if (![1, 2, 3, 4, 5, 6].includes(node.level)) {
+          invalid();
+        }
+        return {
+          className: `PageBlockHeading${node.level}`,
+          text: inline(node.text, depth + 1),
+        };
+      case 'code':
+        fields(node, ['type', 'text', 'language']);
+        return {
+          className: 'PageBlockPreformatted',
+          text: inline(node.text, depth + 1),
+        };
+      case 'details':
+        fields(node, ['type', 'title', 'open', 'blocks']);
+        return {
+          className: 'PageBlockDetails',
+          title: inline(node.title, depth + 1),
+          blocks: array(node.blocks, block, depth + 1),
+        };
+      case 'divider':
+        fields(node, ['type']);
+        return { className: 'PageBlockDivider' };
+      case 'anchor':
+        fields(node, ['type', 'name']);
+        return { className: 'PageBlockAnchor', name: string(node.name) };
+      case 'math':
+        fields(node, ['type', 'formula']);
+        return { className: 'PageBlockMath', source: string(node.formula) };
+      case 'button_row':
+        fields(node, ['type', 'alignment', 'buttons']);
+        if (node.buttons?.length > 20) {
+          invalid();
+        }
+        return {
+          className: 'PageBlockButtonRow',
+          buttons: array(node.buttons, pageButton, depth + 1),
+        };
+      default:
+        return { className: 'PageBlockUnsupported' };
+    }
+  };
+
+  return {
+    className: 'RichMessage',
+    part: rich.part,
+    blocks: array(rich.blocks, block, 0),
+  };
+};
+
+export const telegramDesktopRichBody = (rich) => {
+  try {
+    return richPlainText(telegramDesktopRich(rich)) || '…';
+  } catch (error) {
+    if (error.code !== 'question-links-invalid') {
+      throw error;
+    }
+    return '…';
+  }
+};

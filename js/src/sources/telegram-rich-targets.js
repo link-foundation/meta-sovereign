@@ -58,17 +58,17 @@ const textUrl = ({ url }) =>
     ? url
     : telegramUrlTarget(url);
 
+const userTarget = ({ userId }) =>
+  ['string', 'number'].includes(typeof userId) && /^\d{1,20}$/u.test(userId)
+    ? `tg://user?id=${userId}`
+    : invalid();
+
 const richTargets = new Map([
   ['TextUrl', textUrl],
   ['TextEmail', ({ email }) => contactMessageTarget('mailto', email)],
   ['TextPhone', ({ phone }) => contactMessageTarget('tel', phone)],
-  [
-    'TextMentionName',
-    ({ userId }) =>
-      ['string', 'number'].includes(typeof userId) && /^\d{1,20}$/u.test(userId)
-        ? `tg://user?id=${userId}`
-        : invalid(),
-  ],
+  ['TextMentionName', userTarget],
+  ['InlineButtonTypeUserProfile', userTarget],
   [
     'PageBlockChannel',
     ({ channel }) =>

@@ -7,11 +7,17 @@ import sys
 from evidence_bundle import evidence_context, write_entries_archive
 
 
-rich = '--rich' in sys.argv
-prefix = 'local-telegram-rich' if rich else 'local-telegram-buttons'
-screenshots = 'telegram-rich-questions' if rich else 'telegram-question-buttons'
-parent = '84fd7500' if rich else 'cc22643a'
-failed, passed = (3, 21) if rich else (6, 16)
+desktop = '--desktop-rich' in sys.argv
+rich = desktop or '--rich' in sys.argv
+if desktop:
+    prefix, screenshots, parent = ('local-telegram-desktop-rich',
+        'telegram-desktop-rich-questions', '61fff592')
+    failed, passed = 4, 25
+else:
+    prefix = 'local-telegram-rich' if rich else 'local-telegram-buttons'
+    screenshots = 'telegram-rich-questions' if rich else 'telegram-question-buttons'
+    parent = '84fd7500' if rich else 'cc22643a'
+    failed, passed = (3, 21) if rich else (6, 16)
 root, _, read = evidence_context(__file__, prefix)
 expected = {
     'node-before': f'ℹ fail {failed}',
@@ -43,15 +49,26 @@ paths = [
 if rich:
     receipt = f'ci-logs/{prefix}-mcp-receipt.json'
     assessment = json.loads((root / receipt).read_text())
-    assert assessment['status'] == 200 and assessment['preview']
-    assert assessment['sizes'] == [390, 390] and assessment['clickable'] == 0
-    assert not assessment['errors'] and not assessment['sends']
-    assert len(assessment['destinations']) == 1
+    assert assessment['status'] == 200 and assessment['clickable'] == 0
+    assert not assessment['errors']
+    if desktop:
+        assert assessment['widths'] == [390, 390]
+        assert assessment['target'] == 'https://example.test/assignment?revision=One#Review'
+    else:
+        assert assessment['preview'] and assessment['sizes'] == [390, 390]
+        assert not assessment['sends'] and len(assessment['destinations']) == 1
     paths += [
         'js/src/sources/telegram-rich-targets.js',
         'js/tests/question-telegram-rich-links.test.js',
         'experiments/issue-56/question-telegram-rich-fixture.mjs',
         receipt,
+    ]
+if desktop:
+    paths += [
+        'js/src/sources/telegram.js',
+        'js/src/sources/telegram-desktop-rich.js',
+        f'ci-logs/{prefix}-build.log',
+        f'ci-logs/{prefix}-prettier.log',
     ]
 paths += [f'ci-logs/{prefix}-{key}.log'
           for key in (*expected, 'eslint', 'secretlint')]
@@ -62,10 +79,13 @@ paths += [
     )
 ]
 entries = {path: (root / path).read_bytes() for path in paths}
-previous_path = 'js/src/sources/message-text-links.js'
-entries[f'before/{previous_path}'] = subprocess.check_output(
-    ['git', 'show', f'{parent}:{previous_path}'], cwd=root
-)
+previous_paths = ['js/src/sources/message-text-links.js']
+if desktop:
+    previous_paths.append('js/src/sources/telegram.js')
+for path in previous_paths:
+    entries[f'before/{path}'] = subprocess.check_output(
+        ['git', 'show', f'{parent}:{path}'], cwd=root
+    )
 write_entries_archive(
     root / f'docs/case-studies/issue-56/data/{screenshots}.tar.gz',
     entries,

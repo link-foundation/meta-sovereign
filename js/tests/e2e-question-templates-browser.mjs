@@ -12,6 +12,7 @@ import { verifyHiddenQuestionLinks } from './helpers/e2e-question-hidden-links.m
 import {
   verifyApiQuestionContact,
   verifyApiQuestionLinks,
+  verifyTelegramDesktopRichLinks,
   verifyTelegramQuestionButtons,
   verifyTelegramRichLinks,
 } from './helpers/e2e-question-api-links.mjs';
@@ -31,6 +32,7 @@ await runBrowserScenarios('question-templates', [
   verifyApiQuestionContact,
   verifyTelegramQuestionButtons,
   verifyTelegramRichLinks,
+  verifyTelegramDesktopRichLinks,
   verifyVkQuestionLinks,
   verifyMetaQuestionLinks,
   verifyWhatsappQuestionLinks,

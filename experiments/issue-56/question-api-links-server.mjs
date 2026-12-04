@@ -4,7 +4,10 @@ import {
   seedApiLinkStore,
 } from './question-api-links-fixture.mjs';
 import { seedTelegramButtonStore } from './question-telegram-buttons-fixture.mjs';
-import { seedTelegramRichStore } from './question-telegram-rich-fixture.mjs';
+import {
+  seedTelegramDesktopRichStore,
+  seedTelegramRichStore,
+} from './question-telegram-rich-fixture.mjs';
 
 export const questionApiLinksServer = async (
   seedStore = seedApiLinkStore,
@@ -53,6 +56,7 @@ if (process.argv.includes('--serve') && !process.argv.includes('--email')) {
   const seeds = {
     '--telegram-buttons': seedTelegramButtonStore,
     '--telegram-contact': seedApiContactStore,
+    '--telegram-desktop-rich': seedTelegramDesktopRichStore,
     '--telegram-rich': seedTelegramRichStore,
   };
   const flag = Object.keys(seeds).find((key) => process.argv.includes(key));

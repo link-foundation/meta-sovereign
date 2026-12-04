@@ -1,12 +1,21 @@
 import { runBrowserScenarios } from '../../js/tests/helpers/e2e-browser-scenarios.mjs';
 import {
+  verifyTelegramDesktopRichLinks,
   verifyTelegramQuestionButtons,
   verifyTelegramRichLinks,
 } from '../../js/tests/helpers/e2e-question-api-links.mjs';
 
-const rich = process.argv.includes('--rich');
-const group = rich ? 'telegram-rich-questions' : 'telegram-question-buttons';
-const verify = rich ? verifyTelegramRichLinks : verifyTelegramQuestionButtons;
+const scenarios = [
+  [
+    '--desktop-rich',
+    'telegram-desktop-rich-questions',
+    verifyTelegramDesktopRichLinks,
+  ],
+  ['--rich', 'telegram-rich-questions', verifyTelegramRichLinks],
+];
+const [, group, verify] = scenarios.find(([flag]) =>
+  process.argv.includes(flag)
+) ?? [null, 'telegram-question-buttons', verifyTelegramQuestionButtons];
 await runBrowserScenarios(group, [
   (browser) =>
     verify(browser, {

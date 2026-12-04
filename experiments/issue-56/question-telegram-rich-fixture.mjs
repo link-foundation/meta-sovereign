@@ -1,5 +1,6 @@
 import { normalizeAutomation } from '../../js/src/automation/automations.js';
 import { telegramDialogLinks } from '../../js/src/sources/telegram-account.js';
+import { telegramSource } from '../../js/src/sources/telegram.js';
 import { createMemoryStore } from '../../js/src/storage/universal.js';
 import {
   apiLink,
@@ -32,6 +33,47 @@ export const seedTelegramRichStore = async () => {
   await store.put(apiLinkRule);
   await store.put(
     richTelegramMessage([paragraph(anchoredQuestion(apiLink.first))])
+  );
+  await store.put(normalizeAutomation(apiLinkAutomation));
+  return store;
+};
+
+export const desktopPlain = (text) => ({ type: 'plain', text });
+export const desktopRich = (text, blocks = []) => ({
+  rtl: false,
+  part: false,
+  blocks: [{ type: 'paragraph', text }, ...blocks],
+});
+export const importTelegramDesktopRich = async (rich_message, extra = {}) => {
+  const [message] = await telegramSource.parseArchive({
+    id: '7',
+    type: 'personal_chat',
+    messages: [
+      {
+        type: 'message',
+        from_id: 'user8',
+        id: 8,
+        date: '2026-11-15T00:00:00Z',
+        rich_message,
+        ...extra,
+      },
+    ],
+  });
+  return message;
+};
+
+export const archivedQuestion = (href) =>
+  desktopRich({
+    type: 'text_link',
+    href,
+    text: desktopPlain(apiLink.question),
+  });
+
+export const seedTelegramDesktopRichStore = async () => {
+  const store = createMemoryStore();
+  await store.put(apiLinkRule);
+  await store.put(
+    await importTelegramDesktopRich(archivedQuestion(apiLink.first))
   );
   await store.put(normalizeAutomation(apiLinkAutomation));
   return store;

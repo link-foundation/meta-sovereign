@@ -79,7 +79,7 @@ Partial QA02 and QA06 include [edited answer history](question-archive-revisions
 
 [Telegram button destinations](telegram-question-buttons.md) now reach the shared reviewer from Bot API, MTProto and Telegram Desktop JSON imports. Editing only the button URL invalidates a prepared answer. Authenticated provider verification and the remaining QA04 contexts are open.
 
-[Native Telegram rich destinations](telegram-rich-questions.md) bind anchors, inline buttons and contact destinations to the reviewed text, including a URL-only edit after preparation. Rich Desktop archive imports and authenticated verification remain open.
+[Native Telegram rich destinations](telegram-rich-questions.md) bind anchors, inline buttons and contact destinations to the reviewed text, including a URL-only edit after preparation. [Supported Telegram Desktop rich JSON exports](telegram-rich-questions.md#rich-messages-in-telegram-desktop-exports) recover the visible question and retain the same exact destinations. Additional block types, authenticated verification and broader QA04 contexts remain open.
 
 [Saved WhatsApp Cloud webhook events](question-whatsapp-links.md#import-a-saved-cloud-webhook-event) import through the CLI, both Lino encodings and Connections. Online import feeds the shared Automation preview, and offline import remains available in the device’s Chat. QA02, QA04 and QA06 remain open for authenticated receipt and complete provider history.
 

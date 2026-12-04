@@ -12,8 +12,26 @@ deno test -A js/tests/question-telegram-rich-links.test.js js/tests/question-tel
 RUN_BROWSER_E2E=1 node experiments/issue-56/telegram-question-buttons-browser.mjs --rich --screenshots
 ```
 
-Three focused checks reproduced the omission, including a URL nested in a rich button and invalid metadata that left the turn eligible. Twenty-one checks passed in each of Node and Deno after the correction. The test runner routes actual CLI and both Lino encodings through the shared planner. Chromium, WebKit and Playwright MCP confirm the review with zero sends. The independent 390 px check records no page exceptions or horizontal overflow. Browser runs use an isolated Telegram record and a send stub. Authenticated receipt and rich Telegram Desktop archive import remain open. [Evidence](data/telegram-rich-questions.tar.gz) · [File hashes](data/telegram-rich-questions.tar.sha256.json).
+Three focused checks reproduced the omission, including a URL nested in a rich button and invalid metadata that left the turn eligible. Twenty-one checks passed in each of Node and Deno after the correction. The test runner routes actual CLI and both Lino encodings through the shared planner. Chromium, WebKit and Playwright MCP confirm the review with zero sends. The independent 390 px check records no page exceptions or horizontal overflow. Browser runs use an isolated Telegram record and a send stub. Authenticated receipt remains open. [Evidence](data/telegram-rich-questions.tar.gz) · [File hashes](data/telegram-rich-questions.tar.sha256.json).
 
 | Before                                                                                                                  | After                                                                                                                     |
 | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | ![Exact match shows approval without the rich URL](../../screenshots/issue-56-telegram-rich-questions/before-phone.png) | ![Exact match lists the rich URL and requires review](../../screenshots/issue-56-telegram-rich-questions/after-phone.png) |
+
+## Rich messages in Telegram Desktop exports
+
+Telegram Desktop saves rich messages under `rich_message`. Import a JSON chat containing a paragraph with a `text_link` whose visible text matches the saved rule, then open its Automation preview. The earlier parser imported an empty body, so the preview showed zero candidates. The importer now recovers the visible question and lists the literal destination for review. A URL-only edit invalidates the prepared answer at final confirmation. [Pinned Telegram Desktop JSON exporter](https://github.com/telegramdesktop/tdesktop/blob/d9e3a015e30b62e3af643e71d5198bc1c883a09a/Telegram/SourceFiles/export/output/export_output_json.cpp).
+
+The focused checks use a synthetic export through the actual archive parser. They cover concatenated text, explicit and automatic contact links, URL actions and opaque callbacks. Streaming, malformed, conflicting and unsupported rich metadata stays ineligible for automatic answers. Other export block types and authenticated Telegram delivery remain open under QA04.
+
+```sh
+node --test --test-concurrency=1 js/tests/question-telegram-rich-links.test.js js/tests/question-telegram-buttons.test.js js/tests/question-api-links.test.js
+deno test -A js/tests/question-telegram-rich-links.test.js js/tests/question-telegram-buttons.test.js js/tests/question-api-links.test.js
+RUN_BROWSER_E2E=1 node experiments/issue-56/telegram-question-buttons-browser.mjs --desktop-rich --screenshots
+```
+
+Four focused checks failed with the earlier parser and metadata reader. Node and Deno each passed 25 after the correction. Chromium and WebKit showed the exact target and required review. A separate Playwright MCP check found the same plain-text destination at 390 px, with zero sends, page exceptions or horizontal overflow. The fixture returned a 404 for the favicon. [Evidence](data/telegram-desktop-rich-questions.tar.gz) · [File hashes](data/telegram-desktop-rich-questions.tar.sha256.json).
+
+| Before                                                                                                                                | After                                                                                                                                        |
+| ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| ![Earlier preview leaves out the imported rich question](../../screenshots/issue-56-telegram-desktop-rich-questions/before-phone.png) | ![Imported question reveals its destination and requires review](../../screenshots/issue-56-telegram-desktop-rich-questions/after-phone.png) |

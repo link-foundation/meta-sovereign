@@ -18,6 +18,7 @@
 
 import { buildMessageLink } from './link.js';
 import { sourceMessageLinkProperties } from './message-text-links.js';
+import { telegramDesktopRichBody } from './telegram-desktop-rich.js';
 import { readTelegramArchiveContact } from './telegram-contact-targets.js';
 import { contentSticker } from './sticker.js';
 import { greetingEmoji } from '../greetings/detect.js';
@@ -67,6 +68,9 @@ const archiveChats = (obj) => {
 };
 
 const messageText = (msg) => {
+  if (msg.rich_message !== undefined) {
+    return telegramDesktopRichBody(msg.rich_message);
+  }
   const direct = fromTextEntity(msg.text);
   if (direct) {
     return direct;
