@@ -562,6 +562,7 @@
     "test:e2e:job-application-vacancy-skips": "node js/tests/e2e-job-application-vacancy-skips-browser.mjs",
     "test:e2e:job-application-vacancy-skip-preview": "node js/tests/e2e-job-application-vacancy-skip-preview-browser.mjs",
     "test:e2e:job-application-limits": "node js/tests/e2e-job-application-limits-browser.mjs",
+    "test:e2e:job-application-limit-challenges": "node js/tests/e2e-job-application-limit-challenges-browser.mjs",
     "test:e2e:job-application-limit-restore": "node js/tests/e2e-job-application-limit-restore-browser.mjs",
     "test:e2e:vacancies": "node js/tests/e2e-vacancies-browser.mjs",
     "test:e2e:vacancies:webkit": "E2E_BROWSER=webkit node js/tests/e2e-vacancies-browser.mjs",

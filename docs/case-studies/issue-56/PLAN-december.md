@@ -210,3 +210,9 @@ checks still enforce the same limit and verify the required documents.
 - [x] Preserve the exact published Chromium failure and run the isolated pacing scenarios.
 - [x] Verify bounded request, navigation and service failure diagnostics. [Evidence](application-pacing-guard.md#trace-the-second-application-open-after-pacing-expires)
 - [ ] Observe the next hosted attempt and establish the cause of the interrupted open.
+
+### Separate mandatory daily-limit and verification checks (HH06, HH08)
+
+- [x] Preserve the WebKit process timeout and identify which native cases completed before it.
+- [x] Give daily-limit persistence and challenge recovery separate mandatory processes within the existing deadline. [Evidence](application-limit-challenge.md#separate-the-hosted-limit-and-challenge-checks)
+- [ ] Verify both processes on the exact hosted revision.

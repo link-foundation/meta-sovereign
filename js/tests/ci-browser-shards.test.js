@@ -66,6 +66,21 @@ test('CV Save watch and workplace jobs have independent browser budgets', () => 
   ]);
 });
 
+test('HeadHunter limit handling and challenge recovery have independent browser budgets', () => {
+  const limits = registry.filter((name) => name === 'job-application-limits');
+  const challenges = registry.filter(
+    (name) => name === 'job-application-limit-challenges'
+  );
+  assert.deepEqual(registeredScenarios(limits), [
+    'verifyNativeApplicationLimits',
+    'verifyNativeApplicationLimitWait',
+  ]);
+  assert.deepEqual(registeredScenarios(challenges), [
+    'verifyNativeHhCaptcha',
+    'verifyNativeApplicationLimitChallenge',
+  ]);
+});
+
 test('VK and desktop scenarios run once within independent browser budgets', () => {
   const groups = [
     'vk-friends',
@@ -413,7 +428,7 @@ test('both mandatory browser engines run every check once with bounded shards an
   ).jobs['e2e-browser'];
   assert.deepEqual(job.strategy.matrix.browser, ['chromium', 'webkit']);
   const shards = job.strategy.matrix.shard;
-  assert.deepEqual(shards, [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  assert.deepEqual(shards, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
   const shardLabel = `\${{ matrix.shard }}/${shards.length}`;
   assert.equal(job.strategy['fail-fast'], false);
   assert.equal(job['timeout-minutes'], 35);

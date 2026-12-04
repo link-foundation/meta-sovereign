@@ -46,9 +46,9 @@ there are zero challenge actions and zero sends. Contexts and servers drain.
 Run `RUN_BROWSER_E2E=1 E2E_BROWSER=chromium node
 experiments/issue-56/application-limit-challenge-native.mjs` against a freshly
 built test bundle for this focused scenario. `--boundaries` selects only the
-14 native refusal checks. The scenario is added once to the existing mandatory
-four-scenario application-limits group, preserving its engine coverage and
-180-second deadline. Broad runtime and browser matrices remain in hosted CI.
+14 native refusal checks. The scenario runs in the mandatory
+application-limit-challenges group under the same 180-second ceiling.
+Broad runtime and browser matrices remain in hosted CI.
 
 An independent Playwright MCP replay observed the later answer, full letter,
 unchanged deadline and two closes, with zero challenge actions/sends. Its first
@@ -76,3 +76,29 @@ seconds; the child imported the CLI but never reported ordinary-command readines
 (job log lines 3551–3557, 5181–5195). All eight browser lanes and four companion
 workflows passed. The original import delay remains unmeasured; every new head
 requires fresh hosted verification.
+
+## Separate the hosted limit and challenge checks
+
+[WebKit shard 4 on 6e5c24b0](https://github.com/link-foundation/meta-sovereign/actions/runs/47392656766/job/145257446831)
+passed the first three native scenarios in approximately 52, 53 and 46
+seconds. It started the remaining daily-limit challenge case with about 24
+seconds left in the 180-second process budget. The browser check runner
+terminated the process with `ETIMEDOUT` before that case finished. Log lines
+1086–1108 record the progression and the timeout. The later bilingual
+refresh scenario passed in the same shard.
+
+Daily-limit persistence and waiting keep their own process. The ordinary HH
+verification gate and daily-limit challenge recovery now run together as a
+second mandatory check. Both processes keep the same existing timeout and
+browser-engine coverage. The 199 groups are distributed across ten shards per
+engine, with at most 20 groups per shard. The focused registry test fails with
+the original grouping and keeps each of the four scenarios registered exactly
+once.
+
+The new challenge process passed in 77 seconds on isolated Linux WebKit
+using the installed WebKit 2370 executable. The mocked native page confirmed
+two guarded closes after the draft was saved, including a remounted challenge,
+with zero challenge reads, challenge actions or sends.
+The [source and verification logs](data/limit-challenge-groups.tar.gz) include
+the hosted raw log and shard summary. Exact-head hosted verification remains
+open.
