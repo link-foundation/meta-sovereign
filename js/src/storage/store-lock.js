@@ -87,11 +87,10 @@ export const acquireStoreLock = async (dir, { exclusive = false } = {}) => {
     return { release: mine.release };
   }
   await fs.mkdir(dir, { recursive: true, mode: 0o700 });
+  let handle;
   for (let attempt = 0; attempt < 5; attempt += 1) {
     try {
-      const handle = await fs.open(file, 'wx', 0o600);
-      await handle.writeFile(`${process.pid}\n`);
-      await handle.close();
+      handle = await fs.open(file, 'wx', 0o600);
       break;
     } catch (error) {
       if (error.code !== 'EEXIST') {
@@ -109,9 +108,14 @@ export const acquireStoreLock = async (dir, { exclusive = false } = {}) => {
       }
       await fs.unlink(file).catch(() => {}); // stale: its process is gone
     }
-    if (attempt === 4) {
-      throw lockedError(dir, 'unknown');
-    }
+  }
+  if (!handle) {
+    throw lockedError(dir, 'unknown');
+  }
+  try {
+    await handle.writeFile(`${process.pid}\n`);
+  } finally {
+    await handle.close();
   }
   const release = () => {
     const entry = held.get(file);

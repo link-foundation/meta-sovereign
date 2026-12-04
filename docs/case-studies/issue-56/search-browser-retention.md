@@ -42,6 +42,15 @@ without another request.
 [Before](data/search-retention-before.png) · [After](data/search-retention-after.png) ·
 [Checksummed logs](data/search-retention.tar.gz)
 
+A lockfile can be temporarily empty while its creator writes the process ID.
+The focused regression held an empty lock through the existing retry budget.
+The old acquisition code returned a lease anyway, allowing a second operation
+to enter the same profile. Acquisition now requires a successful exclusive
+file open. An exhausted retry returns `STORE_LOCKED`, preserves the first
+owner's file, and allows a later acquisition once the file is removed. The
+regression is in `js/tests/store-exclusive-race.test.js` and passes on Node,
+Deno and Bun.
+
 Focused contract tests in `js/tests/job-search-retention.test.js` verify typed
 CLI and Lino requests, rejected limits, cancellation during detach, distinct
 controllers contending for the same profile via a symlink, and receipt validation
