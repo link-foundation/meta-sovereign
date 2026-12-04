@@ -142,6 +142,22 @@ const confirmedRefreshAfter = (review, refreshAfter, input) => {
   return { refreshAfter };
 };
 
+const sameRecordedReport = async (recorded, computed) => {
+  const recordedFingerprint = await modelFingerprint(recorded);
+  if ((await modelFingerprint(computed)) === recordedFingerprint) {
+    return true;
+  }
+  // Earlier reports allowed completion when only malformed native Skills remained.
+  return (
+    recorded?.complete === true &&
+    !computed.complete &&
+    computed.blockers.length === 0 &&
+    computed.changes.length === 0 &&
+    (await modelFingerprint({ ...computed, complete: true })) ===
+      recordedFingerprint
+  );
+};
+
 export const confirmedCvTechnologyReview = async (value, input) => {
   if (value?.review === null) {
     if (
@@ -180,9 +196,7 @@ export const confirmedCvTechnologyReview = async (value, input) => {
     }
   }
   const report = buildCvTechnologyReview(review);
-  if (
-    (await modelFingerprint(report)) !== (await modelFingerprint(review.report))
-  ) {
+  if (!(await sameRecordedReport(review.report, report))) {
     fail();
   }
   selectedShape(review, report);

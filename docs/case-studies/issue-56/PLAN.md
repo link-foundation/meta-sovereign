@@ -1,3 +1,9 @@
+### December 4 malformed native skill evidence (HH20)
+
+- [x] Reproduce the completed report when both About inventories match and the native Skills lists contain a malformed term.
+- [x] Keep earlier exact receipts readable and require the audit to pass before reporting completion. Surface the original and suggested names. [Case and screenshots](cv-technologies.md#audit-malformed-native-skill-names)
+- [ ] Verify on the exact hosted revision and on authenticated HeadHunter exports.
+
 ### December 4 CV coverage after a verified Save (HH19 and HH20)
 
 - [x] Reproduce the stale completion claim beside the request for fresh bilingual exports.

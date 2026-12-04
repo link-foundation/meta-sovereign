@@ -241,6 +241,8 @@ export const ruVacancy = {
   'cvTechnology.coverage': 'Покрытие по полям',
   'cvTechnology.raw': 'Исходные списки и повторы',
   'cvTechnology.duplicates': 'Повторы',
+  'cvTechnology.malformed':
+    'Некоторые названия технологий нужно исправить. Раскройте исходные списки, чтобы увидеть предлагаемые варианты.',
   'cvTechnology.save': 'Сохранить выбранное локально',
   'cvTechnology.counterpart-ambiguous':
     'Этой позиции соответствуют несколько мест работы',

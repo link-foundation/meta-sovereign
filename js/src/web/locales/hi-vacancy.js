@@ -236,6 +236,8 @@ export const hiVacancy = {
   'cvTechnology.coverage': 'प्रत्येक फ़ील्ड का कवरेज',
   'cvTechnology.raw': 'मूल सूची और दोहराव के साक्ष्य',
   'cvTechnology.duplicates': 'दोहराव',
+  'cvTechnology.malformed':
+    'कुछ तकनीकों के नाम सुधारने की ज़रूरत है। सुझाई गई वर्तनी देखने के लिए मूल सूचियाँ खोलें।',
   'cvTechnology.save': 'चुनी स्थानीय समीक्षा सहेजें',
   'cvTechnology.counterpart-ambiguous': 'इस पद से कई कार्यस्थल मेल खाते हैं',
   'cvTechnology.counterpart-missing': 'इस पद से कोई कार्यस्थल नहीं मिला',

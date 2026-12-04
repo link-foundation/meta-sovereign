@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useDates } from './i18n.js';
+import { malformedCvTechnologyTerms } from '../jobs/cv-technology-review.js';
 
 const el = React.createElement;
 export const cvTechnologyFieldLabel = (review, row, t) => {
@@ -62,6 +63,35 @@ const Change = ({ change, state, idle, t }) =>
     ]),
     el(CvChangeText, { key: 'text', change, t }),
   ]);
+
+const RawField = ({ field, review, t }) => {
+  const malformed = malformedCvTechnologyTerms(field);
+  return el('div', null, [
+    el(
+      'p',
+      { key: 'title', className: 'meta' },
+      `${field.language.toUpperCase()} · ${cvTechnologyFieldLabel(review, field, t)} · ${t('cvTechnology.duplicates')}: ${field.duplicates.length}`
+    ),
+    el(
+      'pre',
+      {
+        key: 'text',
+        style: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' },
+      },
+      field.rawTerms.join('\n')
+    ),
+    malformed.length
+      ? el(
+          'ul',
+          { key: 'malformed', 'data-cv-technology-malformed-terms': true },
+          malformed.map(({ raw, cleaned }, index) =>
+            el('li', { key: index }, `${raw} → ${cleaned || '—'}`)
+          )
+        )
+      : null,
+  ]);
+};
+
 export const CvTechnologyPlanView = ({
   state,
   catalog,
@@ -74,6 +104,9 @@ export const CvTechnologyPlanView = ({
   const [changeLimit, setChangeLimit] = useState(10);
   const [evidenceLimit, setEvidenceLimit] = useState(10);
   const { dateTime } = useDates();
+  const malformed = review.report.fields.some(
+    (field) => malformedCvTechnologyTerms(field).length > 0
+  );
   return el(
     'div',
     {
@@ -104,8 +137,19 @@ export const CvTechnologyPlanView = ({
       review.catalog.revision !== catalog?.revision
         ? el('p', { key: 'stale', role: 'status' }, t('technology.stale'))
         : null,
-      coverageCurrent && review.report.complete
+      coverageCurrent && review.report.complete && !malformed
         ? el('p', { key: 'complete' }, t('cvTechnology.complete'))
+        : null,
+      malformed
+        ? el(
+            'p',
+            {
+              key: 'malformed',
+              role: 'status',
+              'data-cv-technology-malformed': true,
+            },
+            t('cvTechnology.malformed')
+          )
         : null,
       review.report.blockers.length
         ? el(
@@ -140,21 +184,12 @@ export const CvTechnologyPlanView = ({
       el('details', { key: 'raw', 'data-cv-technology-raw': true }, [
         el('summary', { key: 'label' }, t('cvTechnology.raw')),
         ...review.report.fields.slice(0, evidenceLimit).map((field) =>
-          el('div', { key: `${field.language}:${field.field}` }, [
-            el(
-              'p',
-              { key: 'title', className: 'meta' },
-              `${field.language.toUpperCase()} · ${cvTechnologyFieldLabel(review, field, t)} · ${t('cvTechnology.duplicates')}: ${field.duplicates.length}`
-            ),
-            el(
-              'pre',
-              {
-                key: 'text',
-                style: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' },
-              },
-              field.rawTerms.join('\n')
-            ),
-          ])
+          el(RawField, {
+            key: `${field.language}:${field.field}`,
+            field,
+            review,
+            t,
+          })
         ),
         evidenceLimit < review.report.fields.length
           ? el(

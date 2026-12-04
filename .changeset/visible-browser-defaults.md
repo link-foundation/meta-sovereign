@@ -1492,3 +1492,6 @@ Keep the verified HeadHunter Save receipt when releasing the native observer fai
 
 Require current export evidence before CV Sync reports completed bilingual
 technology coverage. Prompt for fresh exports after a verified HeadHunter Save.
+
+Show malformed CV technology names and their suggested spelling in the original
+lists. Keep coverage incomplete until the saved exports pass that audit.

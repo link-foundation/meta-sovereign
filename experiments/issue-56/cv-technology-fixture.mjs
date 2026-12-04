@@ -101,6 +101,16 @@ export const cvTechnologyFixture = async ({
   };
 };
 
+export const malformedSkillsCv = (language) => ({
+  ...bilingualTechnologyCv(language),
+  skills: ['JavaScript/'],
+  jobs: [],
+  about:
+    language === 'en'
+      ? 'Technical Skills\nLanguages:\nJavaScript'
+      : 'Технические навыки\nЯзыки:\nJavaScript',
+});
+
 export const completeCvTechnologyFixture = () =>
   cvTechnologyFixture({
     sourceCv: (language) => ({

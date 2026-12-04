@@ -212,6 +212,8 @@ export const zhVacancy = {
   'cvTechnology.coverage': '各字段覆盖情况',
   'cvTechnology.raw': '原始清单和重复证据',
   'cvTechnology.duplicates': '重复项',
+  'cvTechnology.malformed':
+    '部分技术名称需要更正。展开原始清单以查看建议写法。',
   'cvTechnology.save': '保存所选本地审阅',
   'cvTechnology.counterpart-ambiguous': '多个工作经历与此职位匹配',
   'cvTechnology.counterpart-missing': '没有工作经历与此职位匹配',

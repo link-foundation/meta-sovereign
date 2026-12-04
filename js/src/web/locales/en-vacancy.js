@@ -234,6 +234,8 @@ export const enVacancy = {
   'cvTechnology.coverage': 'Coverage by field',
   'cvTechnology.raw': 'Raw inventory and duplicate evidence',
   'cvTechnology.duplicates': 'Duplicates',
+  'cvTechnology.malformed':
+    'Some technology names need correction. Expand the original lists to see the suggested spellings.',
   'cvTechnology.save': 'Save selected local review',
   'cvTechnology.counterpart-ambiguous':
     'Several workplaces match this position',

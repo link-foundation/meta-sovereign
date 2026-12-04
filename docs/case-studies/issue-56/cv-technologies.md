@@ -148,3 +148,36 @@ confirmed the refresh notice and historical coverage after reload.
 ![Earlier completion claim after a native Save](../../screenshots/issue-56-cv-technology-coverage/before.png)
 
 ![Fresh exports required while the earlier report stays available](../../screenshots/issue-56-cv-technology-coverage/after.png)
+
+## Audit malformed native skill names
+
+The reference coverage audit checks malformed terms in About, native Skills
+and workplace lists, including fields that need owner editing. The fixture
+exports contain `JavaScript/` in both native Skills lists and `JavaScript` in
+both About inventories. The editable fields already match their proposals.
+The previous report therefore marked coverage complete, even though its raw
+evidence included the malformed names.
+
+The coverage result now remains incomplete. Expand the original lists to see
+`JavaScript/ → JavaScript` for each affected language. CV Sync offers no native
+Skills write. Earlier reports retain their original fingerprint and validation
+still rejects changes to any other computed evidence. The current view applies
+the audit to an earlier receipt when displaying its status.
+
+```sh
+node --test --test-concurrency=1 js/tests/cv-technology-review.test.js \
+  js/tests/cv-technology-controls.test.js
+RUN_BROWSER_E2E=1 E2E_BROWSER=chromium \
+  node experiments/issue-56/cv-technology-malformed-skills-browser.mjs
+```
+
+The focused parent test failed with `true !== false` for coverage. All 24
+focused tests pass with the audit, including validation of an intact earlier
+receipt and rejection of altered coverage evidence. The earlier browser bundle
+shows one completion claim on the seeded earlier receipt. Chromium verifies
+the two suggestions, zero native changes and reload on a new report. WebKit
+checks the same display against the earlier receipt with its original flag.
+
+![Earlier report claims completion despite malformed Skills](../../screenshots/issue-56-cv-technology-malformed-skills/before.png)
+
+![Raw Skills show the original name and suggested spelling](../../screenshots/issue-56-cv-technology-malformed-skills/after.png)

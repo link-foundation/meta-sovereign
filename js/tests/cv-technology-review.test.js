@@ -22,6 +22,7 @@ import { sanitizedResumeCv } from '../src/jobs/resume-cv.js';
 import {
   cvTechnologyFixture,
   bilingualTechnologyCv,
+  malformedSkillsCv,
 } from '../../experiments/issue-56/cv-technology-fixture.mjs';
 import { gate } from '../../experiments/issue-56/vacancy-fixture.mjs';
 
@@ -135,6 +136,55 @@ test('applying proposed field text in memory yields an independently complete id
   assert.equal(second.complete, true);
   assert.deepEqual(second.blockers, []);
 });
+test('malformed structured skills hold coverage even when every editable field matches', async () => {
+  const input = await inputReport();
+  input.sources = input.sources.map((source) => ({
+    ...source,
+    cv: malformedSkillsCv(source.cv.language),
+  }));
+  const report = buildCvTechnologyReview(input);
+  assert.deepEqual(report.changes, []);
+  assert.deepEqual(report.blockers, []);
+  assert.equal(report.complete, false);
+  const term = report.fields.find(
+    ({ language, field }) => language === 'ru' && field === 'skills'
+  ).normalized[0];
+  assert.equal(term.raw, 'JavaScript/');
+  assert.equal(term.cleaned, 'JavaScript');
+});
+
+test('legacy malformed coverage receipts retain their exact fingerprint and still require intact evidence', async (t) => {
+  const fixture = await cvTechnologyFixture({ sourceCv: malformedSkillsCv });
+  t.after(fixture.close);
+  const service = createVacancyService(fixture);
+  t.after(() => service.stop());
+  const catalog = await service['technology-catalog']();
+  const { review } = await service['technology-review']({
+    ...fixture.input,
+    revision: catalog.revision,
+  });
+  assert.equal(review.report.complete, false);
+  const { fingerprint, ...record } = review;
+  const earlier = await fingerprintTechnologyReview({
+    ...record,
+    report: { ...record.report, complete: true },
+  });
+  assert.notEqual(earlier.fingerprint, fingerprint);
+  const { review: restored } = await confirmedCvTechnologyReview({
+    review: earlier,
+  });
+  assert.deepEqual(restored, earlier);
+  await assert.rejects(
+    confirmedCvTechnologyReview({
+      review: await fingerprintTechnologyReview({
+        ...record,
+        report: { ...earlier.report, coverage: [] },
+      }),
+    }),
+    { code: 'jobs-technology-unconfirmed' }
+  );
+});
+
 test('whole names retain versions and qualifiers, expand language components and avoid AWS claims', async () => {
   const input = await inputReport();
   const names = technologyNormalizer(input.catalog);

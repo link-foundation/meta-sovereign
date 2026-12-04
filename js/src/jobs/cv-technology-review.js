@@ -96,6 +96,8 @@ const fieldTerms = (field, names) =>
       .filter((item) => item.candidates.length === 1)
       .map((item) => names.normalize(item.candidates[0])),
   ]);
+export const malformedCvTechnologyTerms = ({ normalized }) =>
+  normalized.filter(({ malformed }) => malformed);
 const proposedChange = (source, field, before, after, terms) => {
   if (after.length > 24000) {
     throw technologyFailure('limit');
@@ -280,6 +282,7 @@ export const buildCvTechnologyReview = ({
     coverage,
     complete:
       blockers.length === 0 &&
-      changes.every((item) => item.before === item.after),
+      changes.every((item) => item.before === item.after) &&
+      fields.every((field) => malformedCvTechnologyTerms(field).length === 0),
   };
 };

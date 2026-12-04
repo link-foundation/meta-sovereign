@@ -2,10 +2,15 @@ import { createVacancyService } from '../../js/src/jobs/service.js';
 import { startServer } from '../../js/src/server/index.js';
 import {
   completeCvTechnologyFixture,
+  cvTechnologyFixture,
+  malformedSkillsCv,
   recordCoverageFixtureSave,
 } from './cv-technology-fixture.mjs';
 
-const fixture = await completeCvTechnologyFixture();
+const malformed = process.argv.includes('--malformed');
+const fixture = malformed
+  ? await cvTechnologyFixture({ sourceCv: malformedSkillsCv })
+  : await completeCvTechnologyFixture();
 const { store, artifactRoot } = fixture;
 const service = createVacancyService({ store, artifactRoot });
 let server;
@@ -15,7 +20,9 @@ try {
     ...fixture.input,
     revision: catalog.revision,
   });
-  await recordCoverageFixtureSave(store, review);
+  if (!malformed) {
+    await recordCoverageFixtureSave(store, review);
+  }
   server = await startServer({
     localUi: true,
     port: 0,
