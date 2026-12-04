@@ -74,6 +74,9 @@ export const verifyCvWatchTransitions = async (
       assert.equal(counters.navigations, startingNavigations + 1);
       assert.equal(counters.saves, 0);
       await native('profile-layout-save-button').click();
+      await native('edit-experience-button-987').waitFor();
+      assert.equal(provider.url(), listUrl);
+      assert.equal(counters.navigations, startingNavigations + 2);
       await state('saved').waitFor();
       const created = await snapshots();
       assert.deepEqual(

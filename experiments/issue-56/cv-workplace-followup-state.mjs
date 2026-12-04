@@ -61,6 +61,12 @@ export const cvWorkplaceFollowupState = ({
         }
       );
     },
+    workplaces() {
+      return [...records].map(([id, { job: workplace }]) => ({
+        ...workplace,
+        id,
+      }));
+    },
     list() {
       return cvWorkplaceListHtml([...records.keys()]);
     },

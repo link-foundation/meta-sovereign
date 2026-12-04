@@ -110,7 +110,15 @@ export const cvWorkplacePrepareBrowserFixture = async (
       ...props(saved),
       ...record,
       ...(screen
-        ? { screen, list: { allowAdd: copyMode || addMode, ...options.list } }
+        ? {
+            screen,
+            list: {
+              allowAdd: copyMode || addMode,
+              workplaces:
+                screen === 'list' ? followup?.workplaces() : undefined,
+              ...options.list,
+            },
+          }
         : {}),
     };
     return `<!doctype html><html lang="en"><head><style>body{font:17px system-ui;margin:24px;max-width:850px}textarea{display:block;width:95%;height:300px;margin:16px 0}input,button{margin:6px;padding:10px}label{display:block}</style></head><body>${experienceMode ? '<nav data-qa="mainmenu_applicantProfilePage">Fixture profile</nav>' : ''}<div id="root">${renderToString(React.createElement(screen ? NativeCvWorkplaceList : NativeCvWorkplace, value))}</div><script>globalThis.fixtureProps=${JSON.stringify(value).replaceAll('<', '\\u003c')};globalThis.fixtureDelay=${options.delay ?? 100};globalThis.fixtureInputs=0;globalThis.fixtureSaves=0;globalThis.fixturePickerSaves=0;globalThis.fixtureCancels=0;</script><script src="/fixture.js"></script></body></html>`;

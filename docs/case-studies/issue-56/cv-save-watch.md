@@ -153,3 +153,25 @@ safe shared-record copy/detach, durable edit batches, bilingual provider writes,
 post-save technology coverage and all other unchecked issue requirements remain
 unfinished. The new watcher does not enable technology provider saves. PR57
 stays draft and unmerged.
+
+## Same-URL Add fixture after native list verification
+
+The [Chromium shard 7 log](https://github.com/link-foundation/meta-sovereign/actions/runs/47259475540/job/144797546118)
+for `41723740` times out at the Save assertion in
+`e2e-cv-watch-transitions.mjs` (job log lines 1094–1114). The reduced-effects
+replay with `CI_CV_WATCH_DEBUG=1` records three IDs from the visible list and
+five `jobs-cv-record` readback refusals. The fixture rendered two decorative
+rows alongside its only saved record. Its native Add form also sent the owner
+to the compact résumé overview after Save, where the complete ID list was
+unavailable.
+
+The complete native fixture list now renders the same saved records as the
+independent list response. The Save in the form opened through native Add
+reloads that exact list, with its résumé context and the newly saved record.
+The regression checks the extra native navigation, unchanged list URL and
+visible record 987 before verifying the snapshot. Run
+`RUN_BROWSER_E2E=1 E2E_REDUCED_EFFECTS=1 CI_CV_WATCH_DEBUG=1 node --import=./js/tests/helpers/e2e-reduced-effects.mjs experiments/issue-56/cv-watch-transition-browser.mjs`.
+Both local engines found one addition and zero removals. A later owner
+deselection with a stale résumé export still retained the last snapshot.
+WebKit also passed the adjacent fresh and stale copy-and-detach scenarios.
+These fixture results still require hosted reruns and authenticated parity.

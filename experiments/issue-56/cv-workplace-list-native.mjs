@@ -30,12 +30,13 @@ export const NativeCvWorkplaceList = ({
       fieldsMode: true,
       membershipMode: true,
       newWorkplace: true,
+      returnToList: true,
       shared: list.newShared,
       target: list.newTarget,
       captureSave,
     });
   }
-  const jobs = [
+  const jobs = list.workplaces ?? [
     {
       company: 'Current Company',
       position: 'Current Role',

@@ -26,6 +26,7 @@ export const NativeCvWorkplace = ({
   target = !newWorkplace,
   captureSave = false,
   discardConfirmation = false,
+  returnToList = false,
 }) => {
   const [targetChecked, setTargetChecked] = useState(target);
   const [description, setDescription] = useState(job.description);
@@ -44,7 +45,11 @@ export const NativeCvWorkplace = ({
       method: 'POST',
       body: captureSave ? JSON.stringify(readCvEditorDocument()) : description,
     });
-    globalThis.location.href = `/resume/${hash}`;
+    if (returnToList) {
+      globalThis.location.reload();
+    } else {
+      globalThis.location.href = `/resume/${hash}`;
+    }
   };
   const editor = el(
     'main',
