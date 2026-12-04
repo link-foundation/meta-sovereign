@@ -118,3 +118,54 @@ lines 1379–1404. Each is a separate failure.
 
 [Hosted failure excerpts and local verification](data/cv-workplace-browser-budget.tar.gz) ·
 [File hashes](data/cv-workplace-browser-budget.tar.sha256.json).
+
+## Keep the résumé proof visible during status polling
+
+The [hosted WebKit job](https://github.com/link-foundation/meta-sovereign/actions/runs/47373881436/job/145191647947)
+timed out waiting for the proof of the first confirmed résumé choice at lines
+1157–1179. In local WebKit 2370, the native form also decoded the synthetic
+Cyrillic title as Windows-1252 even though the fixture sent a UTF-8 header.
+Declaring UTF-8 inside that document restored the Cyrillic title. The focused
+scenario checks the actual native radio value and title before reading the
+owner's later choice.
+
+The local request trace then reproduced the proof timeout. The confirmed
+mutation returned a Russian export proof. A successful periodic status read
+returned the same application and revision without an action proof, replacing
+the proof before the scenario could observe it.
+
+The client now retains the already-validated proof across background reads of
+the same application, revision, review state and observed choice. A changed
+revision, an explicit action or a fresh client still requires current evidence.
+The proof remains in memory. Application delivery and the saved record are
+independent of this presentation.
+
+The controller regression fails before the fix and passes afterward. A
+production-bundle WebKit replay waits for a successful automatic status
+response after the choice. The parent loses the proof and the repaired client
+keeps it visible. The repaired run also preserves the two owner fields,
+recognizes the later native choice, refuses three unsafe targets, verifies
+four locale reloads and closes both browsers with zero application sends.
+
+[Before the fix](../../screenshots/issue-56-resume-proof-status/before.png) ·
+[After the fix](../../screenshots/issue-56-resume-proof-status/after.png) ·
+[Playwright at 390 CSS pixels](../../screenshots/issue-56-resume-proof-status/phone.png) ·
+[Log archive](data/resume-proof-background-status.tar.gz) ·
+[File hashes](data/resume-proof-background-status.tar.sha256.json).
+
+## Trace the other shard 9 failures
+
+The hosted batch confirmed the first delivery. Its native browser opened
+vacancy `456`, while the shared batch receipt on screen still showed `123`
+at the assertion deadline. The isolated Linux WebKit run completed both
+fixture deliveries, including one manual submission. It also checked both
+revisits, follow while a status request was pending and read-only recovery
+after reload. Failure diagnostics now record bounded batch status and
+mutation receipts for comparison with the native document.
+
+The first hosted VK sticker inspection returned an unsuccessful response.
+The isolated Linux WebKit scenario loaded 103 usable stickers and two
+greeting IDs, kept the saved collection choice and observed zero messages
+sent. The failure assertion now reports the operation, HTTP status and
+application code. The underlying hosted batch and VK failures still need
+verification.

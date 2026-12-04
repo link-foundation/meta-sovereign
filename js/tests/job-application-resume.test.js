@@ -5,8 +5,36 @@ import { join } from 'node:path';
 import { applicationResumeFixture } from '../../experiments/issue-56/application-resume-fixture.mjs';
 import { applicationIdentity } from '../../experiments/issue-56/application-run-fixture.mjs';
 import { applicationResult } from '../src/jobs/application-result.js';
+import { applicationSessionClient } from './helpers/application-session-client.mjs';
 
 const identity = applicationIdentity;
+
+test('a passive status read preserves proof for the same acknowledged resume choice', async (t) => {
+  const fixture = await applicationResumeFixture(t);
+  const { session } = applicationSessionClient(fixture);
+  await session.select(fixture.entered);
+  await session.action('Resume', { action: 'menu', confirm: true });
+  const selected = await session.action('Resume', {
+    action: 'choose',
+    confirm: true,
+    resume: 'english',
+  });
+  assert.equal(selected.resumeSelection.languageProof.language, 'ru');
+
+  const status = await session.recover({ background: true });
+  assert.equal(status.revision, selected.revision);
+  assert.deepEqual(
+    session.state.receipt.resumeSelection,
+    selected.resumeSelection
+  );
+  assert.equal(fixture.state.resumeWrites, 1);
+
+  await session.action('Read');
+  await session.recover({ background: true });
+  assert.notEqual(session.state.receipt.revision, selected.revision);
+  assert.equal(session.state.receipt.resumeSelection, undefined);
+  assert.equal(fixture.state.submitted, 0);
+});
 
 test(
   'explicit native resume choice uses checked exports without answers, letters or dispatch',

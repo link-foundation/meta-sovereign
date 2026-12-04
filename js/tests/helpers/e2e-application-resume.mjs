@@ -6,6 +6,8 @@ import { verifyResumeAdmission } from './application-resume-admission.mjs';
 import { verifyApplicationContextBrowser } from './application-context-browser.mjs';
 import { openFullFormReview } from './application-fullform-browser.mjs';
 import { verifyApplicationPreferenceBrowser } from './application-preference-browser.mjs';
+import { applicationBrowserResponses } from './application-browser-responses.mjs';
+import { verifyApplicationResumeStatus } from './application-resume-status.mjs';
 
 export const verifyNativeApplicationResume = async (
   browser,
@@ -14,6 +16,9 @@ export const verifyNativeApplicationResume = async (
   const fixture = await applicationResumeNativeFixture(browser);
   const controls = applicationPanelBrowser(fixture);
   const { panel, action, page } = controls;
+  const responses = applicationBrowserResponses(page, {
+    applicationStatus: true,
+  });
   const shot = controls.screenshot(screenshots, 'application-resume');
   try {
     await controls.select();
@@ -45,8 +50,8 @@ export const verifyNativeApplicationResume = async (
     await choice.waitFor();
     assert.equal(await choice.isDisabled(), true);
     await controls.confirm();
-    await choice.click();
-    await panel.locator('[data-application-resume-proof="ru"]').waitFor();
+    const proof = panel.locator('[data-application-resume-proof="ru"]');
+    await verifyApplicationResumeStatus(page, choice, proof, shot);
     assert.equal(
       await owned.locator('input[name="native-resume"]:checked').inputValue(),
       'english'
@@ -139,7 +144,16 @@ export const verifyNativeApplicationResume = async (
       entryClicks: fullForm ? 0 : 1,
       acknowledgedResumeHistory: true,
     };
+  } catch (error) {
+    await Promise.all([
+      responses
+        .stop()
+        .then((rows) => console.log('Résumé choice mutation receipts', rows)),
+      shot('failed').catch(() => {}),
+    ]);
+    throw error;
   } finally {
+    await responses.stop();
     await fixture.close();
   }
 };

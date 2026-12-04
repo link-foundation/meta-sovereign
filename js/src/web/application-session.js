@@ -18,6 +18,31 @@ const token = (input) => {
 };
 const equalTarget = (a, b) =>
   a?.url === b?.url && a?.browserSlot === b?.browserSlot;
+const resumeChoiceMatches = (receipt, selection) => {
+  const chooser = receipt.page?.resumeChooser;
+  return (
+    receipt.resumePreference?.hash === selection.hash &&
+    receipt.resumePreference.title === selection.title &&
+    chooser?.title === selection.title &&
+    !chooser.open &&
+    !chooser.disabled &&
+    !chooser.ambiguous
+  );
+};
+const acknowledgedResumeSelection = (receipt, previous) => {
+  const selection = previous?.resumeSelection;
+  if (
+    selection &&
+    receipt.active &&
+    receipt.state === previous.state &&
+    equalTarget(receipt, previous) &&
+    receipt.requestId === previous.requestId &&
+    receipt.revision === previous.revision &&
+    resumeChoiceMatches(receipt, selection)
+  ) {
+    return selection;
+  }
+};
 export const applicationOwnsBatchReview = (batch, receipt) =>
   batch?.batch?.active === true &&
   batch.application?.active === true &&
@@ -113,14 +138,23 @@ export class ApplicationSession {
       return this.recover();
     }
   }
-  accept(raw, input) {
+  accept(raw, input, { background = false } = {}) {
     const receipt = applicationResult(raw, input);
     const missing = receipt.mode === 'hh-application-missing';
+    // Keep an acknowledged choice visible during passive reads of its revision.
+    // The operation proof remains in memory and expires with the native review.
+    const selection = background
+      ? acknowledgedResumeSelection(receipt, this.state.receipt)
+      : undefined;
     if (!missing && receipt.state !== 'closed') {
       this.remember(receipt);
     }
     this.publish({
-      receipt: missing ? null : receipt,
+      receipt: missing
+        ? null
+        : selection && !receipt.resumeSelection
+          ? { ...receipt, resumeSelection: selection }
+          : receipt,
       known: true,
       missing,
       error: null,
@@ -146,7 +180,7 @@ export class ApplicationSession {
     try {
       const raw = await this.api.vacancyApplicationStatus(input);
       if (sequence === this.sequence) {
-        return this.accept(raw, input);
+        return this.accept(raw, input, { background });
       }
     } catch (error) {
       if (sequence === this.sequence) {

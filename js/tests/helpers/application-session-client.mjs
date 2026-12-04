@@ -33,6 +33,7 @@ export const applicationSessionClient = (
       'read',
       'advance',
       'prefill',
+      'resume',
       'mode',
       'close',
       'backup',

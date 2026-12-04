@@ -2520,3 +2520,10 @@ next hosted occurrence. See [the investigation](ci-webkit-application-vacancy.md
 - [x] Preserve the exact macOS runner failure and compare the isolated Linux WebKit result.
 - [x] Add bounded input diagnostics before and after the fill and at failure. [Investigation](deferred-questions.md#trace-the-webkit-save-control-after-question-entry)
 - [ ] Observe the next macOS failure or successful run and resolve the remaining HH05 acceptance checks.
+
+### Preserve verified résumé choice proof during polling (HH06, HH08)
+
+- [x] Reproduce the WebKit proof timeout and trace the successful mutation and background read of the same revision.
+- [x] Match the acknowledged application and observed choice before retaining proof in the client.
+- [x] Verify that the proof survives polling and that a newer revision clears it. [Evidence](application-browser-budgets.md#keep-the-résumé-proof-visible-during-status-polling)
+- [ ] Confirm the correction in the hosted WebKit job and complete authenticated HeadHunter verification.

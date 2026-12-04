@@ -18,7 +18,7 @@ export const applicationNativeHtml = ({
   instantApplication = false,
   alreadyDelivered = false,
   separateLetterOffer = true,
-} = {}) => `<!doctype html><html><body>
+} = {}) => `<!doctype html><html><head><meta charset="utf-8"></head><body>
     ${signedIn ? '<a data-qa="mainmenu_applicantProfilePage" href="/applicant/resumes">Application fixture account</a>' : ''}
     <h1 data-qa="vacancy-title">${html(vacancy.title)}</h1>
     ${salary === undefined ? '' : `<span data-qa="vacancy-salary">${html(salary)}</span>`}

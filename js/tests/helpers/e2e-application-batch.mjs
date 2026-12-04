@@ -15,7 +15,7 @@ export const verifyNativeApplicationBatch = async (
   });
   const controls = applicationPanelBrowser(fixture);
   const { page, panel, action } = controls;
-  const responses = applicationBrowserResponses(page);
+  const responses = applicationBrowserResponses(page, { batchStatus: true });
   // A batch crosses several documents, each with commander URL stabilization.
   // Bound those transitions separately from individual UI interactions.
   const { batch, field, button, phase } = controls.batch();
@@ -115,7 +115,10 @@ export const verifyNativeApplicationBatch = async (
       resourcesClosed: true,
     };
   } catch (error) {
-    console.log('Application mutation receipts', await responses.stop());
+    console.log(
+      'Application mutation and batch status receipts',
+      await responses.stop()
+    );
     await shot('failed').catch(() => {});
     console.log(
       'Application panel at refusal',

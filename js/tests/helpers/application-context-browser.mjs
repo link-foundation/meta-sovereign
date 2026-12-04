@@ -44,6 +44,23 @@ export const verifyApplicationContextBrowser = async (
   await owned
     .locator('[role="option"][data-qa="magritte-select-option-russian-old"]')
     .click();
+  const nativeChoice = await owned.evaluate(() => ({
+    checked: document.querySelector('input[name="native-resume"]:checked')
+      ?.value,
+    title: document.querySelector('button [data-qa="resume-title"]')
+      ?.textContent,
+    menuOpen: !document.querySelector('[data-qa="magritte-select-option-list"]')
+      .hidden,
+    menus: globalThis.resumeMenus,
+    choices: globalThis.resumeChoices,
+  }));
+  assert.deepEqual(nativeChoice, {
+    checked: 'russian-old',
+    title: 'Старое резюме',
+    menuOpen: false,
+    menus: 2,
+    choices: 2,
+  });
   await action('read').click();
   await panel
     .locator('[data-application-resume-title]')

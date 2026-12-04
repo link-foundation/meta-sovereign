@@ -14,8 +14,13 @@ const catalogControls = (page, panel) => ({
       response.url().endsWith(`/api/vk/stickers/${name}`)
     );
     await panel.locator(`[data-sticker-action=${name}]`).click();
-    const answer = await decoded(await waiting);
-    assert.equal(answer.ok, true);
+    const response = await waiting;
+    const answer = await decoded(response);
+    assert.equal(
+      answer.ok,
+      true,
+      `Sticker ${name} returned HTTP ${response.status()} (${answer.code ?? 'unknown'}).`
+    );
     await panel
       .and(page.locator('[aria-busy="false"]'))
       .waitFor({ state: 'attached' });

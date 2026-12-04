@@ -9,8 +9,11 @@ import {
 } from '../../experiments/issue-56/application-fixture.mjs';
 import { gate } from '../../experiments/issue-56/vacancy-fixture.mjs';
 
-const response = (value, { method = 'POST', body } = {}) => ({
-  url: () => 'http://127.0.0.1/api/vacancies/application-continue',
+const response = (
+  value,
+  { method = 'POST', path = 'continue', body } = {}
+) => ({
+  url: () => `http://127.0.0.1/api/vacancies/application-${path}`,
   request: () => ({
     method: () => method,
     headers: () => ({ 'content-type': LINO_TEXT }),
@@ -54,6 +57,33 @@ test(
     assert.equal(page.listenerCount('response'), 0);
   }
 );
+
+test('batch diagnostics record transitions from explicitly enabled status reads', async () => {
+  const page = new EventEmitter();
+  const trace = applicationBrowserResponses(page, { batchStatus: true });
+  const batch = {
+    active: true,
+    phase: 'review',
+    currentUrl: 'https://hh.ru/vacancy/456',
+    delivered: 1,
+  };
+  page.emit(
+    'response',
+    response(
+      {
+        ok: true,
+        batch: { ...batch, private: 'owner note' },
+        application: { state: 'review', draft: 'private draft' },
+      },
+      { method: 'GET', path: 'batch-status' }
+    )
+  );
+  const [row] = await trace.stop();
+  assert.equal(row.operation, 'application-batch-status');
+  assert.deepEqual(row.batch, batch);
+  assert.equal(row.applicationState, 'review');
+  assert.equal(JSON.stringify(row).includes('private'), false);
+});
 
 test(
   'failure diagnostics drain held reads, bound retained rows and detach on Stop',
