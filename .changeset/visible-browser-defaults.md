@@ -1402,3 +1402,7 @@ review until the owner chooses a destination (issue #56, QA02, QA04, QA06).
 Keep the native WhatsApp Cloud message ID and show API acceptance, delivery,
 read status and failures from matching signed events in Chat and the CLI
 (issue #56, QA02, QA06).
+
+Retry persistently blank HeadHunter results during an explicitly started
+discovery. Increase the wait between guarded reloads, retain the original
+search filters and honor Stop and the review's expiry (issue #56, HH02).

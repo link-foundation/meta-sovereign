@@ -27,15 +27,17 @@ export const readHydratedDocument = async (
     signal,
     check = () => signal?.throwIfAborted(),
     trace,
+    waitBudget = () => 20000,
     now = () => globalThis.performance.now(),
     wait = (ms) => delay(ms, undefined, { signal }),
   }
 ) => {
-  const deadline = now() + 20000;
+  const began = now();
+  const remaining = () => began + waitBudget() - now();
   let reads = 0;
   let waiting = false;
   const checkDeadline = () => {
-    if (waiting && now() >= deadline) {
+    if (waiting && remaining() <= 0) {
       trace({ event: `${event}-expired`, reads });
       throw timeout();
     }
@@ -57,9 +59,8 @@ export const readHydratedDocument = async (
       waiting = true;
       trace({ event: `${event}-started` });
     }
-    const remaining = deadline - now();
     checkDeadline();
-    await wait(Math.min(250, remaining));
+    await wait(Math.min(250, remaining()));
   }
 };
 

@@ -53,6 +53,6 @@ The [source and run archive](data/vacancy-search-blank-recovery.tar.gz) and
 published regression, successful browser receipts, focused checks and rendered
 screenshots.
 
-The original unbounded session can increase the delay for subsequent reloads.
-This reader uses one retry within its owned deadline. The reference's
-longer-running retry behavior and authenticated HH02 acceptance remain open.
+Foreground search uses one retry within its owned deadline. Explicit discovery
+now uses [increasing blank-page waits](vacancy-search-adaptive-backoff.md)
+within its acknowledged duration. Authenticated HH02 acceptance remains open.

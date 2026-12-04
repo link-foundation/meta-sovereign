@@ -118,6 +118,9 @@ const searchLoading = (value, url) =>
   value.empty === false &&
   value.next === null;
 
+const SEARCH_WAIT_MS = 20_000;
+const MAX_BLANK_WAIT_MS = 600_000;
+
 const trace = (value) => {
   if (process.env.MS_JOBS_DISCOVERY_DEBUG === '1') {
     console.error(value);
@@ -156,35 +159,41 @@ const reloadBlankSearch = async ({ page, commander }, blank, check) => {
   return undefined;
 };
 
-const readLoadedSearch = async (session, url, signal, check) => {
+const readSearchPhase = async (
+  session,
+  url,
+  { signal, check, timing, delay }
+) => {
   let blank;
   const expired = jobsFailure(
     'search-unavailable',
     'The requested vacancy results did not finish loading.'
   );
-  const read = () =>
-    readHydratedDocument(session, readVacancySearchDocument, {
-      loading: (value) => {
-        if (blank === undefined) {
-          blank = Number.isFinite(value?.blankDocument) ? value : null;
-        }
-        if (
-          blank &&
-          (blank.blankDocument !== value?.blankDocument ||
-            blank.url !== value?.url)
-        ) {
-          blank = null;
-        }
-        return searchLoading(value, url);
-      },
-      timeout: () => expired,
-      event: 'vacancy-search-wait',
-      signal,
-      check,
-      trace,
-    });
   try {
-    return await read();
+    return {
+      result: await readHydratedDocument(session, readVacancySearchDocument, {
+        ...timing,
+        loading: (value) => {
+          if (blank === undefined) {
+            blank = Number.isFinite(value?.blankDocument) ? value : null;
+          }
+          if (
+            blank &&
+            (blank.blankDocument !== value?.blankDocument ||
+              blank.url !== value?.url)
+          ) {
+            blank = null;
+          }
+          return searchLoading(value, url);
+        },
+        timeout: () => expired,
+        event: 'vacancy-search-wait',
+        signal,
+        check,
+        trace,
+        waitBudget: () => (blank ? delay : SEARCH_WAIT_MS),
+      }),
+    };
   } catch (error) {
     if (
       error !== expired ||
@@ -194,14 +203,37 @@ const readLoadedSearch = async (session, url, signal, check) => {
     ) {
       throw error;
     }
+    return { blank, expired };
   }
-  const result = await reloadBlankSearch(session, blank, check);
-  return result ?? read();
+};
+
+const readLoadedSearch = async (session, url, { adaptive, ...options }) => {
+  let delay = SEARCH_WAIT_MS;
+  for (let reloads = 0; ; reloads++) {
+    const observed = await readSearchPhase(session, url, { ...options, delay });
+    if (!observed.blank) {
+      return observed.result;
+    }
+    if (!adaptive && reloads > 0) {
+      throw observed.expired;
+    }
+    const result = await reloadBlankSearch(
+      session,
+      observed.blank,
+      options.check
+    );
+    if (result !== undefined) {
+      return result;
+    }
+    if (adaptive) {
+      delay = Math.min(delay * 2, MAX_BLANK_WAIT_MS);
+    }
+  }
 };
 
 export const createVacancySearchReader =
-  ({ store, openSession }) =>
-  (url, { signal, browserSlot, headless }) =>
+  ({ store, openSession, searchTiming }) =>
+  (url, { signal, browserSlot, headless, discoveryBudgetMs }) =>
     readAssignmentPage({
       store,
       openSession,
@@ -212,8 +244,14 @@ export const createVacancySearchReader =
       useCase: 'jobs',
       browserOptions: headless === undefined ? {} : { headless },
       kind: 'vacancy-search',
+      deadlineMs: discoveryBudgetMs,
       read: readVacancySearchDocument,
       execute: (session, check) =>
-        readLoadedSearch(session, url, signal, check),
+        readLoadedSearch(session, url, {
+          adaptive: discoveryBudgetMs !== undefined,
+          signal,
+          check,
+          timing: searchTiming,
+        }),
       validate: (value) => validateVacancySearch(value, url),
     });

@@ -922,3 +922,5 @@ Optional persistent collection with full current-run context: [collection eviden
 - [Delayed recruiter panel](application-recruiter-panel-delay.md) verifies the bounded search wait, native owner Send and background recovery of the followed receipt in CV Sync.
 - [Recruiter panel vacancy binding](application-recruiter-panel-binding.md) verifies the chat header against the delivered vacancy and keeps ambiguous panels available for owner review.
 - [Replies in the recruiter panel](application-recruiter-panel-learning.md) verifies the pending and delivered Chat rows and an evidence-linked answer proposal after delivery.
+
+- [Adaptive HeadHunter search recovery](vacancy-search-adaptive-backoff.md) verifies increasing guarded reload waits inside the discovery deadline. It records progress only after confirming the original search. Authenticated HH02, HH03 and HH05 verification remains open.

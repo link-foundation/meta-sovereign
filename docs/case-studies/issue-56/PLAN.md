@@ -2254,3 +2254,10 @@ Native profile persistence follow-up:
 - [x] Keep the native message ID and API acceptance, bind signed statuses to the exact phone and recipient, and preserve newer confirmed states through duplicate or out-of-order receipts.
 - [x] Verify shared Chat, Connections, CLI and both Lino encodings with one mock provider request. [Reproduction and evidence](whatsapp-delivery-receipts.md).
 - [ ] Verify exact hosted workflows and live authenticated delivery, and complete the remaining provider history and question cases.
+
+### Adaptive vacancy discovery recovery (HH02, HH03 and HH05)
+
+- [x] Reproduce the published refusal after two identical blank search responses. Compare the pinned HeadHunter backoff.
+- [x] Allow adaptive reloads only while the same exact discovery search remains continuously blank. Preserve acknowledged expiry, Stop, report bounds, and the foreground Search entry point.
+- [x] Verify focused runtime checks, the Chromium and WebKit discovery receipt, and an independent Playwright MCP browser. [Reproduction and evidence](vacancy-search-adaptive-backoff.md).
+- [ ] Verify exact hosted workflows and authenticated HeadHunter parity.

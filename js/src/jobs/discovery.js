@@ -260,7 +260,14 @@ class VacancyDiscovery {
         entries: record.entries.length,
       });
       const result = confirmedVacancySearch(
-        await this.readSearch(hhSearchUrl(search), { ...options, signal }),
+        await this.readSearch(hhSearchUrl(search), {
+          ...options,
+          signal,
+          discoveryBudgetMs: Math.max(
+            1,
+            Date.parse(record.expiresAt) - this.now()
+          ),
+        }),
         search
       );
       this.check(owned, signal);

@@ -79,6 +79,16 @@ const releaseSearchHydration = (commander, page, record) => {
     return result;
   };
 };
+const traceBlankSearch = (commander) => {
+  const evaluate = commander.evaluate.bind(commander);
+  commander.evaluate = async (input) => {
+    const result = await evaluate(input);
+    if (result?.cards?.length) {
+      console.log('[blank-search-fixture]', JSON.stringify(result));
+    }
+    return result;
+  };
+};
 const descriptionHtml = (mode) => {
   const data = vacancySnapshotFixture();
   const selectors = {
@@ -105,6 +115,9 @@ const searchFixtureBody = (html, mode, navigationCount) => {
   if (mode === 'hydrating-search') {
     return `<template id="pending-search">${html}</template>`;
   }
+  if (mode === 'backoff-search' && navigationCount < 3) {
+    return '';
+  }
   return mode === 'blank-search' && navigationCount === 1 ? '' : html;
 };
 
@@ -113,7 +126,8 @@ const routeVacancyFixture = async (
   mode,
   exports,
   record,
-  searchMode
+  searchMode,
+  searchTiming
 ) => {
   const url = new URL(route.request().url());
   const exported = await exports?.route(route, mode);
@@ -134,6 +148,9 @@ const routeVacancyFixture = async (
   const search = url.pathname === '/search/vacancy';
   if (search && route.request().isNavigationRequest()) {
     (record.searchRequests ??= []).push(url.href);
+    if (searchTiming) {
+      (record.searchAt ??= []).push(searchTiming.now());
+    }
   }
   const body = search
     ? searchFixtureBody(html, searchMode, record.searchRequests?.length)
@@ -148,7 +165,13 @@ const routeVacancyFixture = async (
 /** Real DOM and commander navigation; provider traffic stays inside owned routes. */
 export const vacancyBrowserFixture = async (
   browser,
-  { exports, store = createMemoryStore(), cv } = {}
+  {
+    exports,
+    store = createMemoryStore(),
+    cv,
+    searchTiming,
+    searchReader = createVacancySearchReader,
+  } = {}
 ) => {
   const navigationDelayMs = fixtureNavigationDelay();
   const records = [];
@@ -174,7 +197,14 @@ export const vacancyBrowserFixture = async (
     const page = await context.newPage();
     traceFocus(page, record);
     await context.route('**/*', (route) =>
-      routeVacancyFixture(route, mode, exports, record, searchMode)
+      routeVacancyFixture(
+        route,
+        mode,
+        exports,
+        record,
+        searchMode,
+        searchTiming
+      )
     );
     const commander = makeBrowserCommander({
       page,
@@ -190,14 +220,7 @@ export const vacancyBrowserFixture = async (
       searchMode === 'blank-search' &&
       process.env.VACANCY_FIXTURE_DEBUG === '1'
     ) {
-      const evaluate = commander.evaluate.bind(commander);
-      commander.evaluate = async (input) => {
-        const result = await evaluate(input);
-        if (result?.cards?.length) {
-          console.log('[blank-search-fixture]', JSON.stringify(result));
-        }
-        return result;
-      };
+      traceBlankSearch(commander);
     }
     return {
       page,
@@ -214,7 +237,7 @@ export const vacancyBrowserFixture = async (
       },
     };
   };
-  const readSearch = createVacancySearchReader({ store, openSession });
+  const readSearch = searchReader({ store, openSession, searchTiming });
   const readResumes = createResumeListReader({ store, openSession });
   const server = await startServer({
     localUi: true,
