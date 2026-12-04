@@ -8,6 +8,7 @@ import {
 import { createMemoryStore } from '../src/storage/index.js';
 import { createAutomationRunner } from '../src/automation/runner.js';
 import { NO_NOTICE_REPLY } from '../src/automation/question-notices.js';
+import { createDefaultSender } from '../src/sources/browser-sender.js';
 
 const contexts = [
   {
@@ -309,7 +310,7 @@ test('context and saved action edits during typing invalidate delivery before an
   }
 });
 
-test('a saved answer revoked during outbox reservation cannot reach the provider', async () => {
+const savedAnswerFixture = async () => {
   const store = createMemoryStore();
   const automation = configured();
   for (const link of [
@@ -321,6 +322,11 @@ test('a saved answer revoked during outbox reservation cannot reach the provider
   ]) {
     await store.put(link);
   }
+  return { store, automation };
+};
+
+test('a saved answer revoked during outbox reservation cannot reach the provider', async () => {
+  const { store, automation } = await savedAnswerFixture();
   let flushed = false;
   store.flush = async () => {
     const reservations = await store.query(
@@ -346,6 +352,36 @@ test('a saved answer revoked during outbox reservation cannot reach the provider
   assert.equal(plan.drafts[0]?.text, '$6000 in USD');
   const outcome = await runner.deliverDraft(automation, plan.drafts[0]);
   assert.equal(flushed, true);
+  assert.equal(outcome.status, 'failed');
+  assert.equal(outcome.code, 'answer-review-required');
+  assert.equal(outcome.outbox?.status, 'failed');
+  assert.equal(sends, 0);
+});
+
+test('a saved answer revoked during provider preparation cannot reach its mutation', async () => {
+  const { store, automation } = await savedAnswerFixture();
+  let sends = 0;
+  const send = createDefaultSender({
+    store,
+    browser: false,
+    getSource: () => ({
+      live: {
+        post: async (_content, { beforeIssue }) => {
+          // HeadHunter reads the chat and its write permission before this guard.
+          await store.delete(rule.id);
+          await beforeIssue();
+          sends++;
+          return { ok: true, messageId: 'native-result' };
+        },
+      },
+    }),
+  });
+  const runner = createAutomationRunner({ store, self: ['me'], send });
+  const plan = await runner.plan(automation, {
+    targets: [{ source: 'hh', chat: '1' }],
+  });
+  assert.equal(plan.drafts[0]?.text, '$6000 in USD');
+  const outcome = await runner.deliverDraft(automation, plan.drafts[0]);
   assert.equal(outcome.status, 'failed');
   assert.equal(outcome.code, 'answer-review-required');
   assert.equal(outcome.outbox?.status, 'failed');

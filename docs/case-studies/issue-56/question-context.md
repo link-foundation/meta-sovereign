@@ -41,3 +41,20 @@ Before this step, the [existing answer controls](../../screenshots/issue-56-ques
 ![Context choices and profile fields on a 390-pixel viewport](../../screenshots/issue-56-question-context-mobile.png)
 
 This does not yet interpret salary tax/periods, replace stale learned numeric salary text, select salary ranges, infer arbitrary negation or recognize unconfigured currency words. Those require the next typed salary/intent work; the configured literal resolver must not be described as a complete salary engine.
+
+## Revalidate the answer through durable admission and provider preparation
+
+The runner rechecks question context before reserving delivery. A saved answer
+rule can also be revoked while the outbox reservation flushes or while the
+sender prepares the provider request. Replaying those two windows against the
+previous implementations delivered the revoked answer.
+
+The runner now rechecks the draft after durable admission and carries the same
+validation into the sender's existing dispatch guards. A stale answer settles
+its reservation with `answer-review-required`. The provider write stays
+unissued. Provider-specific receipt and partial-send handling still decides the
+outcome if an effect was already issued.
+
+Both regressions in `js/tests/question-context.test.js` failed with a sent
+outcome before their fixes. Both pass with the focused context, outbox,
+shared-profile, consent-admission and browser-sender checks (69 tests).

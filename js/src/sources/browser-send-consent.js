@@ -3,7 +3,11 @@ import { requireDeliveryOwner } from '../automation/delivery-owner.js';
 import { isHhWebTarget } from './hh-web-ui.js';
 
 /** Bind the original target and ephemeral owner across dispatch waits. */
-export const createBrowserSendConsent = (store, draft, { signal } = {}) => {
+export const createBrowserSendConsent = (
+  store,
+  draft,
+  { signal, validateDraft } = {}
+) => {
   const identity = {
     source: draft.source,
     chat:
@@ -14,6 +18,7 @@ export const createBrowserSendConsent = (store, draft, { signal } = {}) => {
   };
   return async () => {
     requireDeliveryOwner(signal);
+    await validateDraft?.();
     await requireSendConsent(store, identity);
     requireDeliveryOwner(signal);
   };

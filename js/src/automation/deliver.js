@@ -43,6 +43,16 @@ const outcomeFailure = (outcome) =>
         ...(outcome.retryAfter ? { retryAfter: outcome.retryAfter } : {}),
       };
 
+const requireValidDraft = (valid) => {
+  if (!valid.ok) {
+    throw Object.assign(new Error(valid.error), {
+      code: valid.code,
+      fallback: false,
+      definitive: true,
+    });
+  }
+};
+
 const automaticQuota = (automation, reviewed) =>
   reviewed
     ? null
@@ -171,20 +181,17 @@ export const createDelivery = ({
           self,
           { acknowledged }
         );
-        const valid = reply.ok
-          ? await checkAnswer(automation, outgoing, reviewed)
-          : reply;
-        if (!valid.ok) {
-          throw Object.assign(new Error(valid.error), {
-            code: valid.code,
-            fallback: false,
-            definitive: true,
-          });
-        }
+        requireValidDraft(reply);
+        const validateAnswer = async () =>
+          requireValidDraft(await checkAnswer(automation, outgoing, reviewed));
+        await validateAnswer();
         // Admission and sender preparation may wait. Carry ownership through
         // the final dispatch guard, then retain any issued provider result.
         requireDeliveryOwner(signal);
-        return send(outgoing, { signal });
+        return send(outgoing, {
+          signal,
+          ...(outgoing.answer && { validateDraft: validateAnswer }),
+        });
       },
       clock,
       log,
