@@ -445,10 +445,18 @@ test('workplace Save verification admits a reviewed update in the foreground CLI
     );
     assert.ok(receipts.every((receipt) => !receipt.providerSaved));
     assert.equal(f.calls.attached, 1);
+    const separate = cvPrepareOptions({
+      ...preparation(plan),
+      observeSave: true,
+      openEditor: true,
+    });
+    assert.equal(separate.editorBrowserSlot, 'cv-aliases');
+    assert.equal(separate.recordId, plan.recordId);
     for (const options of [
       { operation: 'add', recordId: undefined },
       { observeExisting: true, observeSave: false },
-      { openEditor: true },
+      { openEditor: true, observeSave: false },
+      { openEditor: true, editorBrowserSlot: 'jobs' },
     ]) {
       assert.throws(() =>
         cvPrepareOptions({
