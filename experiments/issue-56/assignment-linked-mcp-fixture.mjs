@@ -112,6 +112,7 @@ try {
     'docx',
     'image',
     'photo',
+    'webp',
     'scan',
   ].find(
     (format) =>

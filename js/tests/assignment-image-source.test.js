@@ -24,6 +24,7 @@ import {
   assignmentImageText,
   readAssignmentImageFixture,
   readAssignmentPhotoFixture,
+  readAssignmentWebpFixture,
 } from '../../experiments/issue-56/assignment-image-fixture.mjs';
 import { assignmentScanFixture } from '../../experiments/issue-56/assignment-pdf-fixture.mjs';
 
@@ -89,6 +90,61 @@ test('JPEG review rejects truncated, oversized and multi-picture captures', asyn
     new Uint8Array(512 * 1024 + 1),
   ]) {
     await assert.rejects(inspectAssignmentImage(invalid, 'image/jpeg'), {
+      code: 'assignment-source-unreadable',
+    });
+  }
+});
+
+const webp = await readAssignmentWebpFixture();
+const extendedWebp = (frame, flags = 0, width = 420, height = 190) => {
+  const header = Buffer.alloc(18);
+  header.write('VP8X');
+  header.writeUInt32LE(10, 4);
+  header[8] = flags;
+  header.writeUIntLE(width - 1, 12, 3);
+  header.writeUIntLE(height - 1, 15, 3);
+  const result = Buffer.concat([webp.subarray(0, 12), header, frame]);
+  result.writeUInt32LE(result.length - 8, 4);
+  return result;
+};
+
+test('capture validates and hashes both WebP bitstreams and the still canvas', async () => {
+  for (const bytes of [
+    webp,
+    await readAssignmentWebpFixture(true),
+    extendedWebp(webp.subarray(12)),
+  ]) {
+    const image = await inspectAssignmentImage(bytes, 'image/webp');
+    assert.deepEqual(image, {
+      type: 'image/webp',
+      sha256: createHash('sha256').update(bytes).digest('hex'),
+      width: 420,
+      height: 190,
+    });
+    const preview = bytes.toString('base64');
+    assert.equal(await assignmentImagePreview(preview, image), preview);
+  }
+});
+
+test('WebP capture refuses animation, inconsistent dimensions and malformed containers', async () => {
+  const frame = webp.subarray(12);
+  const duplicate = extendedWebp(Buffer.concat([frame, frame]));
+  const badVersion = Buffer.from(webp);
+  badVersion[24] |= 0x20;
+  const extraChunk = Buffer.concat([frame, Buffer.from('ANIM\x02\0\0\0\0\0')]);
+  for (const bytes of [
+    extendedWebp(frame, 0x02),
+    extendedWebp(extraChunk),
+    extendedWebp(frame, 0, 419),
+    extendedWebp(frame, 0, 4097, 4097),
+    badVersion,
+    duplicate,
+    webp.subarray(0, -2),
+    Buffer.concat([webp, Buffer.alloc(2)]),
+    new Uint8Array(512 * 1024 + 1),
+    png,
+  ]) {
+    await assert.rejects(inspectAssignmentImage(bytes, 'image/webp'), {
       code: 'assignment-source-unreadable',
     });
   }
@@ -306,6 +362,16 @@ const verifyTranscriptionProtocols = (format, imageCapture) =>
   );
 
 verifyTranscriptionProtocols('image', capture);
+verifyTranscriptionProtocols('WebP', {
+  ...capture,
+  url: 'https://instructions.example.test/instructions.webp',
+  image: {
+    ...capture.image,
+    type: 'image/webp',
+    sha256: createHash('sha256').update(webp).digest('hex'),
+  },
+  preview: webp.toString('base64'),
+});
 verifyTranscriptionProtocols('PDF scan', {
   ...capture,
   url: 'https://instructions.example.test/instructions.pdf',

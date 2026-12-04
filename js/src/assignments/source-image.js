@@ -6,13 +6,16 @@ import {
 } from './validation.js';
 import { MAX_ADDITIONAL_ASSIGNMENT_SOURCES } from './source-links.js';
 import { jpegDimensions } from './source-image-jpeg.js';
+import { webpDimensions } from './source-image-webp.js';
 
 const PNG_IMAGE_TYPE = 'image/png';
 export const JPEG_IMAGE_TYPE = 'image/jpeg';
+export const WEBP_IMAGE_TYPE = 'image/webp';
 const ASSIGNMENT_IMAGE_LIMIT = 512 * 1024;
 export const ASSIGNMENT_IMAGE_LIMITS = {
   [PNG_IMAGE_TYPE]: ASSIGNMENT_IMAGE_LIMIT,
   [JPEG_IMAGE_TYPE]: ASSIGNMENT_IMAGE_LIMIT,
+  [WEBP_IMAGE_TYPE]: ASSIGNMENT_IMAGE_LIMIT,
 };
 export const isAssignmentImageType = (type) =>
   Object.hasOwn(ASSIGNMENT_IMAGE_LIMITS, type);
@@ -101,6 +104,7 @@ const pngDimensions = (bytes) => {
 const dimensionsByType = {
   [PNG_IMAGE_TYPE]: pngDimensions,
   [JPEG_IMAGE_TYPE]: jpegDimensions,
+  [WEBP_IMAGE_TYPE]: webpDimensions,
 };
 
 export const inspectAssignmentImage = async (bytes, type = PNG_IMAGE_TYPE) => {

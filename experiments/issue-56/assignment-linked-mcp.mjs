@@ -4,10 +4,16 @@ async (page) => {
   const format = location.searchParams.get('source');
   const prefix = format ? `${format}-` : '';
   const url = new URL(`/${prefix}source-redirect`, form).href;
-  const image = ['image', 'photo', 'scan'].includes(format);
+  const imageTypes = {
+    image: 'image/png',
+    photo: 'image/jpeg',
+    webp: 'image/webp',
+    scan: 'image/png',
+  };
+  const imageType = imageTypes[format];
+  const image = Boolean(imageType);
   const extension =
-    { image: '.png', photo: '.jpg', scan: '.pdf' }[format] ?? '';
-  const imageType = format === 'photo' ? 'image/jpeg' : 'image/png';
+    { image: '.png', photo: '.jpg', webp: '.webp', scan: '.pdf' }[format] ?? '';
   const finalUrl = new URL(`/${prefix}instructions${extension}`, form).href;
   const requests = [];
   const errors = [];

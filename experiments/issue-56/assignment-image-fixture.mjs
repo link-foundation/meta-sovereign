@@ -14,3 +14,12 @@ export const readAssignmentImageFixture = () =>
   readFile(assignmentImageFixture);
 export const readAssignmentPhotoFixture = () =>
   readFile(assignmentPhotoFixture);
+export const readAssignmentWebpFixture = (lossy = false) =>
+  readFile(
+    new URL(
+      lossy
+        ? './assignment-image-fixture-lossy.webp'
+        : './assignment-image-fixture.webp',
+      import.meta.url
+    )
+  );

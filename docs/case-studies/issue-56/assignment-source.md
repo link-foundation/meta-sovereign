@@ -150,6 +150,24 @@ RUN_BROWSER_E2E=1 FORMS_ASSIGNMENT_PHOTO_ONLY=1 E2E_BROWSER=chromium node js/tes
 
 [Tests and source snapshot](data/assignment-photo-review.tar.gz) · [File hashes](data/assignment-photo-review.tar.sha256.json)
 
+### Review a linked WebP
+
+At `86f24309`, select the instruction link in the linked-WebP fixture and request a draft. The cookie-protected file redirects successfully, then Forms refuses it as unreadable. The focused reader regression also fails when the fixture supplies the same bytes through CLI and Lino.
+
+Select **Inspect instruction links** to load the captured image and transcribe the instructions. The reader accepts a single lossy or lossless frame in a bounded RIFF container and compares the frame dimensions with the extended canvas when present. Animated, duplicated, truncated, oversized and mislabeled input refuses before review. Forms waits for the image to decode before enabling transcription. The private draft retains the exact capture hash, requested URL, final URL and owner text. Replacing the WebP at the same address invalidates the transcription. [WebP container format](https://www.rfc-editor.org/rfc/rfc9649.html) · [VP8 frame header](https://www.rfc-editor.org/rfc/rfc6386.html#section-9)
+
+```sh
+RUN_BROWSER_E2E=1 FORMS_ASSIGNMENT_WEBP_ONLY=1 E2E_BROWSER=chromium node js/tests/e2e-forms-reader-browser.mjs
+```
+
+![Before, the linked WebP produces an unreadable-instructions refusal](../../screenshots/issue-56-assignment-webp-before.png)
+
+![The captured WebP and its transcription field](../../screenshots/issue-56-assignment-webp-review.png)
+
+![After, the private draft lists the reviewed WebP](../../screenshots/issue-56-assignment-webp-after.png)
+
+Node, Deno and Bun each pass 39 focused cases, including CLI transcription and restoration through both Lino encodings. Chromium and WebKit pass the linked JPEG, scanned PDF and WebP group. Each WebP run records two refusals, one model call, four closed source reads and zero submissions. Independent Playwright MCP verifies the exact resolved link and disabled draft control at 390 pixels, with no overflow or page exceptions. Its console reports two missing favicons and one bundle cache-write error during navigation. The fixture closes both source sessions and records one model call and zero external writes. QA24 still requires authenticated provider acceptance, additional image and scan coverage, recognition and native notification verification. [Regression](../../../js/tests/assignment-image-source.test.js) · [Evidence archive](data/assignment-webp-review.tar.gz) · [File hashes](data/assignment-webp-review.tar.sha256.json)
+
 ### Review a linked single-page PDF scan
 
 At `cf61447b`, select the instruction link in the linked-scan fixture and request a draft. The cookie-protected PDF redirects successfully and Forms reports that the instructions could not be read. The focused reader regression reproduces the refusal. The bounded PDF.js probe shows zero text items and one RGB image that covers the complete 420 × 190 page.

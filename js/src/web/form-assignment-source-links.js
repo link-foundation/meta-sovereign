@@ -3,6 +3,7 @@ import { useT } from './i18n.js';
 import { MAX_ADDITIONAL_ASSIGNMENT_SOURCES } from '../assignments/source-links.js';
 import {
   JPEG_IMAGE_TYPE,
+  WEBP_IMAGE_TYPE,
   REVIEWABLE_IMAGE_SCOPE,
 } from '../assignments/source-image.js';
 
@@ -48,7 +49,7 @@ const ImageTranscription = ({
         const { naturalWidth, naturalHeight } = currentTarget;
         const valid =
           (naturalWidth === width && naturalHeight === height) ||
-          (type === JPEG_IMAGE_TYPE &&
+          ((type === JPEG_IMAGE_TYPE || type === WEBP_IMAGE_TYPE) &&
             naturalWidth === height &&
             naturalHeight === width);
         setLoaded(valid);

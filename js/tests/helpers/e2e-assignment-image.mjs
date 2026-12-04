@@ -6,6 +6,7 @@ import {
   assignmentImageText,
   readAssignmentImageFixture,
   readAssignmentPhotoFixture,
+  readAssignmentWebpFixture,
 } from '../../../experiments/issue-56/assignment-image-fixture.mjs';
 import { seedAssignmentAnswers } from '../../../experiments/issue-56/forms-assignment-fixture.mjs';
 import { assignmentScanFixture } from '../../../experiments/issue-56/assignment-pdf-fixture.mjs';
@@ -48,6 +49,12 @@ const images = {
       jpeg[14] ^= 1; // Change only the horizontal density of the generated JFIF.
       return jpeg;
     },
+  },
+  webp: {
+    type: 'image/webp',
+    extension: 'webp',
+    read: readAssignmentWebpFixture,
+    replacement: () => readAssignmentWebpFixture(true),
   },
   scan: {
     type: 'image/png',
@@ -233,5 +240,7 @@ export const verifyLinkedAssignmentImage = (context) =>
   verifyImage(context, 'image');
 export const verifyLinkedAssignmentPhoto = (context) =>
   verifyImage(context, 'photo');
+export const verifyLinkedAssignmentWebp = (context) =>
+  verifyImage(context, 'webp');
 export const verifyLinkedAssignmentScan = (context) =>
   verifyImage(context, 'scan');

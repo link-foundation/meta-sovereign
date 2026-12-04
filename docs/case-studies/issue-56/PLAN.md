@@ -1,3 +1,14 @@
+### December 4 linked WebP assignment instructions (QA24)
+
+- [x] Reproduce the refusal on the linked, cookie-protected WebP fixture
+      and through CLI source inspection.
+- [x] Validate a single frame and bind the owner transcription to the captured
+      bytes and final URL.
+- [x] Verify both browser engines and independent phone-width review. See
+      [linked WebP](assignment-source.md#review-a-linked-webp).
+- [ ] Verify the exact hosted workflow and continue scanned sources and
+      authenticated provider acceptance.
+
 ### December 4 corpus technology review (HH03 and HH04)
 
 - [x] Reproduce the missing cross-vacancy review in the CLI and CV Sync.
