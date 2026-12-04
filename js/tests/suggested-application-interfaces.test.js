@@ -95,7 +95,7 @@ for (const type of [LINO_TEXT, LINO_BINARY]) {
           const saved = await settle(status);
           assert.deepEqual(saved.discovery, {
             phase: 'completed',
-            resume: 'english',
+            resume: 'russian-new',
             eligible: 1,
           });
           assert.equal(saved.phase, 'batch');
@@ -116,7 +116,7 @@ for (const type of [LINO_TEXT, LINO_BINARY]) {
             new URL(batch.settings.applicationSearchUrl).searchParams.get(
               'resume'
             ),
-            'english'
+            'russian-new'
           );
           assert.deepEqual(
             (await api.vacancyApplicationSuggestedStart(input)).suggested,
@@ -128,6 +128,23 @@ for (const type of [LINO_TEXT, LINO_BINARY]) {
                 base,
                 'application-suggested-start',
                 { ...input, coverLetter: 'Changed' },
+                type
+              )
+            ).status,
+            409
+          );
+          assert.equal(
+            (
+              await wirePost(
+                base,
+                'application-suggested-start',
+                {
+                  ...input,
+                  discoverySearch: {
+                    ...input.discoverySearch,
+                    resumeLanguage: 'en',
+                  },
+                },
                 type
               )
             ).status,

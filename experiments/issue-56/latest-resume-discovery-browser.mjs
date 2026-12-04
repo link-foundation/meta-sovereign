@@ -38,6 +38,9 @@ export const verifyLatestResumeDiscovery = async (
       await resume.fill('invalid hash');
       assert.equal(await start.isDisabled(), true);
       await latest.check();
+      await panel
+        .locator('[data-vacancy-field="resumeLanguage"]')
+        .selectOption('any');
       assert.equal(await start.isDisabled(), false);
       await resume.fill('russian-new');
       const searchUrl = panel.locator('[data-vacancy-field="searchUrl"]');

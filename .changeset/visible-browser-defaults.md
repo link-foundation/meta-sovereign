@@ -1514,3 +1514,6 @@ limits in the combined run.
 
 Preserve authored instruction links in reviewed Word assignment documents.
 Include a linked document in the draft after the owner explicitly selects it.
+
+Honor the selected résumé language in latest and suggested HeadHunter vacancy
+discovery. Preserve the observed résumé when replaying a saved discovery.

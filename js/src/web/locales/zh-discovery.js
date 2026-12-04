@@ -3,7 +3,7 @@ export const zhDiscovery = {
   'discovery.hint':
     '读取有限的搜索页，并保存符合条件的职位完整描述。本次运行固定搜索设置。在申请批次中使用搜索结果前，请先检查已保存的结果。',
   'discovery.bounds': '发现范围',
-  'discovery.latestResume': '使用此浏览器配置中最近更新的简历',
+  'discovery.latestResume': '按所选语言偏好使用此浏览器配置中的最新简历',
   'discovery.latestResumeConflict': '清除粘贴的搜索链接即可使用最新简历。',
   'discovery.collectionHint':
     '关闭后仍读取完整描述用于筛选，并在此工作进程运行期间保留在内存中。发现历史仅保存筛选决定，不保存描述。已有描述保持不变。从搜索结果启动的批次会沿用此设置。',

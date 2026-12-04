@@ -14,6 +14,7 @@ const discoverySearchFlags = {
   remote: 'remote',
   skipResponded: 'skip-responded',
   excludeText: 'exclude-text',
+  resumeLanguage: 'resume-language',
 };
 export const suggestedDiscoveryFlags = [
   ...Object.values(discoverySearchFlags),

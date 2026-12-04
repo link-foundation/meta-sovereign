@@ -2427,3 +2427,10 @@ Native profile persistence follow-up:
 - [x] Recognise English text locally for one explicitly selected exact preview at a time. Keep manual review and correction authoritative.
 - [x] Verify the actual Sources endpoint and CLI in both Lino encodings, the still-image worker on Bun and Deno, and reviewed drafts on Chromium, WebKit and phone-width Playwright MCP.
 - [ ] Verify on the hosted revision and finish authenticated provider and native acceptance. [Evidence](assignment-image-feasibility.md#recognition-in-forms-and-cli).
+
+### Résumé language in latest and suggested discovery (HH02, HH08)
+
+- [x] Reproduce the ignored résumé language using the exact parent and a browser slot with newer English and older Russian résumés.
+- [x] Reuse the shared résumé chooser in CLI, both Lino encodings and CV Sync. Freeze the choice in discovery and preserve saved receipt replay.
+- [x] Record focused cross-runtime verification and the native browser before and after results. [Reproduction and evidence](latest-resume-discovery.md#honor-the-résumé-language-in-suggested-discovery).
+- [ ] Verify exact hosted workflows and authenticated HeadHunter parity.

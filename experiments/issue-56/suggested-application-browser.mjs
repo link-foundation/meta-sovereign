@@ -66,6 +66,12 @@ export const verifySuggestedApplicationBatch = async (
     await batch
       .locator('[data-application-batch-field="maxApplications"]')
       .fill('1');
+    const language = page.locator('[data-vacancy-field="resumeLanguage"]');
+    await language.selectOption('en');
+    await confirm.check();
+    await language.selectOption('ru');
+    assert.equal(await confirm.isChecked(), false);
+    assert.equal(await start.isDisabled(), true);
     await confirm.check();
     await shot('after', start);
     await start.click();
@@ -74,7 +80,10 @@ export const verifySuggestedApplicationBatch = async (
     const suggested = batch.locator(
       '[data-application-suggested-phase="batch"]'
     );
-    assert.match(await suggested.innerText(), /english · 1 eligible vacancy/u);
+    assert.match(
+      await suggested.innerText(),
+      /russian-new · 1 eligible vacancy/u
+    );
     const [saved] = await store.query((row) =>
       row.id.startsWith('secret:jobs-application-batch:')
     );
@@ -87,7 +96,7 @@ export const verifySuggestedApplicationBatch = async (
     const pages = searches.filter((url) => url.pathname === '/search/vacancy');
     assert.equal(pages.length, 1);
     const [search] = pages;
-    assert.equal(search.searchParams.get('resume'), 'english');
+    assert.equal(search.searchParams.get('resume'), 'russian-new');
     assert.equal(search.searchParams.get('text'), 'Rust developer');
     assert.equal(search.searchParams.get('work_format'), 'REMOTE');
     assert.equal(
@@ -110,7 +119,7 @@ export const verifySuggestedApplicationBatch = async (
     assert.deepEqual(errors, []);
     return {
       hasSuggestedAction: true,
-      resume: 'english',
+      resume: 'russian-new',
       searchPages: 1,
       query: search.searchParams.get('text'),
       remote: search.searchParams.get('work_format') === 'REMOTE',

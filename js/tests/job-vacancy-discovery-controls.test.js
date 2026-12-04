@@ -85,6 +85,7 @@ for (const type of [LINO_TEXT, LINO_BINARY]) {
             browserSlot: 'wire-latest',
             resume: '',
             latestResume: true,
+            resumeLanguage: 'en',
           };
           const started = await api.vacancyDiscoveryStart(latest);
           assert.equal(started.discovery.options.search.resume, 'english');
@@ -124,6 +125,7 @@ test(
       {
         query: 'Python',
         'latest-resume': 'true',
+        'resume-language': 'any',
         'browser-slot': 'cli-latest',
         'request-id': 'cli-discovery',
         'max-pages': '1',

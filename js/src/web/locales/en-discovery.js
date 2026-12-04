@@ -4,7 +4,7 @@ export const enDiscovery = {
     'Read a finite search and collect full descriptions for eligible cards. Search settings stay fixed for this run. Review the saved results before using them in an application batch.',
   'discovery.bounds': 'Discovery limits',
   'discovery.latestResume':
-    'Use the most recently updated résumé in this browser slot',
+    'Use the latest résumé in this browser slot, with the selected language preference',
   'discovery.latestResumeConflict':
     'Clear the pasted search URL to use the latest résumé.',
   'discovery.collectionHint':

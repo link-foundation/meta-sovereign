@@ -1,15 +1,16 @@
 # Discover vacancies for the latest HeadHunter résumé
 
-Open **CV Sync**, choose a browser slot and select **Use the most recently
-updated résumé in this browser slot** under **Discover vacancies**. Start the
+Open **CV Sync**, choose a browser slot and select **Use the latest résumé in
+this browser slot, with the selected language preference** under
+**Discover vacancies**. Start the
 finite search with the desired filters. The browser reads the current résumé
-list in the same slot and picks the newest observed update across languages.
+list in the same slot and applies the selected résumé language preference.
 When dates are absent it uses HeadHunter's latest marker, then the observed list
 order. The receipt shows the hash used for each page.
 
 ```sh
 meta-sovereign vacancies-discovery-start \
-  --latest-resume=true --browser-slot=jobs --max-pages=2 \
+  --latest-resume=true --resume-language=any --browser-slot=jobs --max-pages=2 \
   --request-id=latest-resume-search
 ```
 
@@ -20,6 +21,48 @@ unconfirmed inventory, or empty inventory leaves the search unstarted. A
 completed receipt and its exact résumé survive replay with the same request ID,
 even if a more recent résumé appears. Start a new request to observe the list
 again.
+
+## Honor the résumé language in suggested discovery
+
+The pinned HeadHunter workflow defaults to the Russian résumé. CV Sync already
+offers **Resume language preference**, but on `7d74228e` it sent the search
+filters without that preference. The shared discovery service always passed
+`any` to the résumé chooser. A fixture with a newer English résumé and two
+Russian résumés reproduced the wrong choice through both Lino encodings, the
+foreground CLI and Chromium.
+
+Latest-résumé discovery now uses the same chooser as vacancy search. The
+default prefers Russian. Choose English to prefer English, or Any to choose
+the newest observed résumé across languages. Verified native export language
+outranks title hints. If the inventory has no résumé in the preferred language,
+the existing chooser falls back to the full confirmed list. A pasted search
+URL or explicit résumé hash retains its existing direct selection behavior.
+
+For the combined command, set `--discovery-resume-language=ru|en|any`. A
+standalone latest-résumé discovery uses `--resume-language=ru|en|any`. Both
+Lino encodings take `discoverySearch.resumeLanguage` for the combined run and
+`resumeLanguage` for standalone discovery. Changing the language clears a
+prepared batch confirmation and conflicts with a reused request ID when its
+effective options change. Existing receipts retain their saved résumé through
+replay.
+
+Node, Deno and Bun each passed 42 focused tests. Chromium and WebKit selected
+the latest Russian résumé, retained the query and remote-work filter, and
+restored the preview after reload with zero provider clicks. The corresponding
+parent preview selected the newer English résumé in the same fixture.
+Standalone Chromium discovery with **Any** selected English on both pages.
+An independent 390-pixel Playwright MCP run verified that changing the
+language clears confirmation, restored the same receipt and closed all three
+fixture sessions with zero provider clicks. The browser reported a missing
+favicon and a cache-write error during the run. The receipt restored
+successfully and the page reported no JavaScript exceptions or overflow.
+The [verification archive](data/suggested-resume-language.tar.gz) and
+[hash manifest](data/suggested-resume-language.tar.sha256.json) retain the
+parent failure, fixtures, logs and screenshots.
+
+| Before                                                                                                                               | After                                                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| ![English résumé in the parent preview](../../screenshots/issue-56-suggested-resume-language/suggested-application-before-phone.png) | ![Latest Russian résumé in the fixed preview](../../screenshots/issue-56-suggested-resume-language/suggested-application-after-phone.png) |
 
 ## Run a paced batch from suggested vacancies
 

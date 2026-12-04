@@ -376,7 +376,7 @@ class VacancyDiscovery {
     });
     lookupSignal.throwIfAborted();
     const { hash } = chooseSearchResume(resumeList(raw, browserSlot), {
-      resumeLanguage: 'any',
+      resumeLanguage: options.resumeLanguage,
     });
     if (!hash) {
       throw jobsFailure(

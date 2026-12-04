@@ -58,6 +58,7 @@ const suggestedSettings = (values, bounds) => {
     remote,
     skipResponded,
     excludeText,
+    resumeLanguage,
   } = vacancySearchInput(values, 0);
   const discoverySearch = {
     query,
@@ -68,6 +69,7 @@ const suggestedSettings = (values, bounds) => {
     remote,
     skipResponded,
     excludeText,
+    resumeLanguage,
   };
   try {
     discoveryOptions({

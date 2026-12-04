@@ -51,6 +51,7 @@ export const suggestedApplicationOptions = (input) => {
     browserSlot,
     headless: input.headless,
     latestResume: true,
+    resumeLanguage: search.resumeLanguage,
     salaryConfig: input.discoverySalaryConfig ?? input.salary,
     salaryLadder: input.discoverySalaryLadder ?? input.salaryLadder,
     collectVacancies: input.discoveryCollectVacancies ?? input.collectVacancies,

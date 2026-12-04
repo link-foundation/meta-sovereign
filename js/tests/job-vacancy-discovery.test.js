@@ -46,6 +46,7 @@ test('discovery pins the latest observed same-slot résumé across pages and ret
     browserSlot: slot,
     resume: '',
     latestResume: true,
+    resumeLanguage: 'any',
     headless: true,
   };
   await assert.rejects(f.start({ ...input, confirm: false }), {
@@ -93,6 +94,10 @@ test('discovery pins the latest observed same-slot résumé across pages and ret
       code: 'jobs-discovery-conflict',
     }
   );
+  await assert.rejects(
+    restarted['discovery-start']({ ...input, resumeLanguage: 'en' }),
+    { code: 'jobs-discovery-conflict' }
+  );
 });
 
 test('discovery holds search when latest résumé lookup is empty, challenged or cross-slot', async (t) => {
@@ -114,7 +119,7 @@ test('discovery holds search when latest résumé lookup is empty, challenged or
   await run(f, input);
   assert.equal(
     (await f.status(input)).discovery.options.search.resume,
-    'english'
+    'russian-new'
   );
 });
 

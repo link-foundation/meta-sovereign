@@ -70,7 +70,7 @@ const setup = async (t, options) => {
 };
 
 test(
-  'one CLI command finds the newest résumé and delivers once after a completed search',
+  'one CLI command defaults to the latest Russian résumé and delivers once',
   { timeout: 5000 },
   async (t) => {
     const f = await setup(t);
@@ -78,7 +78,7 @@ test(
     assert.deepEqual(f.resumeReads, ['jobs']);
     const [search] = f.discovery.searches;
     const filters = new URL(search.url).searchParams;
-    assert.equal(filters.get('resume'), 'english');
+    assert.equal(filters.get('resume'), 'russian-new');
     assert.equal(filters.get('text'), 'Rust developer');
     assert.equal(filters.get('area'), '1');
     assert.equal(filters.get('work_format'), 'REMOTE');
@@ -102,6 +102,26 @@ test(
 );
 
 test(
+  'an explicit any-language preference uses the newest résumé across languages',
+  { timeout: 5000 },
+  async (t) => {
+    const f = await setup(t);
+    assert.equal(
+      await f.run({ 'discovery-resume-language': 'any', 'test-mode': true }),
+      0
+    );
+    assert.equal(f.output[0].discovery.options.resumeLanguage, 'any');
+    assert.equal(f.output[0].discovery.options.search.resume, 'english');
+    await assert.rejects(
+      f.run({ 'discovery-resume-language': 'ru', 'test-mode': true }),
+      { code: 'jobs-discovery-conflict' }
+    );
+    assert.equal(f.discovery.searches.length, 1);
+    assert.equal(f.batch.state.submitted, 0);
+  }
+);
+
+test(
   'the suggested command validates the letter and bounds before opening the store',
   { timeout: 5000 },
   async (t) => {
@@ -112,6 +132,9 @@ test(
     );
     await assert.rejects(f.run({ 'discovery-max-pages': '101' }), {
       code: 'jobs-discovery-unconfirmed',
+    });
+    await assert.rejects(f.run({ 'discovery-resume-language': 'fr' }), {
+      code: 'jobs-input',
     });
     assert.equal(f.stores(), 0);
     assert.deepEqual(f.resumeReads, []);

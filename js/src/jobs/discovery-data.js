@@ -1,5 +1,6 @@
 import { hhSearchUrl, jobsBrowserOptions, jobsFailure } from './options.js';
 import { resumeExportRequestId } from './resume-export-options.js';
+import { resumeChoiceOptions } from './resume-list.js';
 import { validateVacancySearch } from './search-result.js';
 import {
   salaryLadderSettings,
@@ -46,6 +47,10 @@ export const discoveryOptions = (input, resolved = false) => {
   const maxVacancies = input.maxVacancies ?? 100;
   const durationMs = input.durationMs ?? 900000;
   const filters = discoveryFilters(input);
+  const resumeLanguage = input.latestResume
+    ? resumeChoiceOptions({ resumeLanguage: input.resumeLanguage })
+        .resumeLanguage
+    : undefined;
   if (
     input.collectVacancies !== undefined &&
     typeof input.collectVacancies !== 'boolean'
@@ -63,6 +68,8 @@ export const discoveryOptions = (input, resolved = false) => {
     ...jobsBrowserOptions(input),
     search,
     ...(input.latestResume ? { latestResume: true } : {}),
+    // Keep the original default request shape so older receipts can replay.
+    ...(resumeLanguage && resumeLanguage !== 'ru' ? { resumeLanguage } : {}),
     filters,
     maxPages,
     maxVacancies,
