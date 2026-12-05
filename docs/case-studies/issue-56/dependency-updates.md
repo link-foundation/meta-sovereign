@@ -86,6 +86,17 @@ existing writer-policy test caught the nonconforming key, and all five writer
 and cache-policy checks pass with the corrected key.
 [Hosted compile and local rehearsal evidence](data/ios-simulator-smoke.tar.gz).
 
+The Android job also installs its debug APK on a hosted API 36 AOSP emulator,
+starts the app's launcher activity and verifies that the same process survives
+the screenshot. The [pinned emulator runner](https://github.com/ReactiveCircus/android-emulator-runner/tree/a421e43855164a8197daf9d8d40fe71c6996bb0d)
+supplies the owned emulator serial. The
+[shell rehearsal](../../../experiments/issue-56/android-emulator-smoke.sh)
+checks correct activity selection and rejects an unowned physical-device
+serial or a timed-out launch. The first hosted emulator run will confirm the
+launch and upload its screenshot.
+
+[Android emulator rehearsal](data/android-emulator-smoke.tar.gz).
+
 ## December runner launcher refresh
 
 The runner's embedded npm lock now pins Bun 1.4.5 and Start Command 0.46.0.

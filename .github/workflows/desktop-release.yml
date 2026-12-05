@@ -509,6 +509,25 @@ jobs:
         if: matrix.platform == 'android'
         working-directory: android
         run: bash ./gradlew --no-daemon --max-workers=2 :app:assembleDebug
+      - name: Grant the Android emulator access to KVM
+        if: matrix.platform == 'android'
+        run: sudo chown "$(id -u)" /dev/kvm
+      - name: Launch the Android debug app on an emulator
+        if: matrix.platform == 'android'
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: '36'
+          arch: x86_64
+          emulator-boot-timeout: '300'
+          disable-linux-hw-accel: 'false'
+          script: bash js/scripts/android-emulator-smoke.sh android/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/android-launch.png"
+      - name: Upload the Android emulator launch screenshot
+        if: matrix.platform == 'android'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: android-emulator-launch
+          path: ${{ runner.temp }}/android-launch.png
+          if-no-files-found: error
 
   publish:
     concurrency:
