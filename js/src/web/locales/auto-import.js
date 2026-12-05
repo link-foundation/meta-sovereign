@@ -35,10 +35,8 @@ export const autoImportLocale = {
       'पिछली स्क्रॉल स्थिति की पुष्टि नहीं हो सकी।',
     'autoImport.openHhChat':
       'आयात वाले ब्राउज़र में एक HeadHunter बातचीत खोलें जिसमें संदेश दिख रहे हों, फिर कोशिश करें।',
-    'autoImport.state.waiting':
-      'ब्राउज़र खुला है। आपके एक्सपोर्ट की प्रतीक्षा है…',
-    'autoImport.state.waitingCapture':
-      'ब्राउज़र खुला है। आप खुली हुई चैट सहेज सकते हैं।',
+    'autoImport.state.waiting': 'ब्राउज़र खुला है। आपके एक्सपोर्ट की प्रतीक्षा है…',
+    'autoImport.state.waitingCapture': 'ब्राउज़र खुला है। आप खुली हुई चैट सहेज सकते हैं।',
   },
   ru: {
     'autoImport.intro':

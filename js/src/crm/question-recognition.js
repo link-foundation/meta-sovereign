@@ -9,8 +9,7 @@ const QUESTION_START = start(
 const REQUEST = start(
   'please\\s+(?:tell|share|describe|provide|send)|tell\\s+(?:me|us)|describe\\s+your|share\\s+your|расскажите|расскажи|укажите|укажи|напишите|напиши|пришлите|пришли|уточните|уточни|сообщите|сообщи|опишите|опиши|поделитесь|поделись|приведи(?:те)?\\s+пример'
 );
-const HINDI_WORD =
-  'क्या|कहाँ|कहां|कब|क्यों|कैसे|कौन|किस(?:का|की|के|े)?|कितन(?:ा|ी|े)';
+const HINDI_WORD = 'क्या|कहाँ|कहां|कब|क्यों|कैसे|कौन|किस(?:का|की|के|े)?|कितन(?:ा|ी|े)';
 const HINDI_START = start(HINDI_WORD);
 const HINDI_SUBJECT = new RegExp(
   `^(?:आप|तुम|आपका|आपकी|आपके|तुम्हारा|तुम्हारी|तुम्हारे)(?!${W})[^।.!?\\r\\n]{0,100}?(?<!${W})(?:${HINDI_WORD})(?!${W})`,

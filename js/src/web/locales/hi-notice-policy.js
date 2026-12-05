@@ -25,8 +25,7 @@ export const hiNoticePolicy = {
   'browserWatch.phase.owner-active': 'प्रदाता पृष्ठ सक्रिय रहने तक प्रतीक्षा।',
   'noticePolicy.historyVerified':
     'इस सूचना के निर्णय के लिए पूरा आवेदन इतिहास सत्यापित किया गया।',
-  'noticePolicy.admitted':
-    'सहेजी सूचना नीति ने इस सटीक स्वीकृत उत्तर को अनुमति दी।',
+  'noticePolicy.admitted': 'सहेजी सूचना नीति ने इस सटीक स्वीकृत उत्तर को अनुमति दी।',
   'noticePolicy.recognizedAdmitted':
     'सहेजी सूचना नीति ने पहचाने गए आवेदन अपडेट के लिए इस स्वीकृत धन्यवाद को अनुमति दी।',
   'questions.match.recognizedAcknowledgement': 'पहचाना गया आवेदन अपडेट',
@@ -35,6 +34,5 @@ export const hiNoticePolicy = {
   'noticePolicy.unknown':
     'उत्तर भेजा जा चुका हो सकता है। आउटबॉक्स में स्थिति तय करें; स्वचालित उत्तर रुके हैं।',
   'noticePolicy.failed': 'उत्तर अस्वीकार हुआ; निगरानी रुकी है।',
-  'noticePolicy.marked-sent':
-    'आपने आउटबॉक्स में पिछले उत्तर को भेजा हुआ चिह्नित किया।',
+  'noticePolicy.marked-sent': 'आपने आउटबॉक्स में पिछले उत्तर को भेजा हुआ चिह्नित किया।',
 };

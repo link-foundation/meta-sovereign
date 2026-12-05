@@ -14,8 +14,7 @@ export const enSending = {
 
 export const hiSending = {
   'settings.sending.title': 'संदेश भेजना',
-  'settings.sending.continueLast':
-    'सार्वजनिक चैट में मेरे पिछले संदेश में जोड़ें',
+  'settings.sending.continueLast': 'सार्वजनिक चैट में मेरे पिछले संदेश में जोड़ें',
   'settings.sending.continueHint':
     'सार्वजनिक Telegram समूहों और चैनलों में अगली बात अपने पिछले टेक्स्ट संदेश में जोड़ें, जब तक वह चैट का सबसे नया संदेश हो।',
   'settings.privacy.title': 'गोपनीयता',

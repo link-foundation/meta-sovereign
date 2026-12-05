@@ -13,13 +13,11 @@ export const hiAnswerModel = {
   'answerModel.saved': 'मॉडल सेटिंग सहेजी गईं।',
   'answerModel.changed':
     'मॉडल सेटिंग कहीं और बदली गई हैं। आपका ड्राफ़्ट सुरक्षित है; सहेजने से पहले फिर लोड करें।',
-  'answerModel.error':
-    'मॉडल सेटिंग की पुष्टि नहीं हुई ({code})। फिर लोड करके सुधारें।',
+  'answerModel.error': 'मॉडल सेटिंग की पुष्टि नहीं हुई ({code})। फिर लोड करके सुधारें।',
   'answerModel.optIn':
     'इस योजना के अनसुलझे उत्तरों के लिए कॉन्फ़िगर किया मॉडल इस्तेमाल करें',
   'answerModel.state.disabled': 'मॉडल ड्राफ़्ट बंद हैं।',
-  'answerModel.state.unavailable':
-    'मॉडल ड्राफ़्ट के लिए स्थानीय सर्वर एडैप्टर चाहिए।',
+  'answerModel.state.unavailable': 'मॉडल ड्राफ़्ट के लिए स्थानीय सर्वर एडैप्टर चाहिए।',
   'answerModel.state.unneeded':
     'सहेजे गए उत्तर योजना के लिए पर्याप्त हैं; मॉडल नहीं बुलाया गया।',
   'answerModel.state.refused':
@@ -33,6 +31,5 @@ export const hiAnswerModel = {
   'forms.plan.source.model': 'मॉडल ड्राफ़्ट',
   'forms.plan.reason.model-clarification':
     'गायब तथ्यों के लिए मालिक से स्पष्टीकरण लें।',
-  'forms.plan.reason.model-review':
-    'लागू करने से पहले मॉडल ड्राफ़्ट की समीक्षा करें।',
+  'forms.plan.reason.model-review': 'लागू करने से पहले मॉडल ड्राफ़्ट की समीक्षा करें।',
 };

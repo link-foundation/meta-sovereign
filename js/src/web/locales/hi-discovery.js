@@ -34,8 +34,7 @@ export const hiDiscovery = {
   'discovery.phase.stopped': 'खोज रुकी; पुष्ट नतीजे सुरक्षित हैं',
   'discovery.phase.expired': 'खोज की अवधि पूरी हुई; पुष्ट नतीजे सुरक्षित हैं',
   'discovery.phase.failed': 'खोज विफल हुई; पुष्ट नतीजे सुरक्षित हैं',
-  'discovery.phase.interrupted':
-    'खोज बाधित हुई; स्थिति पढ़ने से यह फिर शुरू नहीं होती',
+  'discovery.phase.interrupted': 'खोज बाधित हुई; स्थिति पढ़ने से यह फिर शुरू नहीं होती',
   'discovery.reason.exhausted': 'मूल खोज में अगला पृष्ठ नहीं है',
   'discovery.reason.page-limit': 'पृष्ठ सीमा पूरी हुई; और नतीजे हो सकते हैं',
   'discovery.reason.vacancy-limit':

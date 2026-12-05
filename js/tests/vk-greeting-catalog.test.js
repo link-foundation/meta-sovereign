@@ -247,14 +247,7 @@ test('whole-text and reference sticker greeting recognition retain daily and opt
   for (const body of reference.russianForms) {
     assert.equal(isGreetingMessage({ body }, ids), true, body);
   }
-  for (const body of [
-    'Привет!',
-    'Hello!',
-    '你好',
-    'नमस्ते',
-    'Xin chào',
-    '👋',
-  ]) {
+  for (const body of ['Привет!', 'Hello!', '你好', 'नमस्ते', 'Xin chào', '👋']) {
     assert.equal(isGreetingMessage({ body }, ids), true, body);
   }
   for (const body of ['Hello, what is your name?', 'привет, как дела?']) {

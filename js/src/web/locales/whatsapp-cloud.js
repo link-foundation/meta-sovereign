@@ -55,8 +55,7 @@ const translations = {
     'chat.delivery.accepted':
       'WhatsApp ने स्वीकार किया · डिलीवरी की स्थिति बाकी है',
     'chat.delivery.delivered': 'पहुँच गया',
-    'chat.delivery.whatsappFailed':
-      'WhatsApp के अनुसार संदेश की डिलीवरी विफल रही',
+    'chat.delivery.whatsappFailed': 'WhatsApp के अनुसार संदेश की डिलीवरी विफल रही',
     'whatsapp.cloud.title': 'WhatsApp Business Cloud संदेश प्राप्ति',
     'whatsapp.cloud.loading': 'कॉलबैक की स्थिति जाँची जा रही है…',
     'whatsapp.cloud.unavailable': 'कॉलबैक की स्थिति उपलब्ध नहीं है।',

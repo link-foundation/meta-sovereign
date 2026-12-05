@@ -8,8 +8,7 @@ export const hiFollowBacklink = {
   'followBacklink.monitorMs': 'जाँच अवधि (मिलीसेकंड)',
   'followBacklink.intervalMs': 'जाँच अंतराल (मिलीसेकंड)',
   'followBacklink.delayMs': 'पोस्ट के बीच विराम (मिलीसेकंड)',
-  'followBacklink.deleteIncoming':
-    'सफल जाँच के बाद आने वाले संदेश केवल मेरे लिए मिटाएँ',
+  'followBacklink.deleteIncoming': 'सफल जाँच के बाद आने वाले संदेश केवल मेरे लिए मिटाएँ',
   'followBacklink.historyLimit': 'सफ़ाई के लिए हाल के संदेशों की सीमा (1–200)',
   'followBacklink.attempts': 'पढ़ने में समय सीमा पर प्रयास (1–10)',
   'followBacklink.retryDelayMs': 'पहले पुनः प्रयास का विराम (मिलीसेकंड)',
@@ -32,8 +31,7 @@ export const hiFollowBacklink = {
     'सफल जाँच के बाद अधिकतम {limit} हाल के संदेश देखें और आने वाले संदेश केवल इस खाते के लिए मिटाएँ। भेजे गए और सेवा संदेश रखे जाते हैं। Telegram में यह सफ़ाई केवल सामान्य समूहों में उपलब्ध है।',
   'followBacklink.message': 'संदेश {id}',
   'followBacklink.providerCode': 'VK त्रुटि {code}',
-  'followBacklink.cleanupResult':
-    'सफ़ाई: {status}; {count} हटाने की पुष्टि हुई।',
+  'followBacklink.cleanupResult': 'सफ़ाई: {status}; {count} हटाने की पुष्टि हुई।',
   'followBacklink.skipNotice':
     'हाल की चैट सूचना पाँच अन्य लिंक की प्रतीक्षा करने को कहती है। हटाई गई पोस्ट अपने आप दोबारा नहीं भेजी जाएगी।',
   'followBacklink.history':
@@ -56,18 +54,15 @@ export const hiFollowBacklink = {
     'समूह ID, आमंत्रण लिंक, संख्यात्मक सीमा और पुनः प्रयास सेटिंग जाँचें।',
   'followBacklink.not-connected':
     'इस सर्वर पर चुने हुए प्लेटफ़ॉर्म का उपयोगकर्ता खाता जोड़ें।',
-  'followBacklink.account-changed':
-    'जुड़ा खाता बदल गया। मौजूदा रसीदें रखी गई हैं।',
-  'followBacklink.not-writable':
-    'चुने गए किसी समूह में पोस्ट करने की अनुमति नहीं है।',
+  'followBacklink.account-changed': 'जुड़ा खाता बदल गया। मौजूदा रसीदें रखी गई हैं।',
+  'followBacklink.not-writable': 'चुने गए किसी समूह में पोस्ट करने की अनुमति नहीं है।',
   'followBacklink.provider-response':
     'प्लेटफ़ॉर्म की रसीद उपयोग योग्य नहीं है। सफलता नहीं मानी गई।',
   'followBacklink.timeout':
     'तय प्रयासों के बाद पढ़ने की समय सीमा समाप्त हुई। शेष सुरक्षित जाँच जारी रख सकते हैं।',
   'followBacklink.rate-limited':
     'VK अनुरोध सीमित कर रहा है। जाँच जारी करने से पहले प्रतीक्षा करें।',
-  'followBacklink.captcha':
-    'VK को कैप्चा चाहिए। Connections में इसे पूरा करें।',
+  'followBacklink.captcha': 'VK को कैप्चा चाहिए। Connections में इसे पूरा करें।',
   'followBacklink.provider-refused':
     'प्लेटफ़ॉर्म ने कार्य अस्वीकार किया। त्रुटि और अनुमतियाँ जाँचें।',
   'followBacklink.outcome-unknown':
@@ -100,8 +95,7 @@ export const hiFollowBacklink = {
     'Telegram अनुरोध सीमित कर रहा है। जारी रखने से पहले प्लेटफ़ॉर्म की प्रतीक्षा अवधि पूरी होने दें।',
   'followBacklink.target-unavailable':
     'समूह नहीं मिला। पहले Follow में उसे लोड करें और सदस्यता व अनुमतियाँ जाँचें।',
-  'followBacklink.autoFollow':
-    'पोस्ट करने से पहले आने वाले लिंक से अपने आप जुड़ें',
+  'followBacklink.autoFollow': 'पोस्ट करने से पहले आने वाले लिंक से अपने आप जुड़ें',
   'followBacklink.maxRetries': 'हटाई गई पोस्ट के अधिकतम पुनः प्रयास (0–10)',
   'followBacklink.maxLinks': 'प्रति चैट और चरण में अधिकतम अलग लिंक (1–100)',
   'followBacklink.joinDelayMs': 'हर लिंक से जुड़ने के बाद विराम (मिलीसेकंड)',
@@ -115,8 +109,7 @@ export const hiFollowBacklink = {
     'केवल VK सदस्यता। यह प्रक्रिया VK की सूचनाएँ या संग्रह नहीं बदलती।',
   'followBacklink.followLimited':
     'तय सीमा पूरी हुई; पुराने संदेश या अतिरिक्त लिंक बाकी हो सकते हैं।',
-  'followBacklink.followingResult':
-    'जुड़ने की पुष्टि: {confirmed}/{total} लिंक।',
+  'followBacklink.followingResult': 'जुड़ने की पुष्टि: {confirmed}/{total} लिंक।',
   'followBacklink.previousAttempts': 'पहले हटाई गई पोस्ट ({count})',
   'followBacklink.round':
     'पोस्ट चरण {round}; पिछली {previous} हटाई गई पोस्ट सुरक्षित हैं।',

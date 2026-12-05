@@ -30,8 +30,7 @@ export const hiUnreadReview = {
     'इस चैट में सारांश की पुष्टि करें। अगली चैट प्रतीक्षा में है।',
   'browserUnread.form.enable':
     'समीक्षा के लिए लिंक किए गए प्रश्नपत्र और HeadHunter रेटिंग पोल तैयार करें',
-  'browserUnread.answer.form-review':
-    'समीक्षा के लिए फ़ॉर्म अनुभाग में खोला गया।',
+  'browserUnread.answer.form-review': 'समीक्षा के लिए फ़ॉर्म अनुभाग में खोला गया।',
   'browserUnread.form.rating-ready':
     'कंपनी की खोज तैयार है। अपनी रेटिंग चुनें और HeadHunter पर सबमिट करें।',
   'browserUnread.form.rating-closed':
@@ -54,8 +53,7 @@ export const hiUnreadReview = {
   'browserUnread.form.closed':
     'प्रश्नपत्र पहले ही एक ऐसे समीक्षा सत्र में तैयार था जो अब बंद है।',
   'browserUnread.form.open': 'फ़ॉर्म में {slot} की समीक्षा करें',
-  'browserUnread.answers':
-    'बॉट विकल्प चुनें और सामान्य उत्तर समीक्षा के लिए रखें',
+  'browserUnread.answers': 'बॉट विकल्प चुनें और सामान्य उत्तर समीक्षा के लिए रखें',
   'browserUnread.answersHint':
     'निष्क्रिय प्रदाता विंडो में अपठित चैट एक-एक करके जाँचें। पिछले पुष्ट जवाब और पूर्ण सारांश के उत्तर समीक्षा के लिए सहेजे जाते हैं। डिफ़ॉल्ट रूप से सटीक सहेजे गए उत्तर, पूर्ण सारांश का एकमात्र मेल और स्वीकृत वेतन लक्ष्य का एकमात्र उपयुक्त दायरा बॉट का विकल्प चुन सकते हैं। सामान्य जवाब मसौदे रहते हैं। अगली जाँचें समीक्षा वाली पहली चैट पर प्रतीक्षा करती हैं। मॉडल के मसौदे अलग से चालू कर सकते हैं।',
   'browserUnread.startAnswers': 'अपठित उत्तर क्रम से सँभालें',
@@ -74,8 +72,7 @@ export const hiUnreadReview = {
   'browserUnread.answer.selecting': 'सटीक बॉट विकल्प चुना जा रहा है।',
   'browserUnread.answer.sent': 'जाने वाले संदेश से बॉट विकल्प की पुष्टि हुई।',
   'browserUnread.answer.marked-sent': 'आपने इस चयन को भेजा हुआ चिह्नित किया।',
-  'browserUnread.answer.unknown':
-    'चयन की डिलीवरी अनिश्चित है; प्रदाता चैट जाँचें।',
+  'browserUnread.answer.unknown': 'चयन की डिलीवरी अनिश्चित है; प्रदाता चैट जाँचें।',
   'browserUnread.answer.failed': 'विकल्प अस्वीकार हुआ; सहेजा परिणाम जाँचें।',
 
   'browserUnread.restoredReply':
@@ -92,14 +89,12 @@ export const hiUnreadReview = {
     'नई प्रक्रिया शुरू करने से पहले सहेजी गई प्रक्रिया की स्थिति पुनः प्राप्त करें। इससे चैट दोबारा नहीं खुलतीं।',
   'browserUnread.recover': 'अपठित प्रक्रिया की स्थिति पुनः प्राप्त करें',
   'browserUnread.stop': 'अपठित प्रक्रिया रोकें और प्रतीक्षा करें',
-  'browserUnread.active':
-    'अपठित बातचीत पढ़ी जा रही है। कोई उत्तर नहीं भेजा जा रहा।',
+  'browserUnread.active': 'अपठित बातचीत पढ़ी जा रही है। कोई उत्तर नहीं भेजा जा रहा।',
   'browserUnread.completed':
     'अपठित प्रक्रिया समाप्त हुई। नीचे देखे गए प्रश्नों की समीक्षा करें।',
   'browserUnread.failed':
     'अपठित प्रक्रिया विफल हुई। नई प्रक्रिया से पहले प्रदाता विंडो जाँचें।',
-  'browserUnread.stopped':
-    'अपठित प्रक्रिया रुकी और उसका लंबित कार्य समाप्त हुआ।',
+  'browserUnread.stopped': 'अपठित प्रक्रिया रुकी और उसका लंबित कार्य समाप्त हुआ।',
   'browserUnread.paused':
     'यह सर्वर सत्र सहेजी गई प्रक्रिया का स्वामी नहीं है। यह उसे अपने आप दोबारा शुरू नहीं करेगा।',
   'browserUnread.coverage':
@@ -110,10 +105,8 @@ export const hiUnreadReview = {
   'browserUnread.notRestored':
     'मूल दृश्य पूरी तरह बहाल नहीं हो सका। प्रदाता विंडो जाँचें; स्वामी के नए बदलाव सुरक्षित हैं।',
   'browserUnread.review': 'चैट {chat} की समीक्षा करें',
-  'browserUnread.unverified':
-    'चैट {chat} के प्रश्न की सत्यापित समीक्षा उपलब्ध नहीं है।',
-  'browserUnread.notices':
-    'प्राप्ति-पुष्टि और अस्वीकृति के चालू उत्तर नियम लागू करें',
+  'browserUnread.unverified': 'चैट {chat} के प्रश्न की सत्यापित समीक्षा उपलब्ध नहीं है।',
+  'browserUnread.notices': 'प्राप्ति-पुष्टि और अस्वीकृति के चालू उत्तर नियम लागू करें',
   'browserUnread.rejectionsOnly': 'केवल HeadHunter के अपठित अस्वीकृति संदेश',
   'browserUnread.rejectionsHint':
     'जब प्रदाता की विंडो निष्क्रिय हो, तो उन अपठित चैट की जाँच करें जिनके पूर्वावलोकन में अस्वीकृति पहचानी जाती है। पूरी बातचीत की पुष्टि के बाद सहेजी गई नीति एक बार कारण पूछ सकती है।',
@@ -136,8 +129,7 @@ export const hiUnreadReview = {
     'प्रदाता विंडो निष्क्रिय रहने पर हर चक्र उन्हीं स्वीकृत सेटिंग का उपयोग करता है। रोकने पर शुरू हो चुके काम का इंतज़ार होता है। अनिश्चित डिलीवरी या दृश्य बहाली पर जाँच रुकती है; स्थिति वापस पाने से दोबारा शुरू नहीं होती।',
   'browserUnread.intervalMs': 'जाँच अंतराल, सेकंड (1–7200)',
   'browserUnread.durationMs': 'अवधि, मिनट (1–1440)',
-  'browserUnread.retryMaxMs':
-    'अधिकतम पुनः प्रयास विलंब, सेकंड (अंतराल से कम नहीं)',
+  'browserUnread.retryMaxMs': 'अधिकतम पुनः प्रयास विलंब, सेकंड (अंतराल से कम नहीं)',
   'browserUnread.maxFailures': 'रुकने से पहले लगातार विफलताएँ (1–10)',
   'browserUnread.poll.starting': 'अपठित चैट की आवर्ती जाँच शुरू हो रही है।',
   'browserUnread.poll.visiting':

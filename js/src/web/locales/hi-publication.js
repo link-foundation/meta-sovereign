@@ -7,8 +7,7 @@ export const hiPublication = {
   'publication.destinations': 'गंतव्य और प्रमाण-पत्र',
   'publication.history': 'प्रकाशित पोस्ट',
   'publication.selectDestinations': 'प्रकाशन गंतव्य',
-  'publication.noDestinations':
-    '“गंतव्य और प्रमाण-पत्र” में एक सक्षम गंतव्य जोड़ें।',
+  'publication.noDestinations': '“गंतव्य और प्रमाण-पत्र” में एक सक्षम गंतव्य जोड़ें।',
   'publication.selectAll': 'सभी चुनें',
   'publication.selectNone': 'चयन हटाएँ',
   'publication.text': 'प्रकाशन का पाठ',
@@ -19,8 +18,7 @@ export const hiPublication = {
   'publication.permissionHint':
     'सहेजे गए प्रमाण-पत्र या सफल पहचान जाँच से लिखने की अनुमति सिद्ध नहीं होती। हर गंतव्य पर वास्तविक वितरण परिणाम दिखता है।',
   'publication.configured': 'प्रमाण-पत्र उपलब्ध है',
-  'publication.notWritable':
-    'चुना प्रमाण-पत्र अनुपलब्ध है या केवल पढ़ने के लिए है',
+  'publication.notWritable': 'चुना प्रमाण-पत्र अनुपलब्ध है या केवल पढ़ने के लिए है',
   'publication.authenticatedAccount': 'प्रमाणित खाता',
   'publication.previewChanged':
     'गंतव्य या प्रमाण-पत्र सेटिंग बदल गई। नया पूर्वावलोकन जाँचें और फिर प्रकाशित करें।',
@@ -82,8 +80,7 @@ export const hiPublication = {
   'publication.option.personal-wall': 'VK निजी वॉल',
   'publication.option.community-wall': 'VK समुदाय वॉल',
   'publication.option.account': 'प्रमाणित X खाता',
-  'publication.option.auto':
-    'स्वचालित (Telegram: बॉट पहले; X: OAuth 1.0a पहले)',
+  'publication.option.auto': 'स्वचालित (Telegram: बॉट पहले; X: OAuth 1.0a पहले)',
   'publication.option.bot': 'Telegram बॉट API',
   'publication.option.user': 'उपयोगकर्ता सत्र / टोकन',
   'publication.option.community': 'VK समुदाय टोकन',

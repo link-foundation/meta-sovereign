@@ -53,10 +53,7 @@ test('different Hindi vowel marks cannot reuse an approved exact answer', () => 
 test('word and template matching retain combining marks and internal joiners', () => {
   assert.deepEqual(questionWords('क्षेत्र क्‍षेत्र'), ['क्षेत्र', 'क्‍षेत्र']);
   assert.equal(matchQuestion('Quel café?', 'Quel cafe\u0301?'), 'exact');
-  assert.equal(
-    matchQuestion('कितने दिन … हैं?', 'कितने दिन बाकी हैं?'),
-    'template'
-  );
+  assert.equal(matchQuestion('कितने दिन … हैं?', 'कितने दिन बाकी हैं?'), 'template');
   assert.equal(matchQuestion('कितने दिन … हैं?', 'कितने दीन बाकी हैं?'), null);
   for (const [left, right] of [
     ['C++', 'C'],

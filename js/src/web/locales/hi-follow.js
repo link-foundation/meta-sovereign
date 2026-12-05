@@ -45,10 +45,8 @@ export const hiFollow = {
   'followChats.unknown': 'अज्ञात',
   'followChats.not-connected':
     'समूह लोड करने के लिए इस सर्वर पर VK जोड़ें। पुराने परिणाम सुरक्षित हैं।',
-  'followChats.follow-server-required':
-    'समूह खोजने के लिए VK वाला सर्वर जोड़ें।',
-  'followChats.unsupported':
-    'यहाँ इस प्रदाता के लिए लाइव समूह खोज उपलब्ध नहीं है।',
+  'followChats.follow-server-required': 'समूह खोजने के लिए VK वाला सर्वर जोड़ें।',
+  'followChats.unsupported': 'यहाँ इस प्रदाता के लिए लाइव समूह खोज उपलब्ध नहीं है।',
   'followChats.captcha':
     'VK को कैप्चा चाहिए। दोबारा लोड करने से पहले कनेक्शन में इसे हल करें।',
   'followChats.rate-limited':
@@ -68,8 +66,7 @@ export const hiFollow = {
   'follow.load': 'कैश संदर्भ लोड करें',
   'follow.extract': 'प्राप्त लिंक निकालें',
   'follow.clear': 'फ़िल्टर किया गया कैश साफ़ करें',
-  'follow.clearAsk':
-    'इन फ़िल्टर से मेल खाते लिंक संदर्भ हटाएँ? स्रोत संदेश सुरक्षित रहेंगे।',
+  'follow.clearAsk': 'इन फ़िल्टर से मेल खाते लिंक संदर्भ हटाएँ? स्रोत संदेश सुरक्षित रहेंगे।',
   'follow.confirmClear': 'ये संदर्भ साफ़ करें',
   'follow.cancel': 'रद्द करें',
   'follow.working': 'काम जारी है…',

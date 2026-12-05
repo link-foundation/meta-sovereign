@@ -9,8 +9,7 @@ export const hiChatInvite = {
   'chat.invite.err.invite-expired': 'यह आमंत्रण लिंक समाप्त हो चुका है।',
   'chat.invite.err.invite-invalid': 'यह आमंत्रण लिंक मान्य नहीं है।',
   'chat.invite.err.chat-full': 'यह समूह भर चुका है।',
-  'chat.invite.err.too-many-chats':
-    'आप बहुत अधिक समूहों और चैनलों में जुड़ चुके हैं।',
+  'chat.invite.err.too-many-chats': 'आप बहुत अधिक समूहों और चैनलों में जुड़ चुके हैं।',
   'chat.invite.err.outcome-unknown':
     'Telegram ने परिणाम की पुष्टि नहीं की। फिर कोशिश करने से पहले अपनी सदस्यता जाँचें।',
   'chat.invite.err.join-web-view-required':

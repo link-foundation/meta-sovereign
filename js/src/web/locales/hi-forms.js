@@ -31,25 +31,21 @@ export const hiForms = {
   'forms.attention.waiting': 'आगे बढ़ने के लिए {slot} में सत्यापन पूरा करें।',
   'forms.attention.notification':
     'एक फ़ॉर्म आपके सत्यापन पूरा करने की प्रतीक्षा कर रहा है।',
-  'forms.attention.assignmentWaiting':
-    'फ़ॉर्म में {slot} का परीक्षण कार्य देखें।',
+  'forms.attention.assignmentWaiting': 'फ़ॉर्म में {slot} का परीक्षण कार्य देखें।',
   'forms.attention.assignmentNotification':
     'एक फ़ॉर्म आपके परीक्षण कार्य की समीक्षा करने की प्रतीक्षा कर रहा है।',
   'forms.attention.show': 'ब्राउज़र दिखाएँ',
   'forms.attention.later': 'बाद में याद दिलाएँ',
   'forms.attention.focusUnavailable':
     'इस फ़ॉर्म की ब्राउज़र विंडो सामने नहीं लाई जा सकती।',
-  'forms.attention.focusFailed':
-    'समीक्षा की ब्राउज़र विंडो सामने नहीं लाई जा सकी।',
+  'forms.attention.focusFailed': 'समीक्षा की ब्राउज़र विंडो सामने नहीं लाई जा सकी।',
   'forms.automatic.unresolved': '{count} प्रश्नों को अभी जाँच या उत्तर चाहिए।',
   'forms.automatic.next':
     'उत्तर जाँचें, Next स्वयं खोलें और नया पृष्ठ भरें। तैयार फ़ॉर्म स्वयं सबमिट करें।',
-  'forms.automatic.review':
-    'उत्तर जाँचें और खुले प्रश्न पूरे करें। फ़ॉर्म स्वयं सबमिट करें।',
+  'forms.automatic.review': 'उत्तर जाँचें और खुले प्रश्न पूरे करें। फ़ॉर्म स्वयं सबमिट करें।',
   'forms.reason.owner-verification':
     'मैन्युअल सत्यापन दिखाई दे रहा है। इसे समीक्षा ब्राउज़र में पूरा करें; इसकी सामग्री उत्तरों से बाहर है।',
-  'forms.reason.captcha-frame':
-    'CAPTCHA फ़्रेम को उत्तर निरीक्षण से बाहर रखा गया है।',
+  'forms.reason.captcha-frame': 'CAPTCHA फ़्रेम को उत्तर निरीक्षण से बाहर रखा गया है।',
   'forms.automatic.state.waiting-owner':
     'समीक्षा ब्राउज़र में आपके सत्यापन पूरा करने की प्रतीक्षा है।',
   'forms.automatic.state.prefilling':
@@ -94,8 +90,7 @@ export const hiForms = {
   'forms.resume.attach': 'सहेजा गया PDF संलग्न करें: {name} · {size} बाइट',
   'forms.resume.unknown': 'सहेजे गए PDF की स्थिति उपलब्ध नहीं है।',
 
-  'forms.learning.observed':
-    'विचार किए गए वास्तविक उत्तर (छोड़े गए उत्तरों सहित)',
+  'forms.learning.observed': 'विचार किए गए वास्तविक उत्तर (छोड़े गए उत्तरों सहित)',
   'forms.learning.enable': 'योजनाबद्ध पृष्ठों के उत्तर सीखें',
   'forms.learning.scope':
     'हर पृष्ठ की योजना बनाने के बाद, सबमिशन पूरा होते दिखने पर या उपयोगकर्ता का संपादन एक मिनट तक अपरिवर्तित रहने पर पुनः उपयोग योग्य उत्तरों को बिना अनुमोदन वाले सुझावों के रूप में सहेजें। अपरिवर्तित पूर्वभरे उत्तर सबमिशन से पहले नहीं सीखे जाते। कैप्चर बंद करने से सीखना भी बंद होता है।',
@@ -141,8 +136,7 @@ export const hiForms = {
   'forms.journal.title': 'फ़ॉर्म के कैप्चर किए पृष्ठ',
   'forms.journal.scope':
     'ये खुले सत्र में स्पष्ट रूप से पढ़ने, योजना बनाने, सत्यापित कार्रवाइयों और चालू अपने आप कैप्चर से हैं। कैप्चर के बीच के पृष्ठ या संपादन छूट सकते हैं। सीमित जर्नल सत्र बंद होने तक रहता है; निर्यात की गई रिपोर्ट सहेजी रहती हैं। कैप्चर सबमिशन या सीखने की पुष्टि नहीं करते।',
-  'forms.journal.count':
-    '{count} स्नैपशॉट रखे गए · सीमा के कारण {omitted} छूटे',
+  'forms.journal.count': '{count} स्नैपशॉट रखे गए · सीमा के कारण {omitted} छूटे',
   'forms.journal.entry': '{action} · {fields} फ़ील्ड · {time}',
   'forms.journal.inspect': 'स्नैपशॉट देखें',
   'forms.journal.action.read': 'पढ़ना',
@@ -161,8 +155,7 @@ export const hiForms = {
   'forms.hint':
     'अलग ब्राउज़र स्लॉट में दिख रहे प्रश्न और मौजूदा मान पढ़ें। निरीक्षण उत्तरों को यथावत रखता है और पूरा होने पर ब्राउज़र बंद करता है।',
   'forms.loading': 'ब्राउज़र की उपलब्धता जाँची जा रही है…',
-  'forms.unavailable':
-    'फ़ॉर्म पढ़ने के लिए ब्राउज़र स्वचालन वाले सर्वर से जुड़ें।',
+  'forms.unavailable': 'फ़ॉर्म पढ़ने के लिए ब्राउज़र स्वचालन वाले सर्वर से जुड़ें।',
   'forms.retry': 'फिर जाँचें',
   'forms.url': 'फ़ॉर्म का URL',
   'forms.slot': 'ब्राउज़र स्लॉट',
@@ -197,8 +190,7 @@ export const hiForms = {
   'forms.label.legend': 'समूह शीर्षक',
   'forms.label.heading': 'पहले का शीर्षक',
   'forms.label.unlabelled': 'लेबल नहीं मिला',
-  'forms.reason.unlabelled-controls':
-    'कुछ नियंत्रणों का पठनीय प्रश्न लेबल नहीं मिला।',
+  'forms.reason.unlabelled-controls': 'कुछ नियंत्रणों का पठनीय प्रश्न लेबल नहीं मिला।',
   'forms.reason.text-limit': 'कुछ लेबल या विवरण पाठ सीमा से अधिक थे।',
   'forms.reason.value-limit': 'कुछ मौजूदा मान पाठ सीमा से अधिक थे।',
   'forms.reason.control-scan-limit': 'नियंत्रण खोज की सीमा पूरी हो गई।',
@@ -206,8 +198,7 @@ export const hiForms = {
   'forms.reason.option-limit': 'कुछ विकल्प सीमा से अधिक थे।',
   'forms.reason.unexpanded-options':
     'विशेष विकल्प नियंत्रण बंद था; उसे खोला नहीं गया।',
-  'forms.reason.shadow-scan-limit':
-    'विशेष तत्वों के निरीक्षण की सीमा पूरी हो गई।',
+  'forms.reason.shadow-scan-limit': 'विशेष तत्वों के निरीक्षण की सीमा पूरी हो गई।',
   'forms.reason.custom-elements':
     'विशेष या शैडो DOM तत्वों में अनपढ़े नियंत्रण हो सकते हैं।',
   'forms.reason.frame-limit': 'फ़्रेम की सीमा पूरी हो गई।',
@@ -216,8 +207,7 @@ export const hiForms = {
   'forms.reason.frame-unavailable': 'एक फ़्रेम पढ़ा नहीं जा सका।',
   'forms.error.form-url':
     'बिना अंतर्निहित लॉगिन विवरण के HTTP या HTTPS URL दर्ज करें।',
-  'forms.error.form-busy':
-    'दूसरा निरीक्षण चल रहा है। पूरा होने पर फिर प्रयास करें।',
+  'forms.error.form-busy': 'दूसरा निरीक्षण चल रहा है। पूरा होने पर फिर प्रयास करें।',
   'forms.error.form-changed':
     'निरीक्षण के दौरान फ़ॉर्म का पृष्ठ बदल गया। मौजूदा पृष्ठ फिर पढ़ें।',
   'forms.error.form-timeout':
@@ -228,8 +218,7 @@ export const hiForms = {
     'इस सर्वर पर ब्राउज़र स्वचालन उपलब्ध नहीं है। उसका सेटअप जाँचें।',
   'forms.error.bad-browser-policy':
     'स्लॉट नाम में छोटे लैटिन अक्षर, अंक, हाइफ़न या अंडरस्कोर रखें।',
-  'forms.error.server-required':
-    'फ़ॉर्म पढ़ने के लिए ब्राउज़र स्वचालन वाले सर्वर से जुड़ें।',
+  'forms.error.server-required': 'फ़ॉर्म पढ़ने के लिए ब्राउज़र स्वचालन वाले सर्वर से जुड़ें।',
   'forms.error.form-read-failed':
     'फ़ॉर्म पढ़ा नहीं जा सका। URL और पिछली रिपोर्ट सुरक्षित हैं; पृष्ठ जाँचकर फिर प्रयास करें।',
   'forms.plan.title': 'उत्तर के प्रस्ताव',
@@ -239,10 +228,8 @@ export const hiForms = {
   'forms.plan.profile': 'मालिक की प्रोफ़ाइल',
   'forms.plan.savedOnly': 'केवल सहेजे गए उत्तर',
   'forms.plan.profilesLoading': 'प्रोफ़ाइल लोड हो रही हैं…',
-  'forms.plan.profilesFailed':
-    'प्रोफ़ाइल लोड नहीं हुईं। सहेजे गए उत्तर उपलब्ध हैं।',
-  'forms.plan.approximate':
-    'समीक्षा के लिए मिलते-जुलते सहेजे गए प्रश्न शामिल करें',
+  'forms.plan.profilesFailed': 'प्रोफ़ाइल लोड नहीं हुईं। सहेजे गए उत्तर उपलब्ध हैं।',
+  'forms.plan.approximate': 'समीक्षा के लिए मिलते-जुलते सहेजे गए प्रश्न शामिल करें',
   'forms.plan.action': 'उत्तर की योजना बनाएँ',
   'forms.plan.planning': 'योजना बन रही है…',
   'forms.plan.proposal': 'प्रस्ताव: {value}',
@@ -258,8 +245,7 @@ export const hiForms = {
   'forms.plan.review':
     'हर प्रस्ताव की समीक्षा करें। योजना से फ़ॉर्म नहीं बदलता, उत्तर भेजे या सीखे नहीं जाते।',
   'forms.plan.profileSource': 'प्रोफ़ाइल: {name} · संस्करण {revision}',
-  'forms.plan.modelUnavailable':
-    'इस योजनाकार में मॉडल के सुझाव उपलब्ध नहीं हैं।',
+  'forms.plan.modelUnavailable': 'इस योजनाकार में मॉडल के सुझाव उपलब्ध नहीं हैं।',
   'forms.plan.source.profile': 'मालिक की प्रोफ़ाइल',
   'forms.plan.source.exact': 'बिल्कुल समान सहेजा गया प्रश्न',
   'forms.plan.source.template': 'सहेजे गए प्रश्न का टेम्पलेट',
@@ -272,26 +258,21 @@ export const hiForms = {
   'forms.plan.reason.missing-label':
     'उत्तर का प्रस्ताव देने से पहले स्पष्ट प्रश्न लेबल चाहिए।',
   'forms.plan.reason.missing-profile': 'ज़रूरी प्रोफ़ाइल मान उपलब्ध नहीं हैं।',
-  'forms.plan.reason.choice-mismatch':
-    'उत्तर से ठीक एक उपलब्ध विकल्प नहीं मिलता।',
+  'forms.plan.reason.choice-mismatch': 'उत्तर से ठीक एक उपलब्ध विकल्प नहीं मिलता।',
   'forms.plan.reason.field-format':
     'इस फ़ील्ड के प्रारूप या विकल्पों के लिए उत्तर की समीक्षा चाहिए।',
   'forms.plan.reason.no-answer': 'कोई उपयोग योग्य सहेजा गया उत्तर नहीं मिला।',
   'forms.plan.reason.vacancy-pay-unavailable':
     'लिंक की गई नौकरी का वेतन सत्यापित नहीं हो सका। फ़ॉर्म में अपना उत्तर भरें या फिर से योजना बनाएँ।',
-  'forms.plan.reason.current-value':
-    'मौजूदा मान सुरक्षित है। उसे प्रस्ताव से मिलाएँ।',
+  'forms.plan.reason.current-value': 'मौजूदा मान सुरक्षित है। उसे प्रस्ताव से मिलाएँ।',
   'forms.plan.reason.review': 'बदलाव करने से पहले इस प्रस्ताव की समीक्षा करें।',
-  'forms.plan.reason.planning-limit':
-    'मिलान की सीमा पूरी हुई। यह फ़ील्ड अनसुलझा है।',
+  'forms.plan.reason.planning-limit': 'मिलान की सीमा पूरी हुई। यह फ़ील्ड अनसुलझा है।',
   'forms.plan.error.form-report':
     'मान्य निरीक्षण रिपोर्ट के लिए मौजूदा फ़ॉर्म फिर पढ़ें।',
   'forms.plan.error.answer-profile-missing':
     'चुनी गई प्रोफ़ाइल नहीं मिली। सूची फिर लोड करके दूसरी चुनें।',
-  'forms.plan.error.form-stopped':
-    'योजना रुक गई। उपलब्ध सर्वर पर फिर प्रयास करें।',
-  'forms.plan.error.server-required':
-    'इन उत्तरों की योजना के लिए सर्वर से जुड़ें।',
+  'forms.plan.error.form-stopped': 'योजना रुक गई। उपलब्ध सर्वर पर फिर प्रयास करें।',
+  'forms.plan.error.server-required': 'इन उत्तरों की योजना के लिए सर्वर से जुड़ें।',
   'forms.plan.error.form-plan-failed':
     'उत्तर की योजना नहीं बनी। निरीक्षण, विकल्प और पिछली योजना सुरक्षित हैं; तैयार होने पर फिर प्रयास करें।',
   'forms.review.title': 'समीक्षा ब्राउज़र',
@@ -330,8 +311,7 @@ export const hiForms = {
     'दूसरी समीक्षा क्रिया चल रही है। उसके पूरा होने तक प्रतीक्षा करें।',
   'forms.review.error.form-timeout':
     'समीक्षा की समय सीमा पूरी हुई। सत्र ताज़ा करें और तैयार होने पर फिर प्रयास करें।',
-  'forms.review.error.form-stopped':
-    'समीक्षा बंद हो रही है। उपलब्ध सर्वर से जुड़ें।',
+  'forms.review.error.form-stopped': 'समीक्षा बंद हो रही है। उपलब्ध सर्वर से जुड़ें।',
   'forms.review.error.server-required':
     'समीक्षा ब्राउज़र प्रबंधित करने के लिए सर्वर से जुड़ें।',
   'forms.review.error.form-review-failed':
@@ -348,8 +328,7 @@ export const hiForms = {
     'नीचे फ़ील्ड चुनें और केवल उनके प्रस्ताव लागू करें। टेक्स्ट फ़ील्ड, मूल नियंत्रण और खुले ARIA चेकबॉक्स, पूरे रेडियो समूह और एकल विकल्प समर्थित हैं। मौजूदा उत्तर बदलने के लिए स्पष्ट अनुमति चाहिए। जमा करना और अगले पृष्ठ पर जाना आपके हाथ में है; साइटें संपादन के दौरान बदलाव सहेज सकती हैं।',
   'forms.fill.select': 'यह प्रस्ताव लागू करें',
   'forms.fill.count': '{count} चुने गए · अधिकतम {limit}',
-  'forms.fill.replace':
-    'चुने हुए बदलावों से प्रभावित मौजूदा उत्तर बदलने की अनुमति दें',
+  'forms.fill.replace': 'चुने हुए बदलावों से प्रभावित मौजूदा उत्तर बदलने की अनुमति दें',
   'forms.fill.apply': 'चुने हुए बदलाव लागू करें',
   'forms.fill.error':
     'परिणाम की पुष्टि नहीं हुई ({code})। चयन रखा गया है। रसीद पाने के लिए वही योजना दोबारा आज़माएँ; पहले से किया गया लागूकरण दोहराया नहीं जाएगा।',

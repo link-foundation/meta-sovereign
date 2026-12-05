@@ -11,8 +11,7 @@ export const hiTelegramGreetings = {
   'telegram.group.apply': '{count} निजी अभिवादन भेजें',
   'telegram.group.planDelay':
     'प्राप्तकर्ताओं के बीच {seconds} सेकंड का विराम। पहली विफल या अनिश्चित भेजाई पर रुकता है।',
-  'telegram.group.sample':
-    'समीक्षित सूची के पहले 100 प्राप्तकर्ता दिखाए गए हैं।',
+  'telegram.group.sample': 'समीक्षित सूची के पहले 100 प्राप्तकर्ता दिखाए गए हैं।',
   'telegram.group.processed': '{total} में से {count} प्राप्तकर्ता संसाधित',
   'telegram.group.checkingBusiness':
     'दिखाई देने वाली व्यावसायिक जानकारी जाँची जा रही है…',
@@ -20,8 +19,7 @@ export const hiTelegramGreetings = {
   'telegram.group.stopped': 'बैच रुक गया। नए स्कैन से पहले परिणाम देखें।',
   'telegram.group.uncertain':
     'सर्वर का उत्तर खो गया। दोबारा कोशिश से पहले कार्य ताज़ा करें और Telegram व आउटबॉक्स जाँचें। अनुरोध अपने आप दोहराया नहीं जाएगा।',
-  'telegram.group.unavailable':
-    'कार्य पूरा नहीं हुआ। कनेक्शन और कार्य के परिणाम जाँचें।',
+  'telegram.group.unavailable': 'कार्य पूरा नहीं हुआ। कनेक्शन और कार्य के परिणाम जाँचें।',
   'telegram.group.result.sent': 'Telegram ने पुष्टि की',
   'telegram.group.result.failed': 'नहीं भेजा गया',
   'telegram.group.result.unknown': 'परिणाम अनिश्चित',
@@ -40,10 +38,8 @@ export const hiTelegramGreetings = {
     'जुड़ा खाता बदल गया। दोबारा स्कैन और समीक्षा करें।',
   'telegram.group.reason.target-changed':
     'समूह या प्राप्तकर्ता बदल गया। दोबारा स्कैन और समीक्षा करें।',
-  'telegram.group.reason.recipient-ineligible':
-    'प्राप्तकर्ता अब पात्र नहीं है।',
-  'telegram.group.reason.already-greeted':
-    'पिछले 24 घंटों में अभिवादन भेजा गया',
+  'telegram.group.reason.recipient-ineligible': 'प्राप्तकर्ता अब पात्र नहीं है।',
+  'telegram.group.reason.already-greeted': 'पिछले 24 घंटों में अभिवादन भेजा गया',
   'telegram.group.reason.previous-outcome-unknown': 'पिछला परिणाम अनसुलझा है',
   'telegram.greeting.title': 'एक Telegram अभिवादन भेजें',
   'telegram.greeting.note':
@@ -71,11 +67,9 @@ export const hiTelegramGreetings = {
     'डिलीवरी अनिश्चित है। फिर भेजने से पहले चैट जाँचें और आउटबॉक्स में परिणाम तय करें।',
   'telegram.greeting.result.skipped':
     'इस चैट में पिछले 24 घंटों में अभिवादन भेजा गया था। कुछ नहीं भेजा गया।',
-  'telegram.greeting.error.bad-request':
-    'सटीक लक्ष्य और चुना हुआ स्टिकर जाँचें।',
+  'telegram.greeting.error.bad-request': 'सटीक लक्ष्य और चुना हुआ स्टिकर जाँचें।',
   'telegram.greeting.error.busy': 'एक अभिवादन पहले से भेजा जा रहा है।',
-  'telegram.greeting.error.stopped':
-    'खाता बंद हो रहा है। आगे बढ़ने से पहले फिर जोड़ें।',
+  'telegram.greeting.error.stopped': 'खाता बंद हो रहा है। आगे बढ़ने से पहले फिर जोड़ें।',
   'telegram.greeting.error.cancelled':
     'डिलीवरी से पहले पूर्वावलोकन या भेजना रद्द कर दिया गया।',
   'telegram.greeting.error.plan-expired':
@@ -84,8 +78,7 @@ export const hiTelegramGreetings = {
     'खाता बदल गया है। नए पूर्वावलोकन की समीक्षा करें।',
   'telegram.greeting.error.target-changed':
     'पूर्वावलोकन के बाद लक्ष्य बदल गया है। फिर जाँचें।',
-  'telegram.greeting.error.bot-required':
-    '/start के लिए उपलब्ध Telegram बॉट चुनें।',
+  'telegram.greeting.error.bot-required': '/start के लिए उपलब्ध Telegram बॉट चुनें।',
   'telegram.greeting.error.target-unavailable': 'यह लक्ष्य उपलब्ध नहीं है।',
   'telegram.greeting.error.sticker-unavailable':
     'यह अभिवादन खाते के कैश में नहीं है। कैश ताज़ा करें या दूसरा स्टिकर चुनें।',
@@ -111,8 +104,7 @@ export const hiTelegramGreetings = {
     'कैश में {total} स्टिकर हैं, जिनमें {greetings} अभिवादन स्टिकर हैं।',
   'telegram.catalog.updated': 'कैश अपडेट हुआ: {at}',
   'telegram.catalog.stale': 'कैश दस मिनट से पुराना है। अंतिम अपडेट: {at}',
-  'telegram.catalog.empty':
-    'अभी कैश नहीं है। अभिवादन स्टिकर खोजने के लिए रीफ़्रेश करें।',
+  'telegram.catalog.empty': 'अभी कैश नहीं है। अभिवादन स्टिकर खोजने के लिए रीफ़्रेश करें।',
   'telegram.catalog.greetingsOnly':
     'केवल hi, hello और हाथ हिलाने वाले स्टिकर दिखाएँ',
   'telegram.catalog.previous': 'पिछले स्टिकर',
@@ -128,11 +120,9 @@ export const hiTelegramGreetings = {
   'telegram.catalog.source.recent': 'हाल के स्टिकर',
   'telegram.catalog.source.faved': 'पसंदीदा स्टिकर',
   'telegram.catalog.source.set': 'स्टिकर सेट',
-  'telegram.catalog.state.running':
-    'रीफ़्रेश हो रहा है… कैश के स्टिकर उपलब्ध हैं।',
+  'telegram.catalog.state.running': 'रीफ़्रेश हो रहा है… कैश के स्टिकर उपलब्ध हैं।',
   'telegram.catalog.state.cancelling': 'मौजूदा अनुरोध के बाद रुक रहा है…',
-  'telegram.catalog.state.cancelled':
-    'रीफ़्रेश रुक गया। पिछला कैश सुरक्षित है।',
+  'telegram.catalog.state.cancelled': 'रीफ़्रेश रुक गया। पिछला कैश सुरक्षित है।',
   'telegram.catalog.state.done': 'रीफ़्रेश पूरा हुआ।',
   'telegram.catalog.state.partial':
     'रीफ़्रेश अधूरा है। उपलब्ध स्टिकर सुरक्षित हैं; स्रोतों की स्थिति देखें।',
@@ -141,8 +131,7 @@ export const hiTelegramGreetings = {
   'telegram.catalog.error.bad-request': 'स्टिकर और सेट की सीमाएँ जाँचें।',
   'telegram.catalog.error.user-account-required':
     'आगे बढ़ने से पहले Telegram उपयोगकर्ता खाता जोड़ें।',
-  'telegram.catalog.error.stopped':
-    'रीफ़्रेश करने से पहले सर्वर से फिर जुड़ें।',
+  'telegram.catalog.error.stopped': 'रीफ़्रेश करने से पहले सर्वर से फिर जुड़ें।',
   'telegram.catalog.error.read-failed':
     'स्टिकर कैश नहीं पढ़ा जा सका। कनेक्शन जाँचकर फिर प्रयास करें।',
   'telegram.catalog.error.offline':

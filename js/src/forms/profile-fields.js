@@ -154,8 +154,7 @@ export const formLinkFields = (field) => {
   }
   const combined =
     keys.includes('resume') &&
-    (keys.includes('website') ||
-      /profile|профил|प्रोफ़ाइल|个人资料/u.test(text));
+    (keys.includes('website') || /profile|профил|प्रोफ़ाइल|个人资料/u.test(text));
   return combined
     ? linkKeys
     : linkCue(text) || simpleLinkLabel(text)

@@ -9,8 +9,7 @@ export const hiApplication = {
     'बंद होने पर पूरे फ़ॉर्म से पहले मूल खोज पर लौटें। पूरे फ़ॉर्म की समीक्षा में Apply नहीं दबाया जाता। CV भाषा का स्वतः चयन बंद होने पर सीधा आवेदन प्रवेश प्रदाता का बटन दबाता है। रोकने, पृष्ठ बदलने या मसौदा होने पर मार्ग का नेविगेशन रुकता है।',
   'application.applicationSearchUrl':
     'वापसी का खोज URL (वैकल्पिक; खाली रखने पर मूल खोज या HH खोज पृष्ठ)',
-  'application.routeVacancy':
-    'पूरे फ़ॉर्म की समीक्षा का मार्ग: पद → पूरा फ़ॉर्म।',
+  'application.routeVacancy': 'पूरे फ़ॉर्म की समीक्षा का मार्ग: पद → पूरा फ़ॉर्म।',
   'application.routeSearch':
     'पूरे फ़ॉर्म की समीक्षा का मार्ग: पद → मूल खोज → पूरा फ़ॉर्म।',
   'application.vacancyPreviewSeconds':
@@ -19,8 +18,7 @@ export const hiApplication = {
     'आवेदन खोलने से पहले पद के पूरे विवरण तक स्क्रॉल करके उसे इतनी देर दिखाएँ। डिफ़ॉल्ट: 3 सेकंड। शून्य से विराम हटता है। भरे हुए उत्तर भेजने से पहले समीक्षा का विराम अलग है।',
   'application.vacancyPreviewPolicy':
     'आवेदन खोलने से पहले पद का पूर्वावलोकन: {seconds} सेकंड।',
-  'application.compareResume':
-    'खोज में इस्तेमाल किए गए रिज़्यूमे से तुलना करें',
+  'application.compareResume': 'खोज में इस्तेमाल किए गए रिज़्यूमे से तुलना करें',
   'application.updateResumeAliases': 'तकनीक के नामों की वैकल्पिक वर्तनी सुझाएँ',
   'application.aliasReview': 'परिचय का मसौदा देखें',
   'application.aliasNoAboutChange': 'इन वर्तनियों से परिचय का पाठ नहीं बदलता।',
@@ -52,10 +50,8 @@ export const hiApplication = {
   'application.collectionPreview': 'पूर्वावलोकन: पद कैश में लिखना निलंबित है।',
   'application.state.vacancy-unavailable':
     'HH के अनुसार यह रिक्ति आपके खाते के लिए उपलब्ध नहीं है। समीक्षा बंद करें; पहुँच बदलने के बाद ही दर्ज अस्वीकृति हटाएँ।',
-  'application.hold.vacancy-unavailable':
-    'रिक्ति इस खाते के लिए उपलब्ध नहीं है',
-  'application.salary.rates-stale':
-    'जारी रखने से पहले दिनांकित विनिमय दरें अपडेट करें।',
+  'application.hold.vacancy-unavailable': 'रिक्ति इस खाते के लिए उपलब्ध नहीं है',
+  'application.salary.rates-stale': 'जारी रखने से पहले दिनांकित विनिमय दरें अपडेट करें।',
   'application.directForm': 'मौजूदा मूल आवेदन का URL (वैकल्पिक; वही रिक्ति)',
   'application.salaryPolicy': 'आवेदन से पहले विज्ञापित वेतन जाँचें',
   'application.salaryFloor':
@@ -70,8 +66,7 @@ export const hiApplication = {
     'अधिकतम वेतन लक्ष्य के आधे से कम है; आवेदन रुका है',
   'application.salary.below-current-tier':
     'वेतन वर्तमान स्तर से कम है; आवेदन स्थगित है',
-  'application.salary.missing-vacancy-context':
-    'आवेदन से पहले पूरा पद विवरण पढ़ें',
+  'application.salary.missing-vacancy-context': 'आवेदन से पहले पूरा पद विवरण पढ़ें',
 
   'application.answerProfile': 'साझा उत्तर प्रोफ़ाइल: {profile}',
   'application.answerTargets': 'स्थिर वेतन लक्ष्य: {targets}',
@@ -86,15 +81,13 @@ export const hiApplication = {
   'application.chats.held': 'चैट ब्राउज़र में समीक्षा करें: {title}',
   'application.chats.phase.starting': 'शुरू हो रहा है',
   'application.chats.phase.running': 'अपठित चैट जाँची जा रही हैं',
-  'application.chats.phase.watching':
-    'जवाब की प्रतीक्षा कर रही चैट देखी जा रही हैं',
+  'application.chats.phase.watching': 'जवाब की प्रतीक्षा कर रही चैट देखी जा रही हैं',
   'application.chats.phase.draining': 'रोककर काम समाप्त होने की प्रतीक्षा',
   'application.chats.phase.refused': 'उपलब्ध नहीं; त्रुटि पढ़ें',
   'application.chats.phase.stopped': 'रुका हुआ',
   'application.chats.phase.interrupted': 'बाधित; स्पष्ट शुरुआत आवश्यक',
   'application.chats.phase.preview': 'पूर्वावलोकन; चैट अपरिवर्तित',
-  'application.autoAnswerViewedVacancy':
-    'देखी गई नौकरी के सर्वे का उत्तर अपने आप दें',
+  'application.autoAnswerViewedVacancy': 'देखी गई नौकरी के सर्वे का उत्तर अपने आप दें',
   'application.feedbackHint':
     'इस समीक्षा के दौरान HH के सर्वे में “शायद बाद में आवेदन करूँगा” चुनें और उसे बंद करें। आपका पहले से चुना अलग उत्तर बना रहेगा। पूर्वावलोकन में कोई क्लिक नहीं होता।',
   'application.feedbackAutomatic':
@@ -121,29 +114,22 @@ export const hiApplication = {
     'नवीनतम रिज़्यूमे के लिए सुझाई गई नौकरियाँ खोज रहे हैं।',
   'application.batch.suggested.empty': 'कोई पात्र नौकरी नहीं मिली।',
   'application.batch.suggested.stopped': 'सुझाव और बैच रोक दिए गए।',
-  'application.batch.suggested.failed':
-    'सुझाव खोजना या बैच शुरू करना विफल रहा।',
-  'application.batch.suggested.batch':
-    'निर्धारित अंतराल वाला बैच शुरू हो गया है।',
-  'application.batch.suggested.interrupted':
-    'सुझाव या बैच की प्रक्रिया बाधित हुई।',
-  'application.batch.suggestedSourceOne':
-    'रिज़्यूमे {resume} · {count} पात्र नौकरी',
-  'application.batch.suggestedSource':
-    'रिज़्यूमे {resume} · {count} पात्र नौकरियाँ',
+  'application.batch.suggested.failed': 'सुझाव खोजना या बैच शुरू करना विफल रहा।',
+  'application.batch.suggested.batch': 'निर्धारित अंतराल वाला बैच शुरू हो गया है।',
+  'application.batch.suggested.interrupted': 'सुझाव या बैच की प्रक्रिया बाधित हुई।',
+  'application.batch.suggestedSourceOne': 'रिज़्यूमे {resume} · {count} पात्र नौकरी',
+  'application.batch.suggestedSource': 'रिज़्यूमे {resume} · {count} पात्र नौकरियाँ',
   'application.batch.status': 'बैच की स्थिति पढ़ें',
   'application.batch.stop': 'बैच रोकें; फ़ॉर्म खुला रखें',
   'application.batch.follow': 'वर्तमान रिक्ति की समीक्षा करें',
   'application.batch.letters': 'अलग कवर लेटर',
-  'application.batch.closeDeliveryReview':
-    'यह समीक्षा बंद करें और बैच जारी रखें',
+  'application.batch.closeDeliveryReview': 'यह समीक्षा बंद करें और बैच जारी रखें',
   'application.batch.progress':
     'पहुंचे: {delivered}; बाहर रखे: {skipped}; सूची में: {total}।',
   'application.batch.next': 'अगला प्रवेश: {at}।',
   'application.batch.salaryDeferred': 'वेतन के कारण अस्थायी रोक: {count}',
   'application.batch.phase.starting': 'बैच शुरू हो रहा है।',
-  'application.batch.phase.pacing':
-    'सहेजे हुए अंतराल के समाप्त होने की प्रतीक्षा है।',
+  'application.batch.phase.pacing': 'सहेजे हुए अंतराल के समाप्त होने की प्रतीक्षा है।',
   'application.batch.phase.chat-review':
     'आवेदन सूची पूरी है। चैट स्लॉट अब भी जवाबों की जाँच कर रहा है।',
   'application.batch.phase.review': 'वर्तमान रिक्ति की समीक्षा चाहिए।',
@@ -155,10 +141,8 @@ export const hiApplication = {
     'सहेजे हुए HH दैनिक विराम की प्रतीक्षा है। इस बैच की प्रतीक्षा अगले चुने हुए पुष्टिकरण से पहले फ़ॉर्म रीफ़्रेश और बहाल कर सकती है।',
   'application.batch.phase.paused': 'बैच रुका हुआ है।',
   'application.batch.phase.completed': 'बैच पूरा हुआ।',
-  'application.batch.phase.stopped':
-    'बैच रोक दिया गया; वर्तमान फ़ॉर्म खुला है।',
-  'application.batch.phase.expired':
-    'बैच की अवधि समाप्त; वर्तमान फ़ॉर्म खुला है।',
+  'application.batch.phase.stopped': 'बैच रोक दिया गया; वर्तमान फ़ॉर्म खुला है।',
+  'application.batch.phase.expired': 'बैच की अवधि समाप्त; वर्तमान फ़ॉर्म खुला है।',
   'application.batch.phase.refused':
     'बैच ने आगे का काम अस्वीकार किया। वर्तमान फ़ॉर्म देखें।',
   'application.batch.phase.interrupted':
@@ -174,12 +158,10 @@ export const hiApplication = {
   'application.savedConfirmations': 'सहेजे गए पुष्टि चरण: {steps}।',
   'application.continueHint':
     'जारी रखने पर केवल खाली फ़ील्ड में सटीक सहेजे गए उत्तर भरते हैं और कोई चुना चरण लंबित न हो तो आवेदन भेजा जा सकता है। हर चुने चरण की अलग वर्तमान पुष्टि चाहिए। छूटे उत्तर आपकी प्रतीक्षा करते हैं। पर्यवेक्षित समीक्षा में सभी चरण आवश्यक हैं; पूर्वावलोकन कुछ नहीं बदलता। पढ़ना या पुनः शुरू करना कार्य जारी नहीं करता।',
-  'application.continuation.answers':
-    'प्रस्तावित उत्तर जाँचें, फिर भरने की पुष्टि करें।',
+  'application.continuation.answers': 'प्रस्तावित उत्तर जाँचें, फिर भरने की पुष्टि करें।',
   'application.continuation.cover-letter':
     'चुना आवरण पत्र जाँचें, फिर संलग्न करने की पुष्टि करें।',
-  'application.continuation.send':
-    'मूल HH प्रश्नावली जाँचें, फिर भेजने की पुष्टि करें।',
+  'application.continuation.send': 'मूल HH प्रश्नावली जाँचें, फिर भेजने की पुष्टि करें।',
   'application.continuation.popup':
     'छोटी मूल HH पॉपअप जाँचें, फिर जारी रखने की पुष्टि करें।',
   'application.continuation.missing-answers':
@@ -194,8 +176,7 @@ export const hiApplication = {
     'प्रतीक्षा करें, नया फ़ॉर्म खोलें और सहेजे उत्तर बहाल करें',
   'application.limitWaitRestorePolicy':
     'एक सुरक्षित रीफ़्रेश के बाद मेल खाते खाली फ़ील्ड में सहेजे उत्तर बहाल करें। भेजने की अलग पुष्टि अभी भी चाहिए।',
-  'application.limitWait.restoring':
-    'नए फ़ॉर्म में सहेजे उत्तर बहाल हो रहे हैं…',
+  'application.limitWait.restoring': 'नए फ़ॉर्म में सहेजे उत्तर बहाल हो रहे हैं…',
   'application.limitWaitStart': 'प्रतीक्षा के बाद नए फ़ॉर्म की समीक्षा करें',
   'application.limitWaitStop': 'प्रतीक्षा रोकें; फ़ॉर्म खुला रखें',
   'application.limitWaitHint':
@@ -204,29 +185,24 @@ export const hiApplication = {
   'application.limitWait.refreshing': 'सत्यापित विफल फ़ॉर्म फिर लोड हो रहा है…',
   'application.limitWait.review':
     'प्रतीक्षा समाप्त। वर्तमान फ़ॉर्म की समीक्षा करें; ज़रूरत पर सहेजे उत्तर अलग से बहाल करें।',
-  'application.limitWait.stopped':
-    'प्रतीक्षा रोक दी गई। वर्तमान फ़ॉर्म खुला है।',
+  'application.limitWait.stopped': 'प्रतीक्षा रोक दी गई। वर्तमान फ़ॉर्म खुला है।',
   'application.limitWait.refused':
     'प्रतीक्षा सुरक्षित जारी नहीं रह सकी। फिर प्रयास करने से पहले वर्तमान फ़ॉर्म पढ़ें।',
   'application.limitDraftSaved':
     'दैनिक विराम में वास्तविक उत्तर और पत्र सहेजे गए हैं। बहाली की पुष्टि प्रतीक्षा और बहाली चुनते समय या फ़ॉर्म दोबारा खुलने पर करें। बहाली आवेदन नहीं भेजती।',
   'application.resumePreferenceSource.automatic': 'भाषा का स्वचालित चयन',
-  'application.autoSelectResumeLanguage':
-    'आवेदन से पहले रेज़्यूमे की भाषा अपने आप चुनें',
+  'application.autoSelectResumeLanguage': 'आवेदन से पहले रेज़्यूमे की भाषा अपने आप चुनें',
   'application.languagePolicyHint':
     'पहले पूरा फ़ॉर्म खुलेगा; आवेदन नहीं भेजा जाएगा। जाँचे गए निर्यात से रेज़्यूमे की भाषा पुष्ट होनी चाहिए। आपका स्पष्ट चयन और HH में बाद के बदलाव पुनः आरंभ के बाद भी प्राथमिक रहेंगे।',
   'application.languageAutomatic':
     'रेज़्यूमे भाषा का स्वचालित चयन चालू है; प्रवेश से केवल समीक्षा फ़ॉर्म खुलेगा।',
-  'application.languageManual':
-    'इस सहेजी गई समीक्षा में रेज़्यूमे का स्वचालित चयन बंद है।',
-  'application.standardLetters':
-    'समीक्षित अंग्रेज़ी और रूसी मानक पत्र इस्तेमाल करें',
+  'application.languageManual': 'इस सहेजी गई समीक्षा में रेज़्यूमे का स्वचालित चयन बंद है।',
+  'application.standardLetters': 'समीक्षित अंग्रेज़ी और रूसी मानक पत्र इस्तेमाल करें',
   'application.standardLetter.en': 'अंग्रेज़ी मानक पत्र (अनिवार्य)',
   'application.standardLetter.ru': 'रूसी मानक पत्र (अनिवार्य)',
   'application.standardLettersHint':
     'दोनों रूप आवश्यक हैं। पत्र जाँचे गए चयनित रेज़्यूमे की भाषा में होगा। निर्णय में सुधार केवल अपरिवर्तित मानक पाठ को पत्र भरने की पुष्टि के बाद बदलेगा। आपके बदलाव और उत्तर सुरक्षित रहेंगे।',
-  'application.resumePreference':
-    'सहेजा गया रिज़्यूमे चयन: {title} ({source})।',
+  'application.resumePreference': 'सहेजा गया रिज़्यूमे चयन: {title} ({source})।',
   'application.resumePreferenceSource.manual': 'स्पष्ट चयन',
   'application.resumePreferenceSource.context': 'नियोक्ता के संदर्भ से चयन',
   'application.resumePreferenceSource.native': 'मूल फ़ॉर्म में बदला गया',
@@ -261,33 +237,27 @@ export const hiApplication = {
   'application.autoExact':
     'भरने के बाद तभी स्वतः भेजें जब सभी उत्तर सटीक और सत्यापित हों',
   'application.delay': 'स्वतः भेजने से पहले समीक्षा विराम (0–30,000 मिलीसेकंड)',
-  'application.testMode':
-    'केवल पूर्वावलोकन: उत्तर या आवेदन क्रियाएँ नहीं भेजी जातीं',
+  'application.testMode': 'केवल पूर्वावलोकन: उत्तर या आवेदन क्रियाएँ नहीं भेजी जातीं',
   'application.settingsHint':
     'समीक्षा शुरू होने पर विकल्प स्थिर हो जाते हैं। पुनर्प्राप्ति सर्वर के मूल विकल्प लेती है। पत्र इस ब्राउज़र में सहेजा नहीं जाता। पहले से लिखा मूल पाठ सुरक्षित रहता है।',
   'application.slot': 'ब्राउज़र स्लॉट: {slot}',
   'application.automaticDelay':
     'सटीक उत्तरों के लिए {delay} मिलीसेकंड विराम के साथ स्वतः भेजना चालू है।',
-  'application.refused':
-    'मूल क्रिया अस्वीकार हुई। आगे बढ़ने से पहले पेज फिर पढ़ें।',
+  'application.refused': 'मूल क्रिया अस्वीकार हुई। आगे बढ़ने से पहले पेज फिर पढ़ें।',
   'application.read': 'वर्तमान मूल पेज पढ़ें',
   'application.enterWithLanguage': 'पूरा फ़ॉर्म खोलें और CV की भाषा जाँचें',
   'application.enterFromSearch': 'मूल खोज से आवेदन खोलें',
   'application.enter': 'आवेदन खोलें (तुरंत भेजा जा सकता है)',
   'application.prefill': 'सत्यापित सटीक उत्तर और पत्र भरें',
-  'application.prefillAutomatic':
-    'सटीक उत्तर भरें, फिर समीक्षा विराम के बाद भेजें',
+  'application.prefillAutomatic': 'सटीक उत्तर भरें, फिर समीक्षा विराम के बाद भेजें',
   'application.submit': 'समीक्षित आवेदन भेजें',
   'application.close': 'आवेदन का अपना ब्राउज़र बंद करें',
   'application.pause': 'इस ब्राउज़र स्लॉट में आवेदन रोकें',
-  'application.noQuestionnaires':
-    'इस कार्यकर्ता और ब्राउज़र स्लॉट में प्रश्नावलियाँ टालें',
+  'application.noQuestionnaires': 'इस कार्यकर्ता और ब्राउज़र स्लॉट में प्रश्नावलियाँ टालें',
   'application.sessionHint':
     'विराम और प्रश्नावली विकल्प इसी कार्यकर्ता और ब्राउज़र स्लॉट की अगली समीक्षाओं में लागू होते हैं। प्रश्नावली टालने पर मौजूदा उत्तर स्वतः सहेजे जाते हैं और सभी सहेज सफल होने पर फ़ॉर्म बंद होता है। विफल सहेज, विराम और पूर्वावलोकन में फ़ॉर्म खुला रहता है। कतार की पुष्टि करके समीक्षा करने से पहले यहीं प्रश्नावलियाँ सक्षम करें। पुनः आरंभ पर विकल्प और कतार मिट जाते हैं।',
-  'application.unavailable':
-    'मूल आवेदन समीक्षा समर्थित जुड़े सर्वर की आवश्यकता है।',
-  'application.choose':
-    'शुरू करने के लिए नौकरी का विवरण लें या सहेजी नौकरी चुनें।',
+  'application.unavailable': 'मूल आवेदन समीक्षा समर्थित जुड़े सर्वर की आवश्यकता है।',
+  'application.choose': 'शुरू करने के लिए नौकरी का विवरण लें या सहेजी नौकरी चुनें।',
   'application.bound':
     'यह समीक्षा अपनी मूल नौकरी और ब्राउज़र स्लॉट से बँधी है। नया चयन देखने से पहले इसे बंद या समाप्त करें।',
   'application.unknown':
@@ -307,8 +277,7 @@ export const hiApplication = {
   'application.delivery.none': 'HH ने आवेदन की डिलीवरी की पुष्टि नहीं की है।',
   'application.delivery.unknown':
     'भेजे जाने की स्थिति अज्ञात है। आरक्षित क्रिया HH तक पहुँच सकती है। दोबारा प्रयास के लिए मूल फ़ॉर्म में अस्वीकृति का नया प्रमाण और अलग से पुष्टि की गई समीक्षा चाहिए।',
-  'application.delivery.provider-confirmed':
-    'HH ने आवेदन पहुँचने की पुष्टि की।',
+  'application.delivery.provider-confirmed': 'HH ने आवेदन पहुँचने की पुष्टि की।',
   'application.recruiterReply.provider-confirmed':
     'HeadHunter ने भर्ती करने वाले को भेजे गए स्वचालित जवाब की पुष्टि की।',
   'application.recruiterReply.unknown':
@@ -329,21 +298,17 @@ export const hiApplication = {
   'application.letter.not-requested': 'पत्र जोड़ने का अनुरोध अभी नहीं हुआ।',
   'application.letter.verified': 'मूल आवेदन में पत्र सत्यापित है।',
   'application.letter.not-attached': 'पत्र जुड़ा नहीं है।',
-  'application.attachment.search':
-    'अलग कवर लेटर का विकल्प देखने के लिए मूल खोज जाँचें।',
+  'application.attachment.search': 'अलग कवर लेटर का विकल्प देखने के लिए मूल खोज जाँचें।',
   'application.attachment.check-search': 'खोज में कवर लेटर का विकल्प देखें',
-  'application.attachment.offered':
-    'HH अलग से कवर लेटर जोड़ने का विकल्प देता है।',
+  'application.attachment.offered': 'HH अलग से कवर लेटर जोड़ने का विकल्प देता है।',
   'application.attachment.draft': 'कवर लेटर का पॉपअप खुला है।',
-  'application.attachment.ready':
-    'कवर लेटर भेजने के लिए तैयार है। उसे HH पॉपअप में देखें।',
+  'application.attachment.ready': 'कवर लेटर भेजने के लिए तैयार है। उसे HH पॉपअप में देखें।',
   'application.attachment.owner-conflict':
     'HH पॉपअप में दूसरा पत्र है। आपका लिखा पाठ वहीं है।',
   'application.attachment.needs-review': 'अलग कवर लेटर की स्थिति HH में देखें।',
   'application.attachment.unknown':
     'HH ने कवर लेटर की पुष्टि नहीं की है। आगे बढ़ने से पहले HH में उसकी स्थिति देखें।',
-  'application.attachment.provider-confirmed':
-    'HH ने अलग कवर लेटर की पुष्टि की।',
+  'application.attachment.provider-confirmed': 'HH ने अलग कवर लेटर की पुष्टि की।',
   'application.attachment.letter-prepare': 'कवर लेटर तैयार करें',
   'application.attachment.letter-send': 'कवर लेटर भेजें',
   'application.letter.unavailable': 'पत्र का नियंत्रण उपलब्ध नहीं है।',
@@ -364,8 +329,7 @@ export const hiApplication = {
     'ड्राफ़्ट के मान HH फ़ील्ड में सत्यापित हैं। भेजने से पहले उत्तरों की समीक्षा करें।',
   'application.restore.refused':
     'बहाली अस्वीकार हुई; मौजूदा उत्तर सुरक्षित हैं। पृष्ठ फिर पढ़ें।',
-  'application.restore.partial':
-    'कुछ मान बहाल हुए। आगे बढ़ने से पहले HH पृष्ठ पढ़ें।',
+  'application.restore.partial': 'कुछ मान बहाल हुए। आगे बढ़ने से पहले HH पृष्ठ पढ़ें।',
   'application.restore.uncertain':
     'बहाली की पुष्टि नहीं हुई। दूसरी कार्रवाई से पहले HH पृष्ठ पढ़ें।',
   'application.state.opening': 'मूल समीक्षा खुल रही है',
@@ -379,17 +343,14 @@ export const hiApplication = {
   'application.state.delivered': 'आवेदन पहुँच गया',
   'application.state.wrong-page': 'मूल पेज इस नौकरी से मेल नहीं खाता',
   'application.state.unavailable': 'मूल आवेदन नियंत्रण उपलब्ध नहीं',
-  'application.state.interrupted':
-    'समीक्षा बाधित; भेजने के आरक्षण सुरक्षित हैं',
+  'application.state.interrupted': 'समीक्षा बाधित; भेजने के आरक्षण सुरक्षित हैं',
   'application.state.sending': 'मूल क्रिया भेजी गई; प्रमाण की प्रतीक्षा है',
   'application.state.review-delay': 'स्वतः भेजने से पहले समीक्षा विराम',
   'application.state.deferred': 'इस समीक्षा में प्रश्नावली टाली गई',
   'application.state.paused': 'समीक्षा रुकी है',
-  'application.state.test-preview':
-    'पूर्वावलोकन पूरा; आवेदन क्रिया नहीं भेजी गई',
+  'application.state.test-preview': 'पूर्वावलोकन पूरा; आवेदन क्रिया नहीं भेजी गई',
   'application.state.closed': 'आवेदन का अपना ब्राउज़र बंद है',
-  'application.state.provider-error':
-    'HH आवेदन त्रुटि: आपकी कार्रवाई ज़रूरी है',
+  'application.state.provider-error': 'HH आवेदन त्रुटि: आपकी कार्रवाई ज़रूरी है',
   'application.hold':
     'स्वतः भेजना और प्रश्नावली को स्वतः टालना रुका है: {reason}। संदेश हटाने से भेजने की अनुमति नहीं मिलती। अलग पुष्टि से भेजने से पहले पेज फिर पढ़ें; पहुँचने की पुष्टि पर रोक हटती है। सामान्य त्रुटि की कतार में उत्तर सहेजने के पाँच घंटे बाद ही नई समीक्षा उपलब्ध होती है।',
   'application.hold.generic-error': 'प्रदाता की सामान्य त्रुटि',
@@ -404,8 +365,7 @@ export const hiApplication = {
     'बंद करने से पहले निजी पुनर्प्राप्ति प्रति और वास्तविक प्रश्न-उत्तर सहेजे जाते हैं। योग्य उत्तर बिना स्वीकृति वाले ज्ञान बनते हैं। कतार केवल वर्तमान प्रक्रिया तक रहती है; फिर खोलने पर नई समीक्षा होगी, उत्तर बहाल या भेजे नहीं जाएँगे। अलग से सहेजे बहिष्करण लागू रहते हैं।',
   'application.queueRead': 'टाली गई कतार ताज़ा करें',
   'application.queueLoading': 'वर्तमान प्रक्रिया की कतार पढ़ी जा रही है…',
-  'application.queueUnknown':
-    'कतार पढ़ी नहीं जा सकी। कोई नौकरी फिर नहीं खोली गई।',
+  'application.queueUnknown': 'कतार पढ़ी नहीं जा सकी। कोई नौकरी फिर नहीं खोली गई।',
   'application.queueEmpty': 'इस ब्राउज़र स्लॉट में कोई आवेदन कतार में नहीं है।',
   'application.retry': 'नई समीक्षा के लिए फिर खोलें',
   'application.retryWaiting':
@@ -439,8 +399,7 @@ export const hiApplication = {
     '{mode}: {seconds} सेकंड। देखी गई डिलीवरी: {deliveries}; CAPTCHA: {challenges}।',
   'application.pacingMode.adaptive': 'अनुकूली',
   'application.pacingMode.fixed': 'निश्चित',
-  'application.pacingHold':
-    '{at} से पहले सफल डिलीवरी अनुकूली गति नहीं बढ़ा सकती।',
+  'application.pacingHold': '{at} से पहले सफल डिलीवरी अनुकूली गति नहीं बढ़ा सकती।',
   'application.pacingUnsaved':
     'स्टोरेज ने इस समय-सारणी की पुष्टि नहीं की है। यह वर्कर खुला रखें; सहेजे जाने तक नई समीक्षा रुकी रहेगी।',
 };

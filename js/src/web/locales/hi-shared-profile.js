@@ -14,12 +14,9 @@ export const hiSharedProfile = {
   'questions.shared.name': 'प्रोफ़ाइल का नाम',
   'questions.sharedSave': 'प्रोफ़ाइल सहेजें',
   'questions.sharedDelete': 'प्रोफ़ाइल हटाएँ',
-  'questions.sharedSaved':
-    'प्रोफ़ाइल सहेजी गई। जुड़े स्वचालन अब नए मान इस्तेमाल करेंगे।',
-  'questions.sharedDeleted':
-    'प्रोफ़ाइल हटाई गई। जुड़े स्वचालनों के लिए नई प्रोफ़ाइल चुनें।',
-  'questions.sharedChanged':
-    'लोड करते समय जुड़ी प्रोफ़ाइल बदल गई। उसे फिर पढ़ें।',
+  'questions.sharedSaved': 'प्रोफ़ाइल सहेजी गई। जुड़े स्वचालन अब नए मान इस्तेमाल करेंगे।',
+  'questions.sharedDeleted': 'प्रोफ़ाइल हटाई गई। जुड़े स्वचालनों के लिए नई प्रोफ़ाइल चुनें।',
+  'questions.sharedChanged': 'लोड करते समय जुड़ी प्रोफ़ाइल बदल गई। उसे फिर पढ़ें।',
   'questions.sharedEvidence': 'प्रोफ़ाइल स्रोत',
   'questions.sharedOverriddenKeys': 'स्थानीय बदलाव: {fields}',
 };

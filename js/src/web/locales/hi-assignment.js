@@ -34,8 +34,7 @@ export const hiAssignment = {
   'assignment.instructions-pdf-used': 'प्रयुक्त PDF पाठ: {title}',
   'assignment.instructions-image-review-required':
     'मसौदा बनाने से पहले निर्देशों का लिंक जाँचें और कैप्चर की गई छवि से निर्देश लिखें।',
-  'assignment.instructions-image-preview':
-    'कैप्चर की गई असाइनमेंट निर्देशों की छवि',
+  'assignment.instructions-image-preview': 'कैप्चर की गई असाइनमेंट निर्देशों की छवि',
   'assignment.instructions-image-preview-failed':
     'कैप्चर की गई छवि नहीं दिखाई जा सकी। निर्देशों का लिंक फिर से जाँचें या पठनीय प्रति का उपयोग करें।',
   'assignment.instructions-image-transcription':
@@ -73,8 +72,7 @@ export const hiAssignment = {
   'assignment.visibility.public': 'सार्वजनिक',
   'assignment.vacancy': 'HH रिक्ति का URL या आईडी (वैकल्पिक)',
   'assignment.refresh': 'सहेजे गए स्नैपशॉट की जगह रिक्ति फिर से पढ़ें',
-  'assignment.employers':
-    'हटाने के लिए नियोक्ता के अन्य नाम (हर पंक्ति में एक)',
+  'assignment.employers': 'हटाने के लिए नियोक्ता के अन्य नाम (हर पंक्ति में एक)',
   'assignment.restore': 'सहेजा गया ड्राफ़्ट फिर खोलें',
   'assignment.draft': 'इश्यू और रिपॉज़िटरी योजना का मसौदा बनाएँ',
   'assignment.drafting': 'मसौदा बन रहा है…',
@@ -83,8 +81,7 @@ export const hiAssignment = {
   'assignment.recover': 'उसी प्रकाशन का परिणाम पुनः प्राप्त करें',
   'assignment.template': 'टेम्पलेट: {repository} · {source}',
   'assignment.source.live': 'वर्तमान Hive Mind तालिका',
-  'assignment.source.fallback':
-    'अंतर्निहित वैकल्पिक सूची; वर्तमान सुझाव उपलब्ध नहीं है',
+  'assignment.source.fallback': 'अंतर्निहित वैकल्पिक सूची; वर्तमान सुझाव उपलब्ध नहीं है',
   'assignment.template.create': 'इस टेम्पलेट से रिपॉज़िटरी बनाएँ।',
   'assignment.template.merge':
     'मौजूदा फ़ाइलें सुरक्षित रखते हुए टेम्पलेट का इतिहास और अनुपस्थित वर्कफ़्लो जोड़ें।',

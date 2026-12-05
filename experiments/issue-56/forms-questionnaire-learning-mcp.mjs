@@ -41,4 +41,4 @@ async (page) => {
     closed: !(await review.count()),
     reloaded: true,
   };
-}
+};

@@ -27,8 +27,7 @@ export const hiFollowTelegram = {
   'followTelegram.owner': 'Telegram खाता {owner}',
   'followTelegram.idAfterJoin':
     'Telegram द्वारा सदस्यता की पुष्टि के बाद ही चैट ID मिलेगी',
-  'followTelegram.state':
-    'सदस्य: {member} · म्यूट: {muted} · संग्रह में: {archived}',
+  'followTelegram.state': 'सदस्य: {member} · म्यूट: {muted} · संग्रह में: {archived}',
   'followTelegram.yes': 'हाँ',
   'followTelegram.no': 'नहीं',
   'followTelegram.valueUnknown': 'उपलब्ध नहीं',
@@ -50,16 +49,13 @@ export const hiFollowTelegram = {
   'followTelegram.failed':
     'कार्रवाई पूरी नहीं हुई। कनेक्शन, पहुँच और प्रदाता सीमाएँ जाँचकर फिर पूर्वावलोकन लें।',
   'followTelegram.unsupported': 'इस चरण के लिए समर्थित Telegram क्लाइंट चाहिए',
-  'followTelegram.working':
-    'पढ़ रहे हैं या समीक्षा की गई कार्रवाई लागू कर रहे हैं…',
+  'followTelegram.working': 'पढ़ रहे हैं या समीक्षा की गई कार्रवाई लागू कर रहे हैं…',
   'followTelegram.apply': 'समीक्षा की गई कार्रवाई लागू करें',
   'followTelegram.cancel': 'पूर्वावलोकन छोड़ें',
-  'followTelegram.checkResult':
-    'हर चरण जाँचें; पूरी कार्रवाई की पुष्टि नहीं हुई',
+  'followTelegram.checkResult': 'हर चरण जाँचें; पूरी कार्रवाई की पुष्टि नहीं हुई',
   'followTelegram.page':
     '{count} मूल संवाद जाँचे। पृष्ठ बनने के बाद निजी चैट छाँटी जाती हैं; खाली समूह पृष्ठ के बाद भी अगला पृष्ठ हो सकता है।',
-  'followTelegram.partial':
-    'Telegram ने उपयोगी अगला पृष्ठ नहीं दिया। सूची अधूरी है।',
+  'followTelegram.partial': 'Telegram ने उपयोगी अगला पृष्ठ नहीं दिया। सूची अधूरी है।',
   'followTelegram.choose': 'इस चैट को लक्ष्य बनाएँ',
   'followTelegram.outcome-unknown':
     'उत्तर खो गया या अधूरा है। दोबारा प्रयास से पहले Telegram जाँचें; यह स्क्रीन कार्रवाई नहीं दोहराएगी।',

@@ -17,8 +17,7 @@ export const hiBrowserAnswer = {
   'browserText.sent': 'प्रदाता ने इस पाठ उत्तर की पुष्टि की।',
   'browserText.unknown':
     'उत्तर पहुँच चुका हो सकता है। प्रदाता की चैट जाँचें और आउटबॉक्स में निर्णय लें; अपने आप फिर नहीं भेजा जाएगा।',
-  'browserText.failed':
-    'उत्तर अस्वीकार हुआ। फिर प्रयास करने से पहले वर्तमान प्रश्न पढ़ें।',
+  'browserText.failed': 'उत्तर अस्वीकार हुआ। फिर प्रयास करने से पहले वर्तमान प्रश्न पढ़ें।',
   'browserText.unconfirmed':
     'उत्तर की रसीद की प्रतीक्षा है। रुकावट होने पर अगली बार भेजने से पहले सर्वर की स्थिति बहाल करें।',
   'browserText.ownerDraft':
@@ -63,17 +62,13 @@ export const hiBrowserAnswer = {
   'browserAnswer.reload': 'ब्राउज़र की क्षमताएँ और पिछली समीक्षा फिर पढ़ें',
   'browserAnswer.unavailable':
     'इन नियंत्रणों के लिए ब्राउज़र उत्तरों का समर्थन करने वाला सर्वर जोड़ें।',
-  'browserAnswer.review':
-    'कार्य करने से पहले सेवा के वर्तमान प्रश्न की समीक्षा करें।',
-  'browserAnswer.sending':
-    'चयन चल रहा है। अगले कार्य से पहले उसकी स्थिति पाएँ।',
+  'browserAnswer.review': 'कार्य करने से पहले सेवा के वर्तमान प्रश्न की समीक्षा करें।',
+  'browserAnswer.sending': 'चयन चल रहा है। अगले कार्य से पहले उसकी स्थिति पाएँ।',
   'browserAnswer.sent': 'सेवा ने चुने हुए उत्तर की पुष्टि की।',
-  'browserAnswer.markedSent':
-    'आपने आउटबॉक्स में इस उत्तर को भेजा हुआ चिह्नित किया।',
+  'browserAnswer.markedSent': 'आपने आउटबॉक्स में इस उत्तर को भेजा हुआ चिह्नित किया।',
   'browserAnswer.unknown':
     'चयन भेजा जा चुका हो सकता है। सेवा की चैट जाँचकर आउटबॉक्स में स्थिति तय करें; अपने आप दोबारा प्रयास नहीं होगा।',
-  'browserAnswer.failed':
-    'चयन अस्वीकार हुआ। फिर प्रयास करने से पहले वर्तमान प्रश्न पढ़ें।',
+  'browserAnswer.failed': 'चयन अस्वीकार हुआ। फिर प्रयास करने से पहले वर्तमान प्रश्न पढ़ें।',
   'browserAnswer.receipt': 'सेवा का संदेश प्रमाण: {id}',
   'browserAnswer.ownerDraft':
     'सेवा के इनपुट में ड्राफ़्ट है। विकल्प चुनने से पहले वहीं उसकी समीक्षा करें।',
@@ -93,8 +88,7 @@ export const hiBrowserAnswer = {
   'browserWatch.unconfirmed':
     'निगरानी शुरू होने की पुष्टि नहीं हुई। दूसरी निगरानी शुरू करने से पहले सहेजी स्थिति जाँचें।',
   'browserWatch.active': 'प्रदाता की चैट पर निगरानी जारी है।',
-  'browserWatch.paused':
-    'निगरानी रुकी है। फिर शुरू करने से पहले प्रदाता की चैट जाँचें।',
+  'browserWatch.paused': 'निगरानी रुकी है। फिर शुरू करने से पहले प्रदाता की चैट जाँचें।',
   'browserWatch.stopped': 'निगरानी बंद है; लंबित कार्रवाई पूरी हो चुकी है।',
   'browserWatch.reason': 'निगरानी विवरण: {code}',
   'browserWatch.recover': 'निगरानी की स्थिति पुनः प्राप्त करें',
@@ -114,6 +108,5 @@ export const hiBrowserAnswer = {
   'browserWatch.phase.marked-sent':
     'आपने पहले वाले विकल्प को आउटबॉक्स में भेजा हुआ चिह्नित किया।',
   'browserWatch.selected': 'आखिरी पुष्टि किया गया विकल्प: {option}',
-  'browserWatch.phase.selecting':
-    'मूल विकल्प चुना जा रहा है; पुष्टि की प्रतीक्षा करें।',
+  'browserWatch.phase.selecting': 'मूल विकल्प चुना जा रहा है; पुष्टि की प्रतीक्षा करें।',
 };

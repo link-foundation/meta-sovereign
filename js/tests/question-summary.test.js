@@ -51,13 +51,7 @@ test('four-language explicit summaries accept question/answer labels and empty-e
       'Вопросы к работодателю:',
       'Вопросов не было',
     ],
-    [
-      'आपके उत्तर:',
-      'प्रश्न',
-      'उत्तर',
-      'नियोक्ता के लिए प्रश्न:',
-      'कोई प्रश्न नहीं',
-    ],
+    ['आपके उत्तर:', 'प्रश्न', 'उत्तर', 'नियोक्ता के लिए प्रश्न:', 'कोई प्रश्न नहीं'],
     ['您的回答：', '问题', '回答', '向雇主提出的问题：', '没有问题'],
   ]) {
     const text = `${header}\n${questionLabel}: Where do you live?\n${answerLabel}: Hanoi.\n${footer}\n${none}`;

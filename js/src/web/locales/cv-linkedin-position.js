@@ -170,8 +170,7 @@ const entries = {
     manualMedia: 'LinkedIn में इस मीडिया लिंक की समीक्षा करें: {url}',
     mediaReview: 'LinkedIn लिंक तैयार नहीं कर सका। खुला मसौदा देखें।',
     opening: 'अलग LinkedIn विंडो खोली जा रही है…',
-    prepared:
-      'पद LinkedIn विंडो में तैयार है। सहेजने से पहले उसकी समीक्षा करें।',
+    prepared: 'पद LinkedIn विंडो में तैयार है। सहेजने से पहले उसकी समीक्षा करें।',
     deciding: 'LinkedIn आपके फ़ैसले पर काम कर रहा है…',
     saving: 'LinkedIn से सहेजने की पुष्टि का इंतज़ार है…',
     verifying: 'नए एक्सपोर्ट से सहेजे गए पद की जाँच हो रही है…',

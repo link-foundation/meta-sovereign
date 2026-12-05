@@ -22,8 +22,7 @@ export const hiVisibility = {
   'chat.visibility.applied':
     '{name} के संदेश छिपा दिए गए हैं। सेटिंग्स → छिपे हुए प्रेषक में उन्हें फिर से दिखा सकते हैं।',
   'chat.visibility.settings': 'छिपे हुए प्रेषक',
-  'chat.visibility.settingsHint':
-    'इस ब्राउज़र में इन प्रेषकों के संदेश सभी चैट में छिपे हैं।',
+  'chat.visibility.settingsHint': 'इस ब्राउज़र में इन प्रेषकों के संदेश सभी चैट में छिपे हैं।',
   'chat.visibility.restoreNamed': '{name} के संदेश दिखाएँ',
   'chat.visibility.restore': 'संदेश दिखाएँ',
   'chat.visibility.none': 'कोई प्रेषक छिपा हुआ नहीं है।',

@@ -48,8 +48,7 @@ export const hiChatUsers = {
   'chat.users.result.added': 'जोड़ा गया',
   'chat.users.result.skipped': 'छोड़ा गया',
   'chat.users.result.failed': 'अस्वीकृत या प्रयास नहीं किया',
-  'chat.users.result.unknown':
-    'परिणाम अज्ञात — दोबारा कोशिश से पहले Telegram जाँचें',
+  'chat.users.result.unknown': 'परिणाम अज्ञात — दोबारा कोशिश से पहले Telegram जाँचें',
   'chat.users.result.refused': 'प्रयास नहीं किया',
   'chat.users.skip.unresolved': 'अज्ञात पहचान',
   'chat.users.skip.self': 'आपका खाता',
@@ -69,12 +68,10 @@ export const hiChatUsers = {
   'chat.users.source.mention:username': 'उपयोगकर्ता नाम उल्लेख',
   'chat.users.source.shared-contact': 'साझा किया गया संपर्क',
   'chat.users.source.resolved': 'पहचानी गई प्रोफ़ाइल',
-  'chat.users.error.offline':
-    'सर्वर उपलब्ध नहीं है। प्रगति जाँचने के लिए फिर जुड़ें।',
+  'chat.users.error.offline': 'सर्वर उपलब्ध नहीं है। प्रगति जाँचने के लिए फिर जुड़ें।',
   'chat.users.error.preview-expired':
     'पूर्वावलोकन समाप्त हुआ। फिर खोजें और पूर्वावलोकन करें।',
   'chat.users.error.busy': 'दूसरा कार्य अभी चल रहा है।',
-  'chat.users.error.scan-required':
-    'संपर्क पूर्वावलोकन से पहले नई खोज पूरी करें।',
+  'chat.users.error.scan-required': 'संपर्क पूर्वावलोकन से पहले नई खोज पूरी करें।',
   'chat.users.error.bad-request': 'सीमाएँ जाँचें और फिर कोशिश करें।',
 };

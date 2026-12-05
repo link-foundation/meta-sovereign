@@ -6,8 +6,7 @@ export const hiProfileImport = {
   'questions.importSkip.invalid-or-private': 'अमान्य या निजी मान',
   'questions.importSkip.unsupported-structure-or-unquoted-colon':
     'दो स्पेस के इंडेंट वाले सीधे मान दें; कोलन वाले मान उद्धरण में रखें',
-  'questions.importSkip.ambiguous-quoted-value':
-    'हर पंक्ति में एक सही उद्धृत मान दें',
+  'questions.importSkip.ambiguous-quoted-value': 'हर पंक्ति में एक सही उद्धृत मान दें',
   'questions.importSkip.invalid-field-name': 'मान्य प्रोफ़ाइल फ़ील्ड नाम दें',
   'questions.importSkip.missing-value': 'इस फ़ील्ड के नीचे कोई मान नहीं है',
   'questions.importProfile': 'प्रोफ़ाइल फ़ील्ड आयात करें',
@@ -28,6 +27,5 @@ export const hiProfileImport = {
   'questions.importCurrent': 'मौजूदा मान: {value}',
   'questions.importSkipped': '{count} अमान्य या निजी मान छोड़े गए।',
   'questions.importApply': 'चुने हुए फ़ील्ड उपयोग करें',
-  'questions.importApplied':
-    'चुने हुए फ़ील्ड मसौदे में जोड़े गए। रखने के लिए मसौदा सहेजें।',
+  'questions.importApplied': 'चुने हुए फ़ील्ड मसौदे में जोड़े गए। रखने के लिए मसौदा सहेजें।',
 };

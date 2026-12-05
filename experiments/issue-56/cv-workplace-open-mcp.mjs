@@ -29,4 +29,4 @@ async (page) => {
   }
   await page.screenshot({ path: 'docs/screenshots/issue-56-cv-workplace-open/cv-workplace-open-mcp-phone.png' });
   return { prepared: true, posts, overflow, reloaded: true, providerSaved: false };
-}
+};

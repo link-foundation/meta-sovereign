@@ -16,19 +16,15 @@ export const hiVacancy = {
     'खुला फ़ॉर्म या सत्यापन पूरा करके HeadHunter के रिक्ति या खोज पृष्ठ पर लौटें, या कोई दूसरा स्लॉट चुनें।',
   'vacancy.appliedAt': 'HH पर आवेदन की पुष्टि: {date}',
   ...deferredQuestionsLocale('hi'),
-  'vacancySkip.clear-vacancy_unavailable':
-    'अनुपलब्ध रिक्तियों की अस्वीकृतियाँ हटाएँ',
-  'vacancySkip.vacancy_unavailable':
-    'HH ने आपके खाते के लिए यह रिक्ति बंद कर दी है',
+  'vacancySkip.clear-vacancy_unavailable': 'अनुपलब्ध रिक्तियों की अस्वीकृतियाँ हटाएँ',
+  'vacancySkip.vacancy_unavailable': 'HH ने आपके खाते के लिए यह रिक्ति बंद कर दी है',
   ...hiDiscovery,
   'vacancySelection.retry-wait':
     'उत्तर सहेजे गए हैं; सामान्य त्रुटि के बाद पुनः प्रयास के लिए पाँच घंटे की प्रतीक्षा',
   ...hiApplication,
   'vacancySelection.searchAt': 'अंतिम सफल खोज का समय: {date}।',
-  'vacancySelection.skipResponded':
-    'जिन मूल कार्ड पर आवेदन का संकेत है उन्हें अलग रखें',
-  'vacancySelection.excludeText':
-    'अलग रखने वाला सटीक पाठ, हर पंक्ति में एक वाक्यांश',
+  'vacancySelection.skipResponded': 'जिन मूल कार्ड पर आवेदन का संकेत है उन्हें अलग रखें',
+  'vacancySelection.excludeText': 'अलग रखने वाला सटीक पाठ, हर पंक्ति में एक वाक्यांश',
   'vacancySelection.hint':
     '120 अक्षरों तक के 32 वाक्यांश। शीर्षक, नियोक्ता और सहेजे विवरणों में मिलान होता है; बड़े-छोटे अक्षर तथा ё/е समान हैं। अपठित विवरण अनिर्णीत रहते हैं। सभी कार्ड दिखते हैं; आवेदन नहीं भेजा जाता।',
   'vacancySelection.unavailable': 'यह सर्वर चयन जाँच नहीं देता।',
@@ -42,8 +38,7 @@ export const hiVacancy = {
   'vacancySelection.configured-text': 'निर्धारित पाठ से अलग रखा गया',
   'vacancySelection.needs-description':
     'विवरण सहेजें, फिर पाठ की जाँच के लिए दोबारा खोजें',
-  'vacancySelection.review':
-    'मैनुअल समीक्षा के लिए उपलब्ध; आवेदन नहीं भेजा गया',
+  'vacancySelection.review': 'मैनुअल समीक्षा के लिए उपलब्ध; आवेदन नहीं भेजा गया',
   'vacancySelection.match': '{field} में “{term}” मिला',
   'vacancySelection.title': 'शीर्षक',
   'vacancySelection.company': 'नियोक्ता',
@@ -55,8 +50,7 @@ export const hiVacancy = {
   'technology.hint':
     'सहेजे गए विवरणों की तुलना स्पष्ट रूप से चुने गए सत्यापित बायोडाटा निर्यात से करें। उल्लेख केवल पाठ का प्रमाण हैं, योग्यता का प्रमाण नहीं। केवल सूची के नाम पहचाने जाते हैं; अज्ञात कौशल टैग अलग दिखते हैं। गिनती अलग-अलग रिक्तियों की है। इससे बायोडाटा संपादित या आवेदन नहीं होता।',
   'technology.catalog': 'स्थानीय तकनीक नाम और उपनाम',
-  'technology.catalogEdit':
-    'सूची संपादित करें (256 नाम, प्रत्येक के 8 उपनाम तक)',
+  'technology.catalogEdit': 'सूची संपादित करें (256 नाम, प्रत्येक के 8 उपनाम तक)',
   'technology.entry': 'सूची प्रविष्टि',
   'technology.new': 'नाम जोड़ें',
   'technology.canonical': 'तकनीक का नाम',
@@ -67,8 +61,7 @@ export const hiVacancy = {
   'technology.remove': 'मसौदे से हटाएँ',
   'technology.defaults': 'मसौदे में डिफ़ॉल्ट नाम लाएँ',
   'technology.save': 'सूची सहेजें',
-  'technology.unsaved':
-    'सूची मसौदे में बदलाव सहेजे नहीं गए हैं। विश्लेषण से पहले सहेजें।',
+  'technology.unsaved': 'सूची मसौदे में बदलाव सहेजे नहीं गए हैं। विश्लेषण से पहले सहेजें।',
   'technology.invalid':
     '80 अक्षरों तक के अलग नाम और प्रत्येक नाम के अधिकतम 8 उपनाम दें।',
   'technology.resume': 'तुलना के लिए सत्यापित बायोडाटा निर्यात',
@@ -92,8 +85,7 @@ export const hiVacancy = {
   'technology.requirementCategory.education': 'उच्च शिक्षा',
   'technology.requirementCategory.testing': 'स्वचालित परीक्षण',
   'technology.requirementCategory.microservices': 'माइक्रोसर्विसेज़',
-  'technology.requirementCategory.architecture':
-    'सिस्टम डिज़ाइन और आर्किटेक्चर',
+  'technology.requirementCategory.architecture': 'सिस्टम डिज़ाइन और आर्किटेक्चर',
   'technology.requirementCategory.distributedSystems': 'वितरित प्रणालियाँ',
   'technology.requirementCategory.algorithms': 'एल्गोरिदम और डेटा संरचनाएँ',
   'technology.requirementCategory.leadership': 'टीम नेतृत्व',
@@ -106,8 +98,7 @@ export const hiVacancy = {
   'technology.missing': 'बायोडाटा के पाठ में नहीं मिला',
   'technology.requiredMissing': 'बायोडाटा पाठ में अनुपस्थित आवश्यक नाम',
   'technology.preferredMissing': 'बायोडाटा पाठ में अनुपस्थित वांछित नाम',
-  'technology.unrecognized':
-    'अवर्गीकृत कौशल टैग (सूची संपादित करके वर्गीकृत करें)',
+  'technology.unrecognized': 'अवर्गीकृत कौशल टैग (सूची संपादित करके वर्गीकृत करें)',
   'technology.reviewSummary': 'रिक्तियों के अनुसार तकनीकी समीक्षा',
   'technology.aliasSuggestions':
     'बायोडाटा में पहले से उल्लिखित नामों की देखी गई वर्तनियाँ',
@@ -138,8 +129,7 @@ export const hiVacancy = {
   'vacancy.exportProgress': '{total} में से {count} रिज़्यूमे सत्यापित',
   'vacancy.exportState.running': 'निर्यात चल रहा है',
   'vacancy.exportState.completed': 'निर्यात पूरा हुआ',
-  'vacancy.exportState.failed':
-    'त्रुटि के बाद निर्यात रुका; सत्यापित फ़ाइलें सुरक्षित हैं',
+  'vacancy.exportState.failed': 'त्रुटि के बाद निर्यात रुका; सत्यापित फ़ाइलें सुरक्षित हैं',
   'vacancy.exportState.stopped': 'निर्यात रुका; सत्यापित फ़ाइलें सुरक्षित हैं',
   'vacancy.exportState.interrupted':
     'निर्यात बाधित हुआ; स्थिति प्राप्त करने से यह फिर शुरू नहीं होगा',
@@ -231,10 +221,8 @@ export const hiVacancy = {
     'यह समीक्षा किसी दूसरे सत्र में बदल गई है। सहेजी गई समीक्षा फिर से लोड करें।',
   'cvTechnology.refreshRebuild': 'दोनों CV एक्सपोर्ट करके नई समीक्षा बनाएँ',
   'cvTechnology.refreshRebuilt': 'समीक्षा का नया ड्राफ़्ट तैयार है।',
-  'cvTechnology.refreshFailed':
-    'दोनों एक्सपोर्ट तैयार हैं। नई समीक्षा नहीं बन सकी।',
-  'cvTechnology.loadError':
-    'सहेजी गई समीक्षा लोड नहीं हुई। मौजूदा समीक्षा सुरक्षित है।',
+  'cvTechnology.refreshFailed': 'दोनों एक्सपोर्ट तैयार हैं। नई समीक्षा नहीं बन सकी।',
+  'cvTechnology.loadError': 'सहेजी गई समीक्षा लोड नहीं हुई। मौजूदा समीक्षा सुरक्षित है।',
   'cvTechnology.before': 'मूल पाठ',
   'cvTechnology.after': 'प्रस्तावित पाठ',
   'cvTechnology.draft': 'स्थानीय समीक्षा का मसौदा',
@@ -242,8 +230,7 @@ export const hiVacancy = {
     'चुने हुए बदलाव स्थानीय समीक्षा में सहेजे गए। प्रदाता का सीवी नहीं बदला।',
   'cvTechnology.complete':
     'दोनों सहेजे गए निर्यात में समीक्षा की गई तकनीकें पहले से मौजूद हैं।',
-  'cvTechnology.blocked':
-    'समीक्षा सहेजने से पहले साक्ष्य की अस्पष्टता सुलझाएँ।',
+  'cvTechnology.blocked': 'समीक्षा सहेजने से पहले साक्ष्य की अस्पष्टता सुलझाएँ।',
   'cvTechnology.coverage': 'प्रत्येक फ़ील्ड का कवरेज',
   'cvTechnology.raw': 'मूल सूची और दोहराव के साक्ष्य',
   'cvTechnology.duplicates': 'दोहराव',
@@ -277,12 +264,10 @@ export const hiVacancy = {
   'cvWatch.not-saved': 'सहेजना अपुष्ट है। पिछला स्नैपशॉट सुरक्षित है।',
   'cvWatch.cancelled': 'मालिक ने रद्द किया। स्नैपशॉट अपरिवर्तित है।',
   'cvWatch.edited': 'सहेजने के बाद मालिक ने संपादन किया। लंबित जाँच रद्द हुई।',
-  'cvWatch.failed':
-    'निरीक्षण विफल। फिर शुरू करने से पहले स्थिति पुनः लोड करें।',
+  'cvWatch.failed': 'निरीक्षण विफल। फिर शुरू करने से पहले स्थिति पुनः लोड करें।',
   'cvWatch.stopped': 'निरीक्षण रुका।',
   'cvWatch.expired': 'निरीक्षण अवधि समाप्त।',
-  'cvWatch.interrupted':
-    'निरीक्षण बाधित हुआ। जारी रखने के लिए नया निरीक्षण शुरू करें।',
+  'cvWatch.interrupted': 'निरीक्षण बाधित हुआ। जारी रखने के लिए नया निरीक्षण शुरू करें।',
   'cvWatch.verified': 'सत्यापित सहेज',
   'cvWatch.until': 'समाप्ति',
   'cvWatch.snapshots': 'सहेजे CV स्नैपशॉट',
@@ -342,18 +327,15 @@ export const hiVacancy = {
   'cvPrepare.recovery':
     'अगली कोशिश से पहले तैयारी की स्थिति प्राप्त करें। अज्ञात अनुरोध पर तैयारी बंद रहेगी; मौजूदा टैब जाँचें।',
   'cvPrepare.starting': 'रिज़्यूमे संपादक से जुड़ रहा है…',
-  'cvPrepare.waiting-login':
-    'अलग रिज़्यूमे विंडो में HeadHunter में साइन इन करें।',
+  'cvPrepare.waiting-login': 'अलग रिज़्यूमे विंडो में HeadHunter में साइन इन करें।',
   'cvPrepare.opening': 'मूल परिचय संपादक खुल रहा है…',
   'cvPrepare.preparing': 'समीक्षित पाठ तैयार हो रहा है…',
   'cvPrepare.prepared':
     'ड्राफ़्ट तैयार है। HH टैब में जाँचकर सहेजें या रद्द करें। यह रसीद सेवा पर सहेजे जाने की पुष्टि नहीं करती।',
-  'cvPrepare.failed':
-    'फ़ील्ड बदलने से पहले तैयारी रुक गई। मौजूदा ड्राफ्ट सुरक्षित है।',
+  'cvPrepare.failed': 'फ़ील्ड बदलने से पहले तैयारी रुक गई। मौजूदा ड्राफ्ट सुरक्षित है।',
   'cvPrepare.uncertain':
     'तैयारी का परिणाम अनिश्चित है। मौजूदा HH मसौदा जाँचें; कोई स्वचालित पुनः प्रयास नहीं हुआ।',
-  'cvPrepare.interrupted':
-    'तैयारी बाधित हुई। आगे बढ़ने से पहले मौजूदा HH मसौदा जाँचें।',
+  'cvPrepare.interrupted': 'तैयारी बाधित हुई। आगे बढ़ने से पहले मौजूदा HH मसौदा जाँचें।',
   'cvTranslation.title': 'कार्य अनुभव के अनुवादों की तुलना करें',
   'cvTranslation.hint':
     'केवल यह पाठ आपके चुने हुए स्थानीय अनुवाद कमांड को भेजा जाता है। परिणाम निजी रहते हैं। मॉडल खाली होने पर वर्तमान Haiku उपनाम और नवीनतम उपलब्ध Luna चुने जाते हैं; सटीक मॉडल से कैश दोबारा उपयोग होता है।',
@@ -490,11 +472,9 @@ export const hiVacancy = {
   'cvPublish.none': 'प्रकाशन का अनुरोध नहीं किया गया है।',
   'cvPublish.planned': 'समीक्षा के लिए तैयार। कुछ प्रकाशित नहीं हुआ है।',
   'cvPublish.attempting': 'प्रकाशन चल रहा है।',
-  'cvPublish.committed':
-    'स्नैपशॉट कमिट दर्ज है; रिमोट पर प्रकाशन की पुष्टि नहीं हुई है।',
+  'cvPublish.committed': 'स्नैपशॉट कमिट दर्ज है; रिमोट पर प्रकाशन की पुष्टि नहीं हुई है।',
   'cvPublish.published': 'रिमोट शाखा ने ठीक उसी स्नैपशॉट कमिट की पुष्टि की।',
-  'cvPublish.unchanged':
-    'रिमोट पर ये स्नैपशॉट पहले से हैं। नया कमिट आवश्यक नहीं था।',
+  'cvPublish.unchanged': 'रिमोट पर ये स्नैपशॉट पहले से हैं। नया कमिट आवश्यक नहीं था।',
   'cvPublish.uncertain':
     'प्रकाशन की पुष्टि नहीं हुई। नई योजना से पहले स्थानीय रिपॉज़िटरी और रिमोट जाँचें। यह प्रयास फिर नहीं चलेगा।',
   'cvPublish.loadError':
@@ -506,16 +486,14 @@ export const hiVacancy = {
   'vacancySkip.title': 'दर्ज आवेदन रुकावटें',
   ...vacancySkipRetryLocale('hi'),
   'vacancySkip.reload': 'दर्ज रुकावटें फिर लोड करें',
-  'vacancySkip.failed':
-    'रिकॉर्ड की पुष्टि नहीं हुई। हटाने से पहले फिर लोड करें।',
+  'vacancySkip.failed': 'रिकॉर्ड की पुष्टि नहीं हुई। हटाने से पहले फिर लोड करें।',
   'vacancySkip.empty': 'कोई दर्ज रुकावट नहीं।',
   'vacancySkip.more': 'और रुकावटें दिखाएँ',
   'vacancySkip.clear': 'यह रुकावट हटाएँ',
   'vacancySkip.clear-external_site': 'नियोक्ता साइट की रुकावटें हटाएँ',
   'vacancySkip.clear-resume_not_visible': 'रिज़्यूमे दृश्यता की रुकावटें हटाएँ',
   'vacancySkip.external_site': 'नियोक्ता की वेबसाइट पर जारी रखें',
-  'vacancySkip.resume_not_visible':
-    'इस नियोक्ता को आपका रिज़्यूमे दिखाई नहीं देता',
+  'vacancySkip.resume_not_visible': 'इस नियोक्ता को आपका रिज़्यूमे दिखाई नहीं देता',
   'vacancySkip.observed': 'अंतिम अवलोकन {date}; दर्ज रन: {attempts}',
   'vacancySkip.externalLink': 'दर्ज नियोक्ता लिंक खोलें',
   'vacancySelection.native-skip': 'दर्ज प्रदाता रुकावट',
