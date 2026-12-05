@@ -125,3 +125,14 @@ the app's WebView and saves a nine-byte transfer to shared storage. It checks
 the saved bytes and uploads a screenshot of the picker. The focused test for
 the workflow uses a simulated emulator and checks that a mismatched file
 fails verification.
+
+The [first hosted readback](https://github.com/link-foundation/meta-sovereign/actions/runs/47511732716/job/145648330481)
+launched the actual app, tapped the picker and received a successful write
+receipt. The file comparison failed at line 1827 of the job log. A fixture
+reproduces that error by saving in Downloads and returning a missing-file
+message with a successful status from `adb exec-out`. The updated probe
+uses the [ADB shell protocol](https://android.googlesource.com/platform/packages/modules/adb/+/refs/heads/main/client/commandline.cpp)
+without a pseudo-terminal, preserving both the remote exit status and the
+binary bytes. It checks both folders and identifies the matched directory.
+
+[Hosted failure excerpt and focused readback regressions](data/android-picker-readback.tar.gz).

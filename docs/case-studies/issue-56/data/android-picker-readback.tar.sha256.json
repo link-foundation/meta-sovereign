@@ -1,0 +1,10 @@
+{
+  "archive": "android-picker-readback.tar.gz",
+  "files": {
+    "hosted-readback.log": "8264301371b28d9f63ced68efe6bdfade45c7fbed4fe90d5852fc4cf87147ec5",
+    "issue56-android-picker-readback-after.log": "8640cc0ed5ca997409bd23832f6d20c6f2888449f1284413a94069679ae1aa52",
+    "issue56-android-picker-readback-before.log": "e1ed96da1079718c24d52963f17e29dd32636a1fcee938d97cc4e39dbb1c28d0",
+    "issue56-android-picker-readback-format.log": "86b284c131d778eaa9ae126a4386e85d042619c55382d30e951e8610946bebb9",
+    "issue56-android-picker-readback-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

@@ -95,15 +95,30 @@ export const verifyAndroidDocumentExport = async (evaluate, screenshot) => {
       'Android document export did not acknowledge a completed write'
     );
   }
-  // DocumentsUI opens the local Documents folder on a fresh emulator.
-  const bytes = await adb('exec-out', 'cat', `/sdcard/Documents/${name}`).catch(
-    () => adb('exec-out', 'cat', `/sdcard/Download/${name}`)
-  );
-  if (!bytes.equals(payload)) {
-    throw new Error('Native document export returned different bytes');
+  // Use shell protocol with no PTY so binary data and exit codes both survive.
+  for (const folder of ['Documents', 'Download']) {
+    const bytes = await adb(
+      'shell',
+      '-T',
+      'cat',
+      `/sdcard/${folder}/${name}`
+    ).catch(() => null);
+    signal.throwIfAborted();
+    if (!bytes) {
+      continue;
+    }
+    if (!bytes.equals(payload)) {
+      throw new Error(
+        `Native document export returned different bytes in ${folder} (read ${bytes.length}, expected ${payload.length})`
+      );
+    }
+    await adb('shell', 'rm', dump);
+    console.log(
+      `Android document picker saved and read back ${bytes.length} exact bytes in ${folder}.`
+    );
+    return;
   }
-  await adb('shell', 'rm', dump);
-  console.log(
-    `Android document picker saved and read back ${bytes.length} exact bytes.`
+  throw new Error(
+    'Android document export acknowledged the write, but neither shared folder contains the file'
   );
 };

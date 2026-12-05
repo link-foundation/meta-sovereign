@@ -41,15 +41,30 @@ const dir = process.env.META_TEST_DOCUMENT_DIR;
 const [flag, serial, scope, command, target, ...rest] = process.argv.slice(2);
 assert.equal(flag, '-s');
 assert.equal(serial, 'emulator-5554');
+const pathForFile = () => {
+  const name = fs.readFileSync(join(dir, 'filename'), 'utf8');
+  const folder = fs.existsSync(join(dir, 'use-downloads')) ? 'Download' : 'Documents';
+  return '/sdcard/' + folder + '/' + name;
+};
+const savedBytes = () => {
+  const bytes = fs.readFileSync(join(dir, 'data'));
+  return fs.existsSync(join(dir, 'wrong')) ? bytes.subarray(0, -1) : bytes;
+};
 if (scope === 'exec-out' && command === 'cat') {
   const name = fs.readFileSync(join(dir, 'filename'), 'utf8');
   if (target.endsWith('.xml')) {
     process.stdout.write('<hierarchy><node package="com.android.documentsui" text="' + name + '" />' +
       '<node text="Save" resource-id="android:id/button1" enabled="true" bounds="[10,20][30,60]" /></hierarchy>');
   } else {
-    assert.equal(target, '/sdcard/Documents/' + name);
-    const bytes = fs.readFileSync(join(dir, 'data'));
-    process.stdout.write(fs.existsSync(join(dir, 'wrong')) ? bytes.subarray(0, -1) : bytes);
+    // adb exec-out can return exit status 0 and mix remote cat errors into stdout.
+    process.stdout.write(target === pathForFile() ? savedBytes() : 'No such file or directory');
+  }
+} else if (scope === 'shell' && command === '-T' && target === 'cat') {
+  if (rest[0] !== pathForFile()) {
+    process.stderr.write('No such file or directory');
+    process.exitCode = 1;
+  } else {
+    process.stdout.write(savedBytes());
   }
 } else if (command === 'screencap') {
   assert.equal(target, '-p');
@@ -89,6 +104,8 @@ if (scope === 'exec-out' && command === 'cat') {
     await verifyAndroidDocumentExport(evaluate, screenshot);
     assert.equal(await readFile(screenshot, 'utf8'), 'fixture screenshot');
     assert.equal(await readFile(join(dir, 'pressed'), 'utf8'), 'pressed');
+    await writeFile(join(dir, 'use-downloads'), '');
+    await verifyAndroidDocumentExport(evaluate, screenshot);
     await writeFile(join(dir, 'wrong'), '');
     await assert.rejects(
       verifyAndroidDocumentExport(evaluate, screenshot),
