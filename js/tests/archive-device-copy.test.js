@@ -124,3 +124,68 @@ test('rejects invalid metadata, altered media, oversized payloads and canceled s
   );
   assert.equal(await copy.read(item), null);
 });
+
+test('exports and restores one checked attachment without a server or chat history', async () => {
+  const source = createArchiveDeviceCopy({
+    ...fixture(),
+    fetchImpl: async () => new globalThis.Response(bytes),
+  });
+  const destination = createArchiveDeviceCopy({
+    ...fixture(),
+    fetchImpl: async () => assert.fail('a transfer must work offline'),
+  });
+  await source.save(item, url);
+  const transfer = await source.exportTransfer((await source.list()).files[0]);
+  assert.deepEqual((await destination.list()).files, []);
+  await destination.importTransfer(transfer);
+  assert.deepEqual((await destination.list()).files, [item]);
+  assert.equal(await (await destination.read(item)).text(), String(bytes));
+  assert.equal(await (await source.read(item)).text(), String(bytes));
+});
+
+test('leaves the destination untouched when a transfer is altered or invalid', async () => {
+  const copy = createArchiveDeviceCopy({
+    ...fixture(),
+    fetchImpl: async () => new globalThis.Response(bytes),
+  });
+  await copy.save(item, url);
+  const transfer = await copy.exportTransfer(item);
+  const destination = createArchiveDeviceCopy(fixture());
+  const changed = new globalThis.Blob([transfer.slice(0, -1), 'X']);
+  await assert.rejects(() => destination.importTransfer(changed), {
+    code: 'integrity',
+  });
+  const path = '/api/media/../../private';
+  const escaped = new globalThis.Blob([
+    'MS-ATTACHMENT/1\n',
+    JSON.stringify({ ...item, path }),
+    '\n',
+    bytes,
+  ]);
+  for (const invalid of [
+    escaped,
+    transfer.slice(0, -1),
+    new globalThis.Blob(['html']),
+  ]) {
+    await assert.rejects(() => destination.importTransfer(invalid), {
+      code: 'transfer',
+    });
+  }
+  await assert.rejects(
+    () =>
+      destination.importTransfer({
+        size: 32 * 1024 * 1024,
+        slice: () => assert.fail('an oversized transfer must not be read'),
+      }),
+    { code: 'transfer' }
+  );
+  const controller = new AbortController();
+  controller.abort();
+  await assert.rejects(
+    () => destination.importTransfer(transfer, controller.signal),
+    {
+      name: 'AbortError',
+    }
+  );
+  assert.deepEqual((await destination.list()).files, []);
+});

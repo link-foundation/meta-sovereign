@@ -5,6 +5,8 @@ import {
 import { sha256Hex } from './download/verify.js';
 
 const MAX_COPY_BYTES = 16 * 1024 * 1024;
+const MAX_TRANSFER_HEADER = 2048;
+const TRANSFER_MARKER = 'MS-ATTACHMENT/1';
 const FILES_PER_PAGE = 25;
 const mediaPrefix = '/api/media/';
 const metadataKey = (path) => `metadata:${path}`;
@@ -12,7 +14,7 @@ const metadataKey = (path) => `metadata:${path}`;
 const copyError = (code) => Object.assign(new Error(code), { code });
 
 const copyItem = (item) => {
-  const parsed = item?.path && parseMediaPath(item.path);
+  const parsed = typeof item?.path === 'string' && parseMediaPath(item.path);
   return parsed &&
     !item.omitted &&
     Number.isSafeInteger(item.size) &&
@@ -20,6 +22,47 @@ const copyItem = (item) => {
     item.size <= MAX_COPY_BYTES
     ? parsed
     : null;
+};
+
+const safeName = (name) =>
+  typeof name === 'string'
+    ? name.split(/[/\\]/).pop().trim().slice(0, 180)
+    : '';
+
+const readTransfer = async (file) => {
+  if (!file || file.size > MAX_COPY_BYTES + MAX_TRANSFER_HEADER) {
+    throw copyError('transfer');
+  }
+  const header = new Uint8Array(
+    await file.slice(0, MAX_TRANSFER_HEADER).arrayBuffer()
+  );
+  const versionEnd = header.indexOf(10);
+  const headerEnd = header.indexOf(10, versionEnd + 1);
+  let item;
+  try {
+    const decoder = new TextDecoder('utf-8', { fatal: true });
+    if (
+      versionEnd < 0 ||
+      headerEnd < 0 ||
+      decoder.decode(header.subarray(0, versionEnd)) !== TRANSFER_MARKER
+    ) {
+      throw copyError('transfer');
+    }
+    item = JSON.parse(
+      decoder.decode(header.subarray(versionEnd + 1, headerEnd))
+    );
+  } catch {
+    throw copyError('transfer');
+  }
+  const parsed = copyItem(item);
+  if (!parsed || file.size - (headerEnd + 1) !== item.size) {
+    throw copyError('transfer');
+  }
+  return {
+    item,
+    parsed,
+    bytes: new Uint8Array(await file.slice(headerEnd + 1).arrayBuffer()),
+  };
 };
 
 const readBytes = async (response, size) => {
@@ -141,6 +184,23 @@ export const createArchiveDeviceCopy = ({
       await store.remove(path);
     }
   };
+  const verify = async (bytes, parsed) => {
+    if ((await sha256Hex(bytes, subtle)) !== parsed.sha256) {
+      throw copyError('integrity');
+    }
+  };
+  const saveVerified = async (item, parsed, bytes, signal) => {
+    await verify(bytes, parsed);
+    signal?.throwIfAborted();
+    await store.write(
+      item.path,
+      {
+        bytes,
+        type: archiveMediaInlineType(parsed.ext) ?? 'application/octet-stream',
+      },
+      { name: safeName(item.name), size: bytes.length }
+    );
+  };
   return {
     supports: (item) => Boolean(copyItem(item)),
     list: async (after) => store.list(after),
@@ -148,6 +208,28 @@ export const createArchiveDeviceCopy = ({
     removeSaved,
     read: (item) =>
       copyItem(item) ? openSaved(item.path) : Promise.resolve(null),
+    async exportTransfer(file) {
+      const saved = await openSaved(file?.path);
+      const item = {
+        path: file?.path,
+        size: saved?.size,
+        name: safeName(file?.name),
+      };
+      const parsed = copyItem(item);
+      if (!parsed) {
+        throw copyError('unavailable');
+      }
+      await verify(new Uint8Array(await saved.arrayBuffer()), parsed);
+      return new globalThis.Blob([
+        `${TRANSFER_MARKER}\n${JSON.stringify(item)}\n`,
+        saved,
+      ]);
+    },
+    async importTransfer(file, signal) {
+      signal?.throwIfAborted();
+      const { item, parsed, bytes } = await readTransfer(file);
+      await saveVerified(item, parsed, bytes, signal);
+    },
     async save(item, url, signal) {
       const parsed = copyItem(item);
       if (!parsed || !url) {
@@ -160,23 +242,7 @@ export const createArchiveDeviceCopy = ({
         signal,
       });
       const bytes = await readBytes(response, item.size);
-      if ((await sha256Hex(bytes, subtle)) !== parsed.sha256) {
-        throw copyError('integrity');
-      }
-      signal?.throwIfAborted();
-      const name =
-        typeof item.name === 'string'
-          ? item.name.split(/[/\\]/).pop().trim().slice(0, 180)
-          : '';
-      await store.write(
-        item.path,
-        {
-          bytes,
-          type:
-            archiveMediaInlineType(parsed.ext) ?? 'application/octet-stream',
-        },
-        { name, size: item.size }
-      );
+      await saveVerified(item, parsed, bytes, signal);
     },
     async remove(item) {
       if (copyItem(item)) {

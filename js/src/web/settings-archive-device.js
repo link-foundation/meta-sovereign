@@ -19,7 +19,7 @@ const download = (blob, name) => {
   globalThis.setTimeout(() => globalThis.URL.revokeObjectURL(url), 60_000);
 };
 
-const DeviceFile = ({ file, pending, onDownload, onRemove }) => {
+const DeviceFile = ({ file, pending, onDownload, onExport, onRemove }) => {
   const t = useT();
   const name = fileName(file);
   return el('li', { className: 'storage-row device-file' }, [
@@ -37,6 +37,17 @@ const DeviceFile = ({ file, pending, onDownload, onRemove }) => {
         onClick: onDownload,
       },
       t('deviceFiles.download')
+    ),
+    el(
+      'button',
+      {
+        key: 'export',
+        type: 'button',
+        disabled: pending,
+        'aria-label': `${t('deviceFiles.export')} · ${name}`,
+        onClick: onExport,
+      },
+      t('deviceFiles.export')
     ),
     el(
       'button',
@@ -81,8 +92,7 @@ const FilePages = ({ previous, next, pending, onPrevious, onNext }) => {
   ]);
 };
 
-const Library = () => {
-  const t = useT();
+const useLibrary = () => {
   const [history, setHistory] = useState([null]);
   const cursor = history.at(-1);
   const [page, setPage] = useState(null);
@@ -91,6 +101,7 @@ const Library = () => {
   const [failed, setFailed] = useState(false);
   const [pending, setPending] = useState(false);
   const [asking, setAsking] = useState(null);
+  const [restored, setRestored] = useState(false);
   const active = useRef(null);
 
   useEffect(() => {
@@ -119,33 +130,23 @@ const Library = () => {
     return () => controller.abort();
   }, [cursor, refresh]);
 
-  const update = async (file, remove = false) => {
+  const refreshList = () => setRefresh((value) => value + 1);
+  const update = async (action, operation) => {
     const { signal } = active.current;
     setPending(true);
     setFailed(false);
+    setRestored(false);
     try {
-      if (remove) {
-        await deviceCopy.removeSaved(file.path);
-        if (!signal.aborted) {
-          setRefresh((value) => value + 1);
-        }
-      } else {
-        const blob = await deviceCopy.openSaved(file.path);
-        if (!signal.aborted) {
-          if (!blob) {
-            setRefresh((value) => value + 1);
-            throw new Error('device-copy-missing');
-          }
-          download(blob, fileName(file));
-        }
-      }
+      await operation(signal);
     } catch (error) {
       if (!signal.aborted) {
         debugBrowser('archive-device-library-update-failed', {
           error: error?.name,
-          remove,
+          action,
         });
-        setFailed(true);
+        setFailed(
+          action === 'import' || action === 'export' ? 'transfer' : true
+        );
       }
     } finally {
       if (!signal.aborted) {
@@ -153,12 +154,109 @@ const Library = () => {
       }
     }
   };
+  const downloadFile = (file, transfer = false) =>
+    update(transfer ? 'export' : 'download', async (signal) => {
+      const blob = transfer
+        ? await deviceCopy.exportTransfer(file)
+        : await deviceCopy.openSaved(file.path);
+      if (signal.aborted) {
+        return;
+      }
+      if (!blob) {
+        refreshList();
+        throw new Error('device-copy-missing');
+      }
+      download(blob, `${fileName(file)}${transfer ? '.ms-attachment' : ''}`);
+    });
 
+  const importFile = (event) => {
+    const input = event.currentTarget;
+    const file = input.files[0];
+    input.value = '';
+    if (file) {
+      update('import', async (signal) => {
+        await deviceCopy.importTransfer(file, signal);
+        if (!signal.aborted) {
+          setHistory([null]);
+          refreshList();
+          setRestored(true);
+        }
+      });
+    }
+  };
+  return {
+    page,
+    listFailed,
+    failed,
+    pending,
+    asking,
+    setAsking,
+    restored,
+    downloadFile,
+    importFile,
+    refreshList,
+    previous: history.length > 1,
+    onPrevious: () => setHistory((previous) => previous.slice(0, -1)),
+    onNext: () => setHistory((previous) => [...previous, page.next]),
+    removeFile: (file) =>
+      update('remove', async (signal) => {
+        await deviceCopy.removeSaved(file.path);
+        if (!signal.aborted) {
+          refreshList();
+        }
+      }),
+  };
+};
+
+const Library = () => {
+  const t = useT();
+  const transferInput = useRef(null);
+  const {
+    page,
+    listFailed,
+    failed,
+    pending,
+    asking,
+    setAsking,
+    restored,
+    downloadFile,
+    importFile,
+    refreshList,
+    previous,
+    onPrevious,
+    onNext,
+    removeFile,
+  } = useLibrary();
   return el(
     'div',
     { className: 'storage-panel', 'data-archive-device-library': '' },
     [
       el('p', { key: 'hint', className: 'meta' }, t('deviceFiles.hint')),
+      el('input', {
+        key: 'transfer-input',
+        ref: transferInput,
+        type: 'file',
+        accept: '.ms-attachment',
+        hidden: true,
+        onChange: importFile,
+      }),
+      el(
+        'button',
+        {
+          key: 'import',
+          type: 'button',
+          disabled: pending,
+          onClick: () => transferInput.current.click(),
+        },
+        t('deviceFiles.import')
+      ),
+      restored
+        ? el(
+            'p',
+            { key: 'restored', role: 'status' },
+            t('deviceFiles.restored')
+          )
+        : null,
       listFailed
         ? el('div', { key: 'retry' }, [
             el(
@@ -171,7 +269,7 @@ const Library = () => {
               {
                 key: 'button',
                 type: 'button',
-                onClick: () => setRefresh((v) => v + 1),
+                onClick: refreshList,
               },
               t('error.retry')
             ),
@@ -192,7 +290,8 @@ const Library = () => {
                 key: file.path,
                 file,
                 pending,
-                onDownload: () => update(file),
+                onDownload: () => downloadFile(file),
+                onExport: () => downloadFile(file, true),
                 onRemove: () => setAsking(file),
               })
             )
@@ -200,17 +299,21 @@ const Library = () => {
         : null,
       el(FilePages, {
         key: 'navigation',
-        previous: history.length > 1,
+        previous,
         next: page?.next,
         pending,
-        onPrevious: () => setHistory((previous) => previous.slice(0, -1)),
-        onNext: () => setHistory((previous) => [...previous, page.next]),
+        onPrevious,
+        onNext,
       }),
       failed
         ? el(
             'p',
             { key: 'failed', role: 'alert' },
-            t('chat.archive.deviceCopyFailed')
+            t(
+              failed === 'transfer'
+                ? 'deviceFiles.transferFailed'
+                : 'chat.archive.deviceCopyFailed'
+            )
           )
         : null,
       asking
@@ -223,7 +326,7 @@ const Library = () => {
             onYes: () => {
               const file = asking;
               setAsking(null);
-              update(file, true);
+              removeFile(file);
             },
             onNo: () => setAsking(null),
           })

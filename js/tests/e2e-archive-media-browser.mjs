@@ -103,6 +103,66 @@ const verifyManualArchives = async (facebook) => {
   await assertCachedSnippet('telegram:7900', text);
 };
 
+const verifyDeviceTransfer = async (library) => {
+  const [exported] = await Promise.all([
+    page.waitForEvent('download', { timeout: 5000 }),
+    library
+      .getByRole('button', { name: 'Export transfer file · cat.png' })
+      .click(),
+  ]);
+  assert(
+    exported.suggestedFilename() === 'cat.png.ms-attachment',
+    'transfer file extension'
+  );
+  const destination = await page.context().browser().newContext();
+  try {
+    await destination.route('**/api/**', (route) => route.abort());
+    await destination.addInitScript(
+      ({ key, version }) =>
+        globalThis.localStorage.setItem(
+          key,
+          JSON.stringify({ off: true, v: version })
+        ),
+      { key: TUTORIAL_STORAGE_KEY, version: TUTORIAL_VERSION }
+    );
+    const restored = await destination.newPage();
+    restored.setDefaultTimeout(5000);
+    await restored.goto(`${base}/#/settings`);
+    const manage = restored.locator('[data-action="device-files-open"]');
+    await manage.click();
+    await restored.getByText('No saved files on this page.').waitFor();
+    const [chooser] = await Promise.all([
+      restored.waitForEvent('filechooser'),
+      restored
+        .getByRole('button', { name: 'Import transfer file', exact: true })
+        .click(),
+    ]);
+    await chooser.setFiles(await exported.path());
+    await restored.getByText('Attachment saved on this device.').waitFor();
+    await restored.reload();
+    await manage.click();
+    const [download] = await Promise.all([
+      restored.waitForEvent('download'),
+      restored.getByRole('button', { name: 'Download · cat.png' }).click(),
+    ]);
+    assert(
+      download.suggestedFilename() === 'cat.png',
+      'restored original filename'
+    );
+    assert(
+      createHash('sha256')
+        .update(await readFile(await download.path()))
+        .digest('hex') === pngHash,
+      'the second context retained the original bytes with the server API blocked'
+    );
+  } finally {
+    await destination.close();
+  }
+  console.log(
+    '[archive-device-copy] verified transfer to a second offline browser context'
+  );
+};
+
 const verifyDeviceCopy = async (image) => {
   const copy = page.getByRole('button', {
     name: /Keep on this device · cat.png/,
@@ -212,6 +272,7 @@ const verifyDeviceCopy = async (image) => {
       .update(await readFile(await download.path()))
       .digest('hex');
     assert(hash === pngHash, 'library downloads the verified saved bytes');
+    await verifyDeviceTransfer(library);
 
     const remove = library.getByRole('button', {
       name: 'Remove device copy · cat.png',

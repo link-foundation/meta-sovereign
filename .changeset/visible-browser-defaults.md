@@ -1615,3 +1615,7 @@ recovery state.
 Use the data server selected in Settings even when another server is available.
 Stay offline if that server cannot be reached and offer a way to restore
 automatic discovery.
+
+Export a saved archive attachment as a checked transfer file and import it in
+another app installation while both installations are offline (issue #56,
+R-AA21).
