@@ -45,8 +45,8 @@ test('installs Android discovery once and preserves owner settings', async () =>
     assert.match(permitted, /android\.permission\.INTERNET/);
     assert.match(permitted, /android\.permission\.ACCESS_LOCAL_NETWORK/);
     assert.match(deviceFiles, /ACTION_CREATE_DOCUMENT/);
-    assert.ok(deviceFiles.startsWith(`package ${appId};\n`));
-    assert.ok(plugin.startsWith(`package ${appId};\n`));
+    assert.equal(deviceFiles.split(/\r?\n/, 1)[0], `package ${appId};`);
+    assert.equal(plugin.split(/\r?\n/, 1)[0], `package ${appId};`);
     assert.equal(await installAndroidNearbyServers(project, appId), true);
     assert.equal(await readFile(activity, 'utf8'), registered);
     assert.equal(await readFile(manifest, 'utf8'), permitted);
