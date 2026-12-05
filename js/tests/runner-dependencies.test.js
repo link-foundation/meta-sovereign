@@ -59,8 +59,8 @@ test('a confirmed missing SSH launcher uses its destination runtime and pinned a
       assert.match(program, /--ignore-scripts/);
       const packageLock = JSON.parse(lock);
       assert.deepEqual(packageLock.packages[''].dependencies, {
-        bun: '1.4.4',
-        'start-command': '0.44.0',
+        bun: '1.4.5',
+        'start-command': '0.46.0',
       });
       for (const [name, entry] of Object.entries(packageLock.packages)) {
         if (name) {

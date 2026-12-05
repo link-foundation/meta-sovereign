@@ -49,7 +49,10 @@ stopped at SDK installation with `sdkmanager: command not found`.
 The pinned Android SDK setup action now installs the command-line tools
 before requesting the SDK platform and build-tools packages.
 
-The workflow scanner also flagged the ad-hoc Capacitor package install.
+After replacing `mapfile`, the [next hosted iOS job](https://github.com/link-foundation/meta-sovereign/actions/runs/47461822363/job/145488965833)
+built the web assets and reached Capacitor, which could not resolve the iOS
+platform from the ad-hoc installation. The workflow scanner also flagged
+that installation.
 CI now installs the [dedicated mobile lockfile](../../../js/mobile-build/package-lock.json)
 with scripts disabled. The [workflow regression](../../../experiments/issue-56/mobile-workflow-shell.sh)
 verifies both `npm ci` calls and the platform sync command with `mapfile`
@@ -58,6 +61,17 @@ and synchronized both generated projects with npm offline. The workflow
 scanner reports zero findings after the change.
 
 [Locked mobile rehearsal and diagnostic excerpts](data/mobile-locked-workflow.tar.gz).
+
+## December runner launcher refresh
+
+The runner's embedded npm lock now pins Bun 1.4.5 and Start Command 0.46.0.
+The four focused tests passed, including validation of the versions,
+registry origins and integrity entries transmitted to the execution host.
+A native Screen fixture with Node on PATH and no npm on PATH passed both
+cold and warm launch, then stopped the owned process. Configured launchers
+and working launchers already on PATH retain priority.
+
+[Runner verification logs](data/runner-registry-december.tar.gz).
 
 ## December desktop packaging refresh
 
