@@ -251,6 +251,25 @@ The next simulator run must verify the actual tap and the Files round trip.
 
 ![Fixture controls below the simulated system area after the fix](../../screenshots/issue-56-native-device-export/mcp-ios-fixture-layout-after.png)
 
+The next [hosted iPhone run](https://github.com/link-foundation/meta-sovereign/actions/runs/47529998418/job/145704814475#step:11:4210)
+captured the normal app startup, then saw a blank WebView after XCTest
+reopened the app. At 27.70 seconds, the test recording shows only the system
+status area. The accessibility hierarchy contains no fixture controls, so
+the test could not reach the Files picker. The evidence leaves the cause
+of the blank WebView open.
+
+The launcher now uninstalls the normal build before installing the picker
+fixture on the disposable simulator. The fixture checks its installed HTML
+against the source and records recent app and WebKit messages if XCTest
+fails. Focused shell checks reproduce the previous launcher sequence, verify
+the fresh-container sequence, reject an unexpected installed page and retain
+the original XCTest status. The next hosted run still needs to confirm the
+fixture startup and Files round trip.
+
+![Hosted XCTest opened a blank iPhone WebView before the Files picker](../../screenshots/issue-56-native-device-export/hosted-ios-fixture-blank.png)
+
+[Normal app launch artifact](https://github.com/link-foundation/meta-sovereign/actions/runs/47529998418/artifacts/15938195679) · [XCTest result](https://github.com/link-foundation/meta-sovereign/actions/runs/47529998418/artifacts/15937671754) · [Archived evidence](data/ios-fresh-container.tar.gz) · [SHA-256 manifest](data/ios-fresh-container.tar.sha256.json).
+
 ### Keep the mobile checks portable
 
 The [macOS Deno shard](https://github.com/link-foundation/meta-sovereign/actions/runs/47519147394/job/145675277858) and

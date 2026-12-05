@@ -41,6 +41,20 @@ xcodebuild -project "$project" -scheme DeviceFilesSmoke \
   -resultBundlePath "$results" -parallel-testing-enabled NO -testLanguage en \
   CODE_SIGNING_ALLOWED=NO test || test_status=$?
 
+if installed=$(xcrun simctl get_app_container "$simulator" "$bundle_id" app) &&
+  cmp -s "$fixture/index.html" "$installed/public/index.html"; then
+  echo 'iOS simulator installed the expected picker fixture HTML'
+  fixture_status=0
+else
+  echo 'iOS simulator did not install the expected picker fixture HTML' >&2
+  fixture_status=1
+fi
+if (( test_status != 0 )); then
+  xcrun simctl spawn "$simulator" log show --last 5m --style compact \
+    --predicate 'process == "App" OR subsystem BEGINSWITH "com.apple.WebKit"' \
+    | tail -n 80 || true
+fi
+
 # Check the saved file even when the import picker fails to reopen it.
 printf '\000\001\002\012\015\101\200\376\377' > "$backup/expected"
 save_status=1
@@ -56,7 +70,7 @@ fi
 if (( test_status != 0 )); then
   exit "$test_status"
 fi
-if (( save_status != 0 )); then
-  exit "$save_status"
+if (( fixture_status != 0 || save_status != 0 )); then
+  exit 1
 fi
 echo "iOS native document picker reopened the export with the expected 9 bytes"

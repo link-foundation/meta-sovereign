@@ -80,6 +80,7 @@ case $1 in
     [[ $3 == -b && ${smoke_case:-} != boot-failed ]]
     ;;
   install) [[ $3 == "$smoke_app" ]];;
+  uninstall) [[ $3 == foundation.link.metasovereign ]];;
   launch)
     if [[ ${smoke_case:-} == refused ]]; then
       exit 1
@@ -172,3 +173,21 @@ if smoke_case=no-phone bash "${smoke[@]}" 2>"$stage/error"; then
 fi
 rg -F 'No available iPhone simulator' "$stage/error"
 [[ $(cat "$smoke_events") == "list devices available --json" ]]
+
+# Interpose a picker stub at the same relative path used by the launcher.
+launcher="$stage/js/scripts/ios-simulator-smoke.sh"
+picker="$stage/experiments/issue-56/ios-document-picker/run.sh"
+mkdir -p "$(dirname "$launcher")" "$(dirname "$picker")"
+cp "${smoke[0]}" "$launcher"
+cat >"$picker" <<'STUB'
+#!/usr/bin/env bash
+set -euo pipefail
+[[ $* == 'PHONE foundation.link.metasovereign project build results' ]]
+[[ $(tail -n 1 "$smoke_events") == 'uninstall PHONE foundation.link.metasovereign' ]]
+printf '%s\n' 'picker installed after uninstall' >>"$smoke_events"
+STUB
+
+: >"$smoke_events"
+bash "$launcher" "$smoke_app" "$smoke_screenshot" project build results
+rg -Fx 'picker installed after uninstall' "$smoke_events"
+[[ $(tail -n 2 "$smoke_events") == $'shutdown PHONE\ndelete PHONE' ]]

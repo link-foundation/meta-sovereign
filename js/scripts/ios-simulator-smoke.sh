@@ -61,7 +61,8 @@ test -s "$screenshot"
 kill -0 "$pid"
 
 if [[ $# -eq 5 ]]; then
-  xcrun simctl terminate "$simulator" "$bundle_id"
+  # Install the fixture into a fresh app container on this disposable simulator.
+  xcrun simctl uninstall "$simulator" "$bundle_id"
   bash "$(dirname "$0")/../../experiments/issue-56/ios-document-picker/run.sh" \
     "$simulator" "$bundle_id" "$3" "$4" "$5"
 fi
