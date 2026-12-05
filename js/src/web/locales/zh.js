@@ -373,6 +373,11 @@ export const zh = {
     '在容器中启动同一个 JS 服务器。参见 docker/web.Dockerfile。',
   'guide.localServer.overrideHint':
     '服务器运行后，将其 URL 粘贴到下方并点击「使用此服务器」——SPA 会保存它并重新加载。',
+  'guide.localServer.address': '服务器地址',
+  'guide.localServer.invalidAddress':
+    '请输入服务器的 HTTP 或 HTTPS 地址，无需添加凭据、路径或查询参数。',
+  'guide.localServer.storageFailure':
+    '浏览器无法保存服务器地址。请确认站点存储可用后重试。',
   'guide.chat.title': '统一收件箱当前为空。',
   'guide.chat.body':
     'meta-sovereign 将所有已连接服务的每条聊天集中在一处。打开“连接”来添加提供方或导入归档，然后回到这里。',

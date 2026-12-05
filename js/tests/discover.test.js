@@ -55,6 +55,58 @@ test('discover falls back to stored override when same-origin fails', async () =
   assert.deepEqual(out, { origin: 'http://lan.local:8787' });
 });
 
+test('discovery probes a pasted LAN root address at the exact API path', async () => {
+  const storage = fakeStorage();
+  storage.setItem('metaServer', 'https://desktop.example:8787/');
+  const calls = [];
+  const out = await discoverServer({
+    storage,
+    origin: 'capacitor://localhost',
+    candidates: ['https://desktop.example:8787'],
+    fetchImpl: async (url) => {
+      calls.push(url);
+      return url === 'https://desktop.example:8787/api/status?probe=1'
+        ? ok()
+        : fail();
+    },
+  });
+  assert.deepEqual(out, { origin: 'https://desktop.example:8787' });
+  assert.deepEqual(calls, ['https://desktop.example:8787/api/status?probe=1']);
+});
+
+test('manual discovery refuses invalid addresses and acknowledges stored origins', () => {
+  const storage = fakeStorage();
+  assert.equal(
+    saveServerOverride(' HTTPS://Desktop.Example:443/ ', storage),
+    true
+  );
+  assert.equal(storage.getItem('metaServer'), 'https://desktop.example');
+  for (const address of [
+    'file:///index.html',
+    'https://user:pass@desktop.example/',
+    'https://@desktop.example/',
+    'https://desktop.example/api',
+    'https://desktop.example/api/..',
+    'https://desktop.example/?token=example',
+    'https://desktop.example/?',
+    'https://desktop.example/#/settings',
+    'https://desktop.example/#',
+  ]) {
+    assert.equal(saveServerOverride(address, storage), false, address);
+    assert.equal(storage.getItem('metaServer'), 'https://desktop.example');
+  }
+  assert.equal(saveServerOverride('http://[::1]:8787/', storage), true);
+  assert.equal(storage.getItem('metaServer'), 'http://[::1]:8787');
+  assert.equal(saveServerOverride('https://desktop.example', null), false);
+  assert.equal(
+    saveServerOverride('https://desktop.example', {
+      setItem() {},
+      getItem: () => null,
+    }),
+    false
+  );
+});
+
 test('discover falls back to default localhost ports', async () => {
   const fetchImpl = async (url) =>
     url.startsWith('http://127.0.0.1:8788') ? ok() : fail();

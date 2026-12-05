@@ -7,6 +7,7 @@ import React, { useEffect, useState } from 'react';
 import { useT } from './i18n.js';
 import { DISMISS_STORAGE_KEY, webModeNotice } from './web-mode.js';
 import { Busy } from './spinner.js';
+import { ServerAddressForm } from './server-address-form.js';
 import {
   useBrowserOnlyOffer,
   useConnectionHistory,
@@ -199,6 +200,7 @@ export const WebModeBanner = ({
         ),
       ]),
       el(RetryStatus, { key: 'status', retry, text: status }),
+      el(ServerAddressForm, { key: 'server-address' }),
     ]
   );
 };

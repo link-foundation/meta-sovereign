@@ -1130,10 +1130,9 @@ export const localServerHelp = {
 // Convenience helper used by the React component below: persist a
 // manual server override (R-J2) and reload so discovery picks it up.
 export const applyLocalServerOverride = (origin, { storage, reload } = {}) => {
-  if (!origin) {
+  if (!saveServerOverride(origin, storage ?? getLocalStorage())) {
     return false;
   }
-  saveServerOverride(origin, storage ?? getLocalStorage());
   if (typeof reload === 'function') {
     reload();
   } else if (globalThis.location?.reload) {

@@ -44,6 +44,18 @@ import {
 } from './discovery-constants.js';
 const STORAGE_KEY = 'metaServer';
 
+export const normalizeServerOrigin = (value) => {
+  const address = typeof value === 'string' ? value.trim() : '';
+  if (!/^https?:\/\/[^/\\?#@\s]+\/?$/i.test(address)) {
+    return null;
+  }
+  try {
+    return new URL(address).origin;
+  } catch {
+    return null;
+  }
+};
+
 const candidateArray = (value) => {
   if (!value) {
     return [];
@@ -154,10 +166,11 @@ export const discoverServer = async ({
 } = {}) => {
   const seen = new Set();
   const list = buildCandidateList(origin, storage, candidates);
-  for (const candidate of list) {
+  for (const value of list) {
     if (signal?.aborted) {
       return null;
     }
+    const candidate = normalizeServerOrigin(value);
     if (!candidate || seen.has(candidate)) {
       continue;
     }
@@ -177,10 +190,15 @@ export const discoverServer = async ({
 };
 
 export const saveServerOverride = (origin, storage = getLocalStorage()) => {
+  const canonical = normalizeServerOrigin(origin);
+  if (!canonical) {
+    return false;
+  }
   try {
-    storage.setItem(STORAGE_KEY, origin);
+    storage?.setItem(STORAGE_KEY, canonical);
+    return storage?.getItem(STORAGE_KEY) === canonical;
   } catch {
-    // ignore — not all environments allow writes (private mode)
+    return false;
   }
 };
 

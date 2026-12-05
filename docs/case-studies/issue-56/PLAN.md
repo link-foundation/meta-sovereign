@@ -2438,3 +2438,10 @@ Native profile persistence follow-up:
 - [x] Build a direct project-relative `/app/` entry and link it from the download landing page.
 - [x] Verify the app route, assets and navigation in the static artifact. [Page tests and screenshots](pages-app-entry.md)
 - [ ] Verify the production Pages deployment.
+
+### Enter a known server address in browser-only mode (R-AA20)
+
+- [x] Reproduce the incorrect discovery path and missing address control.
+- [x] Validate and save the origin from the shared form and verify that the
+  browser probes the canonical endpoint. [Reproduction and screenshots](server-address-recovery.md)
+- [ ] Verify LAN discovery and the physical mobile and desktop connections.

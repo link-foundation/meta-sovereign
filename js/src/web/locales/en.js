@@ -386,6 +386,11 @@ export const en = {
     'Spins up the same JS server in a container. See docker/web.Dockerfile.',
   'guide.localServer.overrideHint':
     'Once the server is running, paste its URL below and click "use this server" — the SPA will store it and reload.',
+  'guide.localServer.address': 'Server address',
+  'guide.localServer.invalidAddress':
+    'Enter the server’s HTTP or HTTPS address without credentials, a path, or a query.',
+  'guide.localServer.storageFailure':
+    'This browser could not save the server address. Check that site storage is available and try again.',
   'guide.chat.title': 'Your unified inbox starts empty.',
   'guide.chat.body':
     'meta-sovereign keeps every chat from every connected service in one place. Open Connections to connect a provider or import an exported archive, then come back here.',

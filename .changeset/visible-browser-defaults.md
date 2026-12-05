@@ -1601,3 +1601,6 @@ entries for both mobile shells.
 
 Open the shared React app at the project-relative `/app/` address from the
 GitHub Pages download landing page (issue #56, R-AA18).
+
+Enter a known server address in the browser-only banner. Normalize pasted
+origins and show an error if the browser cannot save the address.
