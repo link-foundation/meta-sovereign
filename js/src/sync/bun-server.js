@@ -77,6 +77,10 @@ const startBunServer = (httpServer, registry, host, port) => {
     websocket: {
       open(ws) {
         const handlers = registry.wsByPath.get(ws.data?.path);
+        if (handlers?.canOpen?.() === false) {
+          ws.close(1008, 'socket access ended');
+          return;
+        }
         handlers?.onOpen?.(ws);
       },
       message(ws, msg) {
@@ -310,6 +314,13 @@ const wireSyncWsHandlers = () => {
   const sockets = new Set();
   const messageHandlers = new Set();
   const pending = syncQueue();
+  const disconnectClients = () => {
+    pending.clear();
+    for (const socket of sockets) {
+      socket.close();
+    }
+    sockets.clear();
+  };
   const handlers = {
     onOpen(ws) {
       sockets.add(ws);
@@ -321,6 +332,9 @@ const wireSyncWsHandlers = () => {
       }
     },
     onMessage(ws, msg) {
+      if (!sockets.has(ws)) {
+        return;
+      }
       let event;
       try {
         event = ws.data.wire.decode(msg);
@@ -353,12 +367,9 @@ const wireSyncWsHandlers = () => {
         return () => messageHandlers.delete(handler);
       },
     },
+    disconnectClients,
     closeAll() {
-      pending.clear();
-      for (const socket of sockets) {
-        socket.close();
-      }
-      sockets.clear();
+      disconnectClients();
       messageHandlers.clear();
     },
     socketCount: () => sockets.size,
@@ -367,17 +378,19 @@ const wireSyncWsHandlers = () => {
 
 export const bunAttachSyncWebSocket = (
   httpServer,
-  { path = '/ws', verifyOrigin = null, jsonCompatibility = false } = {}
+  { path = '/ws', verifyOrigin = null, canOpen, jsonCompatibility = false } = {}
 ) => {
   const wired = wireSyncWsHandlers();
   const registry = installRegistry(httpServer);
   registry.registerWs(path, {
     ...wired.handlers,
     verifyOrigin,
+    canOpen,
     jsonCompatibility,
   });
   return {
     transport: wired.transport,
+    disconnectClients: wired.disconnectClients,
     close: () => {
       registry.unregisterWs(path);
       wired.closeAll();
@@ -492,16 +505,23 @@ const wireSignalingHandlers = () => {
 
 export const bunAttachSignaling = (
   httpServer,
-  { path = '/rtc', verifyOrigin = null, jsonCompatibility = false } = {}
+  {
+    path = '/rtc',
+    verifyOrigin = null,
+    canOpen,
+    jsonCompatibility = false,
+  } = {}
 ) => {
   const wired = wireSignalingHandlers();
   const registry = installRegistry(httpServer);
   registry.registerWs(path, {
     ...wired.handlers,
     verifyOrigin,
+    canOpen,
     jsonCompatibility,
   });
   return {
+    disconnectClients: wired.closeAll,
     close: () => {
       registry.unregisterWs(path);
       wired.closeAll();

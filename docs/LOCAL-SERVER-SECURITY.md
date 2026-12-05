@@ -67,7 +67,8 @@ access from another device, use a privately reachable TLS gateway with a
 certificate valid for the gateway hostname. Configure the gateway to permit
 access only from authorized devices and forward WebSocket upgrades for
 `/ws` to the loopback server. The local certificate covers loopback addresses,
-and the server applies its existing passcode lock to the upgrade. The client
+and the server applies its passcode lock to new upgrades. Locking the server
+also disconnects its open `/ws` sync and `/rtc` signaling sockets. The client
 requires certificate verification and exits when the server closes the
 connection.
 

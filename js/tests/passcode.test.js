@@ -5,7 +5,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, stat } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -19,6 +19,7 @@ import {
 } from '../src/server/passcode.js';
 import { startServer } from './helpers/legacy-server.js';
 import { runCli } from '../src/cli/index.js';
+import { connectNativeWebSocket } from '../src/sync/websocket-client.js';
 import { idleExpired, isLockKey } from '../src/web/passcode.js';
 import { passcodeProblem } from '../src/web/chat-passcode.js';
 import {
@@ -133,12 +134,12 @@ const call = (base, method, route, body) =>
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 
-const serve = async (dir) =>
+const serve = async (dir, enableSync = false) =>
   startServer({
     localUi: true,
     port: 0,
     storeDir: dir,
-    enableSync: false,
+    enableSync,
     enableHandlers: false,
     telegramAccount: false,
     log: null,
@@ -254,6 +255,64 @@ test('open event streams end when the server locks', async () => {
     await server.close();
   }
 });
+
+test(
+  'locking drops open sync and signaling sockets and allows fresh connections after unlock',
+  { timeout: 5000 },
+  async () => {
+    const dir = await tmp();
+    const server = await serve(dir, true);
+    const base = `http://127.0.0.1:${server.port}`;
+    const connect = (path) =>
+      connectNativeWebSocket({ url: `ws://127.0.0.1:${server.port}${path}` });
+    try {
+      assert.equal(
+        (await call(base, 'POST', '/api/passcode/set', { passcode: 'secret' }))
+          .status,
+        200
+      );
+      const sync = await connect('/ws');
+      const rtc = await connect('/rtc?room=lock-check');
+      assert.equal(server.sync.socketCount(), 1);
+      assert.equal(server.signaling.peers('lock-check'), 1);
+
+      assert.equal(
+        (await call(base, 'POST', '/api/passcode/lock', {})).status,
+        200
+      );
+      assert.equal(
+        server.sync.socketCount(),
+        0,
+        'lock must revoke the open sync socket'
+      );
+      assert.equal(
+        server.signaling.peers('lock-check'),
+        0,
+        'lock must revoke the open signaling socket'
+      );
+      await Promise.all([sync.closed, rtc.closed]);
+      await assert.rejects(connect('/ws'), /websocket handshake rejected/);
+      await assert.rejects(connect('/rtc'), /websocket handshake rejected/);
+
+      assert.equal(
+        (
+          await call(base, 'POST', '/api/passcode/unlock', {
+            passcode: 'secret',
+          })
+        ).status,
+        200
+      );
+      const fresh = await connect('/ws');
+      const freshSignal = await connect('/rtc?room=lock-check');
+      assert.equal(server.sync.socketCount(), 1);
+      assert.equal(server.signaling.peers('lock-check'), 1);
+      await Promise.all([fresh.close(), freshSignal.close()]);
+    } finally {
+      await server.close();
+      await rm(dir, { recursive: true, force: true });
+    }
+  }
+);
 
 test('page helpers: idle time, the lock key and the form', () => {
   assert.equal(idleExpired(0, 59_999, 1), false);

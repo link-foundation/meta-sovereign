@@ -58,7 +58,6 @@ import path from 'node:path';
 import { promises as fs } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { openDualStore, wrapSecretStore } from '../storage/index.js';
-import { CURRENT_SCHEMA } from '../storage/migrations/index.js';
 import { createRequestGate } from './request-gate.js';
 import { createRuntimeLifecycle } from './runtime-lifecycle.js';
 import { serverOwnerAttention } from './owner-attention.js';
@@ -195,10 +194,8 @@ import { createRunnerRuntime } from './runner-runtime.js';
 import { defaultStoreDir } from '../storage/app-directory.js';
 import { listenLocal, redirectLocalTls } from './local-tls.js';
 import { handlePullRoutes, pullContext } from './routes-pull.js';
-import { createPeer, attachSyncWebSocket } from '../sync/index.js';
-import { attachSignaling } from '../sync/webrtc-signaling.js';
+import { attachSockets } from './runtime-sockets.js';
 import {
-  classifyOrigin,
   corsContext,
   handleCors,
   hostAllowed,
@@ -762,22 +759,6 @@ const handlePage = (req, res, p, ctx) =>
         ? handleStatic(req, res, p)
         : redirectToHosted(req, res, p, ctx.uiUrl));
 
-// Same rule as HTTP: no sockets for pages on other websites, none while
-// locked (R-Y183).
-// Nor for a Host that is not this server's own (DNS rebinding, R-Z1).
-const localSocketAllowed = (ctx, req) =>
-  hostAllowed(req, ctx.port) &&
-  classifyOrigin(req, ctx.allowOrigins) !== 'denied' &&
-  (!ctx.tls ||
-    req.socket?.encrypted ||
-    classifyOrigin(req, ctx.allowOrigins) === 'allowed');
-
-const socketAllowed = (ctx) => (req) =>
-  !ctx.passcode.locked() &&
-  (ctx.cloud
-    ? ctx.cloud.socketAuthorized.has(req)
-    : localSocketAllowed(ctx, req));
-
 // The local passcode (R-Y183): its own routes, then the gate that refuses
 // everything else while the server is locked.
 const passcodeHandled = async (req, res, p, ctx) =>
@@ -1073,43 +1054,6 @@ const listenOrRelease = async (server, sockets, options, release) => {
     await release();
     throw listenFailure(error, options.port);
   }
-};
-
-// The page's live sockets: sync and WebRTC signalling (same rules as HTTP).
-const attachSockets = (server, ctx, store, { enableSync, node }) => {
-  if (!enableSync) {
-    return { wsHandle: null, signaling: null };
-  }
-  const originAllowed = socketAllowed(ctx);
-  const verifyOrigin = (req) =>
-    server.requestGate.authorize(req) && originAllowed(req);
-  const wsHandle = attachSyncWebSocket(server, {
-    path: '/ws',
-    verifyOrigin,
-    jsonCompatibility: ctx.jsonCompatibility,
-  });
-  // Peers of another data schema are refused, with a log line (R-Z17).
-  createPeer(store, {
-    node,
-    schemaVersion: CURRENT_SCHEMA,
-    hub: true,
-    onMismatch: (error) =>
-      ctx.log?.({
-        level: 'warn',
-        event: 'schema_mismatch',
-        local: error.local,
-        remote: error.remote,
-        message: error.message,
-      }),
-  }).connect(wsHandle.transport);
-  const signaling = attachSignaling(server, {
-    path: '/rtc',
-    verifyOrigin,
-    jsonCompatibility: ctx.jsonCompatibility,
-  });
-  ctx.sync = wsHandle;
-  ctx.signaling = signaling;
-  return { wsHandle, signaling };
 };
 
 // The browser sender signs in to the web apps in profiles inside the store

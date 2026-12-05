@@ -32,12 +32,18 @@ const IS_BUN = typeof globalThis.Bun !== 'undefined';
 
 export const attachSignaling = (
   server,
-  { path = '/rtc', verifyOrigin = null, jsonCompatibility = false } = {}
+  {
+    path = '/rtc',
+    verifyOrigin = null,
+    canOpen,
+    jsonCompatibility = false,
+  } = {}
 ) => {
   if (IS_BUN) {
     return bunAttachSignaling(server, {
       path,
       verifyOrigin,
+      canOpen,
       jsonCompatibility,
     });
   }
@@ -52,6 +58,14 @@ export const attachSignaling = (
     socket.write(frameFor(socket, event))
   );
   const { rooms } = relay;
+  const disconnectClients = () => {
+    for (const peers of rooms.values()) {
+      for (const socket of peers.keys()) {
+        socket.destroy();
+      }
+    }
+    rooms.clear();
+  };
 
   const onUpgrade = (req, socket) => {
     const url = new URL(req.url ?? '/', 'http://x');
@@ -110,14 +124,10 @@ export const attachSignaling = (
   server.on('upgrade', onUpgrade);
 
   return {
+    disconnectClients,
     close: () => {
       server.removeListener('upgrade', onUpgrade);
-      for (const peers of rooms.values()) {
-        for (const s of peers.keys()) {
-          s.destroy();
-        }
-      }
-      rooms.clear();
+      disconnectClients();
     },
     rooms: () => [...rooms.keys()],
     peers: (room) => rooms.get(room)?.size ?? 0,

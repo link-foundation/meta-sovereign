@@ -64,18 +64,26 @@ const acceptedBy = (head, expected, protocol) => {
  */
 export const attachSyncWebSocket = (
   server,
-  { path = '/ws', verifyOrigin = null, jsonCompatibility = false } = {}
+  { path = '/ws', verifyOrigin = null, canOpen, jsonCompatibility = false } = {}
 ) => {
   if (IS_BUN) {
     return bunAttachSyncWebSocket(server, {
       path,
       verifyOrigin,
+      canOpen,
       jsonCompatibility,
     });
   }
   const sockets = new Map();
   const handlers = new Set();
   const pending = syncQueue();
+  const disconnectClients = () => {
+    pending.clear();
+    for (const socket of sockets.keys()) {
+      socket.destroy();
+    }
+    sockets.clear();
+  };
 
   const onUpgrade = (req, socket) => {
     const reqPath = (req.url ?? '').split('?')[0];
@@ -115,6 +123,9 @@ export const attachSyncWebSocket = (
       return;
     }
     const receive = (data) => {
+      if (!sockets.has(socket)) {
+        return;
+      }
       let event;
       try {
         event = wire.decode(data);
@@ -162,13 +173,10 @@ export const attachSyncWebSocket = (
         return () => handlers.delete(h);
       },
     },
+    disconnectClients,
     close: () => {
       server.removeListener('upgrade', onUpgrade);
-      pending.clear();
-      for (const s of sockets.keys()) {
-        s.destroy();
-      }
-      sockets.clear();
+      disconnectClients();
       handlers.clear();
     },
     socketCount: () => sockets.size,

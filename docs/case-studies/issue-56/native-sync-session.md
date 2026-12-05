@@ -104,3 +104,15 @@ focused tests and source.
 See [secure sync setup](../../LOCAL-SERVER-SECURITY.md#replicate-link-records-over-wss).
 R-AA20 still requires discovery and bidirectional sync between physical
 desktop and mobile clients.
+
+### Close server sockets when locking the workspace
+
+On `ddd67272`, the passcode gate refused new upgrades, but an existing
+sync socket still counted as connected after the owner locked the server.
+The lock now closes the open sync and signaling sockets, clears their
+pending messages and room membership, and keeps both paths ready for
+fresh connections after unlock. The regression exercises both real endpoints,
+rejects new connections while locked, and reopens both after unlock.
+The [verification archive](data/sync-passcode-lock.tar.gz) and
+[manifest](data/sync-passcode-lock.tar.sha256.json) include the parent failure,
+Node and Bun results, and source.
