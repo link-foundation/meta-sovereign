@@ -24,6 +24,17 @@ pid=${launch##*: }
 # Leave time for the native app to load its bundled web assets.
 sleep 2
 kill -0 "$pid"
-xcrun simctl io "$simulator" screenshot "$screenshot"
+if capture=$(xcrun simctl io "$simulator" screenshot "$screenshot" 2>&1); then
+  printf '%s\n' "$capture"
+else
+  status=$?
+  printf '%s\n' "$capture" >&2
+  # Multi-display iPhones list the primary screen alongside secondary screens.
+  primary=$(sed -nE 's/^[[:space:]]+--display=([0-9]+)[[:space:]]+.+[[:space:]]+\(primary\)[[:space:]]+[0-9]+x[0-9]+[[:space:]]*$/\1/p' <<<"$capture")
+  if [[ $capture != *'Specify one with --display:'* || ! $primary =~ ^[0-9]+$ ]]; then
+    exit "$status"
+  fi
+  xcrun simctl io "$simulator" screenshot "--display=$primary" "$screenshot"
+fi
 test -s "$screenshot"
 kill -0 "$pid"
