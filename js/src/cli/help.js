@@ -333,6 +333,10 @@ Commands:
                 https is served on the same port (for Safari); --tls=false or MS_TLS=off turns it off
   serve-cloud   --store=<dir> [--port=<n>] [--listen=127.0.0.1|0.0.0.0]
                 run a browser workspace behind an HTTPS proxy (see docs/CLOUD-WORKSPACES.md)
+  serve-browser-worker --allow-origin=<client-origin> --cert=<pem> --tls-key=<pem> --key-file=<file>
+                       [--target=<loopback-origin>] [--port=<n>] [--listen=<ip>]
+                expose only browser answer actions over authenticated HTTPS
+                defaults to 127.0.0.1:8790 with upstream https://127.0.0.1:8787
 ${TRUST_HELP}
 ${CONTACTS_HELP}
 ${TELEGRAM_EXPORT_HELP}

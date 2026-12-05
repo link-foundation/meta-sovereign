@@ -43,8 +43,9 @@ worker returned the exact CORS origin and a `text/lino` capability response.
 The synthetic provider confirmed message `102` after the explicit selection,
 and the 390-pixel viewport had no horizontal overflow.
 
-Physical iPhone execution, authenticated LAN pairing, and
-routing browser commands to a worker independently of the device's data
-server remain open under R-AA20 and R-AA22.
+The [separate worker connection](separated-browser-worker.md) adds
+authenticated browser routing while keeping a separate data server. Physical
+iPhone execution and authenticated LAN pairing in the signed app remain open
+under R-AA20 and R-AA22.
 
 [Verification archive](data/mobile-browser-worker.tar.gz) · [SHA-256 manifest](data/mobile-browser-worker.tar.sha256.json)

@@ -1,5 +1,22 @@
 const dictionaries = {
   en: {
+    'settings.browserWorker.title': 'Browser worker',
+    'settings.browserWorker.hint':
+      'Send browser review inputs to another device. This tab keeps its current data connection. Use a worker address and key you control.',
+    'settings.browserWorker.address': 'Worker address',
+    'settings.browserWorker.key': 'Worker key',
+    'settings.browserWorker.configured':
+      'Worker configured for this tab at {origin}.',
+    'settings.browserWorker.connect': 'Connect worker',
+    'settings.browserWorker.checking': 'Checking worker…',
+    'settings.browserWorker.disconnect': 'Disconnect worker',
+    'settings.browserWorker.invalid':
+      'Enter an HTTPS origin and a 64-character lowercase hexadecimal key.',
+    'settings.browserWorker.keyRejected': 'The worker rejected this key.',
+    'settings.browserWorker.unreachable':
+      'Could not verify the worker. Check its address, certificate, allowed origin and server status.',
+    'settings.browserWorker.storageFailed':
+      'Could not save this tab’s worker connection.',
     'settings.connection.title': 'Connection recovery',
     'settings.connection.browserOnly':
       'Offer browser-only mode after connecting a server or Telegram',
@@ -12,6 +29,22 @@ const dictionaries = {
       'Could not save the browser sync setting.',
   },
   hi: {
+    'settings.browserWorker.title': 'ब्राउज़र वर्कर',
+    'settings.browserWorker.hint':
+      'ब्राउज़र समीक्षा का इनपुट दूसरे डिवाइस को भेजें। इस टैब का मौजूदा डेटा कनेक्शन बना रहेगा। अपना वर्कर पता और कुंजी इस्तेमाल करें।',
+    'settings.browserWorker.address': 'वर्कर का पता',
+    'settings.browserWorker.key': 'वर्कर की कुंजी',
+    'settings.browserWorker.configured': 'इस टैब के लिए वर्कर {origin} पर सेट है।',
+    'settings.browserWorker.connect': 'वर्कर कनेक्ट करें',
+    'settings.browserWorker.checking': 'वर्कर की जाँच हो रही है…',
+    'settings.browserWorker.disconnect': 'वर्कर डिस्कनेक्ट करें',
+    'settings.browserWorker.invalid':
+      'HTTPS का मूल पता और 64 छोटे हेक्साडेसिमल अक्षरों की कुंजी डालें।',
+    'settings.browserWorker.keyRejected': 'वर्कर ने यह कुंजी अस्वीकार कर दी।',
+    'settings.browserWorker.unreachable':
+      'वर्कर की पुष्टि नहीं हुई। पता, प्रमाणपत्र, अनुमत मूल पता और सर्वर की स्थिति जाँचें।',
+    'settings.browserWorker.storageFailed':
+      'इस टैब का वर्कर कनेक्शन सेव नहीं हो सका।',
     'settings.connection.title': 'कनेक्शन बहाली',
     'settings.connection.browserOnly':
       'सर्वर या Telegram से जुड़ने के बाद केवल ब्राउज़र मोड का विकल्प दें',
@@ -23,6 +56,23 @@ const dictionaries = {
     'settings.connection.peerSyncFailed': 'ब्राउज़र सिंक की सेटिंग सेव नहीं हो सकी।',
   },
   ru: {
+    'settings.browserWorker.title': 'Браузерный воркер',
+    'settings.browserWorker.hint':
+      'Отправляйте данные для проверки в браузере на другое устройство. Текущий источник данных вкладки сохраняется. Используйте адрес и ключ своего воркера.',
+    'settings.browserWorker.address': 'Адрес воркера',
+    'settings.browserWorker.key': 'Ключ воркера',
+    'settings.browserWorker.configured':
+      'Для этой вкладки настроен воркер по адресу {origin}.',
+    'settings.browserWorker.connect': 'Подключить воркер',
+    'settings.browserWorker.checking': 'Проверяем воркер…',
+    'settings.browserWorker.disconnect': 'Отключить воркер',
+    'settings.browserWorker.invalid':
+      'Введите HTTPS-адрес без пути и ключ из 64 строчных шестнадцатеричных символов.',
+    'settings.browserWorker.keyRejected': 'Воркер отклонил этот ключ.',
+    'settings.browserWorker.unreachable':
+      'Не удалось проверить воркер. Проверьте адрес, сертификат, разрешённый источник и состояние сервера.',
+    'settings.browserWorker.storageFailed':
+      'Не удалось сохранить подключение воркера для этой вкладки.',
     'settings.connection.title': 'Восстановление соединения',
     'settings.connection.browserOnly':
       'Предлагать режим браузера после подключения сервера или Telegram',
@@ -36,6 +86,21 @@ const dictionaries = {
       'Не удалось сохранить настройку синхронизации браузера.',
   },
   zh: {
+    'settings.browserWorker.title': '浏览器工作端',
+    'settings.browserWorker.hint':
+      '将浏览器审核的输入发送到另一台设备。此标签页继续使用当前数据连接。请使用你控制的工作端地址和密钥。',
+    'settings.browserWorker.address': '工作端地址',
+    'settings.browserWorker.key': '工作端密钥',
+    'settings.browserWorker.configured': '此标签页已配置工作端 {origin}。',
+    'settings.browserWorker.connect': '连接工作端',
+    'settings.browserWorker.checking': '正在检查工作端…',
+    'settings.browserWorker.disconnect': '断开工作端',
+    'settings.browserWorker.invalid':
+      '请输入 HTTPS 源地址和 64 位小写十六进制密钥。',
+    'settings.browserWorker.keyRejected': '工作端拒绝了此密钥。',
+    'settings.browserWorker.unreachable':
+      '无法验证工作端。请检查地址、证书、允许的来源和服务器状态。',
+    'settings.browserWorker.storageFailed': '无法保存此标签页的工作端连接。',
     'settings.connection.title': '连接恢复',
     'settings.connection.browserOnly':
       '连接过服务器或 Telegram 后仍提供纯浏览器模式',

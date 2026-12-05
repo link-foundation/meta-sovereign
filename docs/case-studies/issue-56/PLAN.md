@@ -2452,7 +2452,8 @@ Native profile persistence follow-up:
 - [x] Compare WKWebView, alternate browser engine entitlements, Docker Desktop, and iOS emulation.
 - [x] Hide stale provider actions when the worker or connection is unavailable and verify read-only recovery.
 - [x] Verify the narrow Pages client and a separate worker origin over text Lino. [Regression and screenshots](mobile-browser-worker.md)
-- [ ] Verify physical iPhone operation, authenticated LAN pairing, and browser-only worker routing with a separately selected data server.
+- [x] Verify authenticated browser-only routing with a separately selected data server, including an outage and receipt recovery. [Separate browser worker](separated-browser-worker.md)
+- [ ] Verify physical iPhone operation and authenticated LAN pairing from the signed app.
 
 ### Verify desktop preparation and configuration on one source revision
 

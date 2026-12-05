@@ -322,10 +322,16 @@ const BrowserAnswerReview = ({
   );
 };
 
-const browserAnswerDefaults = (chat) => ({
+const scopedBrowserKey = (key, worker) =>
+  worker ? `${key}.worker.${encodeURIComponent(worker)}` : key;
+
+const browserAnswerDefaults = (chat, worker) => ({
   source: chat?.source ?? 'hh',
   reference: String(chat?.chat ?? ''),
-  key: `metaSovereign.browserAnswer.${chat?.key ?? 'settings'}`,
+  key: scopedBrowserKey(
+    `metaSovereign.browserAnswer.${chat?.key ?? 'settings'}`,
+    worker
+  ),
 });
 
 const watchAvailable = (caps, source) =>
@@ -341,14 +347,20 @@ const useBrowserAnswerCapabilities = (api) => {
   React.useEffect(() => {
     let closed = false;
     let unsubscribe;
-    Promise.resolve(
-      api?.on?.((event) => {
-        if (!closed && event.type === 'mode-change' && !event.online) {
-          revision.current += 1;
-          setCaps(unavailableBrowser);
-        }
-      })
-    )
+    const unavailable = () => {
+      if (!closed) {
+        revision.current += 1;
+        setCaps(unavailableBrowser);
+      }
+    };
+    const subscribe = api?.onBrowserWorkerDisconnect
+      ? api.onBrowserWorkerDisconnect(unavailable)
+      : api?.on?.((event) => {
+          if (event.type === 'mode-change' && !event.online) {
+            unavailable();
+          }
+        });
+    Promise.resolve(subscribe)
       .then((remove) => {
         if (closed) {
           remove?.();
@@ -411,8 +423,8 @@ const restoreBrowserAnswer = async (
 const noticeAvailable = (caps, source) =>
   caps?.noticeSources?.some((entry) => entry.id === source);
 
-const useBrowserReview = (chat) => {
-  const initial = browserAnswerDefaults(chat);
+const useBrowserReview = (chat, api) => {
+  const initial = browserAnswerDefaults(chat, api?.browserWorkerOrigin);
   const [source, setSource] = React.useState(initial.source);
   const [reference, setReference] = React.useState(initial.reference);
   const [browserUrl, setBrowserUrl] = React.useState('');
@@ -483,6 +495,26 @@ const ReloadBrowserCapabilities = ({ busy, reload }) => {
   );
 };
 
+const useBrowserAction = (setBusy, setError, t) => {
+  const active = React.useRef(false);
+  return async (work) => {
+    if (active.current) {
+      return;
+    }
+    active.current = true;
+    setBusy(true);
+    setError('');
+    try {
+      await work();
+    } catch (err) {
+      setError(t('browserAnswer.error', { code: err.code ?? 'unconfirmed' }));
+    } finally {
+      active.current = false;
+      setBusy(false);
+    }
+  };
+};
+
 /** Shared by Chat, Operator and question settings; no action on initial render. */
 export const BrowserAnswerControls = ({ api, chat, planning = {} }) => {
   const t = useT();
@@ -502,33 +534,17 @@ export const BrowserAnswerControls = ({ api, chat, planning = {} }) => {
     setPending,
     receive,
     change,
-  } = useBrowserReview(chat);
+  } = useBrowserReview(chat, api);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState('');
   const [watchActive, setWatchActive] = React.useState(false);
   const [unreadActive, setUnreadActive] = React.useState(false);
-  const active = React.useRef(false);
   const blocked = busy || watchActive || unreadActive;
   const supportedReview = browserSourceAvailable(caps, result?.target.source)
     ? result
     : null;
   const watchSource = supportedReview?.target.source ?? source;
-  const run = async (work) => {
-    if (active.current) {
-      return;
-    }
-    active.current = true;
-    setBusy(true);
-    setError('');
-    try {
-      await work();
-    } catch (err) {
-      setError(t('browserAnswer.error', { code: err.code ?? 'unconfirmed' }));
-    } finally {
-      active.current = false;
-      setBusy(false);
-    }
-  };
+  const run = useBrowserAction(setBusy, setError, t);
   const submit = (method, input) =>
     run(async () => {
       setPending(true);
@@ -589,7 +605,10 @@ export const BrowserAnswerControls = ({ api, chat, planning = {} }) => {
         source,
         planning,
         remember,
-        storageKey: `metaSovereign.browserUnread.${source}`,
+        storageKey: scopedBrowserKey(
+          `metaSovereign.browserUnread.${source}`,
+          api.browserWorkerOrigin
+        ),
         legacyStorageKey: `${key}.unread`,
         changed: setUnreadActive,
         available: unreadAvailable(caps, source),

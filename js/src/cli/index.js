@@ -42,6 +42,13 @@ export const runCli = async (argv, options = {}) => {
     );
     return runCliCommand(argv, serveCloud, options);
   }
+  if (argv[0] === 'serve-browser-worker') {
+    const { serveBrowserWorker } = await loadConsumer(
+      'serve-browser-worker command',
+      () => import('./serve-browser-worker.js')
+    );
+    return runCliCommand(argv, serveBrowserWorker, options);
+  }
   const help = [undefined, 'help', '--help', '-h'].includes(argv[0]);
   if (help || !ordinaryCommandNames.has(argv[0])) {
     const { HELP } = await loadConsumer(

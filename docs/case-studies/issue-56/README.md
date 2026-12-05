@@ -332,6 +332,7 @@ The current [feature inventory](reference-feature-inventory.md) records 90 verif
 
 - [Enter a known server address](server-address-recovery.md) in the browser-only banner and verify it after saving.
 - [Use a desktop browser worker on a narrow client](mobile-browser-worker.md) records the capability withdrawal and recovery, the separate-origin Lino test, and the available iPhone execution options.
+- [Route browser actions separately from the data connection](separated-browser-worker.md) records the authenticated worker setup, the two connections and the receipt recovery.
 - [Connect to the server with browser peer sync off](browser-peer-sync-preference.md) documents the browser setting and verification of session closure, server reads, reload and retained records.
 - [Bounded initial and reconnect reconciliation](sync-reconciliation.md): addressed sessions, incremental causal records/deletions, durable acknowledgements, shared-hub discovery and actual file/IndexedDB/native catch-up evidence; hosted compatibility failures remain active.
 

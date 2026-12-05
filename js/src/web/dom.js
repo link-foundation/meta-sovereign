@@ -35,6 +35,7 @@ import { createOfflineClient } from './client.js';
 import { createPageLifetime, followServer } from './server-follow.js';
 import { createHandlerBus, broadcastHandler } from '../handlers/index.js';
 import { createAutomationApi } from './automation-api.js';
+import { browserWorker } from './browser-worker-connection.js';
 import { attachWebRtcSync } from './webrtc-sync.js';
 import { createGreetingApi } from './greetings-api.js';
 import { createTelegramCalls } from './telegram-call-api.js';
@@ -567,6 +568,8 @@ const automationCall =
   };
 
 const rawApi = {
+  browserWorkerOrigin: browserWorker?.origin,
+  onBrowserWorkerDisconnect: browserWorker?.subscribe,
   ...createVkTokenApi({ serverFetch, serverResponse }),
   ...createRunnerApi({ serverResponse }),
   diagnosticSettings: (signal) =>
@@ -629,6 +632,7 @@ const rawApi = {
   // Plain POSTs to /api/telegram/<route> (./dom-telegram-calls.js).
   ...telegramCalls,
   ...Object.fromEntries(AUTOMATION_CALLS.map((n) => [n, automationCall(n)])),
+  ...browserWorker?.api,
   links: async () => {
     const { client } = await ensure();
     return client.links();

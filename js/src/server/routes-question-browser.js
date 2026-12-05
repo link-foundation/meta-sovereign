@@ -1,27 +1,17 @@
 import { json, readBody } from './util.js';
 import { safeMessage } from './redact.js';
 import { isTrustedMutation } from './routes-auto-import.js';
+import {
+  BROWSER_ANSWER_PATH,
+  browserAnswerAction,
+} from '../transport/browser-worker-routes.js';
 
-const ROOT = '/api/automations/answers/browser';
 export const questionBrowserRoute = async (req, res, path, ctx) => {
-  if (path === ROOT && req.method === 'GET') {
+  if (path === BROWSER_ANSWER_PATH && req.method === 'GET') {
     json(res, 200, ctx.questionBrowser.capabilities());
     return true;
   }
-  const action = {
-    [`${ROOT}/inspect`]: 'inspect',
-    [`${ROOT}/unread-start`]: 'unreadStart',
-    [`${ROOT}/unread-status`]: 'unreadStatus',
-    [`${ROOT}/unread-skip`]: 'unreadSkip',
-    [`${ROOT}/unread-stop`]: 'unreadStop',
-    [`${ROOT}/prefill`]: 'prefill',
-    [`${ROOT}/select`]: 'select',
-    [`${ROOT}/reply-text`]: 'replyText',
-    [`${ROOT}/status`]: 'status',
-    [`${ROOT}/watch-start`]: 'watchStart',
-    [`${ROOT}/watch-status`]: 'watchStatus',
-    [`${ROOT}/watch-stop`]: 'watchStop',
-  }[path];
+  const action = browserAnswerAction(path);
   if (req.method !== 'POST' || !action) {
     return false;
   }

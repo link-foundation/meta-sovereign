@@ -32,6 +32,7 @@ import { ConversationSettings } from './settings-conversation.js';
 import { BirthdaySettings } from './settings-birthdays.js';
 import { FeedbackSettings } from './settings-feedback.js';
 import { BrowserSettings } from './settings-browser.js';
+import { BrowserWorkerSettings } from './settings-browser-worker.js';
 import { DiagnosticSettings } from './settings-diagnostics.js';
 import { RunnerSettings } from './settings-runner.js';
 import { HiddenSenderSettings } from './settings-hidden-senders.js';
@@ -215,6 +216,7 @@ const ConnectionSettings = () => {
           t('settings.connection.peerSyncFailed')
         )
       : null,
+    el(BrowserWorkerSettings, { key: 'browser-worker' }),
   ]);
 };
 

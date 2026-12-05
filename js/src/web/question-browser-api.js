@@ -1,3 +1,4 @@
+import { BROWSER_ANSWER_PATH } from '../transport/browser-worker-routes.js';
 import {
   browserReviewId,
   browserWatchId,
@@ -94,7 +95,7 @@ export const questionBrowserApi = ({ remote }) => {
   const call = async (action, input) => {
     const result = checked(
       await (remote.report ?? remote.post)(
-        `/api/automations/answers/browser/${action}`,
+        `${BROWSER_ANSWER_PATH}/${action}`,
         input,
         { network: true, read: action === 'status' }
       )
@@ -107,7 +108,7 @@ export const questionBrowserApi = ({ remote }) => {
   const watch = async (action, input) =>
     checkedWatch(
       await (remote.report ?? remote.post)(
-        `/api/automations/answers/browser/watch-${action}`,
+        `${BROWSER_ANSWER_PATH}/watch-${action}`,
         input,
         { network: true, read: action === 'status' }
       ),
@@ -116,7 +117,7 @@ export const questionBrowserApi = ({ remote }) => {
   const unread = async (action, input) => {
     const result = checkUnreadReview(
       await (remote.report ?? remote.post)(
-        `/api/automations/answers/browser/unread-${action}`,
+        `${BROWSER_ANSWER_PATH}/unread-${action}`,
         input,
         { network: true, read: action === 'status' }
       ),
@@ -129,11 +130,9 @@ export const questionBrowserApi = ({ remote }) => {
   };
   return {
     browserAnswerCapabilities: async () => {
-      const result = await remote.get(
-        '/api/automations/answers/browser',
-        undefined,
-        { recover: false }
-      );
+      const result = await remote.get(BROWSER_ANSWER_PATH, undefined, {
+        recover: false,
+      });
       if (result === null || result === undefined) {
         return { available: false, sources: [] };
       }
