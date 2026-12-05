@@ -11,9 +11,9 @@ final class NearbyServersViewController: CAPBridgeViewController {
 final class NearbyServersPlugin: CAPPlugin, CAPBridgedPlugin {
     let identifier = "NearbyServersPlugin"
     let jsName = "MetaSovereignNearbyServers"
-    let pluginMethods = [
+    let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "browse", returnType: CAPPluginReturnPromise)
-    ]
+    ].compactMap { $0 }
 
     private var browser: NWBrowser?
     private var activeCall: CAPPluginCall?
