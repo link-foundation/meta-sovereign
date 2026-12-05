@@ -151,7 +151,9 @@ describe('mobile and Electron packaging', () => {
     );
     expect(Boolean(pkg.scripts['mobile:ios'])).toBe(true);
     expect(Boolean(pkg.scripts['mobile:android'])).toBe(true);
-    expect(pkg.peerDependencies['@capacitor/cli']).toBe('^8.6.0');
+    for (const name of ['android', 'cli', 'core', 'ios']) {
+      expect(pkg.peerDependencies[`@capacitor/${name}`]).toBe('^9.1.0');
+    }
 
     const cap = JSON.parse(await fs.readFile('capacitor.config.json', 'utf8'));
     expect(cap.appId).toBe('foundation.link.meta.sovereign');

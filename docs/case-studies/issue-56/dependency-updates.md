@@ -2,6 +2,22 @@
 
 Related work: <https://github.com/link-foundation/meta-sovereign/pull/57>.
 
+## December Capacitor refresh
+
+The optional iOS, Android, CLI and core packages move together to Capacitor
+9.1.0. The CLI launcher opts out of Capacitor's telemetry, which version 9
+otherwise enables for some agent-driven runs. The wrapper regression fails
+against the previous launcher because the child process receives no opt-out.
+
+The [isolated rehearsal](../../../experiments/issue-56/mobile-registry.sh)
+passed nine focused checks, generated and synchronized both native projects
+and verified byte-for-byte copies of the shared HTML and JavaScript bundle.
+The generated projects require iOS 16 or Android API 26 at runtime. GitHub
+Actions builds the unsigned iOS simulator app and Android debug APK.
+Device launch and signed distribution require separate evidence.
+
+[Rehearsal logs](data/mobile-registry.tar.gz).
+
 ## December desktop packaging refresh
 
 The Electron peer range now starts at 45.6.1, and Electron Builder stays on

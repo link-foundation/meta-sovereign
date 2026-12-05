@@ -1576,3 +1576,5 @@ layer so newer SDKs can recover previously unsupported media.
 Refresh the release, lint, formatting and secret-scanning tools.
 
 Refresh Electron, Electron Builder and the shared glob matcher.
+
+Update the mobile shells to Capacitor 9.1 and add unsigned native build checks.

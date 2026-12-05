@@ -13,7 +13,8 @@ test('mobile wrapper invokes the declared Capacitor CLI without resolving anothe
     await mkdir(bin);
     // npm and the mobile launcher are Node entry points, including when this
     // regression runs under Bun or Deno. No network/native project is used.
-    const script = 'console.log(JSON.stringify(process.argv.slice(2)))';
+    const script =
+      'console.log(JSON.stringify({ args: process.argv.slice(2), telemetry: process.env.CAP_TELEMETRY_DISABLED }))';
     const executable = process.platform === 'win32' ? 'npm.cmd' : 'npm';
     await writeFile(
       join(bin, executable),
@@ -37,7 +38,9 @@ test('mobile wrapper invokes the declared Capacitor CLI without resolving anothe
     );
     assert.equal(result.status, 0, result.stderr);
     const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
-    assert.deepEqual(JSON.parse(result.stdout.trim()), [
+    const invocation = JSON.parse(result.stdout.trim());
+    assert.equal(invocation.telemetry, '1');
+    assert.deepEqual(invocation.args, [
       'exec',
       '--yes',
       '--package',

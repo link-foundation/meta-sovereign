@@ -161,6 +161,48 @@ survives updates. To build the installers yourself:
 The Electron + Capacitor shells reuse `js/src/web/` verbatim, so the UI is
 identical to the GitHub Pages app.
 
+#### Build a mobile shell
+
+Install the matching optional dependencies for your platform before generating
+its native project. Use Xcode 27 on macOS for iOS. Use Android Studio with JDK
+21, Android SDK 37.0 and Build Tools 37.0.0 for Android. The native templates
+target iOS 16 or newer and Android API 26 or newer.
+
+```bash
+npm ci
+# iOS
+npm install --no-save --package-lock=false @capacitor/core@9.1.0 @capacitor/ios@9.1.0
+npm run mobile:ios
+# Android
+npm install --no-save --package-lock=false @capacitor/core@9.1.0 @capacitor/android@9.1.0
+npm run mobile:android
+```
+
+In Xcode, select an iOS Simulator and choose **Product → Run**. Simulator
+builds work without an Apple Developer subscription. In Android Studio, choose
+a device or emulator and run the debug app. Use `npm run mobile:sync` to refresh
+web assets in the native projects you already generated.
+
+For an iOS project generated with Capacitor 8 or earlier, use the Capacitor 9
+migration on a backed-up native project before synchronizing. Follow the
+same approach for an existing Android project. [Capacitor 9 migration guide](https://capacitorjs.com/docs/updating/9-0).
+
+#### Distribute to iOS devices
+
+1. Enroll in the Apple Developer Program and sign in with that Apple Account in
+   **Xcode → Settings → Accounts**. Select the app target in the generated
+   project and enable **Automatically manage signing** under
+   **Signing & Capabilities**. Choose your developer team and a unique bundle
+   identifier that your team controls.
+2. Register the same bundle identifier with your Apple Developer team and
+   create an iOS app record in App Store Connect. Set the version and build
+   number in Xcode. Use a new build number for each upload.
+   [Create an App Store Connect app record](https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app).
+3. Select a generic iOS device as the destination and choose **Product →
+   Archive**. In Organizer, use **Distribute App** and upload the archive to
+   App Store Connect for TestFlight or App Store review.
+   [Archive and distribute from Xcode](https://developer.apple.com/documentation/xcode/distributing-your-app-for-beta-testing-and-releases).
+
 ## 5. Connect the SPA to your server
 
 The web SPA uses

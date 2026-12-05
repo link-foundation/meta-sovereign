@@ -22,6 +22,7 @@ const run = (args) => {
     'npm',
     ['exec', '--yes', '--package', cliPackage, '--', 'cap', ...args],
     {
+      env: { ...process.env, CAP_TELEMETRY_DISABLED: '1' },
       stdio: 'inherit',
     }
   );

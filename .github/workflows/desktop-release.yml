@@ -46,12 +46,15 @@ on: # zizmor: ignore[dangerous-triggers]
   pull_request:
     paths:
       - '.github/workflows/desktop-release.yml'
+      - 'capacitor.config.json'
       - 'desktop/**'
       - 'package.json'
       - 'package-lock.json'
       - 'js/src/**'
       - 'js/bin/**'
       - 'js/scripts/build-web.mjs'
+      - 'js/scripts/build-mobile.mjs'
+      - 'js/scripts/mobile-platform.mjs'
       - 'js/scripts/build-runner-source.mjs'
       - 'js/scripts/validated-release-tree.mjs'
       - 'js/scripts/github-release-state.mjs'
@@ -440,6 +443,54 @@ jobs:
             dist/desktop/release/provenance-*.txt
           if-no-files-found: error
           retention-days: 14
+
+  mobile:
+    if: github.event_name == 'pull_request'
+    name: Mobile shell (${{ matrix.platform }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: ios
+            runner: xcode-27
+          - platform: android
+            runner: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '26.14.0'
+          package-manager-cache: false
+      - uses: actions/setup-java@v6.3.0
+        if: matrix.platform == 'android'
+        with:
+          java-version: '21'
+          distribution: zulu
+      - name: Install Android SDK
+        if: matrix.platform == 'android'
+        run: sdkmanager 'platforms;android-37.0' 'build-tools;37.0.0'
+      - name: Install dependencies and build the mobile web assets
+        env:
+          MOBILE_PLATFORM: ${{ matrix.platform }}
+        shell: bash
+        run: |
+          npm install --global npm@12.2.3 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin.
+          npm ci --no-audit --no-fund
+          mapfile -t mobile_packages < <(node -e 'const p=require("./package.json").peerDependencies; for (const n of ["cli","core",process.env.MOBILE_PLATFORM]) console.log(`@capacitor/${n}@${p[`@capacitor/${n}`]}`)')
+          npm install --ignore-scripts --no-save --package-lock=false "${mobile_packages[@]}"
+          npm run build:mobile
+          node js/scripts/mobile-platform.mjs "$MOBILE_PLATFORM" sync
+      - name: Build unsigned iOS simulator app
+        if: matrix.platform == 'ios'
+        run: xcodebuild -project ios/App/App.xcodeproj -scheme App -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+      - name: Build Android debug APK
+        if: matrix.platform == 'android'
+        working-directory: android
+        run: bash ./gradlew --no-daemon --max-workers=2 :app:assembleDebug
 
   publish:
     concurrency:
