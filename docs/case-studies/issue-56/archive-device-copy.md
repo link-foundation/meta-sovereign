@@ -146,7 +146,7 @@ hosted log excerpt, the picker capture and focused Bun and Deno results.
 
 The [hosted iOS simulator](https://github.com/link-foundation/meta-sovereign/actions/runs/47511732716/job/145648330520)
 compiled and launched the app with the native plugin. It captured the startup
-screen. Saving and reopening a document in the iOS picker remain unverified.
+screen. That run covered startup.
 
 The [iPhone simulator fixture](../../../experiments/issue-56/ios-document-picker)
 adds a UI test on the generated Capacitor project after the normal startup
@@ -174,6 +174,26 @@ the WebView file input and checks the filename and exact bytes.
 ![Files already open in the fixture app's Documents folder with Save available](../../screenshots/issue-56-native-device-export/hosted-ios-folder-before.png)
 
 [Hosted failure evidence](data/ios-picker-folder.tar.gz) · [SHA-256 manifest](data/ios-picker-folder.tar.sha256.json).
+
+### Distinguish saving from reopening on iOS
+
+The [next hosted test](https://github.com/link-foundation/meta-sovereign/actions/runs/47519147422/job/145671341740)
+tapped Save and received the app's `Document saved` receipt. After reopening
+Files from the WebView, XCTest saw `Folder is Empty` in the fixture's Documents
+folder and a disabled Open button. The earlier runner exited on the XCTest
+failure before checking bytes on disk, so the receipt alone cannot establish
+that the destination contains the file.
+
+The runner now compares the destination bytes even when XCTest fails and
+preserves the XCTest status. The test also confirms the selection with Open
+when the multi-file picker presents that control. A focused shell probe
+preserved exit 65 when the bytes matched, rejected truncated bytes and
+accepted a successful XCTest run with all nine bytes. Hosted verification
+remains open.
+
+![The iOS Files import picker shows an empty fixture directory with Open disabled](../../screenshots/issue-56-native-device-export/hosted-ios-import-before.png)
+
+[Hosted XCTest artifact](https://github.com/link-foundation/meta-sovereign/actions/runs/47519147422/artifacts/15933642725) · [Archived evidence](data/ios-picker-reopen.tar.gz) · [SHA-256 manifest](data/ios-picker-reopen.tar.sha256.json).
 
 ### Keep the mobile checks portable
 

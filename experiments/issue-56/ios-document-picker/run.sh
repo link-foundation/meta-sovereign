@@ -35,12 +35,28 @@ cp "$fixture/index.html" "$index"
 touch "$app/public"
 ruby "$fixture/prepare.rb" "$project_directory"
 
+test_status=0
 xcodebuild -project "$project" -scheme DeviceFilesSmoke \
   -destination "id=$simulator" -derivedDataPath "$build_directory" \
   -resultBundlePath "$results" -parallel-testing-enabled NO -testLanguage en \
-  CODE_SIGNING_ALLOWED=NO test
+  CODE_SIGNING_ALLOWED=NO test || test_status=$?
 
-container=$(xcrun simctl get_app_container "$simulator" "$bundle_id" data)
+# Check the saved file even when the import picker fails to reopen it.
 printf '\000\001\002\012\015\101\200\376\377' > "$backup/expected"
-cmp "$backup/expected" "$container/Documents/ios-picker-check.ms-attachment"
-echo "iOS native document picker saved and returned the expected 9 bytes"
+save_status=1
+if container=$(xcrun simctl get_app_container "$simulator" "$bundle_id" data); then
+  if cmp "$backup/expected" "$container/Documents/ios-picker-check.ms-attachment"; then
+    echo "iOS native document picker saved the expected 9 bytes"
+    save_status=0
+  else
+    echo "iOS export did not match the expected file in the simulator Documents folder" >&2
+    ls -la "$container/Documents" >&2
+  fi
+fi
+if (( test_status != 0 )); then
+  exit "$test_status"
+fi
+if (( save_status != 0 )); then
+  exit "$save_status"
+fi
+echo "iOS native document picker reopened the export with the expected 9 bytes"

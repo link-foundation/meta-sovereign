@@ -80,6 +80,19 @@ final class DeviceFilesSmoke: XCTestCase {
         }
         waitForPickerElement(file, timeout: 15)
         file.tap()
+        let open = app.navigationBars.buttons.matching(
+            NSPredicate(
+                format: "identifier == %@ OR label == %@",
+                "DOC.navBarAction.com.apple.DocumentManager.action.multipleSelection",
+                "Open"
+            )
+        ).firstMatch
+        if open.waitForExistence(timeout: 3) {
+            XCTAssertEqual(XCTWaiter.wait(for: [
+                XCTNSPredicateExpectation(predicate: enabled, object: open)
+            ], timeout: 10), .completed)
+            open.tap()
+        }
         let receipt = app.staticTexts["Document reopened with the expected bytes"]
         waitForPickerElement(receipt, timeout: 15)
     }
