@@ -19,6 +19,7 @@ cp -p "$plist" "$index" "$project/project.pbxproj" "$backup/"
 cleanup() {
   cp -p "$backup/Info.plist" "$plist"
   cp -p "$backup/index.html" "$index"
+  touch "$app/public"
   cp -p "$backup/project.pbxproj" "$project/project.pbxproj"
   rm -f "$scheme" "$test_source"
   rm -r "$backup"
@@ -30,6 +31,8 @@ plutil -replace CFBundleDisplayName -string 'Meta Sovereign' "$plist"
 plutil -insert UIFileSharingEnabled -bool YES "$plist"
 plutil -insert LSSupportsOpeningDocumentsInPlace -bool YES "$plist"
 cp "$fixture/index.html" "$index"
+# Xcode tracks the public directory as one folder resource.
+touch "$app/public"
 ruby "$fixture/prepare.rb" "$project_directory"
 
 xcodebuild -project "$project" -scheme DeviceFilesSmoke \

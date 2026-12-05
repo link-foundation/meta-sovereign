@@ -15,6 +15,7 @@ target.build_configurations.each do |configuration|
   configuration.build_settings.merge!(
     'GENERATE_INFOPLIST_FILE' => 'YES',
     'PRODUCT_BUNDLE_IDENTIFIER' => 'foundation.link.meta.sovereign.device-files-smoke',
+    'PRODUCT_NAME' => name,
     'SWIFT_VERSION' => '5.0',
     'TEST_TARGET_NAME' => app.name
   )

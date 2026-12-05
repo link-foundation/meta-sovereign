@@ -156,3 +156,9 @@ and retains the XCTest result with the picker screenshot. A local probe
 verified that the runner rejects truncated bytes, reports a failed XCTest
 command and restores the original project and assets after each result. The
 test still needs a successful hosted simulator run.
+
+The [first hosted XCTest build](https://github.com/link-foundation/meta-sovereign/actions/runs/47515666484/job/145660534641)
+launched the normal app and then failed before XCTest started. The generated
+test target had no `PRODUCT_NAME`, so Xcode produced empty runner and bundle
+names. The fixture now sets the test product name explicitly. A local check
+confirmed that both Debug and Release produce the named runner and bundle.
