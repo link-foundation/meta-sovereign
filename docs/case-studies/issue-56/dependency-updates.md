@@ -62,6 +62,16 @@ scanner reports zero findings after the change.
 
 [Locked mobile rehearsal and diagnostic excerpts](data/mobile-locked-workflow.tar.gz).
 
+The isolated Capacitor installation still resolved `tar` 7.5.24 through
+the CLI. Its lockfile audit reported one high-severity dependency. The
+mobile manifest now uses the same `tar` 8.1.2 override as the root
+manifest. After a frozen install with scripts disabled, Capacitor's own
+extractor unpacked both native templates with that version. The revised
+mobile lockfile audit reported zero vulnerabilities and runs alongside the
+root audit in CI.
+
+[Template extraction probe](../../../experiments/issue-56/mobile-build-archive.mjs) · [Audit and extraction logs](data/mobile-build-archive.tar.gz)
+
 At `54e9a885`, the [hosted Android job](https://github.com/link-foundation/meta-sovereign/actions/runs/47463446165/job/145494322476)
 installed the SDK, synchronized the locked web assets and completed
 `:app:assembleDebug` with all 51 Gradle tasks executed. The Android emulator
