@@ -144,9 +144,18 @@ offline badge, server startup instructions, and mobile navigation.
 
 ![Hosted Android emulator shows the offline app and server recovery instructions](../../screenshots/issue-56-mobile-startup/hosted-android-offline.png)
 
+The [hosted iOS job](https://github.com/link-foundation/meta-sovereign/actions/runs/47474201012/job/145529667435)
+built and launched the unsigned app. Lines 3183–3189 of the raw job log
+record the two displays and a successful PNG capture on the 1398 × 2034
+primary display after the retry. The captured app shows the offline badge
+and server recovery instructions behind the first-run tutorial.
+
+![Hosted iPhone simulator shows the offline app and first-run tutorial](../../screenshots/issue-56-mobile-startup/hosted-ios-offline.png)
+
 [Before and after screenshots](../../screenshots/issue-56-mobile-startup) ·
 [Hosted excerpts and regression results](data/mobile-startup-screenshots.tar.gz) ·
-[Hosted Android capture and logs](data/mobile-startup-hosted-589e758b.tar.gz).
+[Hosted Android capture and logs](data/mobile-startup-hosted-589e758b.tar.gz) ·
+[Hosted iOS capture and logs](data/ios-startup-hosted-589e758b.tar.gz).
 Physical-device connectivity and signed distribution require separate evidence.
 
 ## December runner launcher refresh
