@@ -6,7 +6,7 @@ export default async (page, origin, directory, transferPath) => {
       serviceWorkers: 'block',
     });
     await context.addInitScript(() => {
-      localStorage.setItem(
+      globalThis.localStorage.setItem(
         'metaSovereignTutorial',
         JSON.stringify({ off: true, v: 5 })
       );
@@ -71,10 +71,10 @@ export default async (page, origin, directory, transferPath) => {
       restored.click(),
     ]);
     await library.locator('input[type="file"]').evaluate((input) => {
-      const files = new DataTransfer();
-      files.items.add(new File(['broken'], 'invalid.ms-attachment'));
+      const files = new globalThis.DataTransfer();
+      files.items.add(new globalThis.File(['broken'], 'invalid.ms-attachment'));
       input.files = files.files;
-      input.dispatchEvent(new Event('change', { bubbles: true }));
+      input.dispatchEvent(new globalThis.Event('change', { bubbles: true }));
     });
     const error = 'Could not verify or store the attachment transfer.';
     await library.getByText(error, { exact: true }).waitFor();
