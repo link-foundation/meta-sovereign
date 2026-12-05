@@ -18,6 +18,13 @@ Device launch and signed distribution require separate evidence.
 
 [Rehearsal logs](data/mobile-registry.tar.gz).
 
+The [first hosted iOS job](https://github.com/link-foundation/meta-sovereign/actions/runs/47461369690/job/145487451076)
+stopped at the dependency step with `mapfile: command not found`. The
+[workflow regression](../../../experiments/issue-56/mobile-workflow-shell.sh)
+executes that exact step with `mapfile` disabled and records the three
+Capacitor package arguments and the sync target for each platform. The
+workflow now uses Bash's tab-delimited `read -a`.
+
 ## December desktop packaging refresh
 
 The Electron peer range now starts at 45.6.1, and Electron Builder stays on

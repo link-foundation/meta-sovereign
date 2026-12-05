@@ -480,7 +480,16 @@ jobs:
         run: |
           npm install --global npm@12.2.3 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin.
           npm ci --no-audit --no-fund
-          mapfile -t mobile_packages < <(node -e 'const p=require("./package.json").peerDependencies; for (const n of ["cli","core",process.env.MOBILE_PLATFORM]) console.log(`@capacitor/${n}@${p[`@capacitor/${n}`]}`)')
+          mobile_specs=$(node -e '
+            const peers = require("./package.json").peerDependencies;
+            const specs = ["cli", "core", process.env.MOBILE_PLATFORM].map((name) => {
+              const key = "@capacitor/" + name;
+              if (!peers[key]) throw new Error("Missing peer dependency " + key);
+              return key + "@" + peers[key];
+            });
+            console.log(specs.join("\t"));
+          ')
+          IFS=$'\t' read -r -a mobile_packages <<< "$mobile_specs"
           npm install --ignore-scripts --no-save --package-lock=false "${mobile_packages[@]}"
           npm run build:mobile
           node js/scripts/mobile-platform.mjs "$MOBILE_PLATFORM" sync
