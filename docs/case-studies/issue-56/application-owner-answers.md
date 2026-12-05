@@ -53,3 +53,18 @@ checks and 72 checks each on Deno and Bun. [Reproduction and verification logs](
 HH06 still requires hosted verification of this group and authenticated
 HeadHunter acceptance, including real daily limits, custom question widgets
 and the complete application workflow.
+
+## Use a trusted selection in the browser fixture
+
+In the hosted macOS WebKit run on `f38c3859`, pressing End on the collapsed
+select left the placeholder active. The scenario failed before checking answer
+learning. The fixture now shows all three native options and uses ArrowDown to
+select Hybrid. The focused probe records trusted `input` and `change` events in
+both engines. A scripted `selectOption` emits untrusted events and would fail to
+exercise the owner-edit guard.
+[Hosted failure, lines 987–1015](https://github.com/link-foundation/meta-sovereign/actions/runs/47437405835/job/145446123367#step:14:1)
+
+All three owner-answer scenarios passed in local Chromium and Linux WebKit.
+The saved proposal counts and zero-submission assertions are unchanged.
+The macOS lane still needs to verify the corrected fixture.
+[Probe, hosted failure excerpt and browser results](data/native-office-selection.tar.gz)

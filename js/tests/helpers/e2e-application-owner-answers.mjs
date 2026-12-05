@@ -140,7 +140,7 @@ const verifyNativeChoices = async (page, fixture, receipt) => {
       .querySelector('[data-qa="task-body"]')
       .insertAdjacentHTML(
         'beforeend',
-        '<fieldset><legend>Preferred contract</legend><label><input type="radio" name="contract">Part time</label><label><input type="radio" name="contract">Full time</label></fieldset><label>Preferred office<select><option value="">Choose one</option><option>Remote</option><option>Hybrid</option></select></label>'
+        '<fieldset><legend>Preferred contract</legend><label><input type="radio" name="contract">Part time</label><label><input type="radio" name="contract">Full time</label></fieldset><label>Preferred office<select size="3"><option value="" selected>Choose one</option><option>Hybrid</option><option>Remote</option></select></label>'
       );
   });
   const updated = await request(fixture, 'read', receipt);
@@ -157,8 +157,8 @@ const verifyNativeChoices = async (page, fixture, receipt) => {
   await page.locator('#experience').fill('A revised synthetic owner answer.');
   await page.getByLabel('Full time').check();
   const office = page.getByLabel('Preferred office');
-  await office.focus();
-  await office.press('End');
+  // Use native listbox navigation. Collapsed select menus handle End differently.
+  await office.press('ArrowDown');
   assert.equal(await office.inputValue(), 'Hybrid');
   await expectObservation(fixture, 'A revised synthetic owner answer.');
   await expectObservation(fixture, 'Full time');
