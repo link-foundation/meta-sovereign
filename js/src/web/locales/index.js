@@ -29,6 +29,7 @@ import { experienceAutoLocale } from './cv-experience-auto.js';
 import { experienceReviewLocale } from './cv-experience-review.js';
 import { formalReportLocale } from './cv-formal-report.js';
 import { jobLoginLocale } from './job-login.js';
+import { deviceFilesLocale } from './device-files.js';
 
 export const dictionaries = Object.fromEntries(
   Object.entries({ en, ru, zh, hi }).map(([language, dictionary]) => [
@@ -50,6 +51,7 @@ export const dictionaries = Object.fromEntries(
       ...experienceReviewLocale(language),
       ...formalReportLocale(language),
       ...jobLoginLocale(language),
+      ...deviceFilesLocale(language),
     },
   ])
 );

@@ -1604,3 +1604,6 @@ GitHub Pages download landing page (issue #56, R-AA18).
 
 Enter a known server address in the browser-only banner. Normalize pasted
 origins and show an error if the browser cannot save the address.
+
+Download and remove saved attachment copies from Settings when Chat history
+and the server API are unavailable (issue #56, R-AA21).

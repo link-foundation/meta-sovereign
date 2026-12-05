@@ -936,5 +936,5 @@ Optional persistent collection with full current-run context: [collection eviden
 
 - [Adaptive HeadHunter search recovery](vacancy-search-adaptive-backoff.md) verifies increasing guarded reload waits inside the discovery deadline. It records progress only after confirming the original search. Authenticated HH02, HH03 and HH05 verification remains open.
 - [Vacancy spellings supported by workplace evidence](application-workplace-alias.md) add a reviewed technology to the exact résumé's About field and preserve the biography. HH19 and HH20 remain open for authenticated verification.
-- [Keep a copy of an imported attachment on this device](archive-device-copy.md) documents integrity-checked selection and offline reload in Chromium and WebKit.
+- [Keep a copy of an imported attachment on this device](archive-device-copy.md) documents integrity-checked selection, offline reload, and recovery from Settings when the chat record is unavailable.
 - [Open the shared app from the project Pages site](pages-app-entry.md) records the route failure, the direct app entry, and the landing page navigation checks.

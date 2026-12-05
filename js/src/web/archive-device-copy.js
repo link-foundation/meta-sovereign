@@ -5,6 +5,9 @@ import {
 import { sha256Hex } from './download/verify.js';
 
 const MAX_COPY_BYTES = 16 * 1024 * 1024;
+const FILES_PER_PAGE = 25;
+const mediaPrefix = '/api/media/';
+const metadataKey = (path) => `metadata:${path}`;
 
 const copyError = (code) => Object.assign(new Error(code), { code });
 
@@ -73,9 +76,44 @@ const attachmentStore = (factory, account) => {
   };
   return {
     read: (path) => transact('readonly', (store) => store.get(path)),
-    write: (path, value) =>
-      transact('readwrite', (store) => store.put(value, path)),
-    remove: (path) => transact('readwrite', (store) => store.delete(path)),
+    write: (path, value, details) =>
+      transact('readwrite', (store) => {
+        store.put(details, metadataKey(path));
+        return store.put(value, path);
+      }),
+    remove: (path) =>
+      transact('readwrite', (store) => {
+        store.delete(metadataKey(path));
+        return store.delete(path);
+      }),
+    list: async (after) => {
+      const queries = [];
+      const paths = await transact('readonly', (store) => {
+        const range = globalThis.IDBKeyRange.bound(
+          after ?? mediaPrefix,
+          `${mediaPrefix}\uffff`,
+          true,
+          true
+        );
+        const keys = store.getAllKeys(range, FILES_PER_PAGE + 1);
+        // This transaction reads keys and small metadata records only. Copies
+        // from before the catalog have a key but no metadata.
+        keys.onsuccess = () => {
+          for (const path of keys.result.slice(0, FILES_PER_PAGE)) {
+            queries.push([path, store.get(metadataKey(path))]);
+          }
+        };
+        return keys;
+      });
+      return {
+        files: queries.map(([path, details]) => ({
+          path,
+          name: details.result?.name,
+          size: details.result?.size,
+        })),
+        next: paths.length > FILES_PER_PAGE ? paths[FILES_PER_PAGE - 1] : null,
+      };
+    },
   };
 };
 
@@ -89,17 +127,27 @@ export const createArchiveDeviceCopy = ({
   if (!store || !subtle) {
     return null;
   }
+  const openSaved = async (path) => {
+    if (typeof path !== 'string' || !parseMediaPath(path)) {
+      return null;
+    }
+    const saved = await store.read(path);
+    return saved
+      ? new globalThis.Blob([saved.bytes], { type: saved.type })
+      : null;
+  };
+  const removeSaved = async (path) => {
+    if (typeof path === 'string' && parseMediaPath(path)) {
+      await store.remove(path);
+    }
+  };
   return {
     supports: (item) => Boolean(copyItem(item)),
-    async read(item) {
-      if (!copyItem(item)) {
-        return null;
-      }
-      const saved = await store.read(item.path);
-      return saved
-        ? new globalThis.Blob([saved.bytes], { type: saved.type })
-        : null;
-    },
+    list: async (after) => store.list(after),
+    openSaved,
+    removeSaved,
+    read: (item) =>
+      copyItem(item) ? openSaved(item.path) : Promise.resolve(null),
     async save(item, url, signal) {
       const parsed = copyItem(item);
       if (!parsed || !url) {
@@ -116,14 +164,23 @@ export const createArchiveDeviceCopy = ({
         throw copyError('integrity');
       }
       signal?.throwIfAborted();
-      await store.write(item.path, {
-        bytes,
-        type: archiveMediaInlineType(parsed.ext) ?? 'application/octet-stream',
-      });
+      const name =
+        typeof item.name === 'string'
+          ? item.name.split(/[/\\]/).pop().trim().slice(0, 180)
+          : '';
+      await store.write(
+        item.path,
+        {
+          bytes,
+          type:
+            archiveMediaInlineType(parsed.ext) ?? 'application/octet-stream',
+        },
+        { name, size: item.size }
+      );
     },
     async remove(item) {
       if (copyItem(item)) {
-        await store.remove(item.path);
+        await removeSaved(item.path);
       }
     },
   };

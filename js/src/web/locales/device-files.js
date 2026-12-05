@@ -1,0 +1,53 @@
+const dictionaries = {
+  en: {
+    'deviceFiles.title': 'Files on this device',
+    'deviceFiles.manage': 'Manage saved files',
+    'deviceFiles.hint': 'Open or remove copies you kept from imported chats.',
+    'deviceFiles.empty': 'No saved files on this page.',
+    'deviceFiles.readFailed': 'Could not read the saved file list.',
+    'deviceFiles.download': 'Download',
+    'deviceFiles.remove': 'Remove device copy',
+    'deviceFiles.removeAsk': 'Remove the copy of “{name}” from this device?',
+    'deviceFiles.previous': 'Previous files',
+    'deviceFiles.next': 'More files',
+  },
+  hi: {
+    'deviceFiles.title': 'इस डिवाइस पर फ़ाइलें',
+    'deviceFiles.manage': 'सेव की गई फ़ाइलें प्रबंधित करें',
+    'deviceFiles.hint': 'इंपोर्ट की गई चैट से रखी गई कॉपी खोलें या हटाएँ।',
+    'deviceFiles.empty': 'इस पेज पर कोई सेव की गई फ़ाइल नहीं है।',
+    'deviceFiles.readFailed': 'सेव की गई फ़ाइलों की सूची पढ़ी नहीं जा सकी।',
+    'deviceFiles.download': 'डाउनलोड करें',
+    'deviceFiles.remove': 'डिवाइस से कॉपी हटाएँ',
+    'deviceFiles.removeAsk': 'इस डिवाइस से “{name}” की कॉपी हटाएँ?',
+    'deviceFiles.previous': 'पिछली फ़ाइलें',
+    'deviceFiles.next': 'और फ़ाइलें',
+  },
+  ru: {
+    'deviceFiles.title': 'Файлы на этом устройстве',
+    'deviceFiles.manage': 'Управление сохранёнными файлами',
+    'deviceFiles.hint':
+      'Открывайте и удаляйте сохранённые копии из импортированных чатов.',
+    'deviceFiles.empty': 'На этой странице нет сохранённых файлов.',
+    'deviceFiles.readFailed': 'Не удалось прочитать список сохранённых файлов.',
+    'deviceFiles.download': 'Скачать',
+    'deviceFiles.remove': 'Удалить копию с устройства',
+    'deviceFiles.removeAsk': 'Удалить копию «{name}» с этого устройства?',
+    'deviceFiles.previous': 'Предыдущие файлы',
+    'deviceFiles.next': 'Следующие файлы',
+  },
+  zh: {
+    'deviceFiles.title': '本设备上的文件',
+    'deviceFiles.manage': '管理已保存的文件',
+    'deviceFiles.hint': '打开或移除从导入聊天中保留的副本。',
+    'deviceFiles.empty': '此页没有已保存的文件。',
+    'deviceFiles.readFailed': '无法读取已保存的文件列表。',
+    'deviceFiles.download': '下载',
+    'deviceFiles.remove': '移除设备副本',
+    'deviceFiles.removeAsk': '从本设备移除“{name}”的副本？',
+    'deviceFiles.previous': '上一页文件',
+    'deviceFiles.next': '更多文件',
+  },
+};
+
+export const deviceFilesLocale = (locale) => dictionaries[locale];

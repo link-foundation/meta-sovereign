@@ -10,9 +10,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { useT } from './i18n.js';
-import { activeAccount } from './telegram-account-scope.js';
-import { workspaceName } from './cloud-workspace.js';
-import { createArchiveDeviceCopy } from './archive-device-copy.js';
+import { deviceCopy } from './archive-device-copy-browser.js';
 import { debugBrowser } from './client-log.js';
 import { mediaSrc } from './media-src.js';
 import { formatSize } from './download/model.js';
@@ -20,10 +18,6 @@ import { formatSize } from './download/model.js';
 import { LoadingImage, LoadingPlayer, MediaLoading } from './media-loading.js';
 
 const el = React.createElement;
-const deviceCopy = workspaceName()
-  ? null
-  : createArchiveDeviceCopy({ account: activeAccount() });
-
 // The address the page loads the file from (the app's server).
 const useMediaUrl = (api, path) => {
   const [url, setUrl] = useState(null);

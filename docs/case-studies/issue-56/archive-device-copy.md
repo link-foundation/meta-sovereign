@@ -29,3 +29,19 @@ The focused archive device copy scenario reproduced the failure at 20rem in Chro
 | Before | After | Narrow viewport |
 | --- | --- | --- |
 | ![Small preview stretched to the group width](../../screenshots/issue-56-archive-device-copy-sizing/before.png) | ![Compact preview with local-copy controls](../../screenshots/issue-56-archive-device-copy-sizing/after.png) | ![Compact preview in a 390-pixel viewport](../../screenshots/issue-56-archive-device-copy-sizing/mobile.png) |
+
+## Recover saved files without chat history
+
+On `b3e90a41`, the device kept the attachment bytes but its controls lived in the chat record. An owner reopening the app without that history could not find the saved file. Settings now includes **Files on this device** for the current browser origin and account slot.
+
+1. Keep a copy of `cat.png` in the imported chat. Block the server API while leaving the app shell available.
+2. Reload directly into Settings, select **Manage saved files**, then **Download**. The download keeps the original filename and exact bytes.
+3. Cancel a removal to keep the copy. Confirm a second removal to delete it from this device. Restore the API and reopen Chat to confirm that the original server file is still available.
+
+The browser regression failed on the parent because Settings had no saved-file control. The same test passed in Chromium and WebKit, including the download hash and removal checks. Playwright MCP also checked the 390-pixel layout, 25 files on the first page, two on the next page, a legacy copy without filename metadata, and an empty catalog in another account slot. The catalog reads keys and small metadata records. It loads attachment bytes on download.
+
+| Before | Offline recovery in Settings | Narrow viewport |
+| --- | --- | --- |
+| ![Settings in the parent revision](../../screenshots/issue-56-device-files/before.png) | ![Settings with one saved file and the server unavailable](../../screenshots/issue-56-device-files/after.png) | ![Download and removal controls at a 390-pixel width](../../screenshots/issue-56-device-files/mobile.png) |
+
+[Verification archive](data/device-files.tar.gz) and [SHA-256 manifest](data/device-files.tar.sha256.json) include the focused tests, source snapshots, and screenshots. Device-to-device transfer and physical iPhone cache and download placement remain open.

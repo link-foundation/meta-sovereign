@@ -11,7 +11,8 @@
 //   RUN_BROWSER_E2E=1 npm run test:e2e:archive-media
 //   RUN_BROWSER_E2E=1 npm run test:e2e:archive-media:webkit
 
-import { rm } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { readFile, rm } from 'node:fs/promises';
 import { makeArchiveMediaFixture } from './helpers/archive-media-fixture.mjs';
 import { TUTORIAL_STORAGE_KEY, TUTORIAL_VERSION } from '../src/web/tutorial.js';
 import { assert, openChatApp } from './helpers/e2e-chat.mjs';
@@ -183,6 +184,62 @@ const verifyDeviceCopy = async (image) => {
   );
   console.log(
     '[archive-device-copy] verified selected copy, offline reload and local-only removal'
+  );
+
+  await copy.click();
+  await ready.waitFor({ timeout: 5000 });
+  const abortApi = (route) => route.abort();
+  await page.route('**/api/**', abortApi);
+  try {
+    await page.goto(`${base}/#/settings`);
+    await page.reload();
+    await page
+      .locator('[data-action="device-files-open"]')
+      .click({ timeout: 5000 });
+    const library = page.locator('[data-archive-device-library]');
+    const downloadButton = library.getByRole('button', {
+      name: 'Download · cat.png',
+    });
+    const [download] = await Promise.all([
+      page.waitForEvent('download', { timeout: 5000 }),
+      downloadButton.click({ timeout: 5000 }),
+    ]);
+    assert(
+      download.suggestedFilename() === 'cat.png',
+      'original filename survives an offline Settings reload'
+    );
+    const hash = createHash('sha256')
+      .update(await readFile(await download.path()))
+      .digest('hex');
+    assert(hash === pngHash, 'library downloads the verified saved bytes');
+
+    const remove = library.getByRole('button', {
+      name: 'Remove device copy · cat.png',
+    });
+    await remove.click();
+    await page.locator('[data-action="remove-device-file-no"]').click();
+    await downloadButton.waitFor({ timeout: 5000 });
+    await remove.click();
+    await page.locator('[data-action="remove-device-file-yes"]').click();
+    await library
+      .getByText('No saved files on this page.')
+      .waitFor({ timeout: 5000 });
+  } finally {
+    await page.unroute('**/api/**', abortApi);
+  }
+  await page.goto(`${base}/#chat=facebook%3Athread1`);
+  await page.reload();
+  await copy.waitFor({ timeout: 5000 });
+  await until(
+    () =>
+      image.evaluate(
+        (img) =>
+          img.complete && img.naturalWidth === 1 && !img.src.startsWith('blob:')
+      ),
+    'server image remains readable after removing its copy from Settings'
+  );
+  console.log(
+    '[archive-device-copy] verified offline Settings download, cancellation and removal'
   );
 };
 

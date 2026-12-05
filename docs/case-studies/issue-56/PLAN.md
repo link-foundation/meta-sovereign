@@ -2431,6 +2431,7 @@ Native profile persistence follow-up:
 
 - [x] Verify and store a selected imported attachment, then report that it can be read locally.
 - [x] Reload without reading the server file and remove only the device copy. [Chromium and WebKit checks and screenshots](archive-device-copy.md)
+- [x] Recover a saved file without the source chat or server API by downloading it from Settings. [Offline recovery regression and screenshots](archive-device-copy.md#recover-saved-files-without-chat-history)
 - [ ] Verify device-to-device transfer and physical iPhone cache and download placement.
 
 ### Open the shared app from the GitHub Pages project site (R-AA18)

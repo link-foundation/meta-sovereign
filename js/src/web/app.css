@@ -13510,6 +13510,13 @@ audio.remote-player {
 .storage-row .storage-name {
   flex: 1;
 }
+.device-file {
+  flex-wrap: wrap;
+}
+.device-file .storage-name {
+  min-width: min(12rem, 100%);
+  overflow-wrap: anywhere;
+}
 .storage-settings .storage-panel > button {
   align-self: flex-start;
 }
