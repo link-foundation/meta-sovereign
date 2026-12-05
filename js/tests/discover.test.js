@@ -71,7 +71,7 @@ test('an unreachable selected server stays offline until cleared', async () => {
     storage,
     fetchImpl: async (url) => {
       calls.push(url);
-      return url.startsWith('https://desktop.example') ? fail() : ok();
+      return new URL(url).origin === 'https://desktop.example' ? fail() : ok();
     },
   };
   assert.equal(await discoverServer(options), null);
