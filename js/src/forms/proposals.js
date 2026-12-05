@@ -8,17 +8,18 @@ const matchingChoice = (text, options) => {
   );
   return matches.length === 1 ? matches[0] : null;
 };
-const checkboxProposal = (field, text, choices) => {
+const checkboxProposal = (field, { text, source }, choices) => {
   if (choices.length > 1) {
-    const selected = text.split(/\r?\n/u).map(questionKey).filter(Boolean);
+    const key = source === 'model' ? (label) => label.trim() : questionKey;
+    const selected = text.split(/\r?\n/u).map(key).filter(Boolean);
     const available = choices
       .filter((choice) => !choice.disabled)
-      .map((choice) => questionKey(choice.label));
+      .map((choice) => key(choice.label));
     return selected.length &&
       selected.every(
         (label) => available.filter((choice) => choice === label).length === 1
       )
-      ? { checked: selected.includes(questionKey(field.label)) }
+      ? { checked: selected.includes(key(field.label)) }
       : null;
   }
   const value = questionKey(text);
@@ -104,7 +105,7 @@ export const proposalFor = (field, answer, choices) => {
     return option ? { checked: field.id === option.id } : null;
   }
   if (field.type === 'checkbox') {
-    return checkboxProposal(field, answer.text, choices);
+    return checkboxProposal(field, answer, choices);
   }
   return textProposal(field, answer);
 };

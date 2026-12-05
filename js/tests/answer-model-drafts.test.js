@@ -111,6 +111,88 @@ test(
 );
 
 test(
+  'reviewed model checkbox drafts preserve each literal label in a combined selection',
+  { timeout: 5000 },
+  async () => {
+    const env = await setup();
+    const labels = ['Type`Script`', 'TypeScript', 'Linux'];
+    const group = { id: 'tooling', label: 'Which tools have you used?' };
+    const fields = labels.map((label) =>
+      field(label, { type: 'checkbox', group, checked: false })
+    );
+    const selection = `${labels[0]}\r\n${labels[2]}`;
+    const plan = await planFormAnswers(
+      env.store,
+      { ...env.input, inspection: inspection(fields) },
+      {
+        runner: async ({ prompt }) => {
+          const [request] = JSON.parse(prompt).questions;
+          assert.deepEqual(request.options, labels);
+          return {
+            drafts: [
+              {
+                id: request.id,
+                text: selection,
+                missing: [],
+                evidence: ['cv:model-fixture'],
+              },
+            ],
+          };
+        },
+      }
+    );
+    assert.equal(plan.planning.model.state, 'drafted');
+    assert.deepEqual(
+      plan.fields.map(({ answer }) => answer.proposal?.checked),
+      [true, false, true]
+    );
+    assert.ok(plan.fields.every(({ answer }) => answer.requiresReview));
+    assert.equal(plan.fields[0].answer.text, `${labels[0]}\n${labels[2]}`);
+    const frozen = await planFormAnswers(
+      env.store,
+      { ...env.input, inspection: inspection(fields) },
+      { frozen: plan, runner: () => assert.fail('apply must not call a model') }
+    );
+    assert.deepEqual(frozen.fields, plan.fields);
+  }
+);
+
+test(
+  'an unoffered checkbox label remains visible for review without selecting another label',
+  { timeout: 5000 },
+  async () => {
+    const env = await setup();
+    const group = { id: 'tooling', label: 'Which tools have you used?' };
+    const fields = ['TypeScript', 'Linux'].map((label) =>
+      field(label, { type: 'checkbox', group, checked: false })
+    );
+    const text = 'Type`Script`\nLinux';
+    const plan = await planFormAnswers(
+      env.store,
+      { ...env.input, inspection: inspection(fields) },
+      {
+        runner: async () => ({
+          drafts: [
+            {
+              id: fields[0].id,
+              text,
+              missing: [],
+              evidence: ['cv:model-fixture'],
+            },
+          ],
+        }),
+      }
+    );
+    for (const { answer } of plan.fields) {
+      assert.equal(answer.text, text);
+      assert.equal(answer.proposal, null);
+      assert.equal(answer.reason, 'field-format');
+      assert.equal(answer.requiresReview, true);
+    }
+  }
+);
+
+test(
   'frozen model answers refuse changed CV, profile, rules, policy or model settings',
   { timeout: 5000 },
   async () => {

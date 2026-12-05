@@ -52,13 +52,22 @@ const strings = (list, limit) =>
     (value) =>
       typeof value === 'string' && value.trim() && value.length <= limit
   );
+const plainDraftText = (text, request) => {
+  // A checkbox group returns one literal label per line. Markdown conversion
+  // can turn an offered label into a different valid selection.
+  if (request.checkboxGroup) {
+    return text
+      .split(/\r\n?|\n/u)
+      .map((label) => label.trim())
+      .filter(Boolean)
+      .join('\n');
+  }
+  const trimmed = text.trim();
+  return request.options?.includes(trimmed) ? trimmed : plainAnswerText(text);
+};
 const plainDraft = (draft, requests, policy) => {
   const request = requests.find((item) => item.id === draft.id);
-  // An offered label can itself contain literal Markdown characters. Preserve
-  // that exact label; free prose is always converted before policy/readback.
-  const text = request.options?.includes(draft.text.trim())
-    ? draft.text.trim()
-    : plainAnswerText(draft.text);
+  const text = plainDraftText(draft.text, request);
   const missing = draft.missing.map(plainAnswerText);
   if (
     (!text && !missing.length) ||

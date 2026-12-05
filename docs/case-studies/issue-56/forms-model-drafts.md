@@ -79,3 +79,20 @@ Independent MCP desktop and phone views:
 ![MCP model review](../../screenshots/issue-56-forms-model-mcp.png)
 
 ![MCP phone model review](../../screenshots/issue-56-forms-model-mcp-mobile.png)
+
+## Review exact checkbox labels from a model
+
+The fixture offers `` Type`Script` ``, `TypeScript` and `Linux`. Its model selects the first and third labels. At `49b61565`, Markdown cleanup changed the first label into the second and the review proposed the wrong checkbox. A second regression showed that a model could accidentally select `TypeScript` by returning the unoffered `` Type`Script` ``. Checkbox groups now check each literal model line against the enabled labels and require a unique match for every line. An unoffered line leaves the whole group for owner review.
+
+Run the native Chromium fixture with and without `--before` to reproduce both states. The fixture uses an isolated server, an owned browser and a synthetic model.
+
+```sh
+RUN_BROWSER_E2E=1 E2E_EXECUTABLE_PATH=/usr/bin/google-chrome node --max-old-space-size=384 experiments/issue-56/forms-model-checkbox-browser.mjs --before
+RUN_BROWSER_E2E=1 E2E_EXECUTABLE_PATH=/usr/bin/google-chrome node --max-old-space-size=384 experiments/issue-56/forms-model-checkbox-browser.mjs
+```
+
+Fifty focused checks passed on each of Node.js, Deno and Bun. The Chromium fixture and independent Playwright MCP run inspected the real form after the owner applied the selected proposals. Before the fix, the second and third boxes were checked. After the fix, the first and third were checked. Each run used one model call, closed the owned browser and submitted the form zero times. [Evidence archive](data/forms-model-checkbox-labels.tar.gz) and [file hashes](data/forms-model-checkbox-labels.tar.sha256.json).
+
+![Before the fix, the proposed selection moves to TypeScript](../../screenshots/issue-56-forms-model-checkbox-labels/before-phone.png)
+
+![After the fix, the proposed selection preserves the offered label containing backticks](../../screenshots/issue-56-forms-model-checkbox-labels/after-phone.png)

@@ -16,17 +16,21 @@ const choicesFor = (field, fields) =>
           group(other) === group(field)
       )
     : [];
-const requestFor = (field, fields) => ({
-  id: field.id,
-  question: field.group?.label || field.label,
-  type: field.type,
-  options: (['radio', 'checkbox'].includes(field.type)
+const requestFor = (field, fields) => {
+  const options = ['radio', 'checkbox'].includes(field.type)
     ? choicesFor(field, fields)
-    : field.options
-  )
-    .filter((option) => !option.disabled)
-    .map((option) => option.label),
-});
+    : field.options;
+  return {
+    id: field.id,
+    question: field.group?.label || field.label,
+    type: field.type,
+    ...(field.type === 'checkbox' &&
+      options.length > 1 && { checkboxGroup: true }),
+    options: options
+      .filter((option) => !option.disabled)
+      .map((option) => option.label),
+  };
+};
 const candidates = (fields) => {
   const groups = new Set();
   return fields
