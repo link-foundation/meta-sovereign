@@ -459,3 +459,31 @@ focused PDF and image source checks.
 
 [Private draft with PDF provenance](../../screenshots/issue-56-assignment-soft-mask/draft.png) ·
 [Regression and Playwright evidence](data/assignment-soft-mask.tar.gz).
+
+## Review a PDF scan with rotated pages
+
+Forms previously refused a complete scanned page when the PDF declared a
+nonzero page rotation. The scan reader now applies the page's clockwise display
+rotation to the decoded pixels before stacking pages in document order. The
+preview retains the original PDF hash and uses the existing dimension, pixel
+and output limits. Pages with annotations, incomplete images or additional
+drawing operations still require a readable alternative.
+
+```sh
+node --test --test-concurrency=1 --test-name-pattern='follows page rotation' js/tests/assignment-pdf.test.js
+FORMS_ASSIGNMENT_ROTATED_SCAN_ONLY=1 E2E_EXECUTABLE_PATH=/usr/bin/google-chrome node experiments/issue-56/assignment-linked-mcp-fixture.mjs
+```
+
+The regression compares every RGB pixel, stacking order and white margin for a
+three-page document with 90°, 180° and 270° page rotations. The phone-width
+Chromium review changes from HTTP 400 to an inspectable 190 × 420 preview.
+Drafting waits for transcription and records the resolved PDF destination. The
+isolated fixture records one private draft request and zero form submissions
+or GitHub writes.
+
+![Forms refuses the rotated PDF scan](../../screenshots/issue-56-assignment-rotated-scan/before.png)
+
+![Forms displays the scan at the PDF's declared orientation](../../screenshots/issue-56-assignment-rotated-scan/review.png)
+
+[Private draft with PDF provenance](../../screenshots/issue-56-assignment-rotated-scan/draft.png) ·
+[Regression and Playwright evidence](data/assignment-rotated-scan.tar.gz).

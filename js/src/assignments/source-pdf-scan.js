@@ -68,13 +68,39 @@ export const scannedPdfPreview = (images, { width, height }) => {
   const stride = 3 * width;
   const rows = Buffer.alloc((stride + 1) * height);
   let offset = 1;
-  for (const image of images) {
-    const pageStride = 3 * image.width;
-    for (let row = 0; row < image.height; row++) {
-      writeScanRow(rows, offset, image, row);
-      rows.fill(255, offset + pageStride, offset + stride);
-      offset += stride + 1;
+  for (const scan of images) {
+    const { image, rotation } = scan;
+    const rowLength = stride + 1;
+    for (let row = 0; row < scan.height; row++) {
+      const start = offset + row * rowLength;
+      rows.fill(255, start + 3 * scan.width, start + stride);
     }
+    if (rotation === 0) {
+      for (let row = 0; row < image.height; row++) {
+        writeScanRow(rows, offset + row * rowLength, image, row);
+      }
+    } else {
+      const lastColumn = 3 * (scan.width - 1);
+      const lastRow = rowLength * (scan.height - 1);
+      // Map the image's top-left pixel and its two axes into the PDF display.
+      const [start, across, down] = {
+        90: [lastColumn, rowLength, -3],
+        180: [lastRow + lastColumn, -3, -rowLength],
+        270: [lastRow, -rowLength, 3],
+      }[rotation];
+      const pixels = Buffer.alloc(3 * image.width);
+      for (let row = 0; row < image.height; row++) {
+        writeScanRow(pixels, 0, image, row);
+        let target = offset + start + row * down;
+        for (let pixel = 0; pixel < pixels.length; pixel += 3) {
+          rows[target] = pixels[pixel];
+          rows[target + 1] = pixels[pixel + 1];
+          rows[target + 2] = pixels[pixel + 2];
+          target += across;
+        }
+      }
+    }
+    offset += scan.height * rowLength;
   }
   const compressed = deflateSync(rows, { level: 1 });
   if (compressed.length + PNG_OVERHEAD > MAX_SCAN_BYTES) {
@@ -114,8 +140,9 @@ const scanImage = (page, [id, width, height]) => {
 
 /** A complete preview is possible when a supported single image is the entire page. */
 export const readScannedPdfPage = async (doc, page) => {
+  const rotation = page.rotate;
   if (
-    page.rotate !== 0 ||
+    ![0, 90, 180, 270].includes(rotation) ||
     page.userUnit !== 1 ||
     doc.isPureXfa ||
     (await page.getAnnotations()).length ||
@@ -142,16 +169,26 @@ export const readScannedPdfPage = async (doc, page) => {
       return null;
     }
   }
-  const image = argsArray[masked ? 5 : 3];
+  const paint = argsArray[masked ? 5 : 3];
   const [left, bottom, right, top] = page.view;
   const pageMatrix = [right - left, 0, 0, top - bottom, left, bottom];
   if (
     argsArray[1].length !== pageMatrix.length ||
     !pageMatrix.every((value, index) => value === argsArray[1][index]) ||
     argsArray[2].length !== 1 ||
-    argsArray[2][0] !== image[0]
+    argsArray[2][0] !== paint[0]
   ) {
     return null;
   }
-  return scanImage(page, image);
+  const image = scanImage(page, paint);
+  if (!image) {
+    return null;
+  }
+  const sideways = rotation === 90 || rotation === 270;
+  return {
+    image,
+    rotation,
+    width: sideways ? image.height : image.width,
+    height: sideways ? image.width : image.height,
+  };
 };

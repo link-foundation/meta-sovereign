@@ -39,7 +39,8 @@ const wordImage = process.env.FORMS_ASSIGNMENT_WORD_IMAGE_ONLY === '1';
 const scanPages = process.env.FORMS_ASSIGNMENT_SCAN_PAGES_ONLY === '1';
 const monochrome = process.env.FORMS_ASSIGNMENT_MONOCHROME_ONLY === '1';
 const softMask = process.env.FORMS_ASSIGNMENT_SOFT_MASK_ONLY === '1';
-const scanFixture = scanPages || monochrome || softMask;
+const rotatedScan = process.env.FORMS_ASSIGNMENT_ROTATED_SCAN_ONLY === '1';
+const scanFixture = scanPages || monochrome || softMask || rotatedScan;
 const chatFormUrl = new URL('/assignment-chat-link', fixture.url).href;
 const vacancyReads = [];
 const owned = [];
@@ -78,6 +79,14 @@ try {
     alpha.fill(128, 0, 420 * 20);
     fixture.setAssignmentImage(
       assignmentScanFixture(await readAssignmentPhotoFixture(), { alpha }),
+      '/scan-instructions.pdf'
+    );
+  }
+  if (rotatedScan) {
+    fixture.setAssignmentImage(
+      assignmentScanFixture(await readAssignmentPhotoFixture(), {
+        rotation: 90,
+      }),
       '/scan-instructions.pdf'
     );
   }
@@ -188,6 +197,9 @@ try {
   }
   if (softMask) {
     url.searchParams.set('soft-mask', '1');
+  }
+  if (rotatedScan) {
+    url.searchParams.set('rotated-scan', '1');
   }
   console.log(JSON.stringify({ url }));
   process.stdin.resume();

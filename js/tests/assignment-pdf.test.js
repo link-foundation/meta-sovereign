@@ -563,16 +563,46 @@ test('a PDF scan with an image soft mask composites each pixel on white', async 
   assert.equal(events.at(-1), 'session-closed');
 });
 
+test('a PDF scan follows page rotation and retains every pixel in document order', async () => {
+  const photo = await readAssignmentPhotoFixture();
+  const capture = (bytes) => fixture(bytes).read(requested, { preview: true });
+  const original = previewRows(await capture(assignmentScanFixture(photo)));
+  const pdf = assignmentScanPagesFixture(
+    [90, 180, 270].map((rotation) => ({ jpeg: photo, rotation }))
+  );
+  const source = await capture(pdf);
+  assert.equal(source.image.width, 420);
+  assert.equal(source.image.height, 1030);
+  assert.equal(
+    source.image.pdfSha256,
+    createHash('sha256').update(pdf).digest('hex')
+  );
+  const stride = 3 * 420 + 1;
+  const expected = Buffer.alloc(stride * 1030, 255);
+  for (let offset = 0; offset < expected.length; offset += stride) {
+    expected[offset] = 0;
+  }
+  for (let y = 0; y < 190; y++) {
+    for (let x = 0; x < 420; x++) {
+      const start = y * stride + 1 + x * 3;
+      const pixel = original.subarray(start, start + 3);
+      expected.set(pixel, x * stride + 1 + (189 - y) * 3);
+      expected.set(pixel, (609 - y) * stride + 1 + (419 - x) * 3);
+      expected.set(pixel, (1029 - x) * stride + 1 + y * 3);
+    }
+  }
+  assert.deepEqual(previewRows(source), expected);
+});
+
 test('an incomplete PDF scan never falls back to a partial image preview', async () => {
   const photo = await readAssignmentPhotoFixture();
   for (const data of [
     assignmentScanFixture(photo, { drawing: '0 0 110 110 re f' }),
     assignmentScanFixture(photo, { width: 419 }),
-    assignmentScanFixture(photo, { rotation: 90 }),
     assignmentScanFixture(photo, { annotation: true }),
     assignmentScanPagesFixture([
       { jpeg: photo },
-      { jpeg: photo, rotation: 90 },
+      { jpeg: photo, rotation: 90, annotation: true },
     ]),
     assignmentScanPagesFixture(
       Array.from({ length: 13 }, () => ({ jpeg: photo }))

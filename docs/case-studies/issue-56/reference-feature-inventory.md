@@ -137,6 +137,8 @@ Partial QA02 and QA06 include [edited answer history](question-archive-revisions
 
 [One-bit grayscale PDF scans](assignment-source.md#review-a-monochrome-pdf-scan) join the same PDF inspection and reviewed-draft flow. A byte-level regression verifies every pixel across padded scan rows. QA24 remains open.
 
+[Rotated PDF scans](assignment-source.md#review-a-pdf-scan-with-rotated-pages) honor each complete page's declared orientation, retain document order and preserve the original PDF hash. Phone-width Chromium verifies the owner-review gate and resolved source. QA24 remains open.
+
 [Local English transcription suggestions](assignment-image-feasibility.md#recognition-in-forms-and-cli) run on an explicitly selected exact image or supported scan in Forms, CLI and both Lino encodings. The editable owner transcription remains the input to the draft. QA24 remains open.
 
 [Russian transcription suggestions](assignment-image-feasibility.md#review-a-linked-russian-image) use explicit language selection with the same exact-image evidence. Node, Bun, Deno, Chromium, WebKit and phone-width Playwright verified the synthetic fixture and the owner review boundary. QA24 remains open for authenticated and native desktop acceptance.
