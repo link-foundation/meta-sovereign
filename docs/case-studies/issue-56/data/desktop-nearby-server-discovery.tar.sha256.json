@@ -1,0 +1,27 @@
+{
+  "archive": "desktop-nearby-server-discovery.tar.gz",
+  "files": {
+    "ci-logs/issue56-desktop-nearby-bundle.log": "d0cdf847664038432cb258de232fd382005ee705cbd3f229b6872de4b810b0bc",
+    "ci-logs/issue56-desktop-nearby-format.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+    "ci-logs/issue56-desktop-nearby-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ci-logs/issue56-desktop-nearby-loopback.log": "2c7c29471d1c6eeb9931743bda3ebfcf9c4686cf785a13fd152bb80598a89b5a",
+    "ci-logs/issue56-desktop-nearby-mcp.json": "6a4bf27374f99cabc40b1a5cf01d2596bc65310b60a069b73b9f689da452f8f3",
+    "ci-logs/issue56-desktop-nearby-node.log": "464d9ff58374052dd0bd8cb353fad8043861423a23adaa3e44fe1f9ae27c74e0",
+    "desktop/electron-builder.config.cjs": "7650c3f8ad71ec27ae7e865d804e0bf2067e72c16861af948a7f78cfdce71f0e",
+    "docs/screenshots/issue-56-desktop-nearby/applied.png": "b65416692de88e2bc9eb5cc7678505b7ae650dbbd8ad63f1fc3fba078e72f8d8",
+    "docs/screenshots/issue-56-desktop-nearby/before.png": "586e5a27587e9b8216de56da77373014ca48b691aef27eebbcc55e66290d2b1e",
+    "docs/screenshots/issue-56-desktop-nearby/permission-error.png": "e37cafa011f0b7e3cedbd5afce645c2fa8d144710075ea35a01679d1a635cc1a",
+    "docs/screenshots/issue-56-desktop-nearby/results.png": "a8d94cc8eb328feb97da50937efcde5e14d3604db06ea4b8f2adc86d198a10a8",
+    "experiments/issue-56/desktop-nearby-loopback.mjs": "e5c440abdbf4de06473b1dec34d06cef2fb07b90707a557b99966995d3383af0",
+    "experiments/issue-56/nearby-servers-mcp-fixture.mjs": "435f54f7e231124ced5e450f142cac368adcdbd28199ecfae37c9d3b0fef96b5",
+    "experiments/issue-56/nearby-servers-mcp.mjs": "02aba2d4662046f75906df2ded81dc6fb0baabfcc5ea9ef05eb81e6d163a2e0d",
+    "js/electron/nearby-servers.js": "0cec2484c98c328bb4e62130cccce824dc25970fb56bee500a45113d3f1953bf",
+    "js/electron/preload.cjs": "dd34b62495d17f12259ba9e7c17d5107a51dfc2161d880871cb58e6623d2ecb6",
+    "js/electron/window.js": "afed75d1d7da40caa4493d9c38ba3637ce07b04c0d767c09e888057af32faa38",
+    "js/src/web/nearby-servers.js": "9e3db0325830753f4bf67c67b5aac8213e2247507028675b462bd1d19b1110a6",
+    "js/tests/desktop-clipboard.test.js": "58f01667cf52299812e005aef7827def0eb4be91cdea4081a4b5669a4316ec1b",
+    "js/tests/desktop-nearby-servers.test.js": "e98088bd6e8376aa3a128c65cc80dbf3f395889859b0f73f75eae75795133444",
+    "js/tests/nearby-servers.test.js": "7d773e1d902a1001c3f7ed00dc38db37fba85b87e3cab1427bb7eeb574f3c8ed",
+    "metadata.json": "c09f62fabfca5d876bb41d3a3329fe1ca91b5a7373cad762719d1ce782d2c18d"
+  }
+}

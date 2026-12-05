@@ -90,6 +90,8 @@ module.exports = {
     category: 'public.app-category.productivity',
     extendInfo: {
       NSUserNotificationAlertStyle: 'alert',
+      NSLocalNetworkUsageDescription:
+        'Find nearby Meta Sovereign servers when you search in Settings.',
       NSContactsUsageDescription:
         'Import contacts from this Mac and its synced accounts into your local Meta Sovereign address book, after you review the import.',
     },

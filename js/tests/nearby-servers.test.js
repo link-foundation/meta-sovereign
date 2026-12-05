@@ -58,3 +58,16 @@ test('reports permission, bridge and malformed result failures', async () => {
     /invalid response/
   );
 });
+
+test('uses the Electron shell search without invoking the mobile bridge', async () => {
+  const search = nearbyServerBrowser(
+    bridge(() => assert.fail('Unexpected use of the mobile bridge')),
+    {
+      platform: 'electron',
+      browseNearbyServers: async () => ({
+        origins: ['https://desk.local:8843'],
+      }),
+    }
+  );
+  assert.deepEqual(await search(), ['https://desk.local:8843']);
+});

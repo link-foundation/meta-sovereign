@@ -639,6 +639,7 @@
     "lino-arguments": "0.4.1",
     "lino-objects-codec": "^1.2.0",
     "lino-rest-api": "^0.2.1",
+    "multicast-dns": "7.2.5",
     "pdfjs-serverless": "2.1.2"
   },
   "devDependencies": {

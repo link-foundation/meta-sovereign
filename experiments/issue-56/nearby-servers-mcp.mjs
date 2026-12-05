@@ -22,51 +22,55 @@ const routeNearbyFixture = (
     return route.fulfill({ response });
   });
 
+const mockNearbyBridge = ({ origin, candidate, desktop }) => {
+  if (globalThis.location.origin !== origin) {
+    return;
+  }
+  const storage = globalThis.localStorage;
+  storage.setItem('metaSovereignLocale', 'en');
+  storage.setItem('metaSovereignTutorial', JSON.stringify({ off: true, v: 5 }));
+  storage.setItem('metaSovereignBrowserPeerSyncDisabled', 'true');
+  globalThis.__nearbyCalls = 0;
+  const browse = async () => {
+    globalThis.__nearbyCalls += 1;
+    if (globalThis.__nearbyCalls === 2) {
+      throw new Error('Local network permission denied');
+    }
+    if (globalThis.__nearbyCalls === 3) {
+      return { origins: [] };
+    }
+    return { origins: [candidate, 'https://invalid.example'] };
+  };
+  if (desktop) {
+    globalThis.metaSovereignShell = {
+      platform: 'electron',
+      browseNearbyServers: browse,
+    };
+  } else {
+    globalThis.Capacitor = {
+      Plugins: { MetaSovereignNearbyServers: { browse } },
+    };
+  }
+};
+
 export default async (
   page,
-  { local, backend, baselineBundle, screenshots }
+  { local, backend, baselineBundle, screenshots, desktop = false }
 ) => {
   const advertised = 'https://desk.local:8843';
   const browser = page.context().browser();
-  const runPhone = async (before) => {
+  const runClient = async (before) => {
     const context = await browser.newContext({
-      viewport: { width: 390, height: 844 },
+      viewport: { width: desktop ? 1280 : 390, height: 844 },
       serviceWorkers: 'block',
     });
     const seen = [];
     try {
-      await context.addInitScript(
-        ({ origin, candidate }) => {
-          if (globalThis.location.origin !== origin) {
-            return;
-          }
-          const storage = globalThis.localStorage;
-          storage.setItem('metaSovereignLocale', 'en');
-          storage.setItem(
-            'metaSovereignTutorial',
-            JSON.stringify({ off: true, v: 5 })
-          );
-          storage.setItem('metaSovereignBrowserPeerSyncDisabled', 'true');
-          globalThis.__nearbyCalls = 0;
-          globalThis.Capacitor = {
-            Plugins: {
-              MetaSovereignNearbyServers: {
-                browse: async () => {
-                  globalThis.__nearbyCalls += 1;
-                  if (globalThis.__nearbyCalls === 2) {
-                    throw new Error('Local network permission denied');
-                  }
-                  if (globalThis.__nearbyCalls === 3) {
-                    return { origins: [] };
-                  }
-                  return { origins: [candidate, 'https://invalid.example'] };
-                },
-              },
-            },
-          };
-        },
-        { origin: local, candidate: advertised }
-      );
+      await context.addInitScript(mockNearbyBridge, {
+        origin: local,
+        candidate: advertised,
+        desktop,
+      });
       await routeNearbyFixture(context, {
         local,
         backend,
@@ -167,6 +171,6 @@ export default async (
       await context.close();
     }
   };
-  await runPhone(true);
-  return runPhone(false);
+  await runClient(true);
+  return runClient(false);
 };

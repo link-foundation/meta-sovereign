@@ -2449,8 +2449,8 @@ Native profile persistence follow-up:
 - [x] Keep the data server selected in Settings, hold offline if it is unreachable, and restore automatic discovery on request. [Connection regression and screenshots](server-address-recovery.md#keep-the-selected-data-server)
 - [x] Add an explicit iOS Bonjour search and verify the shared picker with a simulated native bridge. [Setup and verification](nearby-server-discovery.md)
 - [x] Generate an Android NSD bridge with the Android 17 permission and verify registration against the locked native template. [Setup and verification](nearby-server-discovery.md#android)
-- [ ] Verify native discovery and TLS data access on physical iOS and Android devices, and provide the equivalent desktop discovery.
-- [ ] Verify LAN discovery and the physical mobile and desktop connections.
+- [x] Add an explicit Electron DNS-SD search and verify owned-window access, loopback DNS-SD, and the shared address picker. [Desktop setup and verification](nearby-server-discovery.md#electron-desktop)
+- [ ] Verify advertised discovery, TLS data access and bidirectional sync on separate physical mobile and desktop devices.
 
 ### Use a desktop browser worker from the mobile client (R-AA22)
 

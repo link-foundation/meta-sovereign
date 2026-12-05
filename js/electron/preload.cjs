@@ -17,6 +17,8 @@ const discoveryCandidates = splitCandidates(
 contextBridge.exposeInMainWorld('metaSovereignShell', {
   platform: 'electron',
   discoveryCandidates,
+  browseNearbyServers: () =>
+    ipcRenderer.invoke('meta-sovereign:nearby-servers'),
   copyText: (text) =>
     ipcRenderer.invoke('meta-sovereign:clipboard-write', text),
   ownerAttention: {

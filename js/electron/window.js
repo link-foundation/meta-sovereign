@@ -2,6 +2,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attachClipboard } from './clipboard.js';
 import { attachLocalCertificate } from './local-certificate.js';
+import { attachNearbyServers } from './nearby-servers.js';
 import { attachOwnerAttention } from './owner-attention-ipc.js';
 
 const preload = path.join(
@@ -46,6 +47,7 @@ export const createMainWindow = async ({
   let releaseClipboard = () => {};
   let releaseCertificate = () => {};
   let releaseAttention = () => {};
+  let releaseNearbyServers = () => {};
   const origin = `${tls ? 'https' : 'http'}://127.0.0.1:${port}`;
   try {
     if (tls) {
@@ -75,11 +77,20 @@ export const createMainWindow = async ({
       });
       win.once('closed', releaseAttention);
     }
+    if (ipcMain?.handle) {
+      releaseNearbyServers = attachNearbyServers({
+        ipcMain,
+        contents: win.webContents,
+        origin,
+      });
+      win.once('closed', releaseNearbyServers);
+    }
     await win.loadURL(`${origin}/`);
   } catch (error) {
     releaseClipboard();
     releaseCertificate();
     releaseAttention();
+    releaseNearbyServers();
     win.destroy();
     throw error;
   }

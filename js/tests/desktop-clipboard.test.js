@@ -18,12 +18,14 @@ const fixture = () => {
   const writes = [];
   const ipcMain = {
     handle: (channel, callback) => {
-      assert.equal(channel, CLIPBOARD_WRITE_CHANNEL);
-      handler = callback;
+      if (channel === CLIPBOARD_WRITE_CHANNEL) {
+        handler = callback;
+      }
     },
     removeHandler: (channel) => {
-      assert.equal(channel, CLIPBOARD_WRITE_CHANNEL);
-      removed++;
+      if (channel === CLIPBOARD_WRITE_CHANNEL) {
+        removed++;
+      }
     },
   };
   const clipboard = { writeText: (text) => writes.push(text) };
@@ -134,6 +136,7 @@ test(
       }
     );
     assert.deepEqual(Object.keys(exposed).sort(), [
+      'browseNearbyServers',
       'copyText',
       'discoveryCandidates',
       'ownerAttention',

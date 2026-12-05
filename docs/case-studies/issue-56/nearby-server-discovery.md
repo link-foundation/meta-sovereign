@@ -1,4 +1,4 @@
-# Find a nearby server on iOS or Android
+# Find a nearby server on iOS, Android or desktop
 
 The generated Capacitor 9 iOS shell browses the local DNS-SD service
 `_meta-sovereign._tcp` only when the owner presses **Find nearby servers** in
@@ -10,10 +10,10 @@ and [NWBrowser](https://developer.apple.com/documentation/network/nwbrowser).
 
 ## Set up an advertisement
 
-Start with a Meta Sovereign HTTPS endpoint the phone already has permission to
+Start with a Meta Sovereign HTTPS endpoint the device already has permission to
 reach. The example uses a protected LAN gateway at `https://desk.local:8843`.
 Use an HTTPS certificate that covers the local name and is trusted by the
-phone. Allow the app origin in the data server's `--allow-origin` list. Use
+device. Allow the app origin in the data server's `--allow-origin` list. Use
 `capacitor://localhost` for iOS or `https://localhost` for Android. The local server's default listener binds to loopback.
 Keep that listener behind the TLS gateway and enforce access at the gateway or
 network boundary. An origin allowlist controls browser access, and DNS-SD
@@ -35,7 +35,7 @@ avahi-publish-service 'Meta Sovereign' _meta-sovereign._tcp 8843 origin=https://
 See the [Apple DNS-SD command source](https://github.com/apple-oss-distributions/mDNSResponder/blob/main/Clients/dns-sd.c)
 and the [Avahi registration manual](https://github.com/avahi/avahi/blob/master/man/avahi-publish.1.xml.in).
 
-In the mobile app, open **Settings → Server**, press **Find nearby servers** and
+Open **Settings → Server**, press **Find nearby servers** and
 grant local network access if prompted. Tap an address to fill the form, then press
 **Use this server** to save it and connect. The form only lists valid HTTPS
 `.local` origins and treats advertisements as suggestions. The ordinary
@@ -59,13 +59,29 @@ local address. Other server addresses can still be entered manually. See
 [Android local network permissions](https://developer.android.com/privacy-and-security/local-network-permission)
 and [Network Service Discovery](https://developer.android.com/develop/connectivity/wifi/use-nsd).
 
+## Electron desktop
+
+The desktop app searches for the same service over IPv4 multicast DNS for up
+to five seconds. The picker sends a single request to the Electron main process
+from the app's own window. That request closes with the window. macOS can prompt
+for local network access. The picker filters results to HTTPS `.local` origins
+and lets the owner apply the address.
+
+Start the desktop app with a fixed local UI port such as `--port=8787` so the
+data server can allow the exact origin. For example, allow
+`https://127.0.0.1:8787` when the desktop UI uses TLS on port 8787. Use the
+scheme of the desktop window and trust the advertised server's certificate
+on the desktop.
+
 ## Verification
 
 Eighteen focused Node tests passed with the locked runtime dependencies. They
 cover the absence of the native bridge, explicit browsing, result validation,
 and idempotent native template registration that preserves other services.
 The patched locked Capacitor template passed plist validation and Swift parsing
-on Linux. The hosted iOS job checks the final simulator app's declarations.
+on Linux. The hosted iOS build at `f509a967` confirmed the final simulator
+app's Bonjour declaration and launched the app.
+[iOS build and launch log](https://github.com/link-foundation/meta-sovereign/actions/runs/47500898102/job/145614448213)
 
 The Chromium test used two isolated 390 × 844 contexts and a simulated native
 bridge. The baseline had only the manual address form. The updated form
@@ -81,10 +97,26 @@ focused checks, screenshots and [SHA-256 manifest](data/nearby-server-discovery.
 
 The pinned Capacitor Android template passed manifest validation and registered
 the plugin before loading the bridge. The Android workflow checks the permission
-in the packaged APK. The [Android evidence archive](data/android-nearby-server-discovery.tar.gz)
+in the packaged APK. The hosted Android build at `f509a967` confirmed the
+permission and launched the app in the emulator.
+[Android build and launch log](https://github.com/link-foundation/meta-sovereign/actions/runs/47500898102/job/145614448246)
+
+The [Android evidence archive](data/android-nearby-server-discovery.tar.gz)
 includes the template checks and [SHA-256 manifest](data/android-nearby-server-discovery.tar.sha256.json). The browser test uses a stub for native discovery and
 intercepts the example hostname. The Linux Swift parser checks syntax.
 
-The remaining R-AA20 evidence includes a real advertisement, discovery and data
-connection from physical iOS and Android devices, along with native discovery
-on desktop.
+Fifteen focused Node tests passed for the desktop shell, IPC and picker.
+The pinned mDNS library exchanged a DNS-SD request and response over loopback
+and closed its socket. Two isolated 1280 × 844 Chromium contexts confirmed
+that the desktop picker waits for Apply before probing the fixture server,
+filters public addresses and handles permission errors and empty results.
+See [before](../../screenshots/issue-56-desktop-nearby/before.png),
+[results](../../screenshots/issue-56-desktop-nearby/results.png),
+[permission error](../../screenshots/issue-56-desktop-nearby/permission-error.png)
+and [applied](../../screenshots/issue-56-desktop-nearby/applied.png).
+The [desktop evidence archive](data/desktop-nearby-server-discovery.tar.gz)
+includes the [SHA-256 manifest](data/desktop-nearby-server-discovery.tar.sha256.json).
+
+R-AA20 still requires verification on separate physical devices with an
+owner-controlled LAN advertisement and trusted HTTPS endpoint, as well as
+bidirectional synchronization across device and server placements.
