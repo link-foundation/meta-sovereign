@@ -106,9 +106,21 @@ test('mobile wrapper executes the locked CLI directly when present', async () =>
       viewPath,
       'func makeController() -> CAPBridgeViewController {\n    CAPBridgeViewController()\n}\n'
     );
+    const ownerType = [
+      '<dict>',
+      '<key>UTTypeIdentifier</key><string>com.example.custom</string>',
+      '<key>UTTypeTagSpecification</key>',
+      '<dict><key>public.filename-extension</key><array><string>custom</string></array></dict>',
+      '</dict>',
+    ].join('');
     await writeFile(
       plistPath,
-      '<plist><dict>\n\t<key>NSBonjourServices</key>\n\t<array><string>_other._tcp</string></array>\n</dict></plist>'
+      `<plist><dict>
+      <key>NSBonjourServices</key>
+      <array><string>_other._tcp</string></array>
+      <key>UTExportedTypeDeclarations</key>
+      <array>${ownerType}</array>
+      </dict></plist>`
     );
     await writeFile(
       join(scripts, 'command-process.mjs'),
@@ -141,6 +153,22 @@ test('mobile wrapper executes the locked CLI directly when present', async () =>
     assert.match(plist, /NSLocalNetworkUsageDescription/);
     assert.match(plist, /_other\._tcp/);
     assert.match(plist, /_meta-sovereign\._tcp/);
+    assert.ok(plist.includes(ownerType));
+    for (const extension of ['attachment', 'attachments']) {
+      const identifier = `foundation.link.meta.sovereign.${extension}`;
+      const type = plist
+        .split(`<string>${identifier}</string>`)[1]
+        ?.split('\n\t\t</dict>')[0];
+      assert.ok(type, `Missing declaration for ${identifier}`);
+      assert.ok(type.includes('<string>public.data</string>'));
+      assert.ok(type.includes('<string>public.content</string>'));
+      assert.ok(type.includes(`<string>ms-${extension}</string>`));
+      assert.ok(
+        type.includes(
+          `<string>application/vnd.meta-sovereign.${extension}</string>`
+        )
+      );
+    }
     const ownerCode = '// Preserved customization after the generated block.\n';
     await appendFile(viewPath, ownerCode);
     const again = spawnSync(
