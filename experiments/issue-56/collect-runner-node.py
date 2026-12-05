@@ -29,7 +29,9 @@ assert receipt == dict(nodeOnPath=False, npmOnPath=False, nativeScreen=True,
                       coldAndWarmReady=True, stopConfirmed=True)
 
 checksums = dict(reversed(line.split()) for line in (logs / verified).read_text().splitlines())
-script = (root / source).read_text()
+observed_revision = '2810a50897bbe7e285fabeb727bca084928b1068'
+script = subprocess.check_output(
+    ['git', 'show', f'{observed_revision}:{source}'], cwd=root, text=True)
 for platform in ('linux-x64', 'linux-arm64', 'darwin-x64', 'darwin-arm64'):
     assert f'digest={checksums[f"node-v26.13.0-{platform}.tar.gz"]}' in script
 assert (logs / verified).read_bytes() == (logs / 'node-26.13.0-SHASUMS256.txt').read_bytes()

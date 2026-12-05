@@ -1,6 +1,16 @@
-# December 3 and 4 verification notes
+# December 3–5 verification notes
 
 See the [work plan](PLAN.md) for the full issue checklist.
+
+### December 5 Links Notation and runtime refresh
+
+- [x] Reuse the published numeric correction in readable HTTP replies, text
+      records and binary/text recovery. Verify all 27 focused checks in each
+      runtime with the exact staged packages.
+- [x] Verify the signed private-runtime checksums and a native Linux Screen
+      cold and warm start. Rebuild the isolated production bundle.
+- [ ] Verify the exact hosted revision and review the remaining registry
+      changes. [Dependency evidence](dependency-updates.md#december-codec-and-toolchain-refresh)
 
 ### December 3 shared automation verification
 

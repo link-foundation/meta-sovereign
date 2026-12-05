@@ -6,7 +6,6 @@ import {
   parseAccept,
   negotiateMediaType,
 } from 'lino-rest-api';
-import { preserveReadableNumbers } from '../lino-objects.js';
 import {
   LINO_TEXT,
   LINO_BINARY,
@@ -114,11 +113,8 @@ export const encodeWireResponse = (res, status, value) => {
     };
   }
   const obj = wireValue(value);
-  let body =
+  const body =
     type === LINO_BINARY ? encodeWire(obj, type) : encodeFor(obj, type);
-  if (type === LINO_TEXT || type === 'text/lino-line') {
-    body = preserveReadableNumbers(obj, body);
-  }
   return { status, type, body };
 };
 

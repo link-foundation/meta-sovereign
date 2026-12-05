@@ -1,4 +1,4 @@
-[December 3 and 4 verification notes](PLAN-december.md) track recent changes and hosted checks.
+[December 3–5 verification notes](PLAN-december.md) track recent changes and hosted checks.
 
 See the [HeadHunter CV verification plan](cv-verification-plan.md) for the application, queue, coverage and native Save checklists.
 

@@ -7,7 +7,7 @@ import {
   decode,
   decodeLine,
   decodeCompact,
-} from '../lino-objects.js';
+} from 'lino-objects-codec';
 import {
   BinaryLinoCodec,
   BinaryLinoOptions,

@@ -8,7 +8,7 @@ import {
   Parser,
   formatLinks,
 } from 'links-notation';
-import { encodeCompact, decodeCompact } from '../src/lino-objects.js';
+import { encodeCompact, decodeCompact } from 'lino-objects-codec';
 import { LINO_BINARY, encodeWire, decodeWire } from '../src/transport/lino.js';
 import { createMemoryStore } from '../src/storage/universal.js';
 import { seedVacancyCorpus } from '../../experiments/issue-56/vacancy-corpus-fixture.mjs';

@@ -2,6 +2,33 @@
 
 Related work: <https://github.com/link-foundation/meta-sovereign/pull/57>.
 
+## December codec and toolchain refresh
+
+Links Notation 0.32.0 and Lino Objects Codec 1.2.0 share the same locked
+copies with Lino REST. The codec release includes the correction from
+[object-codec issue 81](https://github.com/link-foundation/lino-objects-codec/issues/81).
+Readable replies, saved records and recovery archives use that correction
+directly. Binary packet compatibility and explicit JSON opt-in retain their
+existing tests.
+
+The isolated test tree stages the exact registry packages without editing the
+workspace installation. Node, Deno and Bun each passed 27 focused checks of
+readable and binary transport, HTTP negotiation and recovery archives. The
+first Deno probe mapped the application imports but still resolved the old
+codec inside Lino REST. A copied Lino REST package in the isolated
+`node_modules` resolves the same codec as the server and produced the passing
+result. The isolated production web bundle also rebuilt from those packages.
+
+The codec requires Node 26.13.1 and npm 12.2.3. CI and the container images pin
+Node 26.14.0. The private runner pins four archive hashes from the
+[release's signed checksum file](https://nodejs.org/dist/v26.14.0/SHASUMS256.txt.asc).
+A native Linux Screen fixture rejected the corrupt download, then started
+and stopped the owned application through the verified cached runtime on
+both cold and warm starts. Hosted container and desktop checks still need
+verification on the pushed revision.
+
+[Registry, runtime and runner evidence](data/lino-registry-codec.tar.gz).
+
 ## December registry refresh
 
 The [December 5 registry snapshot](data/dependencies-2026-12-05.json) covers

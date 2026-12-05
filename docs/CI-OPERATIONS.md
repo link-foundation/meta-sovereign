@@ -36,7 +36,7 @@ Both release and scheduled CodeQL paths require valid SARIF and fail on every un
 
 Both CodeQL workflow families also scan every PR targeting main, including documentation-only changes, so GitHub can compare every baseline configuration. Check the aggregate CodeQL result as well as the workflow jobs. Error responses and stored error summaries retain only the first credential-redacted message line; thrown stack strings and arbitrary object stringification cannot expose stack frames.
 
-Trusted npm publishing needs Node 26.12.1 and the pinned npm 12.2.1, `id-token: write`, and a trusted publisher for `link-foundation/meta-sovereign`, workflow `release.yml`. A package administrator must bootstrap the package/publisher in npm when needed. Never replace a refused token exchange with an unchecked publish attempt.
+Trusted npm publishing needs Node 26.14.0 and the pinned npm 12.2.3, `id-token: write`, and a trusted publisher for `link-foundation/meta-sovereign`, workflow `release.yml`. A package administrator must bootstrap the package/publisher in npm when needed. Never replace a refused token exchange with an unchecked publish attempt.
 
 Enable **Settings → Security → Code security → Dependency graph** for dependency review. Capability absence is reported on PRs without requiring contributor secrets. On `main`, missing dependency graph or npm publisher configuration fails preflight with explicit setup guidance before expensive builds. Network, authentication and malformed API responses remain errors.
 

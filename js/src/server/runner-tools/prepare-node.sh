@@ -2,24 +2,24 @@
 set -eu
 umask 077
 
-# Node.js v26.13.0 signed release checksums, using the same version as desktop CI.
-version=v26.13.0
+# Node.js v26.14.0 signed release checksums, using the same version as desktop CI.
+version=v26.14.0
 case "$(uname -s):$(uname -m)" in
   Linux:x86_64)
     platform=linux-x64
-    digest=5848553868b402d3fabb5b09270649977780a390f832155721025a08b5104455
+    digest=a7fa9204c3f21869de0e3e6658ad8fbd119ade99de373d5791c3b72a7f34341c
     ;;
   Linux:aarch64|Linux:arm64)
     platform=linux-arm64
-    digest=439e9c438acdf6a6ffe47418da709153d66c4bed812e30a473faacb107dd2791
+    digest=206121672327663b8b41d73a3a72bd412f4e5d336aad55cbdb3abe4af06787c7
     ;;
   Darwin:x86_64)
     platform=darwin-x64
-    digest=525c9b29bb0263d687de60a4cec0e2a6db876a8eb032369e5795eca71e7c358e
+    digest=beb83702da2b17cef03a9b714ece776ccdc4cc424c21d6403e4f5d12d9a74ce8
     ;;
   Darwin:arm64)
     platform=darwin-arm64
-    digest=d38bd5e5a2ddce6bbb5ce45e46e208337da4d51fffe611e567fd32073d6439f6
+    digest=1c65aaa7d4f1a86e3448f09c536ea45f6e23e2ef472390eee080e9a8deb9a1fe
     ;;
   *) exit 1 ;;
 esac

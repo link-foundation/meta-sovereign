@@ -15,7 +15,7 @@ import {
   pruneRecoveryDumps,
   scanRecoveryDump,
 } from '../src/storage/recovery-dump.js';
-import { encodeLine } from '../src/lino-objects.js';
+import { encodeLine } from 'lino-objects-codec';
 import {
   parseLinoRecords,
   applyLinoRecords,

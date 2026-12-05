@@ -26,7 +26,7 @@ import { createReadStream, promises as fs } from 'node:fs';
 import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { ownedLines } from './read-lines.js';
-import { decodeLine, encodeLine } from '../lino-objects.js';
+import { decodeLine, encodeLine } from 'lino-objects-codec';
 import { createMemoryStore } from './universal.js';
 import { atomicBatch, changedLink, orderedMutations } from './mutation.js';
 import { createRawPacking } from './raw-packing.js';

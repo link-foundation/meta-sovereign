@@ -10,7 +10,7 @@ import { createReadStream, promises as fs } from 'node:fs';
 import { createHash, randomBytes } from 'node:crypto';
 import path from 'node:path';
 import { Readable } from 'node:stream';
-import { decodeLine, encodeLine } from '../lino-objects.js';
+import { decodeLine, encodeLine } from 'lino-objects-codec';
 import {
   encodeLinoValue,
   decodeWire,

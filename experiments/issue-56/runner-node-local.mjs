@@ -222,7 +222,16 @@ exec ${quoteRunnerArgument(await command('curl'))} "$@"
   assert.equal((await stop()).ok, true);
   const cached = await readdir(cache);
   assert.equal(cached.length, 2);
-  const runtimes = cached.filter((name) => name.startsWith('node-v26.13.0-'));
+  const preparation = await readFile(
+    join(root, 'js/src/server/runner-tools/prepare-node.sh'),
+    'utf8'
+  );
+  const version = /^version=(v[\d.]+)$/mu.exec(preparation)?.[1];
+  assert.ok(
+    version,
+    'The private Node installer must declare a runtime version.'
+  );
+  const runtimes = cached.filter((name) => name.startsWith(`node-${version}-`));
   assert.equal(runtimes.length, 1);
   const expectedDownloads = nodeOnPath ? 'called\n' : 'called\ncalled\n';
   assert.equal(await readFile(downloads, 'utf8'), expectedDownloads);
