@@ -2447,6 +2447,13 @@ Native profile persistence follow-up:
   browser probes the canonical endpoint. [Reproduction and screenshots](server-address-recovery.md)
 - [ ] Verify LAN discovery and the physical mobile and desktop connections.
 
+### Use a desktop browser worker from the mobile client (R-AA22)
+
+- [x] Compare WKWebView, alternate browser engine entitlements, Docker Desktop, and iOS emulation.
+- [x] Hide stale provider actions when the worker or connection is unavailable and verify read-only recovery.
+- [x] Verify the narrow Pages client and a separate worker origin over text Lino. [Regression and screenshots](mobile-browser-worker.md)
+- [ ] Verify physical iPhone operation, authenticated LAN pairing, and browser-only worker routing with a separately selected data server.
+
 ### Verify desktop preparation and configuration on one source revision
 
 - [x] Verify all five workflows and bind the archived jobs to `73d13c7e`.

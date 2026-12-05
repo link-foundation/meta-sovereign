@@ -331,24 +331,76 @@ const browserAnswerDefaults = (chat) => ({
 const watchAvailable = (caps, source) =>
   caps?.watchSources?.some((entry) => entry.id === source);
 
+const unavailableBrowser = { available: false, sources: [] };
+const browserSourceAvailable = (caps, source) =>
+  caps?.available && caps.sources.some((entry) => entry.id === source);
+
+const useBrowserAnswerCapabilities = (api) => {
+  const [caps, setCaps] = React.useState(null);
+  const revision = React.useRef(0);
+  React.useEffect(() => {
+    let closed = false;
+    let unsubscribe;
+    Promise.resolve(
+      api?.on?.((event) => {
+        if (!closed && event.type === 'mode-change' && !event.online) {
+          revision.current += 1;
+          setCaps(unavailableBrowser);
+        }
+      })
+    )
+      .then((remove) => {
+        if (closed) {
+          remove?.();
+        } else {
+          unsubscribe = remove;
+        }
+      })
+      .catch(() => {});
+    return () => {
+      closed = true;
+      revision.current += 1;
+      unsubscribe?.();
+    };
+  }, [api]);
+  return { caps, setCaps, revision };
+};
+
 const loadBrowserAnswer = async (api, key, receive, target) => {
-  const value = await api.browserAnswerCapabilities();
-  target.caps(value);
-  if (
-    value.available &&
-    !value.sources.some((entry) => entry.id === target.current)
-  ) {
-    target.source(value.sources[0].id);
+  const revision = target.revision.current;
+  const current = () => revision === target.revision.current;
+  const value = await api.browserAnswerCapabilities().catch((error) => {
+    if (current()) {
+      target.caps(unavailableBrowser);
+    }
+    throw error;
+  });
+  if (!current()) {
+    return;
   }
+  target.caps(value);
   if (value.available) {
-    await restoreBrowserAnswer(api, key, receive, target);
+    if (!browserSourceAvailable(value, target.current)) {
+      target.source(value.sources[0].id);
+    }
+    await restoreBrowserAnswer(api, key, receive, target, current, value);
   }
 };
 
-const restoreBrowserAnswer = async (api, key, receive, target) => {
+const restoreBrowserAnswer = async (
+  api,
+  key,
+  receive,
+  target,
+  current,
+  caps
+) => {
   const id = remember(key);
   if (id) {
     const restored = await api.browserAnswerStatus({ id });
+    if (!current() || !browserSourceAvailable(caps, restored.target.source)) {
+      return;
+    }
     receive(restored);
     target.source(restored.target.source);
     target.chat(restored.target.chat);
@@ -410,7 +462,7 @@ const loadOnDisclosure = (caps, run, load) => (event) => {
   if (
     event.target === event.currentTarget &&
     event.currentTarget.open &&
-    !caps
+    !caps?.available
   ) {
     run(load);
   }
@@ -422,10 +474,19 @@ const selectUnreadReview = async (api, id, setReference, receive) => {
   receive(value);
 };
 
+const ReloadBrowserCapabilities = ({ busy, reload }) => {
+  const t = useT();
+  return el(
+    'button',
+    { type: 'button', disabled: busy, onClick: reload },
+    t('browserAnswer.reload')
+  );
+};
+
 /** Shared by Chat, Operator and question settings; no action on initial render. */
 export const BrowserAnswerControls = ({ api, chat, planning = {} }) => {
   const t = useT();
-  const [caps, setCaps] = React.useState(null);
+  const { caps, setCaps, revision } = useBrowserAnswerCapabilities(api);
   const {
     key,
     source,
@@ -448,6 +509,10 @@ export const BrowserAnswerControls = ({ api, chat, planning = {} }) => {
   const [unreadActive, setUnreadActive] = React.useState(false);
   const active = React.useRef(false);
   const blocked = busy || watchActive || unreadActive;
+  const supportedReview = browserSourceAvailable(caps, result?.target.source)
+    ? result
+    : null;
+  const watchSource = supportedReview?.target.source ?? source;
   const run = async (work) => {
     if (active.current) {
       return;
@@ -473,6 +538,7 @@ export const BrowserAnswerControls = ({ api, chat, planning = {} }) => {
     loadBrowserAnswer(api, key, receive, {
       current: source,
       caps: setCaps,
+      revision,
       source: setSource,
       chat: setReference,
       url: setBrowserUrl,
@@ -535,7 +601,7 @@ export const BrowserAnswerControls = ({ api, chat, planning = {} }) => {
       }),
       el(BrowserAnswerReview, {
         key: 'review',
-        result,
+        result: supportedReview,
         option,
         setOption,
         busy: blocked,
@@ -550,26 +616,21 @@ export const BrowserAnswerControls = ({ api, chat, planning = {} }) => {
       el(BrowserAnswerWatchControls, {
         key: 'watch',
         api,
-        review: result,
-        available: watchAvailable(caps, result?.target.source ?? source),
-        noticeAvailable: noticeAvailable(caps, result?.target.source ?? source),
-        enabled: Boolean(caps),
+        review: supportedReview,
+        available: watchAvailable(caps, watchSource),
+        noticeAvailable: noticeAvailable(caps, watchSource),
+        enabled: Boolean(caps?.available),
         busy: busy || unreadActive,
         run,
         remember,
         storageKey: `${key}.watch`,
         changed: setWatchActive,
       }),
-      el(
-        'button',
-        {
-          key: 'reload',
-          type: 'button',
-          disabled: busy,
-          onClick: () => run(load),
-        },
-        t('browserAnswer.reload')
-      ),
+      el(ReloadBrowserCapabilities, {
+        key: 'reload',
+        busy,
+        reload: () => run(load),
+      }),
     ]
   );
 };

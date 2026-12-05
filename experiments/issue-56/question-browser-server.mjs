@@ -180,6 +180,30 @@ const seedBrowserScenario = async (
   return setSummary;
 };
 
+const fixtureSender = (page, store, unreadReview) => {
+  const commander = makeBrowserCommander({
+    page,
+    enableNetworkTracking: false,
+    enableNavigationManager: false,
+    enableDialogManager: false,
+  });
+  const send = createDefaultSender({
+    log: unreadTrace(unreadReview),
+    browser: {
+      store,
+      pollMs: 10,
+      loginTimeoutMs: 300,
+      choiceReceiptMs: 100,
+      openSession: async () => ({
+        page,
+        commander,
+        close: () => page.context().close(),
+      }),
+    },
+  });
+  return { commander, send };
+};
+
 /** Private, disposable production server and routed provider; no live account. */
 export const questionBrowserServer = async (
   browser,
@@ -200,6 +224,7 @@ export const questionBrowserServer = async (
     unreadMessages,
     unreadHistory,
     unreadRatingAuth,
+    allowOrigins,
   } = {}
 ) => {
   const env = await questionBrowserFixture();
@@ -266,26 +291,7 @@ export const questionBrowserServer = async (
         : currentFixtureHtml(mode, noticePolicies),
     });
   });
-  const commander = makeBrowserCommander({
-    page,
-    enableNetworkTracking: false,
-    enableNavigationManager: false,
-    enableDialogManager: false,
-  });
-  const send = createDefaultSender({
-    log: unreadTrace(unreadReview),
-    browser: {
-      store: env.store,
-      pollMs: 10,
-      loginTimeoutMs: 300,
-      choiceReceiptMs: 100,
-      openSession: async () => ({
-        page,
-        commander,
-        close: () => context.close(),
-      }),
-    },
-  });
+  const { commander, send } = fixtureSender(page, env.store, unreadReview);
   observeBrowserFixture({
     commander,
     send,
@@ -294,7 +300,14 @@ export const questionBrowserServer = async (
     onUnreadPass,
   });
   const server = await startQuestionFixtureServer(
-    { store: env.store, send, runner: env.runner, readVacancy, forms },
+    {
+      store: env.store,
+      send,
+      runner: env.runner,
+      readVacancy,
+      forms,
+      allowOrigins,
+    },
     true
   );
   const localBase = `http://127.0.0.1:${server.port}`;

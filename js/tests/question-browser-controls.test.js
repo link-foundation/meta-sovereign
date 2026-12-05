@@ -133,7 +133,15 @@ test('browser API keeps writes single-call, recovers by ID and requires a positi
 });
 
 test('offline or malformed browser responses cannot fabricate drafts or sent status', async () => {
-  const remote = { get: async () => null, report: async () => null };
+  const remote = {
+    get: async (path, init, options) => {
+      assert.equal(path, '/api/automations/answers/browser');
+      assert.equal(init, undefined);
+      assert.deepEqual(options, { recover: false });
+      return null;
+    },
+    report: async () => null,
+  };
   const api = questionBrowserApi({ remote });
   assert.deepEqual(await api.browserAnswerCapabilities(), {
     available: false,

@@ -129,7 +129,11 @@ export const questionBrowserApi = ({ remote }) => {
   };
   return {
     browserAnswerCapabilities: async () => {
-      const result = await remote.get('/api/automations/answers/browser');
+      const result = await remote.get(
+        '/api/automations/answers/browser',
+        undefined,
+        { recover: false }
+      );
       if (result === null || result === undefined) {
         return { available: false, sources: [] };
       }
