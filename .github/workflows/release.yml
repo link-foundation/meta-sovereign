@@ -237,22 +237,11 @@ jobs:
 
       - name: Check for changesets
         env:
-          # Pass PR context to the validation script
           GITHUB_BASE_REF: ${{ github.base_ref }}
           PR_HEAD_REF: ${{ github.head_ref }}
           GITHUB_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           GITHUB_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          # Skip changeset check for automated version PRs
-          if [[ "$PR_HEAD_REF" == "changeset-release/"* ]]; then
-            echo "Skipping changeset check for automated release PR"
-            exit 0
-          fi
-
-          # Run changeset validation script
-          # This validates that exactly ONE changeset was ADDED by this PR
-          # Pre-existing changesets from other merged PRs are ignored
-          node js/scripts/validate-changeset.mjs
+        run: node js/scripts/validate-changeset.mjs
 
   # === LINT AND FORMAT CHECK ===
   # Lint runs independently of changeset-check - it's a fast check that should always run

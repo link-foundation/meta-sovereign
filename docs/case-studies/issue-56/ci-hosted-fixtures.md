@@ -134,6 +134,15 @@ deadline and verifies the same imports and translations. The isolated test
 passed in local Node and Deno. On Linux, the Deno case took 483 ms after the
 change and 826 ms before it. The hosted Windows result still needs verification.
 
+## Keep the release workflow within the source line limit
+
+The [line-limit job on `f920df8a`](https://github.com/link-foundation/meta-sovereign/actions/runs/47457415391/job/145476784778)
+reported one 1,502-line file. Running the same command locally named
+`.github/workflows/release.yml`. The automated release branch check now
+lives in the existing changeset validator. The workflow is 1,491 lines.
+The line-limit command passed all 6,801 files and the validator preserved
+both the automated release skip and the one-changeset issue branch result.
+
 ## Keep vacancy filters editable during browser status reads
 
 On `7b3f810b`, the vacancy blank-search scenario failed in WebKit. The input
