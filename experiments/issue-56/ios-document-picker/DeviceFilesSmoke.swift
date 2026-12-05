@@ -19,7 +19,7 @@ final class DeviceFilesSmoke: XCTestCase {
             if currentFolder.waitForExistence(timeout: 3) {
                 return
             }
-            let appFolder = app.descendants(matching: .any)["Meta Sovereign"].firstMatch
+            let appFolder = app.cells["Meta Sovereign, Container"].firstMatch
             if !appFolder.waitForExistence(timeout: 3) {
                 let onDevice = app.descendants(matching: .any)["On My iPhone"].firstMatch
                 if !onDevice.waitForExistence(timeout: 3) {
@@ -31,7 +31,9 @@ final class DeviceFilesSmoke: XCTestCase {
                 onDevice.tap()
             }
             waitForPickerElement(appFolder, timeout: 15)
-            appFolder.tap()
+            // Tap the folder icon above its text and item count.
+            appFolder.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25)).tap()
+            waitForPickerElement(currentFolder, timeout: 10)
         }
         waitForPickerElement(export, timeout: 20)
         let enabled = NSPredicate(format: "enabled == true")
