@@ -1566,3 +1566,6 @@ negative salary choices unresolved in chat and Forms (issue #56, QA13).
 Keep vacancy filters editable while the CV workspace checks browser status, and keep search actions disabled until those checks finish.
 
 Preserve Telegram Desktop export ownership, reply targets, and edit markers in Chat and conversation learning. Joined outgoing replies retain their original message evidence and report when the export contains only the latest edit.
+
+Update the optional browser automation and accessibility packages and the
+command runner used by the release scripts.

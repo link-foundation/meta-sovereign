@@ -2,6 +2,27 @@
 
 Related work: <https://github.com/link-foundation/meta-sovereign/pull/57>.
 
+## December browser and command runner refresh
+
+Browser Commander 0.35.1 and the release scripts use the same Command Stream
+3.0.1. Playwright and Playwright Core both resolve to 1.65.2. The accessibility
+check uses axe-core 4.14.1. The isolated browser and release installation
+matched all 53 staged tarball integrity entries to the project lockfile.
+
+All 63 focused browser policy, preparation and offline release checks passed,
+including the contract that a nonzero release command rejects. Two native
+Chromium 159.0.8154.6 checks also passed. Search preserved the owner draft and
+closed the subsequently idle browser. Collection and refresh reused the
+same process and target, and a cached read opened no browser. The browser
+fixtures intercepted every provider request. axe-core found a missing field
+label in a separate offline fixture and cleared that finding after labeling.
+
+The initial focused run lacked its installer fixture and failed while copying
+that file. The isolated runner now includes the original fixture. Full
+browser and platform checks run on GitHub Actions.
+
+[Registry and focused runtime evidence](data/browser-registry-runtime.tar.gz).
+
 ## December codec and toolchain refresh
 
 Links Notation 0.32.0 and Lino Objects Codec 1.2.0 share the same locked
