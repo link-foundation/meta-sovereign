@@ -31,7 +31,7 @@ if [[ $1 == list ]]; then
   if [[ ${smoke_case:-} == no-phone ]]; then
     echo '{"devices":{}}'
   else
-    cat <<'JSON'
+    devices=$(cat <<'JSON'
 {
   "devices": {
     "com.apple.CoreSimulator.SimRuntime.iOS-27-9": [
@@ -48,12 +48,25 @@ if [[ $1 == list ]]; then
   }
 }
 JSON
+)
+    if [[ ${smoke_case:-} == standard ]]; then
+      jq '.devices["com.apple.CoreSimulator.SimRuntime.iOS-27-10"] = [
+        {"name":"iPhone 18 Pro","isAvailable":true,"deviceTypeIdentifier":"pro-iphone-type"},
+        {"name":"iPhone 18","isAvailable":true,"deviceTypeIdentifier":"standard-iphone-type"}
+      ]' <<<"$devices"
+    else
+      printf '%s\n' "$devices"
+    fi
   fi
   exit
 fi
 if [[ $1 == create ]]; then
-  [[ $2 == 'Meta Sovereign Smoke '* && $3 == newer-iphone-type ]]
-  [[ $4 == com.apple.CoreSimulator.SimRuntime.iOS-27-10-iPhone19 ]]
+  [[ $2 == 'Meta Sovereign Smoke '* ]]
+  if [[ ${smoke_case:-} == standard ]]; then
+    [[ $3 == standard-iphone-type && $4 == com.apple.CoreSimulator.SimRuntime.iOS-27-10 ]]
+  else
+    [[ $3 == newer-iphone-type && $4 == com.apple.CoreSimulator.SimRuntime.iOS-27-10-iPhone19 ]]
+  fi
   echo PHONE
   exit
 fi
@@ -111,6 +124,12 @@ io PHONE screenshot $smoke_screenshot
 shutdown PHONE
 delete PHONE
 EVENTS
+
+: >"$smoke_events"
+rm "$smoke_screenshot"
+smoke_case=standard bash "${smoke[@]}"
+rg -x 'create Meta Sovereign Smoke [0-9]+ standard-iphone-type com.apple.CoreSimulator.SimRuntime.iOS-27-10' "$smoke_events"
+[[ $(tail -n 1 "$smoke_events") == 'delete PHONE' ]]
 
 : >"$smoke_events"
 rm "$smoke_screenshot"

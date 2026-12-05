@@ -18,12 +18,17 @@ selection=$(xcrun simctl list devices available --json | jq -er '
        phones: [.value[] | select(.isAvailable and (.name | startswith("iPhone"))
                                    and ((.deviceTypeIdentifier // "") | length > 0))]}
     | select(.phones | length > 0)]
-  | sort_by(.version) | last // error("No available iPhone simulator")
+  | sort_by(.version)
+  | (map(select(.runtime | test("^com[.]apple[.]CoreSimulator[.]SimRuntime[.]iOS-[0-9]+(-[0-9]+)*$"))
+         | .phones |= map(select(.name | test("^iPhone [0-9]+$")))
+         | select(.phones | length > 0)) | last)
+      // last // error("No available iPhone simulator")
   | [.phones[0].deviceTypeIdentifier, .runtime] | @tsv
 ')
 IFS=$'\t' read -r device_type runtime <<<"$selection"
 
-# Use the runner's iPhone configuration with a fresh device data directory.
+# Prefer a standard iPhone on a general iOS runtime, when available.
+printf 'Creating simulator with %s on %s\n' "$device_type" "$runtime"
 simulator=$(xcrun simctl create "Meta Sovereign Smoke $$" "$device_type" "$runtime")
 cleanup() {
   xcrun simctl shutdown "$simulator" >/dev/null 2>&1 || true
