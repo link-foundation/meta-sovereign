@@ -1607,3 +1607,11 @@ origins and show an error if the browser cannot save the address.
 
 Download and remove saved attachment copies from Settings when Chat history
 and the server API are unavailable (issue #56, R-AA21).
+
+Connect the web client to a separate authenticated HTTPS browser worker while
+keeping its existing data connection. Browser reviews keep worker-specific
+recovery state.
+
+Use the data server selected in Settings even when another server is available.
+Stay offline if that server cannot be reached and offer a way to restore
+automatic discovery.
