@@ -234,6 +234,18 @@ export const buildPages = async ({
   );
   written.push('app/index.html');
 
+  // The download page's source links to the source entry. The published
+  // fallback link goes straight to the generated app route.
+  if (written.includes('download/index.html')) {
+    const landingPath = join(destDir, 'download/index.html');
+    const landing = await readFile(landingPath, 'utf8');
+    await writeFile(
+      landingPath,
+      landing.replace('href="../index.html"', 'href="../app/"'),
+      'utf8'
+    );
+  }
+
   // 404.html is a verbatim copy of index.html so SPA deep links
   // resolve to the SPA shell instead of GitHub's default 404 page.
   await copyFile(indexPath, join(destDir, '404.html'));

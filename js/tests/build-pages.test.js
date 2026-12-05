@@ -58,6 +58,17 @@ describe('build-pages', () => {
   });
 
   it('publishes the React app entry at /app/ using the same build assets', async () => {
+    const sourceLanding = new URL(
+      '../src/web/download/index.html',
+      import.meta.url
+    );
+    const sourceHtml = await readFile(sourceLanding, 'utf8');
+    const sourceHref = sourceHtml.match(
+      /href="([^"]+)">open the web app<\/a>/
+    )?.[1];
+    expect(Boolean(sourceHref)).toBe(true);
+    expect(existsSync(new URL(sourceHref, sourceLanding))).toBe(true);
+
     const dest = await mkdtemp(join(tmpdir(), 'meta-sov-pages-'));
     try {
       await buildPages({ destDir: dest, skipBundle: true });

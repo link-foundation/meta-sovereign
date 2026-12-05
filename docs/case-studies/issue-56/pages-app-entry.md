@@ -17,3 +17,11 @@ Playwright MCP reproduced the failure against the previous static artifact, then
 | ![Missing app route](../../screenshots/issue-56-pages-app-entry/before.png) | ![React app at the project app route](../../screenshots/issue-56-pages-app-entry/after.png) | ![App at a narrow viewport](../../screenshots/issue-56-pages-app-entry/mobile.png) | ![Download landing with the Open app action](../../screenshots/issue-56-pages-app-entry/landing.png) |
 
 [Verification archive](data/pages-app-entry.tar.gz) and [SHA-256 manifest](data/pages-app-entry.tar.sha256.json) preserve the local results and relevant source files.
+
+## Validate links before the Pages build
+
+The [source link check on `b3e90a41`](https://github.com/link-foundation/meta-sovereign/actions/runs/47492859829/job/145589320739) found that the download HTML linked to `../app/` before that directory existed. The [built artifact passed](https://github.com/link-foundation/meta-sovereign/actions/runs/47492859887) because the Pages build created the directory. The source fallback now points to the checked-in React entry. The build rewrites that fallback to `../app/` in the published copy.
+
+The focused regression failed against the earlier source and passed with the repair. It checks that the fallback resolves in the checkout and still opens the canonical app route in the published HTML. The direct offline Lychee check of the source download page reported zero errors.
+
+[Link repair verification archive](data/pages-source-link.tar.gz) and [SHA-256 manifest](data/pages-source-link.tar.sha256.json) preserve the hosted link report and the focused results.
