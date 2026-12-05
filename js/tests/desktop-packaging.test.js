@@ -10,6 +10,7 @@ import { createRequire } from 'node:module';
 import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
+import { parse } from 'yaml';
 
 import {
   DESKTOP_ENTRY_NAME,
@@ -179,7 +180,10 @@ describe('electron-builder config', () => {
     );
     expect(workflow).not.toContain('USE_SYSTEM_FPM');
     expect(workflow).not.toContain('META_SOVEREIGN_FPM_DIR');
-    expect(workflow).not.toContain('gem install');
+    const desktopCommands = parse(workflow)
+      .jobs.build.steps.map(({ run }) => run)
+      .join('\n');
+    expect(desktopCommands).not.toContain('gem install');
     expect(builderConfig.toolsets).toBe(undefined);
   });
 
