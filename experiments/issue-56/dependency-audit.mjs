@@ -30,7 +30,9 @@ if (!entries.has('lino-rest-api')) {
 }
 const results = [];
 for (const entry of entries.values()) {
-  const tag = entry.declared.some(({ constraint }) => /\d-/.test(constraint))
+  const tag = entry.declared.some(({ constraint }) =>
+    /^(?:[=~^]\s*)?\d+\.\d+\.\d+-/.test(constraint)
+  )
     ? 'next'
     : 'latest';
   const url = `https://registry.npmjs.org/${encodeURIComponent(entry.name)}/${tag}`;

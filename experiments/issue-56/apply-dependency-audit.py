@@ -11,6 +11,8 @@ manifest = json.loads(manifest_path.read_text())
 for row in dependencies["results"]:
     for declared in row["declared"]:
         constraint = declared["constraint"]
+        if constraint.startswith("file:"):
+            continue
         prefix = constraint[0] if constraint.startswith(("^", "~")) else ""
         manifest[declared["group"]][row["name"]] = prefix + row["latest"]
     if row["name"] == "lino-rest-api":

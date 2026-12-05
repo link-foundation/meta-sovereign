@@ -2,6 +2,27 @@
 
 Related work: <https://github.com/link-foundation/meta-sovereign/pull/57>.
 
+## December registry refresh
+
+The [December 5 registry snapshot](data/dependencies-2026-12-05.json) covers
+46 direct, optional, development, peer and overridden packages. The prior
+audit classified the local `picomatch` tarball as a prerelease because its
+filename contains `7-patched`. It queried a nonexistent `next` tag and stopped
+with HTTP 404. The audit now checks the registry prerelease channel only for
+a version constraint with a prerelease suffix. The apply helper preserves the
+local tarball, whose compatibility patch remains part of the locked install.
+
+The lockfile advances PDF.js Serverless to 2.1.2 and `tar` to 8.1.2. npm 12.2.3
+regenerated the lockfile with scripts disabled, and the registry audit found zero
+advisories for this lockfile. The focused Node run used the isolated registry
+tarball to verify PDF extraction, scan inspection and the release lockfile checks.
+It passed all 21 cases. Deno uses an isolated import map for the same package
+and passes five focused PDF checks. The registry snapshot also identifies further updates,
+including new codec, browser and mobile releases with separate compatibility
+and platform verification requirements.
+
+[Registry, runtime and lockfile evidence](data/assignment-registry-refresh.tar.gz).
+
 The audit reads primary npm registry metadata for every direct dependency, optional dependency, development dependency, peer dependency and explicit override. It retains the project's existing prerelease channel for Electron Builder (`next`); blindly following `latest` would downgrade 27.x to 26.x. Reference overrides follow their direct dependency. `experiments/issue-56/dependency-audit.mjs` reproduces the audit sequentially.
 
 The initial results are preserved in `data/dependencies-2026-11-09.json`. They identify updates to Links Notation, the object codec, browser-commander, Playwright, Teleproto, Electron, Electron Builder, ESLint, jscpd, lino-arguments, glob and minimatch. The required default transport dependency, lino-rest-api, is added at the newest published version, 0.2.1; the pinned GitHub main manifest says 0.2.2, which is not yet published. Adding the dependency alone does not satisfy the transport requirement.
