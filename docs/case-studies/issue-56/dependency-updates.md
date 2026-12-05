@@ -62,6 +62,11 @@ scanner reports zero findings after the change.
 
 [Locked mobile rehearsal and diagnostic excerpts](data/mobile-locked-workflow.tar.gz).
 
+At `54e9a885`, the [hosted Android job](https://github.com/link-foundation/meta-sovereign/actions/runs/47463446165/job/145494322476)
+installed the SDK, synchronized the locked web assets and completed
+`:app:assembleDebug` with all 51 Gradle tasks executed. The Android emulator
+and physical device checks still require runtime evidence.
+
 ## December runner launcher refresh
 
 The runner's embedded npm lock now pins Bun 1.4.5 and Start Command 0.46.0.
