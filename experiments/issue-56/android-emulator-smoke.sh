@@ -22,7 +22,14 @@ shift 2
 printf '%s\n' "$*" >>"$smoke_events"
 case $* in
   "install $smoke_apk") echo 'Success';;
-  "shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p $smoke_package")
+  "shell cmd package resolve-activity --components --user current -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p $smoke_package")
+    echo "${smoke_component:-$smoke_package/.MainActivity}"
+    ;;
+  "shell am start -W --user current -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n $smoke_package/.MainActivity")
+    if [[ ${smoke_status:-} == refused ]]; then
+      echo 'Error: activity launch refused'
+      exit 1
+    fi
     printf 'Status: %s\n' "${smoke_status:-ok}"
     ;;
   "shell pidof $smoke_package") echo '4567';;
@@ -37,7 +44,8 @@ smoke=("$repo_root/js/scripts/android-emulator-smoke.sh" "$smoke_apk")
 bash "${smoke[@]}" "$stage/launch.png"
 diff -u "$smoke_events" - <<EVENTS
 install $smoke_apk
-shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p $smoke_package
+shell cmd package resolve-activity --components --user current -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p $smoke_package
+shell am start -W --user current -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n $smoke_package/.MainActivity
 shell pidof $smoke_package
 exec-out screencap -p
 shell pidof $smoke_package
@@ -49,6 +57,22 @@ if smoke_status='timeout' bash "${smoke[@]}" "$stage/missing.png"; then
   exit 1
 fi
 [[ ! -e $stage/missing.png ]]
+
+: >"$smoke_events"
+if smoke_component='No activity found' bash "${smoke[@]}" "$stage/unresolved.png" 2>"$stage/error"; then
+  echo 'Expected an unresolved launcher activity to fail the smoke check' >&2
+  exit 1
+fi
+rg -F 'No activity found' "$stage/error"
+[[ $(wc -l <"$smoke_events") -eq 2 && ! -e $stage/unresolved.png ]]
+
+: >"$smoke_events"
+if smoke_status=refused bash "${smoke[@]}" "$stage/refused.png" 2>"$stage/error"; then
+  echo 'Expected the failed activity launch to fail the smoke check' >&2
+  exit 1
+fi
+rg -F 'Error: activity launch refused' "$stage/error"
+[[ $(wc -l <"$smoke_events") -eq 3 && ! -e $stage/refused.png ]]
 
 : >"$smoke_events"
 if ANDROID_SERIAL=physical-device bash "${smoke[@]}" "$stage/unowned.png"; then

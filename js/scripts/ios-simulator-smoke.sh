@@ -6,8 +6,8 @@ screenshot=${2:?Path for the simulator screenshot}
 bundle_id=$(plutil -extract CFBundleIdentifier raw -o - "$app/Info.plist")
 simulator=$(xcrun simctl list devices available --json | jq -er '
   [.devices | to_entries[]
-    | select(.key | startswith("com.apple.CoreSimulator.SimRuntime.iOS-"))
-    | {version: (.key | split("iOS-")[1] | split("-") | map(tonumber)),
+    | {version: (.key | capture("^com[.]apple[.]CoreSimulator[.]SimRuntime[.]iOS-(?<version>[0-9]+(?:-[0-9]+)*)(?:-[A-Za-z][A-Za-z0-9-]*)?$").version
+                       | split("-") | map(tonumber)),
        phones: [.value[] | select(.isAvailable and (.name | startswith("iPhone")))]}
     | select(.phones | length > 0)]
   | sort_by(.version) | last | .phones[0].udid // error("No available iPhone simulator")

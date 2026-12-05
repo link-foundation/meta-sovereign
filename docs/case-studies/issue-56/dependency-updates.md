@@ -97,6 +97,24 @@ launch and upload its screenshot.
 
 [Android emulator rehearsal](data/android-emulator-smoke.tar.gz).
 
+On `06349d77`, the [iOS launch job](https://github.com/link-foundation/meta-sovereign/actions/runs/47467064782/job/145506366199)
+compiled the app and then failed when a simulator runtime identifier ended in
+`iPhone19`. The selector now extracts and sorts the numeric iOS version while
+allowing a device suffix. The shell regression reproduces the hosted parser
+error and verifies selection, screenshot creation and cleanup after the fix.
+
+The [Android launch job](https://github.com/link-foundation/meta-sovereign/actions/runs/47467064782/job/145506366392)
+booted the emulator and installed the APK. The package-only activity start
+exited before the script printed its output. Capacitor's manifest declares a
+launcher filter without the default category used by an implicit
+[`startActivity` call](https://developer.android.com/guide/components/intents-filters).
+The smoke check now resolves the launcher component from the installed app,
+starts that exact component and reports the native error on refusal. Local
+rehearsals verify component selection, rejected resolution and launch errors.
+The hosted launch and screenshot checks are still required.
+
+[Hosted failure excerpts and focused shell evidence](data/mobile-launch-component.tar.gz).
+
 ## December runner launcher refresh
 
 The runner's embedded npm lock now pins Bun 1.4.5 and Start Command 0.46.0.

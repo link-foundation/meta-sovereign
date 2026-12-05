@@ -36,7 +36,7 @@ if [[ $1 == list ]]; then
     "com.apple.CoreSimulator.SimRuntime.iOS-27-9": [
       {"name":"iPhone Old","isAvailable":true,"udid":"OLD"}
     ],
-    "com.apple.CoreSimulator.SimRuntime.iOS-27-10": [
+    "com.apple.CoreSimulator.SimRuntime.iOS-27-10-iPhone19": [
       {"name":"iPhone Unavailable","isAvailable":false,"udid":"UNAVAILABLE"},
       {"name":"iPad","isAvailable":true,"udid":"TABLET"},
       {"name":"iPhone New","isAvailable":true,"udid":"PHONE"}
