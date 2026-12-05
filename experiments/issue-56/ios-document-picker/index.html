@@ -7,9 +7,19 @@
   </head>
   <body>
     <button id="export" disabled>Export test document</button>
+    <button id="reopen" disabled>Reopen test document</button>
+    <input
+      id="transfer"
+      type="file"
+      accept=".ms-attachment,.ms-attachments"
+      multiple
+      hidden
+    />
     <output id="result" aria-live="polite"></output>
     <script>
       const button = document.querySelector('#export');
+      const reopen = document.querySelector('#reopen');
+      const transfer = document.querySelector('#transfer');
       const result = document.querySelector('#result');
       const capacitor = window.Capacitor;
       if (capacitor?.isPluginAvailable('MetaSovereignDeviceFiles')) {
@@ -17,6 +27,29 @@
         const data = btoa(
           String.fromCharCode(0, 1, 2, 10, 13, 65, 128, 254, 255)
         );
+        reopen.onclick = () => {
+          result.textContent = '';
+          transfer.click();
+        };
+        transfer.onchange = async () => {
+          try {
+            const [file] = transfer.files;
+            const expected = atob(data);
+            const matches =
+              file.name === 'ios-picker-check.ms-attachment' &&
+              file.size === expected.length &&
+              new Uint8Array(await file.arrayBuffer()).every(
+                (byte, index) => byte === expected.charCodeAt(index)
+              );
+            result.textContent = matches
+              ? 'Document reopened with the expected bytes'
+              : 'The reopened document did not match';
+          } catch (error) {
+            result.textContent = String(error);
+          } finally {
+            transfer.value = '';
+          }
+        };
         button.disabled = false;
         button.onclick = async () => {
           button.disabled = true;
@@ -32,6 +65,7 @@
             result.textContent = saved
               ? 'Document saved'
               : 'Document cancelled';
+            reopen.disabled = !saved;
           } catch (error) {
             result.textContent = String(error);
           } finally {
