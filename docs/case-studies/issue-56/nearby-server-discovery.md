@@ -157,3 +157,16 @@ dependencies before it builds any installer.
 
 [Windows x64 failure](https://github.com/link-foundation/meta-sovereign/actions/runs/47502761626/job/145620851103)
 and [Windows arm64 failure](https://github.com/link-foundation/meta-sovereign/actions/runs/47502761626/job/145620851259).
+
+Both installers passed on `6045460d`. Each hosted job installed the app
+silently, confirmed the installer did not start the app, launched the installed
+executable, and captured the running interface.
+[Windows x64 run](https://github.com/link-foundation/meta-sovereign/actions/runs/47503902289/job/145624058884)
+· [Windows arm64 run](https://github.com/link-foundation/meta-sovereign/actions/runs/47503902289/job/145624058885).
+
+The [x64 capture](../../screenshots/issue-56-windows-startup/desktop-launch-windows-x64.png)
+and [arm64 capture](../../screenshots/issue-56-windows-startup/desktop-launch-windows-arm64.png)
+show the inbox on first launch. The [archive](data/windows-packaged-startup.tar.gz)
+and [manifest](data/windows-packaged-startup.tar.sha256.json) retain the
+four installer logs and both captures. On the failing commit Electron stopped
+before there was an application window to capture.
