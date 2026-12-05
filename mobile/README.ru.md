@@ -17,7 +17,7 @@ directory в сгенерированные iOS или Android native projects.
   Android project и открывает его в Android Studio.
 
 Wrapper читает диапазон версий Capacitor CLI из `package.json` (сейчас
-`@capacitor/cli@^8.6.0`). Используйте Node.js 26.13.1 или новее.
+`@capacitor/cli@^9.1.0`). Используйте Node.js 26.13.1 или новее.
 
 WebView загружает `discovery-shell.js` перед React bundle. Native code
 или launch URLs могут передать LAN server candidates через
@@ -25,3 +25,5 @@ WebView загружает `discovery-shell.js` перед React bundle. Native 
 global `META_SOVEREIGN_DISCOVERY_CANDIDATES`. Обычный browser discovery
 cascade затем проверяет эти candidates и возвращается к local offline
 storage, если ни один сервер не отвечает.
+
+Настройка симулятора и распространение подписанной сборки описаны в [инструкции по мобильной сборке и распространению для iOS](../docs/USER-GUIDE.md#mobile-and-development-builds).

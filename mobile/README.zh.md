@@ -14,10 +14,12 @@
   Studio 打开。
 
 包装层从 `package.json` 读取 Capacitor CLI 版本范围（当前为
-`@capacitor/cli@^8.6.0`）。请使用 Node.js 26.13.1 或更高版本。
+`@capacitor/cli@^9.1.0`）。请使用 Node.js 26.13.1 或更高版本。
 
 WebView 会先加载 `discovery-shell.js`，再加载 React bundle。原生代码或启
 动 URL 可以通过 `window.metaSovereignShell.discoveryCandidates`、
 `?server=...` 或 `META_SOVEREIGN_DISCOVERY_CANDIDATES` 全局变量提供 LAN
 服务器候选。普通浏览器的发现级联随后会探测这些候选，并在没有服务器响应
 时回退到本地离线存储。
+
+模拟器设置和签名分发请参阅[移动端构建与 iOS 分发说明](../docs/USER-GUIDE.md#mobile-and-development-builds)。

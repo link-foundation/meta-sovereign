@@ -17,7 +17,7 @@ Commands:
   and opens it in Android Studio.
 
 The wrapper reads the Capacitor CLI range from `package.json` (currently
-`@capacitor/cli@^8.6.0`). Use Node.js 26.13.1 or newer.
+`@capacitor/cli@^9.1.0`). Use Node.js 26.13.1 or newer.
 
 The WebView loads `discovery-shell.js` before the React bundle. Native
 code or launch URLs can provide LAN server candidates through
@@ -25,3 +25,5 @@ code or launch URLs can provide LAN server candidates through
 `META_SOVEREIGN_DISCOVERY_CANDIDATES` global. The normal browser
 discovery cascade then probes those candidates and falls back to local
 offline storage when none answer.
+
+See the [mobile build and iOS distribution instructions](../docs/USER-GUIDE.md#mobile-and-development-builds) for simulator setup and signed distribution.
