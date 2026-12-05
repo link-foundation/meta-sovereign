@@ -35,6 +35,7 @@ const publication = await assignmentPublisherFixture();
 const fixture = await startFormsFixture();
 const chat = process.env.FORMS_ASSIGNMENT_CHAT_ONLY === '1';
 const graph = process.env.FORMS_ASSIGNMENT_GRAPH_ONLY === '1';
+const pdfLinks = process.env.FORMS_ASSIGNMENT_PDF_LINKS_ONLY === '1';
 const wordImage = process.env.FORMS_ASSIGNMENT_WORD_IMAGE_ONLY === '1';
 const scanPages = process.env.FORMS_ASSIGNMENT_SCAN_PAGES_ONLY === '1';
 const monochrome = process.env.FORMS_ASSIGNMENT_MONOCHROME_ONLY === '1';
@@ -165,6 +166,7 @@ try {
   const source = scanFixture
     ? 'scan'
     : [
+        'pdf-links',
         'pdf',
         'markdown',
         'attachment',
@@ -219,6 +221,11 @@ try {
         sourceRequests: fixture.requests
           .map(({ url }) => url)
           .filter((url) => url.startsWith('/graph-')),
+      }),
+      ...(pdfLinks && {
+        sourceRequests: fixture.requests
+          .map(({ url }) => url)
+          .filter((url) => /^\/(?:pdf-|graph-)/u.test(url)),
       }),
       ...(nativeCapture && { nativeCapture }),
       externalWrites: Boolean(

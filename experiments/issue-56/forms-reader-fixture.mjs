@@ -13,6 +13,7 @@ import {
 } from './assignment-source-fixture.mjs';
 import {
   assignmentPdfFixture,
+  assignmentPdfLinkFixture,
   assignmentScanFixture,
 } from './assignment-pdf-fixture.mjs';
 import {
@@ -83,6 +84,9 @@ const simplePages = {
   '/assignment-linked-markdown': assignmentSectionHtml(
     linkedTaskSection.replace('/source-redirect', '/markdown-source-redirect')
   ),
+  '/assignment-linked-pdf-links': assignmentSectionHtml(
+    linkedTaskSection.replace('/source-redirect', '/pdf-links-redirect')
+  ),
   '/assignment-linked-pdf': assignmentSectionHtml(
     linkedTaskSection.replace('/source-redirect', '/pdf-source-redirect')
   ),
@@ -136,6 +140,7 @@ const assignmentRedirects = new Map([
   ['/source-redirect', '/instructions'],
   ['/markdown-source-redirect', '/markdown-instructions'],
   ['/pdf-source-redirect', '/pdf-instructions'],
+  ['/pdf-links-redirect', '/pdf-instructions-linked'],
   ['/pdf-empty-redirect', '/pdf-instructions-empty'],
   ['/attachment-source-redirect', '/attachment-instructions'],
   ['/attachment-invalid-redirect', '/attachment-instructions-invalid'],
@@ -151,13 +156,18 @@ const assignmentRedirects = new Map([
   ['/scan-source-redirect', '/scan-instructions.pdf'],
 ]);
 const pdf = assignmentPdfFixture();
+const linkedPdf = assignmentPdfLinkFixture('/graph-appendix#instructions');
 const unreadablePdf = assignmentPdfFixture(['Visible instructions.', '']);
+const pdfDocuments = new Map([
+  ['/pdf-instructions-linked', linkedPdf],
+  ['/pdf-instructions-empty', unreadablePdf],
+]);
 const servePdf = (req, res) => {
   if (!req.headers.cookie?.includes('assignment-fixture=owner')) {
     res.writeHead(403).end('Sign in');
     return;
   }
-  const data = req.url.endsWith('-empty') ? unreadablePdf : pdf;
+  const data = pdfDocuments.get(req.url) ?? pdf;
   res
     .writeHead(200, {
       'content-type': 'application/pdf',

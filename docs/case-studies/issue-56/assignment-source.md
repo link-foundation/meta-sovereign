@@ -487,3 +487,38 @@ or GitHub writes.
 
 [Private draft with PDF provenance](../../screenshots/issue-56-assignment-rotated-scan/draft.png) ·
 [Regression and Playwright evidence](data/assignment-rotated-scan.tar.gz).
+
+## Select authored links in a text PDF
+
+Choose the PDF instruction link in the Forms review, then select **Inspect
+instruction links**. On `06349d77`, inspection succeeded without offering the
+visible link to the assignment appendix. The PDF reader collected text and
+discarded the link annotations.
+
+The worker now uses the PDF's visible link labels and the shared instruction
+label rules. A relative destination resolves against the final PDF URL after
+redirects. Hidden annotations, blank regions, unrelated labels and URLs with
+credentials are excluded. The appendix opens only when the owner selects it.
+Draft provenance records both the resolved PDF and the selected document.
+
+```sh
+node --test --test-name-pattern='PDF exposes visible' js/tests/assignment-pdf.test.js
+FORMS_ASSIGNMENT_PDF_LINKS_ONLY=1 E2E_EXECUTABLE_PATH=/usr/bin/google-chrome node experiments/issue-56/assignment-linked-mcp-fixture.mjs
+```
+
+Run the same fixture with `node --import ./experiments/issue-56/assignment-pdf-links-parent.mjs`
+to replay the earlier reader. The Playwright sequence is in
+`experiments/issue-56/assignment-pdf-links-mcp.mjs`.
+
+The focused regression verifies relative resolution, explicit selection and
+refusal when the PDF changes the destination between inspection and drafting.
+The 390-pixel Chromium fixture verified the complete flow with one private draft
+request, zero form submissions and zero GitHub writes. This verifies text-PDF
+link selection within QA24.
+
+![Forms before PDF links were available for selection](../../screenshots/issue-56-assignment-pdf-links/before.png)
+
+![Forms offers the appendix named in the PDF](../../screenshots/issue-56-assignment-pdf-links/review.png)
+
+[Private draft with both sources](../../screenshots/issue-56-assignment-pdf-links/draft.png) ·
+[Regression and Playwright evidence](data/assignment-pdf-links.tar.gz).

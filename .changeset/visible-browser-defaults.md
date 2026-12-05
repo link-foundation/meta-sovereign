@@ -13,6 +13,9 @@ Review complete multi-page PDF scans in assignment instructions, with
 optional local text recognition and the same owner transcription controls
 (issue #56, QA24).
 
+Select links labeled as assignment instructions in text PDFs. Keep the resolved
+PDF and the selected instruction document in the private draft (issue #56, QA24).
+
 Queue two reviewed bilingual workplace edits together. Prepare the Russian
 counterpart after the English owner's verified Save (issue #56, HH19 and HH20).
 

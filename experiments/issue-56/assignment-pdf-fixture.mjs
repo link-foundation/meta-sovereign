@@ -46,6 +46,26 @@ export const assignmentPdfFixture = (pages = PDF_INSTRUCTION_PAGES) => {
   return pdfDocument(objects);
 };
 
+export const PDF_LINK_LABEL = 'Read the full assignment instructions';
+
+/** Use real PDF URI annotations over visible text or empty page regions. */
+export const assignmentPdfLinkFixture = (target) => {
+  const content = `BT /F1 12 Tf 40 780 Td (${PDF_LINK_LABEL}) Tj 0 -30 Td (Project homepage) Tj 0 -30 Td (Additional instructions) Tj ET\n`;
+  const link = (position, url, flags = 0) =>
+    `<< /Type /Annot /Subtype /Link /Rect [39 ${position - 2} 245 ${position + 14}] /F ${flags} /A << /S /URI /URI (${url}) >> >>`;
+  return pdfDocument([
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Count 1 /Kids [4 0 R] >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+    '<< /Type /Page /Parent 2 0 R /Resources << /Font << /F1 3 0 R >> >> /MediaBox [0 0 595 842] /Contents 5 0 R /Annots [6 0 R 7 0 R 8 0 R 9 0 R] >>',
+    stream('', content),
+    link(780, target),
+    link(750, 'https://projects.example.test/'),
+    link(720, 'https://hidden.example.test/', 2),
+    link(690, 'https://empty.example.test/'),
+  ]);
+};
+
 const stream = (attributes, content) =>
   `<< ${attributes} /Length ${content.length} >>\nstream\n${content}\nendstream`;
 

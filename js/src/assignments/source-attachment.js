@@ -25,12 +25,12 @@ const pdf = 'application/pdf';
 
 const parseAttachment = async ({ type, bytes }, signal, url) => {
   if (type === pdf) {
-    const result = await parseAssignmentPdf(bytes, signal);
+    const result = await parseAssignmentPdf(bytes, signal, url);
     if (result?.pdfSha256) {
       return result;
     }
     return {
-      text: result,
+      ...result,
       scope: PDF_ASSIGNMENT_SCOPE,
     };
   }

@@ -1,6 +1,9 @@
 import { parentPort, workerData } from 'node:worker_threads';
 import { createHash } from 'node:crypto';
 import { getDocument } from 'pdfjs-serverless';
+import { assignmentSectionPatterns } from '../forms/assignment-recognition.js';
+import { MAX_ASSIGNMENT_INSTRUCTION_LINKS } from './source-links.js';
+import { assignmentSourceUrl } from './validation.js';
 import {
   MAX_SCAN_DIMENSION,
   MAX_SCAN_PIXELS,
@@ -11,6 +14,9 @@ import {
 const MAX_PAGES = 20;
 const MAX_TEXT_LENGTH = 30000;
 const MAX_TEXT_ITEMS = 5000;
+const instructions = new RegExp(assignmentSectionPatterns.instructions, 'iu');
+// PDF annotation flags Invisible, Hidden and NoView.
+const HIDDEN_ANNOTATION_FLAGS = 1 | 2 | 32;
 
 const readPageText = async (page, budget) => {
   const reader = page.streamTextContent().getReader();
@@ -37,10 +43,40 @@ const readPageText = async (page, budget) => {
   }
 };
 
-const readDocument = async (data) => {
+const readPageLinks = async (page, documentUrl, links) => {
+  for (const annotation of await page.getAnnotations({ intent: 'display' })) {
+    const { annotationFlags, overlaidText, subtype, url } = annotation;
+    const label = overlaidText?.replace(/\s+/gu, ' ').trim();
+    if (
+      subtype !== 'Link' ||
+      (annotationFlags & HIDDEN_ANNOTATION_FLAGS) !== 0 ||
+      !url ||
+      !label ||
+      !instructions.test(label)
+    ) {
+      continue;
+    }
+    let target;
+    try {
+      target = assignmentSourceUrl(url);
+    } catch {
+      continue;
+    }
+    if (target !== documentUrl) {
+      links.set(target, { label: label.slice(0, 500), url: target });
+    }
+    if (links.size > MAX_ASSIGNMENT_INSTRUCTION_LINKS) {
+      return false;
+    }
+  }
+  return true;
+};
+
+const readDocument = async ({ data, url }) => {
   const pdfSha256 = createHash('sha256').update(data).digest('hex');
   const loading = getDocument({
     data,
+    docBaseUrl: url,
     maxImageSize: MAX_SCAN_PIXELS,
     stopAtErrors: true,
     useSystemFonts: false,
@@ -57,6 +93,7 @@ const readDocument = async (data) => {
     }
     const pages = [];
     const scans = [];
+    const links = new Map();
     const layout = { width: 0, height: 0 };
     const budget = {
       items: MAX_TEXT_ITEMS,
@@ -65,10 +102,16 @@ const readDocument = async (data) => {
     for (let index = 1; index <= doc.numPages; index++) {
       const page = await doc.getPage(index);
       const text = await readPageText(page, budget);
-      if (text === null || (text && scans.length) || (!text && pages.length)) {
+      if (
+        text === null ||
+        (index > 1 && Boolean(text) !== Boolean(pages.length))
+      ) {
         return null;
       }
       if (text) {
+        if (!(await readPageLinks(page, url, links))) {
+          return null;
+        }
         pages.push(text);
       } else {
         const scan = await readScannedPdfPage(doc, page);
@@ -91,7 +134,10 @@ const readDocument = async (data) => {
       const bytes = scannedPdfPreview(scans, layout);
       return bytes && { bytes, pdfSha256 };
     }
-    return pages.join('\n\n');
+    return {
+      text: pages.join('\n\n'),
+      ...(links.size && { instructionLinks: [...links.values()] }),
+    };
   } finally {
     await loading.destroy();
   }

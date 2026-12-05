@@ -25,9 +25,11 @@ import {
 } from '../../experiments/issue-56/assignment-docx-fixture.mjs';
 import {
   assignmentPdfFixture,
+  assignmentPdfLinkFixture,
   assignmentScanFixture,
   assignmentScanPagesFixture,
   PDF_INSTRUCTION_PAGES,
+  PDF_LINK_LABEL,
 } from '../../experiments/issue-56/assignment-pdf-fixture.mjs';
 import {
   readAssignmentImageFixture,
@@ -118,6 +120,58 @@ const fixture = (
   });
   return { read, events, page };
 };
+
+test('a PDF exposes visible instruction links for explicit selection', async () => {
+  const target = new URL('/details?version=1', resolved).href;
+  const original = fixture(
+    assignmentPdfLinkFixture('/details?version=1#intro')
+  );
+  let doc = original;
+  const opened = [];
+  const context = {
+    signal: new AbortController().signal,
+    readSource: async (url, options) => {
+      opened.push(url);
+      if (url === requested) {
+        return doc.read(url, options);
+      }
+      assert.equal(url, target);
+      return {
+        text: 'Keep a reproducible audit log.',
+        title: '',
+        requestedUrl: url,
+        url,
+        capturedAt: new Date().toISOString(),
+        scope: 'visible-document-text',
+        complete: true,
+      };
+    },
+  };
+  const input = { sourceUrl: requested };
+  const { documents } = await inspectAssignmentSource(context, input);
+  assert.deepEqual(documents[0].links, [
+    { label: PDF_LINK_LABEL, url: target },
+  ]);
+  assert.deepEqual(opened, [requested]);
+
+  const selected = { ...input, sourceLinks: [{ from: resolved, url: target }] };
+  const result = await resolveAssignmentSource(context, selected);
+  assert.equal(
+    result.source.additional[0].document.text,
+    'Keep a reproducible audit log.'
+  );
+  assert.deepEqual(opened, [requested, requested, target]);
+
+  doc = fixture(assignmentPdfLinkFixture('/details?version=2'));
+  await assert.rejects(resolveAssignmentSource(context, selected), {
+    code: 'assignment-source-changed',
+  });
+  assert.deepEqual(opened, [requested, requested, target, requested]);
+
+  doc = fixture(assignmentPdfLinkFixture('https://name:secret@example.test/'));
+  const unsafe = await inspectAssignmentSource(context, input);
+  assert.deepEqual(unsafe.documents[0].links, []);
+});
 
 test('a linked Word document retains its exact body text and attachment provenance', async () => {
   const { read, events } = fixture(assignmentDocxFixture(), {

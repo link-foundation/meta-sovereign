@@ -7,12 +7,12 @@ const unreadablePdf = () =>
     'The complete PDF text could not be read.'
   );
 
-export const parseAssignmentPdf = async (data, signal) => {
+export const parseAssignmentPdf = async (data, signal, url) => {
   signal.throwIfAborted();
   const worker = new Worker(
     new URL('./source-pdf-worker.js', import.meta.url),
     {
-      workerData: data,
+      workerData: { data, url },
       transferList: [data.buffer],
       resourceLimits: { maxOldGenerationSizeMb: 64, stackSizeMb: 2 },
     }
