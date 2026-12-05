@@ -1,0 +1,19 @@
+{
+  "archive": "managed-browser-hosted-acd6c6d0.tar.gz",
+  "files": {
+    "ci-logs/hosted-verification-acd6c6d0-checks.json": "a8fd8a0c525e487c1f059643a5590f3f11f7f12e604595bd00cb6344faaf7361",
+    "ci-logs/hosted-acd6c6d0-chromium-1-artifact.json": "88acb17718eaea4dff724125f6f92f82737c25fd2b26863b87c19aa0e64345f8",
+    "artifact/browser-preparation.log": "24396b0b9f10478c4670b446356704dc169dafdc793be024d6ac6e41ee23fc95",
+    "artifact/browser-preparation.png": "f5bd0eed302e5bdcc9f50005b58debd9c9e32ebfef13b2ad581e0915ff7838a1",
+    "js/src/browser/preparation.js": "7f28b36524d478ba9556262b367127fcbc3ee9c63887db013fcebd97f1c3205f",
+    "js/src/cv/browser.js": "d47ac025d1099706458cb3ebbb9ee9f71ce6a74f6cca4a61570a89d9810de69b",
+    "js/src/server/runner-transport.js": "b6bda1fbec2a68c5a20f92b3e27dec4c36d8977fed5ae6c6f2d3a02ce471a20f",
+    "js/src/server/worker-client.js": "a7b9d63162e31d9fe116f8a573619f7a2724275aa722d0e279aec98439bd0041",
+    "experiments/issue-56/browser-preparation-native.mjs": "242de9730ea46affe7e7876a82a72ee60b527b0b23fb78cd6eeefc2ddc9ec232",
+    ".github/workflows/release.yml": "641e238b9c55e94c07a70137088335050f8251b869284c2f7668e86e47f794c5",
+    "collector/collect-managed-browser-hosted.py": "4c6f9f6e2de19dc67a7751a7c1a023014bd74516b24793758313bb57b648ee0c",
+    "collector/evidence_bundle.py": "8aa39f36205717af9e62c8c8c1d324061952752c34d7517b11e0513878d9dc03",
+    "collector/hosted_evidence.py": "99dd6a7218a11292cd77240739553b6c8d393d132490cfafb215d01898971118",
+    "metadata.json": "f2a083f769cb9718508ef3653eebc2c1ccf0db2a0f6dfce92a72c007a63944c8"
+  }
+}

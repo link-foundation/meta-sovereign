@@ -24,4 +24,22 @@ One hosted Chromium shard additionally runs `browser-preparation-native.mjs` und
 
 The independently hashed [evidence archive](data/browser-preparation.tar.gz) preserves sources, exact-parent failures, focused results, reference material and static checks. The previous parent `431935dc` macOS binary timeout is also retained: job `134798721101`, log lines 7153–7155, ten-second deadline with the unchanged 101-description input. The separate binary-layout correction is `af27bb6d`; its complete exact-source hosted checks remain required.
 
-This change does not accept VD01: remote runner tools, operating-system prerequisites and complete automatic dependency preparation remain unfinished. It makes no authenticated provider or full-desktop dependency claim. Inventory remains **88 verified / 30 unfinished**. [PR #57](https://github.com/link-foundation/meta-sovereign/pull/57) remains draft and unmerged while every unfinished requirement is pursued.
+VD01 still requires a complete hosted review on one passing revision.
+
+## Verify the hosted cold browser receipt
+
+The [Chromium shard on `acd6c6d0`](https://github.com/link-foundation/meta-sovereign/actions/runs/47477015700/job/145545633409#step:11:1)
+started with an empty browser cache, launched the browser in a visible Xvfb
+window, reused the prepared executable and closed its resources. Other shards
+in the run reported the legacy contact parsing regression. The archive
+preserves the successful preparation step and the workflow's failure status.
+[Artifact](https://github.com/link-foundation/meta-sovereign/actions/runs/47477015700/artifacts/15915604372)
+· [Evidence archive](data/managed-browser-hosted-acd6c6d0.tar.gz)
+· [Entry hashes](data/managed-browser-hosted-acd6c6d0.tar.sha256.json).
+
+Run `python3 experiments/issue-56/collect-managed-browser-hosted.py acd6c6d0`
+from the repository root with the exported workflow and artifact metadata and
+downloaded artifact ZIP in `ci-logs`. The collector verifies revision, job,
+preparation step and artifact SHA-256 before preserving the receipt and the
+exact source. A copied fixture rejects a changed workflow revision, a changed
+artifact digest and a skipped preparation step.
