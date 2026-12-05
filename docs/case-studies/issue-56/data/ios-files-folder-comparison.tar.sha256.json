@@ -1,0 +1,11 @@
+{
+  "archive": "ios-files-folder-comparison.tar.gz",
+  "files": {
+    "filtered-files-hierarchy.txt": "bea554a5f3ca81c6e6a7b835e6be130bf0a2e130e77e001db4be063f48e88f31",
+    "hosted-comparison-excerpt.log": "441b6b31ea0736164d7612f5bfb023ace686c1c7c99209f3f658dcf9ae132f4e",
+    "issue56-ios-standard-after.log": "04de73520613517f00409f21ee5480ae576f44c2f2c9d3d737a2251f84503b7c",
+    "issue56-ios-standard-before.log": "22d886a7946b4fcbcc764f019b82fd62be0763398b7eb2745184bfbd6ce07633",
+    "unfiltered-files-hierarchy.txt": "2a86f7c9933e48db27aa35a4ae016074df489ea1cdb8ad79b8af863a28228359",
+    "unfiltered-files-parent.png": "09809951129d8ed4f78982da3ad0617791eefa6be2796589806218d0ef109f69"
+  }
+}

@@ -215,6 +215,24 @@ read the file. The focused browser check exercised the comparison control and
 validated all nine reopened bytes.
 [Hosted failure excerpt and browser check](data/ios-files-filter-check.tar.gz) · [SHA-256 manifest](data/ios-files-filter-check.tar.sha256.json).
 
+On the next hosted run, the filtered picker showed an empty Documents
+folder. The unfiltered picker opened in On My iPhone, where the Meta
+Sovereign folder reported one item. XCTest tapped the folder's text and
+stayed in its parent. The unfiltered test result therefore leaves the file's
+visibility inside that folder unverified. The runner independently confirmed
+that Documents contained all nine bytes. The next test targets the folder
+icon and checks the navigation title before looking for the file.
+[Hosted iOS comparison](https://github.com/link-foundation/meta-sovereign/actions/runs/47526547205/job/145694249748#step:11:4290).
+
+That run also reported a simulator data migration failure. The smoke runner
+now prefers a standard iPhone on a general iOS runtime when available and
+logs its choice. A focused launcher probe reproduces the previous selection
+when a standard iPhone is available and verifies selection, fallback and
+cleanup after the change. Hosted confirmation is still required.
+[Comparison screenshot, hierarchies and launcher probe](data/ios-files-folder-comparison.tar.gz) · [SHA-256 manifest](data/ios-files-folder-comparison.tar.sha256.json).
+
+![The unfiltered picker stays in On My iPhone, where the Meta Sovereign folder shows one item](../../screenshots/issue-56-native-device-export/hosted-ios-unfiltered-parent.png)
+
 ![The iOS Files import picker shows an empty fixture directory with Open disabled](../../screenshots/issue-56-native-device-export/hosted-ios-import-before.png)
 
 [Hosted XCTest artifact](https://github.com/link-foundation/meta-sovereign/actions/runs/47519147422/artifacts/15933642725) · [Archived evidence](data/ios-picker-reopen.tar.gz) · [SHA-256 manifest](data/ios-picker-reopen.tar.sha256.json).

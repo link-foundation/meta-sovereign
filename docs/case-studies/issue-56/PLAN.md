@@ -2437,7 +2437,8 @@ Native profile persistence follow-up:
 - [x] Export selected attachments from one Settings page as a single file and restore them in a separate offline installation. [Export regression and screenshots](archive-device-copy.md#export-selected-files-in-one-transfer)
 - [x] Route native attachment downloads and both export types through the system document picker. [Bridge regression and screenshots](archive-device-copy.md#save-an-exported-attachment-from-the-native-shell)
 - [x] Save through the real Android picker and read back the exact bytes on the hosted emulator. [Hosted log and screenshot](archive-device-copy.md#save-an-exported-attachment-from-the-native-shell)
-- [ ] Save and reopen a transfer on iOS and verify the complete workflow on physical devices.
+- [x] Save through the real iOS picker and read back the exact bytes on the hosted simulator. [Hosted log and picker comparison](archive-device-copy.md#distinguish-saving-from-reopening-on-ios)
+- [ ] Reopen the transfer through iOS Files and verify the complete workflow on physical devices.
 - [ ] Verify automatic, full and partial device placement, including native iPhone cache and downloads.
 
 ### Open the shared app from the GitHub Pages project site (R-AA18)
