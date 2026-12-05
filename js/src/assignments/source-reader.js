@@ -40,7 +40,7 @@ export const createAssignmentSourceReader =
         readAssignmentAttachment({ ...options, preview }),
       validate: async (read) => {
         const capturedAt = new Date().toISOString();
-        if (read?.image) {
+        if (read?.image || read?.pdfPages) {
           return { ...read, requestedUrl: url, capturedAt };
         }
         return (

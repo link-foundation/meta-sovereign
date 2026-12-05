@@ -3,6 +3,7 @@ import {
   assignmentFailure,
   assignmentSourceUrl,
   assignmentText,
+  MAX_ASSIGNMENT_PDF_PAGES,
 } from './validation.js';
 import { MAX_ADDITIONAL_ASSIGNMENT_SOURCES } from './source-links.js';
 import { jpegDimensions } from './source-image-jpeg.js';
@@ -182,26 +183,59 @@ export const assignmentImagePreview = async (value, image) => {
   return value;
 };
 
+const invalidReviews = () =>
+  assignmentFailure('input', 'Invalid reviewed instruction transcriptions.');
+
+const reviewedPdfPages = (value) => {
+  if (
+    !Array.isArray(value) ||
+    !value.length ||
+    value.length > MAX_ASSIGNMENT_PDF_PAGES
+  ) {
+    throw invalidReviews();
+  }
+  let previous = 0;
+  return value.map((entry) => {
+    const { page, text } = entry ?? {};
+    if (
+      !Number.isInteger(page) ||
+      page <= previous ||
+      page > MAX_ASSIGNMENT_PDF_PAGES
+    ) {
+      throw invalidReviews();
+    }
+    previous = page;
+    return { page, text: assignmentText(text, 30000, 'page transcription') };
+  });
+};
+
 export const assignmentTranscriptions = (value = []) => {
   if (
     !Array.isArray(value) ||
     value.length > MAX_ADDITIONAL_ASSIGNMENT_SOURCES + 1
   ) {
-    throw assignmentFailure(
-      'input',
-      'Invalid reviewed instruction transcriptions.'
-    );
+    throw invalidReviews();
   }
   const byUrl = new Map();
   let length = 0;
   for (const entry of value) {
     const url = assignmentSourceUrl(entry?.url);
-    const text = assignmentText(
-      entry?.text,
-      30000,
-      'instruction transcription'
-    );
-    length += text.length;
+    if (entry?.pages !== undefined && entry.text !== undefined) {
+      throw invalidReviews();
+    }
+    const review =
+      entry?.pages === undefined
+        ? {
+            text: assignmentText(
+              entry?.text,
+              30000,
+              'instruction transcription'
+            ),
+          }
+        : { pages: reviewedPdfPages(entry.pages) };
+    length +=
+      review.text?.length ??
+      review.pages.reduce((total, { text }) => total + text.length, 0);
     const fingerprint = entry?.fingerprint;
     if (
       byUrl.has(url) ||
@@ -209,12 +243,9 @@ export const assignmentTranscriptions = (value = []) => {
       typeof fingerprint !== 'string' ||
       !/^[a-f\d]{64}$/u.test(fingerprint)
     ) {
-      throw assignmentFailure(
-        'input',
-        'Invalid reviewed instruction transcriptions.'
-      );
+      throw invalidReviews();
     }
-    byUrl.set(url, { fingerprint, text });
+    byUrl.set(url, { fingerprint, ...review });
   }
   return byUrl;
 };

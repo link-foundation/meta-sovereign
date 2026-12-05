@@ -6,6 +6,7 @@ import { inflateSync } from 'node:zlib';
 import { createAssignmentSourceReader } from '../src/assignments/source-reader.js';
 import {
   assignmentSourceReceipt,
+  checkSavedAssignmentSource,
   inspectAssignmentSource,
   resolveAssignmentSource,
 } from '../src/assignments/source.js';
@@ -13,6 +14,11 @@ import {
   assignmentImageMetadata,
   assignmentImagePreview,
 } from '../src/assignments/source-image.js';
+import { inspectFormAssignmentSource as inspectInWeb } from '../src/web/form-assignment-publisher-api.js';
+import {
+  REVIEWABLE_PDF_SCOPE,
+  REVIEWED_PDF_SCOPE,
+} from '../src/assignments/source-pdf-parts.js';
 import { zipOf } from './helpers/zip-fixture.js';
 import {
   assignmentDocxFixture,
@@ -168,7 +174,10 @@ test('a PDF exposes visible instruction links for explicit selection', async () 
   });
   assert.deepEqual(opened, [requested, requested, target, requested]);
 
-  doc = fixture(assignmentPdfLinkFixture('https://name:secret@example.test/'));
+  const credentials = new URL('https://example.test/');
+  credentials.username = 'fixture-user';
+  credentials.password = 'fixture-password';
+  doc = fixture(assignmentPdfLinkFixture(credentials.href));
   const unsafe = await inspectAssignmentSource(context, input);
   assert.deepEqual(unsafe.documents[0].links, []);
 });
@@ -494,6 +503,107 @@ test('malformed, textless-page and over-budget PDFs refuse without returning par
     });
     assert.equal(events.at(-1), 'session-closed');
   }
+});
+
+test('a PDF with native text around a full scanned page keeps complete review evidence', async () => {
+  const [first, last] = PDF_INSTRUCTION_PAGES;
+  const jpeg = await readAssignmentPhotoFixture();
+  const secondScan = await readAssignmentSecondScanFixture();
+  const pdf = assignmentScanPagesFixture([
+    { text: first },
+    { jpeg },
+    { text: last },
+    { jpeg: secondScan },
+  ]);
+  const { read, events } = fixture(pdf);
+  let reader = read;
+  const context = {
+    signal: new AbortController().signal,
+    readSource: (...args) => reader(...args),
+    recognizeImage: ({ evidence }) => {
+      assert.equal(evidence.fingerprint, inspected[3].fingerprint);
+      return 'Log the final readings.';
+    },
+  };
+  const input = { sourceUrl: requested };
+  const {
+    documents: [document],
+  } = await inspectInWeb(
+    (_, request) => inspectAssignmentSource(context, request),
+    input
+  );
+  assert.equal(document.evidence.scope, REVIEWABLE_PDF_SCOPE);
+  assert.equal(
+    document.evidence.pdfSha256,
+    createHash('sha256').update(pdf).digest('hex')
+  );
+  const inspected = document.pdfPages;
+  assert.deepEqual(
+    inspected.map(({ text, image }) => text ?? image?.type),
+    [first, 'image/png', last, 'image/png']
+  );
+  assert.notEqual(inspected[1].fingerprint, inspected[3].fingerprint);
+  const recognized = await inspectInWeb(
+    (_, request) => inspectAssignmentSource(context, request),
+    {
+      ...input,
+      recognize: inspected[3].fingerprint,
+    }
+  );
+  assert.equal(
+    recognized.documents[0].pdfPages[3].suggestion.text,
+    'Log the final readings.'
+  );
+  assert.equal(recognized.documents[0].pdfPages[1].suggestion, undefined);
+  await assert.rejects(resolveAssignmentSource(context, input), {
+    code: 'assignment-image-review-required',
+  });
+  const reviewed = {
+    url: requested,
+    fingerprint: document.evidence.fingerprint,
+    pages: [
+      { page: 2, text: 'Measure moisture in three zones.' },
+      { page: 4, text: 'Log the final readings.' },
+    ],
+  };
+  for (const pages of [
+    reviewed.pages.slice(0, 1),
+    [{ ...reviewed.pages[0], page: 1 }, reviewed.pages[1]],
+  ]) {
+    await assert.rejects(
+      resolveAssignmentSource(context, {
+        ...input,
+        sourceTranscriptions: [{ ...reviewed, pages }],
+      }),
+      { code: 'assignment-source-changed' }
+    );
+  }
+  const accepted = { ...input, sourceTranscriptions: [reviewed] };
+  const { source, evidence } = await resolveAssignmentSource(context, accepted);
+  assert.equal(source.scope, REVIEWED_PDF_SCOPE);
+  assert.equal(
+    source.text,
+    [first, reviewed.pages[0].text, last, reviewed.pages[1].text].join('\n\n')
+  );
+  assert.equal(evidence.pdfReview.pdfSha256, document.evidence.pdfSha256);
+  await checkSavedAssignmentSource({
+    source,
+    draft: { sourceEvidence: evidence },
+  });
+  await assert.rejects(
+    checkSavedAssignmentSource({
+      source: { ...source, text: first },
+      draft: { sourceEvidence: evidence },
+    }),
+    { code: 'assignment-source-changed' }
+  );
+  reader = fixture(
+    Buffer.concat([pdf, Buffer.from('\n% Updated original file\n')])
+  ).read;
+  await assert.rejects(resolveAssignmentSource(context, accepted), {
+    code: 'assignment-source-changed',
+  });
+  assert.equal(events.at(-1), 'session-closed');
 });
 
 test('a PDF scan exposes a complete bounded preview and retains the original PDF hash', async () => {

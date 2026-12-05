@@ -51,6 +51,9 @@ export const enAssignment = {
     'No text was recognised. Enter the transcription yourself.',
   'assignment.instructions-image-used':
     'Reviewed image transcription for {title}',
+  'assignment.instructions-pdf-page': 'Page {page}',
+  'assignment.instructions-mixed-pdf-used':
+    'Reviewed PDF text and scan transcriptions for {title}',
   'assignment.instructions-scan-preview': 'Scanned PDF preview',
   'assignment.instructions-scan-transcription':
     'Transcribe all instructions shown in the scanned PDF preview',

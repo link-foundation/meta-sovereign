@@ -3,15 +3,15 @@ import { createHash } from 'node:crypto';
 import { getDocument } from 'pdfjs-serverless';
 import { assignmentSectionPatterns } from '../forms/assignment-recognition.js';
 import { MAX_ASSIGNMENT_INSTRUCTION_LINKS } from './source-links.js';
-import { assignmentSourceUrl } from './validation.js';
+import { assignmentSourceUrl, MAX_ASSIGNMENT_PDF_PAGES } from './validation.js';
 import {
+  MAX_SCAN_BYTES,
   MAX_SCAN_DIMENSION,
   MAX_SCAN_PIXELS,
   readScannedPdfPage,
   scannedPdfPreview,
 } from './source-pdf-scan.js';
 
-const MAX_PAGES = 20;
 const MAX_TEXT_LENGTH = 30000;
 const MAX_TEXT_ITEMS = 5000;
 const instructions = new RegExp(assignmentSectionPatterns.instructions, 'iu');
@@ -72,6 +72,23 @@ const readPageLinks = async (page, documentUrl, links) => {
   return true;
 };
 
+const mixedPdfPreview = (pages, pdfSha256, links) => {
+  let totalBytes = 0;
+  const parts = [];
+  for (const { text, scan } of pages) {
+    if (!scan) {
+      parts.push({ text });
+      continue;
+    }
+    const bytes = scannedPdfPreview([scan], scan);
+    if (!bytes || (totalBytes += bytes.length) > MAX_SCAN_BYTES) {
+      return null;
+    }
+    parts.push({ bytes });
+  }
+  return { parts, pdfSha256, instructionLinks: [...links.values()] };
+};
+
 const readDocument = async ({ data, url }) => {
   const pdfSha256 = createHash('sha256').update(data).digest('hex');
   const loading = getDocument({
@@ -88,7 +105,7 @@ const readDocument = async ({ data, url }) => {
   });
   try {
     const doc = await loading.promise;
-    if (!doc.numPages || doc.numPages > MAX_PAGES) {
+    if (!doc.numPages || doc.numPages > MAX_ASSIGNMENT_PDF_PAGES) {
       return null;
     }
     const pages = [];
@@ -102,17 +119,14 @@ const readDocument = async ({ data, url }) => {
     for (let index = 1; index <= doc.numPages; index++) {
       const page = await doc.getPage(index);
       const text = await readPageText(page, budget);
-      if (
-        text === null ||
-        (index > 1 && Boolean(text) !== Boolean(pages.length))
-      ) {
+      if (text === null) {
         return null;
       }
       if (text) {
         if (!(await readPageLinks(page, url, links))) {
           return null;
         }
-        pages.push(text);
+        pages.push({ text });
       } else {
         const scan = await readScannedPdfPage(doc, page);
         if (!scan) {
@@ -127,15 +141,19 @@ const readDocument = async ({ data, url }) => {
           return null;
         }
         scans.push(scan);
+        pages.push({ scan });
       }
       page.cleanup();
+    }
+    if (scans.length && scans.length < pages.length) {
+      return mixedPdfPreview(pages, pdfSha256, links);
     }
     if (scans.length) {
       const bytes = scannedPdfPreview(scans, layout);
       return bytes && { bytes, pdfSha256 };
     }
     return {
-      text: pages.join('\n\n'),
+      text: pages.map(({ text }) => text).join('\n\n'),
       ...(links.size && { instructionLinks: [...links.values()] }),
     };
   } finally {

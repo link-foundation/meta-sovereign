@@ -17,6 +17,16 @@ import {
   providedAssignmentFingerprint,
 } from '../assignments/source.js';
 import { standaloneAssignmentId } from '../assignments/standalone.js';
+import {
+  assignmentPdfFingerprint,
+  assignmentPdfPageFingerprint,
+  assignmentPdfParts,
+  assignmentPdfPreviews,
+  assignmentPdfReview,
+  assignmentPdfReviewFingerprint,
+  REVIEWABLE_PDF_SCOPE,
+  REVIEWED_PDF_SCOPE,
+} from '../assignments/source-pdf-parts.js';
 import { checkAssignmentVacancyEvidence } from '../assignments/vacancy-evidence.js';
 import {
   assignmentInstructionLinks,
@@ -87,6 +97,9 @@ const validLinkedSource = (evidence, url) => {
   if (evidence.scope === REVIEWED_IMAGE_SCOPE) {
     assignmentImageMetadata(evidence.image);
   }
+  if (evidence.scope === REVIEWED_PDF_SCOPE) {
+    assignmentPdfReview(evidence.pdfReview);
+  }
   return true;
 };
 
@@ -112,13 +125,27 @@ const validReviewedImages = async (evidence, sourceTranscriptions) => {
     ...(evidence.additional ?? []).map(({ document }) => document),
   ];
   const reviewed = documents.filter(
-    ({ scope }) => scope === REVIEWED_IMAGE_SCOPE
+    ({ scope }) =>
+      scope === REVIEWED_IMAGE_SCOPE || scope === REVIEWED_PDF_SCOPE
   );
   if (reviews.size !== reviewed.length) {
     return false;
   }
   for (const document of reviewed) {
     const review = reviews.get(document.requestedUrl);
+    if (document.scope === REVIEWED_PDF_SCOPE) {
+      const { fingerprint, reviewFingerprint } = assignmentPdfReview(
+        document.pdfReview
+      );
+      if (
+        !review?.pages ||
+        review.fingerprint !== fingerprint ||
+        (await assignmentPdfReviewFingerprint(review)) !== reviewFingerprint
+      ) {
+        return false;
+      }
+      continue;
+    }
     if (
       !review ||
       review.fingerprint !== (await assignmentImageFingerprint(document))
@@ -267,6 +294,92 @@ const confirmedImageSuggestion = (suggestion, evidence, input) => {
   };
 };
 
+const confirmedPdfPages = async (pdfPages, evidence, candidates, input) => {
+  const parts = assignmentPdfParts(pdfPages, evidence.pdfSha256);
+  if (
+    evidence.fingerprint !==
+    (await assignmentPdfFingerprint(evidence, parts, candidates))
+  ) {
+    throw unconfirmed();
+  }
+  const previews = await assignmentPdfPreviews(pdfPages, parts);
+  return Promise.all(
+    previews.map(async (part, index) => {
+      if (!part.image) {
+        if (
+          pdfPages[index].suggestion !== undefined ||
+          pdfPages[index].fingerprint !== undefined
+        ) {
+          throw unconfirmed();
+        }
+        return part;
+      }
+      const fingerprint = await assignmentPdfPageFingerprint(
+        evidence.fingerprint,
+        index + 1
+      );
+      if (pdfPages[index].fingerprint !== fingerprint) {
+        throw unconfirmed();
+      }
+      const suggestion = confirmedImageSuggestion(
+        pdfPages[index].suggestion,
+        { scope: REVIEWABLE_IMAGE_SCOPE, fingerprint },
+        input
+      );
+      return { ...part, fingerprint, ...(suggestion && { suggestion }) };
+    })
+  );
+};
+
+const confirmedSourceDocument = async (
+  { evidence, from, links, preview, suggestion, pdfPages },
+  expected,
+  prior,
+  input
+) => {
+  const image = evidence?.scope === REVIEWABLE_IMAGE_SCOPE;
+  const mixedPdf = evidence?.scope === REVIEWABLE_PDF_SCOPE;
+  if (
+    from !== expected.from ||
+    !validLinkedBinding(evidence, expected.url) ||
+    (from !== undefined &&
+      !prior.get(from)?.some((link) => link.url === expected.url)) ||
+    prior.has(evidence.url) ||
+    (!mixedPdf && pdfPages !== undefined) ||
+    (!image && preview !== undefined)
+  ) {
+    throw unconfirmed();
+  }
+  const candidates = assignmentInstructionLinks(links);
+  const recognized = confirmedImageSuggestion(suggestion, evidence, input);
+  if (image) {
+    if (
+      candidates.length ||
+      evidence.fingerprint !== (await assignmentImageFingerprint(evidence))
+    ) {
+      throw unconfirmed();
+    }
+    await assignmentImagePreview(preview, evidence.image);
+  } else if (
+    !mixedPdf &&
+    (!validLinkedSource(evidence, expected.url) ||
+      evidence.scope === REVIEWED_IMAGE_SCOPE ||
+      evidence.scope === REVIEWED_PDF_SCOPE)
+  ) {
+    throw unconfirmed();
+  }
+  return {
+    evidence,
+    from,
+    links: candidates,
+    ...(image && { preview }),
+    ...(mixedPdf && {
+      pdfPages: await confirmedPdfPages(pdfPages, evidence, candidates, input),
+    }),
+    ...(recognized && { suggestion: recognized }),
+  };
+};
+
 export const inspectFormAssignmentSource = async (report, input) => {
   const selection = assignmentSourceSelection(
     input.sourceUrl,
@@ -283,50 +396,23 @@ export const inspectFormAssignmentSource = async (report, input) => {
   }
   const prior = new Map();
   const documents = [];
-  for (const [
-    index,
-    { evidence, from, links, preview, suggestion },
-  ] of result.documents.entries()) {
-    const expected = selection[index];
-    const image = evidence?.scope === REVIEWABLE_IMAGE_SCOPE;
-    if (
-      from !== expected.from ||
-      !validLinkedBinding(evidence, expected.url) ||
-      (from !== undefined &&
-        !prior.get(from)?.some((link) => link.url === expected.url)) ||
-      prior.has(evidence.url)
-    ) {
-      throw unconfirmed();
-    }
-    const candidates = assignmentInstructionLinks(links);
-    const recognized = confirmedImageSuggestion(suggestion, evidence, input);
-    if (image) {
-      if (
-        candidates.length ||
-        evidence.fingerprint !== (await assignmentImageFingerprint(evidence))
-      ) {
-        throw unconfirmed();
-      }
-      await assignmentImagePreview(preview, evidence.image);
-    } else if (
-      preview !== undefined ||
-      !validLinkedSource(evidence, expected.url) ||
-      evidence.scope === REVIEWED_IMAGE_SCOPE
-    ) {
-      throw unconfirmed();
-    }
-    prior.set(evidence.url, candidates);
-    documents.push({
-      evidence,
-      from,
-      links: candidates,
-      ...(image && { preview }),
-      ...(recognized && { suggestion: recognized }),
-    });
+  for (const [index, raw] of result.documents.entries()) {
+    const document = await confirmedSourceDocument(
+      raw,
+      selection[index],
+      prior,
+      input
+    );
+    prior.set(document.evidence.url, document.links);
+    documents.push(document);
   }
   if (
     input.recognize !== undefined &&
-    !documents.some(({ suggestion }) => suggestion !== undefined)
+    !documents.some(
+      ({ suggestion, pdfPages }) =>
+        suggestion !== undefined ||
+        pdfPages?.some((part) => part.suggestion !== undefined)
+    )
   ) {
     throw unconfirmed();
   }

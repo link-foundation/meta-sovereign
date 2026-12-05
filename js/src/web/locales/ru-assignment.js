@@ -58,6 +58,9 @@ export const ruAssignment = {
     'Распознать текст не удалось. Перепишите текст вручную.',
   'assignment.instructions-image-used':
     'Проверенная расшифровка изображения {title}',
+  'assignment.instructions-pdf-page': 'Страница {page}',
+  'assignment.instructions-mixed-pdf-used':
+    'Проверенный текст и расшифровки сканов PDF для {title}',
   'assignment.instructions-scan-preview': 'Предпросмотр сканированного PDF',
   'assignment.instructions-scan-transcription':
     'Перепишите все инструкции, показанные в предпросмотре сканированного PDF',

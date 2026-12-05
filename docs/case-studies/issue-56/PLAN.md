@@ -2401,3 +2401,10 @@ Native profile persistence follow-up:
 - [x] Reproduce the unreadable-attachment response for an unrotated, one-bit grayscale scan.
 - [x] Preserve exact scan pixels, attachment hashes and owner review with the existing parser limits. [Reproduction and screenshots](assignment-source.md#review-a-monochrome-pdf-scan).
 - [ ] Verify the remaining scan layouts, authenticated provider workflows and native desktop notification acceptance.
+
+### PDF text and scanned pages in one attachment (QA24)
+
+- [x] Reproduce the unreadable receipt from a PDF containing native text and full-page scans.
+- [x] Preserve page order and require a transcription of each scan. Reject partial reviews and replacements before drafting.
+- [x] Exercise browser review, the CLI and both Lino encodings with a synthetic source. [Reproduction and screenshots](assignment-source.md#review-a-pdf-with-text-and-scanned-pages).
+- [ ] Verify authenticated provider use and remaining QA24 acceptance.

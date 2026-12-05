@@ -108,9 +108,28 @@ export const readAssignmentAttachment = async ({
         bytes,
         type,
         pdfSha256,
+        parts,
         docxSha256,
         instructionLinks,
       } = await parseAttachment(file, signal, url);
+      if (parts) {
+        const pdfPages = [];
+        for (const part of parts) {
+          if (part.bytes) {
+            pdfPages.push({
+              image: {
+                ...(await inspectAssignmentImage(part.bytes, 'image/png')),
+                pdfSha256,
+              },
+              ...(preview && { preview: part.bytes.toBase64() }),
+            });
+          } else {
+            pdfPages.push({ text: part.text });
+          }
+        }
+        trace('attachment-parsing-finished');
+        return { url, pdfSha256, pdfPages, instructionLinks };
+      }
       if (pdfSha256 || docxSha256) {
         const image = {
           ...(await inspectAssignmentImage(bytes, type)),

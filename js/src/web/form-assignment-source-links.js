@@ -174,6 +174,46 @@ const ImageTranscription = ({
   ]);
 };
 
+const MixedPdfReview = ({ document, transcriptions, ...controls }) => {
+  const t = useT();
+  return el(
+    'ol',
+    {
+      className: 'col',
+      role: 'list',
+      style: { listStyle: 'none', paddingInlineStart: 0 },
+      'data-assignment-pdf-review': '',
+    },
+    document.pdfPages.map(
+      ({ image, fingerprint, preview, suggestion, text }, index) => {
+        const page = t('assignment.instructions-pdf-page', { page: index + 1 });
+        return el('li', { key: index, style: { minWidth: 0 } }, [
+          el('h4', { key: 'page' }, page),
+          image
+            ? el(ImageTranscription, {
+                ...controls,
+                key: 'review',
+                document: {
+                  evidence: { image, fingerprint },
+                  preview,
+                  suggestion,
+                },
+                text: transcriptions[fingerprint] ?? '',
+              })
+            : el(
+                'p',
+                {
+                  key: 'text',
+                  style: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' },
+                },
+                text
+              ),
+        ]);
+      }
+    )
+  );
+};
+
 const SourceLinkList = ({ documents, selection, inspect, disabled }) => {
   const t = useT();
   const opened = new Set(
@@ -300,18 +340,26 @@ export const AssignmentSourceLinks = ({
         })
       : null,
     ...(documents ?? [])
-      .filter(({ evidence }) => evidence.scope === REVIEWABLE_IMAGE_SCOPE)
-      .map((document) =>
-        el(ImageTranscription, {
+      .filter(
+        ({ evidence, pdfPages }) =>
+          evidence.scope === REVIEWABLE_IMAGE_SCOPE || pdfPages
+      )
+      .map((document) => {
+        const controls = {
           key: document.evidence.fingerprint,
           document,
-          text: transcriptions[document.evidence.fingerprint] ?? '',
           review,
           disabled,
           recognizing,
           recognize: (fingerprint, language) =>
             inspect(selection, fingerprint, language),
-        })
-      ),
+        };
+        return document.pdfPages
+          ? el(MixedPdfReview, { ...controls, transcriptions })
+          : el(ImageTranscription, {
+              ...controls,
+              text: transcriptions[document.evidence.fingerprint] ?? '',
+            });
+      }),
   ]);
 };

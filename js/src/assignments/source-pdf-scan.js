@@ -3,7 +3,7 @@ import { AnnotationMode, ImageKind, OPS } from 'pdfjs-serverless';
 
 export const MAX_SCAN_PIXELS = 1_000_000;
 export const MAX_SCAN_DIMENSION = 4096;
-const MAX_SCAN_BYTES = 512 * 1024;
+export const MAX_SCAN_BYTES = 512 * 1024;
 const PNG_OVERHEAD = 8 + 3 * 12 + 13;
 const SCAN_OPERATIONS = [
   OPS.save,

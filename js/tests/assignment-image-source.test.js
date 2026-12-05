@@ -466,7 +466,7 @@ test('inspect and review the exact image before drafting or restoring assignment
   assert.ok(!env.state.calls.includes('create'));
 });
 
-const verifyTranscriptionProtocols = (format, imageCapture) =>
+const verifyTranscriptionProtocols = (format, imageCapture, nativeText) =>
   test(
     `reviewed ${format} transcription works through both Lino encodings and a private CLI file`,
     { timeout: 15000 },
@@ -497,6 +497,11 @@ const verifyTranscriptionProtocols = (format, imageCapture) =>
       });
       t.after(() => server.close());
       const base = `http://127.0.0.1:${server.port}`;
+      const readDraftEvidence = ({ sourceEvidence }) =>
+        nativeText ? sourceEvidence.pdfReview : sourceEvidence.image;
+      const expectedCapture = nativeText
+        ? { pdfSha256: imageCapture.pdfSha256 }
+        : imageCapture.image;
       let reviews;
       for (const media of [LINO_TEXT, LINO_BINARY]) {
         const report = async (path, body) =>
@@ -539,14 +544,17 @@ const verifyTranscriptionProtocols = (format, imageCapture) =>
           {
             url: sourceUrl,
             fingerprint: inspected.documents[0].evidence.fingerprint,
-            text,
+            ...(nativeText ? { pages: [{ page: 2, text }] } : { text }),
           },
         ];
         const { draft } = await api.draftFormAssignment({
           ...input,
           sourceTranscriptions: reviews,
         });
-        assert.deepEqual(draft.sourceEvidence.image, imageCapture.image);
+        assert.partialDeepStrictEqual(
+          readDraftEvidence(draft),
+          expectedCapture
+        );
         assert.deepEqual((await api.restoreFormAssignment(input)).draft, draft);
         await assert.rejects(
           api.draftFormAssignment({
@@ -573,14 +581,16 @@ const verifyTranscriptionProtocols = (format, imageCapture) =>
         await cli(args, (line) => receipts.push(JSON.parse(line))),
         0
       );
-      assert.deepEqual(
-        receipts[0].draft.sourceEvidence.image,
-        imageCapture.image
+      assert.partialDeepStrictEqual(
+        readDraftEvidence(receipts[0].draft),
+        expectedCapture
       );
       assert.equal(env.state.modelCalls.length, 3);
       assert.ok(
         env.state.modelCalls.every(
-          ({ prompt }) => JSON.parse(prompt).assignment === text
+          ({ prompt }) =>
+            JSON.parse(prompt).assignment ===
+            [nativeText, text].filter(Boolean).join('\n\n')
         )
       );
       assert.ok(!env.state.calls.includes('create'));
@@ -618,6 +628,26 @@ verifyTranscriptionProtocols('PDF scan', {
       .digest('hex'),
   },
 });
+
+const nativeText = 'Use the attached scan as supporting evidence.';
+const pdfSha256 = 'f'.repeat(64);
+verifyTranscriptionProtocols(
+  'mixed PDF',
+  {
+    url: 'https://instructions.example.test/instructions.pdf',
+    image: undefined,
+    preview: undefined,
+    pdfSha256,
+    pdfPages: [
+      { text: nativeText },
+      {
+        image: { ...capture.image, pdfSha256 },
+        preview: png.toString('base64'),
+      },
+    ],
+  },
+  nativeText
+);
 
 verifyTranscriptionProtocols('Word picture', {
   ...capture,

@@ -1,4 +1,5 @@
 import { formFailure, formUrl } from '../forms/options.js';
+export const MAX_ASSIGNMENT_PDF_PAGES = 20;
 export const assignmentFailure = (code, message) =>
   formFailure(`assignment-${code}`, message);
 export const assignmentText = (value, maximum, label, empty = false) => {

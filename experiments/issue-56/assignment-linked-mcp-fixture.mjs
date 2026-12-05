@@ -19,11 +19,15 @@ import {
   defaultWordPictureSection,
 } from './assignment-docx-fixture.mjs';
 import {
+  assignmentImageText,
+  assignmentSecondScanText,
   readAssignmentImageFixture,
   readAssignmentPhotoFixture,
+  readAssignmentSecondScanFixture,
 } from './assignment-image-fixture.mjs';
 import {
   assignmentScanFixture,
+  assignmentScanPagesFixture,
   readAssignmentMultiPageScanFixture,
 } from './assignment-pdf-fixture.mjs';
 import { captureAssignmentMonochrome } from './assignment-monochrome-fixture.mjs';
@@ -41,7 +45,10 @@ const scanPages = process.env.FORMS_ASSIGNMENT_SCAN_PAGES_ONLY === '1';
 const monochrome = process.env.FORMS_ASSIGNMENT_MONOCHROME_ONLY === '1';
 const softMask = process.env.FORMS_ASSIGNMENT_SOFT_MASK_ONLY === '1';
 const rotatedScan = process.env.FORMS_ASSIGNMENT_ROTATED_SCAN_ONLY === '1';
-const scanFixture = scanPages || monochrome || softMask || rotatedScan;
+const mixedPdf = process.env.FORMS_ASSIGNMENT_MIXED_PDF_ONLY === '1';
+const mixedPdfText = 'Use the inventory figures from both scanned pages.';
+const scanFixture =
+  scanPages || monochrome || softMask || rotatedScan || mixedPdf;
 const chatFormUrl = new URL('/assignment-chat-link', fixture.url).href;
 const vacancyReads = [];
 const owned = [];
@@ -50,6 +57,16 @@ let browser;
 let server;
 let nativeCapture;
 try {
+  if (mixedPdf) {
+    fixture.setAssignmentImage(
+      assignmentScanPagesFixture([
+        { jpeg: await readAssignmentPhotoFixture() },
+        { text: mixedPdfText },
+        { jpeg: await readAssignmentSecondScanFixture() },
+      ]),
+      '/scan-instructions.pdf'
+    );
+  }
   if (scanPages) {
     fixture.setAssignmentImage(
       await readAssignmentMultiPageScanFixture(),
@@ -216,6 +233,15 @@ try {
       forms: owned,
       sources: sources.map(({ closed }) => closed),
       modelCalls: publication.state.modelCalls.length,
+      ...(mixedPdf && {
+        modelReceivedOrderedPages: publication.state.modelCalls.some(
+          ({ prompt }) =>
+            JSON.parse(prompt).linkedInstructions?.text ===
+            [assignmentImageText, mixedPdfText, assignmentSecondScanText].join(
+              '\n\n'
+            )
+        ),
+      }),
       ...(chat && { vacancyReads }),
       ...(graph && {
         sourceRequests: fixture.requests

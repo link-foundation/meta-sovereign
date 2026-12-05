@@ -115,7 +115,15 @@ export const assignmentScanPagesFixture = (pages) => {
   for (const page of pages) {
     const pageRef = 3 + objects.length;
     pageRefs.push(`${pageRef} 0 R`);
-    objects.push(...scanObjects({ ...page, pageRef }));
+    if (typeof page.text === 'string') {
+      const escaped = page.text.replace(/[()\\]/gu, '\\$&');
+      objects.push(
+        `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents ${pageRef + 1} 0 R >>`,
+        stream('', `BT /F1 12 Tf 40 780 Td (${escaped}) Tj ET\n`)
+      );
+    } else {
+      objects.push(...scanObjects({ ...page, pageRef }));
+    }
   }
   return pdfDocument([
     '<< /Type /Catalog /Pages 2 0 R >>',

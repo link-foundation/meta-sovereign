@@ -522,3 +522,42 @@ link selection within QA24.
 
 [Private draft with both sources](../../screenshots/issue-56-assignment-pdf-links/draft.png) ·
 [Regression and Playwright evidence](data/assignment-pdf-links.tar.gz).
+
+## Review a PDF with text and scanned pages
+
+Open the linked scan in the mixed-PDF fixture and choose **Inspect instruction
+links**. The reader at `a1d3b0f7` refuses the document with
+`assignment-source-unreadable` when it encounters selectable text among the
+scanned pages.
+
+Forms shows each native text page and scanned preview in page order. Drafting
+stays disabled until the owner transcribes every scanned page. The draft combines
+native text and the approved transcriptions in order. It retains the resolved
+URL and binds its source evidence to the exact PDF bytes. Missing, mismatched and
+stale page transcriptions are refused before model use. Recognition can be
+requested for one scanned page at a time.
+
+```sh
+node --test --test-name-pattern='complete review evidence' js/tests/assignment-pdf.test.js
+node --test --test-name-pattern='reviewed mixed PDF' js/tests/assignment-image-source.test.js
+FORMS_ASSIGNMENT_MIXED_PDF_ONLY=1 E2E_EXECUTABLE_PATH=/usr/bin/google-chrome node experiments/issue-56/assignment-linked-mcp-fixture.mjs
+```
+
+Open the isolated fixture URL in Playwright and run
+`experiments/issue-56/assignment-mixed-pdf-mcp.mjs`. For the before state, start
+the fixture with `node --import ./experiments/issue-56/assignment-mixed-pdf-parent.mjs`
+and add `before=1` to the URL. The Chromium comparison checks both previews,
+native page order, the partial-review hold, the final draft source and phone
+layout. It uses a fixture model and records zero GitHub writes and form
+submissions. The model fixture receives the native text and the two approved
+transcriptions in page order. Node, Deno and Bun each pass 46 focused checks,
+including the CLI and both Lino encodings. QA24 still requires authenticated
+use and native notification evidence.
+
+![Forms refuses the mixed PDF before review is available](../../screenshots/issue-56-assignment-mixed-pdf/before.png)
+
+![Forms shows selectable text between the separate scan reviews](../../screenshots/issue-56-assignment-mixed-pdf/review.png)
+
+[Private draft with the reviewed PDF source](../../screenshots/issue-56-assignment-mixed-pdf/draft.png) ·
+[Regression and Playwright evidence](data/assignment-mixed-pdf.tar.gz) ·
+[Evidence hashes](data/assignment-mixed-pdf.tar.sha256.json).

@@ -19,6 +19,16 @@ import {
   REVIEWABLE_IMAGE_SCOPE,
   REVIEWED_IMAGE_SCOPE,
 } from './source-image.js';
+import {
+  assignmentPdfFingerprint,
+  assignmentPdfPageFingerprint,
+  assignmentPdfParts,
+  assignmentPdfPreviews,
+  assignmentPdfReview,
+  assignmentPdfReviewFingerprint,
+  REVIEWABLE_PDF_SCOPE,
+  REVIEWED_PDF_SCOPE,
+} from './source-pdf-parts.js';
 export const PROVIDED_ASSIGNMENT_SCOPE = 'owner-provided-text';
 export const PDF_ASSIGNMENT_SCOPE = 'pdf-text-layer';
 export const DOCX_ASSIGNMENT_SCOPE = 'docx-body-text';
@@ -28,6 +38,7 @@ export const isLinkedAssignmentScope = (scope) =>
   scope === PDF_ASSIGNMENT_SCOPE ||
   scope === DOCX_ASSIGNMENT_SCOPE ||
   scope === TEXT_ATTACHMENT_SCOPE ||
+  scope === REVIEWED_PDF_SCOPE ||
   scope === REVIEWED_IMAGE_SCOPE;
 const validCapture = (value) =>
   typeof value === 'string' &&
@@ -78,6 +89,9 @@ export const assignmentSourceReceipt = async (value, requestedUrl) => {
     ...(value.scope === REVIEWED_IMAGE_SCOPE && {
       image: assignmentImageMetadata(value.image),
     }),
+    ...(value.scope === REVIEWED_PDF_SCOPE && {
+      pdfReview: assignmentPdfReview(value.pdfReview),
+    }),
   };
   const { text: _text, complete: _complete, ...evidence } = source;
   const content = [source.url, source.title, source.text];
@@ -86,6 +100,9 @@ export const assignmentSourceReceipt = async (value, requestedUrl) => {
   }
   if (source.image) {
     content.push(source.image);
+  }
+  if (source.pdfReview) {
+    content.push(source.pdfReview);
   }
   if (value.instructionLinks !== undefined) {
     source.instructionLinks = assignmentInstructionLinks(
@@ -162,6 +179,9 @@ const resolveImage = async (value, url, transcriptions, preview) => {
   if (review.fingerprint !== fingerprint) {
     throw changedImage();
   }
+  if (review.pages) {
+    throw changedImage();
+  }
   transcriptions.delete(url);
   return assignmentSourceReceipt(
     {
@@ -174,12 +194,92 @@ const resolveImage = async (value, url, transcriptions, preview) => {
   );
 };
 
+const resolveMixedPdf = async (value, url, transcriptions, preview) => {
+  if (value.requestedUrl !== url || !validCapture(value.capturedAt)) {
+    throw changedImage();
+  }
+  const { pdfSha256, pdfPages } = value;
+  const source = {
+    requestedUrl: url,
+    url: assignmentSourceUrl(value.url),
+    title: '',
+    capturedAt: value.capturedAt,
+    instructionLinks: assignmentInstructionLinks(value.instructionLinks ?? []),
+  };
+  const parts = assignmentPdfParts(pdfPages, pdfSha256);
+  const fingerprint = await assignmentPdfFingerprint(
+    { ...source, pdfSha256 },
+    parts,
+    source.instructionLinks
+  );
+  if (preview) {
+    const { instructionLinks: _instructionLinks, ...binding } = source;
+    return {
+      source: {
+        ...source,
+        text: parts
+          .map(({ text }) => text)
+          .filter(Boolean)
+          .join('\n\n'),
+      },
+      evidence: {
+        ...binding,
+        fingerprint,
+        pdfSha256,
+        scope: REVIEWABLE_PDF_SCOPE,
+      },
+      pdfPages: await assignmentPdfPreviews(pdfPages, parts),
+    };
+  }
+  const review = transcriptions.get(url);
+  if (!review) {
+    throw assignmentFailure(
+      'image-review-required',
+      'Review the transcriptions of all scanned PDF pages before drafting.'
+    );
+  }
+  const scanned = parts.flatMap(({ image }, index) =>
+    image ? [index + 1] : []
+  );
+  if (
+    review.fingerprint !== fingerprint ||
+    scanned.length !== review.pages?.length ||
+    scanned.some((page, index) => page !== review.pages[index].page)
+  ) {
+    throw changedImage();
+  }
+  const textByPage = new Map(
+    review.pages.map(({ page, text }) => [page, text])
+  );
+  const text = parts
+    .map((part, index) => part.text ?? textByPage.get(index + 1))
+    .join('\n\n');
+  transcriptions.delete(url);
+  return assignmentSourceReceipt(
+    {
+      ...source,
+      text,
+      pdfReview: {
+        pdfSha256,
+        fingerprint,
+        reviewFingerprint: await assignmentPdfReviewFingerprint(review),
+      },
+      complete: true,
+      scope: REVIEWED_PDF_SCOPE,
+    },
+    url
+  );
+};
+
 const readAssignmentDocument =
   ({ readSource, signal }, { discover, preview, transcriptions }) =>
   async (url) => {
     signal.throwIfAborted();
     const read = await readSource(url, { signal, discover, preview });
     signal.throwIfAborted();
+    if (read?.pdfPages) {
+      return resolveMixedPdf(read, url, transcriptions, preview);
+    }
     if (read?.image) {
       return resolveImage(read, url, transcriptions, preview);
     }
@@ -188,6 +288,29 @@ const readAssignmentDocument =
     }
     return assignmentSourceReceipt(read, url);
   };
+
+const findRecognitionImage = async (documents, fingerprint) => {
+  for (const { evidence, pdfPages, preview } of documents) {
+    if (
+      evidence.scope === REVIEWABLE_IMAGE_SCOPE &&
+      evidence.fingerprint === fingerprint
+    ) {
+      return { evidence, preview };
+    }
+    for (const [index, part] of (pdfPages ?? []).entries()) {
+      if (
+        part.image &&
+        fingerprint ===
+          (await assignmentPdfPageFingerprint(evidence.fingerprint, index + 1))
+      ) {
+        return {
+          evidence: { image: part.image, fingerprint },
+          preview: part.preview,
+        };
+      }
+    }
+  }
+};
 
 export const inspectAssignmentSource = async (context, input) => {
   const { recognize, recognitionLanguage } = input;
@@ -217,11 +340,7 @@ export const inspectAssignmentSource = async (context, input) => {
   );
   let suggestion;
   if (recognize !== undefined) {
-    const image = documents.find(
-      ({ evidence }) =>
-        evidence.scope === REVIEWABLE_IMAGE_SCOPE &&
-        evidence.fingerprint === recognize
-    );
+    const image = await findRecognitionImage(documents, recognize);
     if (!image) {
       throw changedImage();
     }
@@ -244,13 +363,33 @@ export const inspectAssignmentSource = async (context, input) => {
   return {
     ok: true,
     state: 'source-inspected',
-    documents: documents.map(({ from, source, evidence, preview }) => ({
-      ...(from === undefined ? {} : { from }),
-      evidence,
-      links: source.instructionLinks ?? [],
-      ...(preview !== undefined && { preview }),
-      ...(suggestion && evidence.fingerprint === recognize && { suggestion }),
-    })),
+    documents: await Promise.all(
+      documents.map(async ({ from, source, evidence, preview, pdfPages }) => ({
+        ...(from === undefined ? {} : { from }),
+        evidence,
+        links: source.instructionLinks ?? [],
+        ...(preview !== undefined && { preview }),
+        ...(pdfPages && {
+          pdfPages: await Promise.all(
+            pdfPages.map(async (part, index) => {
+              if (!part.image) {
+                return part;
+              }
+              const fingerprint = await assignmentPdfPageFingerprint(
+                evidence.fingerprint,
+                index + 1
+              );
+              return {
+                ...part,
+                fingerprint,
+                ...(suggestion?.fingerprint === fingerprint && { suggestion }),
+              };
+            })
+          ),
+        }),
+        ...(suggestion && evidence.fingerprint === recognize && { suggestion }),
+      }))
+    ),
   };
 };
 
@@ -386,6 +525,7 @@ export const checkSavedAssignmentSource = async (record) => {
     !saved ||
     savedEvidenceFields.some((field) => evidence[field] !== saved[field]) ||
     JSON.stringify(evidence.image) !== JSON.stringify(saved.image) ||
+    JSON.stringify(evidence.pdfReview) !== JSON.stringify(saved.pdfReview) ||
     JSON.stringify(evidence.additional) !== JSON.stringify(saved.additional)
   ) {
     throw assignmentFailure(

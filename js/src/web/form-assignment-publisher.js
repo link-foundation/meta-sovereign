@@ -7,6 +7,7 @@ import {
   PROVIDED_ASSIGNMENT_SCOPE,
 } from '../assignments/source.js';
 import { REVIEWABLE_IMAGE_SCOPE } from '../assignments/source-image.js';
+import { REVIEWED_PDF_SCOPE } from '../assignments/source-pdf-parts.js';
 import { assignmentDraftRefusalKey } from './form-assignment-publisher-api.js';
 import {
   assignmentImageLabels,
@@ -16,7 +17,27 @@ const el = React.createElement;
 const sourceLabels = {
   [DOCX_ASSIGNMENT_SCOPE]: 'assignment.instructions-docx-used',
   [PDF_ASSIGNMENT_SCOPE]: 'assignment.instructions-pdf-used',
+  [REVIEWED_PDF_SCOPE]: 'assignment.instructions-mixed-pdf-used',
 };
+
+const sourceTranscription = ({ evidence, pdfPages }, transcriptions) => {
+  const { requestedUrl: url, fingerprint } = evidence;
+  if (pdfPages) {
+    const pages = pdfPages.flatMap((part, index) =>
+      part.image
+        ? [{ page: index + 1, text: transcriptions[part.fingerprint] ?? '' }]
+        : []
+    );
+    return { url, fingerprint, pages };
+  }
+  return { url, fingerprint, text: transcriptions[fingerprint] ?? '' };
+};
+
+const sourceReviewParts = (documents) =>
+  documents.flatMap(({ evidence, suggestion, pdfPages }) => [
+    { fingerprint: evidence.fingerprint, suggestion },
+    ...(pdfPages ?? []).filter(({ image }) => image),
+  ]);
 
 const SourceEvidence = ({ evidence }) => {
   const t = useT();
@@ -436,13 +457,14 @@ export const FormAssignmentPublisher = ({
     setTranscriptions({});
   };
   const reviewedImages = (sourceDocuments ?? [])
-    .filter(({ evidence }) => evidence.scope === REVIEWABLE_IMAGE_SCOPE)
-    .map(({ evidence: { requestedUrl: url, fingerprint } }) => ({
-      url,
-      fingerprint,
-      text: transcriptions[fingerprint] ?? '',
-    }));
-  const needsTranscription = reviewedImages.some(({ text }) => !text.trim());
+    .filter(
+      ({ evidence, pdfPages }) =>
+        evidence.scope === REVIEWABLE_IMAGE_SCOPE || pdfPages
+    )
+    .map((document) => sourceTranscription(document, transcriptions));
+  const needsTranscription = reviewedImages.some(({ text, pages }) =>
+    pages ? pages.some((part) => !part.text.trim()) : !text.trim()
+  );
   useEffect(() => {
     setDraft(null);
     setAttempted(false);
@@ -486,10 +508,11 @@ export const FormAssignmentPublisher = ({
         throw failure;
       }
       const { documents } = response;
+      const oldDocuments = sourceDocuments ?? [];
       const previous = new Map(
-        (sourceDocuments ?? []).map((document) => [
-          document.evidence.fingerprint,
-          document.suggestion,
+        sourceReviewParts(oldDocuments).map(({ fingerprint, suggestion }) => [
+          fingerprint,
+          suggestion,
         ])
       );
       setSourceDocuments(
@@ -497,18 +520,24 @@ export const FormAssignmentPublisher = ({
           ...document,
           suggestion:
             document.suggestion ?? previous.get(document.evidence.fingerprint),
+          ...(document.pdfPages && {
+            pdfPages: document.pdfPages.map((part) =>
+              part.image
+                ? {
+                    ...part,
+                    suggestion:
+                      part.suggestion ?? previous.get(part.fingerprint),
+                  }
+                : part
+            ),
+          }),
         }))
       );
       setTranscriptions((value) =>
         Object.fromEntries(
-          documents
-            .filter(({ evidence }) =>
-              Object.hasOwn(value, evidence.fingerprint)
-            )
-            .map(({ evidence }) => [
-              evidence.fingerprint,
-              value[evidence.fingerprint],
-            ])
+          sourceReviewParts(documents)
+            .filter(({ fingerprint }) => Object.hasOwn(value, fingerprint))
+            .map(({ fingerprint }) => [fingerprint, value[fingerprint]])
         )
       );
       if (selection !== selectedSources) {
@@ -516,7 +545,7 @@ export const FormAssignmentPublisher = ({
       }
       if (
         selection !== selectedSources ||
-        documents.length !== previous.size ||
+        documents.length !== oldDocuments.length ||
         documents.some(({ evidence }) => !previous.has(evidence.fingerprint))
       ) {
         setDraft(null);
