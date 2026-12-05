@@ -2,6 +2,22 @@
 
 Related work: <https://github.com/link-foundation/meta-sovereign/pull/57>.
 
+## Rust Links Notation refresh
+
+The native Rust server now uses Links Notation 0.32.0, matching the
+JavaScript parser release. Cargo changed only the parser lock entry. The
+downloaded crate matches the checksum from crates.io. The lockfile already
+uses the latest stable versions of its two transitive crates, nom 8.0.0 and
+memchr 2.8.3.
+
+The [focused wire tests](../../../rust/crates/meta-sovereign-server/tests/lino_wire.rs)
+pass both the JavaScript interoperability vectors and malformed input
+boundaries. The isolated local run used the installed Rust 1.99.0 with
+`--ignore-rust-version`, one build job, and debug information disabled.
+GitHub Actions exercises the workspace's pinned Rust 1.99.1 toolchain.
+
+[Registry metadata and test log](data/rust-registry-wire.tar.gz).
+
 ## December Capacitor refresh
 
 The optional iOS, Android, CLI and core packages move together to Capacitor

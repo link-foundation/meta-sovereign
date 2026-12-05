@@ -4,9 +4,9 @@ version = 4
 
 [[package]]
 name = "links-notation"
-version = "0.31.3"
+version = "0.32.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b7c9656daddfe14ca33be9874693dfd69cae73d2c35adb93cdfdaa911c59ddc1"
+checksum = "467a23bb32e78fc97e51d2bd151435c5ae608d29209092d191b0ef7fd062f723"
 dependencies = [
  "nom",
 ]
