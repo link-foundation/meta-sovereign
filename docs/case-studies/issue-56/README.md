@@ -328,6 +328,7 @@
 
 - [Causal-storage publication compatibility](ci-causal-compatibility.md): eight exact hosted failures, strict trusted-record normalization, public/raw deletion assertions and focused parent/final evidence; the separate Windows Bun startup failure remains active.
 
+- [Connect to the server with browser peer sync off](browser-peer-sync-preference.md) documents the browser setting and verification of session closure, server reads, reload and retained records.
 - [Bounded initial and reconnect reconciliation](sync-reconciliation.md): addressed sessions, incremental causal records/deletions, durable acknowledgements, shared-hub discovery and actual file/IndexedDB/native catch-up evidence; hosted compatibility failures remain active.
 
 - [WebRTC queued sends and departure readiness](ci-rtc-open.md): exact hosted failure, two failing-before lifecycle regressions, app-free native diagnostic reproduction, upstream report and actual peer-disposal readiness with passing focused/native evidence.

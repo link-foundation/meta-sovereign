@@ -82,7 +82,7 @@ export const createPeer = (
     transports.add(handler);
     return () => transports.delete(handler);
   };
-  store.subscribe((event) => {
+  const unsubscribeStore = store.subscribe((event) => {
     if (receiver.suppresses(event)) {
       return;
     }
@@ -98,6 +98,7 @@ export const createPeer = (
   });
   return {
     node,
+    stopObserving: () => unsubscribeStore?.(),
     onLocal(handler) {
       subs.add(handler);
       return () => subs.delete(handler);

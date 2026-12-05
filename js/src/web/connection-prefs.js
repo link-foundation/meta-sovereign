@@ -9,6 +9,7 @@ export const CONNECTED_KEY = 'metaSovereignConnectedBefore';
 export const TELEGRAM_CONNECTED_KEY = 'metaSovereignTelegramConnectedBefore';
 const CHANGED = 'ms-connection-preferences';
 const BINARY_HTTP_KEY = 'metaSovereignBinaryLinoHttp';
+const PEER_SYNC_DISABLED_KEY = 'metaSovereignBrowserPeerSyncDisabled';
 let temporaryBinaryHttp;
 const read = (key) => {
   try {
@@ -58,6 +59,59 @@ export const useBrowserOnlyOffer = () => [
   useFlag(BROWSER_ONLY_KEY),
   (value) => write(BROWSER_ONLY_KEY, value),
 ];
+
+const browserPeerSyncEnabled = () => !read(PEER_SYNC_DISABLED_KEY);
+
+export const setBrowserPeerSyncEnabled = (enabled) => {
+  try {
+    const storage = getLocalStorage();
+    if (!storage) {
+      return false;
+    }
+    storage.setItem(PEER_SYNC_DISABLED_KEY, String(!enabled));
+  } catch {
+    return false;
+  }
+  globalThis.dispatchEvent?.(new globalThis.Event(CHANGED));
+  return true;
+};
+
+export const useBrowserPeerSync = () => [
+  useSyncExternalStore(subscribe, browserPeerSyncEnabled, () => true),
+  setBrowserPeerSyncEnabled,
+];
+
+export const watchBrowserPeerSync = (open, signal) => {
+  let enabled = false;
+  let sync;
+  const update = () => {
+    const next = browserPeerSyncEnabled();
+    if (enabled === next) {
+      return;
+    }
+    enabled = next;
+    if (enabled) {
+      sync = open();
+    } else {
+      sync?.close();
+      sync = null;
+    }
+  };
+  const unsubscribe = subscribe(update);
+  const close = () => {
+    unsubscribe();
+    signal.removeEventListener('abort', close);
+    sync?.close();
+    sync = null;
+  };
+  if (signal.aborted) {
+    close();
+  } else {
+    signal.addEventListener('abort', close, { once: true });
+    update();
+  }
+  return { close };
+};
 
 const binaryHttp = () => temporaryBinaryHttp ?? read(BINARY_HTTP_KEY);
 export const httpLinoType = () => (binaryHttp() ? LINO_BINARY : LINO_TEXT);

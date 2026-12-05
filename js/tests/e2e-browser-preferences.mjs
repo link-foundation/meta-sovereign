@@ -104,7 +104,47 @@ const verifyLinoPreference = async ({ page, base }) => {
 
 const { page, base, until, finish } = await openChatApp('browser-preferences', {
   store: createMemoryStore(),
+  serverOptions: { enableSync: true },
 });
+
+const verifyBrowserPeerSync = async () => {
+  const sockets = [];
+  const recordSocket = (socket) => {
+    if (new URL(socket.url()).pathname === '/rtc') {
+      sockets.push(socket);
+    }
+  };
+  page.on('websocket', recordSocket);
+  try {
+    await openSettings(page, base);
+    const sync = page.locator('[data-action="browser-peer-sync"]');
+    await sync.waitFor({ timeout: 5000 });
+    await until(() => sockets.length === 1, 'initial browser peer signaling');
+    assert(await sync.isChecked(), 'existing sync remains enabled by default');
+    await sync.uncheck();
+    await until(() => sockets[0].isClosed(), 'browser peer signaling closed');
+
+    const serverRead = policyResponse(page, 'GET');
+    await page.reload();
+    await assertRepresentation(await serverRead, LINO_TEXT);
+    assert(
+      !(await sync.isChecked()),
+      'browser peer sync stays off after reload'
+    );
+    assert(sockets.length === 1, 'server reads open no signaling connection');
+
+    await sync.check();
+    await until(
+      () => sockets.length === 2,
+      'browser peer signaling re-enabled'
+    );
+    console.log(
+      '[browser-peer-sync] closed, persisted, read server and reopened'
+    );
+  } finally {
+    page.off('websocket', recordSocket);
+  }
+};
 
 const verifyBrowserPolicies = async () => {
   await openSettings(page, base);
@@ -231,7 +271,12 @@ await finish(async () => {
     },
     { origin: base, probe: DISCOVERY_PATH }
   );
+  if (process.env.BROWSER_PEER_SYNC_ONLY === '1') {
+    await verifyBrowserPeerSync();
+    return;
+  }
   if (process.env.LINO_HTTP_ONLY !== '1') {
+    await verifyBrowserPeerSync();
     await verifyBrowserPolicies();
   }
   await verifyLinoPreference({ page, base });

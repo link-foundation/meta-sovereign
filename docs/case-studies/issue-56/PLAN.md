@@ -2420,3 +2420,9 @@ Native profile persistence follow-up:
 - [x] Preserve page order and require a transcription of each scan. Reject partial reviews and replacements before drafting.
 - [x] Exercise browser review, the CLI and both Lino encodings with a synthetic source. [Reproduction and screenshots](assignment-source.md#review-a-pdf-with-text-and-scanned-pages).
 - [ ] Verify authenticated provider use and remaining QA24 acceptance.
+
+### Connect without browser peer replication (R-AA20 and R-AA21)
+
+- [x] Add an origin-local preference that stops browser WebRTC replication while retaining server access.
+- [x] Verify session closure, preference persistence, retained records and fresh sessions when re-enabled. [Browser regression and screenshots](browser-peer-sync-preference.md)
+- [ ] Verify bidirectional native client and server placement, including partial cache and download transfer to a physical iPhone.

@@ -5,7 +5,7 @@
 // preferences — the appearance (issue #31 / PR #34: theme mode and skin)
 // — and points users to the dedicated connection surface.
 
-import React from 'react';
+import React, { useState } from 'react';
 import { refreshNotificationPreference } from './desktop-attention.js';
 import { useT } from './i18n.js';
 import { workspaceName } from './cloud-workspace.js';
@@ -25,7 +25,7 @@ import { FoldersSettings } from './chat-folder-edit.js';
 import { useAllFirst } from './chat-folders.js';
 import { useStoriesEnabled } from './stories-pref.js';
 import { useOperatorScope } from './operator-prefs.js';
-import { useBrowserOnlyOffer } from './connection-prefs.js';
+import { useBrowserOnlyOffer, useBrowserPeerSync } from './connection-prefs.js';
 import { useReadReceipts, useShareTyping } from './privacy-prefs.js';
 import { ConversationSettings } from './settings-conversation.js';
 import { BirthdaySettings } from './settings-birthdays.js';
@@ -183,6 +183,8 @@ export const StoriesSettings = () => {
 const ConnectionSettings = () => {
   const t = useT();
   const [allowed, setAllowed] = useBrowserOnlyOffer();
+  const [syncEnabled, setSyncEnabled] = useBrowserPeerSync();
+  const [syncSaveFailed, setSyncSaveFailed] = useState(false);
   return el('section', { className: 'card connection-settings' }, [
     el('h3', { key: 'h' }, t('settings.connection.title')),
     el(Check, {
@@ -193,6 +195,25 @@ const ConnectionSettings = () => {
       label: t('settings.connection.browserOnly'),
     }),
     el('p', { key: 'hint', className: 'meta' }, t('settings.connection.hint')),
+    el(Check, {
+      key: 'sync',
+      action: 'browser-peer-sync',
+      checked: syncEnabled,
+      onChange: (enabled) => setSyncSaveFailed(!setSyncEnabled(enabled)),
+      label: t('settings.connection.peerSync'),
+    }),
+    el(
+      'p',
+      { key: 'sync-hint', className: 'meta' },
+      t('settings.connection.peerSyncHint')
+    ),
+    syncSaveFailed
+      ? el(
+          'p',
+          { key: 'sync-error', role: 'alert' },
+          t('settings.connection.peerSyncFailed')
+        )
+      : null,
   ]);
 };
 

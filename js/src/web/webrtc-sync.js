@@ -124,12 +124,17 @@ export const attachWebRtcSync = ({
     onState: (state) => debugBrowser('rtc-peer', state),
     onError,
   });
-  ws.addEventListener('close', () => mesh.close());
+  const closePeer = () => {
+    mesh.close();
+    peer.stopObserving();
+  };
+  ws.addEventListener('close', closePeer, { once: true });
   return {
     mesh,
     peer,
     close() {
-      mesh.close();
+      ws.removeEventListener('close', closePeer);
+      closePeer();
       ws.close();
     },
   };

@@ -1590,3 +1590,5 @@ outside the wording of an approved question template (issue #56, QA04).
 
 Recognize inclusive salary ceilings ending in “or less” and equivalent
 Russian suffixes. Keep qualified two-number options open for owner review.
+
+Control browser peer replication independently from the server connection.

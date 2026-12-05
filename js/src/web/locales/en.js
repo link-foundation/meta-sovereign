@@ -1,3 +1,4 @@
+import { connectionSettingsLocale } from './connection-settings.js';
 import { whatsAppCloudLocale } from './whatsapp-cloud.js';
 import { autoImportLocale } from './auto-import.js';
 import { enSending } from './sending.js';
@@ -39,6 +40,7 @@ import { enConversation } from './en-conversation.js';
 import { enFeedback } from './en-feedback.js';
 import { enStickers } from './en-stickers.js';
 export const en = {
+  ...connectionSettingsLocale('en'),
   ...whatsAppCloudLocale('en'),
   ...questionFinalPeriodLocale('en'),
   ...vkProviderJobsLocale('en'),
@@ -112,11 +114,6 @@ export const en = {
   'header.online': 'Online',
   'header.offline': 'Offline',
   'header.reconnecting': 'Reconnecting',
-  'settings.connection.title': 'Connection recovery',
-  'settings.connection.browserOnly':
-    'Offer browser-only mode after connecting a server or Telegram',
-  'settings.connection.hint':
-    'Off by default. Temporary disconnects keep your place, retry loading and resume queued messages automatically.',
   'header.telegramOffline':
     'Telegram has not been reachable for a while; it keeps trying. Open the Telegram connection',
   'header.telegramSignIn': 'Telegram ended this session; sign in again',

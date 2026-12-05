@@ -11,6 +11,7 @@ import {
   createBrowserLinoFetch,
   httpLinoType,
   rememberServerConnection,
+  watchBrowserPeerSync,
 } from './connection-prefs.js';
 import { createPasscodeCaller } from './passcode-request.js';
 import { messageVersionCalls } from './dom-message-versions.js';
@@ -139,20 +140,24 @@ const makeBus = (store) => {
 
 const peerSync = (store, discovered, slot) =>
   discovered && slot === 1
-    ? attachWebRtcSync({
-        store,
-        origin: discovered.origin,
-        capabilities: discovered.capabilities,
-        onError: (error) => {
-          rawApi
-            .clientLog({
-              level: 'warn',
-              event: 'rtc_negotiation_failed',
-              error: String(error?.message ?? 'rtc-failed').slice(0, 300),
-            })
-            .catch(() => {});
-        },
-      })
+    ? watchBrowserPeerSync(
+        () =>
+          attachWebRtcSync({
+            store,
+            origin: discovered.origin,
+            capabilities: discovered.capabilities,
+            onError: (error) => {
+              rawApi
+                .clientLog({
+                  level: 'warn',
+                  event: 'rtc_negotiation_failed',
+                  error: String(error?.message ?? 'rtc-failed').slice(0, 300),
+                })
+                .catch(() => {});
+            },
+          }),
+        pageLifetime
+      )
     : null;
 
 const boot = async () => {

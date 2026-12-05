@@ -1,3 +1,4 @@
+import { connectionSettingsLocale } from './connection-settings.js';
 import { whatsAppCloudLocale } from './whatsapp-cloud.js';
 import { autoImportLocale } from './auto-import.js';
 import { ruSending } from './sending.js';
@@ -39,6 +40,7 @@ import { ruFeedback } from './ru-feedback.js';
 import { ruStickers } from './ru-stickers.js';
 
 export const ru = {
+  ...connectionSettingsLocale('ru'),
   ...whatsAppCloudLocale('ru'),
   ...vkProviderJobsLocale('ru'),
   ...vkAttachmentsLocale('ru'),
@@ -111,11 +113,6 @@ export const ru = {
   'header.online': 'Онлайн',
   'header.offline': 'Оффлайн',
   'header.reconnecting': 'Переподключение',
-  'settings.connection.title': 'Восстановление соединения',
-  'settings.connection.browserOnly':
-    'Предлагать режим браузера после подключения сервера или Telegram',
-  'settings.connection.hint':
-    'По умолчанию выключено. При временном разрыве сохраняется текущий экран, загрузка повторяется, сообщения из очереди отправляются автоматически.',
   'header.telegramOffline':
     'Telegram какое-то время недоступен; попытки продолжаются. Открыть подключение Telegram',
   'header.telegramSignIn': 'Telegram завершил этот сеанс; войдите снова',
