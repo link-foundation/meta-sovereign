@@ -229,6 +229,7 @@ export const verifyLinkedinNativeExperience = async (
       loads,
       profileLoads,
       jobs: 3,
+      locations: result.document.jobs.map(({ location }) => location),
       linoRoundTrips: 2,
       datelessFragmentsAreJobs: false,
     };

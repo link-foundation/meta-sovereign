@@ -71,6 +71,34 @@ test('public native LinkedIn parser preserves separate grouped roles, native lin
   }
 });
 
+test('LinkedIn location comes from role metadata following its employment period', () => {
+  const raw = linkedinExperienceRaw();
+  const [lead, engineer] = raw.items[0].roles;
+  const earlier = globalThis.structuredClone(engineer);
+  earlier.lines = ['London, United Kingdom'];
+  earlier.title = 'Earlier engineer';
+  earlier.period = '2018 - 2020';
+  delete earlier.editors;
+  raw.items[0].roles.push(earlier);
+  lead.lines = ['Full-time', lead.period];
+  engineer.lines = [
+    'Contract',
+    engineer.period,
+    'London, United Kingdom · Hybrid',
+  ];
+  const document = cv.linkedinExperienceDocument(
+    raw,
+    linkedinExportInput(),
+    '2026-11-16T00:00:00.000Z'
+  );
+  assert.deepEqual(
+    document.jobs.map(({ location }) => location),
+    ['', 'London, United Kingdom · Hybrid', 'London, United Kingdom']
+  );
+  assert.deepEqual(document.jobs[0].native.lines, lead.lines);
+  assert.deepEqual(document.jobs[1].native.lines, engineer.lines);
+});
+
 test('native editor links bind one observed position or Add control to the exact profile', () => {
   const documentFrom = (raw) =>
     cv.linkedinExperienceDocument(

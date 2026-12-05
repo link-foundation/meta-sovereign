@@ -1,7 +1,7 @@
 # Native LinkedIn experience acquisition
 
 This is a partial HH21 implementation in [PR #57](https://github.com/link-foundation/meta-sovereign/pull/57).
-All 60 unchecked reference rows remain unfinished. Complete HH acquisition,
+The [reference inventory](reference-feature-inventory.md) tracks the unchecked acceptance criteria. Complete HH acquisition,
 About acquisition, translation-backed directed plans, independent editors and
 per-change reviewed Save still remain required in this pull request.
 
@@ -35,6 +35,31 @@ files, with one Experience load, one About load and zero provider writes.
 
 [Regression and runtime logs](data/linkedin-experience-blocks.tar.gz) ·
 [SHA-256 manifest](data/linkedin-experience-blocks.tar.sha256.json)
+
+## Location in grouped positions
+
+At `54e9a885`, exporting a grouped position with an employment type before
+the date and an empty location yielded `Full-time` as its canonical location.
+The reader now preserves date wrappers in the ordered metadata even when
+the wrapper has no inner span. The parser takes the single distinct location
+after the date and preserves the original metadata for inspection. Older
+exports with a separately stored date and one remaining candidate still parse.
+If an older export stored the employment type as its location, acquire a fresh
+snapshot before planning changes so the stored fields match the raw evidence.
+
+```sh
+node --test --test-name-pattern='location comes from role metadata' js/tests/cv-linkedin-experience.test.js
+E2E_EXECUTABLE_PATH=/path/to/chromium node experiments/issue-56/linkedin-acquisition-native.mjs
+```
+
+The original parser fails the focused regression. The revised parser passed
+32 focused Node tests and 25 Deno tests. In the isolated Chromium fixture, the role without a
+location stayed empty and the role with the plain date wrapper kept `London`.
+The rendered-text fallback preserved its locations, and both markup paths
+round-tripped through text and binary Lino with zero provider writes.
+
+[Regression and runtime logs](data/linkedin-grouped-location.tar.gz) ·
+[SHA-256 manifest](data/linkedin-grouped-location.tar.sha256.json)
 
 ## Keep a draft opened while the export starts
 

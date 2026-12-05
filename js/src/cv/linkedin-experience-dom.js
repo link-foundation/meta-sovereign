@@ -73,6 +73,7 @@ export const readLinkedinExperienceDocument = () => {
     return copy.textContent.replace(/\r/gu, '').trim();
   };
   const entity = '.pvs-entity, [data-view-name="profile-component-entity"]';
+  const periodSelector = '.pvs-entity__caption-wrapper';
   const own = (root, selector) =>
     [...root.querySelectorAll(selector)].filter(
       (node) => node.closest(entity) === root
@@ -95,11 +96,14 @@ export const readLinkedinExperienceDocument = () => {
     title: first(root, '.t-bold span[aria-hidden="true"], .t-bold'),
     lines: own(
       root,
-      '.t-14.t-normal span[aria-hidden="true"], .pvs-entity__caption-wrapper span[aria-hidden="true"]'
+      `.t-14.t-normal span[aria-hidden="true"], ${periodSelector}`
     )
+      .filter(
+        (node) => !node.closest(periodSelector) || node.matches(periodSelector)
+      )
       .map((node) => text(node))
       .filter(Boolean),
-    period: first(root, '.pvs-entity__caption-wrapper'),
+    period: first(root, periodSelector),
     descriptions: own(root, descriptionSelector)
       .filter(
         (node, index, nodes) =>
@@ -111,7 +115,7 @@ export const readLinkedinExperienceDocument = () => {
       .filter(
         (node) =>
           node.closest(entity) === root ||
-          !node.closest(entity)?.querySelector('.pvs-entity__caption-wrapper')
+          !node.closest(entity)?.querySelector(periodSelector)
       )
       .map(mark),
     editors: editorLinks(own(root, links)),
@@ -159,7 +163,7 @@ export const readLinkedinExperienceDocument = () => {
       return fallback(card);
     }
     const children = [...root.querySelectorAll(entity)].filter((node) =>
-      /(?:19|20)\d{2}/u.test(first(node, '.pvs-entity__caption-wrapper'))
+      /(?:19|20)\d{2}/u.test(first(node, periodSelector))
     );
     const parent = read(root);
     return !parent.period && !children.length

@@ -1,0 +1,11 @@
+{
+  "archive": "linkedin-grouped-location.tar.gz",
+  "files": {
+    "ci-logs/issue56-linkedin-grouped-location-before.log": "00ac558b9fddbb859814fae1eda6ae55ceb6502e04abf044052eecfb71fe4634",
+    "ci-logs/issue56-linkedin-grouped-location-browser.log": "9a65c739943f143857a304551cc09553d6012360d1b2f0efa4dc7177abad8443",
+    "ci-logs/issue56-linkedin-grouped-location-deno.log": "2f2d6b911aabdcb6c652f15cbfc5c2d04eb9319a59600ba397570029a4dac8be",
+    "ci-logs/issue56-linkedin-grouped-location-focused.log": "dd1dd8e1d0ddc56907a94d5858d3401bf7326821ec06c8b399d5034343c9043b",
+    "ci-logs/issue56-linkedin-grouped-location-format.log": "bbd847f4e769d5bfdc21b5c030b3fc410ac484eb8d60c715cb80321b40e019ac",
+    "ci-logs/issue56-linkedin-grouped-location-lint.log": "942ee3acf9369eaccd67784d118852225ce19e027dffdeea307425c64a9acaaf"
+  }
+}

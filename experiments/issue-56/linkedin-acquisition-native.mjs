@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url';
 import {
   verifyLinkedinNativeExperience,
   linkedinAboutHtml,
+  linkedinNativeHtml,
   linkedinRoleDescription,
 } from './linkedin-experience-native.mjs';
 import { scanLinkedinProfileAbout } from '../../js/src/cv/linkedin-profile-dom.js';
@@ -23,8 +24,23 @@ const fallback = `<!doctype html><html lang="en"><body><main><h1>Experience</h1>
 <div>2018 - 2020</div><div>Original earlier role.</div></li></ul></main></body></html>`;
 
 export const verifyLinkedinAcquisition = async (browser) => {
-  const entity = await verifyLinkedinNativeExperience(browser);
+  const groupedMetadata = linkedinNativeHtml
+    .replace(
+      '<span class="pvs-entity__caption-wrapper"><span aria-hidden="true">Jan 2023 - Present</span></span>\n<span class="t-14 t-normal"><span aria-hidden="true">London</span></span>',
+      '<span class="t-14 t-normal"><span aria-hidden="true">Full-time</span></span>\n<span class="pvs-entity__caption-wrapper"><span aria-hidden="true">Jan 2023 - Present</span></span>'
+    )
+    .replace(
+      '<span class="pvs-entity__caption-wrapper"><span aria-hidden="true">2020 - Dec 2022</span></span>',
+      '<span class="t-14 t-normal"><span aria-hidden="true">Full-time</span></span>\n<span class="pvs-entity__caption-wrapper">2020 - Dec 2022</span>'
+    );
+  const entity = await verifyLinkedinNativeExperience(browser, groupedMetadata);
+  assert.deepEqual(entity.locations, ['', 'London', '']);
   const text = await verifyLinkedinNativeExperience(browser, fallback);
+  assert.deepEqual(text.locations, [
+    'London, United Kingdom',
+    'London, United Kingdom',
+    '',
+  ]);
   const context = await browser.newContext();
   try {
     const url = 'https://www.linkedin.com/in/fixture-owner/';

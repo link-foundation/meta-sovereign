@@ -60,13 +60,19 @@ const jobFrom = (item, role, grouped, url) => {
     url,
     'update'
   );
+  const periodIndex = role.lines.indexOf(role.period);
+  // Older exports may have captured the period separately from the line list.
+  const locations = [
+    ...new Set(
+      role.lines
+        .slice(periodIndex + 1)
+        .filter((line) => line && line !== role.period && line !== company)
+    ),
+  ];
   return {
     company: company.split(' · ')[0],
     title: role.title,
-    location:
-      role.lines
-        .filter((line) => line !== role.period && line !== company)
-        .at(-1) ?? '',
+    location: locations.length === 1 ? locations[0] : '',
     ...resumePeriod(role.period),
     description: role.descriptions
       .filter((part) => !skills.some((mark) => mark.text === part))
