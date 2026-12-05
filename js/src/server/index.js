@@ -194,7 +194,7 @@ import { createRunnerRuntime } from './runner-runtime.js';
 import { defaultStoreDir } from '../storage/app-directory.js';
 import { listenLocal, redirectLocalTls } from './local-tls.js';
 import { handlePullRoutes, pullContext } from './routes-pull.js';
-import { attachSockets } from './runtime-sockets.js';
+import { attachSockets, configuredSyncPeer } from './runtime-sockets.js';
 import {
   corsContext,
   handleCors,
@@ -1168,6 +1168,7 @@ export const startServer = async (options = {}) =>
       ...options,
       uiDefaults: validateUiDefaults(options.uiDefaults ?? {}),
       vacancies: configuredVacancies(options.vacancies),
+      syncPeer: configuredSyncPeer(options),
       automationDefaults: await validateAutomationDefaults(
         options.automationDefaults
       ),
@@ -1219,6 +1220,11 @@ const startListening = async (
 ) => {
   const server = createHttpServer(store, ctx, ctx.log);
   const sockets = trackSockets(server);
+  const transports = attachSockets(server, ctx, store, {
+    enableSync,
+    node,
+    later,
+  });
   const lifecycle = createRuntimeLifecycle({
     server,
     ctx,
@@ -1229,8 +1235,8 @@ const startListening = async (
     flush,
     releaseStore,
     flushLog: logFlusher(providedStore),
+    stopSyncReplica: transports.replica?.close,
   });
-  const transports = attachSockets(server, ctx, store, { enableSync, node });
   const listening = await listenOrRelease(
     server,
     sockets,
@@ -1251,6 +1257,7 @@ const startServerRuntime = async ({
   store: providedStore,
   enableHandlers = true,
   enableSync = true,
+  syncPeer,
   log = process.env.MS_LOG_FORMAT === 'json' ? jsonLog() : null,
   verbose,
   diagnosticsSession,
@@ -1265,8 +1272,6 @@ const startServerRuntime = async ({
   vacancies,
   forms,
   answerModel,
-  // replies: `{ self?, clink? }` for /api/suggest; automations: `{ send?,
-  // setTyping?, resolveAudience?, self?, scheduler?, tickMs? }`.
   replies,
   automations,
   greetings,
@@ -1356,8 +1361,7 @@ const startServerRuntime = async ({
       flush: resources.flush,
     }),
     archiveDir: resources.resolvedArchiveDir,
-    sync: null,
-    signaling: null,
+    syncPeer,
     secretPassphrase,
     emailLiveFactory,
     vkToken: tokenService(store, secretPassphrase, vkToken),

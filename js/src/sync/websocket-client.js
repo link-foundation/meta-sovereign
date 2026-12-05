@@ -4,10 +4,12 @@ import { syncQueue, syncWire } from './wire.js';
 export const connectNativeWebSocket = ({
   url,
   WebSocketImpl = globalThis.WebSocket,
+  signal,
   ...options
 }) => {
   const wire = syncWire(options);
   return new Promise((resolve, reject) => {
+    signal?.throwIfAborted();
     const handlers = new Set();
     const inbox = syncQueue();
     const socket = new WebSocketImpl(url, wire.protocol);
@@ -16,17 +18,26 @@ export const connectNativeWebSocket = ({
       socket.addEventListener('close', done, { once: true });
     });
     let settled = false;
+    const cleanup = () => {
+      globalThis.clearTimeout(timer);
+      signal?.removeEventListener('abort', abort);
+    };
     const fail = (error) => {
       if (!settled) {
         settled = true;
-        globalThis.clearTimeout(timer);
+        cleanup();
         reject(error);
       }
+    };
+    const abort = () => {
+      fail(signal.reason);
+      socket.close();
     };
     const timer = globalThis.setTimeout(() => {
       fail(new Error('websocket handshake timed out'));
       socket.close();
     }, 10_000);
+    signal?.addEventListener('abort', abort, { once: true });
     socket.addEventListener('open', () => {
       if (settled) {
         return;
@@ -37,7 +48,7 @@ export const connectNativeWebSocket = ({
         return;
       }
       settled = true;
-      globalThis.clearTimeout(timer);
+      cleanup();
       resolve({
         transport: {
           send: (event) => {

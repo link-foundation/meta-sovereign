@@ -95,6 +95,7 @@ import {
   createPeer,
 } from '../sync/index.js';
 import { connectNativeWebSocket } from '../sync/websocket-client.js';
+import { secureSyncUrl } from '../sync/secure-url.js';
 import { extractFacts } from '../facts/index.js';
 import { localSearch } from '../crm/index.js';
 import { evalAudience } from '../crm/audience.js';
@@ -645,14 +646,7 @@ const syncUrl = (args, listen) => {
       'Use --url with sync-connect in place of --host and --port'
     );
   }
-  const url = URL.parse(args.url);
-  if (!url || url.protocol !== 'wss:' || url.href !== `${url.origin}/ws`) {
-    throw new Error('Use --url=wss://hostname[:port]/ws for secure sync');
-  }
-  if (process.env.NODE_TLS_REJECT_UNAUTHORIZED === '0') {
-    throw new Error('Secure sync requires TLS certificate verification');
-  }
-  return url.href;
+  return secureSyncUrl(args.url, '--url');
 };
 
 const syncCmd = async (args, log, listen) => {

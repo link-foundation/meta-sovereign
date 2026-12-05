@@ -116,3 +116,28 @@ rejects new connections while locked, and reopens both after unlock.
 The [verification archive](data/sync-passcode-lock.tar.gz) and
 [manifest](data/sync-passcode-lock.tar.sha256.json) include the parent failure,
 Node and Bun results, and source.
+
+## Replicate between running data servers
+
+The CLI replication client needed a separate archive. A running data server
+could accept connections on `/ws`, but it had no way to connect to another
+server while continuing to serve its own archive. The loopback regression
+started two servers with separate stores and failed waiting for the initiating
+server to receive a record from its peer.
+
+Configure an exact, certificate-verified WSS endpoint with
+`serve --sync-peer=wss://hostname/ws`. The server uses the same durable peer
+for its inbound connections and the configured outbound connection. It begins
+dialing once the runtime is active, detaches the connection on workspace lock
+or shutdown, and retries when the connection drops. The lock also cancels a
+pending connection attempt. See [server configuration](../../LOCAL-SERVER-SECURITY.md#replicate-link-records-over-wss).
+
+The isolated regression covers receipt of remote history, propagation of a
+new local record, disconnection on lock, reconciliation after unlock, and
+reconnection after clearing a locked workspace's passcode file. The
+[archive](data/server-sync-peer.tar.gz) and [manifest](data/server-sync-peer.tar.sha256.json)
+retain the parent failure, focused verification and affected implementation.
+
+R-AA20 still requires bidirectional connections and discovery between physical
+desktop and mobile clients. This server setting currently uses one explicit
+peer per server and replicates link records.

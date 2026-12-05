@@ -1,5 +1,6 @@
 import { recoveryFormats } from '../storage/recovery-formats.js';
 import { validateUiDefaults } from '../configuration/ui-defaults.js';
+import { secureSyncUrl } from '../sync/secure-url.js';
 
 const interfaceDefaults = (args) => {
   const values = Object.fromEntries(
@@ -37,6 +38,14 @@ export const serveOptions = (args, { defaultTls = true } = {}) => ({
     ? { automationDefaults: args.automationDefaults }
     : {}),
   ...(args.verbose !== undefined ? { verbose: args.verbose } : {}),
+  ...(args['sync-peer'] !== undefined
+    ? {
+        syncPeer:
+          String(args['sync-peer']) === 'none'
+            ? null
+            : secureSyncUrl(args['sync-peer'], '--sync-peer'),
+      }
+    : {}),
   backups: backupDefaults(args),
   // Hosted web origins allowed to use this server (issue #37); falls
   // back to MS_ALLOW_ORIGINS and then the built-in defaults.

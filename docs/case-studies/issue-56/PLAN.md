@@ -2453,6 +2453,7 @@ Native profile persistence follow-up:
 - [x] Add an explicit Electron DNS-SD search and verify owned-window access, loopback DNS-SD, and the shared address picker. [Desktop setup and verification](nearby-server-discovery.md#electron-desktop)
 - [x] Reuse the default Electron UI origin so saved data and Settings persist after relaunch. [Restart regression and screenshots](nearby-server-discovery.md#desktop-origin-across-restarts)
 - [x] Replicate durable link records over certificate-verified WSS from the CLI. [Loopback TLS regression](native-sync-session.md#cli-replication-over-verified-tls)
+- [x] Replicate between two running JavaScript data servers and pause the link while the initiating workspace is locked. [Two-server TLS regression](native-sync-session.md#replicate-between-running-data-servers)
 - [ ] Verify advertised discovery, TLS data access and bidirectional sync on separate physical mobile and desktop devices.
 
 ### Use a desktop browser worker from the mobile client (R-AA22)

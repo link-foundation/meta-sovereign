@@ -1,7 +1,9 @@
 import { CURRENT_SCHEMA } from '../storage/migrations/index.js';
 import { createPeer, attachSyncWebSocket } from '../sync/index.js';
 import { attachSignaling } from '../sync/webrtc-signaling.js';
+import { secureSyncUrl } from '../sync/secure-url.js';
 import { classifyOrigin, hostAllowed } from './cors.js';
+import { createSyncReplica } from './sync-replica.js';
 
 // Same rule as HTTP: no sockets for pages on other websites, none while
 // locked (R-Y183).
@@ -19,8 +21,25 @@ const socketAllowed = (ctx) => (req) =>
     ? ctx.cloud.socketAuthorized.has(req)
     : localSocketAllowed(ctx, req));
 
+export const configuredSyncPeer = ({ syncPeer, enableSync = true, cloud }) => {
+  if (syncPeer === null || syncPeer === undefined) {
+    return null;
+  }
+  if (!enableSync || cloud) {
+    throw new Error(
+      'A sync peer requires a local data server with sync enabled'
+    );
+  }
+  return secureSyncUrl(syncPeer, 'syncPeer');
+};
+
 // The page's live sockets: sync and WebRTC signalling (same rules as HTTP).
-export const attachSockets = (server, ctx, store, { enableSync, node }) => {
+export const attachSockets = (
+  server,
+  ctx,
+  store,
+  { enableSync, node, later }
+) => {
   if (!enableSync) {
     return { wsHandle: null, signaling: null };
   }
@@ -35,7 +54,7 @@ export const attachSockets = (server, ctx, store, { enableSync, node }) => {
     jsonCompatibility: ctx.jsonCompatibility,
   });
   // Peers of another data schema are refused, with a log line (R-Z17).
-  createPeer(store, {
+  const peer = createPeer(store, {
     node,
     schemaVersion: CURRENT_SCHEMA,
     hub: true,
@@ -47,7 +66,19 @@ export const attachSockets = (server, ctx, store, { enableSync, node }) => {
         remote: error.remote,
         message: error.message,
       }),
-  }).connect(wsHandle.transport);
+  });
+  const unlink = peer.connect(wsHandle.transport);
+  const replica = ctx.syncPeer
+    ? createSyncReplica({
+        peer,
+        url: ctx.syncPeer,
+        passcode: ctx.passcode,
+        log: ctx.log,
+      })
+    : null;
+  if (replica) {
+    later.push(replica.start);
+  }
   const signaling = attachSignaling(server, {
     path: '/rtc',
     verifyOrigin,
@@ -58,8 +89,12 @@ export const attachSockets = (server, ctx, store, { enableSync, node }) => {
     wsHandle.disconnectClients();
     signaling.disconnectClients();
   });
-  server.once('close', unwatch);
+  server.once('close', () => {
+    unwatch();
+    unlink();
+    peer.stopObserving();
+  });
   ctx.sync = wsHandle;
   ctx.signaling = signaling;
-  return { wsHandle, signaling };
+  return { wsHandle, signaling, replica };
 };

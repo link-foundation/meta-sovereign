@@ -1634,3 +1634,5 @@ the selected data server remain available (issue #56, R-AA20 and R-AA21).
 
 Import several offline attachment transfer files in one selection. See which
 files were saved and which could not be verified or written (issue #56, R-AA21).
+
+Allow two running JavaScript data servers to replicate durable Lino records over certificate-verified WSS using `serve --sync-peer`. The connection closes while the initiating workspace is locked and resumes after unlock.

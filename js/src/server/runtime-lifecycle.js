@@ -46,6 +46,7 @@ export const createRuntimeLifecycle = ({
   flush,
   flushLog,
   releaseStore,
+  stopSyncReplica = () => {},
 }) => {
   let bus = null;
   let started = false;
@@ -61,6 +62,7 @@ export const createRuntimeLifecycle = ({
     server.requestGate.activate();
   };
   const stopRuntime = () => {
+    stopSyncReplica();
     ctx.publicationsClosing = true;
     ctx.followClosing = true;
     ctx.vacanciesClosing = true;

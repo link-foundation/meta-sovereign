@@ -319,6 +319,7 @@ Commands:
                 reads or saves the server's acknowledged logging preference; no account action is run
   serve         [--port=<n>] [--store=<dir>] [--vacancy-cache-dir=<dir>] [--configuration=<file.lenv>] [--allow-origin=<origins|none>] [--ui-url=<url>] [--local-ui=true] [--tls=false] [--trust=true|false] [--hardware-key=false] [--open=true|false] [--json-compatibility=true] [--quiet-logs]
                 [--backup-interval-hours=<h>] [--backup-keep=<n>] [--recovery-formats=text,binary|none] [--app-config=<file>]
+                [--sync-peer=wss://<host>[:<port>]/ws|none] replicate link records with a trusted server
                 user config.lino < .meta-sovereign/config.lino (or --app-config) < explicit options
                 [--automation-defaults=<readable-Lino>] overrides six VK file defaults; saved owner policy takes precedence
                 CV_ALIAS_AUDIT_BROWSER_SLOT=jobs periodically refreshes stale standalone CV review evidence from private local records

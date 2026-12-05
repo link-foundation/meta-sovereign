@@ -72,6 +72,23 @@ also disconnects its open `/ws` sync and `/rtc` signaling sockets. The client
 requires certificate verification and exits when the server closes the
 connection.
 
+To keep both JavaScript data servers running during replication, configure
+the peer when starting one of them.
+
+```bash
+NODE_EXTRA_CA_CERTS=/path/to/private-ca.pem node js/bin/meta-sovereign.js serve \
+  --store=/path/to/replica --sync-peer=wss://data.example.com/ws --open=false
+```
+
+Each server keeps its own durable store. The link exchanges existing and new
+records in both directions using binary Lino. Secret records, attachment files,
+and provider browser sessions stay on their original server. Configure one
+outbound peer per server and use a single connection for each pair. Restrict
+the remote gateway to authorized devices before enabling replication. The
+outbound link pauses when the local workspace locks and reconnects when it
+unlocks. It also reconnects after a network interruption. Run `serve` again
+with `--sync-peer=none` to remove the peer from a running server.
+
 ## WhatsApp Business Cloud callback
 
 The JavaScript server can receive signed inbound WhatsApp Business Cloud

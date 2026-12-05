@@ -8,12 +8,13 @@ import { startRollingServer } from '../server/rolling-host.js';
 import { prestartWorker } from '../server/worker-client.js';
 
 const changesFrom = (args) => {
-  const { backups, uiDefaults, vacancies } = serveOptions(args);
+  const { backups, syncPeer, uiDefaults, vacancies } = serveOptions(args);
   return {
     automationDefaults: args.automationDefaults ?? {},
     backups,
     uiDefaults,
     vacancies,
+    ...(syncPeer !== undefined ? { syncPeer } : {}),
     ...(args.verbose !== undefined ? { verbose: args.verbose } : {}),
     ...(args['allow-origin'] !== undefined
       ? { allowOrigins: args['allow-origin'] }
