@@ -4,12 +4,13 @@ const openLibrary = async (browser, origin, beforeCss) => {
     serviceWorkers: 'block',
   });
   await context.addInitScript(() => {
-    localStorage.setItem('metaSovereignLocale', 'en');
-    localStorage.setItem(
+    const storage = globalThis.localStorage;
+    storage.setItem('metaSovereignLocale', 'en');
+    storage.setItem(
       'metaSovereignTutorial',
       JSON.stringify({ off: true, v: 5 })
     );
-    localStorage.setItem('metaSovereignBrowserPeerSyncDisabled', 'true');
+    storage.setItem('metaSovereignBrowserPeerSyncDisabled', 'true');
   });
   await context.route('**/*', (route) => {
     const url = new URL(route.request().url());
@@ -37,10 +38,10 @@ const openLibrary = async (browser, origin, beforeCss) => {
 
 const seed = (input) =>
   input.evaluate(async (element) => {
-    const files = new DataTransfer();
+    const files = new globalThis.DataTransfer();
     for (const name of ['notes.txt', 'summary.txt', 'keep-local.txt']) {
       const bytes = new TextEncoder().encode(name);
-      const digest = await crypto.subtle.digest('SHA-256', bytes);
+      const digest = await globalThis.crypto.subtle.digest('SHA-256', bytes);
       const sha = Array.from(new Uint8Array(digest), (byte) =>
         byte.toString(16).padStart(2, '0')
       ).join('');
@@ -50,14 +51,14 @@ const seed = (input) =>
         path: `/api/media/whatsapp/${sha}.txt`,
       };
       files.items.add(
-        new File(
+        new globalThis.File(
           [`MS-ATTACHMENT/1\n${JSON.stringify(item)}\n`, bytes],
           `${name}.ms-attachment`
         )
       );
     }
     element.files = files.files;
-    element.dispatchEvent(new Event('change', { bubbles: true }));
+    element.dispatchEvent(new globalThis.Event('change', { bubbles: true }));
   });
 
 export default async (page, { origin, screenshots, beforeCss, bundle }) => {
