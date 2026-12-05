@@ -20,6 +20,8 @@ export const salaryOptionHtml = `<!doctype html><html lang="en"><meta charset="u
 <label>${salaryBothQuestion}<select name="ambiguous"><option value="">Choose a range</option><option value="ambiguous">${salaryAlternativeChoice}</option></select></label>
 <label>What salary in USD net do you expect?<select name="inclusive"><option value="">Choose a range</option><option value="floor">${salaryInclusiveChoice}</option></select></label>
 <label>What salary in USD net do you expect?<select name="qualifiedBound"><option value="">Choose a range</option><option value="cap">${salaryCapChoice}</option><option value="floor">${salaryFloorChoice}</option></select></label>
+<label>What salary in USD net do you expect?<select name="qualifiedInterval"><option value="">Choose a range</option><option value="interval">Under USD 5000–8000</option></select></label>
+<label>Какую зарплату в USD после вычета налогов вы ожидаете?<select name="localizedCeiling"><option value="">Choose a range</option><option value="ceiling">Не более 8000 USD</option></select></label>
 <label>Какую зарплату в USD до вычета налогов вы ожидаете?<select name="taxBasis"><option value="">Choose an amount</option><option value="fixed">USD 8000 до вычета налогов</option><option value="target">USD 7100 до вычета налогов</option></select></label>
 <label>What salary in USD net do you expect?<select name="negative"><option value="">Choose an amount</option><option value="minus">USD −6000</option></select></label>
 <fieldset><legend>What salary in USD net do you expect?</legend>${salaryGapChoices.map((label, i) => `<label><input type="radio" name="nearest" value="${i}">${label}</label>`).join('')}</fieldset>

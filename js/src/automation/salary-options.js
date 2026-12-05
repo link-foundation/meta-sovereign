@@ -42,14 +42,14 @@ const boundary = (label, value) => {
     ''
   );
   if (
-    /(?:>=|≥)|(?<!\p{L})(?:from|at\s+least|no\s+less\s+than|от|не\s+менее|(?:or|and)\s+(?:more|above)|(?:и|или)\s+(?:более|выше))(?!\p{L})/iu.test(
+    /(?:>=|≥)|(?<!\p{L})(?:from|at\s+least|no\s+(?:less|lower)\s+than|от|не\s+(?:менее|меньше|ниже)|(?:or|and)\s+(?:more|above)|(?:и|или)\s+(?:более|выше))(?!\p{L})/iu.test(
       text
     )
   ) {
     return { low: value, high: Infinity };
   }
   if (
-    /(?:<=|≤)|(?<!\p{L})(?:up\s+to|no\s+more\s+than|to|до)(?!\p{L})/iu.test(
+    /(?:<=|≤)|(?<!\p{L})(?:up\s+to|at\s+most|no\s+(?:more|higher)\s+than|to|до|не\s+(?:более|больше|выше))(?!\p{L})/iu.test(
       text
     )
   ) {
@@ -63,11 +63,13 @@ const boundary = (label, value) => {
     return { low: value, high: Infinity, lowOpen: true };
   }
   if (
-    /<|(?<!\p{L})(?:under|below|less\s+than|менее|меньше)(?!\p{L})/iu.test(text)
+    /<|(?<!\p{L})(?:under|below|less\s+than|менее|меньше|ниже)(?!\p{L})/iu.test(
+      text
+    )
   ) {
     return { low: 0, high: value, highOpen: true };
   }
-  return { low: value, high: value };
+  return null;
 };
 const rangeSeparator = (text, parts, prefix, config) => {
   const firstEnd = parts[0].index + parts[0][0].length;
@@ -85,7 +87,7 @@ const rangeSeparator = (text, parts, prefix, config) => {
 };
 const range = (text, config) => {
   if (
-    /(?<!\p{L})(?:not|except|excluding|кроме|не(?!\s+менее))(?!\p{L})/iu.test(
+    /(?<!\p{L})(?:not|except|excluding|кроме|не(?!\s+(?:менее|меньше|ниже|более|больше|выше)(?!\p{L})))(?!\p{L})/iu.test(
       text
     )
   ) {
@@ -104,11 +106,15 @@ const range = (text, config) => {
     return null;
   }
   if (values.length === 2) {
-    return values[0] <= values[1] && rangeSeparator(text, parts, prefix, config)
+    const lastEnd = parts[1].index + parts[1][0].length;
+    const qualifiers = `${prefix.replace(/(?:\bfrom|(?<!\p{L})от)\s*$/iu, '')} ${text.slice(lastEnd)}`;
+    return values[0] <= values[1] &&
+      rangeSeparator(text, parts, prefix, config) &&
+      !boundary(qualifiers, values[0])
       ? { low: values[0], high: values[1] }
       : null;
   }
-  return boundary(text, values[0]);
+  return boundary(text, values[0]) ?? { low: values[0], high: values[0] };
 };
 const contains = (band, target) =>
   (band.lowOpen ? target > band.low : target >= band.low) &&

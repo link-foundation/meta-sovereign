@@ -1566,6 +1566,9 @@ Refresh the locked PDF attachment parser and the build dependency on `tar`.
 Keep fixed gross salary options distinct from ceilings in Russian labels. Leave
 negative salary choices unresolved in chat and Forms (issue #56, QA13).
 
+Hold conflicting two-number salary choices for review and recognize inclusive
+ceiling and floor wording in English and Russian (issue #56, QA13).
+
 Keep vacancy filters editable while the CV workspace checks browser status, and keep search actions disabled until those checks finish.
 
 Preserve Telegram Desktop export ownership, reply targets, and edit markers in Chat and conversation learning. Joined outgoing replies retain their original message evidence and report when the export contains only the latest edit.

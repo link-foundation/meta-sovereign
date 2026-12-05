@@ -141,3 +141,30 @@ with zero submissions.
 The [evidence archive](data/salary-qualified-bounds.tar.gz) preserves the
 parent failure, runtime results, browser receipts and exact matcher sources.
 Authenticated provider execution and hosted acceptance for QA13 remain open.
+
+## Review qualified two-number salary labels
+
+With a USD 6,000 net target, the planner proposed `Under USD 5000–8000`
+as an ordinary interval and left `Не более 8000 USD` unresolved. It now
+holds a two-number label with a one-sided qualifier for review and interprets
+the Russian label as an inclusive USD 8,000 ceiling. The same rule handles
+`At most`, `No higher than`, `No lower than` and equivalent Russian wording.
+
+```sh
+node --import ./experiments/issue-56/salary-qualified-interval-before.mjs \
+  --test --test-concurrency=1 js/tests/salary-range-syntax.test.js
+node --test --test-concurrency=1 js/tests/salary-range-syntax.test.js \
+  js/tests/salary-option-contract.test.js js/tests/salary-band-overlap.test.js
+```
+
+The focused Chromium Forms scenario confirms six native choices, leaves the
+qualified interval blank, recovers the same receipts on retry and closes the
+browser with zero submissions. Independent Playwright MCP runs applied one
+proposal per revision and confirmed one native edit and zero submissions each.
+
+| Before                                                                                                                          | After                                                                                                                                  |
+| ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| ![The qualified interval is selected and the ceiling is blank](../../screenshots/issue-56-salary-qualified-interval/before.png) | ![The qualified interval is blank and the Russian ceiling is selected](../../screenshots/issue-56-salary-qualified-interval/after.png) |
+
+The [evidence archive](data/salary-qualified-interval.tar.gz) contains the
+parent and corrected sources, focused runtime results and browser readback.

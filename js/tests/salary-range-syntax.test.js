@@ -57,6 +57,60 @@ test('explicit salary intervals preserve currencies, scales and range connectors
   }
 });
 
+test('a qualifier on a two-number salary range requires review', () => {
+  const valid = 'USD 5000–8000';
+  for (const choice of [
+    'Under USD 5000–8000',
+    'USD 5000–8000 and above',
+    'No more than USD 5000–8000',
+    'Свыше 5000–8000 USD',
+    '5000–8000 USD или выше',
+  ]) {
+    for (const questionMode of ['chat', 'field']) {
+      const result = planAnswer(question, {
+        salary,
+        options: [choice],
+        questionMode,
+      });
+      assert.equal(result.text, '', choice);
+      assert.equal(result.requiresReview, true, choice);
+      const unambiguous = planAnswer(question, {
+        salary,
+        options: [choice, valid],
+        questionMode,
+      });
+      assert.equal(unambiguous.text, valid, choice);
+    }
+  }
+});
+
+test('common English and Russian qualifiers preserve inclusive boundaries', () => {
+  const prompt = 'What salary in USD net do you expect?';
+  for (const choice of [
+    'At most USD 6000',
+    'No higher than USD 6000',
+    'No lower than USD 6000',
+    'Не более 6000 USD',
+    'Не выше 6000 USD',
+    'Не меньше 6000 USD',
+    'Не ниже 6000 USD',
+  ]) {
+    const result = planAnswer(prompt, { salary, options: [choice] });
+    assert.equal(result.text, choice);
+    assert.equal(result.salary.option.contained, true);
+    assert.equal(result.requiresReview, false);
+  }
+  for (const choice of [
+    'At most USD 8000',
+    'Не более 8000 USD',
+    'Не меньше 5000 USD',
+  ]) {
+    const result = planAnswer(prompt, { salary, options: [choice] });
+    assert.equal(result.text, choice);
+    assert.equal(result.salary.option.contained, true);
+  }
+});
+
 test('invalid numeric alternatives cannot compete with a valid current salary band', () => {
   const valid = 'USD 5000–8000';
   for (const questionMode of ['chat', 'field']) {
@@ -150,6 +204,7 @@ test(
     const before = JSON.stringify(await store.query(() => true));
     for (const [prompt, options] of [
       [question, ['USD 5000 or 8000']],
+      [question, ['Under USD 5000–8000']],
       ['What salary in USD net do you expect?', ['USD −6000']],
       [
         'Какую зарплату в USD до вычета налогов вы ожидаете?',
