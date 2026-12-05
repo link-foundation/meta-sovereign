@@ -22,3 +22,31 @@ The parent fails three focused cases covering advancement and missing evidence. 
 [Phone viewport](../../screenshots/issue-56-unread-form-handover-phone.png) · [Logs](data/unread-form-handover.tar.gz) · [SHA-256 manifest](data/unread-form-handover.tar.sha256.json)
 
 The case uses routed HeadHunter and Google Forms fixtures. Authenticated HeadHunter, live verification across the four questionnaire families and the remaining HH10 and QA24 work stay open.
+
+## Keep a chat held when the earlier summary contains another destination
+
+On `b9ef5c86`, put a plain `sms:+1-202-555-0100` destination in a completed
+recruiter summary in chat 8, followed by a supported questionnaire. Start
+sequential unread processing with linked questionnaire preparation enabled.
+The form prefills, and the pass advances to chat 9. A bracketed IPv6 destination
+reproduces the same behavior in the shared test. The handoff checked messages
+with the Chat preview scanner, which skipped those two destinations.
+
+The handoff now checks the same visible destinations as saved-answer review.
+Forms keeps its existing positive discovery rules for opening respondent URLs.
+The browser fixture verifies that the prepared field and owner-entered value
+survive, chat 8 remains held, and the pass sends no replies or form submissions.
+All 23 focused tests pass on Node, Deno and Bun. Independent Playwright MCP
+confirms one prefilled field, chat 8 as the only visit, zero sends, and no
+horizontal overflow or page exceptions at a 390-pixel viewport.
+
+```sh
+node --test --test-concurrency=1 js/tests/question-unread-forms.test.js
+RUN_BROWSER_E2E=1 E2E_EXECUTABLE_PATH=/usr/bin/google-chrome node experiments/issue-56/unread-sms-before-form-browser.mjs
+```
+
+| Before                                                                                                                              | After                                                                                                                             |
+| ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| ![The unread pass prefills the form and advances to chat 9](../../screenshots/issue-56-unread-sms-form/unread-sms-before-phone.png) | ![The form remains ready for review and chat 8 stays held](../../screenshots/issue-56-unread-sms-form/unread-sms-after-phone.png) |
+
+[Runtime and browser evidence](data/unread-review-target.tar.gz) · [SHA-256 manifest](data/unread-review-target.tar.sha256.json)

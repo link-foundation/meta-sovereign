@@ -15,6 +15,7 @@ import {
   summaryFollowup,
   unreadSummaryAndNoticeHistory,
   unreadSummaryHistory,
+  unreadSummaryWithSmsHistory,
 } from './question-summary-fixture.mjs';
 import { hhChoiceHtml } from './hh-choice-fixture.mjs';
 import { textReplyHtml } from './text-reply-fixture.mjs';
@@ -357,6 +358,8 @@ if (
       : null;
   const formAfterNotice =
     linked && process.env.QUESTION_BROWSER_FORM_AFTER_NOTICE === '1';
+  const formAfterSms =
+    linked && process.env.QUESTION_BROWSER_FORM_AFTER_SMS === '1';
   const rating =
     process.env.QUESTION_BROWSER_EMPLOYER_RATING === '1'
       ? ratingReviewBrowser(browser)
@@ -389,10 +392,13 @@ if (
       unreadMessages: { 8: employerQuestionnaire },
       forms: linked.forms,
       ...((formAfterNotice ||
+        formAfterSms ||
         process.env.QUESTION_BROWSER_FORM_AFTER_SUMMARY === '1') && {
-        unreadHistory: formAfterNotice
-          ? unreadSummaryAndNoticeHistory
-          : unreadSummaryHistory,
+        unreadHistory: formAfterSms
+          ? unreadSummaryWithSmsHistory
+          : formAfterNotice
+            ? unreadSummaryAndNoticeHistory
+            : unreadSummaryHistory,
       }),
     }),
     ...(rating && {
@@ -430,7 +436,7 @@ if (
     await new Promise((resolve) => controls.close(resolve));
     await fixture.close();
     await browser.close();
-    if (unreadNotices || followup || formAfterNotice) {
+    if (unreadNotices || followup || formAfterNotice || formAfterSms) {
       console.log(
         JSON.stringify({ resourcesClosed: true, liveProvider: false })
       );

@@ -24,6 +24,17 @@ export const unreadSummaryHistory = {
     },
   },
 };
+export const unreadSummaryWithSmsHistory = {
+  8: {
+    6: {
+      ...unreadSummaryHistory[8][6],
+      body: unreadSummaryHistory[8][6].body.replace(
+        'техническим документам.',
+        'техническим документам. sms:+1-202-555-0100'
+      ),
+    },
+  },
+};
 export const unreadSummaryAndNoticeHistory = {
   8: {
     5: unreadSummaryHistory[8][6],

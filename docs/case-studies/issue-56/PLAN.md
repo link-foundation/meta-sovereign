@@ -6,6 +6,12 @@
 - [x] Protect explicit action destinations and verify their exact spelling in the shared planner, CLI, both Lino encodings and Questions. [Comparison and evidence](question-template-links.md#text-message-and-calling-destinations)
 - [ ] Inspect hosted checks and verify the remaining authenticated provider contexts.
 
+### December 5 destinations before an unread questionnaire (HH10 and QA04)
+
+- [x] Reproduce advancement past a summary with an SMS or IPv6 destination.
+- [x] Use shared destination review for continuation and verify that the form draft survives while the current chat stays held. [Regression and browser comparison](unread-form-handover.md#keep-a-chat-held-when-the-earlier-summary-contains-another-destination)
+- [ ] Inspect hosted checks and verify the remaining authenticated unread flows.
+
 See the [HeadHunter CV verification plan](cv-verification-plan.md) for the application, queue, coverage and native Save checklists.
 
 ### December 4 salary option boundaries (QA13)

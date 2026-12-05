@@ -416,6 +416,15 @@ for (const [name, rows] of [
     'an earlier completed summary with an unrelated hidden link',
     questionnaireTurn(summary, ['https://example.org/next-step']),
   ],
+  ...['sms:+1-202-555-0100', '[2001:db8::1]/status'].map((target) => [
+    `an earlier completed summary with ${target}`,
+    questionnaireTurn(
+      summary.replace(
+        'техническим документам.',
+        `техническим документам. ${target}`
+      )
+    ),
+  ]),
 ]) {
   test(`a questionnaire prefilled alongside ${name} holds the chat`, () =>
     withPass({ rows, history: turnHistory }, async (env, calls) => {

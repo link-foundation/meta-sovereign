@@ -1,4 +1,4 @@
-import { textLinks } from '../message-links.js';
+import { textLinks, textReviewTargets } from '../message-links.js';
 import { respondentDestination } from '../forms/form-destination.js';
 import { employerRatingDestination } from '../forms/employer-rating.js';
 import {
@@ -53,7 +53,7 @@ export const unreadFormLink = (enabled, snapshot, source) => {
 };
 
 const formOnly = ({ body, links }, link) => {
-  const visible = textLinks(body).map(cleanTextUrl);
+  const visible = textReviewTargets(body).map(cleanTextUrl);
   if (
     [...visible, ...(links ?? [])].some(
       (value) => formDestination(value) !== link.url
@@ -99,7 +99,10 @@ export const unreadFormHandoff = ({ pendingTurn }, link, plan) => {
       if (!formOnly(message, link)) {
         return null;
       }
-    } else if (message.links?.length || textLinks(message.body).length) {
+    } else if (
+      message.links?.length ||
+      textReviewTargets(message.body).length
+    ) {
       return null;
     } else if (completedAnswerSummary(message.body)) {
       summaries.push(message);

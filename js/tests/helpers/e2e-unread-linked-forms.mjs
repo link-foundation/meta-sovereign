@@ -10,8 +10,10 @@ import {
   noReplyFollowupRule,
   unreadSummaryAndNoticeHistory,
   unreadSummaryHistory,
+  unreadSummaryWithSmsHistory,
 } from '../../../experiments/issue-56/question-summary-fixture.mjs';
 import { questionBrowserUi } from './question-browser-ui.mjs';
+import { assertViewportFits } from './e2e-viewport.mjs';
 import {
   listAnswerRules,
   saveAnswerRule,
@@ -28,18 +30,22 @@ export const verifyUnreadLinkedForms = async (
     before = false,
     afterSummary = false,
     afterApprovedNotice = false,
+    withSmsDestination = false,
   } = {}
 ) => {
   const form = linkedFormBrowser(browser);
+  const hasSummary = afterSummary || afterApprovedNotice || withSmsDestination;
+  const keepsChat = withSmsDestination ? !before : before;
+  const history = withSmsDestination
+    ? unreadSummaryWithSmsHistory
+    : afterApprovedNotice
+      ? unreadSummaryAndNoticeHistory
+      : unreadSummaryHistory;
   const scenario = await questionBrowserUi(browser, {
     screenshots,
     group: 'question-unread-forms',
     serverOptions: {
-      ...((afterSummary || afterApprovedNotice) && {
-        unreadHistory: afterApprovedNotice
-          ? unreadSummaryAndNoticeHistory
-          : unreadSummaryHistory,
-      }),
+      ...(hasSummary && { unreadHistory: history }),
       unreadReview: true,
       unreadAnswers: true,
       unreadMessages: { 8: employerQuestionnaire },
@@ -58,7 +64,6 @@ export const verifyUnreadLinkedForms = async (
       assert.deepEqual(form.visits, []);
       return { cases: 1, liveProvider: false };
     }
-    const hasSummary = afterSummary || afterApprovedNotice;
     if (!before || hasSummary) {
       await unread.locator('[data-browser-unread-forms]').check();
     }
@@ -96,7 +101,7 @@ export const verifyUnreadLinkedForms = async (
     const handedOff = unread.locator('[data-browser-unread-form="prefilled"]');
     assert.equal(await handedOff.count(), 1, await unread.innerText());
     await unread
-      .locator(`[data-browser-unread-held="${before ? '8' : '9'}"]`)
+      .locator(`[data-browser-unread-held="${keepsChat ? '8' : '9'}"]`)
       .waitFor({ timeout: 5000 });
     assert.match(await handedOff.textContent(), /Prefilled fields \(1\)/u);
     assert.deepEqual(form.visits, [
@@ -115,10 +120,31 @@ export const verifyUnreadLinkedForms = async (
     assert.equal(await form.pages[0].evaluate(() => globalThis.submits), 0);
     assert.deepEqual(
       (await scenario.fixture.stats()).visits,
-      before ? ['8'] : ['8', '9']
+      keepsChat ? ['8'] : ['8', '9']
     );
     assert.equal((await scenario.fixture.stats()).sends, 0);
     await handedOff.scrollIntoViewIfNeeded();
+    if (withSmsDestination) {
+      const observed = (await listAnswerRules(scenario.fixture.store)).flatMap(
+        ({ answers }) =>
+          answers.filter(({ evidence }) => evidence.includes('msg:hh:8:806'))
+      );
+      assert.equal(observed.length, keepsChat ? 0 : 2);
+      if (screenshots) {
+        await scenario.page.setViewportSize({ width: 390, height: 844 });
+        await handedOff.scrollIntoViewIfNeeded();
+        await assertViewportFits(scenario.page);
+        await scenario.shot(`unread-sms-${before ? 'before' : 'after'}-phone`);
+      }
+      assert.deepEqual(scenario.errors, []);
+      return {
+        cases: 1,
+        liveProvider: false,
+        reviewedChat: keepsChat ? '8' : '9',
+        nativeSends: 0,
+        formSubmits: 0,
+      };
+    }
     const name = afterApprovedNotice
       ? 'unread-form-approved-notice'
       : afterSummary
