@@ -1639,3 +1639,9 @@ Allow two running JavaScript data servers to replicate durable Lino records over
 
 Show the configured server replication connection in Settings and give owners
 a single offline transfer file for their selected saved attachments.
+
+Use the iOS and Android document pickers to save offline attachments and transfer
+files from Settings (issue #56, R-AA21).
+
+Keep the isolated Capacitor build's archive dependency aligned with the root
+lockfile and audit both lockfiles in CI.
