@@ -79,6 +79,24 @@ test('unsafe, cut, nested and empty entries have source-only skip reports', asyn
   );
 });
 
+test('colons require an explicit literal in legacy contact values', async () => {
+  const result = await extractAnswerProfile(createMemoryStore(), {
+    format: 'contacts-lino',
+    text: 'summary\n  api:v2\nname\n  "Example: Owner"\nwebsite\n  "https://example.test/public"\n',
+  });
+  assert.deepEqual(result.profile, {
+    name: 'Example: Owner',
+    website: 'https://example.test/public',
+  });
+  assert.deepEqual(result.skipped, [
+    {
+      key: 'summary',
+      evidence: { source: 'contacts.lino', path: 'lines:1-2' },
+      reason: 'unsupported-structure-or-unquoted-colon',
+    },
+  ]);
+});
+
 test('all list members must be valid and joined lists remain literal values', async () => {
   const result = await extractAnswerProfile(createMemoryStore(), {
     format: 'contacts-lino',

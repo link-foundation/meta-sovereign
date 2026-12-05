@@ -83,7 +83,15 @@ const contactBlock = (tokens, start) => {
 
 const readValue = (block, tokens, indent, start, end) => {
   block.end = Math.max(start, end);
-  if (indent !== '  ' || tokens.some((token) => token.kind !== 'reference')) {
+  // The general grammar can include a colon in a bare reference. This
+  // contact format requires quotes around values containing colons.
+  if (
+    indent !== '  ' ||
+    tokens.some(
+      (token) =>
+        token.kind !== 'reference' || (!token.quote && token.text.includes(':'))
+    )
+  ) {
     block.invalid = 'unsupported-structure-or-unquoted-colon';
     return;
   }

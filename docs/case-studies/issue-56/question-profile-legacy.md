@@ -33,6 +33,38 @@ reports without rejected raw values. Unfinished quotes are explicitly refused:
 the general parser permits some as bare references, which would silently
 import a partial contact. Syntax errors do not repeat the owner's input.
 
+## Keep the quoting rule when the parser recognizes bare URLs
+
+The [Bun job for `acd6c6d0`](https://github.com/link-foundation/meta-sovereign/actions/runs/47477015700/job/145545633690#step:11:1)
+installed Links Notation 0.32.0 and returned an unquoted LinkedIn URL as a
+profile candidate. Run `js/tests/question-profile-legacy.test.js` against
+that dependency to reproduce the failure. In 0.31.3, the lossless syntax tree
+contained a separate colon token for the URL. In 0.32.0, both the URL and
+`api:v2` produce a single bare reference. Quoted values retain their quote
+metadata in both versions.
+
+The importer now checks every bare reference for a colon. It reports the
+same field and source range as before. Quoted names and public URLs containing
+colons continue to appear in the preview. The focused test covers the
+original URL failure, a bare colon in a plain field, and both quoted forms.
+Eight parser tests passed with 0.32.0 in Node and Bun 1.4.5. Two additional
+checks passed for the CLI, offline controls and the text and binary Lino API.
+
+```sh
+export CONTACTS_LINO_PARSER_MODULE=/path/to/links-notation/dist/index.js
+CONTACTS_LINO_BEFORE=1 node --import ./experiments/issue-56/contacts-lino-parser-version.mjs --test --test-concurrency=1 js/tests/question-profile-legacy.test.js
+node --import ./experiments/issue-56/contacts-lino-parser-version.mjs --test --test-concurrency=1 js/tests/question-profile-legacy.test.js js/tests/question-profile-legacy-controls.test.js
+```
+
+Independent Playwright MCP previews used the same parser version before and
+after. The quoted name remained available in both. The unquoted website went
+from an unchecked candidate to a skipped field with a quoting instruction.
+Both previews left every field unselected and the fixture servers closed.
+
+![Unquoted website offered as a candidate](../../screenshots/issue-56-legacy-contact-colons/before.png)
+
+![Website skipped with a quoting instruction](../../screenshots/issue-56-legacy-contact-colons/after.png)
+
 ## Shared controls
 
 `automations answers profiles import [id] --file=contacts.lino --json` returns
