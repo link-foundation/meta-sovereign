@@ -1,0 +1,9 @@
+{
+  "archive": "ios-files-types.tar.gz",
+  "files": {
+    "hosted-iPhone-files-and-export.log": "86c44b4ec754916ea10efe59baa31aff8955f3ad4193859200e641d7cbf57b9c",
+    "issue56-ios-types-after.log": "f3b9a039750fa59b96988c6b8626d7443f349fead8158b9f6a80f3d03f2495f8",
+    "issue56-ios-types-before.log": "d2a78d4244fdd52d7a389b92617600a11c2b49e1cc4cf5b8cac31c6238c6bcf7",
+    "issue56-ios-types-real-template.log": "1fa0d7eecaace069d42c9849bd3803bfb5425896f1283a59b362d31a01816cb7"
+  }
+}
