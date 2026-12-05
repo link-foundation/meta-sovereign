@@ -13,6 +13,7 @@
 //
 // Outputs (under `dist/pages/` by default):
 //   - index.html                 — SPA entry with versioned asset paths.
+//   - app/index.html             — direct app entry using the same assets.
 //   - 404.html                   — copy of index.html so SPA deep
 //                                  links resolve on GitHub Pages.
 //   - .nojekyll                  — empty marker so files starting
@@ -219,11 +220,19 @@ export const buildPages = async ({
   // original index.html).
   const indexPath = join(destDir, 'index.html');
   const html = await readFile(indexPath, 'utf8');
+  const entry = await versionEntryAssets(
+    injectManifestLink(html),
+    destDir,
+    written
+  );
+  await writeFile(indexPath, entry, 'utf8');
+  await mkdir(join(destDir, 'app'));
   await writeFile(
-    indexPath,
-    await versionEntryAssets(injectManifestLink(html), destDir, written),
+    join(destDir, 'app/index.html'),
+    entry.replaceAll(/((?:src|href)=")\.\//g, '$1../'),
     'utf8'
   );
+  written.push('app/index.html');
 
   // 404.html is a verbatim copy of index.html so SPA deep links
   // resolve to the SPA shell instead of GitHub's default 404 page.

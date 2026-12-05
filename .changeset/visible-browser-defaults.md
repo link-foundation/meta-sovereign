@@ -1598,3 +1598,6 @@ and remove a device copy while keeping the server file available.
 
 Declare the iOS WebView origin explicitly and document the server allow-list
 entries for both mobile shells.
+
+Open the shared React app at the project-relative `/app/` address from the
+GitHub Pages download landing page (issue #56, R-AA18).

@@ -73,6 +73,10 @@ export const verifyDesktopLanding = async (
       RELEASES_URL
     );
     assert.equal(await page.locator('.grid a.download').count(), 13);
+    assert.equal(
+      await page.locator('.hero .links a').last().getAttribute('href'),
+      '../app/'
+    );
     await shot('after-desktop');
     await page.setViewportSize({ width: 390, height: 844 });
     for (const locale of ['ru', 'hi', 'zh', 'en']) {

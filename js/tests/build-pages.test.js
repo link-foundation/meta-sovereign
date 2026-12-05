@@ -13,6 +13,7 @@ import { buildPages } from '../scripts/build-pages.mjs';
 
 const REQUIRED_FILES = [
   'index.html',
+  'app/index.html',
   '404.html',
   '.nojekyll',
   'manifest.webmanifest',
@@ -51,6 +52,28 @@ describe('build-pages', () => {
       const fallback = await readFile(join(dest, '404.html'), 'utf8');
       expect(fallback).toBe(index);
       expect(index).toMatch(/<div id="app">/);
+    } finally {
+      await rm(dest, { recursive: true, force: true });
+    }
+  });
+
+  it('publishes the React app entry at /app/ using the same build assets', async () => {
+    const dest = await mkdtemp(join(tmpdir(), 'meta-sov-pages-'));
+    try {
+      await buildPages({ destDir: dest, skipBundle: true });
+      const index = await readFile(join(dest, 'index.html'), 'utf8');
+      const app = await readFile(join(dest, 'app/index.html'), 'utf8');
+      const rootUrl = new URL('https://fork.github.io/repository/');
+      const appUrl = new URL('app/', rootUrl);
+      const assets = (html, url) =>
+        [...html.matchAll(/(?:src|href)="(\.{1,2}\/[^"]+)"/g)].map(
+          (match) => new URL(match[1], url).href
+        );
+      expect(app).toContain('<div id="app">');
+      expect(assets(app, appUrl)).toEqual(assets(index, rootUrl));
+      expect(app).toContain('href="#root"');
+      const landing = await readFile(join(dest, 'download/index.html'), 'utf8');
+      expect(landing).toContain('href="../app/"');
     } finally {
       await rm(dest, { recursive: true, force: true });
     }

@@ -2432,3 +2432,9 @@ Native profile persistence follow-up:
 - [x] Verify and store a selected imported attachment, then report that it can be read locally.
 - [x] Reload without reading the server file and remove only the device copy. [Chromium and WebKit checks and screenshots](archive-device-copy.md)
 - [ ] Verify device-to-device transfer and physical iPhone cache and download placement.
+
+### Open the shared app from the GitHub Pages project site (R-AA18)
+
+- [x] Build a direct project-relative `/app/` entry and link it from the download landing page.
+- [x] Verify the app route, assets and navigation in the static artifact. [Page tests and screenshots](pages-app-entry.md)
+- [ ] Verify the production Pages deployment.

@@ -30,13 +30,13 @@
 // page errors. Without RUN_BROWSER_E2E the script skips (exit 0).
 
 import { promises as fs } from 'node:fs';
-import http from 'node:http';
-import { fixtureServerClose } from './helpers/fixture-server.mjs';
+import assert from 'node:assert/strict';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
+import { servePages } from '../../experiments/issue-56/pages-app-entry-fixture.mjs';
 
 import net from 'node:net';
 
@@ -59,46 +59,6 @@ try {
   say(`SKIP: browser-commander not installed (${error.message})`);
   process.exit(0);
 }
-
-const MIME = {
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8',
-  '.mjs': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.svg': 'image/svg+xml',
-  '.wasm': 'application/wasm',
-  '.json': 'application/json',
-  '.webmanifest': 'application/manifest+json',
-  '.png': 'image/png',
-};
-
-// GitHub Pages in miniature: files under /meta-sovereign/, 404.html
-// for the rest.
-const servePages = async (dir) => {
-  const prefix = '/meta-sovereign/';
-  const server = http.createServer(async (req, res) => {
-    const p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-    const rel = p.startsWith(prefix) ? p.slice(prefix.length) : null;
-    const file = rel === '' ? 'index.html' : rel;
-    const full = file ? path.join(dir, file) : null;
-    const body =
-      full && full.startsWith(dir + path.sep)
-        ? await fs.readFile(full).catch(() => null)
-        : null;
-    res.writeHead(body ? 200 : 404, {
-      'content-type': body
-        ? (MIME[path.extname(full)] ?? 'application/octet-stream')
-        : MIME['.html'],
-    });
-    res.end(body ?? (await fs.readFile(path.join(dir, '404.html'))));
-  });
-  const close = fixtureServerClose(server, 'pages');
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  return {
-    url: `http://127.0.0.1:${server.address().port}${prefix}`,
-    close,
-  };
-};
 
 const pagesSite = async () => {
   if (process.env.PAGES_URL) {
@@ -499,6 +459,7 @@ const shoot = async (page, name) => {
 const main = async () => {
   const storeDir = await fs.mkdtemp(path.join(os.tmpdir(), 'ms-e2e-pages-'));
   const site = await pagesSite();
+  const appUrl = new URL('app/', site.url).href;
   const siteOrigin = new URL(site.url).origin;
   const serverOptions = {
     port: await portToUse(),
@@ -529,6 +490,10 @@ const main = async () => {
   const problems = [];
   const failures = [];
   try {
+    const appEntry = await fetch(appUrl);
+    assert.equal(appEntry.status, 200, 'The direct Pages app entry must load');
+    await appEntry.body.cancel();
+
     // The page may talk to this machine's network (Chrome asks the
     // person; here the test answers yes).
     await session.browser
@@ -548,8 +513,8 @@ const main = async () => {
         problems.push(`${response.status()} ${url}`);
       }
     });
-    await recoverHosted(page, site.url, serverOrigin, { tried });
-    const hosted = await look(page, site.url, {
+    await recoverHosted(page, appUrl, serverOrigin, { tried });
+    const hosted = await look(page, appUrl, {
       serverOrigin,
       problems,
       navigate: false,
@@ -584,7 +549,7 @@ const main = async () => {
         'default server should redirect to GitHub Pages and serve no UI assets'
       );
     }
-    const apiOnly = await look(page, site.url, { serverOrigin, problems: [] });
+    const apiOnly = await look(page, appUrl, { serverOrigin, problems: [] });
     failures.push(...verdicts(hosted, apiOnly));
     failures.push(
       ...(await safariRun({ site, siteOrigin, serverOrigin, localUi: false }))

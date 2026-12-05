@@ -87,9 +87,13 @@ describe('webModeNotice', () => {
 
   it('links the download page next to the SPA on GitHub Pages', () => {
     expect(
-      webModeNotice({ online: false, runtime: 'web', location: PAGES })
-        .downloadHref
-    ).toBe('./download/');
+      webModeNotice({
+        online: false,
+        runtime: 'web',
+        location: new URL('https://fork.github.io/repository/app/'),
+        bundleUrl: 'https://fork.github.io/repository/app.0123.min.js',
+      }).downloadHref
+    ).toBe('https://fork.github.io/repository/download/');
     expect(
       webModeNotice({
         online: false,
@@ -182,6 +186,8 @@ describe('WebModeBanner', () => {
       runtime: 'web',
       userAgent: UA.safariMac,
       location: PAGES,
+      bundleUrl:
+        'https://link-foundation.github.io/meta-sovereign/app.0123.min.js',
     });
     const html = render({ online: false, notice }, 'ru');
     for (const key of [
@@ -194,7 +200,7 @@ describe('WebModeBanner', () => {
       expect(html).toContain(dictionaries.ru[key]);
     }
     expect(html).toContain('github:link-foundation/meta-sovereign serve');
-    expect(html).toContain('href="./download/"');
+    expect(html).toContain(`href="${DOWNLOAD_PAGE_URL}"`);
     expect(html).toContain('data-runtime="web"');
   });
 
