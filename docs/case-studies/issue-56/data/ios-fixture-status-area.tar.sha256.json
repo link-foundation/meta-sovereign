@@ -1,0 +1,8 @@
+{
+  "archive": "ios-fixture-status-area.tar.gz",
+  "files": {
+    "hosted-ios-excerpt.log": "fb79c5733658d16d54130044662e91526f8860c5ec5bc3bd4ef2a007184ab1aa",
+    "hosted-ios-hierarchy.txt": "f6026c5df77afebc1e33390192e102e4f719faa0a74b4a9adaabdca78db5eb9d",
+    "mcp-fixture-layout.log": "b8a296eed24e63cd37a3b12cb6b52ffe9f4a7edf7bd21e71042c2547d67f4e9e"
+  }
+}

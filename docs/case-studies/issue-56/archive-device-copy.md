@@ -237,6 +237,20 @@ cleanup after the change. Hosted confirmation is still required.
 
 [Hosted XCTest artifact](https://github.com/link-foundation/meta-sovereign/actions/runs/47519147422/artifacts/15933642725) · [Archived evidence](data/ios-picker-reopen.tar.gz) · [SHA-256 manifest](data/ios-picker-reopen.tar.sha256.json).
 
+The next hosted run selected an iPhone 17 on iOS 27.2 and reached the export
+fixture. Its accessibility tree placed the Export control at y=9 under the
+102-point top system area. The screen recording shows the controls underneath
+the status bar. XCTest attempted Export, Files never opened and the fixture
+created no file. The fixture now adds top padding below that area. The focused
+Playwright probe represents the observed system area with a hit-test overlay.
+All three buttons were covered before the change and reachable afterward.
+The next simulator run must verify the actual tap and the Files round trip.
+[Hosted job](https://github.com/link-foundation/meta-sovereign/actions/runs/47528438564/job/145700074443#step:11:4597) · [XCTest artifact](https://github.com/link-foundation/meta-sovereign/actions/runs/47528438564/artifacts/15936931515) · [Archived evidence](data/ios-fixture-status-area.tar.gz) · [SHA-256 manifest](data/ios-fixture-status-area.tar.sha256.json).
+
+![Hosted iPhone fixture controls under the status bar before the fix](../../screenshots/issue-56-native-device-export/hosted-ios-fixture-before.png)
+
+![Fixture controls below the simulated system area after the fix](../../screenshots/issue-56-native-device-export/mcp-ios-fixture-layout-after.png)
+
 ### Keep the mobile checks portable
 
 The [macOS Deno shard](https://github.com/link-foundation/meta-sovereign/actions/runs/47519147394/job/145675277858) and

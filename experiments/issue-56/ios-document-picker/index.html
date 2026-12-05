@@ -4,6 +4,12 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Native document picker check</title>
+    <style>
+      /* Keep fixture taps below the status area even if the WebView extends under it. */
+      body {
+        padding-block-start: max(112px, env(safe-area-inset-top));
+      }
+    </style>
   </head>
   <body>
     <button id="export" disabled>Export test document</button>
