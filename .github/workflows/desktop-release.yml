@@ -447,7 +447,7 @@ jobs:
 
   mobile:
     concurrency:
-      group: check-${{ github.workflow }}-${{ github.ref }}-mobile-${{ matrix.platform }}
+      group: check-${{ github.workflow }}-${{ github.ref }}-mobile-${{ strategy.job-index }}
       cancel-in-progress: true
     if: github.event_name == 'pull_request'
     name: Mobile shell (${{ matrix.platform }})
