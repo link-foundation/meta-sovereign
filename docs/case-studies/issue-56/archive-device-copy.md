@@ -205,6 +205,16 @@ The hosted build checks both identifiers in the packaged app.
 [Apple's document type guide](https://developer.apple.com/documentation/uniformtypeidentifiers/defining-file-and-data-types-for-your-app).
 [Hosted export and focused type checks](data/ios-files-types.tar.gz) · [SHA-256 manifest](data/ios-files-types.tar.sha256.json).
 
+The [next packaged iOS build](https://github.com/link-foundation/meta-sovereign/actions/runs/47524290490/job/145687199688#step:11:4668)
+had both declarations and again saved exactly nine bytes. XCTest still could
+not find the file in the import picker. After a filtered lookup fails, the
+test now captures its accessibility hierarchy, dismisses the picker and
+reopens the same folder without a file type filter. It captures the second
+picker and retains the original test failure even when the comparison can
+read the file. The focused browser check exercised the comparison control and
+validated all nine reopened bytes.
+[Hosted failure excerpt and browser check](data/ios-files-filter-check.tar.gz) · [SHA-256 manifest](data/ios-files-filter-check.tar.sha256.json).
+
 ![The iOS Files import picker shows an empty fixture directory with Open disabled](../../screenshots/issue-56-native-device-export/hosted-ios-import-before.png)
 
 [Hosted XCTest artifact](https://github.com/link-foundation/meta-sovereign/actions/runs/47519147422/artifacts/15933642725) · [Archived evidence](data/ios-picker-reopen.tar.gz) · [SHA-256 manifest](data/ios-picker-reopen.tar.sha256.json).

@@ -8,6 +8,9 @@
   <body>
     <button id="export" disabled>Export test document</button>
     <button id="reopen" disabled>Reopen test document</button>
+    <button id="reopen-unfiltered" disabled>
+      Reopen without a file type filter
+    </button>
     <input
       id="transfer"
       type="file"
@@ -19,6 +22,7 @@
     <script>
       const button = document.querySelector('#export');
       const reopen = document.querySelector('#reopen');
+      const reopenUnfiltered = document.querySelector('#reopen-unfiltered');
       const transfer = document.querySelector('#transfer');
       const result = document.querySelector('#result');
       const capacitor = window.Capacitor;
@@ -28,6 +32,12 @@
           String.fromCharCode(0, 1, 2, 10, 13, 65, 128, 254, 255)
         );
         reopen.onclick = () => {
+          transfer.accept = '.ms-attachment,.ms-attachments';
+          result.textContent = '';
+          transfer.click();
+        };
+        reopenUnfiltered.onclick = () => {
+          transfer.removeAttribute('accept');
           result.textContent = '';
           transfer.click();
         };
@@ -66,6 +76,7 @@
               ? 'Document saved'
               : 'Document cancelled';
             reopen.disabled = !saved;
+            reopenUnfiltered.disabled = !saved;
           } catch (error) {
             result.textContent = String(error);
           } finally {

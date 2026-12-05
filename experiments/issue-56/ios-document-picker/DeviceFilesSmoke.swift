@@ -63,10 +63,14 @@ final class DeviceFilesSmoke: XCTestCase {
         save.tap()
         XCTAssertTrue(app.staticTexts["Document saved"].waitForExistence(timeout: 15))
 
-        app.buttons["Reopen test document"].tap()
-        let chooseFiles = app.descendants(matching: .any)["Choose Files"].firstMatch
-        if chooseFiles.waitForExistence(timeout: 3) {
-            chooseFiles.tap()
+        func launchImportPicker(button: String) {
+            let reopen = app.buttons[button]
+            waitForPickerElement(reopen, timeout: 15)
+            reopen.tap()
+            let chooseFiles = app.descendants(matching: .any)["Choose Files"].firstMatch
+            if chooseFiles.waitForExistence(timeout: 3) {
+                chooseFiles.tap()
+            }
         }
         let file = app.descendants(matching: .any).matching(
             NSPredicate(
@@ -75,10 +79,31 @@ final class DeviceFilesSmoke: XCTestCase {
                 "ios-picker-check,"
             )
         ).firstMatch
-        if !file.waitForExistence(timeout: 3) {
+        func findExportedFile() -> Bool {
+            if file.waitForExistence(timeout: 3) {
+                return true
+            }
             openExportFolder()
+            return file.waitForExistence(timeout: 15)
         }
-        waitForPickerElement(file, timeout: 15)
+        launchImportPicker(button: "Reopen test document")
+        let visibleWithTypeFilter = findExportedFile()
+        if !visibleWithTypeFilter {
+            let filtered = XCTAttachment(string: app.debugDescription)
+            filtered.name = "Filtered import picker before unfiltered comparison"
+            filtered.lifetime = .keepAlways
+            add(filtered)
+            let dismissImport = app.buttons["Cancel"].firstMatch
+            waitForPickerElement(dismissImport, timeout: 10)
+            dismissImport.tap()
+            launchImportPicker(button: "Reopen without a file type filter")
+            let visibleWithoutTypeFilter = findExportedFile()
+            let unfiltered = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            unfiltered.name = "Unfiltered import picker after saving the export"
+            unfiltered.lifetime = .keepAlways
+            add(unfiltered)
+            XCTAssertTrue(visibleWithoutTypeFilter, "Neither Files picker showed the exported document")
+        }
         file.tap()
         let open = app.navigationBars.buttons.matching(
             NSPredicate(
@@ -95,5 +120,6 @@ final class DeviceFilesSmoke: XCTestCase {
         }
         let receipt = app.staticTexts["Document reopened with the expected bytes"]
         waitForPickerElement(receipt, timeout: 15)
+        XCTAssertTrue(visibleWithTypeFilter, "Only the unfiltered Files picker reopened the expected bytes")
     }
 }
