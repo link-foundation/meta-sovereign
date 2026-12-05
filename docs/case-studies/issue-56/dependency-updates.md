@@ -67,6 +67,25 @@ installed the SDK, synchronized the locked web assets and completed
 `:app:assembleDebug` with all 51 Gradle tasks executed. The Android emulator
 and physical device checks still require runtime evidence.
 
+At `ff899fbf`, the [hosted iOS job](https://github.com/link-foundation/meta-sovereign/actions/runs/47465503695/job/145501153706)
+synchronized the locked web assets and compiled the unsigned simulator app
+with `CODE_SIGNING_ALLOWED=NO`. The [build result](https://github.com/link-foundation/meta-sovereign/actions/runs/47465503695/job/145501153706#step:8:1)
+records `BUILD SUCCEEDED`. Simulator launch, physical device use and signed
+distribution still require runtime evidence.
+
+The mobile workflow now also installs the unsigned app on the newest available
+iPhone simulator, checks that the process stays alive across a screenshot and
+uploads the screenshot as a workflow artifact. The
+[shell rehearsal](../../../experiments/issue-56/ios-simulator-smoke.sh)
+verifies selection across several available runtimes, shutdown after a failed
+launch and explicit failure when no iPhone simulator is available. The first
+hosted run of the launch step will verify the actual simulator behavior.
+
+The mobile matrix now uses the repository's job-index concurrency key. The
+existing writer-policy test caught the nonconforming key, and all five writer
+and cache-policy checks pass with the corrected key.
+[Hosted compile and local rehearsal evidence](data/ios-simulator-smoke.tar.gz).
+
 ## December runner launcher refresh
 
 The runner's embedded npm lock now pins Bun 1.4.5 and Start Command 0.46.0.
