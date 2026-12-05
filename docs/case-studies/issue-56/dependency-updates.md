@@ -2,6 +2,14 @@
 
 Related work: <https://github.com/link-foundation/meta-sovereign/pull/57>.
 
+## December CI toolchain refresh
+
+The [December registry audit](data/tools-2026-12-05.json) records the current
+runtime releases, exact Docker digest and each pinned workflow action. The
+workflow toolchain now uses Bun 1.4.5, Rust 1.100.1, Swift 6.4.3,
+cargo-audit 0.23.0 and zizmor 1.33.1. The workspace still supports the
+declared minimum Rust version.
+
 ## Rust Links Notation refresh
 
 The native Rust server now uses Links Notation 0.32.0, matching the
@@ -14,7 +22,7 @@ The [focused wire tests](../../../rust/crates/meta-sovereign-server/tests/lino_w
 pass both the JavaScript interoperability vectors and malformed input
 boundaries. The isolated local run used the installed Rust 1.99.0 with
 `--ignore-rust-version`, one build job, and debug information disabled.
-GitHub Actions exercises the workspace's pinned Rust 1.99.1 toolchain.
+The refreshed workflow pins Rust 1.100.1 for hosted runs.
 
 [Registry metadata and test log](data/rust-registry-wire.tar.gz).
 

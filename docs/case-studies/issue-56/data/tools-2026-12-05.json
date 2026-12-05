@@ -1,0 +1,227 @@
+{
+  "checkedAt": "2026-12-05T01:39:36.211290+00:00",
+  "actions": [
+    {
+      "name": "actions/attest",
+      "declared": [
+        "v4.2.2"
+      ],
+      "latest": "v4.2.2",
+      "source": "https://github.com/actions/attest/releases/tag/v4.2.2"
+    },
+    {
+      "name": "actions/cache",
+      "declared": [
+        "v6.1.0"
+      ],
+      "latest": "v6.1.0",
+      "source": "https://github.com/actions/cache/releases/tag/v6.1.0"
+    },
+    {
+      "name": "actions/checkout",
+      "declared": [
+        "v7.0.1"
+      ],
+      "latest": "v7.0.1",
+      "source": "https://github.com/actions/checkout/releases/tag/v7.0.1"
+    },
+    {
+      "name": "actions/configure-pages",
+      "declared": [
+        "v6.0.0"
+      ],
+      "latest": "v6.0.0",
+      "source": "https://github.com/actions/configure-pages/releases/tag/v6.0.0"
+    },
+    {
+      "name": "actions/dependency-review-action",
+      "declared": [
+        "v5.0.1"
+      ],
+      "latest": "v5.0.1",
+      "source": "https://github.com/actions/dependency-review-action/releases/tag/v5.0.1"
+    },
+    {
+      "name": "actions/deploy-pages",
+      "declared": [
+        "v5.0.1"
+      ],
+      "latest": "v5.0.1",
+      "source": "https://github.com/actions/deploy-pages/releases/tag/v5.0.1"
+    },
+    {
+      "name": "actions/download-artifact",
+      "declared": [
+        "v8.0.2"
+      ],
+      "latest": "v8.0.2",
+      "source": "https://github.com/actions/download-artifact/releases/tag/v8.0.2"
+    },
+    {
+      "name": "actions/setup-java",
+      "declared": [
+        "v6.3.0"
+      ],
+      "latest": "v6.3.0",
+      "source": "https://github.com/actions/setup-java/releases/tag/v6.3.0"
+    },
+    {
+      "name": "actions/setup-node",
+      "declared": [
+        "v7.2.0"
+      ],
+      "latest": "v7.2.0",
+      "source": "https://github.com/actions/setup-node/releases/tag/v7.2.0"
+    },
+    {
+      "name": "actions/setup-python",
+      "declared": [
+        "v7.1.0"
+      ],
+      "latest": "v7.1.0",
+      "source": "https://github.com/actions/setup-python/releases/tag/v7.1.0"
+    },
+    {
+      "name": "actions/upload-artifact",
+      "declared": [
+        "v7.0.2"
+      ],
+      "latest": "v7.0.2",
+      "source": "https://github.com/actions/upload-artifact/releases/tag/v7.0.2"
+    },
+    {
+      "name": "actions/upload-pages-artifact",
+      "declared": [
+        "v5.0.0"
+      ],
+      "latest": "v5.0.0",
+      "source": "https://github.com/actions/upload-pages-artifact/releases/tag/v5.0.0"
+    },
+    {
+      "name": "android-actions/setup-android",
+      "declared": [
+        "be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd"
+      ],
+      "latest": "v4.0.4",
+      "source": "https://github.com/android-actions/setup-android/releases/tag/v4.0.4",
+      "latestSha": "be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd"
+    },
+    {
+      "name": "denoland/setup-deno",
+      "declared": [
+        "22d081ff2d3a40755e97629de92e3bcbfa7cf2ed"
+      ],
+      "latest": "v2.0.5",
+      "source": "https://github.com/denoland/setup-deno/releases/tag/v2.0.5",
+      "latestSha": "22d081ff2d3a40755e97629de92e3bcbfa7cf2ed"
+    },
+    {
+      "name": "dtolnay/rust-toolchain",
+      "declared": [
+        "39008827e6b4319a349e9a42dfc90579dd25f1ca"
+      ],
+      "latest": "39008827e6b4319a349e9a42dfc90579dd25f1ca",
+      "source": "https://github.com/dtolnay/rust-toolchain/commit/39008827e6b4319a349e9a42dfc90579dd25f1ca"
+    },
+    {
+      "name": "github/codeql-action",
+      "declared": [
+        "v4.39.5"
+      ],
+      "latest": "v4.39.5",
+      "source": "https://github.com/github/codeql-action/releases/tag/v4.39.5"
+    },
+    {
+      "name": "lycheeverse/lychee-action",
+      "declared": [
+        "v2.9.0"
+      ],
+      "latest": "v2.9.0",
+      "source": "https://github.com/lycheeverse/lychee-action/releases/tag/v2.9.0"
+    },
+    {
+      "name": "oven-sh/setup-bun",
+      "declared": [
+        "0c5077e51419868618aeaa5fe8019c62421857d6"
+      ],
+      "latest": "v2.2.0",
+      "source": "https://github.com/oven-sh/setup-bun/releases/tag/v2.2.0",
+      "latestSha": "0c5077e51419868618aeaa5fe8019c62421857d6"
+    },
+    {
+      "name": "peter-evans/create-pull-request",
+      "declared": [
+        "3ffccacd46053766916f087ce41d627c0b8cf2d1"
+      ],
+      "latest": "v8.1.3",
+      "source": "https://github.com/peter-evans/create-pull-request/releases/tag/v8.1.3",
+      "latestSha": "3ffccacd46053766916f087ce41d627c0b8cf2d1"
+    },
+    {
+      "name": "taiki-e/install-action",
+      "declared": [
+        "b5eb9569a29786d1a546d194cfecdb4cb75a3814"
+      ],
+      "latest": "v2.90.14",
+      "source": "https://github.com/taiki-e/install-action/releases/tag/v2.90.14",
+      "latestSha": "b5eb9569a29786d1a546d194cfecdb4cb75a3814"
+    }
+  ],
+  "runtimes": [
+    {
+      "name": "node",
+      "latest": "v26.14.0",
+      "source": "https://nodejs.org/dist/index.json"
+    },
+    {
+      "name": "bun",
+      "latest": "bun-v1.4.5",
+      "source": "https://github.com/oven-sh/bun/releases/tag/bun-v1.4.5"
+    },
+    {
+      "name": "deno",
+      "latest": "v2.9.8",
+      "source": "https://github.com/denoland/deno/releases/tag/v2.9.8"
+    },
+    {
+      "name": "rust",
+      "latest": "1.100.1",
+      "source": "https://github.com/rust-lang/rust/releases/tag/1.100.1"
+    },
+    {
+      "name": "swift",
+      "latest": "swift-6.4.3-RELEASE",
+      "source": "https://github.com/swiftlang/swift/releases/tag/swift-6.4.3-RELEASE"
+    },
+    {
+      "name": "swiftly",
+      "latest": "1.2.0",
+      "source": "https://github.com/swiftlang/swiftly/releases/tag/1.2.0"
+    },
+    {
+      "name": "npm",
+      "latest": "12.2.3",
+      "source": "https://registry.npmjs.org/npm/latest"
+    },
+    {
+      "name": "zizmor",
+      "latest": "1.33.1",
+      "source": "https://pypi.org/pypi/zizmor/json"
+    },
+    {
+      "name": "cargo-audit",
+      "latest": "0.23.0",
+      "source": "https://crates.io/api/v1/crates/cargo-audit"
+    },
+    {
+      "name": "python",
+      "latest": "3.15.2",
+      "source": "https://www.python.org/api/v2/downloads/release/"
+    }
+  ],
+  "docker": {
+    "image": "node:26.14.0-alpine",
+    "digest": "sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb",
+    "source": "https://registry-1.docker.io/v2/library/node/manifests/26.14.0-alpine"
+  }
+}

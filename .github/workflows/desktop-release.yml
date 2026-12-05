@@ -118,7 +118,7 @@ jobs:
           ref: ${{ github.event_name == 'pull_request' && github.sha || github.event.release.tag_name || inputs.tag || 'main' }}
 
       - name: Set up Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: '26.14.0'
           package-manager-cache: false
@@ -247,7 +247,7 @@ jobs:
           ref: ${{ needs.resolve.outputs.ref }}
 
       - name: Set up Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: '26.14.0'
           package-manager-cache: false
@@ -465,7 +465,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: '26.14.0'
           package-manager-cache: false
@@ -521,7 +521,7 @@ jobs:
           ref: ${{ needs.resolve.outputs.ref }}
 
       - name: Set up Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: '26.14.0'
           package-manager-cache: false

@@ -90,7 +90,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: '26.14.0'
           package-manager-cache: false
@@ -222,7 +222,7 @@ jobs:
           fetch-depth: 0
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: '26.14.0'
           package-manager-cache: false
@@ -279,7 +279,7 @@ jobs:
         run: bash js/scripts/simulate-fresh-merge.sh
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: '26.14.0'
           package-manager-cache: false
@@ -457,7 +457,7 @@ jobs:
         run: bash js/scripts/simulate-fresh-merge.sh
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: '26.14.0'
           package-manager-cache: false
@@ -487,7 +487,7 @@ jobs:
         if: matrix.runtime == 'bun'
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version: 1.4.4
+          bun-version: 1.4.5
 
       - name: Install dependencies (Bun)
         if: matrix.runtime == 'bun'
@@ -561,9 +561,9 @@ jobs:
           persist-credentials: false
 
       - name: Setup Rust toolchain
-        uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
-          toolchain: 1.99.1
+          toolchain: 1.100.1
           components: rustfmt, clippy
 
       - name: Cache cargo
@@ -586,7 +586,7 @@ jobs:
         run: cargo test --manifest-path rust/Cargo.toml --workspace
 
       - name: Setup Node.js for native wire interoperability
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: '26.14.0'
           package-manager-cache: false
@@ -686,7 +686,7 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
         run: bash js/scripts/simulate-fresh-merge.sh
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: '26.14.0'
           package-manager-cache: false
@@ -775,7 +775,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: '26.14.0'
           package-manager-cache: false
@@ -792,9 +792,9 @@ jobs:
         run: npm run docs:api
 
       - name: Setup Rust toolchain
-        uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
-          toolchain: 1.99.1
+          toolchain: 1.100.1
 
       - name: Build Rust crate docs
         run: cargo doc --manifest-path rust/Cargo.toml --no-deps --workspace
@@ -872,7 +872,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: '26.14.0'
           package-manager-cache: false
@@ -928,7 +928,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: '26.14.0'
           package-manager-cache: false
@@ -956,7 +956,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: '26.14.0'
           package-manager-cache: false
@@ -976,7 +976,7 @@ jobs:
       - name: Compile standard-library Python utilities
         run: python -m compileall -q experiments
       - name: Install pinned workflow security scanner
-        run: python -m pip install --disable-pip-version-check zizmor==1.32.0
+        run: python -m pip install --disable-pip-version-check zizmor==1.33.1
       - name: Workflow security audit (offline deterministic policy)
         run: zizmor --offline --format plain .github
       - name: Check pipeline gate and browser coverage
@@ -1009,7 +1009,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: '26.14.0'
           package-manager-cache: false
@@ -1018,9 +1018,9 @@ jobs:
 
       - run: npm ci --no-audit --no-fund
       - run: npm audit --package-lock-only --audit-level=low
-      - uses: taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39 # v2.90.3
+      - uses: taiki-e/install-action@b5eb9569a29786d1a546d194cfecdb4cb75a3814 # v2.90.14
         with:
-          tool: cargo-audit@0.22.2
+          tool: cargo-audit@0.23.0
       - run: cargo audit --file rust/Cargo.lock --deny warnings
 
   codeql:
@@ -1056,15 +1056,15 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: github/codeql-action/init@v4.39.3
+      - uses: github/codeql-action/init@v4.39.5
         with:
           languages: ${{ matrix.language }}
           build-mode: none
           config-file: ./.github/codeql/codeql-config.yml
-      - uses: github/codeql-action/analyze@v4.39.3
+      - uses: github/codeql-action/analyze@v4.39.5
         with:
           output: artifacts/codeql
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: '26.14.0'
           package-manager-cache: false
@@ -1091,7 +1091,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/dependency-review-action@v5.0.0
+      - uses: actions/dependency-review-action@v5.0.1
         with:
           fail-on-severity: low
           comment-summary-in-pr: never
@@ -1121,13 +1121,13 @@ jobs:
         run: |
           swift_compiler_version=$(swiftc --version)
           echo "$swift_compiler_version"
-          [[ "$swift_compiler_version" == *"Swift version 6.4.2 "* ]]
+          [[ "$swift_compiler_version" == *"Swift version 6.4.3 "* ]]
           swiftc -typecheck js/src/server/local-key-enclave.swift
           swiftc -parse-as-library -typecheck js/src/sources/system-contacts.swift
       - name: Build both Docker services from the committed lockfile
         if: runner.os == 'Linux'
         run: docker compose --project-name meta-sovereign -f docker/docker-compose.yml build
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         if: runner.os == 'Linux'
         with:
           node-version: '26.14.0'
@@ -1196,7 +1196,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: '26.14.0'
           package-manager-cache: false
@@ -1239,7 +1239,7 @@ jobs:
         run: gh auth setup-git
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: '26.14.0'
           package-manager-cache: false
@@ -1309,9 +1309,9 @@ jobs:
 
       - name: Setup Rust toolchain for release docs
         if: steps.publish.outputs.published == 'true' || steps.check_release.outputs.github_release_missing == 'true'
-        uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
-          toolchain: 1.99.1
+          toolchain: 1.100.1
 
       - name: Build Rust crate docs for release
         if: steps.publish.outputs.published == 'true' || steps.check_release.outputs.github_release_missing == 'true'
@@ -1353,7 +1353,7 @@ jobs:
         run: gh auth setup-git
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: '26.14.0'
           package-manager-cache: false
@@ -1407,9 +1407,9 @@ jobs:
 
       - name: Setup Rust toolchain for release docs
         if: steps.publish.outputs.published == 'true'
-        uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
-          toolchain: 1.99.1
+          toolchain: 1.100.1
 
       - name: Build Rust crate docs for release
         if: steps.publish.outputs.published == 'true'
@@ -1442,7 +1442,7 @@ jobs:
           fetch-depth: 0
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: '26.14.0'
           package-manager-cache: false
@@ -1467,7 +1467,7 @@ jobs:
           echo "Formatted changeset files"
 
       - name: Create Pull Request
-        uses: peter-evans/create-pull-request@15733dbdfeedb4f7fdb73d13c6f5ac83b710fab8 # v8.1.2
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           commit-message: 'chore: add changeset for manual ${{ github.event.inputs.bump_type }} release'

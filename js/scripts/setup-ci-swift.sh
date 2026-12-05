@@ -9,5 +9,5 @@ installer -pkg "$swiftly_pkg" -target CurrentUserHomeDirectory
 # The verified installation creates this environment file on the runner.
 # shellcheck source=/dev/null
 . "$HOME/.swiftly/env.sh"
-swiftly install 6.4.2 --use --assume-yes
+swiftly install 6.4.3 --use --assume-yes
 echo "$HOME/.swiftly/bin" >> "$GITHUB_PATH"
