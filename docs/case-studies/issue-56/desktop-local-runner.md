@@ -17,4 +17,35 @@ On the current branch, save the profile and choose **Start**. The desktop waits 
 - The [ASAR probe](../../../experiments/issue-56/desktop-utility-process-probe.mjs) imports a sibling module and reads an asset from a small archive. The hosted installer smoke opens the real build, starts and inspects the same backend and verifies the listener and store close when the app quits. [Electron archive documentation](https://www.electronjs.org/docs/latest/tutorial/asar-archives)
 - Extract the [source and result archive](data/desktop-local-runner.tar.gz) to replay the checks. The [SHA-256 manifest](data/desktop-local-runner.tar.sha256.json) records the snapshots and evidence.
 
-VD01 remains open for exact-source hosted installer results, preparation of the reviewed application and its dependencies on a clean remote host, and other operating-system prerequisites. The fixture exercises runner readiness and drain. Provider jobs and delivery have separate receipts.
+## Verify installed desktop and SSH preparation in CI
+
+At `589e758bc7e1dc2cce2200a0b95a7bb2c53da731`, the five desktop builds each
+opened one packaged window. The smoke check started the local worker through
+its packaged backend, verified Lino health and the store lock, and confirmed
+that quitting released the listener and lock. The test profile used desktop
+isolation on Windows x64 and arm64, Linux x64 and arm64, and macOS arm64.
+[Desktop release](https://github.com/link-foundation/meta-sovereign/actions/runs/47474201012)
+
+The hosted Linux fixture used authenticated loopback SSH for both Screen and
+Docker. It prepared and reused the private launcher, installed the 15-package
+production graph once, rejected a modified source archive, and protected the
+owner directory. Separate Screen runs tested a missing Node and npm on the
+local and remote PATH and a preinstalled Node with no npm. The job log
+records these outcomes at lines 453–457 and 471–488.
+[Native helpers job](https://github.com/link-foundation/meta-sovereign/actions/runs/47474201021/job/145534182944)
+
+The pinned README promises first-launch dependency preparation for local
+mode. The pinned SSH installer requires Screen or Docker on the receiving
+host and prepares the application, Node and the launcher. Our hosted fixture
+provisions the system tools in its own setup. This evidence covers application
+preparation and local packaged execution. VD01 still needs a complete hosted
+review on one passing revision. Signing and authenticated delivery have
+separate criteria.
+[Pinned README](https://github.com/konard/vk-bot-desktop/blob/8fbf3b7c42fd8e995ef137cab9b9653a7dc9b1a1/README.md#features) ·
+[Pinned SSH installer](https://github.com/konard/vk-bot-desktop/blob/8fbf3b7c42fd8e995ef137cab9b9653a7dc9b1a1/src/server/ssh-installer.js#L85-L104)
+
+The [verification script](../../../experiments/issue-56/collect-runner-preparation-hosted.py)
+checks the selected jobs, their exact revision, the receipts and the pinned
+reference blobs. The [archive](data/runner-preparation-hosted-589e758b.tar.gz)
+preserves the complete job logs and source snapshots with their
+[SHA-256 manifest](data/runner-preparation-hosted-589e758b.tar.sha256.json).

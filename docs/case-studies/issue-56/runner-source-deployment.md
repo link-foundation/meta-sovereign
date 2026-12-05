@@ -21,5 +21,8 @@ prepares dependencies and starts the selected session.
 - The [release workflow](../../../.github/workflows/desktop-release.yml) packages the source from the GitHub release tag, adds the archive and Lino recipe to the release checksums and includes them in the existing attestation. Pull requests only build an archive for verification. The hosted SSH/Docker fixture exercises the actual production source and lock when its workflow runs.
 - The [evidence archive](data/runner-source-deployment.tar.gz) contains the source snapshots, logs and screenshots. Its [SHA-256 manifest](data/runner-source-deployment.tar.sha256.json) lists each verified file.
 
-VD01 remains open for operating-system prerequisites and exact-source hosted
-verification. The draft pull request publishes no release assets.
+The [hosted runner review](desktop-local-runner.md#verify-installed-desktop-and-ssh-preparation-in-ci)
+records successful source preparation over loopback SSH and explains which
+host tools the pinned reference expects before an SSH installation. VD01
+still needs a complete hosted review on one passing revision. The draft
+pull request publishes no release assets.
