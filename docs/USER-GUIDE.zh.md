@@ -127,6 +127,11 @@ xattr -dr com.apple.quarantine "/Applications/Meta Sovereign.app"
 
 Electron 和 Capacitor shell 原样复用 `js/src/web/`，所以界面与 GitHub Pages 上的 app 相同。
 
+在 iOS 和 Android 上，打开 **Settings → Files on this device → Manage saved
+files**。下载附件或导出传输文件时，系统会打开文档选择器。请选择保存位置。取消后，
+已保存的附件仍可在 Settings 中找到。在目标安装中选择 **Import transfer files**
+即可恢复传输文件。
+
 ## 5. 将 SPA 连接到 server
 
 [`discoverServer()`](../js/src/web/discover.js) 的选择顺序：

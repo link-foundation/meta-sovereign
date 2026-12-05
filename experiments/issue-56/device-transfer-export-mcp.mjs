@@ -1,4 +1,4 @@
-const openLibrary = async (browser, origin, beforeCss) => {
+export const openLibrary = async (browser, origin, options = {}) => {
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
     serviceWorkers: 'block',
@@ -12,10 +12,20 @@ const openLibrary = async (browser, origin, beforeCss) => {
     );
     storage.setItem('metaSovereignBrowserPeerSyncDisabled', 'true');
   });
+  if (options.setup) {
+    await context.addInitScript(options.setup);
+  }
+  const { beforeCss, beforeBundle } = options;
   await context.route('**/*', (route) => {
     const url = new URL(route.request().url());
     if (url.origin !== origin || url.pathname.startsWith('/api/')) {
       return route.abort();
+    }
+    if (beforeBundle && url.pathname.endsWith('/app.min.js')) {
+      return route.fulfill({
+        path: beforeBundle,
+        contentType: 'text/javascript',
+      });
     }
     if (beforeCss && url.pathname.endsWith('/app.css')) {
       return route.fulfill({ path: beforeCss, contentType: 'text/css' });
@@ -36,7 +46,7 @@ const openLibrary = async (browser, origin, beforeCss) => {
   };
 };
 
-const seed = (input) =>
+export const seed = (input) =>
   input.evaluate(async (element) => {
     const files = new globalThis.DataTransfer();
     for (const name of ['notes.txt', 'summary.txt', 'keep-local.txt']) {
@@ -63,7 +73,7 @@ const seed = (input) =>
 
 export default async (page, { origin, screenshots, beforeCss, bundle }) => {
   const browser = page.context().browser();
-  const source = await openLibrary(browser, origin, beforeCss);
+  const source = await openLibrary(browser, origin, { beforeCss });
   try {
     await seed(source.input);
     await source.library

@@ -91,3 +91,31 @@ The focused Node regression checks the restored bytes, truncation, per-entry dam
 [Before](../../screenshots/issue-56-device-transfer-export/before.png) · [Selected files](../../screenshots/issue-56-device-transfer-export/selected.png) · [Offline restore](../../screenshots/issue-56-device-transfer-export/restored.png)
 
 [Verification archive](data/device-transfer-export.tar.gz) and [SHA-256 manifest](data/device-transfer-export.tar.sha256.json).
+
+## Save an exported attachment from the native shell
+
+The Capacitor 9.1.0 wrappers previously used the browser’s blob download path
+for saved attachments. The iOS navigation delegate cancels non-app top-level
+URLs, and the Android wrapper provides no blob-download listener. The generated
+projects now register a document export plugin. Settings sends the raw
+attachment, single transfer, or selected transfer through the same bridge in
+128 KiB chunks. The native wrappers stage one document at a time in the app
+cache. Android writes after the document provider returns the selected
+destination. iOS presents the system document picker with a copy of the
+document. Cancelling leaves the source file available in Settings. Web and
+Electron still use the browser download.
+
+The [Playwright fixture](../../../experiments/issue-56/device-native-save-mcp.mjs)
+compares both builds with the same simulated iOS bridge. The earlier build
+downloads `notes.txt` through Chromium with zero bridge calls. The new build
+stages all nine offline bytes, waits for the picker, and releases the controls
+when the picker reports cancellation. A second export hands the bridge one
+transfer bundle containing exactly the two selected copies. The screenshots show the Settings
+controls with a simulated bridge. The system picker itself still requires native
+runtime verification.
+
+| Before                                                                                             | While the simulated picker waits                                                                                            | After cancelling                                                                                                 |
+| -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| ![Settings after the browser download](../../screenshots/issue-56-native-device-export/before.png) | ![Settings controls disabled during the simulated native save](../../screenshots/issue-56-native-device-export/waiting.png) | ![Settings controls available after cancellation](../../screenshots/issue-56-native-device-export/cancelled.png) |
+
+[Download the fixture result and local test logs](data/native-device-export.tar.gz).

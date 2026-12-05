@@ -4,6 +4,7 @@ import Network
 final class NearbyServersViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(NearbyServersPlugin())
+        bridge?.registerPluginInstance(DeviceFilesPlugin())
     }
 }
 

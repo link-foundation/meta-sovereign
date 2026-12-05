@@ -129,6 +129,12 @@ Ad-hoc подпись не означает нотарификацию.
 
 Electron и Capacitor shell переиспользуют `js/src/web/` без изменений, поэтому UI совпадает с приложением на GitHub Pages.
 
+На iOS и Android откройте **Settings → Files on this device → Manage saved
+files**. При скачивании вложения или экспорте файлов переноса откроется
+системное окно выбора места сохранения. Отмена сохраняет вложения в Settings.
+В целевой установке выберите **Import transfer files**, чтобы восстановить
+файл переноса.
+
 ## 5. Подключить SPA к server
 
 [`discoverServer()`](../js/src/web/discover.js) выбирает server так:

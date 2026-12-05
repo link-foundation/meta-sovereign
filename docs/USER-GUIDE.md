@@ -187,6 +187,12 @@ For an iOS project generated with Capacitor 8 or earlier, use the Capacitor 9
 migration on a backed-up native project before synchronizing. Follow the
 same approach for an existing Android project. [Capacitor 9 migration guide](https://capacitorjs.com/docs/updating/9-0).
 
+On iOS and Android, **Settings → Files on this device → Manage saved files** opens
+the system document picker when you download an attachment or export transfer
+files. Choose a destination to save the document. Cancelling leaves the saved
+attachments available in Settings. Use **Import transfer files** on the
+destination installation to restore a transfer file.
+
 #### Distribute to iOS devices
 
 1. Enroll in the Apple Developer Program and sign in with that Apple Account in

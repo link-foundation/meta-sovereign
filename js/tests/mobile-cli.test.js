@@ -96,6 +96,10 @@ test('mobile wrapper executes the locked CLI directly when present', async () =>
       'js/mobile-build/NearbyServers.swift',
       join(fixture, 'js', 'mobile-build', 'NearbyServers.swift')
     );
+    await copyFile(
+      'js/mobile-build/DeviceFiles.swift',
+      join(fixture, 'js', 'mobile-build', 'DeviceFiles.swift')
+    );
     const viewPath = join(app, 'CapacitorView.swift');
     const plistPath = join(app, 'Info.plist');
     await writeFile(
@@ -132,6 +136,8 @@ test('mobile wrapper executes the locked CLI directly when present', async () =>
     const plist = await readFile(plistPath, 'utf8');
     assert.match(view, /NearbyServersViewController\(\)/);
     assert.match(view, /registerPluginInstance\(NearbyServersPlugin\(\)\)/);
+    assert.match(view, /registerPluginInstance\(DeviceFilesPlugin\(\)\)/);
+    assert.match(view, /UIDocumentPickerViewController\(forExporting:/);
     assert.match(plist, /NSLocalNetworkUsageDescription/);
     assert.match(plist, /_other\._tcp/);
     assert.match(plist, /_meta-sovereign\._tcp/);

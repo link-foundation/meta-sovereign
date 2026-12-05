@@ -128,6 +128,12 @@ App अपना data system के per-user app folder में रखता �
 
 Electron और Capacitor shell `js/src/web/` को verbatim reuse करते हैं, इसलिए UI GitHub Pages app जैसा ही है।
 
+iOS और Android पर **Settings → Files on this device → Manage saved files** से
+attachment download या transfer files export करने पर system document picker
+खुलता है। फ़ाइल सहेजने के लिए स्थान चुनें। रद्द करने पर Settings में सहेजे गए
+attachments उपलब्ध रहते हैं। दूसरे installation पर **Import transfer files**
+से transfer फ़ाइल बहाल करें।
+
 ## 5. SPA को server से जोड़ें
 
 [`discoverServer()`](../js/src/web/discover.js) का क्रम:

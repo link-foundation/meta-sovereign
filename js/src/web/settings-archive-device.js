@@ -1,23 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { deviceCopy } from './archive-device-copy-browser.js';
 import { debugBrowser } from './client-log.js';
+import { downloadDeviceFile } from './device-file-download.js';
 import { useT } from './i18n.js';
 import { ConfirmDialog } from './settings-confirm.js';
 import { bytesText } from './settings-storage.js';
 
 const el = React.createElement;
 const fileName = (file) => file.name || file.path.split('/').pop();
-
-const download = (blob, name) => {
-  const url = globalThis.URL.createObjectURL(
-    blob.slice(0, blob.size, 'application/octet-stream')
-  );
-  const anchor = globalThis.document.createElement('a');
-  anchor.href = url;
-  anchor.download = name;
-  anchor.click();
-  globalThis.setTimeout(() => globalThis.URL.revokeObjectURL(url), 60_000);
-};
 
 const DeviceFile = ({
   file,
@@ -188,13 +178,21 @@ const useLibrary = () => {
         refreshList();
         throw new Error('device-copy-missing');
       }
-      download(blob, `${fileName(file)}${transfer ? '.ms-attachment' : ''}`);
+      await downloadDeviceFile(
+        blob,
+        `${fileName(file)}${transfer ? '.ms-attachment' : ''}`,
+        signal
+      );
     });
   const exportFiles = (files) =>
     update('export', async (signal) => {
       const bundle = await deviceCopy.exportTransfers(files, signal);
       if (!signal.aborted) {
-        download(bundle, 'meta-sovereign.ms-attachments');
+        await downloadDeviceFile(
+          bundle,
+          'meta-sovereign.ms-attachments',
+          signal
+        );
       }
     });
 

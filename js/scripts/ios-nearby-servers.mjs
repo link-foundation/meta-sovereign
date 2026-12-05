@@ -37,11 +37,12 @@ export const installIosNearbyServers = async (directory) => {
   if (view === null) {
     return false;
   }
-  const plugin = await readFile(
-    new URL('../mobile-build/NearbyServers.swift', import.meta.url),
-    'utf8'
+  const plugins = await Promise.all(
+    ['NearbyServers.swift', 'DeviceFiles.swift'].map((file) =>
+      readFile(new URL(`../mobile-build/${file}`, import.meta.url), 'utf8')
+    )
   );
-  const updatedView = bridgeView(view, plugin);
+  const updatedView = bridgeView(view, plugins.join('\n'));
   if (!updatedView) {
     return false;
   }

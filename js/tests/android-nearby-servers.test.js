@@ -31,18 +31,21 @@ test('installs Android discovery once and preserves owner settings', async () =>
 </manifest>\n`
     );
     assert.equal(await installAndroidNearbyServers(project, appId), true);
-    const [registered, permitted, plugin] = await Promise.all([
+    const [registered, permitted, plugin, deviceFiles] = await Promise.all([
       readFile(activity, 'utf8'),
       readFile(manifest, 'utf8'),
       readFile(join(java, 'NearbyServersPlugin.java'), 'utf8'),
+      readFile(join(java, 'DeviceFilesPlugin.java'), 'utf8'),
     ]);
     assert.match(
       registered,
-      /registerPlugin\(NearbyServersPlugin\.class\);\s+super\.onCreate/
+      /registerPlugin\(NearbyServersPlugin\.class\);\s+registerPlugin\(DeviceFilesPlugin\.class\);\s+super\.onCreate/
     );
     assert.match(registered, /configureOwner\(\);/);
     assert.match(permitted, /android\.permission\.INTERNET/);
     assert.match(permitted, /android\.permission\.ACCESS_LOCAL_NETWORK/);
+    assert.match(deviceFiles, /ACTION_CREATE_DOCUMENT/);
+    assert.ok(deviceFiles.startsWith(`package ${appId};\n`));
     assert.ok(plugin.startsWith(`package ${appId};\n`));
     assert.equal(await installAndroidNearbyServers(project, appId), true);
     assert.equal(await readFile(activity, 'utf8'), registered);

@@ -2,7 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const permission = 'android.permission.ACCESS_LOCAL_NETWORK';
-const registration = 'registerPlugin(NearbyServersPlugin.class);';
+const plugins = ['NearbyServersPlugin', 'DeviceFilesPlugin'];
 
 export const installAndroidNearbyServers = async (directory, appId) => {
   if (
@@ -24,12 +24,15 @@ export const installAndroidNearbyServers = async (directory, appId) => {
   if (!activity || !create.test(activity)) {
     return false;
   }
-  const registered = activity.includes(registration)
-    ? activity
-    : activity.replace(
-        create,
-        (line, indent) => `${indent}${registration}\n${line}`
-      );
+  const registered = plugins.reduce((source, plugin) => {
+    const registration = `registerPlugin(${plugin}.class);`;
+    return source.includes(registration)
+      ? source
+      : source.replace(
+          create,
+          (line, indent) => `${indent}${registration}\n${line}`
+        );
+  }, activity);
   const manifestPath = path.join(main, 'AndroidManifest.xml');
   const manifest = await readFile(manifestPath, 'utf8');
   if (!manifest.includes('</manifest>')) {
@@ -44,18 +47,28 @@ export const installAndroidNearbyServers = async (directory, appId) => {
           '</manifest>',
           `    <uses-permission android:name="${permission}" />\n</manifest>`
         );
-  const template = await readFile(
-    new URL('../mobile-build/NearbyServersPlugin.java', import.meta.url),
-    'utf8'
-  );
-  const plugin = template.replace(
-    /^package com\.getcapacitor\.myapp;/,
-    `package ${appId};`
+  const sources = await Promise.all(
+    plugins.map(async (plugin) => {
+      const file = `${plugin}.java`;
+      const template = await readFile(
+        new URL(`../mobile-build/${file}`, import.meta.url),
+        'utf8'
+      );
+      return {
+        file,
+        source: template.replace(
+          /^package com\.getcapacitor\.myapp;/,
+          `package ${appId};`
+        ),
+      };
+    })
   );
   await Promise.all([
     writeFile(manifestPath, permitted),
-    writeFile(path.join(java, 'NearbyServersPlugin.java'), plugin),
     writeFile(activityPath, registered),
+    ...sources.map(({ file, source }) =>
+      writeFile(path.join(java, file), source)
+    ),
   ]);
   return true;
 };
