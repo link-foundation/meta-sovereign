@@ -114,3 +114,35 @@ preserve the exact-parent failures, offline transport checks, browser receipts
 and screenshot hashes.
 
 QA04 stays open for the remaining provider and context cases.
+
+## Bare IP destinations
+
+On `16056e0a`, preview `Can we use [2001:db8::1]/Case to submit?` against the
+approved `Can we use … to submit?` rule. Questions reports a pattern match and
+fills the reviewed reply. An IPv4 destination placed directly in the question
+has the same result. A saved rule with `/case` also matches a question with
+`/Case` exactly.
+
+Shared question and notice review now includes bare dotted IPv4 addresses and
+bracketed IPv6 destinations, preserving ports, paths and queries. The parser
+keeps dotted hostnames intact, and Chat keeps its existing link preview behavior.
+Six regressions fail on the preceding scanner. All 32 focused checks pass on Node,
+Deno and Bun, including provider planners, the CLI, offline controls and both
+Lino encodings.
+
+```sh
+python3 -B experiments/issue-56/question-template-ip-destinations.py --bare --before
+python3 -B experiments/issue-56/question-template-ip-destinations.py --bare
+E2E_EXECUTABLE_PATH=/usr/bin/google-chrome python3 -B experiments/issue-56/question-template-ip-destinations.py --bare --native
+```
+
+Independent Playwright verification at phone width shows **No matching answer**,
+an empty composer and disabled Send. The local fixture closed with zero choice
+clicks or text sends. The browser reported no page exceptions or horizontal
+overflow and logged a favicon 404.
+
+| Before                                                                                                                                  | After                                                                                                                               |
+| --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| ![A bare IP destination reuses an approved match](../../screenshots/issue-56-template-bare-ipv6-guard/bare-ipv6-guard-before-phone.png) | ![Questions leaves the new address for review](../../screenshots/issue-56-template-bare-ipv6-guard/bare-ipv6-guard-after-phone.png) |
+
+[Regression and browser logs](data/question-template-bare-address.tar.gz) · [SHA-256 manifest](data/question-template-bare-address.tar.sha256.json)

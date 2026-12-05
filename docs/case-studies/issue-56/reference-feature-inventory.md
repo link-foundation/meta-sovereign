@@ -125,6 +125,10 @@ Partial QA02 and QA06 include [edited answer history](question-archive-revisions
 
 [Linked static PNG and JPEG images](assignment-source.md#review-a-linked-image) support owner-reviewed transcriptions tied to the exact capture in Forms, CLI and both Lino encodings. QA24 remains open.
 
+[Authored links in text PDF assignments](assignment-source.md#select-authored-links-in-a-text-pdf) remain explicit choices. Chromium verifies that the private draft lists both the PDF and the selected instruction document. QA24 remains open.
+
+[Bare IP destinations](question-template-links.md#bare-ip-destinations) hold a new or changed target for fresh review. The focused runtime checks and real browser fixture verify the shared guard. QA04 remains open.
+
 [Linked static WebP images](assignment-source.md#review-a-linked-webp) use the same owner review with bounded RIFF and frame validation. Chromium and WebKit verify image decoding, exact redirect and transcription evidence, and refusal if the captured bytes change. QA24 remains open.
 
 [Linked still GIF images](assignment-source.md#review-a-linked-still-gif) join the same exact-source owner review. Chromium, WebKit and phone-width Playwright MCP verify the preview and private draft. Node, Bun and Deno verify GIF structure, CLI and both Lino encodings. QA24 remains open.

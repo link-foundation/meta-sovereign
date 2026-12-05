@@ -1,6 +1,7 @@
 import { mcpInspectionCode } from './mcp-inspection-code.mjs';
 import {
   templateAddressExamples,
+  templateBareAddressExamples,
   templateArabicQuestionExample,
   templateAssessmentExample,
   templateBoundaryExample,
@@ -95,4 +96,11 @@ export const templateIpv6McpCode = (base) =>
     base,
     ...templateAddressExamples[1],
     surface: 'ipv6',
+  });
+
+export const templateBareIpv6McpCode = (base) =>
+  mcpInspectionCode(inspect, {
+    base,
+    ...templateBareAddressExamples[1],
+    surface: 'bare-ipv6',
   });

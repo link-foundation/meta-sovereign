@@ -2,6 +2,7 @@ import { chromium } from 'playwright';
 import { questionBrowserServer } from './question-browser-server.mjs';
 import {
   templateAddressExamples,
+  templateBareAddressExamples,
   templateArabicQuestionExample,
   templateAssessmentExample,
   templateBoundaryExample,
@@ -54,6 +55,7 @@ try {
       ['--arabic-question-guard', templateArabicQuestionExample],
       ['--assessment-guard', templateAssessmentExample],
       ['--ipv6-guard', templateAddressExamples[1]],
+      ['--bare-ipv6-guard', templateBareAddressExamples[1]],
       ['--link-guard', templateLinkExample],
       ['--request-guard', templateRequestExample],
       ['--boundary-guard', templateBoundaryExample],

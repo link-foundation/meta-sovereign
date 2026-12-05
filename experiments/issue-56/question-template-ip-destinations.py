@@ -12,8 +12,10 @@ PARENT = '14586d90'
 
 def run():
     before = '--before' in sys.argv
+    bare = '--bare' in sys.argv
     native = '--native' in sys.argv
     probe = '--probe' in sys.argv
+    parent = '16056e0a' if bare else PARENT
     sources = [SCANNER, WEB_BUNDLE] if native else [SCANNER]
     saved = {}
     try:
@@ -22,11 +24,15 @@ def run():
                 path = ROOT / source
                 saved[path] = path.read_bytes()
                 path.write_bytes(subprocess.check_output(
-                    ['git', 'show', f'{PARENT}:{source}'], cwd=ROOT))
+                    ['git', 'show', f'{parent}:{source}'], cwd=ROOT))
         if probe:
             command = ['experiments/issue-56/question-template-ip-destination-probe.mjs']
+            if bare:
+                command.append('--bare')
         elif native:
             command = ['experiments/issue-56/question-template-ipv6-browser.mjs']
+            if bare:
+                command.append('--bare')
             if before:
                 command.append('--before')
         else:

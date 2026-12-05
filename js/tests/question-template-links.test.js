@@ -8,6 +8,7 @@ import { planAutomation } from '../src/automation/automations.js';
 import {
   templateLinkExample as example,
   templateAddressExamples,
+  templateBareAddressExamples,
   templateAssessmentExample,
   templateBoundaryExample,
   templateContactExample,
@@ -100,8 +101,11 @@ test('an exact saved question preserves email local parts and protocol-relative 
   assert.notEqual(plan.match, 'exact');
 });
 
-test('scheme-relative IP destinations require exact review', () => {
-  for (const { host, target, pattern, question } of templateAddressExamples) {
+test('scheme-relative and bare IP destinations require exact review', () => {
+  for (const { host, target, pattern, question } of [
+    ...templateAddressExamples,
+    ...templateBareAddressExamples,
+  ]) {
     assert.deepEqual(textReviewTargets(question), [target]);
     const withQuery = `${target}?step=2`;
     assert.deepEqual(textReviewTargets(`Use ${withQuery} to submit`), [
@@ -111,7 +115,8 @@ test('scheme-relative IP destinations require exact review', () => {
       matchQuestion(`Use ${withQuery}`, `Use ${target}?step=3`),
       null
     );
-    assert.deepEqual(textReviewTargets(`See //${host}.`), [`//${host}`]);
+    const authority = target.startsWith('//') ? `//${host}` : host;
+    assert.deepEqual(textReviewTargets(`See ${authority}.`), [authority]);
     assert.equal(noticeHasLink({ body: question }), true);
     assert.equal(linkOf(question), null);
     assert.equal(matchQuestion(pattern, question), null);
@@ -121,6 +126,18 @@ test('scheme-relative IP destinations require exact review', () => {
     );
     assert.equal(matchQuestion(question, question), 'exact');
   }
+});
+
+test('bare IP scanning respects numeric bounds and keeps the preview contract', () => {
+  assert.deepEqual(
+    textReviewTargets('Try (192.0.2.1) or [2001:DB8::1]:8080/Case'),
+    ['192.0.2.1', '[2001:DB8::1]:8080/Case']
+  );
+  assert.deepEqual(textReviewTargets('Build v1.2.3.4 and 999.0.2.1'), []);
+  assert.deepEqual(textReviewTargets('Try 192.0.2.1.example/Case'), [
+    '192.0.2.1.example/Case',
+  ]);
+  assert.equal(linkOf('Try 192.0.2.1/docs'), null);
 });
 
 test('unchanged targets and ordinary technical filenames retain matching', () => {
@@ -155,11 +172,9 @@ for (const [sample, expectedDrafts, name] of [
   [templateAssessmentExample, 0, 'an added assessment holds the old answer'],
   [templateBoundaryExample, 0, 'a new question holds the old answer'],
   [templatePrefixExample, 0, 'a joined request holds the old answer'],
-  ...templateAddressExamples.map((sample) => [
-    sample,
-    1,
-    `a new ${sample.id} requires review`,
-  ]),
+  ...[...templateAddressExamples, ...templateBareAddressExamples].map(
+    (sample) => [sample, 1, `a new ${sample.id} requires review`]
+  ),
   [
     templateContactExample,
     1,

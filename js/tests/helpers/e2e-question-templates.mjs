@@ -7,6 +7,7 @@ import { assertViewportFits } from './e2e-viewport.mjs';
 import {
   templateExample as example,
   templateAddressExamples,
+  templateBareAddressExamples,
   templateArabicQuestionExample,
   templateAssessmentExample,
   templateBoundaryExample,
@@ -203,6 +204,7 @@ const verifyTemplateGuard = async (
     const receipt = {
       'arabic-question': 'arabicQuestionRequiresReview',
       assessment: 'assessmentRequiresReview',
+      'bare-ipv6': 'bareIpv6DestinationRequiresReview',
       boundary: 'separateQuestionRequiresReview',
       contact: 'bareEmailRequiresReview',
       ipv6: 'ipv6DestinationRequiresReview',
@@ -254,3 +256,11 @@ export const verifyTemplatePrefixGuards = (browser, options) =>
 
 export const verifyTemplateIpv6Guards = (browser, options) =>
   verifyTemplateGuard(browser, templateAddressExamples[1], 'ipv6', options);
+
+export const verifyTemplateBareIpv6Guards = (browser, options) =>
+  verifyTemplateGuard(
+    browser,
+    templateBareAddressExamples[1],
+    'bare-ipv6',
+    options
+  );

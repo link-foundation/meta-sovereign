@@ -36,6 +36,15 @@ export const templateAddressExamples = [
   };
 });
 
+export const templateBareAddressExamples = templateAddressExamples.map(
+  (sample) => ({
+    ...sample,
+    id: `bare-${sample.id}`,
+    target: sample.target.slice(2),
+    question: sample.question.replace('//', ''),
+  })
+);
+
 export const templateRequestExample = {
   id: 'experience-request-template',
   pattern: 'Do you have experience? …',

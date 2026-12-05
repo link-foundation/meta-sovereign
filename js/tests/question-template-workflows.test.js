@@ -20,6 +20,7 @@ import {
 import {
   templateExample as example,
   templateAddressExamples,
+  templateBareAddressExamples,
   templateArabicQuestionExample,
   templateAssessmentExample,
   templateBoundaryExample,
@@ -239,7 +240,10 @@ test('CLI and offline controls preserve templates and hold added links or reques
   await verifyControlPlan(templatePrefixExample, 'unanswered', true);
   await verifyControlPlan(templateAssessmentExample, 'unanswered', true);
   await verifyControlPlan(templateArabicQuestionExample, 'unanswered', true);
-  for (const sample of templateAddressExamples) {
+  for (const sample of [
+    ...templateAddressExamples,
+    ...templateBareAddressExamples,
+  ]) {
     await verifyControlPlan(sample, sample.reviewMatch, true);
   }
 });
@@ -272,11 +276,9 @@ test(
           [templatePrefixExample, 'unanswered', true],
           [templateAssessmentExample, 'unanswered', true],
           [templateArabicQuestionExample, 'unanswered', true],
-          ...templateAddressExamples.map((sample) => [
-            sample,
-            sample.reviewMatch,
-            true,
-          ]),
+          ...[...templateAddressExamples, ...templateBareAddressExamples].map(
+            (sample) => [sample, sample.reviewMatch, true]
+          ),
         ]) {
           await call('PUT', '', {
             rule: {

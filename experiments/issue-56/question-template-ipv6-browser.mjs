@@ -1,10 +1,18 @@
 import { runBrowserScenarios } from '../../js/tests/helpers/e2e-browser-scenarios.mjs';
-import { verifyTemplateIpv6Guards } from '../../js/tests/helpers/e2e-question-templates.mjs';
+import {
+  verifyTemplateBareIpv6Guards,
+  verifyTemplateIpv6Guards,
+} from '../../js/tests/helpers/e2e-question-templates.mjs';
 
-await runBrowserScenarios('question-template-ipv6', [
+const bare = process.argv.includes('--bare');
+const verifyGuard = bare
+  ? verifyTemplateBareIpv6Guards
+  : verifyTemplateIpv6Guards;
+const name = bare ? 'bare-ipv6' : 'ipv6';
+await runBrowserScenarios(`question-template-${name}`, [
   (browser) =>
-    verifyTemplateIpv6Guards(browser, {
-      screenshots: 'docs/screenshots/issue-56-template-ipv6-guard',
+    verifyGuard(browser, {
+      screenshots: `docs/screenshots/issue-56-template-${name}-guard`,
       before: process.argv.includes('--before'),
     }),
 ]);
