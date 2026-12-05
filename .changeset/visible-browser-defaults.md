@@ -1551,3 +1551,18 @@ HeadHunter workplace and recover its native record after restart (issue #56, HH1
 Keep HeadHunter answer reuse in review when the pending turn includes an
 assignment link or another request outside the offered summary
 (issue #56, QA04 and HH10).
+
+Keep newly opened tabs and active drafts available when a HeadHunter search, vacancy read, or résumé list read finishes in a reused browser slot.
+
+Refresh Links Notation and the Lino object codec. Use the upstream fix that preserves large numeric values in readable wire replies, text records and recovery archives, and refresh the pinned Node and npm toolchain.
+
+Open linked one-bit grayscale PDF scans in assignment source review. The captured page and original attachment hashes bind the reviewed transcription to the same document.
+
+Refresh the locked PDF attachment parser and the build dependency on `tar`.
+
+Keep fixed gross salary options distinct from ceilings in Russian labels. Leave
+negative salary choices unresolved in chat and Forms (issue #56, QA13).
+
+Keep vacancy filters editable while the CV workspace checks browser status, and keep search actions disabled until those checks finish.
+
+Preserve Telegram Desktop export ownership, reply targets, and edit markers in Chat and conversation learning. Joined outgoing replies retain their original message evidence and report when the export contains only the latest edit.
