@@ -3,6 +3,7 @@ import {
   verifyQuestionTemplates,
   verifyTemplateArabicQuestionGuards,
   verifyTemplateAssessmentGuards,
+  verifyTemplateMeetingGuards,
   verifyTemplateBoundaryGuards,
   verifyTemplateContactGuards,
   verifyTemplateLinkGuards,
@@ -46,5 +47,6 @@ await runBrowserScenarios('question-templates', [
   verifyTemplateContactGuards,
   verifyTemplateSmsGuards,
   verifyTemplateAssessmentGuards,
+  verifyTemplateMeetingGuards,
   verifyTemplateArabicQuestionGuards,
 ]);

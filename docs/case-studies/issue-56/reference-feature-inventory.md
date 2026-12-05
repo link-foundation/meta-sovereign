@@ -99,6 +99,8 @@ Partial QA02 and QA06 include [edited answer history](question-archive-revisions
 
 [Arabic question punctuation](question-template-requests.md#arabic-question-punctuation-marks-an-added-clause) keeps a second explicit question from inheriting a saved template's approval. The CLI, both Lino encodings, six shared provider plans and the Chromium review verify the hold. QA04 remains open.
 
+[Added meeting requests](question-template-requests.md#a-meeting-request-follows-an-approved-question) require fresh review in shared question and notice planning. Chromium and Playwright MCP show the added Zoom request with an empty reply and disabled Send. QA04 remains open.
+
 [WhatsApp menu selections](question-whatsapp-links.md#keep-menu-selections-out-of-question-automation) retain the selected title and end the unanswered turn in planning, final delivery checks and learning. QA04 and QA06 remain open.
 
 [WhatsApp Cloud question destinations](question-whatsapp-links.md) preserve referral links, contact-card websites, emails and phone numbers, and nested media captions from supplied native payloads. Parent failures, the CLI, both Lino encodings and production browser receipts verify the shared review of a bodyless card followed by a question. Authenticated receipt and the complete QA04 scope remain open.

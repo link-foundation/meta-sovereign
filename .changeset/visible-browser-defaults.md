@@ -1581,3 +1581,6 @@ Refresh the release, lint, formatting and secret-scanning tools.
 Refresh Electron, Electron Builder and the shared glob matcher.
 
 Update the mobile shells to Capacitor 9.1 and add unsigned native build checks.
+
+Require fresh review when an incoming message adds a meeting or dial-in request
+outside the wording of an approved question template (issue #56, QA04).

@@ -23,6 +23,7 @@ import {
   templateBareAddressExamples,
   templateArabicQuestionExample,
   templateAssessmentExample,
+  templateMeetingExample,
   templateBoundaryExample,
   templateLinkExample,
   templatePrefixExample,
@@ -136,6 +137,39 @@ test('a saved wildcard cannot absorb a separate assessment or delivery request',
   }
 });
 
+test('a saved wildcard cannot absorb an added meeting request', () => {
+  assert.equal(
+    matchQuestion(
+      templateMeetingExample.pattern,
+      templateMeetingExample.question
+    ),
+    null
+  );
+  for (const [prefix, request] of [
+    ['Do you have experience?', 'Please dial in at 3 p.m.'],
+    ['Do you have experience?', 'Dial in at 12:30 p.m.'],
+    ['Есть ли у вас опыт?', 'Давайте пообщаемся в Zoom.'],
+    ['क्या आपको अनुभव है?', 'कृपया Zoom पर जुड़ें।'],
+    ['您有相关经验吗？', '请用腾讯会议聊一下。'],
+  ]) {
+    const question = `${prefix} ${request}`;
+    assert.equal(matchQuestion(`${prefix} …`, question), null, question);
+  }
+  for (const [pattern, question] of [
+    [
+      'Do you have experience? …',
+      'Do you have experience? Our Zoom integration is available.',
+    ],
+    [
+      'Do you have … experience?',
+      'Do you have dial in audio settings experience?',
+    ],
+    ['Let’s hop on Zoom …', 'Let’s hop on Zoom tomorrow.'],
+  ]) {
+    assert.equal(matchQuestion(pattern, question), 'template', question);
+  }
+});
+
 test('ordinary wording and the saved request retain template approval', () => {
   for (const [pattern, question] of [
     ['Do you have … experience?', 'Do you have formal experience?'],
@@ -240,6 +274,7 @@ test('CLI and offline controls preserve templates and hold added links or reques
   await verifyControlPlan(templateBoundaryExample, 'unanswered', true);
   await verifyControlPlan(templatePrefixExample, 'unanswered', true);
   await verifyControlPlan(templateAssessmentExample, 'unanswered', true);
+  await verifyControlPlan(templateMeetingExample, 'unanswered', true);
   await verifyControlPlan(templateArabicQuestionExample, 'unanswered', true);
   for (const sample of [
     ...templateAddressExamples,
@@ -277,6 +312,7 @@ test(
           [templateBoundaryExample, 'unanswered', true],
           [templatePrefixExample, 'unanswered', true],
           [templateAssessmentExample, 'unanswered', true],
+          [templateMeetingExample, 'unanswered', true],
           [templateArabicQuestionExample, 'unanswered', true],
           ...[
             ...templateAddressExamples,

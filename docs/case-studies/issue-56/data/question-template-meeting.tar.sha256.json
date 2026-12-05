@@ -1,0 +1,31 @@
+{
+  "archive": "question-template-meeting.tar.gz",
+  "files": {
+    "before/js/src/automation/question-action-intent.js": "f709053bbf2f390c86a2c500fb26c4e4d292f28c386d2eda68367a359c3de303",
+    "ci-logs/issue56-template-meeting-after.log": "c5925b182a0b003f163bd80b7ab8fd0a4349cf22cad834696aeacc0293a66759",
+    "ci-logs/issue56-template-meeting-before.log": "6ee9368eb6702e6cac45c814ffcc7313670b9e8f9f72d8fe5ccf6971bc6c4dc3",
+    "ci-logs/issue56-template-meeting-browser-after.log": "a83fd57639b37dcd2378a0f2fabcc1aaae6f258298b435141c5777242d4b7f90",
+    "ci-logs/issue56-template-meeting-browser-before.log": "53268373694441988f1c4b9f5ae0ccfc0ad7d01fca859e7e2b50fa2d59dea5da",
+    "ci-logs/issue56-template-meeting-build.log": "ebe0bebacc9bae3806156044d7a984df74703f9399d7df56d282fa65de299d5e",
+    "ci-logs/issue56-template-meeting-bun.log": "55755fac77524c3036973e7cbf8f7c945c97fbc34e77d756e4fba39bf0d6b3d7",
+    "ci-logs/issue56-template-meeting-deno.log": "f88cfab2158dfa27bf631667af3b4500245799789d416127becd706369415ed8",
+    "ci-logs/issue56-template-meeting-format.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+    "ci-logs/issue56-template-meeting-lint-exact.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ci-logs/issue56-template-meeting-mcp-server.log": "1c7c12bae18a850bb136c91b96888510c6706807038004a1cfc36e40d26bfb8b",
+    "ci-logs/issue56-template-meeting-mcp.log": "bb44a28fad4c35e3ef35635d0f19f77da3402076c1c9b00b6bd8239dfa0b1586",
+    "experiments/issue-56/archive-evidence.py": "23f160d291f56617115191c7af8faa17485051893bf84a4b77203043a5422a7f",
+    "experiments/issue-56/collect-question-template-meeting.py": "5b8377d539322efbde7d93dc3ed4afb3d28b36365dd831019632fff11625bbaf",
+    "experiments/issue-56/evidence_bundle.py": "8aa39f36205717af9e62c8c8c1d324061952752c34d7517b11e0513878d9dc03",
+    "experiments/issue-56/question-template-boundary-mcp.mjs": "9ea776cbc16e626e9922f6e0794c6f727280a3bbc50fb67583d704667a9e731a",
+    "experiments/issue-56/question-template-fixture.mjs": "899c8bfa06782c180952a7c371957ddc5c615a69ab7f9e77375b3a7dfbb27014",
+    "experiments/issue-56/question-template-request-browser.mjs": "036080836ffc0f13945a832c57e41a3fdc37be6c7074da68afe2991484d07c0f",
+    "experiments/issue-56/question-templates-mcp-server.mjs": "17a0d45ff28b70d28ee23678d5b534b581e937a67ac36b5809e86c1e7399e249",
+    "js/src/automation/question-action-intent.js": "0c8c16612b1e53eb0f56fe2c6fc5260b68f86c788a23e0694f6186b92b3c76e0",
+    "js/tests/e2e-question-templates-browser.mjs": "f007a00e6640e1b312722069a4c6109c12f84158fa447de72761cbb46cfe7cd1",
+    "js/tests/helpers/e2e-question-templates.mjs": "422a8290fa579d465b83659f0c6d45dad455e507356b26e8162b2a106bdea9f6",
+    "js/tests/question-notices.test.js": "34cd51b33804aa868d05c4f7560d5a626079d59f7be3e357cb1d393509b764c0",
+    "js/tests/question-template-links.test.js": "0fc95cb467152fbea48f35be4ef9f8cc32a80191877dd7536ca4eb69d05b1af1",
+    "js/tests/question-template-workflows.test.js": "57f7b1614d8966628fe7c3f88d2015b5bcb2b7b5b0f36706e209abafc56f09a1",
+    "metadata.json": "34eb6517a7d6d4a626cb88ea307f91b36cce4cc76818a665c7ec1caf642cd228"
+  }
+}

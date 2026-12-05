@@ -10,6 +10,7 @@ import {
   templateBareAddressExamples,
   templateArabicQuestionExample,
   templateAssessmentExample,
+  templateMeetingExample,
   templateBoundaryExample,
   templateContactExample,
   templateLinkExample,
@@ -175,6 +176,7 @@ const verifyTemplateGuard = async (
             'assessment',
             'boundary',
             'ipv6',
+            'meeting',
             'prefix',
           ].includes(kind)
         ) {
@@ -213,6 +215,7 @@ const verifyTemplateGuard = async (
       contact: 'bareEmailRequiresReview',
       ipv6: 'ipv6DestinationRequiresReview',
       link: 'newLinkRequiresReview',
+      meeting: 'meetingRequiresReview',
       prefix: 'suffixRequestRequiresReview',
       request: 'newRequestRequiresReview',
       sms: 'smsDestinationRequiresReview',
@@ -252,6 +255,9 @@ export const verifyTemplateAssessmentGuards = (browser, options) =>
     'assessment',
     options
   );
+
+export const verifyTemplateMeetingGuards = (browser, options) =>
+  verifyTemplateGuard(browser, templateMeetingExample, 'meeting', options);
 
 export const verifyTemplateBoundaryGuards = (browser, options) =>
   verifyTemplateGuard(browser, templateBoundaryExample, 'boundary', options);

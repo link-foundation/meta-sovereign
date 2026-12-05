@@ -10,6 +10,7 @@ import {
   templateAddressExamples,
   templateBareAddressExamples,
   templateAssessmentExample,
+  templateMeetingExample,
   templateBoundaryExample,
   templateContactExample,
   templatePrefixExample,
@@ -210,6 +211,7 @@ for (const [sample, expectedDrafts, name] of [
   [example, 1, 'changed destinations require review'],
   [templateRequestExample, 0, 'an added request holds the old answer'],
   [templateAssessmentExample, 0, 'an added assessment holds the old answer'],
+  [templateMeetingExample, 0, 'an added meeting holds the old answer'],
   [templateBoundaryExample, 0, 'a new question holds the old answer'],
   [templatePrefixExample, 0, 'a joined request holds the old answer'],
   ...[...templateAddressExamples, ...templateBareAddressExamples].map(

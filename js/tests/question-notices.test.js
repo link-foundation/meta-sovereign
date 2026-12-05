@@ -95,6 +95,7 @@ test('passive patterns and contained templates cannot consume new actionable tex
     ' 请提供联系方式。',
     ' Please take the coding assessment.',
     ' DM your CV.',
+    ' Let’s hop on Zoom tomorrow.',
     ' Заодно решите практический кейс.',
     ' कृपया यह परीक्षा दें।',
     ' 烦请做一下笔试。',

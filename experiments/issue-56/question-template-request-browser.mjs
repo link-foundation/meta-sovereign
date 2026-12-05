@@ -2,6 +2,7 @@ import { runBrowserScenarios } from '../../js/tests/helpers/e2e-browser-scenario
 import {
   verifyTemplateArabicQuestionGuards,
   verifyTemplateAssessmentGuards,
+  verifyTemplateMeetingGuards,
   verifyTemplateBoundaryGuards,
   verifyTemplatePrefixGuards,
   verifyTemplateRequestGuards,
@@ -13,6 +14,7 @@ const variants = [
   ['prefix', verifyTemplatePrefixGuards],
   ['request', verifyTemplateRequestGuards],
   ['assessment', verifyTemplateAssessmentGuards],
+  ['meeting', verifyTemplateMeetingGuards],
 ];
 const [kind, verify] = variants.find(([name]) =>
   process.argv.includes(`--${name}`)

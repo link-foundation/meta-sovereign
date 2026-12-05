@@ -96,3 +96,22 @@ RUN_BROWSER_E2E=1 E2E_BROWSER=chromium E2E_EXECUTABLE_PATH=/opt/google/chrome/ch
 ![After, the full message remains visible with an empty reply and disabled Send](../../screenshots/issue-56-template-arabic-boundary/arabic-question-guard-after-phone.png)
 
 [Evidence archive](data/question-template-arabic-boundary.tar.gz) · [Entry hashes](data/question-template-arabic-boundary.tar.sha256.json). Exact hosted verification and the remaining authenticated contexts stay open for QA04.
+
+## A meeting request follows an approved question
+
+In **Automation → Questions and answers**, save `Do you have experience? …` with `Five years.` approved. Inspect the synthetic recruiter message `Do you have experience? Let’s hop on Zoom tomorrow.` The previous preview displayed **Pattern match**, filled in the saved answer and enabled Send.
+
+The shared request recognizer now holds explicit meeting and dial-in requests that were added to the saved wording. The checks cover English, Russian, Hindi and Chinese. Ordinary references to meeting software and a meeting request already covered by the saved pattern still match.
+
+Five regressions fail on the parent across the matcher, notice policy, CLI, Lino and shared provider planning. Node, Deno and Bun each pass all 44 focused checks with the fix. The corrected Chromium preview displays **No matching answer** and **Review required before automatic sending** and leaves Send disabled. Playwright MCP verifies the empty reply at 390 × 844 with no page exceptions or horizontal overflow. The fixture logged a missing favicon and closed with zero clicks and sends.
+
+```sh
+node --test --test-concurrency=1 js/tests/{question-template-workflows,question-template-links,question-notices}.test.js
+RUN_BROWSER_E2E=1 E2E_BROWSER=chromium E2E_EXECUTABLE_PATH=/usr/bin/google-chrome node experiments/issue-56/question-template-request-browser.mjs --meeting
+```
+
+![Before, the additional Zoom invitation inherits the approved answer](../../screenshots/issue-56-template-meeting/meeting-guard-before-phone.png)
+
+![After, the full message remains visible and the empty reply requires review](../../screenshots/issue-56-template-meeting/meeting-guard-after-phone.png)
+
+[Evidence archive](data/question-template-meeting.tar.gz) · [Entry hashes](data/question-template-meeting.tar.sha256.json). Authenticated provider contexts and hosted verification remain open for QA04.

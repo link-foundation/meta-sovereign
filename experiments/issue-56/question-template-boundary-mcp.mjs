@@ -4,6 +4,7 @@ import {
   templateBareAddressExamples,
   templateArabicQuestionExample,
   templateAssessmentExample,
+  templateMeetingExample,
   templateBoundaryExample,
   templatePrefixExample,
 } from './question-template-fixture.mjs';
@@ -89,6 +90,13 @@ export const templateAssessmentMcpCode = (base) =>
     base,
     ...templateAssessmentExample,
     surface: 'assessment',
+  });
+
+export const templateMeetingMcpCode = (base) =>
+  mcpInspectionCode(inspect, {
+    base,
+    ...templateMeetingExample,
+    surface: 'meeting',
   });
 
 export const templateIpv6McpCode = (base) =>

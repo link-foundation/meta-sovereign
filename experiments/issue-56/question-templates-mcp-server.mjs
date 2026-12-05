@@ -5,6 +5,7 @@ import {
   templateBareAddressExamples,
   templateArabicQuestionExample,
   templateAssessmentExample,
+  templateMeetingExample,
   templateBoundaryExample,
   templateContactExample,
   templateExample,
@@ -55,6 +56,7 @@ try {
     [
       ['--arabic-question-guard', templateArabicQuestionExample],
       ['--assessment-guard', templateAssessmentExample],
+      ['--meeting-guard', templateMeetingExample],
       ['--ipv6-guard', templateAddressExamples[1]],
       ['--bare-ipv6-guard', templateBareAddressExamples[1]],
       ['--sms-guard', templateSmsExample],
