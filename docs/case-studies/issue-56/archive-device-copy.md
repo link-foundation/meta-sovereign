@@ -162,3 +162,15 @@ launched the normal app and then failed before XCTest started. The generated
 test target had no `PRODUCT_NAME`, so Xcode produced empty runner and bundle
 names. The fixture now sets the test product name explicitly. A local check
 confirmed that both Debug and Release produce the named runner and bundle.
+
+The [next hosted test](https://github.com/link-foundation/meta-sovereign/actions/runs/47517122349/job/145665052028)
+received the cancellation receipt and opened Files again. Files opened
+directly in the fixture app's Documents folder, so the test timed out while
+looking for Browse. The accessibility recording shows the folder title,
+the Save button and the expected filename. The test now checks the
+current folder before navigating. It also reopens the saved transfer through
+the WebView file input and checks the filename and exact bytes.
+
+![Files already open in the fixture app's Documents folder with Save available](../../screenshots/issue-56-native-device-export/hosted-ios-folder-before.png)
+
+[Hosted failure evidence](data/ios-picker-folder.tar.gz) · [SHA-256 manifest](data/ios-picker-folder.tar.sha256.json).

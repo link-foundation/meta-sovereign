@@ -14,11 +14,16 @@ final class DeviceFilesSmoke: XCTestCase {
             )
         }
         func openExportFolder() {
-            let appFolder = app.staticTexts["Meta Sovereign"].firstMatch
+            let currentFolder = app.navigationBars.buttons["Meta Sovereign, Actions Menu"].firstMatch
+            // Files can reopen directly in the fixture app's Documents folder.
+            if currentFolder.waitForExistence(timeout: 3) {
+                return
+            }
+            let appFolder = app.descendants(matching: .any)["Meta Sovereign"].firstMatch
             if !appFolder.waitForExistence(timeout: 3) {
-                let onDevice = app.staticTexts["On My iPhone"].firstMatch
+                let onDevice = app.descendants(matching: .any)["On My iPhone"].firstMatch
                 if !onDevice.waitForExistence(timeout: 3) {
-                    let browse = app.buttons["Browse"].firstMatch
+                    let browse = app.descendants(matching: .any)["Browse"].firstMatch
                     waitForPickerElement(browse, timeout: 10)
                     browse.tap()
                 }
@@ -47,7 +52,9 @@ final class DeviceFilesSmoke: XCTestCase {
 
         openExportFolder()
 
-        let save = app.buttons["Save"].firstMatch
+        let save = app.buttons.matching(
+            NSPredicate(format: "identifier == %@ OR label == %@", "DOCPicker.actionButton", "Save")
+        ).firstMatch
         waitForPickerElement(save, timeout: 10)
         let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         screenshot.name = "iOS document export picker"
@@ -57,12 +64,16 @@ final class DeviceFilesSmoke: XCTestCase {
         XCTAssertTrue(app.staticTexts["Document saved"].waitForExistence(timeout: 15))
 
         app.buttons["Reopen test document"].tap()
-        let chooseFiles = app.buttons["Choose Files"].firstMatch
+        let chooseFiles = app.descendants(matching: .any)["Choose Files"].firstMatch
         if chooseFiles.waitForExistence(timeout: 3) {
             chooseFiles.tap()
         }
-        let file = app.staticTexts.matching(
-            NSPredicate(format: "label IN %@", ["ios-picker-check", "ios-picker-check.ms-attachment"])
+        let file = app.descendants(matching: .any).matching(
+            NSPredicate(
+                format: "label IN %@ OR label BEGINSWITH %@",
+                ["ios-picker-check", "ios-picker-check.ms-attachment"],
+                "ios-picker-check,"
+            )
         ).firstMatch
         if !file.waitForExistence(timeout: 3) {
             openExportFolder()
