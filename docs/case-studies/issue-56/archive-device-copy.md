@@ -174,3 +174,22 @@ the WebView file input and checks the filename and exact bytes.
 ![Files already open in the fixture app's Documents folder with Save available](../../screenshots/issue-56-native-device-export/hosted-ios-folder-before.png)
 
 [Hosted failure evidence](data/ios-picker-folder.tar.gz) · [SHA-256 manifest](data/ios-picker-folder.tar.sha256.json).
+
+### Keep the mobile checks portable
+
+The [macOS Deno shard](https://github.com/link-foundation/meta-sovereign/actions/runs/47519147394/job/145675277858) and
+[macOS Node shard](https://github.com/link-foundation/meta-sovereign/actions/runs/47519147394/job/145675277356)
+both failed the desktop FPM assertion after the iOS simulator job added its
+pinned `xcodeproj` gem. The assertion looked for any `gem install` in the
+workflow. It now checks commands in the desktop build job. All 20 desktop
+packaging tests passed locally under Node, and the focused assertion passed
+under Deno.
+
+The [Windows Node shard](https://github.com/link-foundation/meta-sovereign/actions/runs/47519147394/job/145675277771)
+failed the Android plugin package assertion because the checkout used CRLF
+line endings in the copied Java template. The test now compares the complete
+first line with the configured package declaration. An isolated CRLF fixture
+reproduced the failure before the fix. CRLF and LF fixtures both pass.
+
+[Hosted failure excerpts and focused checks](data/mobile-test-portability.tar.gz) ·
+[SHA-256 manifest](data/mobile-test-portability.tar.sha256.json).
