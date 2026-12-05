@@ -35,6 +35,8 @@ export const validateDesktopRuntime = async (out) => {
     );
   }
   const load = (file) => import(pathToFileURL(join(out, file)).href);
+  const { startDesktop } = await load(pkg.main);
+  assert.equal(typeof startDesktop, 'function');
   const { browserAvailability } = await load('js/src/cv/browser.js');
   const browser = await browserAvailability();
   assert.equal(browser.available, true, browser.reason);

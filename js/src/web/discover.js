@@ -1,5 +1,6 @@
 import { getLocalStorage } from '../storage/local-storage.js';
 import { createBrowserLinoFetch } from './connection-prefs.js';
+import { normalizeServerOrigin } from './server-origin.js';
 
 /**
  * Server autodiscovery for the SPA.
@@ -43,17 +44,7 @@ import {
 } from './discovery-constants.js';
 const STORAGE_KEY = 'metaServer';
 
-export const normalizeServerOrigin = (value) => {
-  const address = typeof value === 'string' ? value.trim() : '';
-  if (!/^https?:\/\/[^/\\?#@\s]+\/?$/i.test(address)) {
-    return null;
-  }
-  try {
-    return new URL(address).origin;
-  } catch {
-    return null;
-  }
-};
+export { normalizeServerOrigin } from './server-origin.js';
 
 const candidateArray = (value) => {
   if (!value) {

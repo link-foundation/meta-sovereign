@@ -1,4 +1,4 @@
-import { normalizeNearbyServerOrigin } from '../src/web/nearby-servers.js';
+import { normalizeNearbyServerOrigin } from '../src/web/server-origin.js';
 import { isOwnedMainFrame } from './owned-frame.js';
 
 export const NEARBY_SERVERS_CHANNEL = 'meta-sovereign:nearby-servers';

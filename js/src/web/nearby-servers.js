@@ -1,18 +1,6 @@
-import { normalizeServerOrigin } from './discover.js';
+import { normalizeNearbyServerOrigin } from './server-origin.js';
 
-const localHostname = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+local$/i;
-
-export const normalizeNearbyServerOrigin = (address) => {
-  const origin =
-    typeof address === 'string' && address.length <= 253
-      ? normalizeServerOrigin(address)
-      : null;
-  if (!origin) {
-    return null;
-  }
-  const { protocol, hostname } = new URL(origin);
-  return protocol === 'https:' && localHostname.test(hostname) ? origin : null;
-};
+export { normalizeNearbyServerOrigin } from './server-origin.js';
 
 export const nearbyServerBrowser = (
   capacitor = globalThis.Capacitor,

@@ -140,3 +140,20 @@ selected data server after a server restart. See the [changing origin](../../scr
 and [remembered origin](../../screenshots/issue-56-desktop-origin/remembered-origin.png)
 screenshots and the [verification archive](data/desktop-ui-origin.tar.gz)
 with its [SHA-256 manifest](data/desktop-ui-origin.tar.sha256.json).
+
+### Packaged Electron startup
+
+The Windows x64 and arm64 installer smoke tests on `434a8f55` timed out
+after Electron's debugger attached and before the browser window opened.
+The new desktop discovery module loaded the web connection preferences,
+which import React. React is a development dependency used to build the
+browser bundle and is absent from the staged production application.
+
+The [production import experiment](../../../experiments/issue-56/desktop-nearby-production-import.mjs)
+reproduces the startup dependency error by rejecting React imports. It passes
+with the shared URL validation in a dependency-free module. Packaging now
+imports the actual Electron entry point using the staged production
+dependencies before it builds any installer.
+
+[Windows x64 failure](https://github.com/link-foundation/meta-sovereign/actions/runs/47502761626/job/145620851103)
+and [Windows arm64 failure](https://github.com/link-foundation/meta-sovereign/actions/runs/47502761626/job/145620851259).
