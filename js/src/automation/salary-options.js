@@ -49,7 +49,7 @@ const boundary = (label, value) => {
     return { low: value, high: Infinity };
   }
   if (
-    /(?:<=|≤)|(?<!\p{L})(?:up\s+to|at\s+most|no\s+(?:more|higher)\s+than|to|до|не\s+(?:более|больше|выше))(?!\p{L})/iu.test(
+    /(?:<=|≤)|(?<!\p{L})(?:up\s+to|at\s+most|no\s+(?:more|higher)\s+than|to|до|не\s+(?:более|больше|выше)|(?:or|and)\s+(?:less|below)|(?:и|или)\s+(?:менее|ниже))(?!\p{L})/iu.test(
       text
     )
   ) {

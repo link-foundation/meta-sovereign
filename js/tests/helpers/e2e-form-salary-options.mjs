@@ -34,6 +34,8 @@ const assertReviewedValues = (values) =>
       values.qualifiedBound === 'floor' &&
       values.qualifiedInterval === '' &&
       values.localizedCeiling === 'ceiling' &&
+      values.suffixedInterval === '' &&
+      values.suffixedCeiling === 'ceiling' &&
       values.taxBasis === 'target' &&
       values.negative === '' &&
       values.owner === 'Keep my explanation',
@@ -70,6 +72,8 @@ export const verifyFormSalaryOptions = async ({
     qualifiedBound,
     qualifiedInterval,
     localizedCeiling,
+    suffixedInterval,
+    suffixedCeiling,
     taxBasis,
     negative,
   } = Object.fromEntries(plan.fields.map((field) => [field.name, field]));
@@ -108,10 +112,13 @@ export const verifyFormSalaryOptions = async ({
     'a ceiling below the target does not compete with the inclusive floor'
   );
   assertUnresolved(qualifiedInterval, 'a qualified interval requires review');
+  assertUnresolved(suffixedInterval, 'a qualifying suffix holds the interval');
   assert(
     localizedCeiling?.answer.proposal?.value === 'ceiling' &&
-      localizedCeiling.answer.salary.option.contained,
-    'a localized ceiling contains the target'
+      localizedCeiling.answer.salary.option.contained &&
+      suffixedCeiling?.answer.proposal?.value === 'ceiling' &&
+      suffixedCeiling.answer.salary.option.contained,
+    'both inclusive ceilings contain the target'
   );
   assert(
     (await owner.page.locator('[name="both"]').inputValue()) === '' &&
@@ -129,6 +136,7 @@ export const verifyFormSalaryOptions = async ({
       taxBasis.id,
       qualifiedBound.id,
       localizedCeiling.id,
+      suffixedCeiling.id,
     ],
   };
   const result = await request('apply', input);
@@ -138,23 +146,33 @@ export const verifyFormSalaryOptions = async ({
       result.receipts.every((item) => item.status === 'applied'),
     'selected salary fields have positive readback receipts'
   );
-  const values = await owner.page.evaluate(() => {
-    const { document } = globalThis;
-    return {
-      both: document.querySelector('[name="both"]').value,
-      nearest: document.querySelector('[name="nearest"]:checked')?.value,
-      ambiguous: document.querySelector('[name="ambiguous"]').value,
-      inclusive: document.querySelector('[name="inclusive"]').value,
-      qualifiedBound: document.querySelector('[name="qualifiedBound"]').value,
-      qualifiedInterval: document.querySelector('[name="qualifiedInterval"]')
-        .value,
-      localizedCeiling: document.querySelector('[name="localizedCeiling"]')
-        .value,
-      taxBasis: document.querySelector('[name="taxBasis"]').value,
-      negative: document.querySelector('[name="negative"]').value,
-      owner: document.querySelector('[name="owner"]').value,
-    };
-  });
+  const values = await owner.page.evaluate(
+    (names) => {
+      const { document } = globalThis;
+      return {
+        ...Object.fromEntries(
+          names.map((name) => [
+            name,
+            document.querySelector(`[name="${name}"]`).value,
+          ])
+        ),
+        nearest: document.querySelector('[name="nearest"]:checked')?.value,
+      };
+    },
+    [
+      'both',
+      'ambiguous',
+      'inclusive',
+      'qualifiedBound',
+      'qualifiedInterval',
+      'localizedCeiling',
+      'suffixedInterval',
+      'suffixedCeiling',
+      'taxBasis',
+      'negative',
+      'owner',
+    ]
+  );
   assertReviewedValues(values);
   const events = await owner.page.evaluate(() => globalThis.events.length);
   const recovered = await request('apply', input);
@@ -180,6 +198,8 @@ export const verifyFormSalaryOptions = async ({
       qualifiedBound: values.qualifiedBound,
       qualifiedIntervalHeld: values.qualifiedInterval === '',
       localizedCeiling: values.localizedCeiling,
+      suffixedIntervalHeld: values.suffixedInterval === '',
+      suffixedCeiling: values.suffixedCeiling,
       taxBasis: values.taxBasis,
       negativeHeld: values.negative === '',
       recovered: true,

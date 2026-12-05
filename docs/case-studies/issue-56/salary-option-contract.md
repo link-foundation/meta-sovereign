@@ -168,3 +168,32 @@ proposal per revision and confirmed one native edit and zero submissions each.
 
 The [evidence archive](data/salary-qualified-interval.tar.gz) contains the
 parent and corrected sources, focused runtime results and browser readback.
+
+## Review salary labels ending in “or less”
+
+With USD 6,000 saved as the current net target, open the salary fixture in
+Forms. On `7266ff32`, the form proposes the nearest fixed amount of USD
+6,500 over `USD 8000 or less`. It also proposes `USD 5000–8000 or less`
+as a two-sided interval. The shared matcher now recognizes inclusive
+ceiling suffixes in English and Russian. The single-number ceiling contains
+the target, while the two-number label remains blank for owner review.
+
+```sh
+node --import ./experiments/issue-56/salary-ceiling-suffix-before.mjs \
+  --test --test-concurrency=1 js/tests/salary-range-syntax.test.js
+node --test --test-concurrency=1 js/tests/salary-{range-syntax,band-numbers,option-contract}.test.js
+FORMS_SALARY_OPTIONS_ONLY=1 RUN_BROWSER_E2E=1 E2E_BROWSER=chromium \
+  E2E_EXECUTABLE_PATH=/opt/google/chrome/chrome node js/tests/e2e-forms-reader-browser.mjs
+```
+
+Two assertions fail on the parent revision. All 18 focused tests pass on Node,
+Deno and Bun with the fix. Chromium verifies seven native choices and repeat receipts.
+The Playwright MCP comparison checks the owner-applied choices on each
+revision, preserves the owner’s comment and records zero submissions.
+
+| Before                                                                                                               | After                                                                                                                                         |
+| -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| ![The fixed amount and qualified interval are selected](../../screenshots/issue-56-salary-ceiling-suffix/before.png) | ![The single-number ceiling is selected and the qualified interval remains blank](../../screenshots/issue-56-salary-ceiling-suffix/after.png) |
+
+[Evidence archive](data/salary-ceiling-suffix.tar.gz) ·
+[Entry hashes](data/salary-ceiling-suffix.tar.sha256.json).

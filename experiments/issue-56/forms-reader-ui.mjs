@@ -48,6 +48,9 @@ const captureAutomaticFrames = async (page, read) => {
         .value,
       localizedCeiling: document.querySelector('[name="localizedCeiling"]')
         .value,
+      suffixedCeiling: document.querySelector('[name="suffixedCeiling"]').value,
+      suffixedInterval: document.querySelector('[name="suffixedInterval"]')
+        .value,
       taxBasis: document.querySelector('[name="taxBasis"]').value,
       negative: document.querySelector('[name="negative"]').value,
       nearest:

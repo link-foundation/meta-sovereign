@@ -1587,3 +1587,6 @@ Update the mobile shells to Capacitor 9.1 and add unsigned native build checks.
 
 Require fresh review when an incoming message adds a meeting or dial-in request
 outside the wording of an approved question template (issue #56, QA04).
+
+Recognize inclusive salary ceilings ending in “or less” and equivalent
+Russian suffixes. Keep qualified two-number options open for owner review.

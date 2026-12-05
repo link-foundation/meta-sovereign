@@ -63,8 +63,10 @@ test('a qualifier on a two-number salary range requires review', () => {
     'Under USD 5000–8000',
     'USD 5000–8000 and above',
     'No more than USD 5000–8000',
+    'USD 5000–8000 or less',
     'Свыше 5000–8000 USD',
     '5000–8000 USD или выше',
+    '5000–8000 USD или ниже',
   ]) {
     for (const questionMode of ['chat', 'field']) {
       const result = planAnswer(question, {
@@ -94,6 +96,8 @@ test('common English and Russian qualifiers preserve inclusive boundaries', () =
     'Не выше 6000 USD',
     'Не меньше 6000 USD',
     'Не ниже 6000 USD',
+    'USD 6000 or less',
+    '6000 USD или ниже',
   ]) {
     const result = planAnswer(prompt, { salary, options: [choice] });
     assert.equal(result.text, choice);
@@ -104,10 +108,19 @@ test('common English and Russian qualifiers preserve inclusive boundaries', () =
     'At most USD 8000',
     'Не более 8000 USD',
     'Не меньше 5000 USD',
+    'USD 8000 or less',
+    'USD 8000 and below',
+    '8000 USD или менее',
+    '8000 USD и ниже',
   ]) {
     const result = planAnswer(prompt, { salary, options: [choice] });
     assert.equal(result.text, choice);
     assert.equal(result.salary.option.contained, true);
+  }
+  for (const choice of ['USD 5000 or less', '5000 USD или ниже']) {
+    const result = planAnswer(prompt, { salary, options: [choice] });
+    assert.equal(result.text, '', choice);
+    assert.equal(result.requiresReview, true, choice);
   }
 });
 
