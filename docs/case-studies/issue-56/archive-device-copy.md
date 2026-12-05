@@ -111,8 +111,8 @@ downloads `notes.txt` through Chromium with zero bridge calls. The new build
 stages all nine offline bytes, waits for the picker, and releases the controls
 when the picker reports cancellation. A second export hands the bridge one
 transfer bundle containing exactly the two selected copies. The screenshots show the Settings
-controls with a simulated bridge. The system picker itself still requires native
-runtime verification.
+controls with a simulated bridge. The Android emulator separately verifies the
+system picker. The iOS picker still requires runtime verification.
 
 | Before                                                                                             | While the simulated picker waits                                                                                            | After cancelling                                                                                                 |
 | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -136,3 +136,14 @@ without a pseudo-terminal, preserving both the remote exit status and the
 binary bytes. It checks both folders and identifies the matched directory.
 
 [Hosted failure excerpt and focused readback regressions](data/android-picker-readback.tar.gz).
+
+On `d4f64cda`, the [hosted Android emulator](https://github.com/link-foundation/meta-sovereign/actions/runs/47513028888/job/145652392152)
+opened the picker in Downloads, saved the transfer and read back all nine bytes.
+The [verification archive](data/android-picker-hosted.tar.gz) contains the
+hosted log excerpt, the picker capture and focused Bun and Deno results.
+
+![Android system picker ready to save the transfer to Downloads](../../screenshots/issue-56-native-device-export/hosted-android-picker.png)
+
+The [hosted iOS simulator](https://github.com/link-foundation/meta-sovereign/actions/runs/47511732716/job/145648330520)
+compiled and launched the app with the native plugin. It captured the startup
+screen. Saving and reopening a document in the iOS picker remain unverified.
