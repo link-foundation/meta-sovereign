@@ -115,6 +115,33 @@ The hosted launch and screenshot checks are still required.
 
 [Hosted failure excerpts and focused shell evidence](data/mobile-launch-component.tar.gz).
 
+### Verify the mobile startup screenshots
+
+On `a1d3b0f7`, the [hosted iOS job](https://github.com/link-foundation/meta-sovereign/actions/runs/47471650730/job/145521385825#step:9:1)
+compiled the unsigned app and returned its running PID. `simctl io screenshot`
+exited with code 22 because the iPhone Duo exposed two screens. The smoke
+check now retries with the screen that `simctl` identifies as `(primary)`.
+The focused rehearsal reproduces the exact failure, verifies the selected
+screen and checks that unrelated screenshot errors still surface.
+
+The [hosted Android job](https://github.com/link-foundation/meta-sovereign/actions/runs/47471650730/job/145521386109)
+launched the explicit activity and uploaded a screenshot of the static shell.
+In a 320 × 640 Chromium fixture, delaying the bundled script beyond the old
+two-second wait produces the same static screen. The smoke check now waits
+for the bundled application and its Capacitor offline recovery banner before
+capturing the screenshot. The app's debug WebView shares its readiness over
+a temporary emulator-only forwarding rule, which is removed on exit. On
+failure, the check prints bounded WebView diagnostics for that app process.
+The [Chromium rehearsal](../../../experiments/issue-56/android-webview-ready.mjs)
+verifies that the check waits through the static screen and finishes after
+the offline controls render. The shell rehearsal checks cleanup and refusal
+to capture a static screen.
+
+[Before and after screenshots](../../screenshots/issue-56-mobile-startup) ·
+[Hosted excerpts and regression results](data/mobile-startup-screenshots.tar.gz).
+The corrected screenshots still require hosted verification. Physical-device
+connectivity and signed distribution require separate evidence.
+
 ## December runner launcher refresh
 
 The runner's embedded npm lock now pins Bun 1.4.5 and Start Command 0.46.0.

@@ -23,10 +23,15 @@ fi
 echo "$launch"
 grep -qE '^Status: ok[[:space:]]*$' <<<"$launch"
 
-# Leave time for the native app to load its bundled web assets.
-sleep 2
 if ! pid=$(adb -s "$emulator" shell pidof "$package") || [[ ! $pid =~ ^[1-9][0-9]*$ ]]; then
   printf 'Android app %s is no longer running after launch.\n' "$package" >&2
+  exit 1
+fi
+port=$(adb -s "$emulator" forward tcp:0 "localabstract:webview_devtools_remote_$pid")
+[[ $port =~ ^[1-9][0-9]{0,4}$ ]]
+trap 'adb -s "$emulator" forward --remove "tcp:$port" >/dev/null' EXIT
+if ! node "$(dirname "$0")/android-webview-ready.mjs" "$port"; then
+  adb -s "$emulator" logcat -d --pid "$pid" -t 150 'Capacitor/Console:W' 'chromium:W' '*:S' >&2 || true
   exit 1
 fi
 adb -s "$emulator" exec-out screencap -p >"$screenshot"
