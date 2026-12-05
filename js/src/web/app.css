@@ -13321,6 +13321,12 @@ main[data-view='chat'] > .api-error-toast {
 
 /* R-Z15: attachments of imported archive messages (pictures, players,
    file chips, "media not imported"). */
+[data-archive-device-copy] > a:has([data-archive-image]) {
+  /* Keep the preview sized independently of the device copy controls. */
+  align-self: flex-start;
+  min-width: min(10rem, 100%);
+  max-width: 100%;
+}
 .archive-media audio,
 .archive-media video {
   max-width: 100%;

@@ -19,3 +19,13 @@ An isolated Playwright MCP session served the exact parent bundle and the rebuil
 | ![Imported chat in the parent revision](../../screenshots/issue-56-archive-device-copy/before.png) | ![Imported chat after reload with its device copy and the server media route blocked](../../screenshots/issue-56-archive-device-copy/after.png) |
 
 [Verification archive](data/archive-device-copy.tar.gz) and [SHA-256 manifest](data/archive-device-copy.tar.sha256.json) include the focused test output, screenshots, source snapshots and the WebKit failure trace.
+
+## Keep small previews compact
+
+Open the imported `cat.png` image and keep a device copy. On `961f721d`, the device copy group stretched the one-pixel fixture preview to 320 CSS pixels. The image now sizes independently of the controls and retains its 10rem minimum preview width wherever the bubble has enough space.
+
+The focused archive device copy scenario reproduced the failure at 20rem in Chromium. With the CSS fix the same regression assertion passed in Chromium and WebKit, along with saving, disconnected media reload and local-only removal. Playwright MCP measured a 160-pixel preview in both the desktop view and a 390-pixel viewport.
+
+| Before | After | Narrow viewport |
+| --- | --- | --- |
+| ![Small preview stretched to the group width](../../screenshots/issue-56-archive-device-copy-sizing/before.png) | ![Compact preview with local-copy controls](../../screenshots/issue-56-archive-device-copy-sizing/after.png) | ![Compact preview in a 390-pixel viewport](../../screenshots/issue-56-archive-device-copy-sizing/mobile.png) |

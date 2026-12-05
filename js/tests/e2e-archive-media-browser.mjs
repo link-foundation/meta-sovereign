@@ -123,6 +123,16 @@ const verifyDeviceCopy = async (image) => {
       ),
     'verified local image rendered'
   );
+  const previewWidth = await image.evaluate((img) => {
+    const rootFontSize = Number.parseFloat(
+      getComputedStyle(document.documentElement).fontSize
+    );
+    return img.getBoundingClientRect().width / rootFontSize;
+  });
+  assert(
+    previewWidth <= 10.01,
+    `the small preview should stay within 10rem, got ${previewWidth}rem`
+  );
 
   const sourcePattern = '**/api/media/facebook/**';
   let mediaReads = 0;
