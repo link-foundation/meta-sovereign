@@ -136,3 +136,67 @@ test(
     }
   }
 );
+
+test(
+  'three data servers replicate history and live records in both directions',
+  {
+    skip: !canShareTlsPort() && 'The local TLS listener requires Node',
+    timeout: 12_000,
+  },
+  async () => {
+    const { getCACertificates, setDefaultCACertificates } =
+      await import('node:tls');
+    const directory = await mkdtemp(join(tmpdir(), 'ms-server-topology-'));
+    const defaultCAs = getCACertificates();
+    const servers = [];
+    const start = async (name, destination) => {
+      const server = await startServer({
+        ...testOptions,
+        storeDir: join(directory, name),
+        tls: true,
+        syncPeer: destination && `wss://127.0.0.1:${destination.port}/ws`,
+      });
+      servers.push(server);
+      return server;
+    };
+
+    try {
+      const first = await start('first');
+      const firstCert = await readFile(first.tls.certPath, 'utf8');
+      setDefaultCACertificates([...defaultCAs, firstCert]);
+      const history = { id: 'replica:topology-history', tokens: ['earlier'] };
+      await first.store.put(history);
+      const middle = await start('middle', first);
+      const middleCert = await readFile(middle.tls.certPath, 'utf8');
+      setDefaultCACertificates([...defaultCAs, firstCert, middleCert]);
+
+      await waitForLink(middle, history.id);
+      const last = await start('last', middle);
+      assert.deepEqual(
+        (await waitForLink(last, history.id)).tokens,
+        history.tokens
+      );
+
+      const live = { id: 'replica:topology-live', tokens: ['later'] };
+      await last.store.put(live);
+      assert.deepEqual((await waitForLink(first, live.id)).tokens, live.tokens);
+      assert.deepEqual(
+        (await waitForLink(middle, live.id)).tokens,
+        live.tokens
+      );
+
+      const reply = { id: 'replica:topology-reply', tokens: ['new reply'] };
+      await first.store.put(reply);
+      assert.deepEqual(
+        (await waitForLink(last, reply.id)).tokens,
+        reply.tokens
+      );
+    } finally {
+      for (const server of servers.reverse()) {
+        await server.close();
+      }
+      setDefaultCACertificates(defaultCAs);
+      await rm(directory, { recursive: true, force: true });
+    }
+  }
+);

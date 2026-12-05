@@ -133,11 +133,14 @@ export const makeLocalCertificate = ({
     namedCurve: 'prime256v1',
   });
   const spki = publicKey.export({ type: 'spki', format: 'der' });
-  const name = seq(set(seq(oid('2.5.4.3'), tlv(0x0c, Buffer.from(NAME)))));
   const serial = crypto.randomBytes(16);
   // Positive and with no leading zero byte: strict DER readers (Bun's
   // BoringSSL, Apple's) refuse a padded INTEGER.
   serial[0] = (serial[0] & 0x3f) | 0x40;
+  // Distinguish self-signed trust anchors when several servers share a trust
+  // bundle. The subject alternative names still govern hostname validation.
+  const subject = `${NAME} ${serial.toString('hex')}`;
+  const name = seq(set(seq(oid('2.5.4.3'), tlv(0x0c, Buffer.from(subject)))));
   const tbs = seq(
     explicit(0, integer(Buffer.from([2]))),
     integer(serial),

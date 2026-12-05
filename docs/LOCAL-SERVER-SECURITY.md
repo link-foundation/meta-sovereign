@@ -89,6 +89,15 @@ outbound link pauses when the local workspace locks and reconnects when it
 unlocks. It also reconnects after a network interruption. Run `serve` again
 with `--sync-peer=none` to remove the peer from a running server.
 
+Servers can relay records through an intermediate server. For example, start A,
+point B at A, and point C at B. A and C exchange records through B. When using
+several loopback installations on one host, trust each destination certificate.
+New local certificates have distinct subjects so a trust bundle can include
+several of them. Older certificates with a shared subject may collide in a
+single trust bundle. Existing stores keep their certificate until normal renewal;
+use a private gateway with distinct certificates if those stores need concurrent
+trust before renewal.
+
 Settings shows whether the configured connection is open, connecting, or
 waiting for a retry. The status reports the transport state. Check the target
 archive to confirm it has received the records you expect.

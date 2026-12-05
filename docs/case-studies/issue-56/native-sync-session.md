@@ -142,6 +142,22 @@ R-AA20 still requires bidirectional connections and discovery between physical
 desktop and mobile clients. This server setting currently uses one explicit
 peer per server and replicates link records.
 
+### Replicate through an intermediate server
+
+In the three-server regression, B connected to A and C connected to B. B
+received the original link. C could not connect to B even when Node trusted
+both destination certificates. OpenSSL verified the first certificate in the
+bundle and refused the second because both independently generated self-signed
+certificates had the same subject.
+
+New local certificates include their unique serial in the subject and still
+cover only the loopback names. Existing installed certificates remain in use
+until renewal. The regression keeps both new certificates trusted at once,
+then verifies existing history and live updates through B in both directions.
+
+[Verification archive](data/server-replication-topology.tar.gz) and
+[SHA-256 manifest](data/server-replication-topology.tar.sha256.json).
+
 ### See the outbound connection in Settings
 
 Settings originally showed whether browser-to-browser sync was enabled, with
