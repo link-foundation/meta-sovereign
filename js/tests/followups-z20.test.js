@@ -74,10 +74,10 @@ describe('VK hosts and the CSP (R-Z20)', () => {
     expect(vkCaptchaImage('http://api.vk.com/captcha.php')).toBe(null);
   });
 
-  it('the CSP lists exact media hosts, the captcha host, and no media-src *', () => {
+  it('the CSP allows local media and lists exact VK media and captcha hosts', () => {
     const media = CSP.split('; ').find((d) => d.startsWith('media-src'));
     expect(media).toBe(
-      "media-src 'self' https://*.userapi.com https://*.vk-cdn.net https://*.vkuseraudio.net https://*.vkuservideo.net"
+      "media-src 'self' blob: https://*.userapi.com https://*.vk-cdn.net https://*.vkuseraudio.net https://*.vkuservideo.net"
     );
     const img = CSP.split('; ').find((d) => d.startsWith('img-src'));
     expect(img).toContain('https://api.vk.com');
