@@ -8,6 +8,9 @@ import {
 import { decodeWire } from '../../src/transport/lino.js';
 import { inputTrace, traceBrowserInputs } from './e2e-input-trace.mjs';
 
+const pacingRefusalCode =
+  /^(?:jobs-[a-z-]{1,70}|bad-(?:json|lino)|unsupported-media|too-large|aborted|forbidden|STORE_[A-Z_]{1,60})$/u;
+
 const tracePacingStart = async ({ page, base, records, errors }) => {
   const requests = [];
   const seen = new WeakMap();
@@ -58,9 +61,10 @@ const tracePacingStart = async ({ page, base, records, errors }) => {
         response.headers()['content-type'],
         { jsonCompatibility: true }
       );
-      if (typeof code === 'string' && /^jobs-[a-z-]{1,70}$/u.test(code)) {
-        observation.code = code;
-      }
+      observation.code =
+        typeof code === 'string' && pacingRefusalCode.test(code)
+          ? code
+          : 'unrecognized';
     } catch {
       observation.unreadableOutcome = true;
     }

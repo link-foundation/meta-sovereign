@@ -93,3 +93,22 @@ pacing scenarios. The native run observed one owner-authorized fixture
 delivery, zero automatic sends and closure of every owned browser.
 This reproduces a separate opening failure. The earlier hosted interruption
 still requires evidence identifying its cause.
+
+### The hosted second request was rejected before opening a browser
+
+On `f38c3859`, the [hosted Chromium request trace](https://github.com/link-foundation/meta-sovereign/actions/runs/47437405835/job/145446122557#step:14:1)
+recorded HTTP 200 after 6,426 ms for the first application open and HTTP 400
+after 6 ms for the second. Its seven existing fixture browsers were closed.
+The [previous hosted Chromium run](https://github.com/link-foundation/meta-sovereign/actions/runs/47431193507/job/145407530262)
+recorded the same sequence in 6,473 ms and 12 ms. Both second requests
+carried adaptive pacing and the expected résumé-language setting. The
+browser-facing unconfirmed message can follow any HTTP refusal. The trace
+decoded the refusal but retained only `jobs-` error codes, so the precise
+cause is still unknown.
+
+The opt-in trace now recognizes the server's request-body and store codes.
+It records a fixed marker for other decoded refusals and keeps response
+messages out of the evidence. The focused Linux WebKit run on Playwright
+1.65.2 passed the four-locale settings and expiry flow in 79.5 seconds,
+with one owner-authorized fixture delivery, zero automatic sends and all
+browsers closed. A new hosted trace is still required if the refusal recurs.
