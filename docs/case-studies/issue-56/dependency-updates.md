@@ -57,6 +57,13 @@ Browser Commander 0.35.1 and the release scripts use the same Command Stream
 check uses axe-core 4.14.1. The isolated browser and release installation
 matched all 53 staged tarball integrity entries to the project lockfile.
 
+The follow-up Browser Commander 0.35.2 changes its version, documentation,
+duplication baseline and one upstream example test. A file-by-file comparison
+of both npm tarballs verified identical runtime source. The upstream patch uses
+the same dependency constraints. [Browser Commander 0.35.2](https://github.com/link-foundation/browser-commander/releases/tag/v0.35.2).
+
+[Browser Commander comparison and post-refresh registry audit](data/browser-commander-0352.tar.gz).
+
 All 63 focused browser policy, preparation and offline release checks passed,
 including the contract that a nonzero release command rejects. Two native
 Chromium 159.0.8154.6 checks also passed. Search preserved the owner draft and
