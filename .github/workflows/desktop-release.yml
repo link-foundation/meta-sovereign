@@ -55,6 +55,9 @@ on: # zizmor: ignore[dangerous-triggers]
       - 'js/scripts/build-web.mjs'
       - 'js/scripts/build-mobile.mjs'
       - 'js/scripts/mobile-platform.mjs'
+      - 'js/scripts/android-emulator-smoke.sh'
+      - 'js/scripts/android-webview-ready.mjs'
+      - 'js/scripts/android-document-export-smoke.mjs'
       - 'js/scripts/ios-nearby-servers.mjs'
       - 'js/scripts/android-nearby-servers.mjs'
       - 'js/mobile-build/**'
@@ -539,7 +542,9 @@ jobs:
         uses: actions/upload-artifact@v7.0.2
         with:
           name: android-emulator-launch
-          path: ${{ runner.temp }}/android-launch.png
+          path: |
+            ${{ runner.temp }}/android-launch.png
+            ${{ runner.temp }}/android-launch-document-picker.png
           if-no-files-found: error
 
   publish:

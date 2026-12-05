@@ -30,7 +30,7 @@ fi
 port=$(adb -s "$emulator" forward tcp:0 "localabstract:webview_devtools_remote_$pid")
 [[ $port =~ ^[1-9][0-9]{0,4}$ ]]
 trap 'adb -s "$emulator" forward --remove "tcp:$port" >/dev/null' EXIT
-if ! node "$(dirname "$0")/android-webview-ready.mjs" "$port"; then
+if ! node "$(dirname "$0")/android-webview-ready.mjs" "$port" "${screenshot%.png}-document-picker.png"; then
   adb -s "$emulator" logcat -d --pid "$pid" -t 150 'Capacitor/Console:W' 'chromium:W' '*:S' >&2 || true
   exit 1
 fi

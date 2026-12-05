@@ -119,3 +119,9 @@ runtime verification.
 | ![Settings after the browser download](../../screenshots/issue-56-native-device-export/before.png) | ![Settings controls disabled during the simulated native save](../../screenshots/issue-56-native-device-export/waiting.png) | ![Settings controls available after cancellation](../../screenshots/issue-56-native-device-export/cancelled.png) |
 
 [Download the fixture result and local test logs](data/native-device-export.tar.gz).
+
+The Android emulator workflow also opens the actual DocumentsUI picker from
+the app's WebView and saves a nine-byte transfer to shared storage. It checks
+the saved bytes and uploads a screenshot of the picker. The focused test for
+the workflow uses a simulated emulator and checks that a mismatched file
+fails verification.
