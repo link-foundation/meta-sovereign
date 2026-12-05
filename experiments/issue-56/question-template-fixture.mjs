@@ -20,6 +20,15 @@ export const templateContactExample = {
   answer: 'Five years.',
 };
 
+export const templateSmsExample = {
+  id: 'sms-destination',
+  target: 'sms:+1-202-555-0100',
+  reviewMatch: 'approximate',
+  pattern: 'Can we use … to submit?',
+  question: 'Can we use sms:+1-202-555-0100 to submit?',
+  answer: 'Yes, that works.',
+};
+
 export const templateAddressExamples = [
   ['ipv4-destination', '192.0.2.1:8080', 'approximate'],
   ['ipv6-destination', '[2001:db8::1]', 'unanswered'],

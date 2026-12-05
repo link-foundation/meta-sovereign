@@ -15,6 +15,7 @@ import {
   templateLinkExample,
   templatePrefixExample,
   templateRequestExample,
+  templateSmsExample,
   mountTemplateQuestion,
 } from '../../../experiments/issue-56/question-template-fixture.mjs';
 
@@ -163,7 +164,10 @@ const verifyTemplateGuard = async (
         assert.equal(review.plan.question, example.question);
         assert.equal(review.plan.requiresReview, !before);
         const protectedMatch =
-          kind === 'link' || kind === 'contact' ? 'approximate' : 'unanswered';
+          example.reviewMatch ??
+          (kind === 'link' || kind === 'contact'
+            ? 'approximate'
+            : 'unanswered');
         assert.equal(review.plan.match, before ? 'template' : protectedMatch);
         if (
           [
@@ -211,6 +215,7 @@ const verifyTemplateGuard = async (
       link: 'newLinkRequiresReview',
       prefix: 'suffixRequestRequiresReview',
       request: 'newRequestRequiresReview',
+      sms: 'smsDestinationRequiresReview',
     }[kind];
     return {
       ...ui.result(),
@@ -264,3 +269,6 @@ export const verifyTemplateBareIpv6Guards = (browser, options) =>
     'bare-ipv6',
     options
   );
+
+export const verifyTemplateSmsGuards = (browser, options) =>
+  verifyTemplateGuard(browser, templateSmsExample, 'sms', options);

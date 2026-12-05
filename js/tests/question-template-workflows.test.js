@@ -27,6 +27,7 @@ import {
   templateLinkExample,
   templatePrefixExample,
   templateRequestExample,
+  templateSmsExample,
   templateRule,
 } from '../../experiments/issue-56/question-template-fixture.mjs';
 
@@ -243,6 +244,7 @@ test('CLI and offline controls preserve templates and hold added links or reques
   for (const sample of [
     ...templateAddressExamples,
     ...templateBareAddressExamples,
+    templateSmsExample,
   ]) {
     await verifyControlPlan(sample, sample.reviewMatch, true);
   }
@@ -276,9 +278,11 @@ test(
           [templatePrefixExample, 'unanswered', true],
           [templateAssessmentExample, 'unanswered', true],
           [templateArabicQuestionExample, 'unanswered', true],
-          ...[...templateAddressExamples, ...templateBareAddressExamples].map(
-            (sample) => [sample, sample.reviewMatch, true]
-          ),
+          ...[
+            ...templateAddressExamples,
+            ...templateBareAddressExamples,
+            templateSmsExample,
+          ].map((sample) => [sample, sample.reviewMatch, true]),
         ]) {
           await call('PUT', '', {
             rule: {

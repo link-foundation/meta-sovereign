@@ -10,6 +10,7 @@ const REVIEW_START = /(?<![\p{L}\p{M}\p{N}_@./:-])/u;
 const ADDRESS_END = /(?![\p{L}\p{M}\p{N}_@-]|\.\d)/u;
 const MAILBOX_START =
   /(?<![\p{L}\p{M}\p{N}_@.+%/!-])[\p{L}\p{M}\p{N}._%+!-]{1,64}@/u;
+const REVIEW_ACTION = /(?:sms|smsto|mms|mmsto|sip|sips|https?|ftp):[^\s<>"']+/u;
 const REVIEW_SUFFIX = /(?::\d{1,5})?(?:[/?#][^\s<>"']*)?/u;
 const relativeAddress = `(?:${BRACKETED_ADDRESS.source}|${DOTTED_ADDRESS.source})${ADDRESS_END.source}`;
 const bareIPv4 = `(?:${IPV4_OCTET.source}\\.){3}${IPV4_OCTET.source}`;
@@ -17,6 +18,7 @@ const REVIEW_LINK = new RegExp(
   [
     `${MAILBOX_START.source}${REVIEW_HOST.source}`,
     `${REVIEW_START.source}//(?:${REVIEW_HOST.source}|${relativeAddress})${REVIEW_SUFFIX.source}`,
+    `${REVIEW_START.source}${REVIEW_ACTION.source}`,
     LINK.source,
     `${REVIEW_START.source}(?:${BRACKETED_ADDRESS.source}|${bareIPv4})${ADDRESS_END.source}${REVIEW_SUFFIX.source}`,
   ].join('|'),
@@ -65,7 +67,7 @@ export const textLinks = (text, { includeFileNames = false } = {}) => {
   return links;
 };
 
-/** Review also accounts for addresses and links that inherit the page's scheme. */
+/** Review includes bare addresses, inherited schemes and message or call targets. */
 export const textReviewTargets = (text) =>
   Array.from(String(text ?? '').matchAll(REVIEW_LINK), (match) => match[0]);
 

@@ -14,6 +14,7 @@ import {
   templateContactExample,
   templatePrefixExample,
   templateRequestExample,
+  templateSmsExample,
 } from '../../experiments/issue-56/question-template-fixture.mjs';
 
 const rule = {
@@ -140,6 +141,45 @@ test('bare IP scanning respects numeric bounds and keeps the preview contract', 
   assert.equal(linkOf('Try 192.0.2.1/docs'), null);
 });
 
+test('a saved wildcard cannot absorb a text-message or calling destination', () => {
+  for (const target of [
+    templateSmsExample.target,
+    'sms:+1-202-555-0100?body=Confirm',
+    'smsto:+1-202-555-0100',
+    'mms:+1-202-555-0100',
+    'mmsto:+1-202-555-0100',
+    'sip:HR@example.test;transport=tcp',
+    'sips:2025550100@example.test',
+  ]) {
+    const question = `Can we use ${target} to submit?`;
+    assert.equal(matchQuestion('Can we use … to submit?', question), null);
+    assert.deepEqual(textReviewTargets(question), [target]);
+    assert.equal(noticeHasLink({ body: question }), true);
+    assert.equal(linkOf(question), null);
+    assert.equal(matchQuestion(question, question), 'exact');
+  }
+});
+
+test('exact answers retain action parameters and explicit web schemes', () => {
+  for (const [saved, observed] of [
+    ['sms:+1-202-555-0100?body=Confirm', 'sms:+1-202-555-0100?body=confirm'],
+    ['sip:HR@example.test;transport=TCP', 'sip:HR@example.test;transport=tcp'],
+    ['https:Example.test/Case', 'http:Example.test/Case'],
+    ['https:/Example.test/Case', 'https:/Example.test/case'],
+  ]) {
+    assert.deepEqual(textReviewTargets(`Use ${saved}`), [saved]);
+    assert.deepEqual(textReviewTargets(`Use ${observed}`), [observed]);
+    assert.equal(matchQuestion(`Use ${saved}`, `Use ${observed}`), null);
+  }
+  assert.equal(
+    matchQuestion(
+      'Can we use API:GraphQL to submit?',
+      'Can we use api:graphql to submit?'
+    ),
+    'exact'
+  );
+});
+
 test('unchanged targets and ordinary technical filenames retain matching', () => {
   assert.equal(
     matchQuestion(
@@ -175,6 +215,7 @@ for (const [sample, expectedDrafts, name] of [
   ...[...templateAddressExamples, ...templateBareAddressExamples].map(
     (sample) => [sample, 1, `a new ${sample.id} requires review`]
   ),
+  [templateSmsExample, 1, 'a new text-message destination requires review'],
   [
     templateContactExample,
     1,

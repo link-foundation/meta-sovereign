@@ -8,6 +8,7 @@ import {
   verifyTemplateLinkGuards,
   verifyTemplatePrefixGuards,
   verifyTemplateRequestGuards,
+  verifyTemplateSmsGuards,
 } from './helpers/e2e-question-templates.mjs';
 import { verifyHiddenQuestionLinks } from './helpers/e2e-question-hidden-links.mjs';
 import {
@@ -43,6 +44,7 @@ await runBrowserScenarios('question-templates', [
   verifyTemplateBoundaryGuards,
   verifyTemplatePrefixGuards,
   verifyTemplateContactGuards,
+  verifyTemplateSmsGuards,
   verifyTemplateAssessmentGuards,
   verifyTemplateArabicQuestionGuards,
 ]);

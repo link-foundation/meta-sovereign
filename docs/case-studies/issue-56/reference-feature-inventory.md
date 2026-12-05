@@ -129,6 +129,8 @@ Partial QA02 and QA06 include [edited answer history](question-archive-revisions
 
 [Bare IP destinations](question-template-links.md#bare-ip-destinations) hold a new or changed target for fresh review. The focused runtime checks and real browser fixture verify the shared guard. QA04 remains open.
 
+[SMS and calling destinations](question-template-links.md#text-message-and-calling-destinations) retain exact spelling and require review when a saved pattern encounters a new destination. The shared runtime checks, Chromium comparison and phone-width Playwright MCP inspection add QA04 evidence.
+
 [Linked static WebP images](assignment-source.md#review-a-linked-webp) use the same owner review with bounded RIFF and frame validation. Chromium and WebKit verify image decoding, exact redirect and transcription evidence, and refusal if the captured bytes change. QA24 remains open.
 
 [Linked still GIF images](assignment-source.md#review-a-linked-still-gif) join the same exact-source owner review. Chromium, WebKit and phone-width Playwright MCP verify the preview and private draft. Node, Bun and Deno verify GIF structure, CLI and both Lino encodings. QA24 remains open.

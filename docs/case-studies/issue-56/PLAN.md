@@ -1,5 +1,11 @@
 [December 3–5 verification notes](PLAN-december.md) track recent changes and hosted checks.
 
+### December 5 SMS and calling destinations (QA04)
+
+- [x] Reproduce the approved pattern match for a new SMS destination.
+- [x] Protect explicit action destinations and verify their exact spelling in the shared planner, CLI, both Lino encodings and Questions. [Comparison and evidence](question-template-links.md#text-message-and-calling-destinations)
+- [ ] Inspect hosted checks and verify the remaining authenticated provider contexts.
+
 See the [HeadHunter CV verification plan](cv-verification-plan.md) for the application, queue, coverage and native Save checklists.
 
 ### December 4 salary option boundaries (QA13)

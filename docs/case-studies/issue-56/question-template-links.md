@@ -146,3 +146,35 @@ overflow and logged a favicon 404.
 | ![A bare IP destination reuses an approved match](../../screenshots/issue-56-template-bare-ipv6-guard/bare-ipv6-guard-before-phone.png) | ![Questions leaves the new address for review](../../screenshots/issue-56-template-bare-ipv6-guard/bare-ipv6-guard-after-phone.png) |
 
 [Regression and browser logs](data/question-template-bare-address.tar.gz) · [SHA-256 manifest](data/question-template-bare-address.tar.sha256.json)
+
+## Text-message and calling destinations
+
+On `589e758b`, save and approve `Can we use … to submit?` with the reply
+`Yes, that works.`. Inspect `Can we use sms:+1-202-555-0100 to submit?` in
+Questions. The saved pattern reports **Pattern match** and **Approved and
+complete**. The address scanner recognized `mailto:` and `tel:` but skipped
+the SMS destination, so the wildcard could absorb it. Folding case also hid
+changes in an SMS message body or SIP parameter.
+
+The shared review scanner preserves explicit SMS, MMS, SIP and web destinations
+with their original spelling. Ordinary colon-delimited technical terms such
+as `API:GraphQL` retain their existing case-insensitive matching. Chat link
+previews use the same scanner as before. [SMS URI syntax, RFC 5724](https://www.rfc-editor.org/rfc/rfc5724.html#section-2.2) · [SIP and SIPS URIs, RFC 3261](https://www.rfc-editor.org/rfc/rfc3261.html#section-19.1) · [WHATWG URL parsing](https://url.spec.whatwg.org/#url-parsing)
+
+Questions now shows **Approximate match** and requires review before automatic
+sending. The suggested reply remains available for an explicit owner action.
+Chromium and independent Playwright MCP verification recorded zero sends, and
+the MCP viewport measured 390 pixels with no horizontal overflow or page
+exceptions. All 35 focused tests passed on Node, Deno and Bun, including the
+CLI, offline controls, both Lino encodings and shared provider planning.
+
+```sh
+node --test --test-concurrency=1 js/tests/question-template-links.test.js js/tests/question-template-workflows.test.js
+RUN_BROWSER_E2E=1 E2E_EXECUTABLE_PATH=/usr/bin/google-chrome node experiments/issue-56/question-template-sms-browser.mjs
+```
+
+| Before                                                                                                                        | After                                                                                                                          |
+| ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| ![A new SMS destination inherits an approved match](../../screenshots/issue-56-template-sms-guard/sms-guard-before-phone.png) | ![Questions requires review before automatic sending](../../screenshots/issue-56-template-sms-guard/sms-guard-after-phone.png) |
+
+[Regression and browser logs](data/question-template-action-destination.tar.gz) · [SHA-256 manifest](data/question-template-action-destination.tar.sha256.json)

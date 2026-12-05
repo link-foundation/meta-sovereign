@@ -11,6 +11,7 @@ import {
   templateLinkExample,
   templatePrefixExample,
   templateRequestExample,
+  templateSmsExample,
   mountTemplateQuestion,
 } from './question-template-fixture.mjs';
 import {
@@ -56,6 +57,7 @@ try {
       ['--assessment-guard', templateAssessmentExample],
       ['--ipv6-guard', templateAddressExamples[1]],
       ['--bare-ipv6-guard', templateBareAddressExamples[1]],
+      ['--sms-guard', templateSmsExample],
       ['--link-guard', templateLinkExample],
       ['--request-guard', templateRequestExample],
       ['--boundary-guard', templateBoundaryExample],
