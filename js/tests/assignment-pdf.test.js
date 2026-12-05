@@ -530,6 +530,39 @@ test('a PDF scan with separate pages keeps every preview row in document order',
   assert.equal(events.at(-1), 'session-closed');
 });
 
+test('a PDF scan with an image soft mask composites each pixel on white', async () => {
+  const photo = await readAssignmentPhotoFixture();
+  const alpha = Buffer.alloc(420 * 190, 255);
+  alpha[0] = 0;
+  alpha[419] = 85;
+  alpha[420] = 170;
+  const original = previewRows(
+    await fixture(assignmentScanFixture(photo)).read(requested, {
+      preview: true,
+    })
+  );
+  const pdf = assignmentScanFixture(photo, { alpha });
+  const { read, events } = fixture(pdf);
+  const source = await read(requested, { preview: true });
+  assert.equal(source.image.width, 420);
+  assert.equal(source.image.height, 190);
+  assert.equal(
+    source.image.pdfSha256,
+    createHash('sha256').update(pdf).digest('hex')
+  );
+  const rowLength = 420 * 3 + 1;
+  const expected = Buffer.from(original);
+  for (const index of [0, 419, 420]) {
+    const offset = Math.floor(index / 420) * rowLength + 1 + (index % 420) * 3;
+    for (let channel = offset; channel < offset + 3; channel++) {
+      expected[channel] =
+        255 - ((255 - original[channel]) * alpha[index]) / 255;
+    }
+  }
+  assert.deepEqual(previewRows(source), expected);
+  assert.equal(events.at(-1), 'session-closed');
+});
+
 test('an incomplete PDF scan never falls back to a partial image preview', async () => {
   const photo = await readAssignmentPhotoFixture();
   for (const data of [

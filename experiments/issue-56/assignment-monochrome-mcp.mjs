@@ -4,8 +4,9 @@ async (page) => {
   const form = fixture.searchParams.get('fixture');
   const source = new URL('/scan-source-redirect', form).href;
   const resolved = new URL('/scan-instructions.pdf', form).href;
-  const screenshots =
-    '/tmp/gh-issue-solver-1796301623724/docs/screenshots/issue-56-assignment-monochrome';
+  const softMask = fixture.searchParams.has('soft-mask');
+  const scanKind = softMask ? 'soft-mask' : 'monochrome';
+  const screenshots = `/tmp/gh-issue-solver-1796301623724/docs/screenshots/issue-56-assignment-${scanKind}`;
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript(() => {
     globalThis.localStorage.setItem('metaSovereignLocale', 'en');
@@ -16,7 +17,7 @@ async (page) => {
   });
   await page.goto(`${fixture.origin}/#/forms`);
   await page.locator('[data-form-url]').fill(form);
-  await page.locator('[data-form-slot]').fill('monochrome-scan');
+  await page.locator('[data-form-slot]').fill(`${scanKind}-scan`);
   await page.locator('[data-action="open-form-review"]').click();
   await page.locator('[data-review-action="read"]').click();
   await page

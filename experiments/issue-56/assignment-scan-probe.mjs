@@ -1,5 +1,10 @@
 import { getDocument, OPS } from 'pdfjs-serverless';
-import { Worker, isMainThread, parentPort } from 'node:worker_threads';
+import {
+  Worker,
+  isMainThread,
+  parentPort,
+  workerData,
+} from 'node:worker_threads';
 import { readAssignmentPhotoFixture } from './assignment-image-fixture.mjs';
 
 import { assignmentScanFixture } from './assignment-pdf-fixture.mjs';
@@ -7,6 +12,7 @@ import { assignmentScanFixture } from './assignment-pdf-fixture.mjs';
 if (isMainThread) {
   const worker = new Worker(new URL(import.meta.url), {
     resourceLimits: { maxOldGenerationSizeMb: 64, stackSizeMb: 2 },
+    workerData: { softMask: process.argv.includes('--soft-mask') },
   });
   const timer = setTimeout(() => {
     console.error('Scanned PDF probe exceeded its 10-second budget');
@@ -16,8 +22,9 @@ if (isMainThread) {
   worker.on('message', (result) => console.log(JSON.stringify(result)));
   worker.on('exit', () => clearTimeout(timer));
 } else {
+  const alpha = workerData.softMask ? Buffer.alloc(420 * 190, 128) : undefined;
   const data = new Uint8Array(
-    assignmentScanFixture(await readAssignmentPhotoFixture())
+    assignmentScanFixture(await readAssignmentPhotoFixture(), { alpha })
   );
   const loading = getDocument({
     data,

@@ -428,3 +428,34 @@ node --test --test-concurrency=1 --test-name-pattern='one-bit grayscale' js/test
 
 [Private draft with PDF provenance](../../screenshots/issue-56-assignment-monochrome/draft.png) ·
 [Focused tests and Playwright evidence](data/assignment-monochrome-scan.tar.gz).
+
+## Review a PDF scan with a soft mask
+
+The isolated Forms fixture returned `assignment-source-unreadable` when the
+only content on a PDF page was a complete scan with an image soft mask.
+PDF.js provided RGBA pixels and emitted a scoped graphics-state operation to
+disable the separate canvas mask for that image. The preview reader now accepts
+that exact sequence and composites the pixels onto the white page. Existing
+limits on page geometry, extra drawing, annotations, pixel count and output
+bytes still apply.
+
+```sh
+node --test --test-concurrency=1 --test-name-pattern='soft mask' js/tests/assignment-pdf.test.js
+node experiments/issue-56/assignment-scan-probe.mjs --soft-mask
+```
+
+The regression compares every PNG row at transparent, partially transparent
+and opaque pixels and checks the original PDF hash. Before the fix, the
+Playwright MCP fixture returned HTTP 400. With the fix, the same control
+returned HTTP 200 and decoded a 420 × 190 preview. Drafting stayed disabled
+until the transcription was entered. The private draft showed the resolved PDF
+link. The fixture closed its browser sessions with one model call, zero form
+submissions and zero external writes. Node, Deno and Bun each passed all 34
+focused PDF and image source checks.
+
+![Forms refuses the full-page masked scan](../../screenshots/issue-56-assignment-soft-mask/before.png)
+
+![Forms displays the masked scan for transcription](../../screenshots/issue-56-assignment-soft-mask/review.png)
+
+[Private draft with PDF provenance](../../screenshots/issue-56-assignment-soft-mask/draft.png) ·
+[Regression and Playwright evidence](data/assignment-soft-mask.tar.gz).

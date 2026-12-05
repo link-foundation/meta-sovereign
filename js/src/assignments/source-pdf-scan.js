@@ -12,6 +12,18 @@ const SCAN_OPERATIONS = [
   OPS.paintImageXObject,
   OPS.restore,
 ];
+const MASKED_SCAN_OPERATIONS = [
+  ...SCAN_OPERATIONS.slice(0, 3),
+  OPS.save,
+  OPS.setGState,
+  OPS.paintImageXObject,
+  OPS.restore,
+  OPS.restore,
+];
+
+const matchesOperations = (actual, expected) =>
+  actual.length === expected.length &&
+  expected.every((op, index) => op === actual[index]);
 
 const pngChunk = (name, data) => {
   const chunk = Buffer.alloc(data.length + 12);
@@ -26,6 +38,18 @@ const writeScanRow = (rows, offset, image, row) => {
   if (image.kind === ImageKind.RGB_24BPP) {
     const stride = 3 * image.width;
     rows.set(image.data.subarray(row * stride, (row + 1) * stride), offset);
+    return;
+  }
+  if (image.kind === ImageKind.RGBA_32BPP) {
+    let start = 4 * row * image.width;
+    for (let column = 0; column < image.width; column++, start += 4) {
+      const alpha = image.data[start + 3] / 255;
+      for (let channel = 0; channel < 3; channel++) {
+        rows[offset + 3 * column + channel] = Math.round(
+          255 - (255 - image.data[start + channel]) * alpha
+        );
+      }
+    }
     return;
   }
   const start = row * Math.ceil(image.width / 8);
@@ -82,6 +106,7 @@ const scanImage = (page, [id, width, height]) => {
   }
   const stride = {
     [ImageKind.RGB_24BPP]: 3 * width,
+    [ImageKind.RGBA_32BPP]: 4 * width,
     [ImageKind.GRAYSCALE_1BPP]: Math.ceil(width / 8),
   }[image.kind];
   return stride && image.data?.length === stride * height ? image : null;
@@ -102,21 +127,31 @@ export const readScannedPdfPage = async (doc, page) => {
   const { fnArray, argsArray } = await page.getOperatorList({
     annotationMode: AnnotationMode.DISABLE,
   });
-  if (
-    fnArray.length !== SCAN_OPERATIONS.length ||
-    !SCAN_OPERATIONS.every((op, index) => op === fnArray[index])
-  ) {
+  const masked = matchesOperations(fnArray, MASKED_SCAN_OPERATIONS);
+  if (!masked && !matchesOperations(fnArray, SCAN_OPERATIONS)) {
     return null;
   }
+  if (masked) {
+    // PDF.js embeds the mask in the pixels and clears the canvas mask for the paint.
+    const [state] = argsArray[4];
+    if (
+      state.length !== 1 ||
+      state[0][0] !== 'SMask' ||
+      state[0][1] !== false
+    ) {
+      return null;
+    }
+  }
+  const image = argsArray[masked ? 5 : 3];
   const [left, bottom, right, top] = page.view;
   const pageMatrix = [right - left, 0, 0, top - bottom, left, bottom];
   if (
     argsArray[1].length !== pageMatrix.length ||
     !pageMatrix.every((value, index) => value === argsArray[1][index]) ||
     argsArray[2].length !== 1 ||
-    argsArray[2][0] !== argsArray[3][0]
+    argsArray[2][0] !== image[0]
   ) {
     return null;
   }
-  return scanImage(page, argsArray[3]);
+  return scanImage(page, image);
 };

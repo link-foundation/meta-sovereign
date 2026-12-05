@@ -18,7 +18,10 @@ import {
   assignmentDocxImageFixture,
   defaultWordPictureSection,
 } from './assignment-docx-fixture.mjs';
-import { readAssignmentImageFixture } from './assignment-image-fixture.mjs';
+import {
+  readAssignmentImageFixture,
+  readAssignmentPhotoFixture,
+} from './assignment-image-fixture.mjs';
 import {
   assignmentScanFixture,
   readAssignmentMultiPageScanFixture,
@@ -35,7 +38,8 @@ const graph = process.env.FORMS_ASSIGNMENT_GRAPH_ONLY === '1';
 const wordImage = process.env.FORMS_ASSIGNMENT_WORD_IMAGE_ONLY === '1';
 const scanPages = process.env.FORMS_ASSIGNMENT_SCAN_PAGES_ONLY === '1';
 const monochrome = process.env.FORMS_ASSIGNMENT_MONOCHROME_ONLY === '1';
-const scanFixture = scanPages || monochrome;
+const softMask = process.env.FORMS_ASSIGNMENT_SOFT_MASK_ONLY === '1';
+const scanFixture = scanPages || monochrome || softMask;
 const chatFormUrl = new URL('/assignment-chat-link', fixture.url).href;
 const vacancyReads = [];
 const owned = [];
@@ -66,6 +70,14 @@ try {
       assignmentScanFixture(undefined, {
         monochrome: await captureAssignmentMonochrome(browser),
       }),
+      '/scan-instructions.pdf'
+    );
+  }
+  if (softMask) {
+    const alpha = Buffer.alloc(420 * 190, 255);
+    alpha.fill(128, 0, 420 * 20);
+    fixture.setAssignmentImage(
+      assignmentScanFixture(await readAssignmentPhotoFixture(), { alpha }),
       '/scan-instructions.pdf'
     );
   }
@@ -173,6 +185,9 @@ try {
   );
   if (source) {
     url.searchParams.set('source', source);
+  }
+  if (softMask) {
+    url.searchParams.set('soft-mask', '1');
   }
   console.log(JSON.stringify({ url }));
   process.stdin.resume();

@@ -1,0 +1,18 @@
+{
+  "archive": "assignment-soft-mask.tar.gz",
+  "files": {
+    "ci-logs/issue56-assignment-pdf-soft-mask-after-fixture.log": "d3664467e8b9f5ee077b98d9a3639a9dc3c484fe22d25856ec72f11a29316854",
+    "ci-logs/issue56-assignment-pdf-soft-mask-before-fixture.log": "aec7d139a7089556b10518405e834d24a6c8204f7c5045f9cddf8a933c1ac4c5",
+    "ci-logs/issue56-assignment-pdf-soft-mask-before.log": "9ecc9cf3c1305f398f13d263622b32ff8e10d56048bc80cf1ae12e996f9c82b2",
+    "ci-logs/issue56-assignment-pdf-soft-mask-bun.log": "dedb836fd23ec82b96c844765d9773e9903f859770861b10d945231e9816d26b",
+    "ci-logs/issue56-assignment-pdf-soft-mask-deno.log": "b50d2498de85969517262b9d9289bda5776ed759a00034242fab71b2ea8615e6",
+    "ci-logs/issue56-assignment-pdf-soft-mask-focused.log": "bd2efbc4a341e18ea3eebe7fe3c49cdfec1d26a9bb68a527463bafcab77108af",
+    "ci-logs/issue56-assignment-pdf-soft-mask-format.log": "11d92c087a39c9cf3463edf7d9bc5f7a7052f8ac7d471e8e198957638af3636c",
+    "ci-logs/issue56-assignment-pdf-soft-mask-lint.log": "24ab3185b27bf016b3af5cd3facd70c442a35b38a12d6423c04684bbd5a48f40",
+    "ci-logs/issue56-assignment-pdf-soft-mask-node.log": "a9d0a01a4d5fe5983d9e189d4a31483282e2dc57b374da0488e37caea6066e84",
+    "ci-logs/issue56-assignment-pdf-soft-mask-operators.log": "5aba2dcbabe4fc032df7a9181ee4a9da7dd83e8b1253fbdfe954e862021aa3d4",
+    "ci-logs/playwright-after-console.log": "efca8ab2c3b8c1ccc2a308c114912e26539bb8b5115a61e05ddd63c0b1824c48",
+    "ci-logs/playwright-after.json": "27fde16cb5546680a8009991925421f1ba16eae9f07dceb34901278664a04e92",
+    "ci-logs/playwright-before.json": "415dafb3cc22dcff17844c27be45eeff62f3943eb85b840cdda80dd18d459d5d"
+  }
+}
