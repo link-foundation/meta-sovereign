@@ -20,6 +20,7 @@ import { buildMessageLink } from './link.js';
 import { sourceMessageLinkProperties } from './message-text-links.js';
 import { telegramDesktopRichBody } from './telegram-desktop-rich.js';
 import { readTelegramArchiveContact } from './telegram-contact-targets.js';
+import { isoOf } from './archive/text.js';
 import { contentSticker } from './sticker.js';
 import { greetingEmoji } from '../greetings/detect.js';
 import { DEFAULT_TIMEOUT_MS, timedRequest } from './http.js';
@@ -90,6 +91,56 @@ const messageTimestamp = (msg) => {
 
 const senderId = (msg) =>
   String(msg.from_id ?? msg.actor_id ?? msg.from ?? msg.sender_id ?? 'unknown');
+
+const decimalId = (value) => {
+  if (typeof value !== 'string' && !Number.isSafeInteger(value)) {
+    return null;
+  }
+  const id = String(value);
+  return /^[1-9]\d{0,19}$/.test(id) ? id : null;
+};
+
+const desktopPeerId = (value) =>
+  typeof value === 'string' &&
+  /^(?:user|chat|channel)[1-9]\d{0,19}$/.test(value);
+
+const archiveDirection = (message, owner) =>
+  owner && desktopPeerId(message.from_id)
+    ? message.from_id === `user${owner}`
+    : undefined;
+
+const archiveEdit = (message) => {
+  const seconds = decimalId(message.edited_unixtime);
+  // The text field in a Desktop export can omit its timezone.
+  return (
+    (seconds && isoOf(Number(seconds) * 1000)) ||
+    (typeof message.edited === 'string' && isoOf(message.edited)
+      ? true
+      : undefined)
+  );
+};
+
+const archiveMessageIds = (messages, chatId, seen) => {
+  const ids = new Map();
+  for (const message of messages) {
+    const id = String(message.id);
+    ids.set(message, seen.has(id) ? `${chatId}:${id}` : id);
+    seen.add(id);
+  }
+  return ids;
+};
+
+const archiveReply = (message, targets) => {
+  const id = decimalId(message.reply_to_message_id);
+  if (!id) {
+    return null;
+  }
+  if (desktopPeerId(message.reply_to_peer_id)) {
+    // The exporter emits a peer ID only for a reply in another conversation.
+    return `msg:telegram:${message.reply_to_peer_id}:${id}`;
+  }
+  return targets.has(id) ? `msg:telegram:${targets.get(id)}` : id;
+};
 
 const liveToken = () => globalThis.process?.env?.TELEGRAM_BOT_TOKEN ?? null;
 
@@ -675,18 +726,20 @@ export const createTelegramBotLive = ({
 export const telegramSource = {
   name: SOURCE,
   async parseArchive(archive, context) {
-    const chats = archiveChats(parseArchiveObject(archive));
+    const input = parseArchiveObject(archive);
+    const owner = decimalId(input.personal_information?.user_id);
     const out = [];
     const seen = new Set();
-    for (const chat of chats) {
+    for (const chat of archiveChats(input)) {
       const chatId = String(chat.id ?? chat.name ?? 'unknown');
-      for (const msg of chat.messages ?? []) {
-        if (msg.type !== 'message') {
-          continue;
-        }
-        const id = String(msg.id);
-        const externalId = seen.has(id) ? `${chatId}:${id}` : id;
-        seen.add(id);
+      const messages = (chat.messages ?? []).filter(
+        ({ type }) => type === 'message'
+      );
+      const ids = archiveMessageIds(messages, chatId, seen);
+      const targets = new Map(
+        messages.map((message) => [String(message.id), ids.get(message)])
+      );
+      for (const msg of messages) {
         const body = messageText(msg);
         const raw =
           msg.contact_vcard === undefined
@@ -695,15 +748,15 @@ export const telegramSource = {
         out.push(
           buildMessageLink({
             source: SOURCE,
-            externalId,
+            externalId: ids.get(msg),
             sender: senderId(msg),
             chat: chatId,
             body,
             ...sourceMessageLinkProperties({ source: SOURCE, body, raw }),
             timestamp: messageTimestamp(msg),
-            replyTo: msg.reply_to_message_id
-              ? String(msg.reply_to_message_id)
-              : null,
+            replyTo: archiveReply(msg, targets),
+            outgoing: archiveDirection(msg, owner),
+            edited: archiveEdit(msg),
             chatType: chat.type ?? null,
             chatName: chat.type === 'personal_chat' ? chat.name : null,
             senderName: typeof msg.from === 'string' ? msg.from : null,

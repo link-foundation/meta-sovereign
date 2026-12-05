@@ -594,6 +594,12 @@ const repliedLinkId = (link, replyMsgId) => {
   if ((link.source ?? 'telegram') !== 'telegram') {
     return `msg:${link.source}:${link.replyTo}`;
   }
+  if (
+    typeof link.replyTo === 'string' &&
+    link.replyTo.startsWith('msg:telegram:')
+  ) {
+    return link.replyTo;
+  }
   const chat = link.chat ?? String(link.id ?? '').split(':')[2] ?? '';
   // A reply to an ephemeral message names one of the `eph:` links (R-Y223).
   const kind = link.raw?.replyTo?.replyToEphemeral ? 'eph' : 'msg';

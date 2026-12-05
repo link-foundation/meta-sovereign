@@ -2389,3 +2389,9 @@ Native profile persistence follow-up:
 - [x] Check pending destinations and unmatched requests before planning either reuse choice in the application and unread flows.
 - [x] Verify the native before and after states, zero sends while the link is present, and both affirmative and negative receipts with valid evidence. [Reproduction and screenshots](application-recruiter-panel-reuse.md#keep-earlier-pending-requests-available-for-review)
 - [ ] Verify exact-source hosted checks and authenticated provider acceptance.
+
+### Telegram Desktop account export evidence (QA02 and QA06)
+
+- [x] Reproduce the missing outgoing evidence, unresolved quote and absent edit notice with the previous importer.
+- [x] Verify identity, local reply ownership, edit coverage, repeated import, Chat keyboard navigation and a read-only learning preview in the production bundle. Node and Deno each passed 39 focused checks. [Reproduction and screenshots](telegram-archive-learning.md).
+- [ ] Verify complete authenticated history retrieval and remaining cross-provider workflows.
