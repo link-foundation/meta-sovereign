@@ -2454,6 +2454,7 @@ Native profile persistence follow-up:
       browser probes the canonical endpoint. [Reproduction and screenshots](server-address-recovery.md)
 - [x] Keep the data server selected in Settings, hold offline if it is unreachable, and restore automatic discovery on request. [Connection regression and screenshots](server-address-recovery.md#keep-the-selected-data-server)
 - [x] Add an explicit iOS Bonjour search and verify the shared picker with a simulated native bridge. [Setup and verification](nearby-server-discovery.md)
+- [x] Give offline mobile users server connection guidance and verify the shared form and nearby search. [Focused regression and screenshots](server-address-recovery.md#find-a-server-from-the-offline-mobile-app)
 - [x] Generate an Android NSD bridge with the Android 17 permission and verify registration against the locked native template. [Setup and verification](nearby-server-discovery.md#android)
 - [x] Add an explicit Electron DNS-SD search and verify owned-window access, loopback DNS-SD, and the shared address picker. [Desktop setup and verification](nearby-server-discovery.md#electron-desktop)
 - [x] Reuse the default Electron UI origin so saved data and Settings persist after relaunch. [Restart regression and screenshots](nearby-server-discovery.md#desktop-origin-across-restarts)

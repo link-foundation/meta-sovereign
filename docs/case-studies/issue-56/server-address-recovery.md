@@ -72,3 +72,23 @@ connections remain open. [Apple TN3179](https://developer.apple.com/documentatio
 The [selection evidence archive](data/server-selection.tar.gz) and
 [SHA-256 manifest](data/server-selection.tar.sha256.json) preserve the
 focused output, screenshots, source and bundle hashes.
+
+## Find a server from the offline mobile app
+
+The iPhone launch showed two terminal commands and a loopback address in
+the offline banner. The iOS and Android shells now explain what remains
+available on the device and how to connect to Meta Sovereign on another
+computer. The shared server form shows the existing nearby search when
+a native bridge is available.
+
+The renderer regression failed before the change and passed in all four
+locales afterward. Playwright MCP used the real app bundle at 402 × 874
+with a simulated iOS bridge. It found two commands before the change and
+zero afterward, then selected a synthetic nearby server and confirmed
+that its HTTPS origin filled the address field. Native network access
+and pairing still require physical-device checks.
+[Reproducible browser probe](../../../experiments/issue-56/mobile-offline-banner-mcp.mjs).
+
+![Mobile offline banner before the change](../../screenshots/issue-56-native-device-export/mobile-offline-banner-before.png)
+
+![Mobile offline banner with server connection guidance](../../screenshots/issue-56-native-device-export/mobile-offline-banner-after.png)

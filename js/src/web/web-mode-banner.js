@@ -90,7 +90,7 @@ export const WebModeBanner = ({
   };
   const status = {
     checking: t('webMode.checking'),
-    'not-found': t('webMode.notFound'),
+    'not-found': t(notice.copy.notFound),
   }[retry];
   return el(
     'aside',
@@ -101,8 +101,8 @@ export const WebModeBanner = ({
       'aria-labelledby': 'web-mode-title',
     },
     [
-      el('h2', { key: 'h', id: 'web-mode-title' }, t('webMode.title')),
-      el('p', { key: 'body' }, t('webMode.body')),
+      el('h2', { key: 'h', id: 'web-mode-title' }, t(notice.copy.title)),
+      el('p', { key: 'body' }, t(notice.copy.body)),
       el(
         'p',
         { key: 'retrying', className: 'meta', role: 'status' },
@@ -200,7 +200,7 @@ export const WebModeBanner = ({
         ),
       ]),
       el(RetryStatus, { key: 'status', retry, text: status }),
-      el(ServerAddressForm, { key: 'server-address' }),
+      el(ServerAddressForm, { key: 'server-address', runtime: notice.runtime }),
     ]
   );
 };

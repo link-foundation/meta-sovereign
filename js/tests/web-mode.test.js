@@ -211,6 +211,18 @@ describe('WebModeBanner', () => {
     expect(html).not.toContain(dictionaries.en['webMode.download']);
     expect(html).not.toContain(dictionaries.en['webMode.safari']);
   });
+
+  it('guides mobile users to a server without showing terminal commands', () => {
+    const notice = webModeNotice({ online: false, runtime: 'capacitor' });
+    for (const locale of Object.keys(dictionaries)) {
+      const html = render({ online: false, notice }, locale);
+      expect(html).toContain(dictionaries[locale]['webMode.mobileTitle']);
+      expect(html).toContain(dictionaries[locale]['webMode.mobileBody']);
+      expect(html).toContain('<form');
+      expect(html).not.toContain('npx -y');
+      expect(html).not.toContain('127.0.0.1');
+    }
+  });
 });
 
 describe('api.rediscover', () => {

@@ -7,10 +7,11 @@ import {
 } from './discover.js';
 import { useT } from './i18n.js';
 import { NearbyServerPicker } from './nearby-server-picker.js';
+import { runtimeOf } from './web-mode.js';
 
 const el = React.createElement;
 
-export const ServerAddressForm = () => {
+export const ServerAddressForm = ({ runtime = runtimeOf() } = {}) => {
   const t = useT();
   const addressId = useId();
   const descriptionId = useId();
@@ -64,7 +65,8 @@ export const ServerAddressForm = () => {
           ? `${descriptionId} ${errorId}`
           : descriptionId,
         'aria-invalid': error === 'invalidAddress' || undefined,
-        placeholder: 'http://127.0.0.1:8787',
+        placeholder:
+          runtime === 'capacitor' ? undefined : 'http://127.0.0.1:8787',
         value: address,
         onChange: (event) => changeAddress(event.target.value),
       }),

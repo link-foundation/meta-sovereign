@@ -1,5 +1,10 @@
 const dictionaries = {
   en: {
+    'webMode.mobileTitle': 'Working offline',
+    'webMode.mobileBody':
+      'You can use data saved on this device. Connect to Meta Sovereign on another computer to import messages, run automations, or sync across devices.',
+    'webMode.mobileNotFound':
+      'The app still could not connect. Check that the server is running and reachable from this device. The app will keep trying.',
     'settings.replication.connecting': 'Connecting to the data server peer…',
     'settings.replication.connected': 'Data server peer connection open.',
     'settings.replication.waiting':
@@ -46,6 +51,11 @@ const dictionaries = {
       'Could not save the browser sync setting.',
   },
   hi: {
+    'webMode.mobileTitle': 'ऑफ़लाइन मोड',
+    'webMode.mobileBody':
+      'आप इस डिवाइस पर सहेजे गए डेटा का उपयोग कर सकते हैं। संदेश इम्पोर्ट करने, ऑटोमेशन चलाने या डिवाइसों के बीच सिंक करने के लिए किसी दूसरे कंप्यूटर पर चल रहे Meta Sovereign से कनेक्ट करें।',
+    'webMode.mobileNotFound':
+      'ऐप अभी भी कनेक्ट नहीं हो पाया। जाँचें कि सर्वर चल रहा है और इस डिवाइस से उस तक पहुँचा जा सकता है। ऐप कोशिश जारी रखेगा।',
     'settings.replication.connecting': 'दूसरे डेटा सर्वर से जुड़ रहे हैं…',
     'settings.replication.connected': 'दूसरे डेटा सर्वर से कनेक्शन खुला है।',
     'settings.replication.waiting': 'दूसरे डेटा सर्वर से फिर जुड़ने की प्रतीक्षा है।',
@@ -88,6 +98,11 @@ const dictionaries = {
     'settings.connection.peerSyncFailed': 'ब्राउज़र सिंक की सेटिंग सेव नहीं हो सकी।',
   },
   ru: {
+    'webMode.mobileTitle': 'Автономный режим',
+    'webMode.mobileBody':
+      'Можно работать с данными, сохранёнными на этом устройстве. Подключитесь к Meta Sovereign на другом компьютере, чтобы импортировать сообщения, запускать автоматизации или синхронизировать данные между устройствами.',
+    'webMode.mobileNotFound':
+      'Подключиться не удалось. Проверьте, что сервер запущен и доступен с этого устройства. Приложение продолжит попытки.',
     'settings.replication.connecting': 'Подключаемся к другому серверу данных…',
     'settings.replication.connected':
       'Соединение с другим сервером данных открыто.',
@@ -137,6 +152,11 @@ const dictionaries = {
       'Не удалось сохранить настройку синхронизации браузера.',
   },
   zh: {
+    'webMode.mobileTitle': '离线使用',
+    'webMode.mobileBody':
+      '你可以使用保存在此设备上的数据。连接到另一台计算机上的 Meta Sovereign 后，可以导入消息、运行自动化任务或在设备间同步数据。',
+    'webMode.mobileNotFound':
+      '应用仍无法连接。请检查服务器是否正在运行，以及此设备能否访问服务器。应用会继续尝试。',
     'settings.replication.connecting': '正在连接另一台数据服务器…',
     'settings.replication.connected': '与另一台数据服务器的连接已建立。',
     'settings.replication.waiting': '正在等待重新连接另一台数据服务器。',
