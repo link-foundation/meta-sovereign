@@ -47,4 +47,16 @@ The page uses shared loading/retry behavior, preserves server failure messages a
 
 `js/tests/e2e-backup-browser.mjs` uses Chromium with actual isolated recovery files: save/reload, create both dumps, confirmation before restore, restored data, failure messages, unavailable capability and mobile overflow. It passes locally and is registered in the existing Chromium/WebKit CI runner. The full runtime and large-store coverage remains in CI. Focused logs are preserved in `data/recovery-controls.tar.gz` with a verified hash manifest.
 
-This completes the JavaScript file-backed recovery implementation; browser-only/native/mobile storage parity and all other open issue requirements remain tracked independently. Related work: [PR 57](https://github.com/link-foundation/meta-sovereign/pull/57).
+## Current link-cli interoperability
+
+The [C# link-cli 5.6.0 release](https://github.com/link-foundation/link-cli/releases/tag/csharp-v5.6.0) provides the `clink.5.6.0.nupkg` used for these checks. Its SHA-256 matched the published digest `0091ce43c40195a0406e1ee110483829d3065759622c55dd63d6405a17be7922`. Both checks ran with .NET 10.0.12 and temporary stores.
+
+```sh
+CLINK_BIN=/absolute/path/to/clink node experiments/issue-56/link-cli-data-archive.mjs
+CLINK_BIN=/absolute/path/to/clink node --test --test-concurrency=1 \
+  --test-name-pattern='the clink reply store answers exactly like' js/tests/reply-store-clink.test.js
+```
+
+The first check writes through the app's primary store, imports its actual `data.bin` into clink, and exports from the same clink database in a separate process. Both decoded records match exactly, including nested values, Unicode and the synchronization clock. It also opens a fresh app store from each recovery format and reads back the same record and clock. The second check exercises the live clink reply index with learning, difficult strings and reopening. Both passed. The [evidence bundle](data/link-cli-560.tar.gz) contains the output and the release metadata.
+
+The primary app store still writes durably to `data.lino` and uses `data.bin` as a snapshot. The optional reply index uses live clink queries. Primary link-cli database integration remains open under R-AA15. The [Rust link-cli 3.6.2 release](https://github.com/link-foundation/link-cli/releases/tag/rust-v3.6.2) published no GitHub binaries. These runs verified the C# build. Browser-only and native mobile recovery parity remain open in [PR 57](https://github.com/link-foundation/meta-sovereign/pull/57).
