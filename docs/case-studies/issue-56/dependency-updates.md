@@ -137,10 +137,17 @@ verifies that the check waits through the static screen and finishes after
 the offline controls render. The shell rehearsal checks cleanup and refusal
 to capture a static screen.
 
+The [next hosted Android job](https://github.com/link-foundation/meta-sovereign/actions/runs/47474201012/job/145529667060)
+observed the WebView's recovery controls after launching the installed app on
+the emulator. It then uploaded the 320 × 640 capture. The screen shows the
+offline badge, server startup instructions, and mobile navigation.
+
+![Hosted Android emulator shows the offline app and server recovery instructions](../../screenshots/issue-56-mobile-startup/hosted-android-offline.png)
+
 [Before and after screenshots](../../screenshots/issue-56-mobile-startup) ·
-[Hosted excerpts and regression results](data/mobile-startup-screenshots.tar.gz).
-The corrected screenshots still require hosted verification. Physical-device
-connectivity and signed distribution require separate evidence.
+[Hosted excerpts and regression results](data/mobile-startup-screenshots.tar.gz) ·
+[Hosted Android capture and logs](data/mobile-startup-hosted-589e758b.tar.gz).
+Physical-device connectivity and signed distribution require separate evidence.
 
 ## December runner launcher refresh
 
