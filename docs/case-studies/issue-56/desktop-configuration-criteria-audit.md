@@ -245,3 +245,20 @@ All seven contradictory review inputs still fail validation. The
 [hash manifest](data/desktop-config-review-6f3cc274.tar.sha256.json) bind this
 review to the exact source. The workflow contracts failed on that revision.
 VD07 still requires the complete successful hosted evidence on one revision.
+
+## Hosted acceptance on `73d13c7e`
+
+All five hosted workflows succeeded on
+`73d13c7e4ffedc0c134618be8f5537fbd17c43d1`. The source review
+verified 1,137 entries from 19 earlier evidence archives and reviewed
+104 changed-source pairs. The hosted collector matched 193 named tests,
+ten Chromium and WebKit scenario groups, the native Electron configuration
+and protected authorization checks, and five packaged desktop starts.
+
+The audits and exact-source runs verify the seven configuration and storage
+clauses and the entire bot configuration mapping above. VD07 is verified.
+The credentials and provider calls in these checks used fixtures.
+
+- [Hosted configuration evidence](data/desktop-configuration-hosted-73d13c7e.tar.gz) and [SHA-256 manifest](data/desktop-configuration-hosted-73d13c7e.tar.sha256.json)
+- [Five-workflow metadata](data/hosted-verification-73d13c7e.tar.gz) and [SHA-256 manifest](data/hosted-verification-73d13c7e.tar.sha256.json)
+- [Checks and release](https://github.com/link-foundation/meta-sovereign/actions/runs/47485131154) and [Desktop release](https://github.com/link-foundation/meta-sovereign/actions/runs/47485131202)

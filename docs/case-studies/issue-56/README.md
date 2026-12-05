@@ -193,6 +193,8 @@
 
 # Issue 56: unified automation and device architecture
 
+The current [feature inventory](reference-feature-inventory.md) records 90 verified criteria and 28 open. All five workflows passed on `73d13c7e`. The same revision verifies [VD01 runner preparation](runner-launcher-preparation.md#hosted-acceptance-on-73d13c7e) and [VD07 desktop configuration](desktop-configuration-criteria-audit.md#hosted-acceptance-on-73d13c7e).
+
 [Exact-head hosted verification for saved templates and download availability](hosted-verification-d34.md) records five passing workflows; QA03/VD10 complete, 79 rows remain unchecked.
 
 - [VK gratitude replies](vk-gratitude.md): bounded contextual text/sticker recognition, configurable safe drafts, exact sticker delivery and late-message/policy refusal, with actual-parent, durable Lino, CLI/offline, native and four-language MCP evidence. VK02 is [verified](hosted-verification-2733.md).

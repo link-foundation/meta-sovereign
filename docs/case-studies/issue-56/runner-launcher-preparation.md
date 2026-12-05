@@ -223,3 +223,25 @@ closed.
 [Desktop view](../../screenshots/issue-56-runner-application/after-desktop.png) ·
 [Source and verification evidence](data/runner-application-preflight.tar.gz) ·
 [Hash manifest](data/runner-application-preflight.tar.sha256.json)
+
+## Hosted acceptance on `73d13c7e`
+
+VD01 requires the local desktop app to run without Docker and to provide its
+required dependencies automatically. The pinned README promises that behavior
+for local mode. Its SSH installer expects the selected Screen or Docker tool
+to be installed on the remote host before it prepares Node, the launcher and
+the application.
+
+On `73d13c7e`, all five workflows passed. Packaged Electron opened one
+window, started the bundled local runner, and drained it on Linux and
+Windows x64 and arm64 and on macOS arm64. The managed browser check started
+Chromium with its executable absent from the private cache, opened a visible
+window, reused the prepared binary and closed the owned resources. Native Linux
+checks confirmed cold and warm Screen starts with the prepared runtime, both
+locally and over SSH. They also verified locked release source and production
+dependency preparation, Docker image reuse and preservation of the active peer
+when preparation failed. These runs verify VD01.
+
+- [Packaged and native runner evidence](data/runner-preparation-hosted-73d13c7e.tar.gz) and [SHA-256 manifest](data/runner-preparation-hosted-73d13c7e.tar.sha256.json)
+- [Cold browser evidence](data/managed-browser-hosted-73d13c7e.tar.gz) and [SHA-256 manifest](data/managed-browser-hosted-73d13c7e.tar.sha256.json)
+- [Pinned local and remote behavior](https://github.com/konard/vk-bot-desktop/blob/8fbf3b7c42fd8e995ef137cab9b9653a7dc9b1a1/README.md#features) and [SSH installer prerequisites](https://github.com/konard/vk-bot-desktop/blob/8fbf3b7c42fd8e995ef137cab9b9653a7dc9b1a1/src/server/ssh-installer.js#L85-L104)

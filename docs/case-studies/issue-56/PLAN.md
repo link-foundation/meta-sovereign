@@ -2445,3 +2445,11 @@ Native profile persistence follow-up:
 - [x] Validate and save the origin from the shared form and verify that the
   browser probes the canonical endpoint. [Reproduction and screenshots](server-address-recovery.md)
 - [ ] Verify LAN discovery and the physical mobile and desktop connections.
+
+### Verify desktop preparation and configuration on one source revision
+
+- [x] Verify all five workflows and bind the archived jobs to `73d13c7e`.
+- [x] Verify [VD01](runner-launcher-preparation.md#hosted-acceptance-on-73d13c7e)
+  and [VD07](desktop-configuration-criteria-audit.md#hosted-acceptance-on-73d13c7e).
+- [ ] Complete the remaining 28 reference criteria and the outstanding
+  issue-wide device, provider and publication requirements.
