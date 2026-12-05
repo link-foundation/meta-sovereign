@@ -1,0 +1,29 @@
+{
+  "archive": "application-browser-budgets-cc22643a.tar.gz",
+  "files": {
+    "logs/hosted-cc22643a-webkit-9.log": "cc6b2e7f0699c3f4063bfd9f721bf5659e54d198e917c30b75320098c804a663",
+    "logs/hosted-cc22643a-webkit-9-job.json": "b967d2cc71b510ca71108e20735ec071ebbea26cb582ecc31696a891bef4bc69",
+    "logs/hosted-cc22643a-webkit-9.zip": "a5b6a96abe66bf75e03e998c4fb41e234fed8fb40233e198eb7ca6721a2eb735",
+    "logs/hosted-cc22643a-chromium-9.log": "e86cded98db6d850ca0580411cedf96473dccec944499d37e1d0c1f4c1d69d2f",
+    "logs/local-application-webkit-budget-before.log": "c7612472c683aa6238cb196fe1e95273a4c9bc09789726049197a4d9e3dc5b02",
+    "logs/local-application-webkit-budget-after.log": "a0adfc88f43beb5d97025507045e0ec3b9fcd20b2efd4a66ab1e6ba83a263aa1",
+    "logs/local-application-webkit-budget-feedback-2370.log": "f8a3e30bf5df6ec526da714f917dd4edce98339bac9739427fa78dcb6d8e0a2c",
+    "logs/local-application-webkit-budget-recruiter-reuse-chromium.log": "d14b94338587e7df0dedb0787231fad7cff4e7b6e2551110cb8cb2b8d4c83adb",
+    "logs/local-application-webkit-budget-recruiter-diagnostic.log": "e43b15523c149dee6a1b421180e392a59f7ee3ffbbd649bb0301aad10bbdb11a",
+    "logs/local-application-webkit-budget-recruiter-reuse-webkit-final.log": "6623b17ce1ecc2991c315551e0df80a65e7ee77f16a5e47070a99d22607d040c",
+    "after/package.json": "9f1657c765899ca2c7ab4ce3339bae3e3234f25fb52a1567ac6a89917e09b1b7",
+    "before/package.json": "72588ea9cc9bd6641accfbf17e73c6a0f823a4b47594607c00a885f5a8607986",
+    "after/js/scripts/browser-checks.json": "463014d11f82985e949a1f81d9f6671a537e3c5b512c1c54852853ca12da8e4a",
+    "before/js/scripts/browser-checks.json": "ddac627b6e63e8e49a745707ea18cb1cc88b9cf9a09272bfabcd29f0de30d578",
+    "after/js/tests/ci-browser-shards.test.js": "3cf091fdac22ce7a9512898a5fb34c3495fc9eddf8a2d3f6ff2ce006508f1bcc",
+    "before/js/tests/ci-browser-shards.test.js": "fc6f7a86af5e6cd8edab34b4d7246c6ef92111cf7ab68307f1a5bce0ccaead7a",
+    "after/js/tests/helpers/e2e-application-recruiter-panel.mjs": "b874cf9b26404be2ec92f5a3b94eebfc0bb325aed88b92c589fc10f0e5cb75dd",
+    "before/js/tests/helpers/e2e-application-recruiter-panel.mjs": "f1d4cefac77080529edbac9fa229c44f43d16ef5b49b757fa437775346f76080",
+    "after/js/tests/e2e-job-application-feedback-browser.mjs": "5eeeaa0a95179d292dcf40f933be56ce22b72c406a3b9106b0b3ffb08cf1866c",
+    "before/js/tests/e2e-job-application-feedback-browser.mjs": "0f54e96f1e0d677b5f0ec6d343249e989881fdd4b53f651ab2ee3ee4a74ae771",
+    "after/js/tests/e2e-job-application-search-route-browser.mjs": "e59b1d179ab9972bb8c60e5d9ece6de64d4eb71a452deee3fbaad7b40de82aad",
+    "before/js/tests/e2e-job-application-search-route-browser.mjs": "c6447bff6ca883d4dc524d193027fa550643605e817fb08217a285d281cc1b3d",
+    "after/js/tests/e2e-job-application-recruiter-draft-browser.mjs": "5b469499ac254a9aba9c58ee434f42a269beccbe3a75891b232c41095c82c596",
+    "after/js/tests/e2e-job-application-recruiter-reuse-browser.mjs": "e9b9af9844310d7e31c0b1d29ad84b5a0deb312386ff92340638983518f3e3fc"
+  }
+}

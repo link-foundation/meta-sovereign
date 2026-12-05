@@ -1,0 +1,10 @@
+{
+  "archive": "mobile-startup-hosted-589e758b.tar.gz",
+  "files": {
+    "ci-logs/mobile-startup-hosted-589e758b-android-artifact.json": "4b4147aca242e16c3ff95dd15657675f2c4e04cba90b667d474e47d432fdae2f",
+    "ci-logs/mobile-startup-hosted-589e758b-android-job.json": "6aa15b0f1469f8247cb0af07c03e218ffe015f066895f4bb7e4c213e5a4fb110",
+    "ci-logs/mobile-startup-hosted-589e758b-android-launch.log": "8f132898446c73c687e1ad78372a8cfb365140e1c9238dd84fdecc2fc49bc52d",
+    "docs/screenshots/issue-56-mobile-startup/hosted-android-offline.png": "cec28f648beec9c3262450a9e50ef53a83ef8eb91b659cb9ab74a34712117ee2",
+    "metadata.json": "9e90ac15b7b2e8d6bbad3e4f87d6ae93633ba2e32bb8813328aa33602735ae22"
+  }
+}

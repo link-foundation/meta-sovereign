@@ -1,0 +1,18 @@
+{
+  "archive": "manual-login-effective-idle.tar.gz",
+  "files": {
+    "implementation.diff": "2711cb14fc5a7ed2708842083e4b478630778df846d517086eb16f417d880626",
+    "manual-login-effective-idle-after-browser.log": "100ad9ea748b1e3cc8e898af17a760d983b376e1148891477d985d2fd8e05368",
+    "manual-login-effective-idle-after.png": "55f9e68464726db34bc0b2ce8c34980c42a38d440e6c11cbb416f905070bd1cc",
+    "manual-login-effective-idle-before-browser.log": "2674c1eabf5e4515b53aa237b38f549367bb1e91216104aee4a98167087cf025",
+    "manual-login-effective-idle-before.png": "d6b10f0630c83f95c13b7979517f5d2ef005543ee47a8c8599d5b510b8eccee0",
+    "manual-login-effective-idle-build.log": "39132361f99bbccec42bc4297cae106378fcc8a9bfe0d41ff190ad6af174fe39",
+    "manual-login-effective-idle-bun.log": "26ce8eb556bfe0762a7104ec3355a0302a85c1f5f7a118eda165829e56a67e94",
+    "manual-login-effective-idle-deno.log": "f29e202280fb357c142075439994e298b8e6c2cb1ea5852b6b4841d49b8fbf1f",
+    "manual-login-effective-idle-eslint.log": "0cca18267d9a053b29f2853832a4bf278d1040818d199bd4519e83baa5ad895d",
+    "manual-login-effective-idle-node.log": "90910285093f6a94bac019dda082eedb6e5b97a750b664090518d624149cd86d",
+    "manual-login-effective-idle-parent.log": "184fa040102fffea4988e5c4b21ff8c39f95f5c3c0a91b157bf79409c7b977fa",
+    "manual-login-effective-idle-recovered.png": "8c343b3580f55d74a49e4a367c5d0e63208382ab2f1c6c0e9a9306ee22fd537f",
+    "parent.txt": "d67ac474a15379d1e71d54acccac7d41f8b01f74f4a3f2a2c74bb2221916f29d"
+  }
+}

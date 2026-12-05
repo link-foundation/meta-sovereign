@@ -9,16 +9,16 @@
 //                                       provider probe classifies as
 //                                       'cors' — R-M6)
 
-import React, { useState } from 'react';
+import React from 'react';
 import {
   connectionGuides,
   getGuide,
   isCrossOrigin,
   localServerHelp,
   providerCatalogue,
-  applyLocalServerOverride,
 } from './connection-guides.js';
 import { useT } from './i18n.js';
+import { ServerAddressForm } from './server-address-form.js';
 import { workspaceName } from './cloud-workspace.js';
 import {
   useProviderLiveState,
@@ -40,19 +40,13 @@ const tx = (t, value, key) => {
   }
   return value;
 };
+export { tx as translateGuideValue };
 
 export const LocalServerHelp = () => {
   const t = useT();
-  const [override, setOverride] = useState('');
   if (workspaceName()) {
     return null;
   }
-  const apply = () => {
-    if (!override) {
-      return;
-    }
-    applyLocalServerOverride(override);
-  };
   return el('aside', { className: 'card local-server-help', role: 'note' }, [
     el(
       'h4',
@@ -75,34 +69,7 @@ export const LocalServerHelp = () => {
         ),
       ])
     ),
-    el(
-      'div',
-      { key: 'override-h', className: 'meta' },
-      tx(
-        t,
-        localServerHelp.manualOverride.hint,
-        localServerHelp.manualOverride.hintKey
-      )
-    ),
-    el('div', { key: 'override-row', className: 'row' }, [
-      el('input', {
-        key: 'input',
-        type: 'url',
-        placeholder: 'http://127.0.0.1:8787',
-        value: override,
-        onChange: (event) => setOverride(event.target.value),
-      }),
-      el(
-        'button',
-        {
-          key: 'apply',
-          type: 'button',
-          className: 'primary',
-          onClick: apply,
-        },
-        t('guide.useThisServer')
-      ),
-    ]),
+    el(ServerAddressForm, { key: 'override' }),
   ]);
 };
 

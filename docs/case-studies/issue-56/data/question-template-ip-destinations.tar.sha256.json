@@ -1,0 +1,33 @@
+{
+  "archiveSha256": "5ad43175a1ddfd2466957da293f80b53bab0dfe30c6d5c6f90aa4e11aa8dcf0a",
+  "members": {
+    "ci-logs/local-template-ip-destination-after.log": "2db1bcb00d73fea5d0075af577e2e676c04b96831716848d1dabb02218915c65",
+    "ci-logs/local-template-ip-destination-before.log": "cf9431230f48d57c326ad114474f8448ac4df3995c6253596cbb5ada85193c1f",
+    "ci-logs/local-template-ip-destination-build.log": "7b0d18ea1cbaba5312a6afbac6f9315233f9f5535c26519664ba05bd2ceab212",
+    "ci-logs/local-template-ip-destination-corrected-probe.log": "2ede5a03a2053f3f9da11716198e5f178c6fddd8567bb1cb1cae6793afcd1852",
+    "ci-logs/local-template-ip-destination-deno.log": "2ab1725a4561ae5968deae025352c92796dd20350113d4f2f4b945ade9bad45d",
+    "ci-logs/local-template-ip-destination-docs.log": "e8c779edf0f461e469aa9339b71cef402bf8520e355f6f56c89ea303bc64daff",
+    "ci-logs/local-template-ip-destination-parent-probe.log": "6a0e209f44516e7f6c80989bd9f93e561663bcc1dd0e23f1ab9d563d325b823d",
+    "ci-logs/local-template-ip-destination-style.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+    "ci-logs/local-template-ipv6-browser-after.log": "ffc5d884b882614b6d63e130e6f2560c7b7721176a38aafab1d7ed15083236e5",
+    "ci-logs/local-template-ipv6-browser-before.log": "0a834ba5081a098baf66798e9ca50dd83990fa156de4d7c3c17892eb2c901ac2",
+    "ci-logs/local-template-ipv6-mcp-console.log": "eb19d5571ebf100d9780e7e95d8f551dde32e5f5b431ce657fd02ffa0ffbecc6",
+    "ci-logs/local-template-ipv6-mcp-result.json": "f5b3997d3ec4c7946029bcc82da2d1f864de6fc0ec38ece95fea9e7ad6dc9fc2",
+    "ci-logs/local-template-ipv6-mcp-server.log": "4da732f038023f5eb6308048d819ec425350f843cacddb776d5f3ee7e8253a41",
+    "experiments/issue-56/question-template-fixture.mjs": "bb0988e11dcf275fbadf2dc193024f05189b61f42c5b24e37557d84dd95bef60",
+    "experiments/issue-56/question-template-ip-destination-probe.mjs": "c78169d7cb5f8d94136c1753af40181cc71ccdbd62fb3036de735517e1f821e8",
+    "experiments/issue-56/question-template-ip-destinations.py": "f4dac51aa40b229389754340c7a8c66769f8a61029e11c6acef7995da83298a9",
+    "experiments/issue-56/question-template-ipv6-browser.mjs": "4f953c6d8bd4b8071df990d51cfd3c11260ed1502899586fdfcd29667676b38c",
+    "js/src/message-links.js": "2d0a2c366bad501cdaa79633090fe3975ed8f21f6a2ab5957cc74b0835e48a6d",
+    "js/tests/question-template-links.test.js": "d03fbb522f1e1bdb4f2ce284838cc5850cb2660538341c8e7f7456f1b0edf632",
+    "js/tests/question-template-workflows.test.js": "db728ae268d108b1847d7cefb7928be379a268a35bb9179c4f2dca7c1c28d46c",
+    "parent/js/src/message-links.js": "896029192627ff32f7affe5a270e9222460e23fb5331f56ba1ad7323f4981ec1"
+  },
+  "parent": "14586d908224c77aa536370c6a6c75e995720f7d",
+  "screenshots": {
+    "docs/screenshots/issue-56-template-ipv6-guard/ipv6-guard-after-phone.png": "b4aca18e4ea9a3e0982a1c70adcd67a5b0fdb32424f13e3b64c2c3d5eddfd6cc",
+    "docs/screenshots/issue-56-template-ipv6-guard/ipv6-guard-after.png": "31cc86ed85f3d6083bf5b0b090b2f00df28454d02e7636e9fe1962e0d9600ea6",
+    "docs/screenshots/issue-56-template-ipv6-guard/ipv6-guard-before-phone.png": "0a73c59f06c0760a0bf69b17656f6cec427945bac4cb91d2711bc95daca0b697",
+    "docs/screenshots/issue-56-template-ipv6-guard/ipv6-guard-before.png": "a16e9fcf479d76f7f1afdb741d3871f1eed2b9b147f84b730dbfd9fce7fae285"
+  }
+}

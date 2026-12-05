@@ -1,0 +1,9 @@
+{
+  "persistent-default-idle-parent.log": "2803a8aba8c4e50b932e0744b1420e2e031e98377fe1d6c3b1ce67212f492e27",
+  "persistent-default-idle-node-parent.log": "306d3634eb3f69cb07615ffcaf15e67d4585195e0a67d08349fc4f45b055cc49",
+  "persistent-default-idle-node.log": "9cf4171e8bc5f9fd0473a1320f901fc0cebf5c9b4d20802ffe15b213454cca3c",
+  "persistent-default-idle-deno.log": "2d346bb81b7e9067e92697252952324d624bf87afbad6bf540cb52cac508f1fd",
+  "persistent-default-idle-bun.log": "31c4fb0f29e396a5ff0b753952f6ad75a8285ebfe210dfbb8d780ffa993e36d8",
+  "persistent-default-idle-chromium.log": "338a69214043b250427dc163ec09117d8886bdcdf4e8bdc31bd03c6d30ec7806",
+  "persistent-explicit-idle-chromium.log": "43712c9f84d6ba04d9eba5f800489b9d365c6e371a8fa1fdc9ec3c784ccac14c"
+}

@@ -21,6 +21,7 @@
  */
 
 import { putAll } from '../storage/universal.js';
+import { storeSourceMessages } from './store-messages.js';
 import { stampSourceLink } from './index.js';
 import { vkLinksOf, vkMessageLink, vkTypingFromUpdate } from './vk.js';
 import { savePullState } from './pull-runner.js';
@@ -31,24 +32,29 @@ export const PEOPLE = 'first_name,last_name,domain,screen_name';
 // Codes after which a retry is pointless for a while: the token is refused.
 const AUTH_CODES = new Set([5, 7, 15, 17, 27, 28]);
 
-// An idle wait never keeps the process alive, and `stop` cancels it.
-const pauses = new Map();
-const pause = (ms) =>
-  new Promise((resolve) => {
-    const timer = globalThis.setTimeout(() => {
-      pauses.delete(timer);
-      resolve();
-    }, ms);
-    timer.unref?.();
-    pauses.set(timer, resolve);
-  });
-// Waiting loops wake up and see `looping` is off.
-const cancelPauses = () => {
-  for (const [timer, resolve] of pauses) {
-    globalThis.clearTimeout(timer);
-    resolve();
-  }
-  pauses.clear();
+// Idle waits are unreferenced and only their own poll may cancel them.
+const createPollWait = (sleep) => {
+  const pending = new Map();
+  return {
+    pause:
+      sleep ??
+      ((ms) =>
+        new Promise((resolve) => {
+          const timer = globalThis.setTimeout(() => {
+            pending.delete(timer);
+            resolve();
+          }, ms);
+          timer.unref?.();
+          pending.set(timer, resolve);
+        })),
+    cancel() {
+      for (const [timer, resolve] of pending) {
+        globalThis.clearTimeout(timer);
+        resolve();
+      }
+      pending.clear();
+    },
+  };
 };
 
 export const stamp = (links) =>
@@ -84,6 +90,13 @@ const serverOf = (call, state) =>
   state.mode === 'community'
     ? call('groups.getLongPollServer', { group_id: state.groupId })
     : call('messages.getLongPollServer', { need_pts: 1, lp_version: 3 });
+
+const resumedSession = async (live, state, current) => {
+  const session = current ?? (await serverOf(live.call, state));
+  return state.ts !== undefined && state.ts !== null && !session.resumed
+    ? { ...session, ts: state.ts, resumed: true }
+    : session;
+};
 
 export const pollUrl = (state, session, wait) => {
   const base = /^https?:\/\//.test(session.server)
@@ -204,6 +217,24 @@ const failureDelay = (error, fails) =>
     ? 5 * 60_000
     : Math.min(5 * 60_000, 5000 * 2 ** Math.min(fails - 1, 6));
 
+const recordFailure = async (store, error, log, now) => {
+  log?.({
+    level: 'warn',
+    event: 'vk_longpoll_failed',
+    code: error.code ?? error.vkCode ?? null,
+  });
+  if (error.code === 'captcha') {
+    // Only the user can solve it in the app; the loop reports and waits.
+    await savePullState(store, SOURCE, {
+      lastError: {
+        code: 'captcha',
+        at: new Date(now()).toISOString(),
+        needsAttention: true,
+      },
+    }).catch(() => {});
+  }
+};
+
 /**
  * `context()` -> `{ state, live }` (the saved cursor and the VK client);
  * `catchUp(live)` reads the conversations once (after lost events);
@@ -217,18 +248,22 @@ export const createVkLongPoll = ({
   fetchImpl = globalThis.fetch,
   wait = 25,
   log = null,
-  sleep = pause,
+  sleep,
   now = Date.now,
   idleMs = 30_000,
   // The first poll waits a little after the server starts listening.
   startDelayMs = 5000,
+  beforeMessages = async () => {},
+  assertCurrent = async () => {},
 }) => {
   let session = null;
+  let sessionClient = null;
   let looping = false;
   // Each start's loop; a stopped one ends even if another has started.
   let generation = 0;
   let loopDone = Promise.resolve();
   let abort = new AbortController();
+  const { pause, cancel: cancelWait } = createPollWait(sleep);
 
   const request = (state, seconds) =>
     timedRequest(
@@ -277,16 +312,20 @@ export const createVkLongPoll = ({
   const step = async ({ wait: seconds = wait } = {}) => {
     abort = new AbortController();
     const { state, live } = await context();
-    session ??= await serverOf(live.call, state);
-    if (state.ts !== undefined && state.ts !== null && !session.resumed) {
-      session = { ...session, ts: state.ts, resumed: true };
-    }
+    session = await resumedSession(
+      live,
+      state,
+      sessionClient === live ? session : null
+    );
+    sessionClient = live;
     const answer = await request(state, seconds);
+    await assertCurrent(live);
     if (answer.failed) {
       const failed = Number(answer.failed);
       if (await recover(failed, answer, state, live)) {
         await catchUp(live);
       }
+      await assertCurrent(live);
       await savePullState(store, SOURCE, { ts: String(session.ts) });
       return { ok: true, failed, imported: 0 };
     }
@@ -294,8 +333,11 @@ export const createVkLongPoll = ({
     const read = state.mode === 'community' ? communityBatch : userBatch;
     const batch = read(updates, now());
     const links = await linksOfBatch(live, batch);
-    await putAll(store, stamp(links));
+    await beforeMessages(live, links, state);
+    await assertCurrent(live);
+    await storeSourceMessages(store, SOURCE, stamp(links));
     await putAll(store, batch.typing);
+    await assertCurrent(live);
     // The cursor moves only now that the batch is stored.
     await savePullState(store, SOURCE, { ts: String(answer.ts) });
     session = { ...session, ts: answer.ts };
@@ -305,19 +347,23 @@ export const createVkLongPoll = ({
   const loop = async (gen) => {
     let fails = 0;
     const live = () => looping && gen === generation;
-    await sleep(startDelayMs);
+    await pause(startDelayMs);
     while (live()) {
       try {
-        if (await ready()) {
+        const connected = await ready();
+        if (!live()) {
+          return;
+        }
+        if (connected) {
           const started = now();
           const done = await step();
           fails = 0;
           // A poll that came back at once with nothing is not repeated at once.
-          if (!done.updates && now() - started < 1000) {
-            await sleep(1000);
+          if (live() && !done.updates && now() - started < 1000) {
+            await pause(1000);
           }
         } else {
-          await sleep(idleMs);
+          await pause(idleMs);
         }
       } catch (error) {
         if (!live()) {
@@ -325,23 +371,10 @@ export const createVkLongPoll = ({
         }
         fails += 1;
         session = null;
-        log?.({
-          level: 'warn',
-          event: 'vk_longpoll_failed',
-          code: error.code ?? error.vkCode ?? null,
-        });
-        if (error.code === 'captcha') {
-          // Only the user can solve it, in the app; this loop just waits
-          // and says so (R-Z20).
-          await savePullState(store, SOURCE, {
-            lastError: {
-              code: 'captcha',
-              at: new Date(now()).toISOString(),
-              needsAttention: true,
-            },
-          }).catch(() => {});
+        await recordFailure(store, error, log, now);
+        if (live()) {
+          await pause(failureDelay(error, fails));
         }
-        await sleep(failureDelay(error, fails));
       }
     }
   };
@@ -363,7 +396,7 @@ export const createVkLongPoll = ({
     stop() {
       looping = false;
       abort.abort();
-      cancelPauses();
+      cancelWait();
       return loopDone;
     },
   };

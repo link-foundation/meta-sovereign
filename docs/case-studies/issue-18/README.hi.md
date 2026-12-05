@@ -16,7 +16,7 @@ ship करता है।
 | File                   | Purpose                                      |
 | ---------------------- | -------------------------------------------- |
 | `README.md`            | Main case-study analysis।                    |
-| `requirements.md`      | Issue/comment से निकाली atomic requirements। |
+| `requirements.md`      | Issue/comment से निकाली atomic requirements।  |
 | `solution-plan.md`     | Requirements → PR #19 deliverables mapping।  |
 | `components.md`        | Upstream tools, standards और precedent।      |
 | `external-research.md` | Browser language detection और i18n research। |

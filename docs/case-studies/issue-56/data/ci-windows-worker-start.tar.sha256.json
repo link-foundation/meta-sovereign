@@ -1,0 +1,23 @@
+{
+  "archive": "ci-windows-worker-start.tar.gz",
+  "files": {
+    "ci-logs/hosted-b32edc48-144659048879.log": "b08b25738c3d67adad7df3a4907280fc6107db140cc61935b777ebd57f192fb2",
+    "ci-logs/local-windows-worker-parent.log": "8d10d931c97f75c90982d3e60768f64e0d3ccade8dd1afcf6cb19739c93d1f2d",
+    "ci-logs/local-windows-worker-node.log": "1e69b2ffb3a8ffb8ecb53cd962c800184aea1cb633c4afdcac489223b6281deb",
+    "ci-logs/local-windows-worker-deno.log": "800fda309ba95803f677b8431bc705a5215601fe58fe359baeaf18fdd2a7a163",
+    "ci-logs/local-windows-worker-bun.log": "a5492116659f355f1c4ddb310a9d8411becd2ed4f439a8858647d3cf890086fb",
+    "ci-logs/local-windows-worker-cli-node.log": "126bf4bc016ec04838bd4071793c6f993391a89ac1c911702a49f65cbe6d7d9a",
+    "docs/case-studies/issue-56/PLAN.md": "96d71e916954e66b967186a68cb9f25c91aaca1dd84a523f55a7c6f9cfe93418",
+    "docs/case-studies/issue-56/README.md": "8d6e532f05128c555d56dc2b312cd5ef413268ce1afbac9e7942f0c824524337",
+    "docs/case-studies/issue-56/ci-windows-worker-start.md": "cc0a4c004fafbdae3c17a6c7bf02be4357bab3da2efe76c94b762b2aecb074a2",
+    "experiments/issue-56/rolling-worker-start-parent.py": "1d12f740090066b37c25b8c8ce5d2b55e91bbb472d726c01c45287601381735b",
+    "js/bin/server-worker-bootstrap.js": "b5bbad5a161367776fd8f745b462cb6936c3d839b7be7392504a076eb07dd355",
+    "js/src/cli/rolling-serve.js": "60393ed31bb64753de7eb958026caff0f31f06bb31af197acd4e15d5f34c012e",
+    "js/src/server/rolling-host.js": "104472fc6a4842cbe7fe30104bd957a9a643a59595d2090675510ca9a1d70926",
+    "js/src/server/rolling-supervisor.js": "61930407c013d98aa687165036146a04589a450072e755eb5436f64dff34ac8a",
+    "js/src/server/worker-client.js": "9ee98652bb4f6e754582b6c6b928439696bef0ef5e9f8df9003a7b2fd879f028",
+    "js/tests/rolling-start-preparation.test.js": "029190ebc5a80bbbf5f2ba19e4a30f9a752fd24a4942839f2685102da3999f2a",
+    "experiments/issue-56/collect-windows-worker-start.py": "954630ccdbf843ebacb8e9299db92d82c764b477d14d7f564e1e960d296401be",
+    "metadata.json": "f3ad703fb41968ea0160bdd9d9dea8d112820fcba04a5741228d39d9fc5889da"
+  }
+}

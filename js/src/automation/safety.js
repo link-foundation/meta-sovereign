@@ -9,6 +9,10 @@
  * so the browser can plan with it too.
  */
 
+import { saveAcknowledgedRecord } from '../storage/acknowledged-record.js';
+import { createStoreQueue } from '../storage/serialized.js';
+import { hhWebChatKey } from '../sources/hh-web-ui.js';
+
 export const SETTINGS_ID = 'automation-settings:global';
 
 /** Night hours in the user's own timezone: nothing is sent by itself. */
@@ -98,33 +102,50 @@ export const normalizeSettings = (input = {}) => {
   };
 };
 
-export const loadSettings = async (store) =>
-  normalizeSettings((await store?.get?.(SETTINGS_ID)) ?? {});
+const serializeSettings = createStoreQueue();
 
-export const saveSettings = async (store, input) => {
+// Readers, including final send guards, wait for acknowledgement or rollback.
+export const loadSettings = (store) =>
+  store
+    ? serializeSettings(store, async () =>
+        normalizeSettings((await store.get(SETTINGS_ID)) ?? {})
+      )
+    : Promise.resolve(normalizeSettings());
+
+export const saveSettings = (store, input) => {
   const settings = normalizeSettings(input);
-  await store.put({
-    id: SETTINGS_ID,
-    tokens: ['automation-settings', 'global'],
-    ...settings,
-    updatedAt: new Date().toISOString(),
+  return serializeSettings(store, async () => {
+    await saveAcknowledgedRecord(store, {
+      id: SETTINGS_ID,
+      tokens: ['automation-settings', 'global'],
+      ...settings,
+      updatedAt: new Date().toISOString(),
+    });
+    return settings;
   });
-  return settings;
 };
 
+const consentChat = (source, chat) =>
+  source === 'hh' ? hhWebChatKey(chat) : chat;
+
 /** The opt-out entry covering this chat or person, or null. */
-export const optOutEntry = (settings, { source, chat, contact } = {}) =>
-  (settings?.optOut ?? []).find(
-    (entry) =>
-      entry.source === String(source) &&
-      ((entry.chat !== undefined &&
-        chat !== undefined &&
-        entry.chat === String(chat)) ||
-        (entry.contact !== undefined &&
-          contact !== undefined &&
-          contact !== null &&
-          entry.contact === String(contact)))
-  ) ?? null;
+export const optOutEntry = (settings, { source, chat, contact } = {}) => {
+  const provider = String(source);
+  const target = consentChat(provider, String(chat));
+  return (
+    (settings?.optOut ?? []).find(
+      (entry) =>
+        entry.source === provider &&
+        ((entry.chat !== undefined &&
+          chat !== undefined &&
+          consentChat(provider, entry.chat) === target) ||
+          (entry.contact !== undefined &&
+            contact !== undefined &&
+            contact !== null &&
+            entry.contact === String(contact)))
+    ) ?? null
+  );
+};
 
 // Local hour and minute in `timeZone` (the machine's own by default).
 const localMinutes = (ms, timeZone) => {

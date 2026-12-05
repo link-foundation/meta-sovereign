@@ -8,7 +8,7 @@
 
 import { createReadStream, promises as fs } from 'node:fs';
 import { Readable } from 'node:stream';
-import { createInflateRaw } from 'node:zlib';
+import { crc32, createInflateRaw } from 'node:zlib';
 
 const EOCD = 0x06054b50;
 const EOCD64 = 0x06064b50;
@@ -91,6 +91,7 @@ const parseDirectory = (cd, count) => {
       name: cd.toString('utf8', offset + 46, offset + 46 + nameLength),
       encrypted: (cd.readUInt16LE(offset + 8) & 1) === 1,
       method: cd.readUInt16LE(offset + 10),
+      checksum: cd.readUInt32LE(offset + 16),
       compressedSize: cd.readUInt32LE(offset + 20),
       size: cd.readUInt32LE(offset + 24),
       localOffset: cd.readUInt32LE(offset + 42),
@@ -135,6 +136,7 @@ const entryStream = async (filePath, handle, entry) => {
   }
   const inflate = createInflateRaw();
   raw.on('error', (error) => inflate.destroy(error));
+  inflate.once('close', () => raw.destroy());
   return raw.pipe(inflate);
 };
 
@@ -150,6 +152,20 @@ const collect = async (stream, limit) => {
     chunks.push(chunk);
   }
   return Buffer.concat(chunks);
+};
+
+const readBounded = async (filePath, handle, entry, limit) => {
+  if (entry.size > limit || entry.compressedSize > 2 * limit) {
+    throw new Error('ZIP entry exceeds its read bound.');
+  }
+  const bytes = await collect(
+    await entryStream(filePath, handle, entry),
+    limit
+  );
+  if (bytes.length !== entry.size || crc32(bytes) !== entry.checksum) {
+    throw new Error('ZIP entry integrity check failed.');
+  }
+  return bytes;
 };
 
 /** True when the file starts with a ZIP local-file signature. */
@@ -180,6 +196,7 @@ export const openZipFile = async (filePath) => {
         name: entry.name,
         size: entry.size,
         stream: () => entryStream(filePath, handle, entry),
+        readBounded: (limit) => readBounded(filePath, handle, entry, limit),
         read: async () => {
           if (entry.size > MAX_TEXT_BYTES) {
             throw new Error(

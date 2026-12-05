@@ -1,0 +1,18 @@
+{
+  "archive": "manual-login-startup-termination.tar.gz",
+  "files": {
+    "baseline/login-service.js": "7f1e47c99c35171e8ee99af44e9d6a325dbfb124c400aefb4c3f7a974c6ce002",
+    "logs/manual-login-startup-termination-before.log": "61d3544b37e66493351e35fd5620b012959c3830ab07c88cf28305770054b900",
+    "logs/manual-login-startup-termination-bun.log": "2971c4850bfd3f7891c8c238cdce7a89d479720c59229e3899385298d4cc9a83",
+    "logs/manual-login-startup-termination-deno.log": "e632a2cd9eabcec4abc3548a8c79816cd8c5b2a1fdb0bcf4b57db3d9e406a6ed",
+    "logs/manual-login-startup-termination-native-before.log": "71418ca1a5e7d56d417f0819d0fad22863018dd7eddcc9462fdc0d30122f83bf",
+    "logs/manual-login-startup-termination-native.log": "4ef6a12afff59dcd416aea6d48a72f3bf120c9c01d8322f9b6c022fa9b81d143",
+    "logs/manual-login-startup-termination-node.log": "b679c5e94f9b4866c3e7f79edef64b97b688a544e15fa2783282dcb3c82ff42d",
+    "logs/manual-login-startup-termination-static.log": "ebcc92d7ee31629f0810bb1d7ccf8cf62be29d527a618fa44c6067e92f5dce1a",
+    "source/experiments/issue-56/job-login-fixture.mjs": "18b228d6e7bf193e9f3b1053843f9b8ffb819a26dd326e31f7fbbc3873451860",
+    "source/experiments/issue-56/job-login-headed-native.mjs": "ae1d6694420fa049e214dd3ddb2c27df3dcf2e93327e342f755e72343d1b0092",
+    "source/js/src/jobs/login-service.js": "3151cce4b2a5504f1b41ffd59a6c0b789d50f3cd49cf350611459a8da0fa7ff1",
+    "source/js/tests/jobs-manual-login-controls.test.js": "9cf12c08e48a80685ae0b5e0c1b5070358c88f30df984dc34628f097d0249a84",
+    "source/js/tests/jobs-manual-login.test.js": "d6a746ce7c6a2bdd9e012e545a6ef890b20d87098a4f3b3bc544b006e1d7b194"
+  }
+}

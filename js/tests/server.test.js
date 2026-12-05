@@ -4,9 +4,10 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { setTimeout, clearTimeout } from 'node:timers';
-import { startServer } from '../src/server/index.js';
+import { startServer } from './helpers/legacy-server.js';
 import { createMemoryStore } from '../src/storage/index.js';
 import { waitFor } from './helpers/wait-for.js';
+import { CURRENT_SCHEMA } from '../src/storage/migrations/index.js';
 
 const fetchJson = async (url, init) => {
   const r = await fetch(url, init);
@@ -167,7 +168,11 @@ describe('http server', () => {
       const got = await fetchJson(`${base}/links/a`);
       expect(got.body.tokens[0]).toBe('hi');
       const list = await fetchJson(`${base}/links`);
-      expect(list.body.length).toBe(1);
+      const ids = list.body.map((link) => link.id).sort();
+      expect(ids).toEqual(['a', 'meta:schema']);
+      expect(list.body.find((link) => link.id === 'meta:schema').version).toBe(
+        CURRENT_SCHEMA
+      );
     } finally {
       await handle.close();
     }
@@ -205,6 +210,59 @@ describe('http server', () => {
       const css = await fetch(`http://127.0.0.1:${handle.port}/app.css`);
       expect(css.status).toBe(200);
       await css.text();
+    } finally {
+      await handle.close();
+    }
+  });
+
+  it('serves byte ranges for the bundled notification chime', async () => {
+    const handle = await startServer({
+      store: createMemoryStore(),
+      localUi: true,
+      port: 0,
+      enableHandlers: false,
+      enableSync: false,
+      telegramAccount: false,
+      automations: { scheduler: false },
+    });
+    const url = `http://127.0.0.1:${handle.port}/notification-chime.wav`;
+    try {
+      const request = (range, headers) =>
+        fetch(url, { headers: { range, ...headers } });
+      const first = await request('bytes=0-1');
+      expect(first.status).toBe(206);
+      expect(first.headers.get('accept-ranges')).toBe('bytes');
+      expect(first.headers.get('content-type')).toBe('audio/wav');
+      expect(first.headers.get('content-length')).toBe('2');
+      expect(await first.text()).toBe('RI');
+      const whole = await fetch(url);
+      const bytes = Buffer.from(await whole.arrayBuffer());
+      const etag = whole.headers.get('etag');
+      expect(whole.headers.get('content-length')).toBe(String(bytes.length));
+      expect(first.headers.get('content-range')).toBe(
+        `bytes 0-1/${bytes.length}`
+      );
+      expect(whole.headers.get('content-range')).toBe(null);
+      const metadata = await fetch(url, { method: 'HEAD' });
+      expect(metadata.status).toBe(200);
+      expect(metadata.headers.get('accept-ranges')).toBe('bytes');
+      expect(metadata.headers.get('content-length')).toBe(String(bytes.length));
+      expect(await metadata.text()).toBe('');
+      const suffix = await request('bytes=-4', { 'if-range': etag });
+      expect(suffix.status).toBe(206);
+      expect(Buffer.from(await suffix.arrayBuffer())).toEqual(
+        bytes.subarray(-4)
+      );
+      const beyond = await request(`bytes=${bytes.length}-`);
+      expect(beyond.status).toBe(416);
+      expect(beyond.headers.get('content-range')).toBe(
+        `bytes */${bytes.length}`
+      );
+      const stale = await request('bytes=0-1', { 'if-range': '"stale"' });
+      expect(stale.status).toBe(200);
+      expect((await stale.arrayBuffer()).byteLength).toBe(bytes.length);
+      const cached = await request('bytes=0-1', { 'if-none-match': etag });
+      expect(cached.status).toBe(304);
     } finally {
       await handle.close();
     }

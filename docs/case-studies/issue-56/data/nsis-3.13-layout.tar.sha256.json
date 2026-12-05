@@ -1,0 +1,15 @@
+{
+  "archive": "nsis-3.13-layout.tar.gz",
+  "files": {
+    "bundle-paths.txt": "78644d32e7e5fe5c0fba183581de76e8580e3942a3e30fa20b30c51cb3b0c500",
+    "ci-logs/issue56-nsis-3.13-before.log": "2376f81c7913c283e1b55aa9fdd30a58f74e42c556c0808511a812dd362ef076",
+    "ci-logs/issue56-nsis-3.13-format.log": "89c522426f8ba17ece0827f01312694df9bb9c5df6b9fec8f1ccc6e4c9dacd3b",
+    "ci-logs/issue56-nsis-3.13-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ci-logs/issue56-nsis-3.13-registry.log": "63235e31ce0c25c6e2ecd456d020dc701761455166e68b3aa5440e4cd593bdbd",
+    "ci-logs/issue56-nsis-3.13-stale-workspace.log": "2800b06a06f8764c1e5da57e2edf3add7b750ca0411ee51bd2455822112bd9e3",
+    "ci-logs/windows-arm64-145497234629-lines-453-458.log": "9cf20eb2bb4b7a382722ce03f3e2a88feed24fbf65d017da632c6e029378edbe",
+    "ci-logs/windows-x64-145497234701-lines-459-464.log": "82c5ac1904195928a0ca31cfa8cb12ea8ab5e6d64d5eea27c7150656fffbba30",
+    "official-archive-sha256.txt": "56f54e8d23624ab483452f0e17d6c321fc3f0ca3a587f7d3446c2373c49b95a8",
+    "official-wrapper.cmd": "4c4b2a9575382001d285a978780906ad0ea9823d0f9818498247e96f430c0cb5"
+  }
+}

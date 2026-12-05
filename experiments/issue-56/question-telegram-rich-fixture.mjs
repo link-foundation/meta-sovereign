@@ -1,0 +1,108 @@
+import { normalizeAutomation } from '../../js/src/automation/automations.js';
+import { telegramDialogLinks } from '../../js/src/sources/telegram-account.js';
+import { telegramSource } from '../../js/src/sources/telegram.js';
+import { createMemoryStore } from '../../js/src/storage/universal.js';
+import {
+  apiLink,
+  apiLinkAutomation,
+  apiLinkRule,
+} from './question-api-links-fixture.mjs';
+
+export const plain = (text) => ({ className: 'TextPlain', text });
+export const paragraph = (text) => ({ className: 'PageBlockParagraph', text });
+export const anchoredQuestion = (url) => ({
+  className: 'TextUrl',
+  url,
+  text: plain(apiLink.question),
+});
+export const richTelegramMessage = (blocks, extra = {}) => {
+  const [message] = telegramDialogLinks({ id: 7, isUser: true }, [
+    {
+      id: 1,
+      className: 'Message',
+      date: 1794700800,
+      message: '',
+      richMessage: { className: 'RichMessage', blocks, ...extra },
+    },
+  ]);
+  return message;
+};
+
+export const seedTelegramRichStore = async () => {
+  const store = createMemoryStore();
+  await store.put(apiLinkRule);
+  await store.put(
+    richTelegramMessage([paragraph(anchoredQuestion(apiLink.first))])
+  );
+  await store.put(normalizeAutomation(apiLinkAutomation));
+  return store;
+};
+
+export const desktopPlain = (text) => ({ type: 'plain', text });
+export const desktopRich = (text, blocks = []) => ({
+  rtl: false,
+  part: false,
+  blocks: [{ type: 'paragraph', text }, ...blocks],
+});
+export const importTelegramDesktopRich = async (rich_message, extra = {}) => {
+  const [message] = await telegramSource.parseArchive({
+    id: '7',
+    type: 'personal_chat',
+    messages: [
+      {
+        type: 'message',
+        from_id: 'user8',
+        id: 8,
+        date: '2026-11-15T00:00:00Z',
+        rich_message,
+        ...extra,
+      },
+    ],
+  });
+  return message;
+};
+
+export const archivedQuestion = (href) =>
+  desktopRich({
+    type: 'text_link',
+    href,
+    text: desktopPlain(apiLink.question),
+  });
+
+export const archivedTableQuestion = (href) => {
+  const { blocks, ...record } = archivedQuestion(href);
+  return {
+    ...record,
+    blocks: [
+      {
+        type: 'table',
+        title: { type: 'empty' },
+        bordered: true,
+        striped: false,
+        compact: false,
+        rows: [
+          {
+            cells: [
+              {
+                text: blocks[0].text,
+                header: false,
+                align: 'left',
+                vertical_align: 'top',
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  };
+};
+
+export const seedTelegramDesktopRichStore = async (
+  rich = archivedQuestion(apiLink.first)
+) => {
+  const store = createMemoryStore();
+  await store.put(apiLinkRule);
+  await store.put(await importTelegramDesktopRich(rich));
+  await store.put(normalizeAutomation(apiLinkAutomation));
+  return store;
+};

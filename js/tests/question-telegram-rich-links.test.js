@@ -1,0 +1,401 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { planAutomation } from '../src/automation/automations.js';
+import { validateAnswerDraft } from '../src/automation/question-store.js';
+import { sourceMessageLinkProperties } from '../src/sources/message-text-links.js';
+import { createMemoryStore } from '../src/storage/universal.js';
+import { assertQuestionLinkSurfaces } from './helpers/question-links-integration.mjs';
+import {
+  apiLink,
+  apiLinkAutomation,
+  apiLinkRule,
+} from '../../experiments/issue-56/question-api-links-fixture.mjs';
+import {
+  anchoredQuestion,
+  archivedQuestion,
+  archivedTableQuestion,
+  desktopPlain,
+  desktopRich,
+  importTelegramDesktopRich,
+  paragraph,
+  plain,
+  richTelegramMessage,
+  seedTelegramDesktopRichStore,
+  seedTelegramRichStore,
+} from '../../experiments/issue-56/question-telegram-rich-fixture.mjs';
+
+const question = plain(apiLink.question);
+const plan = (message) =>
+  planAutomation([apiLinkRule, message], apiLinkAutomation, {
+    self: ['me'],
+    targets: [{ source: 'telegram', chat: '7' }],
+  });
+
+test('Telegram native rich links participate in exact review and final confirmation', async () => {
+  const message = richTelegramMessage([
+    paragraph(anchoredQuestion(apiLink.first)),
+  ]);
+  assert.equal(message.body, apiLink.question);
+  const [draft] = plan(message).drafts;
+  assert.equal(draft.answer.match, 'exact');
+  assert.equal(draft.answer.requiresReview, true);
+  assert.deepEqual(draft.answer.turn.messages[0].links, [apiLink.first]);
+  const store = createMemoryStore();
+  await store.put(message);
+  assert.equal(
+    (
+      await validateAnswerDraft(store, apiLinkAutomation, draft, {
+        reviewed: true,
+      })
+    ).ok,
+    true
+  );
+  await store.put(
+    richTelegramMessage([paragraph(anchoredQuestion(apiLink.second))])
+  );
+  assert.equal(
+    (
+      await validateAnswerDraft(store, apiLinkAutomation, draft, {
+        reviewed: true,
+      })
+    ).code,
+    'answer-changed'
+  );
+});
+
+test('Telegram native rich inline buttons share the same exact destination review', () => {
+  const button = {
+    className: 'TextButton',
+    text: question,
+    type: { className: 'InlineButtonTypeWebView', url: apiLink.first },
+  };
+  assert.deepEqual(
+    sourceMessageLinkProperties(richTelegramMessage([paragraph(button)])),
+    { links: [apiLink.first] }
+  );
+  const profileButton = (userId) =>
+    richTelegramMessage([
+      paragraph({
+        ...button,
+        type: { className: 'InlineButtonTypeUserProfile', userId },
+      }),
+    ]);
+  assert.deepEqual(
+    sourceMessageLinkProperties(profileButton('9007199254740993')),
+    {
+      links: ['tg://user?id=9007199254740993'],
+    }
+  );
+  assert.deepEqual(
+    sourceMessageLinkProperties(profileButton(Number.MAX_SAFE_INTEGER + 1)),
+    {
+      links: null,
+    }
+  );
+});
+
+test('Telegram native rich text retains source order, including internal anchors and contact destinations', () => {
+  const message = richTelegramMessage([
+    paragraph({
+      className: 'TextConcat',
+      texts: [
+        { className: 'TextUrl', url: '#source', text: plain('Source') },
+        {
+          className: 'TextEmail',
+          email: 'Team@example.test',
+          text: plain('Email'),
+        },
+        { className: 'TextAutoUrl', text: plain('another.example.test/path') },
+        anchoredQuestion(apiLink.first),
+        anchoredQuestion(apiLink.first),
+      ],
+    }),
+  ]);
+  assert.deepEqual(sourceMessageLinkProperties(message), {
+    links: [
+      '#source',
+      'mailto:Team@example.test',
+      'https://another.example.test/path',
+      apiLink.first,
+      apiLink.first,
+    ],
+  });
+  assert.deepEqual(
+    sourceMessageLinkProperties({
+      ...message,
+      raw: { ...message.raw, message: message.body },
+    }),
+    sourceMessageLinkProperties(message)
+  );
+});
+
+test('Telegram partial, malformed and stale rich metadata cannot authorize an answer', () => {
+  const valid = richTelegramMessage([paragraph(question)]);
+  assert.equal(plan(valid).drafts[0].answer.requiresReview, false);
+  const malformed = {
+    className: 'TextFutureAction',
+    url: apiLink.first,
+    text: question,
+  };
+  const variants = [
+    richTelegramMessage([paragraph(anchoredQuestion('http://'))]),
+    richTelegramMessage([paragraph(malformed)]),
+    richTelegramMessage([paragraph(question)], { part: true }),
+    { ...valid, raw: { ...valid.raw, message: 'Different plain fallback?' } },
+    {
+      ...valid,
+      raw: {
+        ...valid.raw,
+        richMessage: {
+          ...valid.raw.richMessage,
+          blocks: [
+            paragraph({
+              className: 'TextAutoUrl',
+              text: { className: 'TextConcat', texts: 'invalid' },
+            }),
+          ],
+        },
+      },
+    },
+    {
+      ...valid,
+      raw: {
+        ...valid.raw,
+        richMessage: {
+          ...valid.raw.richMessage,
+          blocks: [paragraph(plain('Changed?'))],
+        },
+      },
+    },
+  ];
+  for (const variant of variants) {
+    assert.deepEqual(sourceMessageLinkProperties(variant), { links: null });
+    assert.equal(plan(variant).drafts.length, 0);
+  }
+});
+
+test('Telegram native rich destinations reach the CLI and text and binary Lino', async () => {
+  await assertQuestionLinkSurfaces({
+    store: await seedTelegramRichStore(),
+    automation: apiLinkAutomation,
+    target: apiLink.first,
+  });
+});
+
+test('Telegram Desktop rich exports retain the visible question and exact hidden destination', async () => {
+  const message = await importTelegramDesktopRich(
+    archivedQuestion(apiLink.first)
+  );
+  assert.equal(message.body, apiLink.question);
+  assert.deepEqual(message.links, [apiLink.first]);
+  const [draft] = plan(message).drafts;
+  assert.equal(draft.answer.requiresReview, true);
+  const store = createMemoryStore();
+  await store.put(message);
+  assert.equal(
+    (
+      await validateAnswerDraft(store, apiLinkAutomation, draft, {
+        reviewed: true,
+      })
+    ).ok,
+    true
+  );
+  await store.put(
+    await importTelegramDesktopRich(archivedQuestion(apiLink.second))
+  );
+  assert.equal(
+    (
+      await validateAnswerDraft(store, apiLinkAutomation, draft, {
+        reviewed: true,
+      })
+    ).code,
+    'answer-changed'
+  );
+});
+
+test('Telegram Desktop rich exports preserve automatic and explicit contacts and distinguish URL and callback buttons', async () => {
+  const text = {
+    type: 'concat',
+    text: [
+      { type: 'email', text: desktopPlain('Team@example.test') },
+      { type: 'phone', phone: '+1234567890', text: desktopPlain('Call') },
+    ],
+  };
+  const button = (action) => ({ text: desktopPlain('Open'), button: action });
+  const message = await importTelegramDesktopRich(
+    desktopRich(text, [
+      {
+        type: 'button_row',
+        alignment: 'left',
+        buttons: [
+          button({
+            type: 'callback',
+            data: '',
+            dataBase64: 'YWJj',
+            requires_password: false,
+          }),
+          button({ type: 'web_view', url: apiLink.first }),
+          button({ type: 'user_profile', user_id: '9007199254740993' }),
+        ],
+      },
+    ])
+  );
+  assert.deepEqual(message.links, [
+    'mailto:Team@example.test',
+    'tel:+1234567890',
+    apiLink.first,
+    'tg://user?id=9007199254740993',
+  ]);
+});
+
+const desktopAnchor = (href) => ({
+  type: 'text_link',
+  href,
+  text: desktopPlain(apiLink.question),
+});
+
+test('Telegram Desktop questions in list items, quotes and table cells retain their exact review destination', async () => {
+  const text = desktopAnchor(apiLink.first);
+  const paragraph = { type: 'paragraph', text };
+  const task = {
+    task_state: 'unchecked',
+    content: 'blocks',
+    blocks: [paragraph],
+  };
+  const blocks = [
+    { type: 'list', kind: 'bullet', items: [task] },
+    {
+      type: 'list',
+      kind: 'ordered',
+      reversed: false,
+      start: 2,
+      items: [{ task_state: 'none', content: 'text', text, num: '2.' }],
+    },
+    {
+      type: 'quote',
+      content: 'text',
+      pullquote: true,
+      text,
+      caption: { type: 'empty' },
+    },
+    {
+      type: 'quote',
+      content: 'blocks',
+      pullquote: false,
+      blocks: [paragraph],
+      caption: { type: 'empty' },
+    },
+    archivedTableQuestion(apiLink.first).blocks[0],
+  ];
+  for (const block of blocks) {
+    const message = await importTelegramDesktopRich({
+      ...desktopRich(text),
+      blocks: [block],
+    });
+    assert.equal(message.body, apiLink.question, block.type);
+    assert.deepEqual(message.links, [apiLink.first], block.type);
+    const [draft] = plan(message).drafts;
+    assert.equal(draft.answer.requiresReview, true, block.type);
+  }
+});
+
+test('Telegram Desktop table URL edits invalidate an already reviewed draft', async () => {
+  const message = await importTelegramDesktopRich(
+    archivedTableQuestion(apiLink.first)
+  );
+  const [draft] = plan(message).drafts;
+  const store = createMemoryStore();
+  await store.put(message);
+  assert.equal(
+    (
+      await validateAnswerDraft(store, apiLinkAutomation, draft, {
+        reviewed: true,
+      })
+    ).ok,
+    true
+  );
+  await store.put(
+    await importTelegramDesktopRich(archivedTableQuestion(apiLink.second))
+  );
+  assert.equal(
+    (
+      await validateAnswerDraft(store, apiLinkAutomation, draft, {
+        reviewed: true,
+      })
+    ).code,
+    'answer-changed'
+  );
+});
+
+test('Telegram Desktop mismatched rich variants and concealed cell destinations remain ineligible', async () => {
+  const text = desktopAnchor(apiLink.first);
+  for (const block of [
+    {
+      type: 'list',
+      kind: 'bullet',
+      items: [{ task_state: 'none', content: 'text', text, blocks: [] }],
+    },
+    {
+      type: 'quote',
+      content: 'blocks',
+      pullquote: false,
+      text,
+      blocks: [],
+      caption: { type: 'empty' },
+    },
+    {
+      type: 'table',
+      title: { type: 'empty' },
+      bordered: false,
+      striped: false,
+      compact: false,
+      rows: [
+        {
+          cells: [
+            {
+              text,
+              header: false,
+              align: 'left',
+              vertical_align: 'top',
+              href: apiLink.second,
+            },
+          ],
+        },
+      ],
+    },
+  ]) {
+    const message = await importTelegramDesktopRich(desktopRich(text, [block]));
+    assert.equal(message.links, null, block.type);
+    assert.equal(plan(message).drafts.length, 0, block.type);
+  }
+});
+
+test('Telegram Desktop partial, unsupported, conflicting and malformed rich records fail closed', async () => {
+  const text = desktopPlain(apiLink.question);
+  for (const [exported, extra] of [
+    [{ ...desktopRich(text), part: true }],
+    [desktopRich(text, [{ type: 'future', href: apiLink.first }])],
+    [desktopRich({ ...text, href: apiLink.first })],
+    [desktopRich({ type: 'text_link', href: 'http://', text })],
+    [desktopRich(text), { text: apiLink.question }],
+    [desktopRich(text), { richMessage: { className: 'RichMessage' } }],
+    [desktopRich({ type: 'concat', text: Array(513).fill(text) })],
+  ]) {
+    const message = await importTelegramDesktopRich(exported, extra);
+    assert.equal(message.links, null);
+    assert.equal(plan(message).drafts.length, 0);
+  }
+});
+
+test('Telegram Desktop rich export destinations reach the CLI and text and binary Lino', async () => {
+  for (const archive of [
+    archivedQuestion(apiLink.first),
+    archivedTableQuestion(apiLink.first),
+  ]) {
+    await assertQuestionLinkSurfaces({
+      store: await seedTelegramDesktopRichStore(archive),
+      automation: apiLinkAutomation,
+      target: apiLink.first,
+    });
+  }
+});

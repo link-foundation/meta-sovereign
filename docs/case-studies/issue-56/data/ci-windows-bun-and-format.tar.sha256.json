@@ -1,0 +1,11 @@
+{
+  "archive": "ci-windows-bun-and-format.tar.gz",
+  "files": {
+    "ci-logs/hosted-80d6349a-145069577807.log": "1fa048d89a870ab37f9d3b22e641b2e69b5981a223452244f3f3978b63bc9ae3",
+    "ci-logs/hosted-80d6349a-145069576150.log": "8cabeadcf6d1404fb290b96cc1135fe29c950f1b00128d2678361c8a9fc4ce6e",
+    "ci-logs/hosted-f2c507fe-145078630867.log": "e347140acfe802032f4ce889de16b6f3b997b948a0ae4fb829f81cf4b78a2c86",
+    "ci-logs/ci-retry-bash-fixture.log": "2b977c49beb0120a02136e2ccef7039455b29ddbf15b59bfed34e51eea74fcfb",
+    "ci-logs/ci-retry-bash-bun.log": "0468dd709a2a0b965d3afd2635af3d5c745c9512210bc3b82fbaff06e63df0a0",
+    "metadata.json": "dae956f23b4b9c7b0d69409e1f684c4d525f55ff3cd6d1f1702b982dd2cd6350"
+  }
+}

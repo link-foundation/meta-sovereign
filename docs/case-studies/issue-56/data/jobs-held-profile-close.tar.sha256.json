@@ -1,0 +1,24 @@
+{
+  "archive": "jobs-held-profile-close.tar.gz",
+  "files": {
+    "before/js/src/jobs/application-service.js": "01632fd826948ddb1de2057ca85808067da09c305bd7350e5803d0aa7a17ee08",
+    "before/js/src/jobs/browser-slot-owner.js": "6a2b12d9f2e27ddf3b88bf18929468800c19d5204b655ede439756acb39d0c8d",
+    "before/js/src/jobs/login-service.js": "7c5084cb55a50b23050fc4099192608b0b8e83939540027fdf5ace8e0c80d270",
+    "ci-logs/held-profile-close-before.log": "ba04e2d370a4e751eddb9f05bde8c6cf2eb59180761540285f54831b9bc6f91a",
+    "ci-logs/held-profile-close-bun.log": "e92319469c9414c3837f2bcee38fc4428a9cb4c5188872e91c05b4962aaed2c4",
+    "ci-logs/held-profile-close-deno.log": "82903b33887ce22bc48481699e9e54616828fb8f5bb1d9691d964a1ad6cd0bfc",
+    "ci-logs/held-profile-close-native.log": "a65f3032351f7560ac0df3c53e53a15bbad120d6a6ec24c58d7a2c9cbf6d0342",
+    "ci-logs/held-profile-close-node.log": "7295b7ab06704a53b9451c5521a81d2b1c3ad0cc956efc33bd9cae695a8a297d",
+    "docs/case-studies/issue-56/PLAN-december.md": "c05d511c1f2a7af785e6b98bd4c2368c38ae30f669b4587cf3c7e557a52c4e97",
+    "docs/case-studies/issue-56/jobs-manual-login.md": "01ca5c4ecb6658a761edd080de9ab61db7f5f763271d34edd6616d9903451293",
+    "experiments/issue-56/archive-evidence.py": "23f160d291f56617115191c7af8faa17485051893bf84a4b77203043a5422a7f",
+    "experiments/issue-56/evidence_bundle.py": "8aa39f36205717af9e62c8c8c1d324061952752c34d7517b11e0513878d9dc03",
+    "experiments/issue-56/job-login-fixture.mjs": "90df846b9f4d7819191b7a801a6da68da29355a0c521240dc5d43acfb8dfd017",
+    "js/src/jobs/application-service.js": "931c65db0353ef4428b52e4bf64efbda21b49626588e88458c1fa42df7dfebe9",
+    "js/src/jobs/browser-slot-owner.js": "5befb4ced23a587887c9ecd92cc549d7f64c43f05e50d3b7fa6e9aa1183ba829",
+    "js/src/jobs/login-service.js": "811cf1c864db678d5aa44a0996bb14d7edf96c301de08de0c13f8cdcf3322df5",
+    "js/tests/job-application-ownership.test.js": "d7dc2e4d1bc9a8a129801636463bef493a8c22f9a7e43a2e385aa124cd7ce0ab",
+    "js/tests/jobs-manual-login.test.js": "10bf528fea47b70a69b123e42fc36e1f2777776f9824da65b00aeac98489240f",
+    "metadata.json": "c25fa8c79cd6ffa6e0935889c0c98f492205c025e7b0ce1871d09ca87da654c0"
+  }
+}

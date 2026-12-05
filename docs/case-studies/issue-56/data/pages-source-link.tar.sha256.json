@@ -1,0 +1,12 @@
+{
+  "archive": "pages-source-link.tar.gz",
+  "files": {
+    "js/scripts/build-pages.mjs": "c4a0cfb868a52e934afa22d4a9f91bbbcf009b526029ab2700c12303aa507d9c",
+    "js/src/web/download/index.html": "9f700e743ba54cb30e65c217e49681e963c0cf5ac507c2bd3203e2aba2f516e1",
+    "js/tests/build-pages.test.js": "7531b46a9149c238ee29e47eb261ddd91d1a0cd694bab0dad9fa610f5f06152d",
+    "ci-logs/issue56-pages-source-link-before.log": "799a0ea912e38e0d172d51c377951a671f1a7c288d877eb0072ab8e0fa82d937",
+    "ci-logs/issue56-pages-source-link-after.log": "fc6a8ef3b7b8296b5ccd4ea79dba0a66524b16cbe0718c3efb512360f4b1f328",
+    "ci-logs/issue56-pages-source-link-lychee.log": "f4f11048ef01c81e778f4c52f0387ee524ca61ff5715a1c2ae87cd66f8b86f4c",
+    "hosted/link-report.md": "1b4adfd7e715a1612242f2270dc1fb62c538c773e3239010c0012f7460fef971"
+  }
+}

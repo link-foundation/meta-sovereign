@@ -38,8 +38,9 @@ export class RollingSupervisor {
     this.recoverAt = 0;
     this.stopping = new AbortController();
   }
-  async boot(release, checkpoints, options = this.options) {
-    const client = spawnWorker({ entry: release.entry, log: this.log });
+  async boot(release, checkpoints, options = this.options, preparedWorker) {
+    const client =
+      preparedWorker ?? spawnWorker({ entry: release.entry, log: this.log });
     const worker = {
       client,
       release,
@@ -52,6 +53,9 @@ export class RollingSupervisor {
     this.workers.add(worker);
     client.onExit((info) => this.exited(worker, info));
     try {
+      if (preparedWorker) {
+        await client.call('load', { entry: release.entry });
+      }
       await client.call('init', {
         storeDir: this.storeDir,
         options,
@@ -61,7 +65,7 @@ export class RollingSupervisor {
       worker.readyAt = Date.now();
       return worker;
     } catch (error) {
-      client.discard();
+      await client.discard();
       throw error;
     }
   }
@@ -88,8 +92,13 @@ export class RollingSupervisor {
       this.recover();
     }
   }
-  async start(release) {
-    this.current = await this.boot(release);
+  async start(release, preparedWorker) {
+    this.current = await this.boot(
+      release,
+      undefined,
+      this.options,
+      preparedWorker
+    );
     this.target.publish(this.current);
     return this.status();
   }
@@ -102,6 +111,25 @@ export class RollingSupervisor {
       uiUrl: hostedUiUrl(this.options.uiUrl),
       localUi: localUiEnabled(this.options.localUi),
     };
+  }
+  async health() {
+    const worker = this.current;
+    const stable = () =>
+      !this.closed &&
+      !this.busy &&
+      !this.recovering &&
+      worker &&
+      !worker.client.exited &&
+      this.current === worker;
+    if (!stable()) {
+      return { state: 'unknown' };
+    }
+    const { probeRunnerWorker } = await import('./runner-health.js');
+    if (!stable()) {
+      return { state: 'unknown' };
+    }
+    const state = await probeRunnerWorker(worker, this);
+    return { state: stable() ? state : 'unknown' };
   }
   async retirePrevious() {
     clearTimeout(this.timer);
@@ -310,7 +338,17 @@ export class RollingSupervisor {
     clearTimeout(this.timer);
     this.target.close();
     await Promise.allSettled(
-      [...this.workers].map((worker) => worker.client.close())
+      [...this.workers].map((worker) =>
+        worker.client.close().catch((error) => {
+          this.log({
+            level: 'warn',
+            event: 'server_worker_shutdown_failed',
+            pid: worker.client.pid,
+            code: error.code,
+          });
+          return worker.client.discard();
+        })
+      )
     );
   }
 }

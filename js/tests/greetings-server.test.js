@@ -6,7 +6,7 @@ import { describe, it, expect } from 'test-anywhere';
 
 import { buildMessageLink } from '../src/sources/link.js';
 import { createMemoryStore } from '../src/storage/index.js';
-import { startServer } from '../src/server/index.js';
+import { startServer } from './helpers/legacy-server.js';
 import {
   greetingLinkId,
   greetingTexts,
@@ -117,9 +117,9 @@ describe('greetings api catalogue and selection', () => {
       expect(csp).toContain(
         "img-src 'self' data: blob: https://vk.com https://*.userapi.com https://*.vk-cdn.net https://*.vkuseraudio.net https://*.vkuservideo.net https://*.vkuserphoto.ru https://api.vk.com https://api.vk.ru;"
       );
-      // R-Z20: VK audio/video files only from VK's CDNs, never `*`.
+      // Local playback and the exact VK audio/video CDNs (R-AA21 and R-Z20).
       expect(csp).toContain(
-        "media-src 'self' https://*.userapi.com https://*.vk-cdn.net https://*.vkuseraudio.net https://*.vkuservideo.net;"
+        "media-src 'self' blob: https://*.userapi.com https://*.vk-cdn.net https://*.vkuseraudio.net https://*.vkuservideo.net;"
       );
       expect(csp).toContain('frame-src https:;');
       expect(csp).not.toMatch(/media-src[^;]*\*[;\s]/);

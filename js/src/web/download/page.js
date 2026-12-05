@@ -27,6 +27,7 @@ import { verifyChecksum } from './verify.js';
 
 const REPO_URL = `https://github.com/${REPOSITORY}`;
 const GUIDE_URL = `${REPO_URL}/blob/main/docs/USER-GUIDE.md`;
+const WEB_APP = '../app/';
 
 const el = (tag, props = {}, ...children) => {
   const node = document.createElement(tag);
@@ -102,7 +103,11 @@ const downloadLink = (entry, { primary = false } = {}) => {
     el(
       'span',
       { class: 'label' },
-      primary ? t('downloadFor', { platform: label }) : label
+      primary
+        ? entry.href
+          ? t('downloadFor', { platform: label })
+          : t('allReleases')
+        : label
     ),
     el('span', { class: 'meta' }, meta),
   ];
@@ -167,7 +172,7 @@ const hero = (view) => {
     primary = downloadLink(selected.primary, { primary: true });
   } else if (state.platform.os === 'mobile' && !state.selectedOs) {
     primary = [
-      el('a', { class: 'primary-download', href: '../' }, t('openWebApp')),
+      el('a', { class: 'primary-download', href: WEB_APP }, t('openWebApp')),
       el('p', { class: 'note' }, t('mobileNote')),
     ];
   } else {
@@ -210,7 +215,7 @@ const hero = (view) => {
       { class: 'links' },
       el('a', { href: RELEASES_URL }, t('allReleases')),
       el('a', { href: view.checksumsHref }, t('checksums')),
-      el('a', { href: '../' }, t('openWebApp'))
+      el('a', { href: WEB_APP }, t('openWebApp'))
     )
   );
 };
@@ -240,7 +245,7 @@ const web = () =>
     { class: 'card', 'aria-labelledby': 'web' },
     el('h2', { id: 'web' }, t('webTitle')),
     el('p', {}, t('webBody')),
-    el('a', { class: 'button', href: '../' }, t('openWebApp')),
+    el('a', { class: 'button', href: WEB_APP }, t('openWebApp')),
     el('h3', {}, t('serverTitle')),
     el('p', {}, t('serverBody')),
     commandBlock(SERVER_COMMANDS.npm),

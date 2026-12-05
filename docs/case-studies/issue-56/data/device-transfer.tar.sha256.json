@@ -1,0 +1,27 @@
+{
+  "archive": "device-transfer.tar.gz",
+  "files": {
+    "device-transfer-fixture.ms-attachment": "5186ded23578da4df549c99d7f651cb664222d8aa938378ed8320b666410c324",
+    "logs/hosted-job-145606070193.log": "2ca5307e9e416cc81aba8e41b2e70227f20993a0148d5bffa7bec26b3ac95076",
+    "logs/issue56-device-transfer-after.log": "3d69f33823289c0a5ce0d143bc4c6815492c5d19e2776e33f97190dc573bb40c",
+    "logs/issue56-device-transfer-before.log": "fcae5904dedb3740f32efa85154b0c8abae4fe0804e1ac26cb38ff274a71b648",
+    "logs/issue56-device-transfer-build.log": "22d2de27da82ed26d7e580020cda2571b64f7461b8f352baa08deb4d14d168b4",
+    "logs/issue56-device-transfer-chromium.log": "5a0720aa43aa99bd4700b8f73b964ad4ebf57fc01ad911377d3e9ffb2ffcd536",
+    "logs/issue56-device-transfer-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "logs/issue56-device-transfer-mcp.json": "e3e5dbfc5bf5133305b1353c5beaa08a709ebfaa031c9717443ef4f18dc256c6",
+    "logs/issue56-device-transfer-webkit.log": "8f8d9082cf81bd11893a3efe1c0e5894e41ce2fa35e5c804efc81157c20bb54d",
+    "logs/issue56-single-changeset-before.log": "fba2513bd676e356815a4a5bcda03d8b66e9367671352ef52da4d01aefdb1143",
+    "logs/single-changeset-after-excerpt.log": "ad39889b0db248a38b5daaab40f56287a94fd2372300211cd3ca2f25fba6f434",
+    "screenshots/before.png": "daf9f55b2e01968536d05825a2d0fa3d713f660c86f634b97ca685808f60df9f",
+    "screenshots/export.png": "a86dfb14654d12ddb2bb6b486313b7d510ac62e3b58037147b601271112f4796",
+    "screenshots/rejected.png": "2c7183e72169bcbc0772836c88c8e714772af0a10262ab98884faf4c48632069",
+    "screenshots/restored.png": "079ac45fd4469d593ecac29f727d3668e72ff95f27c2f97c4c9cd46062c41e0d",
+    "source/SHA256SUMS": "46ce819cd995dd5ee41a71c6f9963c77fa2db6468278ad94a7a4f13704b9079b",
+    "source/archive-device-copy.js": "479932d94023401c60a4cc6b4852a5124a97125f770ca4a946acdf7cc6f8776b",
+    "source/archive-device-copy.test.js": "7926f68d7de553712d4482f4292020d0cfdc9323ab0ca3c4e4de987c7c331e72",
+    "source/device-files.js": "6c8e0a0aa915e9b48aa5e851628bb663b87b4f0a2465173f620af8879b963b9b",
+    "source/device-transfer-mcp.mjs": "cbb54c32b3e7ad5f995aec00d73ff37fc5dfcd3411a786e5092cffe5c777e3c2",
+    "source/e2e-archive-media-browser.mjs": "9b9cae1ae8e9e9b71e0f36e5573a0aae029c1f6158cc6b9f3c5d9a2c0834443e",
+    "source/settings-archive-device.js": "dad35cae15679d5d0947828dc3596b55062b345da80810864b115aa3d51fb388"
+  }
+}

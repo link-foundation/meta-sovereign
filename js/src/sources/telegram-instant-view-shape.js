@@ -641,6 +641,7 @@ const wordsOf = (node, out) => {
       'blocks',
       'buttons',
       'title',
+      'rows',
       'credit',
       'caption',
     ]) {

@@ -1,0 +1,67 @@
+import { questionApiLinksServer } from '../../../experiments/issue-56/question-api-links-server.mjs';
+import {
+  apiLink,
+  apiContactTargets,
+  apiLinkAutomation,
+  seedApiContactStore,
+} from '../../../experiments/issue-56/question-api-links-fixture.mjs';
+import { verifyStoredQuestionLinks } from './e2e-stored-question-links.mjs';
+import { seedTelegramButtonStore } from '../../../experiments/issue-56/question-telegram-buttons-fixture.mjs';
+import {
+  archivedTableQuestion,
+  seedTelegramDesktopRichStore,
+  seedTelegramRichStore,
+} from '../../../experiments/issue-56/question-telegram-rich-fixture.mjs';
+
+export const verifyApiQuestionLinks = (browser, options = {}) =>
+  verifyStoredQuestionLinks(browser, {
+    ...options,
+    fixtureFactory: questionApiLinksServer,
+    automation: apiLinkAutomation.id,
+    target: apiLink.first,
+  });
+
+export const verifyApiQuestionContact = (browser, options = {}) =>
+  verifyStoredQuestionLinks(browser, {
+    ...options,
+    fixtureFactory: () => questionApiLinksServer(seedApiContactStore),
+    automation: apiLinkAutomation.id,
+    target: apiContactTargets.phone,
+  });
+
+export const verifyTelegramQuestionButtons = (browser, options = {}) =>
+  verifyStoredQuestionLinks(browser, {
+    ...options,
+    fixtureFactory: () => questionApiLinksServer(seedTelegramButtonStore),
+    automation: apiLinkAutomation.id,
+    target: apiLink.first,
+  });
+
+export const verifyTelegramRichLinks = (browser, options = {}) =>
+  verifyStoredQuestionLinks(browser, {
+    ...options,
+    fixtureFactory: () => questionApiLinksServer(seedTelegramRichStore),
+    automation: apiLinkAutomation.id,
+    target: apiLink.first,
+  });
+
+export const verifyTelegramDesktopRichLinks = (browser, options = {}) =>
+  verifyStoredQuestionLinks(browser, {
+    ...options,
+    beforeMissingDraft: true,
+    fixtureFactory: () => questionApiLinksServer(seedTelegramDesktopRichStore),
+    automation: apiLinkAutomation.id,
+    target: apiLink.first,
+  });
+
+export const verifyTelegramDesktopTableLinks = (browser, options = {}) =>
+  verifyStoredQuestionLinks(browser, {
+    ...options,
+    beforeMissingDraft: true,
+    fixtureFactory: () =>
+      questionApiLinksServer(() =>
+        seedTelegramDesktopRichStore(archivedTableQuestion(apiLink.first))
+      ),
+    automation: apiLinkAutomation.id,
+    target: apiLink.first,
+  });

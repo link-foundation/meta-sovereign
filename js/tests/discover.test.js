@@ -1,6 +1,6 @@
 /**
  * Server discovery tests. Exercises the priority order:
- *   same origin -> stored override -> default ports -> caller candidates.
+ *   selected server, or automatic discovery when no server is selected.
  * All probes use an injected `fetchImpl` so the test is fully offline
  * and deterministic.
  */
@@ -8,7 +8,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { discoverServer, saveServerOverride } from '../src/web/discover.js';
+import {
+  clearServerOverride,
+  discoverServer,
+  saveServerOverride,
+} from '../src/web/discover.js';
 
 const fakeStorage = () => {
   const map = new Map();
@@ -41,18 +45,96 @@ test('discover prefers same origin when reachable', async () => {
   assert.equal(calls.length, 1);
 });
 
-test('discover falls back to stored override when same-origin fails', async () => {
+test('a saved server selection takes precedence even when same-origin is healthy', async () => {
   const storage = fakeStorage();
-  saveServerOverride('http://lan.local:8787', storage);
-  const fetchImpl = async (url) =>
-    url.startsWith('http://lan.local:8787') ? ok() : fail();
+  const calls = [];
+  saveServerOverride('https://desktop.example:8787', storage);
+  const fetchImpl = async (url) => {
+    calls.push(url);
+    return ok();
+  };
   const out = await discoverServer({
     fetchImpl,
     storage,
     origin: 'http://127.0.0.1:9999',
-    candidates: [],
   });
-  assert.deepEqual(out, { origin: 'http://lan.local:8787' });
+  assert.deepEqual(out, { origin: 'https://desktop.example:8787' });
+  assert.deepEqual(calls, ['https://desktop.example:8787/api/status?probe=1']);
+});
+
+test('an unreachable selected server stays offline until cleared', async () => {
+  const storage = fakeStorage();
+  const calls = [];
+  saveServerOverride('https://desktop.example', storage);
+  const options = {
+    origin: 'https://other.example',
+    storage,
+    fetchImpl: async (url) => {
+      calls.push(url);
+      return new URL(url).origin === 'https://desktop.example' ? fail() : ok();
+    },
+  };
+  assert.equal(await discoverServer(options), null);
+  assert.deepEqual(calls, ['https://desktop.example/api/status?probe=1']);
+  assert.equal(clearServerOverride(storage), true);
+  assert.deepEqual(await discoverServer(options), {
+    origin: 'https://other.example',
+  });
+  assert.deepEqual(calls.slice(1), [
+    'https://other.example/api/status?probe=1',
+  ]);
+});
+
+test('discovery probes a pasted LAN root address at the exact API path', async () => {
+  const storage = fakeStorage();
+  storage.setItem('metaServer', 'https://desktop.example:8787/');
+  const calls = [];
+  const out = await discoverServer({
+    storage,
+    origin: 'capacitor://localhost',
+    candidates: ['https://desktop.example:8787'],
+    fetchImpl: async (url) => {
+      calls.push(url);
+      return url === 'https://desktop.example:8787/api/status?probe=1'
+        ? ok()
+        : fail();
+    },
+  });
+  assert.deepEqual(out, { origin: 'https://desktop.example:8787' });
+  assert.deepEqual(calls, ['https://desktop.example:8787/api/status?probe=1']);
+});
+
+test('manual discovery refuses invalid addresses and acknowledges stored origins', () => {
+  const storage = fakeStorage();
+  assert.equal(
+    saveServerOverride(' HTTPS://Desktop.Example:443/ ', storage),
+    true
+  );
+  assert.equal(storage.getItem('metaServer'), 'https://desktop.example');
+  for (const address of [
+    'file:///index.html',
+    'https://user:pass@desktop.example/',
+    'https://@desktop.example/',
+    'https://desktop.example/api',
+    'https://desktop.example/api/..',
+    'https://desktop.example/?token=example',
+    'https://desktop.example/?',
+    'https://desktop.example/#/settings',
+    'https://desktop.example/#',
+  ]) {
+    assert.equal(saveServerOverride(address, storage), false, address);
+    assert.equal(storage.getItem('metaServer'), 'https://desktop.example');
+  }
+  assert.equal(saveServerOverride('http://[::1]:8787/', storage), true);
+  assert.equal(storage.getItem('metaServer'), 'http://[::1]:8787');
+  assert.equal(saveServerOverride('https://desktop.example', null), false);
+  assert.equal(
+    saveServerOverride('https://desktop.example', {
+      setItem() {},
+      getItem: () => null,
+    }),
+    false
+  );
 });
 
 test('discover falls back to default localhost ports', async () => {

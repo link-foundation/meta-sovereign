@@ -1,0 +1,26 @@
+{
+  "archive": "device-files.tar.gz",
+  "files": {
+    "ci-logs/issue56-device-library-before-chromium.log": "bb4498a3ac2818a32e7cf9f2d5d9676842dea5b62f2cf4b056ad91d60c7fdc2d",
+    "ci-logs/issue56-device-library-before.log": "6ebfaba37cad35f20dc40bd8d16c39b3c354fc4bc52d369cd53f92133ac2c51a",
+    "ci-logs/issue56-device-library-build.log": "b59854a0768baed1127a20a72d6e0f1d933cd6fcfe5a1a268f3b97c3308981eb",
+    "ci-logs/issue56-device-library-chromium.log": "f0ed42081dd0bd489bea43c8035136a9eda3a419ee454bde2081aee602c0a074",
+    "ci-logs/issue56-device-library-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ci-logs/issue56-device-library-mcp.log": "d69acd632f9bb92c030f91008d9560f8158f35a3f5f7d8a56ccd5410d4356cca",
+    "ci-logs/issue56-device-library-node.log": "f50ca4b1d69a30707244c5d6aff9f5fe78ee984e8a0708ad8a854ad0dfae494b",
+    "ci-logs/issue56-device-library-webkit.log": "18027b126effbff2cf3e1d6516b59335f524102a0f00974d90c50420cf157593",
+    "docs/screenshots/issue-56-device-files/after.png": "d48681c4437a453569b4f20a8ad348c557499728bf8a2c9bbb3aaa654676a6cc",
+    "docs/screenshots/issue-56-device-files/before.png": "1b40776525113ff51231e0195008715d93396849c8faff9aa45a482c2c04121f",
+    "docs/screenshots/issue-56-device-files/mobile.png": "c9ad0a4e9719d89b622ca37e50d0f7d513405657603b9432479ed5f1b17116f9",
+    "experiments/issue-56/archive-device-copy-ui.mjs": "15bd12e42664e01b0cf3930e95120407a80b2f76c2eebe923d2b7fb802a33c77",
+    "js/src/web/archive-device-copy-browser.js": "1103bb51f1603b57fb4384e4357d03b94ccc88f5fdd7ea7dea8971633083ad80",
+    "js/src/web/archive-device-copy.js": "cef7fa01e3e28ce7b777fa85c3abf40046ea74202255a6642c408f00e61361b7",
+    "js/src/web/chat-archive-media.js": "0093631c75f4787f01fc894e1a341bd1356b730f78aeebdcf452aad8d2ef6499",
+    "js/src/web/locales/device-files.js": "b0907ba11edc943a5a8f2bdb89e5e5281b60a3bf24fe4882d7800370edd4c139",
+    "js/src/web/settings-archive-device.js": "33453ffe45368db2d3830c7bef861ca59c6f24f0574688f33ffaeeb8f4d9fa95",
+    "js/src/web/settings-view.js": "02b478f4ac49df897db87804bd76be82ef3c8a30a335d34147e8d1a856eb5e22",
+    "js/tests/archive-device-copy.test.js": "8d7ade7e5c2a81b85112e758d4382f42371746944b3768aebee8fa9b3fc3cb92",
+    "js/tests/e2e-archive-media-browser.mjs": "231e7974cd853bdb5a678c873103860da6d9d8fb732b4fa799d472ccd43d6ae6",
+    "metadata.json": "70a4b344d2a771af74b552649c6b601492edb7ab69ff1ad354b1222c0568300c"
+  }
+}

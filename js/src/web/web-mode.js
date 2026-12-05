@@ -36,9 +36,9 @@ export const isSafari = (userAgent = '') =>
 // On GitHub Pages the download page sits next to the SPA, so a relative
 // link keeps forks pointing at their own releases. Anywhere else (a
 // file:// copy, a self-hosted build) use the canonical page.
-const downloadHref = (location) =>
+const downloadHref = (location, bundleUrl) =>
   /\.github\.io$/.test(location?.hostname ?? '')
-    ? './download/'
+    ? new URL('./download/', bundleUrl).href
     : DOWNLOAD_PAGE_URL;
 
 // Offer a local UI only when the server's beacon confirms it is enabled.
@@ -66,6 +66,7 @@ export const webModeNotice = ({
   runtime = runtimeOf(),
   userAgent = globalThis.navigator?.userAgent,
   location = globalThis.location,
+  bundleUrl = import.meta.url,
 } = {}) => {
   if (online !== false) {
     return null;
@@ -77,7 +78,7 @@ export const webModeNotice = ({
     runtime,
     // The desktop app already bundles the server; a phone cannot run
     // the desktop build, so only plain browsers get the download link.
-    downloadHref: runtime === 'web' ? downloadHref(location) : null,
+    downloadHref: runtime === 'web' ? downloadHref(location, bundleUrl) : null,
     safariHint,
     ...localLinks(nearby),
     commands: localServerHelp.options.filter((option) =>

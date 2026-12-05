@@ -1,0 +1,24 @@
+{
+  "archive": "salary-qualified-bounds.tar.gz",
+  "files": {
+    "ci-logs/issue56-salary-no-more-exact-parent.log": "92df739b9e18fceb5ed55358c86e1f2221afccc27b0e7ec49fb8424341fbda48",
+    "ci-logs/issue56-salary-no-more-node.log": "f10f409721d499da52969b23913cedc19c26fe9c88a4467efa6a9b9ca81432af",
+    "ci-logs/issue56-salary-no-more-deno.log": "6c74d81ccd3c5b3afbc2aca6220ad5e2c17d06e48f54905c27520fc15cf3ea67",
+    "ci-logs/issue56-salary-no-more-bun.log": "92a32af6b9aa0041c7158f9dab52e0db832097fbcf98b0d53d86387672a50532",
+    "ci-logs/issue56-salary-no-more-chromium.log": "124d3f213c5e9e0356fa61462f5a9e3c979fca1fb8ebb7267281f48fd01629a5",
+    "ci-logs/issue56-salary-no-more-mcp-before-retry.log": "619aea93c73def3fbbeb56b9212af7e0f5be036ccdffe9028f069b5c484914ee",
+    "docs/screenshots/issue-56-salary-qualified-bounds/before.png": "49e46b52d0fdddb4b714a40cd5c1dd29002ab437dcac2c91076d115c233dba8b",
+    "ci-logs/issue56-salary-no-more-mcp-after.log": "53133b8d493daf64c5c5abea34dd048e5ce6bbad64f7b918176406985bab1cb0",
+    "docs/screenshots/issue-56-salary-qualified-bounds/after.png": "66084e499d35749727b1787cb89a7faf8268610c5960ea838fcbf173317b4498",
+    "before/js/src/automation/salary-options.js": "4b87c8507b1e558d2bf5ee106b0a159076b07ee749ec61b8dda6e2d42c05882d",
+    "js/src/automation/salary-options.js": "3bce41b442cbab4c4b5a9d657e11fa960780dab0d28d0b7bab9e8ae986b0c6e7",
+    "js/tests/salary-range-syntax.test.js": "1291ac83a286bc9725307fdf1c1fb55beda9724d82ef371c006cae04ed8e79c5",
+    "js/tests/helpers/e2e-form-salary-options.mjs": "d05d13ed0ef8bf94ed886377aa53ae65baab85b326ccf9852e4a382e67bfb4fc",
+    "experiments/issue-56/salary-option-fixture.mjs": "5b8e9ee97b18c425b79aa6e910752d06c2c0a76d661dc92daa3740744aa58566",
+    "experiments/issue-56/forms-reader-ui.mjs": "cffe84b5b6d09ec96509b01481cdc5b151b83c9b80a01542b81b514377081d42",
+    "experiments/issue-56/salary-qualified-bounds-before.mjs": "ae218f856ae6ce40133840091fb79aa47d07678720a6cb884349cd8acdac879b",
+    "experiments/issue-56/salary-qualified-bounds-mcp-code.mjs": "0711a2ee49438e007d1f08258f3f88ad273b21365ab3bdcee879ac500675061a",
+    "experiments/issue-56/evidence_bundle.py": "8aa39f36205717af9e62c8c8c1d324061952752c34d7517b11e0513878d9dc03",
+    "experiments/issue-56/collect-salary-qualified-bounds.py": "5c552ef4ecbdcef98b3d503fe5b6ab140423162743bcb375dc48c1d6bd75eab6"
+  }
+}

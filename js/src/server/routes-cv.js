@@ -52,7 +52,8 @@ const platformIds = (value) => {
 const liveOptions = (store, body, ctx) => ({
   store,
   vars: body.vars ?? {},
-  headless: body.headless !== false,
+  headless: body.headless,
+  browserSlot: body.browserSlot ?? 'main',
   profileDir: body.profileDir ?? null,
   artifactDir: body.artifactDir ?? ctx?.cvArtifactDir ?? null,
   save: body.save !== false,
@@ -124,7 +125,10 @@ const handleCompare = async (store, req, res, p) => {
     const entries = await entriesFor(store, body);
     return json(res, 200, {
       entries,
-      comparison: compareAllCvs(entries, { prefer: body.prefer ?? null }),
+      comparison: compareAllCvs(entries, {
+        prefer: body.prefer ?? null,
+        experience: body.experience ?? {},
+      }),
       diffs: diffAllCvs(entries, body.canonical ?? null),
     });
   });
@@ -193,6 +197,11 @@ const handleTelemetry = async (store, req, res, p, url) => {
 export const handleCvRoutes = async (store, req, res, p, url, ctx) => {
   if (!p.startsWith('/api/cv/')) {
     return false;
+  }
+  if (p.startsWith('/api/cv/experience/')) {
+    const { handleCvExperienceRoutes } =
+      await import('./routes-cv-experience.js');
+    return handleCvExperienceRoutes(store, req, res, p, url, ctx);
   }
   if (
     ctx.cloud &&

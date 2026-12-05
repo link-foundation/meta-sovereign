@@ -1,0 +1,17 @@
+{
+  "archive": "suggested-application-interfaces.tar.gz",
+  "files": {
+    "ci-logs/suggested-application-chromium-after.log": "68613024d8e771900067631b7fca60f90752bd1999c0872dc776e5933c251cff",
+    "ci-logs/suggested-application-chromium-before.log": "212614543725432bd4efaba60e6a845df92369c01bd04247cf2aed2e2a78cce4",
+    "ci-logs/suggested-application-eslint.log": "e1f092eb77b064e1749531d8645ddecefe5ad8aba1ff16b54312346ef2c80bdd",
+    "ci-logs/suggested-application-interfaces-deno.log": "a5dfb8278ce69187f3a142633a651eb9047d2b3473c6d1c2f6dc7d251114cb9b",
+    "ci-logs/suggested-application-interfaces-node.log": "e8394eac116db62bbb5e8733c86f519d5eb6f0ca8a8fcfe59244b876e514a201",
+    "ci-logs/suggested-application-mcp-verified.json": "3edaae86c8a533cadb66b7314a0c69eb8647eecc682837053a98cea8d6dc40b2",
+    "docs/screenshots/issue-56-suggested-application/suggested-application-after-phone.png": "e49c7786910d4e6124217925c3f8404f4bf4585410ea74d1baa31ce9c4fadac6",
+    "docs/screenshots/issue-56-suggested-application/suggested-application-after.png": "da91cfa6ce8b3eda9d62e9ed927ff4bb7bc8a6a0313294f705db4aedd2b742be",
+    "docs/screenshots/issue-56-suggested-application/suggested-application-before.png": "3090b1b9ba7f1a60dc4bf9a194855e200326a25bc528420667c40b3fc54576a2",
+    "docs/screenshots/issue-56-suggested-application/suggested-application-mcp-phone.png": "9a02e1c8374f638415e926e8cb104d693030ed39fc0bc0d939959dfdfc5aea42",
+    "experiments/issue-56/suggested-application-browser.mjs": "380c2f4b0548f8fc764173b6d697bebd6a9bd3e536c6f1d27140778d4bc352da",
+    "js/tests/suggested-application-interfaces.test.js": "de60a556edb74ca2ea840a35beb217c76f892a0cc91e809e0ec55f731b3ed366"
+  }
+}

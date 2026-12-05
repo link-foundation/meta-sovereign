@@ -10,6 +10,7 @@
  */
 
 import { buildMessageLink } from './link.js';
+import { sourceMessageLinkProperties } from './message-text-links.js';
 import { createArchiveContext } from './archive/context.js';
 import { linkedinDate, shortHash } from './archive/text.js';
 import { withLegacy } from './archive/legacy.js';
@@ -53,6 +54,7 @@ const linkedinPostToLink = (post, fallbackAuthor = 'unknown') =>
     timestamp:
       post.createdAt ?? post.publishedAt ?? post.lastModifiedAt ?? null,
     raw: postRaw(post),
+    ...sourceMessageLinkProperties({ source: SOURCE, raw: post }),
     senderName: post.authorName ?? null,
     edited: postEdited(post),
   });
@@ -225,11 +227,28 @@ const names = (text) =>
     .map((n) => n.trim())
     .filter(Boolean);
 
-const attachmentUrls = (text) =>
-  String(text ?? '')
-    .split(/[\s,;]+/)
-    .filter((u) => /^https?:\/\//i.test(u))
+const archiveAttachmentFields = (value = '') => {
+  if (typeof value !== 'string' || value.length > 6000) {
+    return { links: null };
+  }
+  const text = value.trim();
+  if (!text) {
+    return {};
+  }
+  if (/[,;]https?:\/\//iu.test(text)) {
+    return { links: null };
+  }
+  const tokens = text.split(/[,;]\s+(?=https?:\/\/)|\s+/iu);
+  const attachments = tokens
+    .filter((url) => /^https?:\/\//iu.test(url))
     .map((url) => ({ kind: 'file', url, name: url.split('/').pop() || null }));
+  return {
+    attachments,
+    ...(attachments.length === tokens.length
+      ? sourceMessageLinkProperties({ source: SOURCE, attachments })
+      : { links: null }),
+  };
+};
 
 // Header spellings: "CONVERSATION ID", conversation_id, from, date…
 const ALIASES = { CONVERSATION: 'CONVERSATION_ID', ID: 'CONVERSATION_ID' };
@@ -271,7 +290,7 @@ const archiveRowToLink = (raw, ctx) => {
     ...peopleOf(row, from),
     outgoing: folder ? folder === 'sent' : null,
     folder: folder || null,
-    attachments: attachmentUrls(row.ATTACHMENTS),
+    ...archiveAttachmentFields(row.ATTACHMENTS),
     raw: { id: conversation, date: row.DATE || null },
   });
   // An older build called it `<conversation>-<date text>`.

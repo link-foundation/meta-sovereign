@@ -1,0 +1,27 @@
+{
+  "archive": "application-workplace-alias.tar.gz",
+  "files": {
+    "js/src/jobs/application-alias-review.js": "46fab359b07a31e7e60f208518b5235ebd5205c6c6482e6aabd8cd2922febc65",
+    "js/src/jobs/cv-technology-lists.js": "c95f6dc08da4ca7e77fd20adde17d62cfada28ac8a203dc120d91ff1b427cf31",
+    "js/tests/application-resume-comparison.test.js": "1acbe2e8d4a3ce2b64a0713f5c8fd5ad4099db339d15c5511d1016a3ce942f5d",
+    "js/tests/helpers/e2e-application-resume-comparison.mjs": "a1b66bb63a791b4cb1f130bb198ba051185bdf8c5747b9e5938633b70a99152f",
+    "experiments/issue-56/application-alias-review-browser.mjs": "bfe4f23151aafab9b8c7ae8a8a4148e32ed712b5fd69305b3e3ae629ff5b5415",
+    "experiments/issue-56/application-resume-comparison-fixture.mjs": "06ba2e11ec098b4f1f220bb467768ab2b068de9a00af2a8329c148c877b62d02",
+    "experiments/issue-56/application-resume-comparison-mcp-server.mjs": "b5cb076c4482f97068df208d0440ad3ad3cab67aaa9e95dd09d556e79dc11630",
+    "experiments/issue-56/workplace-alias-parent.py": "537ccf39ea8b9b742f8d93433e005dd0269d4ec014eaabdaf3a87d3c3f08a0d2",
+    "experiments/issue-56/collect-workplace-alias.py": "a9a7dea3348d14ced80642bccf7abaea4086d6a27e2f381c4b07538581fd3075",
+    "published/js/src/jobs/application-alias-review.js": "3fabf1f07a7f898e941195206938d1d48aeddcdd0984eab6708331bcf2de53bf",
+    "published/js/src/jobs/cv-technology-lists.js": "af824e64745a7f8f71bf005e90780bfe772fe0be08e4c5f3abbc6c39b92f2d0e",
+    "ci-logs/local-workplace-alias-node-parent.log": "1d3c2213065b3b8539c5ec63313b5361b6a506c53d51460c9e166296ab33394c",
+    "ci-logs/local-workplace-alias-node.log": "693aae6e97dc39343e237d3eae1ecea56afe736742dc7e2134348d8304c848ba",
+    "ci-logs/local-workplace-alias-bun.log": "7f333d24ebc7e4d11732f8a9e5f62cf0bcdddb7e11f104618e506f9ddc85e165",
+    "ci-logs/local-workplace-alias-deno.log": "c95b82f0335998046873a217ee5ee50780007b3c750385b3a5389044ba04d63b",
+    "ci-logs/local-workplace-alias-chromium-parent.log": "b3a086d538673ea25c805edb8694b5b1ca7619f7d169317343cece063a75157c",
+    "ci-logs/local-workplace-alias-chromium.log": "78e0d83e34f988881c5ff693fcb7e6f910c993f63d42e932329c140483a52b7c",
+    "ci-logs/local-workplace-alias-webkit.log": "78e0d83e34f988881c5ff693fcb7e6f910c993f63d42e932329c140483a52b7c",
+    "ci-logs/local-workplace-alias-mcp-server.log": "7fdbf7d22fd51106b38529d6fac76df9c468e3bad69b85797628413a9aee6bd9",
+    "ci-logs/local-workplace-alias-mcp-stats.json": "f3dc3e389353a597ff43afeb42eb2d0b53dad0265dd86fab20e815092a512e7f",
+    "workplace-alias-mcp-result.log": "298c503c6c5eea295badf86af761c46fa3d5721e867d38522f5092d9c7c4dd85",
+    "pinned-hh-cv-technologies.mjs": "d11b95576abdeb7106cff8014f3d8ddad87ae212b735588bf9df87fb465f8e79"
+  }
+}

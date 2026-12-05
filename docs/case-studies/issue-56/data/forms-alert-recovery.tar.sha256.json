@@ -1,0 +1,18 @@
+{
+  "archive": "forms-alert-recovery.tar.gz",
+  "files": {
+    "e2e-form-attention.mjs": "925f0d07f988b606f036bb0aa80f98ddaef7db82d9d14ffcdb4f88031325d6a2",
+    "form-attention.js": "c008a88d3a3b4c328b3388b40217a997deeecec5ce117654b5f90a0ec7451c92",
+    "forms-alert-recovery-before.log": "cdfb429f1eeb808ff3b11ad4ac596ca0c00ed04354ddae2eae5d04a7742505b7",
+    "forms-alert-recovery-build.log": "fe1347d1adb3473ed536be328d220f149854a338465897223f14e885617dadc9",
+    "forms-alert-recovery-chromium.log": "be0b966d62c64b3be90a4c14d245e7f0826e886209c93e556da842f13917e989",
+    "forms-alert-recovery-mcp-driver.js": "6255189b2fab6f7721f5c76c00ac2c1a9aff0711c63b62e152066cee73eb0b4e",
+    "forms-alert-recovery-mcp-server.log": "e29b041c6a1a1cc306082c9bb79a2155e5b21dedb64e097dab1664d8c15b7b11",
+    "forms-alert-recovery-mcp.json": "67acbb955d3dca0a0c373adf85bdcc9dc7b02e4091a83f954ff4831990fe7e96",
+    "forms-alert-recovery-node.log": "aaad766480cfc852b3299a97977fb98f5d6cd2556732822b0f44283cb5eb9dab",
+    "forms-alert-recovery-webkit.log": "4d880bd54bac9d78b5a8265091e2567f58ea6c681a873703e34f496b12acfe77",
+    "forms-mcp-attention.lino": "643e77668c04420f6c6eee198b8840c6c4e5c342e64f2b023c0e622c2a1436d0",
+    "forms-mcp-capabilities.lino": "7a20fff69061d8015da7288b7fedc1d0350794d98681c14b16e9219a2bfcfe92",
+    "screenshots.sha256": "659f569d7ac5198aa917231c40005b9861e55a77845b532fd16708f9d3c00907"
+  }
+}

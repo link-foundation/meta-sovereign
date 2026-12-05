@@ -1,0 +1,13 @@
+{
+  "archive": "ios-fresh-container.tar.gz",
+  "files": {
+    "artifacts.txt": "e32464692a648d96a404025d81a6c4fa1061309a9f84dc81f72c434030e6da20",
+    "hosted-ios-excerpt.log": "e371d117d43a4299b1d73db54a680bea3deeb807af8b0a1a37b63fdc33ac2a15",
+    "hosted-ios-fixture-blank.png": "9c342f60b09143632f09ca18583e05b8a9234493bd0e0342622ca8e439d0c895",
+    "hosted-ios-hierarchy.txt": "4f3eef6c7238f7c43da5e94bb220d661d408dd375daa48dcb6783ae95eee674b",
+    "issue56-ios-container-after.log": "38451a0835135052897539c0125f18a537e654f07d3e3d7782cd03b2ac151db4",
+    "issue56-ios-container-before.log": "ec8d2581652c1ded27b59f284cf98efb26013dee65bfa523c5a1000d72b8f0ba",
+    "issue56-ios-fixture-install-after.log": "f41ea4cdd0a63abb1499169c2fe113bcfeaeaa4e0c3e503d25298a03ffc169f3",
+    "issue56-ios-fixture-install-before.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

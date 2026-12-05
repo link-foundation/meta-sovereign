@@ -1,0 +1,30 @@
+{
+  "archive": "application-existing-alias.tar.gz",
+  "files": {
+    "experiments/issue-56/application-existing-alias-browser.mjs": "a881ec6ac83a2a5af958c5f06f546bf80d90212c8447783f2d066de9a11832fa",
+    "experiments/issue-56/application-existing-alias-parent.py": "db81e8d61ffcd041638bc8cc3000e607ead014b0b4e455bfba981b2df0f285be",
+    "experiments/issue-56/application-resume-comparison-fixture.mjs": "37a62d988d4e6bed60ff5d910ad0277a4cdc53860062fa14b7c613024781d313",
+    "experiments/issue-56/application-resume-comparison-mcp-server.mjs": "0505f3ebfac75a15b6e34a38350e5e155d808ecef80aab2d996694e0c52e4bc3",
+    "experiments/issue-56/technology-fixture.mjs": "e98054f8bdfda9ded5aca6083c3a72ef9e8e763b86b06baf6c8e186c8d712aa0",
+    "js/src/jobs/application-alias-review.js": "378b1915fcda4d3dd8b614dde07abff806782a6cceae3f39b922a5996021696e",
+    "js/tests/application-resume-comparison.test.js": "a399dcf37e50002fe3608075b0f46c8f5804190c021b9d68310330e66bebb171",
+    "ci-logs/local-application-existing-alias-before.log": "649891cd8f057ec0dd1287d837f7a8c42a4c69ee84b78d75f11d263e0ada2d45",
+    "ci-logs/local-application-existing-alias-bun.log": "68fab363defc8f2b73a08f0b3c91b13f1e8168b11e80c3da1b253fcb45b4cf32",
+    "ci-logs/local-application-existing-alias-chromium.log": "2c7fc7afe1d2a4a1b909d47016c593536ab4ea5dbe0e1e70aaabbdac6a6769be",
+    "ci-logs/local-application-existing-alias-deno.log": "cfe16e1f7c32a06b1bc54639c4672b375ba8a3768e9b1faa97e9e25fa61ddedf",
+    "ci-logs/local-application-existing-alias-docs.log": "f1b5968e50b1e95edcf196e2185dc8347a209556dc8e3b31fc013a5d84af352d",
+    "ci-logs/local-application-existing-alias-format.log": "9c3c16c2692ea62128852f7c25f57d196a7c788ae1f40837b2b5fcbc0fa06f5b",
+    "ci-logs/local-application-existing-alias-lint.log": "c95e77e4e30b84f506fb78e75167af1777ecacca527e547a1c1c7095adb2a4d9",
+    "ci-logs/local-application-existing-alias-mcp-console.log": "d26cb8c88f43e87b699294b33913f7eec2dfc5302aa2c0954f9a2185396b1e6e",
+    "ci-logs/local-application-existing-alias-mcp-server.log": "936470ec444dd9af41ff92e2fb4de545266366b5716e54b339aca15950971172",
+    "ci-logs/local-application-existing-alias-mcp-stats.json": "f3dc3e389353a597ff43afeb42eb2d0b53dad0265dd86fab20e815092a512e7f",
+    "ci-logs/local-application-existing-alias-mcp.log": "961cf6aad06024af5d40816072d1d849ada181954184d520dafc612555eb8d68",
+    "ci-logs/local-application-existing-alias-node.log": "f350c45d19aa5dffe76349fab1001f0c30b0520faa5ecee6e0b13139f11aa985",
+    "ci-logs/local-application-existing-alias-parent-chromium.log": "49ace1be89e50121df1e35115c0c5a188de41000b114df18f5921ca3adfc6571",
+    "ci-logs/local-application-existing-alias-webkit.log": "2c7fc7afe1d2a4a1b909d47016c593536ab4ea5dbe0e1e70aaabbdac6a6769be",
+    "docs/screenshots/issue-56-application-existing-alias/application-about-before.png": "c588dd1af99bee10c0bd4c28a5bf26f5cfa0614ad2c339a725a84ae9d419dc37",
+    "docs/screenshots/issue-56-application-existing-alias/application-about-review.png": "b94619d0e19cc0ef3543100071864874619b069d6c90326c0e91a5e3d7b11540",
+    "before/js/src/jobs/application-alias-review.js": "46fab359b07a31e7e60f208518b5235ebd5205c6c6482e6aabd8cd2922febc65",
+    "metadata.json": "4072b8d6f80973aca1e84efe12af070f51cb7a5c6f3cef1ea901b059d92f4ab8"
+  }
+}

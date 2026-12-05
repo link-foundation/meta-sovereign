@@ -36,7 +36,7 @@ Both release and scheduled CodeQL paths require valid SARIF and fail on every un
 
 Both CodeQL workflow families also scan every PR targeting main, including documentation-only changes, so GitHub can compare every baseline configuration. Check the aggregate CodeQL result as well as the workflow jobs. Error responses and stored error summaries retain only the first credential-redacted message line; thrown stack strings and arbitrary object stringification cannot expose stack frames.
 
-Trusted npm publishing needs Node 26.12.1 and the pinned npm 12.2.1, `id-token: write`, and a trusted publisher for `link-foundation/meta-sovereign`, workflow `release.yml`. A package administrator must bootstrap the package/publisher in npm when needed. Never replace a refused token exchange with an unchecked publish attempt.
+Trusted npm publishing needs Node 26.14.0 and the pinned npm 12.2.3, `id-token: write`, and a trusted publisher for `link-foundation/meta-sovereign`, workflow `release.yml`. A package administrator must bootstrap the package/publisher in npm when needed. Never replace a refused token exchange with an unchecked publish attempt.
 
 Enable **Settings → Security → Code security → Dependency graph** for dependency review. Capability absence is reported on PRs without requiring contributor secrets. On `main`, missing dependency graph or npm publisher configuration fails preflight with explicit setup guidance before expensive builds. Network, authentication and malformed API responses remain errors.
 
@@ -45,6 +45,8 @@ Registry probes recognize only an exact version response or an explicit npm E404
 ## Dependency policy
 
 Committed manifests and lockfiles pin release helpers. The Telegram integration uses the maintained `teleproto` client with its compatibility layer; its public provider identity remains `telegram`. KaTeX is patched. Reviewed native install scripts are explicitly approved for npm, Bun and Deno.
+
+Deno uses the shared `npm ci` tree with `nodeModulesDir: "manual"`; its installer skips local tarball dependencies. The [private picomatch security fork](../vendor/picomatch/README.md) retains strict registry audits and separately verifies patched source hashes, matching and bounded hostile-input handling.
 
 Electron-builder is pinned to `27.0.0-alpha.13` because the 26.x dependency tree still contains deprecated packages. This is a prerelease build-tool dependency and requires all native packaging targets to pass CI. Keep upstream warnings visible, avoid incompatible major overrides, and update the pin only with packaging evidence. The lockfile regression rejects deprecated registry entries.
 
@@ -68,4 +70,4 @@ All owned network fixtures use the same socket-tracking shutdown helper, includi
 
 The [issue 54 audit](../dev/log/issues/54/pulls/55/README.md) preserves the six cited runs and complete template trees. GitHub release creation and enrichment resolve local refs after versioning to the exact commit SHA; required missing releases and unknown/refused API lookups fail before mutation. Notes preserve every changeset section, fenced examples, literal escapes and related PR links, with a UTF-8 budget and immutable full-changelog link for large bodies. Explicit npm cache consumers restore only; one designated writer owns each workflow/ref/platform key. Every setup-node step disables implicit package-manager caching. The evidence archive is checksummed and verified in workflow checks.
 
-The workflow audit also scans composite actions and Dependabot. Same-repository actions use GitHub’s `$/...` syntax; routine dependency versions wait seven days, while security updates bypass this cooldown. The pinned actionlint 1.7.12 predates this syntax; its exact-reference compatibility exception is tracked in upstream issue 711 and tested against genuine failures.
+The workflow audit also scans composite actions and Dependabot. Same-repository actions use GitHub’s `$/...` syntax; routine dependency versions wait seven days, while security updates bypass this cooldown. The pinned actionlint 1.7.12 predates this syntax; its exact-reference compatibility exception is tracked in upstream issue 711 and tested against genuine failures. Runtime test jobs use the same composite action from their checked-out merged tree to avoid a second full repository archive download before tests; the workflow contract requires checkout first.

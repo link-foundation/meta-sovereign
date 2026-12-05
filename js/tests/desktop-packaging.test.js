@@ -10,6 +10,7 @@ import { createRequire } from 'node:module';
 import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
+import { parse } from 'yaml';
 
 import {
   DESKTOP_ENTRY_NAME,
@@ -25,6 +26,7 @@ import {
   validateDesktopAssets,
 } from '../scripts/validate-desktop-assets.mjs';
 import { newestVersion } from '../scripts/build-desktop.mjs';
+import { runnerSourceAsset } from '../src/transport/runner-deployment-receipt.js';
 import {
   DOWNLOAD_OPTIONS,
   assetNameFor,
@@ -65,17 +67,37 @@ const expand = (template, { arch, ext }) =>
     .replaceAll('${ext}', ext);
 
 describe('desktop package.json', () => {
-  it('ships the root version with electron-updater as the only dependency', () => {
+  it('ships the root version and production runtime dependencies with electron-updater', () => {
     const pkg = desktopPackageJson(rootPkg);
     expect(pkg.version).toBe(rootPkg.version);
     expect(pkg.main).toBe('js/electron/main.js');
     expect(pkg.type).toBe('module');
     expect(pkg.private).toBe(true);
-    expect(Object.keys(pkg.dependencies)).toEqual(['electron-updater']);
+    expect(pkg.dependencies).toEqual({
+      ...rootPkg.dependencies,
+      'browser-commander': rootPkg.optionalDependencies['browser-commander'],
+      playwright: rootPkg.optionalDependencies.playwright,
+      teleproto: rootPkg.optionalDependencies.teleproto,
+      'tesseract.js': rootPkg.optionalDependencies['tesseract.js'],
+      '@tesseract.js-data/eng':
+        rootPkg.optionalDependencies['@tesseract.js-data/eng'],
+      '@tesseract.js-data/rus':
+        rootPkg.optionalDependencies['@tesseract.js-data/rus'],
+      'electron-updater': rootPkg.peerDependencies['electron-updater'],
+      picomatch: rootPkg.devDependencies.picomatch,
+    });
     expect(pkg.dependencies['electron-updater']).toBe(
       rootPkg.peerDependencies['electron-updater']
     );
     expect(pkg.devDependencies).toBe(undefined);
+  });
+
+  it('rejects an absent provider version instead of creating an incomplete installer', () => {
+    const optionalDependencies = { ...rootPkg.optionalDependencies };
+    delete optionalDependencies.teleproto;
+    expect(() =>
+      desktopPackageJson({ ...rootPkg, optionalDependencies })
+    ).toThrow(/Desktop provider dependency has no version: teleproto/);
   });
 
   it('names the .desktop entry after the executable', () => {
@@ -87,6 +109,7 @@ describe('desktop package.json', () => {
 
   it('replaces only the updater deprecated comparator with its compatible two-argument form', () => {
     expect(desktopPackageJson(rootPkg).overrides).toEqual({
+      ...rootPkg.overrides,
       'electron-updater': {
         'lodash.isequal': 'npm:lodash.isequalwith@4.4.0',
       },
@@ -157,7 +180,10 @@ describe('electron-builder config', () => {
     );
     expect(workflow).not.toContain('USE_SYSTEM_FPM');
     expect(workflow).not.toContain('META_SOVEREIGN_FPM_DIR');
-    expect(workflow).not.toContain('gem install');
+    const desktopCommands = parse(workflow)
+      .jobs.build.steps.map(({ run }) => run)
+      .join('\n');
+    expect(desktopCommands).not.toContain('gem install');
     expect(builderConfig.toolsets).toBe(undefined);
   });
 
@@ -280,6 +306,28 @@ describe('validate-desktop-assets', () => {
       true
     );
     expect(result.unchecksummed.length).toBe(4);
+  });
+
+  it('requires both source assets and checksums when the release publishes runner source', () => {
+    const recipe = `${runnerSourceAsset}.lino`;
+    const names = [...expectedReleaseAssets(VERSION), runnerSourceAsset];
+    const input = {
+      tag: `v${VERSION}`,
+      names,
+      checksums: sums(names),
+      runnerSource: true,
+    };
+    const result = validateDesktopAssets(input);
+    expect(result.missing).toEqual([recipe]);
+    expect(result.unchecksummed).toEqual([recipe]);
+    names.push(recipe);
+    expect(validateDesktopAssets({ ...input, checksums: sums(names) })).toEqual(
+      {
+        version: VERSION,
+        missing: [],
+        unchecksummed: [],
+      }
+    );
   });
 
   it('rejects tags without a version', () => {

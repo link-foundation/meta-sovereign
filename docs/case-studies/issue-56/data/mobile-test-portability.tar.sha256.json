@@ -1,0 +1,12 @@
+{
+  "archive": "mobile-test-portability.tar.gz",
+  "files": {
+    "android-crlf-after.log": "5aa8e0e293d27ec3cf06d3a91e3f2ba487b29ce0fabd1b2c64e4528d8a3409d9",
+    "android-crlf-before.log": "53cba8764d00a3b7ddc1201499420b5bd2d1b470a8c16064974ead8a7d1b04c7",
+    "android-lf-after.log": "4caab3351088242f5e9cfc9425e42dc1b93986b9618626de75772435a4870a0b",
+    "desktop-fpm-before.log": "4217c4f71da64d5cf898b6a5bbd281e73ae50a9a602b7efc57205306916b624c",
+    "desktop-fpm-deno.log": "d84c44a2e4f53fa51ebda3b98b6d9e54e290ee61e28e129b07ea55ac81ad5b76",
+    "desktop-fpm-node.log": "f075fc3be76f885d14fc70dc47a1ebd59e1f9e185ed92e8820e3187bb14e764b",
+    "hosted-failures.log": "f3c75cc705ff9be6dd05d6c5cc91d84f525be84062b1b26943b52c754e435100"
+  }
+}

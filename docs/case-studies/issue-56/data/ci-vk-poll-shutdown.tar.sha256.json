@@ -1,0 +1,24 @@
+{
+  "archive": "ci-vk-poll-shutdown.tar.gz",
+  "files": {
+    "before/js/src/server/routes-pull.js": "357a38a814c6f197344b1a112667aea15c625b72639c44a8bb8a55444f959529",
+    "before/js/src/sources/vk-longpoll.js": "56f20626a44e75776dfc026b07c601c1e6a4f57b73d1f8b572637faaeb31b04a",
+    "ci-logs/hosted-cb0394c3-144633922869.log": "42ba4fa15c45da3d377733dc9ec571343d9a2d5e51d9a2244f77c4ff83fc69fd",
+    "ci-logs/vk-shutdown-bun.log": "64e75d33dd816c8ac23760f70d2a9389d3da426a40acbc8bed3fcfe475f2cdc7",
+    "ci-logs/vk-shutdown-deno.log": "a73f56bd2c04a2baceed78821637ce77a996d7e6c9ecbc4dc88c4cc3c7ae0bcd",
+    "ci-logs/vk-shutdown-final-regression.log": "afbba15af64297348062b2df58186400d483558b57e50c7124918ac1b378836c",
+    "ci-logs/vk-shutdown-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ci-logs/vk-shutdown-node.log": "ccce7d30fb8da887579ea96d6a5349e1c39e24295afc2b5c4cf27ae8f242eae1",
+    "ci-logs/vk-shutdown-parent-node.log": "50b8c608ac38c0427227bc477163beaedef94113648f4e903716ccdc7e99d4c6",
+    "docs/case-studies/issue-56/ci-vk-poll-shutdown.md": "dab267bb3cdb6290c838d5456f6af4ef5941d041323b9426b7e2a6cc8cc4bdc2",
+    "experiments/issue-56/archive-evidence.py": "23f160d291f56617115191c7af8faa17485051893bf84a4b77203043a5422a7f",
+    "experiments/issue-56/collect-vk-shutdown.py": "9bdbcd3b741eb90315f57f4c4034e8d04ae3aaa964130264d8d2770077cce722",
+    "experiments/issue-56/evidence_bundle.py": "8aa39f36205717af9e62c8c8c1d324061952752c34d7517b11e0513878d9dc03",
+    "js/src/server/routes-pull.js": "e3f8b48f66a2505d3365f31471edf28bb5c6ccee93254e7a2b162773cabcae8b",
+    "js/src/sources/vk-longpoll.js": "16afc3e1bc338be8f1e960def548a9843b5b386618ea71ef546357a100701427",
+    "js/tests/cv-experience-review.test.js": "d1012206c0f6549d87145a4bf829c3234efc15697303a1af6eae1abe5628879e",
+    "js/tests/vk-longpoll-shutdown.test.js": "e5672df75a7e641bc557a20680fd9c1a0d7453b7079433cca39d488533594987",
+    "js/tests/vk-sync.test.js": "6b6acb7353810d7883ef815b38b7c8439036280aef698d86ead0c1aec74c52d0",
+    "metadata.json": "8981140cea95faefee935069e29199b8ec8aaf122606d030a155a5059d0e728d"
+  }
+}

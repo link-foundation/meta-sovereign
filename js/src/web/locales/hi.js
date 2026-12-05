@@ -1,3 +1,27 @@
+import { connectionSettingsLocale } from './connection-settings.js';
+import { whatsAppCloudLocale } from './whatsapp-cloud.js';
+import { autoImportLocale } from './auto-import.js';
+import { hiSending } from './sending.js';
+import { hiCloud } from './cloud.js';
+import { hiQuestionMatching } from './hi-question-matching.js';
+import { questionFinalPeriodLocale } from './question-final-period.js';
+import { vkProviderJobsLocale } from './vk-provider-jobs.js';
+import { vkAttachmentsLocale } from './vk-attachments.js';
+import { hiGratitude } from './hi-gratitude.js';
+import { hiGreetingCatalog } from './hi-greeting-catalog.js';
+import { hiAnswerModel } from './hi-answer-model.js';
+import { hiVacancy } from './hi-vacancy.js';
+import { hiBrowserAnswer } from './hi-browser-answer.js';
+import { hiForms } from './hi-forms.js';
+import { hiSharedProfile } from './hi-shared-profile.js';
+import { hiProfileImport } from './hi-profile-import.js';
+import { hiChatRemoval } from './hi-chat-removal.js';
+import { hiFollowTelegram } from './hi-follow-telegram.js';
+import { hiFollow } from './hi-follow.js';
+import { hiTelegramGreetings } from './hi-telegram-greetings.js';
+import { hiChatUsers } from './hi-chat-users.js';
+import { hiPublication } from './hi-publication.js';
+import { hiBrowser } from './hi-browser.js';
 // Hindi locale (issue #18). Keys must mirror ./en.js exactly; the
 // parity test in js/tests/i18n.test.js fails the build if they
 // drift. Devanagari script renders correctly without bundled fonts on
@@ -12,21 +36,61 @@ import { hiChatAccount } from './hi-chat-account.js';
 import { hiFolders } from './hi-folders.js';
 import { hiTranscribe } from './hi-transcribe.js';
 import { hiGithub } from './hi-github.js';
-
 import { hiConversation } from './hi-conversation.js';
-
 import { hiFeedback } from './hi-feedback.js';
-
 import { hiStickers } from './hi-stickers.js';
 
 export const hi = {
+  ...connectionSettingsLocale('hi'),
+  ...whatsAppCloudLocale('hi'),
+  ...questionFinalPeriodLocale('hi'),
+  ...vkProviderJobsLocale('hi'),
+  ...vkAttachmentsLocale('hi'),
+  ...hiGratitude,
+  ...hiVacancy,
+  ...hiForms,
+  ...hiAnswerModel,
+  ...hiBrowserAnswer,
+  ...hiSharedProfile,
+  ...hiProfileImport,
+  ...hiChatRemoval,
+  ...hiFollow,
+  ...hiFollowTelegram,
+  ...hiFollowBacklink,
+  ...hiTelegramGreetings,
+  ...hiChatUsers,
+  ...hiPublication,
+  'backup.schedule': 'स्वचालित पुनर्प्राप्ति',
+  'backup.scheduleHint':
+    'निर्धारित और एक बार के बैकअप के लिए ये सेटिंग सहेजें। पहला स्वचालित बैकअप चुने हुए अंतराल के बाद चलेगा।',
+  'backup.hours': 'घंटों में अंतराल (0 से बंद)',
+  'backup.retention': 'हर प्रारूप की रखी जाने वाली प्रतियाँ (0 से सभी)',
+  'backup.formats': 'स्वतंत्र पुनर्प्राप्ति डंप',
+  'backup.format.text': 'टेक्स्ट Lino डंप',
+  'backup.format.binary': 'बाइनरी Lino डंप',
+  'backup.format.archive': 'पुनर्प्राप्ति संग्रह',
+  'backup.save': 'पुनर्प्राप्ति सेटिंग सहेजें',
+  'backup.saved': 'पुनर्प्राप्ति सेटिंग सहेजी गईं।',
+  'backup.created': 'बैकअप सत्यापित; {count} स्वतंत्र पुनर्प्राप्ति डंप सत्यापित।',
+  'backup.restored': '{count} रिकॉर्ड पुनर्स्थापित।',
+  'backup.working': 'काम जारी है…',
+  'backup.failed':
+    'कार्य के परिणाम की पुष्टि नहीं हो सकी। दोबारा प्रयास से पहले फ़ाइल सूची जाँचें।',
+  'backup.refused': 'कार्य विफल: {reason}',
+  'backup.empty': 'अभी कोई पुनर्प्राप्ति फ़ाइल नहीं है।',
+  'backup.rawHint':
+    'स्वतंत्र डंप गुप्त रिकॉर्ड शामिल नहीं करते, भले ही संग्रह एन्क्रिप्टेड हो। उनमें आपका अन्य डेटा रहता है। फ़ाइलों को निजी रखें।',
+  'backup.unavailable':
+    'फ़ाइल बैकअप के लिए संग्रह भंडारण वाले जुड़े सर्वर की आवश्यकता है। पुनर्प्राप्ति सेट करने के लिए समर्थित सर्वर जोड़ें।',
+  'backup.restoreAsk':
+    '{file} पुनर्स्थापित करें? रिकॉर्ड इस सर्वर में मिलेंगे और समान ID वाले रिकॉर्ड बदलेंगे। किसी बदलाव से पहले पूरी फ़ाइल की जाँच होगी।',
+  ...hiBrowser,
   ...hiStickers,
   ...hiFeedback,
   ...hiConversation,
 
   'nav.calls': 'कॉल',
-  'panels.hint':
-    'चौड़ाई बदलने के लिए खींचें। रीसेट के लिए डबल क्लिक या Enter दबाएँ।',
+  'panels.hint': 'चौड़ाई बदलने के लिए खींचें। रीसेट के लिए डबल क्लिक या Enter दबाएँ।',
   'panels.navigation': 'नेविगेशन की चौड़ाई बदलें',
   'panels.chats': 'चैट सूची की चौड़ाई बदलें',
   'panels.details': 'विवरण की चौड़ाई बदलें',
@@ -38,27 +102,7 @@ export const hi = {
   ...hiTranscribe,
   ...hiGithub,
   appName: 'meta-sovereign',
-  'cloud.signOut': 'साइन आउट करें',
-  'cloud.connectionsIntro':
-    'खाता कनेक्ट करने या संग्रह अपलोड करने के लिए कोई सेवा चुनें।',
-  'cloud.contactsImportHint':
-    'संपर्कों की समीक्षा और आयात के लिए vCard फ़ाइल अपलोड करें।',
-  'cloud.contactsReading': 'vCard फ़ाइल पढ़ी जा रही है…',
-  'cloud.unreachable':
-    'कार्यस्थान सर्वर उपलब्ध नहीं है। अपना कनेक्शन जाँचें और फिर कोशिश करें।',
-  'cloud.browserProvider':
-    'आप यहाँ निर्यातित संग्रह अपलोड कर सकते हैं। लाइव ब्राउज़र साइन-इन के लिए आपके डिवाइस पर ऐप चाहिए।',
-  'cloud.whatsapp':
-    'WhatsApp Business API कनेक्ट करें या चैट संग्रह आयात करें। निजी WhatsApp Web साइन-इन आपके डिवाइस पर चलता है।',
-  'cloud.cv':
-    'सहेजे गए सीवी स्नैपशॉट की तुलना करें। लाइव सीवी पढ़ना और अपडेट करना आपके डिवाइस पर चलता है।',
-  'cloud.marketplaces':
-    'सहेजी गई मार्केटप्लेस प्रोफ़ाइल देखें। साइन इन किए गए ब्राउज़र से प्रोफ़ाइल आपके डिवाइस पर ली जाती है।',
-  'cloud.tourPick':
-    'API से कनेक्ट करने या संग्रह आयात करने के लिए कोई सेवा चुनें।',
-  'cloud.tourSetupTitle': 'कनेक्ट करें या संग्रह आयात करें',
-  'cloud.tourSetup':
-    'अपनी सेवा के निर्देशों का पालन करें। जहाँ यह सुविधा उपलब्ध है, क्रेडेंशियल दर्ज करें या संग्रह अपलोड करें।',
+  ...hiCloud,
   skipLink: 'मुख्य सामग्री पर जाएँ',
   'header.theme': 'थीम',
   'header.themeAria': 'डार्क मोड टॉगल करें',
@@ -66,22 +110,16 @@ export const hi = {
   'header.tutorialAria': 'ट्यूटोरियल खोलें',
   'header.language': 'भाषा',
   'header.languageAria': 'इंटरफ़ेस की भाषा चुनें',
-  'header.systemDefault': 'सिस्टम डिफ़ॉल्ट',
+  'header.systemDefault': 'ऐप या सिस्टम डिफ़ॉल्ट',
   'header.online': 'ऑनलाइन',
   'header.offline': 'ऑफ़लाइन',
   'header.reconnecting': 'फिर से कनेक्ट हो रहा है',
-  'settings.connection.title': 'कनेक्शन बहाली',
-  'settings.connection.browserOnly':
-    'सर्वर या Telegram से जुड़ने के बाद केवल ब्राउज़र मोड का विकल्प दें',
-  'settings.connection.hint':
-    'डिफ़ॉल्ट रूप से बंद। कनेक्शन टूटने पर वर्तमान पेज बना रहता है, लोडिंग फिर होती है और कतार के संदेश अपने आप भेजे जाते हैं।',
   'header.telegramOffline':
     'Telegram कुछ समय से उपलब्ध नहीं है; कोशिश जारी है। Telegram कनेक्शन खोलें',
-  'header.telegramSignIn':
-    'Telegram ने यह सत्र समाप्त कर दिया; फिर से साइन इन करें',
+  'header.telegramSignIn': 'Telegram ने यह सत्र समाप्त कर दिया; फिर से साइन इन करें',
   'webMode.title': 'केवल ब्राउज़र मोड',
   'webMode.body':
-    'ऐप लोकल सर्वर से जुड़ा नहीं है, इसलिए यह इस ब्राउज़र में सहेजे गए डेटा के साथ काम करता है। मेल और मैसेंजर से इम्पोर्ट, शेड्यूल किए गए ऑटोमेशन, डिवाइसों के बीच सिंक, CV सिंक और ग्रीटिंग्स लोकल सर्वर चलने पर चालू होते हैं। Node.js 26.12.1 या नए के साथ इसे शुरू करें:',
+    'ऐप लोकल सर्वर से जुड़ा नहीं है, इसलिए यह इस ब्राउज़र में सहेजे गए डेटा के साथ काम करता है। मेल और मैसेंजर से इम्पोर्ट, शेड्यूल किए गए ऑटोमेशन, डिवाइसों के बीच सिंक, CV सिंक और ग्रीटिंग्स लोकल सर्वर चलने पर चालू होते हैं। Node.js 26.13.1 या नए के साथ इसे शुरू करें:',
   'webMode.retrying': 'लोकल सर्वर अपने आप खोजा जा रहा है।',
   'webMode.retry': 'फिर से जाँचें',
   'webMode.checking': 'लोकल सर्वर खोजा जा रहा है…',
@@ -170,8 +208,7 @@ export const hi = {
     'सर्वर पर ब्राउज़र सुविधा उपलब्ध नहीं है। वहाँ browser-commander और Playwright इंस्टॉल करके फिर कोशिश करें।',
   'marketplace.serverRequired':
     'साइन इन और प्रोफ़ाइल सहेजने के लिए अपडेट किए गए लोकल सर्वर से जुड़ें।',
-  'marketplace.failed':
-    'कार्य पूरा नहीं हो सका। सत्र की विंडो जाँचकर फिर कोशिश करें।',
+  'marketplace.failed': 'कार्य पूरा नहीं हो सका। सत्र की विंडो जाँचकर फिर कोशिश करें।',
   'operator.loading': 'अपठित बातचीत लोड हो रही हैं…',
   'operator.checking': 'Telegram से अपठित स्थिति जाँची जा रही है…',
   'operator.title': 'ऑपरेटर',
@@ -207,8 +244,7 @@ export const hi = {
     '{created} नए, {updated} अपडेट, {skipped} अपरिवर्तित या छोड़े गए।',
   'contacts.import.apply': '{count} संपर्क आयात करें',
   'contacts.import.cancel': 'रद्द करें',
-  'contacts.import.reading':
-    'संपर्क पढ़े जा रहे हैं… macOS अनुमति माँग सकता है।',
+  'contacts.import.reading': 'संपर्क पढ़े जा रहे हैं… macOS अनुमति माँग सकता है।',
   'contacts.import.importing': 'संपर्क सहेजे जा रहे हैं…',
   'contacts.import.done': '{count} संपर्क आयात किए गए।',
   'contacts.refresh': 'संपर्क रीफ़्रेश करें',
@@ -239,12 +275,20 @@ export const hi = {
   'audience.queryPlaceholder': 'जैसे network:telegram AND chat:general',
   'audience.contactsCount': '{count} संपर्क',
   'broadcast.title': 'प्रसारण',
+  'broadcast.sending': 'भेजा जा रहा है…',
+  'broadcast.sent': 'भेज दिया गया।',
+  'broadcast.partial': 'कुछ गंतव्यों पर भेजा गया। बाकी परिणाम देखें।',
+  'broadcast.failed': 'इस प्रयास में नहीं भेजा गया।',
+  'broadcast.unknown': 'डिलीवरी अनिश्चित है। फिर प्रयास करने से पहले गंतव्य जांचें।',
+  'broadcast.queued': 'कतार में; डिलीवरी की पुष्टि नहीं हुई है।',
+  'broadcast.cancelled': 'रद्द किया गया।',
+  'broadcast.unavailable': 'भेजने के लिए समर्थित सर्वर जोड़ें। कतार में कुछ नहीं जोड़ा गया।',
+  'broadcast.counts':
+    '{sent} भेजे · {failed} नहीं भेजे · {unknown} अनिश्चित · {queued} कतार में',
   'broadcast.placeholder': 'चुने गए सभी नेटवर्क के लिए संदेश',
   'outreach.title': 'पहुँच',
-  'outreach.hint':
-    'सामूहिक-व्यक्तिगत पहुँच। पूर्वावलोकन हमेशा; क़तार वास्तव में भेजती है।',
-  'outreach.queryPlaceholder':
-    'श्रोता क्वेरी, जैसे network:telegram AND chat:vip',
+  'outreach.hint': 'सामूहिक-व्यक्तिगत पहुँच। पूर्वावलोकन हमेशा; क़तार वास्तव में भेजती है।',
+  'outreach.queryPlaceholder': 'श्रोता क्वेरी, जैसे network:telegram AND chat:vip',
   'outreach.bodyPlaceholder':
     'मुख्य पाठ। हर प्राप्तकर्ता के लिए वैयक्तिक करने हेतु {name}, {networks}, {chats} का उपयोग करें।',
   'profile.title': 'प्रोफ़ाइल',
@@ -310,14 +354,12 @@ export const hi = {
   'guide.openConnections': '{target} खोलें',
   'guide.openConnectionsTarget': 'कनेक्शन → {label}',
   'guide.openConnectionsRoot': 'कनेक्शन',
-  'guide.probeDisabled':
-    '{label} जाँच सक्षम करने के लिए कनेक्शन में क्रेडेंशियल दर्ज करें।',
+  'guide.probeDisabled': '{label} जाँच सक्षम करने के लिए कनेक्शन में क्रेडेंशियल दर्ज करें।',
   'guide.useThisServer': 'इस सर्वर का उपयोग करें',
   'guide.fallbackTitle': 'यहाँ अभी कुछ नहीं है।',
   'guide.filesLabel': 'फ़ाइलें: {hint}',
   'guide.envVarLabel': 'पर्यावरण चर: {name}',
-  'guide.localServer.title':
-    'इस प्रदाता को अनलॉक करने के लिए लोकल सर्वर शुरू करें',
+  'guide.localServer.title': 'इस प्रदाता को अनलॉक करने के लिए लोकल सर्वर शुरू करें',
   'guide.localServer.body':
     'समान-मूल लोकल सर्वर प्रदाता अनुरोध को प्रॉक्सी करता है और ब्राउज़र के CORS नियम को बायपास करता है। अपना उपलब्ध रनटाइम चुनें।',
   'guide.localServer.rust': 'Rust (अनुशंसित)',
@@ -332,8 +374,11 @@ export const hi = {
   'guide.localServer.docker': 'Docker',
   'guide.localServer.dockerHint':
     'कंटेनर में वही JS सर्वर शुरू करता है। docker/web.Dockerfile देखें।',
-  'guide.localServer.overrideHint':
-    'सर्वर चलने के बाद, उसका URL नीचे चिपकाएँ और "इस सर्वर का उपयोग करें" क्लिक करें — SPA उसे संग्रहीत करेगा और पुनः लोड होगा।',
+  'guide.localServer.address': 'सर्वर का पता',
+  'guide.localServer.invalidAddress':
+    'सर्वर का HTTP या HTTPS पता डालें। उसमें लॉगिन जानकारी, पाथ या क्वेरी न जोड़ें।',
+  'guide.localServer.storageFailure':
+    'ब्राउज़र सर्वर का पता सहेज नहीं सका। साइट की स्टोरेज उपलब्ध है या नहीं, यह जाँचकर फिर कोशिश करें।',
   'guide.chat.title': 'आपका एकीकृत इनबॉक्स खाली है।',
   'guide.chat.body':
     'meta-sovereign हर जुड़ी सेवा की हर चैट को एक जगह रखता है। कनेक्शन खोलकर प्रदाता जोड़ें या निर्यात संग्रह आयात करें, फिर यहाँ लौटें।',
@@ -398,16 +443,11 @@ export const hi = {
   'connections.openDetail': 'सेट अप',
   'connections.controlsTitle': 'कनेक्शन नियंत्रण',
   'autoImport.title': 'ब्राउज़र से आयात करें',
-  'autoImport.intro':
-    '{service} को एक अलग ब्राउज़र विंडो में खोलता है। साइन इन करें, वहाँ डेटा एक्सपोर्ट शुरू करें, और डाउनलोड की गई हर फ़ाइल अपने आप आयात हो जाएगी। अगली बार के लिए आप साइन इन रहेंगे।',
-  'autoImport.introCapture':
-    '{service} को एक अलग ब्राउज़र विंडो में खोलता है। साइन इन करें, कोई चैट खोलें और "यह चैट सहेजें" दबाएँ। डाउनलोड की गई एक्सपोर्ट फ़ाइलें भी अपने आप आयात होती हैं।',
+  ...autoImportLocale.hi,
   'autoImport.start': 'ब्राउज़र खोलें',
   'autoImport.capture': 'यह चैट सहेजें',
   'autoImport.finish': 'समाप्त',
   'autoImport.state.launching': 'ब्राउज़र खुल रहा है…',
-  'autoImport.state.waiting':
-    'ब्राउज़र खुला है। आपके एक्सपोर्ट की प्रतीक्षा है…',
   'autoImport.state.importing': 'आयात हो रहा है…',
   'autoImport.state.done': 'समाप्त।',
   'autoImport.state.stopped': 'लंबे विराम के बाद रोका गया।',
@@ -421,8 +461,7 @@ export const hi = {
   'outreach.confirmSend': 'इन लोगों को अभी {count} संदेश भेजें?',
   'greetings.confirmSend': 'अभी {count} अभिवादन भेजें?',
   'cv.confirmApply': 'जॉब प्लेटफ़ॉर्म पर आपके CV में अभी {count} बदलाव लिखें?',
-  'profile.savedLocally':
-    'इस डिवाइस पर सहेजा गया। दूसरी सेवाओं पर कुछ नहीं बदला।',
+  'profile.savedLocally': 'इस डिवाइस पर सहेजा गया। दूसरी सेवाओं पर कुछ नहीं बदला।',
   'profile.publishTitle': 'दूसरी सेवाओं पर अपडेट करें',
   'profile.publishHint':
     'सहेजने से आपकी प्रोफ़ाइल और CV यहीं रहते हैं। उन्हें दूसरी सेवाओं पर बदलने के लिए नेटवर्क चुनें और बदलावों की पुष्टि करें।',
@@ -432,27 +471,14 @@ export const hi = {
     '{networks} पर अपनी प्रोफ़ाइल अपडेट करें? वहाँ लोग बदलाव देखेंगे।',
   'profile.confirmPublish.resume':
     '{networks} पर अपना CV अपडेट करें? वहाँ नियोक्ता बदलाव देखेंगे।',
-  'settings.sending.title': 'संदेश भेजना',
-  'settings.sending.continueLast':
-    'सार्वजनिक चैट में मेरे पिछले संदेश में जोड़ें',
-  'settings.sending.continueHint':
-    'सार्वजनिक Telegram समूहों और चैनलों में अगली बात अपने पिछले टेक्स्ट संदेश में जोड़ें, जब तक वह चैट का सबसे नया संदेश हो।',
-  'settings.privacy.title': 'गोपनीयता',
-  'settings.shareTyping': 'दूसरों को दिखाएँ कि मैं टाइप कर रहा हूँ',
-  'settings.shareTypingHint':
-    'डिफ़ॉल्ट रूप से बंद। चालू होने पर VK और Telegram उस व्यक्ति को "टाइप कर रहे हैं…" दिखाते हैं जिसे आप लिख रहे हैं।',
-  'settings.readReceipts': 'चैट पढ़ने पर उसे पढ़ा हुआ चिह्नित करें',
-  'settings.readReceiptsHint':
-    'डिफ़ॉल्ट रूप से चालू, जैसे Telegram के अपने ऐप में। बंद होने पर यहाँ चैट पढ़ने से Telegram पर वह पढ़ी हुई नहीं मानी जाती: भेजने वाले को ✓✓ नहीं दिखता और अपठित गिनती बनी रहती है।',
+  ...hiSending,
   'settings.notify.title': 'सूचनाएँ',
   'settings.notify.on': 'नए संदेश सूचनाओं के रूप में दिखाएँ',
   'settings.notify.preview': 'भेजने वाला और पाठ दिखाएँ',
   'settings.notify.count': 'पेज के शीर्षक में अपठित संख्या',
   'settings.notify.granted': 'यह ब्राउज़र इस पेज की सूचनाएँ दिखाता है।',
-  'settings.notify.default':
-    'जब आप सूचनाएँ चालू करेंगे, ब्राउज़र अनुमति माँगेगा।',
-  'settings.notify.denied':
-    'ब्राउज़र की सेटिंग में इस पेज की सूचनाएँ अवरुद्ध हैं।',
+  'settings.notify.default': 'जब आप सूचनाएँ चालू करेंगे, ब्राउज़र अनुमति माँगेगा।',
+  'settings.notify.denied': 'ब्राउज़र की सेटिंग में इस पेज की सूचनाएँ अवरुद्ध हैं।',
   'settings.notify.unsupported': 'यह ब्राउज़र सूचनाएँ नहीं दिखा सकता।',
   // Telegram notification settings (R-Y157).
   'settings.notifyTg.title': 'Telegram सूचनाएँ',
@@ -522,6 +548,8 @@ export const hi = {
   'telegramSessions.less': 'कम दिखाएँ',
   'telegramSessions.signIn': 'साइन इन करें',
   'telegramSessions.connected': 'कनेक्ट हो गया',
+  'telegramSessions.unconfirmed':
+    'सेशन आयात की पुष्टि नहीं हुई। आपका पिछला कनेक्शन सुरक्षित है; Telegram जाँचकर फिर प्रयास करें।',
 
   // MTProto (GramJS) के ज़रिये अपने Telegram यूज़र खाते में साइन इन, konard/telegram-bot की तरह।
   'telegramLogin.title': 'अपने Telegram खाते से लॉग इन करें',
@@ -537,10 +565,8 @@ export const hi = {
   'telegramLogin.working': 'काम जारी…',
   'telegramLogin.connected': 'साइन इन हो गया',
   'telegramLogin.you': 'आपका खाता',
-  'telegramLogin.codeSent':
-    'Telegram ने आपके ऐप में एक कोड भेजा है। उसे नीचे दर्ज करें।',
-  'telegramLogin.twoFactor':
-    'आपके खाते में 2FA पासवर्ड है। पूरा करने के लिए उसे दर्ज करें।',
+  'telegramLogin.codeSent': 'Telegram ने आपके ऐप में एक कोड भेजा है। उसे नीचे दर्ज करें।',
+  'telegramLogin.twoFactor': 'आपके खाते में 2FA पासवर्ड है। पूरा करने के लिए उसे दर्ज करें।',
   // Sign in by QR code (R-Y203)
   'telegramLogin.byQr': 'QR कोड से लॉग इन करें',
   'telegramLogin.byPhone': 'फ़ोन नंबर से लॉग इन करें',
@@ -548,10 +574,8 @@ export const hi = {
   'telegramLogin.qrAlt': 'Telegram में लॉग इन करने का QR कोड',
   'telegramLogin.qrTitle': 'QR कोड से Telegram में लॉग इन करें',
   'telegramLogin.qrStep1': 'अपने फ़ोन पर Telegram खोलें',
-  'telegramLogin.qrStep2':
-    'सेटिंग > डिवाइस > डेस्कटॉप डिवाइस लिंक करें पर जाएँ',
-  'telegramLogin.qrStep3':
-    'लॉगिन की पुष्टि के लिए अपने फ़ोन को इस स्क्रीन की ओर करें',
+  'telegramLogin.qrStep2': 'सेटिंग > डिवाइस > डेस्कटॉप डिवाइस लिंक करें पर जाएँ',
+  'telegramLogin.qrStep3': 'लॉगिन की पुष्टि के लिए अपने फ़ोन को इस स्क्रीन की ओर करें',
   'telegramLogin.qrWaiting': 'आपके कोड स्कैन करने की प्रतीक्षा है…',
   // BEGIN setup-steps (issue #25 R-N8) — auto-generated
   'connections.email.setup.step1.title': 'Email क्रेडेंशियल तैयार करें',
@@ -757,7 +781,7 @@ export const hi = {
   'connections.whatsapp.label': 'WhatsApp',
   'connections.whatsapp.archive.title': 'WhatsApp चैट निर्यात आयात करें',
   'connections.whatsapp.archive.hint':
-    'WhatsApp ऐप में, चैट खोलें -> ... -> अधिक -> चैट निर्यात (मीडिया के साथ या बिना)। परिणामी "WhatsApp Chat with NAME.txt" या .zip को आयात बॉक्स में डालें।',
+    'WhatsApp में चैट खोलें और अधिक → चैट निर्यात चुनें। .txt या .zip फ़ाइल, या सहेजी गई WhatsApp Business Cloud वेबहुक JSON फ़ाइल आयात करें।',
   'whatsapp.web.terms':
     'WhatsApp की शर्तें WhatsApp Web या अनौपचारिक क्लाइंट के स्वचालित या बड़े पैमाने पर उपयोग की अनुमति नहीं देतीं। यहाँ इसका उपयोग केवल आपकी अपनी चैट खोलने और आपके खुद पुष्टि किए संदेश भेजने के लिए होता है; अभिवादन और ऑटोमेशन कभी निजी WhatsApp पर नहीं भेजते।',
   'whatsapp.web.title': 'WhatsApp Web (निजी खाता)',
@@ -766,14 +790,13 @@ export const hi = {
   'whatsapp.web.opening': 'विंडो खुल रही है…',
   'whatsapp.web.waiting':
     'WhatsApp Web की विंडो खुली है। फ़ोन पर: WhatsApp > लिंक्ड डिवाइस > डिवाइस लिंक करें, और QR कोड खुद स्कैन करें।',
-  'whatsapp.web.signedIn':
-    'WhatsApp Web में साइन इन हो गया ({when} को पुष्टि हुई)।',
+  'whatsapp.web.signedIn': 'WhatsApp Web में साइन इन हो गया ({when} को पुष्टि हुई)।',
   'whatsapp.web.closed':
     'साइन इन नहीं है। विंडो यहीं, आपके सामने खुलेगी और कोड केवल आप स्कैन करते हैं।',
   'whatsapp.web.failed': 'WhatsApp Web नहीं खुल सका: {error}',
   'whatsapp.web.zipFailed': 'zip पढ़ा नहीं जा सका: {error}',
   'whatsapp.web.zipImported': '{label}: {count} संदेश आयात हुए।',
-  'connections.whatsapp.archive.fileHint': 'WhatsApp Chat with *.txt',
+  'connections.whatsapp.archive.fileHint': '.txt, .json',
   'connections.whatsapp.api.title': 'WhatsApp Cloud API जोड़ें',
   'connections.whatsapp.api.hint':
     'Meta for Developers ऐप बनाएँ, WhatsApp उत्पाद जोड़ें, अस्थायी या सिस्टम-यूज़र एक्सेस टोकन कॉपी करें और फ़ोन नंबर ID (WHATSAPP_PHONE_NUMBER_ID) नोट करें।',
@@ -810,8 +833,7 @@ export const hi = {
   'connections.linkedin.errorHints.401':
     'OAuth2 एक्सेस टोकन अस्वीकृत। auth code प्रवाह दोबारा चलाएँ।',
   'connections.habr-career.label': 'career.habr.com',
-  'connections.habr-career.archive.title':
-    'career.habr.com आवेदन JSON आयात करें',
+  'connections.habr-career.archive.title': 'career.habr.com आवेदन JSON आयात करें',
   'connections.habr-career.archive.hint':
     'career.habr.com पर अपना खाता खोलें, "Отклики на вакансии" पर जाएँ और JSON में निर्यात क्रिया का उपयोग करें। फ़ाइल सहेजें और SPA में लोड करें।',
   'connections.habr-career.archive.fileHint': 'applications.json',
@@ -822,13 +844,13 @@ export const hi = {
   'connections.habr-career.errorHints.401':
     'career.habr.com ने टोकन अस्वीकृत किया। Settings -> Tokens से फिर से जारी करें।',
   'connections.hh.label': 'hh.ru',
-  'connections.hh.archive.title': 'hh.ru वार्तालाप संग्रह आयात करें',
+  'connections.hh.archive.title': 'hh.ru चैट का इतिहास आयात करें',
   'connections.hh.archive.hint':
-    'https://hh.ru/applicant/negotiations खोलें, JSON निर्यात का उपयोग करें, फ़ाइल सहेजें और यहाँ लोड करें।',
-  'connections.hh.archive.fileHint': 'negotiations.json',
+    'वार्तालाप के संदेशों वाली JSON फ़ाइल आयात करें। सहेजे गए बदलावों वाली chat-history.json फ़ाइल आयात करने के लिए सर्वर से जुड़ें। लाइव इतिहास के लिए API टोकन भरें और अभी लाएँ चुनें।',
+  'connections.hh.archive.fileHint': 'chat-history.json / negotiations.json',
   'connections.hh.api.title': 'hh.ru API जोड़ें',
   'connections.hh.api.hint':
-    'https://dev.hh.ru/ पर ऐप पंजीकृत करें, OAuth2 client-credentials/authorisation-code प्रवाह चलाएँ और एक्सेस टोकन को "secret:hh:token" के रूप में चिपकाएँ।',
+    'https://dev.hh.ru/ पर ऐप पंजीकृत करें, OAuth से अपने HH खाते को अधिकृत करें और नीचे उपयोगकर्ता एक्सेस टोकन भरें। चैट पहुँच ऐप और खाते की अनुमतियों पर निर्भर है।',
   'connections.hh.fields.token.label': 'एक्सेस टोकन',
   'connections.hh.errorHints.401':
     'hh.ru ने टोकन अस्वीकृत किया। https://dev.hh.ru/ पर अपने ऐप के माध्यम से रिफ़्रेश करें।',
@@ -867,8 +889,7 @@ export const hi = {
   'connections.upwork.errorHints.429':
     'Upwork ने रेट-लिमिट लगाया। बैक ऑफ़ करें; API ToS के अनुसार एडाप्टर 24 घंटे तक परिणाम कैश रखता है।',
   'connections.peopleperhour.label': 'PeoplePerHour',
-  'connections.peopleperhour.archive.title':
-    'PeoplePerHour डेटा निर्यात आयात करें',
+  'connections.peopleperhour.archive.title': 'PeoplePerHour डेटा निर्यात आयात करें',
   'connections.peopleperhour.archive.hint':
     'PeoplePerHour खाता-स्तरीय निर्यात GDPR डेटा-विषय एक्सेस अनुरोध बंडल (Settings → Privacy → Request my data) और Earnings CSV (Reports → Earnings → Export) के माध्यम से देता है। परिणामी JSON या CSV को यहाँ डालें और स्रोत "peopleperhour" चुनें।',
   'connections.peopleperhour.archive.fileHint':
@@ -897,13 +918,11 @@ export const hi = {
   'connections.superjob.errorHints.401':
     'SuperJob ने App ID अस्वीकृत किया। आवेदक कैबिनेट में फिर से जाँचें।',
   'connections.naukri.label': 'naukri.com',
-  'connections.naukri.archive.title':
-    'Naukri रिक्रूटर इनबॉक्स निर्यात आयात करें',
+  'connections.naukri.archive.title': 'Naukri रिक्रूटर इनबॉक्स निर्यात आयात करें',
   'connections.naukri.archive.hint':
     'naukri.com -> "Recruiter messages" खोलें, ब्राउज़र निर्यात का उपयोग करें (या नेटवर्क टैब से लौटा JSON सहेजें) और फ़ाइल यहाँ लोड करें।',
   'connections.naukri.archive.fileHint': 'inbox.json',
-  'connections.naukri.session.title':
-    'स्थानीय ब्राउज़र सत्र में एक बार साइन इन करें',
+  'connections.naukri.session.title': 'स्थानीय ब्राउज़र सत्र में एक बार साइन इन करें',
   'connections.naukri.session.hint':
     'स्थानीय सर्वर शुरू करें, CV स्क्रीन खोलें और एक रीड चलाएँ। ब्राउज़र naukri.com खोलता है; वहाँ एक बार साइन इन करें और प्रोफ़ाइल निर्देशिका आगे के रन के लिए सत्र रखती है।',
   'connections.vietnamworks.label': 'vietnamworks.com',
@@ -921,8 +940,7 @@ export const hi = {
   'connections.topcv.archive.hint':
     'topcv.vn -> "Tin nhắn" खोलें, पृष्ठ द्वारा लोड किया गया JSON सहेजें और उसे यहाँ आयात करें।',
   'connections.topcv.archive.fileHint': 'messages.json',
-  'connections.topcv.session.title':
-    'स्थानीय ब्राउज़र सत्र में एक बार साइन इन करें',
+  'connections.topcv.session.title': 'स्थानीय ब्राउज़र सत्र में एक बार साइन इन करें',
   'connections.topcv.session.hint':
     'स्थानीय सर्वर शुरू करें, CV स्क्रीन खोलें और एक रीड चलाएँ। ब्राउज़र topcv.vn खोलता है; वहाँ एक बार साइन इन करें और प्रोफ़ाइल निर्देशिका आगे के रन के लिए सत्र रखती है।',
   'tutorial.button': 'ट्यूटोरियल',
@@ -984,8 +1002,7 @@ export const hi = {
   'cv.field': 'फ़ील्ड',
   'cv.values': 'मान',
   'cv.missing': 'यहाँ अनुपस्थित',
-  'cv.noConflicts':
-    'कोई टकराव नहीं: पढ़ी गई फ़ील्ड पर सभी प्लेटफ़ॉर्म सहमत हैं।',
+  'cv.noConflicts': 'कोई टकराव नहीं: पढ़ी गई फ़ील्ड पर सभी प्लेटफ़ॉर्म सहमत हैं।',
   'cv.syncTitle': 'सिंक योजना',
   'cv.dryRun': 'ड्राई रन — किसी भी प्लेटफ़ॉर्म पर कुछ नहीं लिखा गया।',
   'cv.applied': 'लागू — सूचीबद्ध प्लेटफ़ॉर्म अपडेट कर दिए गए।',
@@ -1018,8 +1035,7 @@ export const hi = {
     'संपादित करने, पूर्वावलोकन करने या चलाने के लिए कोई ऑटोमेशन चुनें, या नया बनाएँ।',
   'automations.preset': 'पहले से तैयार',
   'automations.off': 'बंद',
-  'automations.presets.reengage-dormant.name':
-    '90 दिनों से चुप संपर्कों को नमस्ते कहें',
+  'automations.presets.reengage-dormant.name': '90 दिनों से चुप संपर्कों को नमस्ते कहें',
   'automations.presets.reengage-dormant.description':
     'जिन निजी चैट में 90 दिनों से कोई संदेश नहीं है, उन्हें नमस्ते भेजा जाता है और पूछा जाता है कि क्या उन्हें या उनके दोस्तों को ऑटोमेशन में मदद चाहिए।',
   'automations.presets.job-search.name': 'खुली नौकरियों के बारे में पूछें',
@@ -1134,6 +1150,7 @@ export const hi = {
   'settings.folderTabs.start': 'शुरुआत में',
   'settings.folderTabs.hint':
     'चुने हुए किनारे से “सभी” पहले और “अपठित” दूसरे स्थान पर हैं। अन्य फ़ोल्डरों का क्रम बना रहता है; Telegram नहीं बदलता।',
+  'settings.appearance.reset': 'ऐप के डिफ़ॉल्ट उपयोग करें',
   'settings.appearance.title': 'रूप-रंग',
   'settings.appearance.intro':
     'थीम और स्किन हर स्क्रीन पर लागू होती हैं और इसी ब्राउज़र में सहेजी जाती हैं। हेडर का थीम बटन हल्की और गहरी थीम के बीच बदलता है।',
@@ -1160,10 +1177,7 @@ export const hi = {
   'greetings.telegramDefault':
     'खाली चैट में Telegram जो स्टिकर सुझाता है, वे उसके यूज़र API ({method} "{emoticon}") से आते हैं, जिसे बॉट कॉल नहीं कर सकता। इसके बजाय नीचे दिए सेट से स्टिकर सूचीबद्ध करें, या अपने सेट जोड़ें।',
   'greetings.sets': 'सूचीबद्ध करने के लिए Telegram स्टिकर सेट',
-  'greetings.language': 'अभिवादन की भाषा',
-  'greetings.prefer': 'भेजें',
-  'greetings.prefer.sticker': 'जहाँ संभव हो स्टिकर',
-  'greetings.prefer.text': 'टेक्स्ट अभिवादन',
+  ...hiGreetingCatalog,
   'greetings.listLive': 'स्टिकर लाइव सूचीबद्ध करें',
   'greetings.save': 'चयन सहेजें',
   'greetings.saved': 'चयन सहेजा गया।',
@@ -1218,17 +1232,226 @@ export const hi = {
     'पता नहीं कि यह भेजा गया या नहीं — दोबारा कोशिश से पहले चैट देखें',
   'error.code.unsupported': 'यहाँ समर्थित नहीं है',
   'error.code.unsupported-chat': 'इस चैट में समर्थित नहीं है',
-  'error.code.captcha':
-    'नेटवर्क कैप्चा माँग रहा है — पहले आधिकारिक ऐप में उसे पूरा करें',
+  'error.code.captcha': 'नेटवर्क कैप्चा माँग रहा है — पहले आधिकारिक ऐप में उसे पूरा करें',
   'error.code.LOW_DISK': 'डिस्क लगभग भरी है — कुछ सहेजा नहीं गया',
-  'error.code.STORE_WRITE_FAILED':
-    'स्टोर डिस्क पर नहीं लिख सका — कुछ सहेजा नहीं गया',
+  'error.code.STORE_WRITE_FAILED': 'स्टोर डिस्क पर नहीं लिख सका — कुछ सहेजा नहीं गया',
   'error.code.STORE_FULL': 'डिस्क भरी है — कुछ सहेजा नहीं गया',
   'error.code.STORE_LOCKED': 'स्टोर किसी दूसरी चल रही प्रति ने लॉक कर रखा है',
   'error.code.outbox-unavailable':
     'भेजने का लॉग उपलब्ध नहीं है, इसलिए कुछ नहीं भेजा गया',
-  'error.code.send-in-doubt':
-    'पिछला संदेश शायद जा चुका है — उसे दोहराया नहीं गया',
+  'error.code.send-in-doubt': 'पिछला संदेश शायद जा चुका है — उसे दोहराया नहीं गया',
   'error.code.timeout': 'अनुरोध का समय समाप्त हो गया',
   'error.code.network': 'स्थानीय सर्वर से कोई उत्तर नहीं',
+  'questions.title': 'सवाल और सहेजे गए जवाब',
+  'questions.intro':
+    'अलग-अलग चैट में जवाब फिर उपयोग करें। स्वीकृत सहेजे गए नियम स्वचालित भेज सकते हैं; अनुमानित, विरोधी और अधूरे मिलान समीक्षा में रहते हैं। प्रोफ़ाइल मान के लिए {{field}}, छोटे बदलते वाक्यांश के लिए … और शब्द के अंत के लिए word* उपयोग करें।',
+  'questions.action': 'कार्रवाई',
+  'questions.kind.send-template': 'टेम्पलेट भेजें',
+  'questions.kind.answer-questions': 'सवालों के जवाब दें',
+  'questions.actionHint':
+    'सबसे हाल के अनुत्तरित सवाल और नीचे सहेजे गए जवाब इस्तेमाल होते हैं। अस्वीकृत, अनुमानित, विरोधी या अधूरे जवाब समीक्षा के लिए स्वचालित भेजना रोकते हैं।',
+  'questions.ruleIds': 'जवाब नियम की आईडी',
+  'questions.ruleIdsHint': 'कॉमा से अलग करें; सभी चालू नियमों के लिए खाली छोड़ें।',
+  ...hiQuestionMatching,
+  'questions.inspectMatches': 'सभी योग्य मिलान देखें',
+  'questions.matchesTitle': 'क्रमबद्ध मिलान',
+  'questions.matchesRange': 'कुल {total} में से {start}–{end} मिलान',
+  'questions.matchesPartial': 'मिलान की सीमा पूरी हुई। यह सूची अधूरी है।',
+  'questions.matchScore': 'समानता: {score}%',
+  'questions.matchSelected': 'इस मसौदे के लिए चुना गया',
+  'questions.matchesPrevious': 'पिछले मिलान',
+  'questions.matchesNext': 'अगले मिलान',
+  'questions.approximate': 'समीक्षा के लिए अनुमानित मिलान दिखाएँ',
+  'questions.contract': 'कॉन्फ़िगर किए मानों को प्लेसहोल्डर से बदलें',
+  'questions.contractHint':
+    'जवाब सहेजते या सीखते समय जवाब पूर्वावलोकन की प्रोफ़ाइल और वेतन सेटिंग इस्तेमाल करें। मंज़ूरी देने से पहले सुझाए टेम्प्लेट जाँचें।',
+  'questions.salaryTemplateEvidence': 'वेतन प्लेसहोल्डर मान',
+  'questions.profile': 'प्रोफ़ाइल मान',
+  'questions.fieldName': 'फ़ील्ड नाम, जैसे city',
+  'questions.addField': 'फ़ील्ड जोड़ें',
+  'questions.removeField': 'फ़ील्ड हटाएँ',
+  'questions.ruleKind': 'नियम का प्रकार',
+  'questions.ruleKind.question': 'प्रश्न या फ़ॉर्म फ़ील्ड',
+  'questions.ruleKind.notice': 'सूचनात्मक संदेश',
+  'questions.learnedNoticePatterns': 'सीखे गए सूचना पैटर्न',
+  'questions.learnedNoticePatternsHint':
+    'इन पैटर्न को समान संदेशों में जोड़ने से पहले समीक्षा करें। नए अवलोकन सूची को दोबारा बनाते हैं; सीखे गए पैटर्न से मेल खाने पर हमेशा समीक्षा आवश्यक है।',
+  'questions.noticeHint':
+    'केवल सूचनात्मक संदेशों के लिए; प्रश्न, अनुरोध, आमंत्रण, अस्वीकृति और लिंक अलग रहते हैं। उत्तर की समीक्षा ज़रूरी है। उत्तर न देने के लिए [без ответа] लिखें और नियम को समीक्षित चिह्नित करें।',
+  'questions.noticeApproved':
+    'समीक्षित सूचना नियम (उत्तर की समीक्षा फिर भी ज़रूरी है)',
+  'questions.noticeReview':
+    'सहेजी गई सूचना मिली। उत्तर की समीक्षा ज़रूरी है; यह पूर्वावलोकन कुछ नहीं भेजता।',
+  'questions.noticeNoReplyReview':
+    'उत्तर न देने का प्रस्ताव है। पहले सहेजे गए नियम की समीक्षा और स्वीकृति दें।',
+  'questions.question': 'सवाल या पैटर्न',
+  'questions.answer': 'जवाब',
+  'questions.variant': 'विकल्प {count}',
+  'questions.approved': 'इस सहेजे गए नियम से स्वचालित भेजने की स्वीकृति',
+  'questions.frequency': 'देखे गए जवाब: {count}',
+  'questions.evidence': 'स्रोत संदेश',
+  'questions.addVariant': 'जवाब का विकल्प जोड़ें',
+  'questions.removeVariant': 'विकल्प हटाएँ',
+  'questions.sources': 'प्रदाता, कॉमा से अलग; खाली होने पर सभी',
+  'questions.chats': 'चैट, जैसे hh:123, telegram:456; खाली होने पर सभी',
+  'questions.new': 'नया जवाब नियम',
+  'questions.refresh': 'जवाब ताज़ा करें',
+  'questions.empty':
+    'अभी कोई जवाब नहीं सहेजा है। नया जोड़ें या आयात की गई बातचीत से सुझाव सीखें।',
+  'questions.saved': 'जवाब नियम सहेजा गया।',
+  'questions.deleted': 'जवाब नियम हटाया गया।',
+  'questions.createAutomation': 'सवालों का ऑटोमेशन बनाएँ',
+  'questions.automationName': 'आने वाले सवालों के जवाब',
+  'questions.learn': 'बातचीत से सीखें',
+  'questions.learnHint':
+    'इस डिवाइस पर सहेजे गए संदेशों से जवाब और पूरी प्रश्नावलियों से स्पष्ट रूप से जुड़े अलग जवाब सीखें। केवल वास्तव में भेजे गए जवाब गिने जाते हैं; सहेजा गया पाठ और सारांश के उद्धरण उपयोग नहीं बढ़ाते। चुप्पी से जवाब न देने का नियम नहीं बनता। सुझाव स्वीकृत नहीं होते।',
+  'questions.previewLearning': 'सीखे गए जवाब देखें',
+  'questions.applyLearning': 'समीक्षा के लिए सुझाव सहेजें',
+  'questions.learned': 'सुझाव सहेजे गए। स्वीकृति से पहले हर जवाब की समीक्षा करें।',
+  'questions.coverage': 'संग्रह के जाँचे गए संदेश: {seen} में से {retained}।',
+  'questions.partialHistory':
+    'विश्वसनीय समय न होने से कुछ बातचीत बाहर रखी गई हैं। सीखना सहेजे गए संदेशों तक सीमित है; सेवाओं से अनुपलब्ध इतिहास डाउनलोड नहीं होता।',
+  'questions.incompleteRevisions':
+    'भेजे गए {count} संदेशों का संपादन इतिहास अधूरा है। गिनती में केवल सहेजे गए संस्करण शामिल हैं।',
+  'questions.preview': 'जवाब का पूर्वावलोकन',
+  'questions.previewSource': 'पूर्वावलोकन का प्रदाता',
+  'questions.previewChat': 'पूर्वावलोकन की चैट',
+  'questions.match.exact': 'सटीक मिलान',
+  'questions.match.template': 'पैटर्न मिलान',
+  'questions.match.approximate': 'अनुमानित मिलान',
+  'questions.match.assembled': 'अलग-अलग जवाबों से बनाया गया',
+  'questions.match.unanswered': 'कोई मेल खाता जवाब नहीं',
+  'questions.reviewRequired': 'स्वचालित भेजने से पहले समीक्षा ज़रूरी है।',
+  'questions.ready': 'स्वीकृत और पूरा है। इस पूर्वावलोकन में कुछ नहीं भेजा गया।',
+  'questions.noAnswer': 'सहेजा गया जवाब जोड़ें या पूरा करें।',
+  'questions.missing': 'प्रोफ़ाइल में मान गुम हैं: {fields}',
+  'questions.enabled': 'इस जवाब नियम का उपयोग करें',
+  'questions.approvedComplete': 'स्वीकृत और पूरा है।',
+  'automations.form.neutral': 'सहेजा गया जवाब',
+  'chat.form.neutral': 'सहेजा गया जवाब',
+  'automations.reason.question-unanswered': 'नए सवाल का कोई सहेजा गया जवाब नहीं',
+  'automations.reason.question-already-answered':
+    'आखिरी संदेश पहले ही भेजा जा चुका है',
+  'automations.reason.question-turn-unavailable':
+    'आखिरी संदेश को सवाल की तरह उपयोग नहीं किया जा सकता',
+  'questions.aliases': 'समान अर्थ वाले प्रश्न, प्रत्येक पंक्ति में एक',
+  'questions.canonical': 'पुराने विकल्पों की जगह इस सुधार का उपयोग करें',
+  'questions.policy': 'उत्तर दोबारा उपयोग करने के नियम',
+  'questions.rejected': 'अस्वीकृत वाक्यांश, प्रत्येक पंक्ति में एक',
+  'questions.punctuationEquivalent':
+    'केवल अंतिम विराम चिह्न में अलग उत्तरों की गिनती जोड़ें',
+  'questions.policySaved': 'उत्तर दोबारा उपयोग करने के नियम सहेजे गए।',
+  'automations.reason.notice-no-reply': 'सहेजी गई सूचना; जवाब आवश्यक नहीं',
+  'questions.noReply': 'जवाब आवश्यक नहीं।',
+  'questions.match.summary': 'पूरी की गई प्रश्नावली का सारांश',
+  'automations.reason.question-summary-complete':
+    'प्रश्नावली पूरी है; जवाब आवश्यक नहीं',
+  'questions.contexts': 'संदर्भ के मान',
+  'questions.contextHint':
+    'मुद्रा, काम करने के तरीके या अन्य संदर्भ के लिए प्रोफ़ाइल मान चुनने वाले शब्द सेट करें। प्राथमिकता: प्रश्न, हाल की बातचीत, नौकरी का वेतन, विवरण और आपका डिफ़ॉल्ट। अनुपलब्ध मान भरे नहीं जाते।',
+  'questions.contextGroup': 'संदर्भ समूह',
+  'questions.contextKey': 'संदर्भ फ़ील्ड, जैसे currency',
+  'questions.contextChoice': 'संदर्भ विकल्प',
+  'questions.contextChoiceId': 'विकल्प का मान, जैसे USD',
+  'questions.contextKeywords': 'यह विकल्प चुनने वाले शब्द, प्रत्येक पंक्ति में एक',
+  'questions.contextDefault': 'संदर्भ न होने पर डिफ़ॉल्ट',
+  'questions.contextNoDefault': 'संदर्भ आवश्यक है',
+  'questions.contextAddGroup': 'संदर्भ समूह जोड़ें',
+  'questions.contextRemoveGroup': 'संदर्भ समूह हटाएँ',
+  'questions.contextAddChoice': 'संदर्भ विकल्प जोड़ें',
+  'questions.contextRemoveChoice': 'संदर्भ विकल्प हटाएँ',
+  'questions.contextPreview': 'पूर्वावलोकन के लिए बातचीत और नौकरी',
+  'questions.contextPreviewHint':
+    'ये फ़ील्ड केवल इस पूर्वावलोकन के लिए हैं। भेजते समय वास्तविक बातचीत और उससे जुड़ी नौकरी का संदर्भ उपयोग होता है।',
+  'questions.contextRecent': 'हाल के संदेश, सबसे नया पहले, प्रत्येक पंक्ति में एक',
+  'questions.contextPay': 'नौकरी के वेतन का संदर्भ',
+  'questions.contextDescription': 'नौकरी का विवरण',
+  'questions.contextEvidence': 'ये मान क्यों चुने गए',
+  'questions.contextSource.question': 'वर्तमान प्रश्न',
+  'questions.contextSource.conversation': 'हाल की बातचीत',
+  'questions.contextSource.vacancy-pay': 'नौकरी का वेतन',
+  'questions.contextSource.vacancy-description': 'नौकरी का विवरण',
+  'questions.contextSource.default': 'सेट किया गया डिफ़ॉल्ट',
+  'questions.contextSource.missing': 'संदर्भ उपलब्ध नहीं है',
+  'questions.contextSource.ambiguous': 'संदर्भ अस्पष्ट है',
+  'questions.salaryGuidance':
+    'रिक्ति/फ़ॉर्म के अनुसार न्यूनतम और सुविधाजनक दर का मसौदा बनाएँ (समीक्षा आवश्यक)',
+  'questions.salary.hourlyNet': 'सुविधाजनक प्रति घंटे शुद्ध राशि (वैकल्पिक)',
+  'questions.salary.hourlyGross': 'सुविधाजनक प्रति घंटे सकल राशि (वैकल्पिक)',
+  'questions.contextSource.form-intro': 'फ़ॉर्म का परिचय',
+  'questions.salaryMinimumSource': 'न्यूनतम भुगतान का स्रोत: {source}',
+  'questions.contextSource.owner-target': 'स्वामी का लक्ष्य',
+  'questions.salaryTitle': 'वेतन लक्ष्य',
+  'questions.salaryHint':
+    'हर मुद्रा के लिए अलग मासिक कर-पश्चात लक्ष्य दें। कर-पूर्व राशि भरें या अपनी कर दरों और दिनांकित विनिमय दरों से गणना चुनें। घंटे की दर आपके घंटों और चरण से ऊपर गोल होगी। अनुपलब्ध या पुरानी जानकारी की समीक्षा ज़रूरी है।',
+  'questions.salaryEnabled': 'निर्धारित वेतन लक्ष्य उपयोग करें',
+  'questions.salaryApproved': 'पूर्ण वेतन उत्तरों को स्वतः भेजने की मंज़ूरी दें',
+  'questions.salaryHours': 'मासिक कार्य घंटे (खाली रखने पर प्रति घंटे उत्तर बंद)',
+  'questions.salaryDefault': 'डिफ़ॉल्ट वेतन मुद्रा',
+  'questions.salaryBasis': 'डिफ़ॉल्ट कर आधार',
+  'questions.salaryCurrency': 'वेतन मुद्रा',
+  'questions.salaryCode': 'मुद्रा कोड, जैसे USD',
+  'questions.salaryKeywords': 'मुद्रा के शब्द, अल्पविराम से अलग',
+  'questions.salary.net': 'मासिक कर के बाद की राशि',
+  'questions.salary.gross': 'मासिक कर से पहले की राशि',
+  'questions.salary.hourlyStep': 'प्रति घंटे पूर्णांकन चरण',
+  'questions.salaryAdd': 'वेतन मुद्रा जोड़ें',
+  'questions.salaryRemove': 'वेतन मुद्रा हटाएं',
+  'questions.salaryClear': 'वेतन सेटिंग हटाएं',
+  'questions.match.salary': 'निर्धारित वेतन लक्ष्य',
+  'questions.salaryMethod': 'कर-पूर्व राशि का तरीका',
+  'questions.salaryMethod.explicit': 'भरी हुई कर-पूर्व राशि',
+  'questions.salaryMethod.personal': 'प्रगतिशील व्यक्तिगत कर',
+  'questions.salaryMethod.company': 'कंपनी कर और वितरण कर',
+  'questions.salary.grossStep': 'गणना की गई कर-पूर्व मासिक राशि का पूर्णांकन चरण',
+  'questions.salaryTaxHint.personal':
+    'अपनी लागू वार्षिक कर-पूर्व आय की सीमाएं और दरें दें। हर दर केवल अपने दायरे पर लागू होती है; अंतिम दायरा असीमित है। क्षेत्र या कानूनी दरें पहले से तय नहीं हैं।',
+  'questions.salaryTaxHint.company':
+    'दायरा पूरी वार्षिक कर-पूर्व आय की एक दर चुनता है। वितरण कर कंपनी कर के बाद लगता है। ताज़ा विनिमय दर उपलब्ध हो तो सीमा की मुद्रा वेतन से अलग हो सकती है।',
+  'questions.salaryTaxCurrency': 'व्यक्तिगत कर की मुद्रा',
+  'questions.salaryBand': 'कर दायरा {number}',
+  'questions.salaryBandLimit': 'वार्षिक कर-पूर्व आय की ऊपरी सीमा',
+  'questions.salaryBandCurrency': 'सीमा की मुद्रा (खाली पर वेतन की मुद्रा)',
+  'questions.salaryTaxRate': 'कर दर (%)',
+  'questions.salaryPayout': 'अतिरिक्त वितरण कर (%)',
+  'questions.salaryUnlimited': 'अंतिम दायरा: कोई ऊपरी सीमा नहीं',
+  'questions.salaryAddBand': 'सीमित कर दायरा जोड़ें',
+  'questions.salaryRemoveBand': 'कर दायरा हटाएं',
+  'questions.salaryAddTax': 'कर दर तालिका बनाएं',
+  'questions.salaryRemoveTax': 'कर दर तालिका हटाएं',
+  'questions.salaryExchange': 'दिनांकित विनिमय दरें',
+  'questions.salaryExchangeHint':
+    'दर हर सूचीबद्ध मुद्रा की एक इकाई के लिए आधार मुद्रा की इकाइयां है। केवल कर सीमाओं का रूपांतरण होता है; अलग कर-पश्चात लक्ष्य नहीं बदलते। उत्तर के साथ स्रोत और तारीख दिखेंगे। अनुपलब्ध या पुरानी दरों की समीक्षा ज़रूरी है।',
+  'questions.salaryExchangeBase': 'विनिमय की आधार मुद्रा',
+  'questions.salaryExchangeDate': 'दर की तारीख',
+  'questions.salaryExchangeSource': 'दर का स्रोत',
+  'questions.salaryExchangeSource.manual': 'मालिक की दी हुई दरें',
+  'questions.salaryExchangeSource.cbr': 'रूसी केंद्रीय बैंक की दरें',
+  'questions.salaryExchangeAge': 'दर की अधिकतम आयु (दिन)',
+  'questions.salaryExchangeRate': 'एक मुद्रा इकाई के लिए आधार इकाइयां',
+  'questions.salaryAddRate': 'विनिमय दर जोड़ें',
+  'questions.salaryRemoveRate': 'विनिमय दर हटाएं',
+  'questions.salaryAddExchange': 'विनिमय दरें बनाएं',
+  'questions.salaryRemoveExchange': 'विनिमय दरें हटाएं',
+  'questions.salaryCalculationEvidence': 'वेतन गणना का विवरण',
+  'questions.salaryFetchRates': 'रूस के केंद्रीय बैंक से ताज़ा करें',
+  'questions.salaryUseCachedRates': 'सहेजी दरें इस्तेमाल करें',
+  'questions.salaryRatesLoading': 'विनिमय दरें लोड हो रही हैं…',
+  'questions.salaryRates.updated': 'रूस के केंद्रीय बैंक की दरें लोड हुईं ({date})।',
+  'questions.salaryRates.cached': 'सहेजी दरें लोड हुईं ({date})।',
+  'questions.salaryRates.stale':
+    '{date} की दरें पुरानी हैं। गणना वाले उत्तरों की समीक्षा ज़रूरी है।',
+  'questions.salaryRates.unavailable':
+    'कोई सहेजी दर उपलब्ध नहीं है। दरें भरें या दोबारा ताज़ा करें।',
+  'questions.salaryRatesFallback':
+    'ताज़ा करने से नई मान्य दरें नहीं मिलीं; उपलब्ध सहेजी दरें रखी गई हैं।',
+  'questions.salaryRatesDraft': 'दरें इस मसौदे में लागू हुई हैं।',
+  'questions.salaryRatesChanged':
+    'दरें लोड होते समय सेटिंग बदली। आपके बदलाव रखे गए हैं; उन्हें बदलने के लिए फिर कोशिश करें।',
+  'questions.salaryExchangeMode': 'विनिमय दर नीति',
+  'questions.salaryExchangeMode.snapshot': 'इस सहेजी दर का उपयोग करें',
+  'questions.salaryExchangeMode.cbr': 'रूस के केंद्रीय बैंक से अपने आप ताज़ा करें',
+  'questions.salaryExchangeModeHint':
+    'स्वचालित मोड ताज़ी सहेजी दरें लेता है और योजना से पहले अनुपलब्ध या पुरानी दरें ताज़ा करता है। अनुरोध विफल होने पर कैश की तारीख़ रहती है और पाँच मिनट बाद फिर प्रयास होता है। सहेजी दरें केवल स्नैपशॉट मोड में इस्तेमाल होती हैं।',
 };
+import { hiFollowBacklink } from './hi-follow-backlink.js';

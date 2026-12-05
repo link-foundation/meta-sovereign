@@ -42,9 +42,9 @@ jobs:
           persist-credentials: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.12.1'
+          node-version: '26.14.0'
           package-manager-cache: false
 
       - uses: $/.github/actions/npm-cache
@@ -52,7 +52,7 @@ jobs:
           write: 'true'
 
       - name: Use pinned npm
-        run: npm install --global npm@12.2.1 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin; project dependencies use npm ci.
+        run: npm install --global npm@12.2.3 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin; project dependencies use npm ci.
 
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
@@ -63,7 +63,7 @@ jobs:
       - name: Verify required artefacts exist
         run: |
           set -e
-          for f in index.html 404.html .nojekyll manifest.webmanifest app.min.js app.css download/index.html download/page.js download/downloads.js; do
+          for f in index.html app/index.html 404.html .nojekyll manifest.webmanifest app.min.js app.css download/index.html download/page.js download/downloads.js; do
             if [ ! -f "dist/pages/$f" ]; then
               echo "::error::missing required Pages artefact: $f"
               exit 1
@@ -150,18 +150,22 @@ jobs:
           persist-credentials: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.12.1'
+          node-version: '26.14.0'
           package-manager-cache: false
 
       - uses: $/.github/actions/npm-cache
 
       - name: Use pinned npm
-        run: npm install --global npm@12.2.1 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin; project dependencies use npm ci.
+        run: npm install --global npm@12.2.3 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin; project dependencies use npm ci.
 
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
+
+      - name: Use the primary Ubuntu archive for browser dependencies
+        if: runner.os == 'Linux'
+        run: sudo node js/scripts/prepare-browser-apt.mjs
 
       # Chromium for browser-commander, WebKit for the Safari run.
       - name: Install Chromium and WebKit
@@ -205,18 +209,22 @@ jobs:
           persist-credentials: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.12.1'
+          node-version: '26.14.0'
           package-manager-cache: false
 
       - uses: $/.github/actions/npm-cache
 
       - name: Use pinned npm
-        run: npm install --global npm@12.2.1 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin; project dependencies use npm ci.
+        run: npm install --global npm@12.2.3 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin; project dependencies use npm ci.
 
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
+
+      - name: Use the primary Ubuntu archive for browser dependencies
+        if: runner.os == 'Linux'
+        run: sudo node js/scripts/prepare-browser-apt.mjs
 
       # Chromium for browser-commander, WebKit for the Safari run.
       - name: Install Chromium and WebKit

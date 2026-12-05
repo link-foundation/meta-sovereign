@@ -1,0 +1,27 @@
+{
+  "archive": "forms-model-checkbox-labels.tar.gz",
+  "files": {
+    "before/js/src/automation/answer-model-drafts.js": "b2bf08b7668e0651105801ae04202897971de468afd06a9cca93e89b4fe28b87",
+    "before/js/src/forms/model-drafts.js": "4e2805430ba577a1ec76ae73fd5ba8936bcf158774fbbd503cc7c878e561e424",
+    "before/js/src/forms/proposals.js": "c512d09808ea683f033d13733c464518e6ec97a216ae5ae432b05f62526ad70a",
+    "ci-logs/local-model-checkbox-browser-after.log": "93ad95ce4fe409192745e660a6ef63dbb1064cb94333f777ee974d533749cf9e",
+    "ci-logs/local-model-checkbox-browser-before.log": "02a455a57033ed2acea6f93022da64577eaaf9c1fde0f1f999d3d62a3cfcac46",
+    "ci-logs/local-model-checkbox-browser-mcp-server.log": "487daa2424c54b411ef2b124e782044a37690d9f3d530c7d0188453031c16614",
+    "ci-logs/local-model-checkbox-browser-mcp.log": "2244b3837a3da94aa636acd5ea36b9454ee4c28073a773d49a4efc40d1b70db0",
+    "ci-logs/local-model-checkbox-labels-before.log": "e09df2ed049ae0f1c2565ba4756f74b93d6d6b0bd2f5e65b39d0ef56dd90bedc",
+    "ci-logs/local-model-checkbox-labels-build.log": "f5b8bf737193ae36374e04b5545743e3de61083b2e575e24c557389a9d150e94",
+    "ci-logs/local-model-checkbox-labels-bun.log": "264b911bc6e249a651cc38ed8ffbe016ea28af19d594309c0e5d86ed91b6f6da",
+    "ci-logs/local-model-checkbox-labels-deno.log": "00adc1078aa2b3bb28b492f6e96bf49b6b756b74dafb7638baa61e429dbfb05f",
+    "ci-logs/local-model-checkbox-labels-format-final.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+    "ci-logs/local-model-checkbox-labels-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ci-logs/local-model-checkbox-labels-node.log": "ccc40ecd7d6487bc843dc6d16db9c66026cd5f67f64fb986831a28a62f4a1fb7",
+    "experiments/issue-56/archive-evidence.py": "23f160d291f56617115191c7af8faa17485051893bf84a4b77203043a5422a7f",
+    "experiments/issue-56/evidence_bundle.py": "8aa39f36205717af9e62c8c8c1d324061952752c34d7517b11e0513878d9dc03",
+    "experiments/issue-56/forms-model-checkbox-browser.mjs": "74ee802f6d0e07633265bc36a908d97be82e6d0995639998412657a68ec80d61",
+    "js/src/automation/answer-model-drafts.js": "884a53984c8777341e34d37faea0da80e30f6de11e09bd74116c4c0bb1959068",
+    "js/src/forms/model-drafts.js": "e50eb7b1bfeb98e9227cdac18062f4692091d4a11883c67fc5a71c733079f9de",
+    "js/src/forms/proposals.js": "6d6b6cadb08d4856c7d0e5bb311550ad9c5d4a9f772ab39ffddaa9effd779fd6",
+    "js/tests/answer-model-drafts.test.js": "f61da8d2e65486dab4518298d8dfcc4de8521db2cc754e015fa31eaa320d865b",
+    "metadata.json": "a579d8a160375f22c5b7a6ad198bb772d53051de6340fd2a03bbc32660111d9a"
+  }
+}

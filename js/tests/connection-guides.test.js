@@ -16,10 +16,53 @@ import {
   isCrossOrigin,
   tryDirect,
   localServerHelp,
+  applyLocalServerOverride,
   listGuideSections,
   getGuide,
   getProvider,
 } from '../src/web/connection-guides.js';
+
+test('a pasted server address reloads only when the canonical value was saved', () => {
+  let saved;
+  let reloads = 0;
+  const reload = () => {
+    reloads += 1;
+  };
+  const storage = {
+    setItem: (key, value) => {
+      saved = [key, value];
+    },
+    getItem: () => saved?.[1],
+  };
+  assert.equal(
+    applyLocalServerOverride('https://desktop.example:8787/', {
+      storage,
+      reload,
+    }),
+    true
+  );
+  assert.deepEqual(saved, ['metaServer', 'https://desktop.example:8787']);
+  assert.equal(reloads, 1);
+  assert.equal(
+    applyLocalServerOverride('https://desktop.example:8787/app/', {
+      storage,
+      reload,
+    }),
+    false
+  );
+  assert.equal(
+    applyLocalServerOverride('https://desktop.example:8787/', {
+      storage: {
+        setItem: () => {
+          throw new Error('Storage disabled');
+        },
+      },
+      reload,
+    }),
+    false
+  );
+  assert.equal(reloads, 1);
+});
 
 test('every nav surface has a matching connection guide', () => {
   for (const [id] of navItems) {

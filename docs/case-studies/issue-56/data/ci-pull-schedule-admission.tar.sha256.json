@@ -1,0 +1,19 @@
+{
+  "archive": "ci-pull-schedule-admission.tar.gz",
+  "files": {
+    "before/js/src/sources/pull-runner.js": "789d083ee25a7ad52f3525d43201a16618456708abc939d797bf89f9ccbee0c6",
+    "before/js/tests/pull-routes.test.js": "eec3f469eb765e8e82b83ca8db2973bec7e97c064caaceb660fb8e44f94ee648",
+    "ci-logs/pull-schedule-bun.log": "18364156a63014006638ce306e42a05170fbd7b7a87d95dad37fcf08638e1805",
+    "ci-logs/pull-schedule-deno.log": "b826ddaa4c575bbcfd51b3cbba45b23f31fc9f69115ba55051d718040ae87be3",
+    "ci-logs/pull-schedule-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ci-logs/pull-schedule-node.log": "7f29f7b3edba2dd0038ee42c0d30def09c84783c916c246e6b8c649a9bc2815c",
+    "ci-logs/pull-schedule-parent-node.log": "c09c2ac29e700e365db9e79c980408e50ef4b5482287aecd1ad0319e428986be",
+    "docs/case-studies/issue-56/ci-vk-poll-shutdown.md": "de686a9fc2725826531424aa8c1b33a53a8f5e30639338f36ff25a38b3f3fbba",
+    "experiments/issue-56/archive-evidence.py": "23f160d291f56617115191c7af8faa17485051893bf84a4b77203043a5422a7f",
+    "experiments/issue-56/collect-pull-schedule.py": "77e7f19babe2573987e4b7c65ecbad1d4b204baa142d404ace4b742452131fa5",
+    "experiments/issue-56/evidence_bundle.py": "8aa39f36205717af9e62c8c8c1d324061952752c34d7517b11e0513878d9dc03",
+    "js/src/sources/pull-runner.js": "c8daf0f56090cf45f1586b4d858b067c5cf502a9fa3138f94e68ae7828f89a87",
+    "js/tests/pull-routes.test.js": "5d515d3b541acb9cdde5d561a71566647e63fba28c28a8d45bea6523e696457e",
+    "metadata.json": "7ec323d879c665632297b3e6f17f7fe388db6e3f2986c8e517d1fdca3e20ad97"
+  }
+}

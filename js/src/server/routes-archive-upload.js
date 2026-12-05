@@ -33,6 +33,10 @@ import { ensurePrivateDir } from '../storage/durable.js';
 import { autoImportRecipes } from '../sources/auto-import/recipes.js';
 import { importDownloadedFile } from '../sources/auto-import/files.js';
 import { importWhatsAppPath } from '../sources/whatsapp-file.js';
+import {
+  checkWhatsAppCloudArchiveSize,
+  isWhatsAppCloudFile,
+} from '../sources/whatsapp-cloud-archive.js';
 import { isFatalWrite } from '../sources/archive/context.js';
 
 export const ARCHIVE_UPLOAD_ROUTE = '/api/archive/upload';
@@ -155,6 +159,20 @@ const receive = async (req, res, ctx, wanted) => {
   return reply(res, ...answer);
 };
 
+const uploadSizeError = (source, name, size) => {
+  if (!Number.isSafeInteger(size) || size <= 0) {
+    return [411, 'length-required', 'the file size is needed'];
+  }
+  if (source === 'whatsapp' && isWhatsAppCloudFile(name)) {
+    try {
+      checkWhatsAppCloudArchiveSize(size);
+    } catch (error) {
+      return [413, 'bad-archive', error.message];
+    }
+  }
+  return null;
+};
+
 /** POST /api/archive/upload (see the header). */
 export const handleArchiveUpload = async (store, req, res, p, ctx) => {
   if (p !== ARCHIVE_UPLOAD_ROUTE || req.method !== 'POST') {
@@ -194,8 +212,10 @@ export const handleArchiveUpload = async (store, req, res, p, ctx) => {
     );
   }
   const size = Number(req.headers['content-length']);
-  if (!Number.isSafeInteger(size) || size <= 0) {
-    return refuse(req, res, 411, 'length-required', 'the file size is needed');
+  const name = uploadName(query.get('name'));
+  const invalidSize = uploadSizeError(source, name, size);
+  if (invalidSize) {
+    return refuse(req, res, ...invalidSize);
   }
   const space = await enoughSpace(ctx.storeDir, size * 2, ctx.diskFree);
   if (!space.ok) {
@@ -213,7 +233,7 @@ export const handleArchiveUpload = async (store, req, res, p, ctx) => {
     { ...ctx, store },
     {
       source,
-      name: uploadName(query.get('name')),
+      name,
       size,
     }
   );

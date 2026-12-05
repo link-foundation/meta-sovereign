@@ -6,6 +6,8 @@
  */
 
 import { buildMessageLink } from '../link.js';
+import { sourceMessageLinkProperties } from '../message-text-links.js';
+import { xArchiveTextLinks } from '../x-message-links.js';
 import { baseName, extName, shortHash } from './text.js';
 
 /** The JSON inside `window.YTD.name.part0 = [ ... ]` (or plain JSON). */
@@ -148,17 +150,6 @@ const mediaAttachments = async (ctx, dm) => {
   return out;
 };
 
-// t.co links in the text → where they point.
-const expandUrls = (text, urls) => {
-  let out = text ?? '';
-  for (const u of urls ?? []) {
-    if (u?.url && u.expanded) {
-      out = out.split(u.url).join(u.expanded);
-    }
-  }
-  return out;
-};
-
 const hasPair = (id) => /^\d+-\d+$/.test(String(id));
 
 const dmLink = async ({ dm, obj, ctx, self }) => {
@@ -167,12 +158,14 @@ const dmLink = async ({ dm, obj, ctx, self }) => {
   const chat = String(dm.conversationId);
   const group = dm.group ?? !hasPair(chat);
   const fallback = `${chat}-${dm.createdAt}-${shortHash(dm.text)}`;
+  const { body, links } = xArchiveTextLinks(dm.text, dm.urls);
   return buildMessageLink({
     source: 'x',
     externalId: String(dm.id ?? fallback),
     sender: String(dm.senderId),
     chat,
-    body: expandUrls(dm.text, dm.urls),
+    body,
+    ...sourceMessageLinkProperties({ source: 'x', links }),
     timestamp: dm.createdAt,
     senderName: mine ? self.name : null,
     chatName: obj.names?.[chat] ?? null,

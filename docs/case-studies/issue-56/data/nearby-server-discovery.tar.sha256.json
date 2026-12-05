@@ -1,0 +1,22 @@
+{
+  "archive": "nearby-server-discovery.tar.gz",
+  "files": {
+    "ci-logs/issue56-nearby-apple-template.log": "3046325e8e0aecd9f3e44b2d9104a7e49013f4cae5ad336675c391a7b99fd1db",
+    "ci-logs/issue56-nearby-build.log": "3427cdeac6edfda0412655f718104918e5276262dd305d80c3efea667eccfd69",
+    "ci-logs/issue56-nearby-final-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ci-logs/issue56-nearby-mcp.json": "98a99c6dc728c0acb4ae15fb4793f4710bce1c0f66b21321daa889e4a3493e79",
+    "ci-logs/issue56-nearby-node.log": "17b57263f7a33c17fb163eaf9b7f5745c0bb4cf9e4e2a8a5f0220c77752d7e63",
+    "docs/screenshots/issue-56-nearby-servers/applied.png": "09e0f88d5473df1eb10277015022d1c782e3d4e5ed557a904397a8b7e3e84bf6",
+    "docs/screenshots/issue-56-nearby-servers/before.png": "a83778d78d5f6f37da784e30456aa6b2334b9f204d7e71d16a886b87b45e6247",
+    "docs/screenshots/issue-56-nearby-servers/permission-error.png": "5d45be56e2a8818e2132e395dacfccc0b7be350ad72aca28510cbeaf0f47f7f0",
+    "docs/screenshots/issue-56-nearby-servers/results.png": "e7b64faec05251d5ba2b685eb3f93634332c25b910f12da50dfab6a058360553",
+    "experiments/issue-56/nearby-servers-mcp.mjs": "1c250f1525330c725d77249338b3799074316f9f7cabf5b7f70c8f5791ce8f32",
+    "js/mobile-build/NearbyServers.swift": "307a7f71ee08ee18ed6f7edb7f537362c3c4d53652fbd45b8b596873efc06ed9",
+    "js/scripts/ios-nearby-servers.mjs": "7e854c7edf4eadf2a4f7ac1b3c3fe2eff8b0e9bd2eb6d0abdb6904281b88321d",
+    "js/src/web/nearby-server-picker.js": "9aafc1418d44ff9a2660ee1d3f64dde790b02fbcbe1d859cde4559fe6b7ed3c7",
+    "js/src/web/nearby-servers.js": "8c1f361c90f87008ef0a0b9c1d301cc9f2c7849b83f300ecc7914666082518aa",
+    "js/tests/mobile-cli.test.js": "1273b6e17119d0e802db3de5b069165ea9f6ee264b1e4ed4fd0533af11430d7e",
+    "js/tests/nearby-servers.test.js": "05392eea97999f831ef1701c00760010bac1c1dfba94c72aa789587853d1c431",
+    "metadata.json": "e409c346392d11fb02c41c771502f15d88f0eac516e4c8d3264e2fc37abc0c93"
+  }
+}

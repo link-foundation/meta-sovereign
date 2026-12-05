@@ -16,91 +16,23 @@ import path from 'node:path';
 import { fail } from './util.js';
 import { fromApp } from './routes-telegram-files.js';
 
-export const MEDIA_NETWORKS = Object.freeze([
-  'history',
-  'facebook',
-  'messenger',
-  'instagram',
-  'x',
-  'linkedin',
-  'whatsapp',
-]);
+import {
+  archiveMediaContentType,
+  archiveMediaInlineType,
+  parseMediaPath,
+} from '../sources/archive/media-path.js';
 
-const INLINE = {
-  jpg: 'image/jpeg',
-  jpeg: 'image/jpeg',
-  png: 'image/png',
-  gif: 'image/gif',
-  webp: 'image/webp',
-  mp4: 'video/mp4',
-  m4v: 'video/mp4',
-  mov: 'video/quicktime',
-  webm: 'video/webm',
-  mp3: 'audio/mpeg',
-  m4a: 'audio/mp4',
-  aac: 'audio/aac',
-  ogg: 'audio/ogg',
-  opus: 'audio/ogg',
-  oga: 'audio/ogg',
-  wav: 'audio/wav',
-};
-// Downloaded, never shown: documents, archives, and the types a browser
-// would run (svg, html), which are sent as opaque bytes.
-const OPAQUE = 'application/octet-stream';
-const DOWNLOAD = {
-  bin: OPAQUE,
-  pdf: 'application/pdf',
-  txt: 'text/plain; charset=utf-8',
-  vcf: 'text/vcard; charset=utf-8',
-  csv: 'text/csv; charset=utf-8',
-  json: 'application/json',
-  zip: 'application/zip',
-  ...Object.fromEntries(
-    [
-      'doc',
-      'docx',
-      'xls',
-      'xlsx',
-      'ppt',
-      'pptx',
-      'heic',
-      'heif',
-      '3gp',
-      'amr',
-      'mkv',
-      'svg',
-      'html',
-      'htm',
-      'xml',
-      'js',
-    ].map((ext) => [ext, OPAQUE])
-  ),
-};
+export {
+  MEDIA_EXTENSIONS,
+  MEDIA_NETWORKS,
+  parseMediaPath,
+} from '../sources/archive/media-path.js';
 
-export const MEDIA_EXTENSIONS = Object.freeze([
-  ...Object.keys(INLINE),
-  ...Object.keys(DOWNLOAD),
-]);
-
-const URL_SHAPE =
-  /^\/api\/media\/([a-z]{1,16})\/([0-9a-f]{64})(?:\.([a-z0-9]{1,8}))?$/;
 const IN_MEDIA = /^\/api\/media(\/|$)/;
 
 const refuse = (res, status, code, error) =>
   fail(res, status, code, error) ?? true;
 const notFound = (res) => refuse(res, 404, 'not-found', 'no such media file');
-
-/** `{network, sha256, ext}` of a valid media path, else null. */
-export const parseMediaPath = (p) => {
-  const m = URL_SHAPE.exec(p);
-  if (!m || !MEDIA_NETWORKS.includes(m[1])) {
-    return null;
-  }
-  const ext = m[3] ?? '';
-  return ext && !MEDIA_EXTENSIONS.includes(ext)
-    ? null
-    : { network: m[1], sha256: m[2], ext };
-};
 
 const rangeOf = (header, size) => {
   const m = /^bytes=(\d*)-(\d*)$/.exec(String(header ?? ''));
@@ -115,10 +47,39 @@ const rangeOf = (header, size) => {
     : { unsatisfiable: true };
 };
 
+// Some media loaders probe a resource with a two-byte request before decoding.
+export const sendStaticAudio = (req, res, bytes, cacheHeaders) => {
+  const validator = req.headers['if-range'];
+  const range =
+    req.method === 'GET' && (!validator || validator === cacheHeaders.etag)
+      ? rangeOf(req.headers.range, bytes.length)
+      : null;
+  const headers = { ...cacheHeaders, 'accept-ranges': 'bytes' };
+  if (range?.unsatisfiable) {
+    res.writeHead(416, {
+      ...headers,
+      'content-range': `bytes */${bytes.length}`,
+      'content-length': 0,
+    });
+    res.end();
+    return true;
+  }
+  const payload = range ? bytes.subarray(range.start, range.end + 1) : bytes;
+  res.writeHead(range ? 206 : 200, {
+    ...headers,
+    'content-length': payload.length,
+    ...(range && {
+      'content-range': `bytes ${range.start}-${range.end}/${bytes.length}`,
+    }),
+  });
+  res.end(req.method === 'HEAD' ? undefined : payload);
+  return true;
+};
+
 const send = ({ req, res, file, ext, size }) => {
-  const inline = ext in INLINE;
+  const inline = Boolean(archiveMediaInlineType(ext));
   const headers = {
-    'content-type': INLINE[ext] ?? DOWNLOAD[ext] ?? OPAQUE,
+    'content-type': archiveMediaContentType(ext),
     'x-content-type-options': 'nosniff',
     'content-disposition': inline
       ? 'inline'

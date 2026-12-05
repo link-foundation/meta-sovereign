@@ -1,4 +1,6 @@
 import { getLocalStorage } from '../storage/local-storage.js';
+import { createBrowserLinoFetch } from './connection-prefs.js';
+import { normalizeServerOrigin } from './server-origin.js';
 
 /**
  * Server autodiscovery for the SPA.
@@ -8,20 +10,19 @@ import { getLocalStorage } from '../storage/local-storage.js';
  * we need to make sure we have a way to autodetect it, and configure
  * manually if everything failed)."
  *
- * Strategy, tried in order until one returns a healthy `/api/status`:
+ * If an owner selected a server, probe that origin only. Otherwise try these
+ * candidates in order until one returns a healthy `/api/status`:
  *   1. Same origin (when the SPA was *served* by the server itself —
  *      e.g. http://localhost:8787/. This is the GitHub Pages and
  *      "open the bundled index.html in a browser" case if a server
  *      happens to be reachable on the same origin).
- *   2. A previously-saved override stored under `metaServer` in the
- *      injected `storage` (localStorage in the browser).
- *   3. Runtime shell candidates injected by Electron/Capacitor WebViews.
- *   4. A short list of common local ports on 127.0.0.1 — over https
+ *   2. Runtime shell candidates injected by Electron/Capacitor WebViews.
+ *   3. A short list of common local ports on 127.0.0.1 — over https
  *      too from an https page: Safari blocks http://127.0.0.1 there but
  *      reaches a server whose certificate it trusts (R-Y64).
- *   5. A list of LAN candidates if the page knows them (passed in).
+ *   4. A list of LAN candidates if the page knows them (passed in).
  *
- * Returns `{ origin: string }` for the first reachable server, or
+ * Returns `{ origin: string, capabilities? }` for the first reachable server, or
  * `null` when none answered. Callers use `null` to mean "go fully
  * offline, only the local browser store is available".
  *
@@ -29,20 +30,21 @@ import { getLocalStorage } from '../storage/local-storage.js';
  * it is fully unit-testable in plain Node (no DOM globals required).
  */
 
-// Older servers ignore the query and return their usual status. Updated
-// servers identify themselves without scanning/verifying message history.
-export const DISCOVERY_PATH = '/api/status?probe=1';
+export {
+  DISCOVERY_PATH,
+  DEFAULT_PORTS,
+  BEACON_PATH,
+  BEACON_WIDTH,
+} from './discovery-constants.js';
+import {
+  DISCOVERY_PATH,
+  DEFAULT_PORTS,
+  BEACON_PATH,
+  BEACON_WIDTH,
+} from './discovery-constants.js';
 const STORAGE_KEY = 'metaServer';
-// The ports a server is looked for on, ours (8787) first; `serve`
-// warns when it listens on another one (R-Y58).
-export const DEFAULT_PORTS = Object.freeze([8787, 8788, 7001, 7002, 3000]);
-// Safari keeps an https page from asking http://127.0.0.1 anything but
-// still shows it pictures from there: the server's picture is this
-// wide, one pixel high when it serves its own copy of the app, two when
-// that copy is off, two more when it answers https as well
-// (../server/hosted-ui.js).
-export const BEACON_PATH = '/api/beacon.svg';
-export const BEACON_WIDTH = 23;
+
+export { normalizeServerOrigin } from './server-origin.js';
 
 const candidateArray = (value) => {
   if (!value) {
@@ -89,14 +91,20 @@ const probe = async (origin, fetchImpl, signal, timeout) => {
       json?.service === 'meta-sovereign' &&
       json?.code === 'locked'
     ) {
-      return true;
+      return {};
     }
     if (!res.ok) {
       return false;
     }
     // Do not attach to an unrelated JSON service on a common local port.
     // HTTPS authenticates the server; this identifies its wire protocol.
-    return identifiesServer(json);
+    return identifiesServer(json)
+      ? {
+          ...(json.capabilities && typeof json.capabilities === 'object'
+            ? { capabilities: json.capabilities }
+            : {}),
+        }
+      : false;
   } catch {
     return false;
   } finally {
@@ -105,22 +113,22 @@ const probe = async (origin, fetchImpl, signal, timeout) => {
   }
 };
 
-const readSavedOverride = (storage) => {
+export const readServerOverride = (storage = getLocalStorage()) => {
   try {
-    return storage?.getItem?.(STORAGE_KEY) ?? null;
+    return normalizeServerOrigin(storage?.getItem?.(STORAGE_KEY));
   } catch {
     return null;
   }
 };
 
 const buildCandidateList = (origin, storage, candidates) => {
+  const selected = readServerOverride(storage);
+  if (selected) {
+    return [selected];
+  }
   const list = [];
   if (origin && /^https?:/.test(origin)) {
     list.push(origin);
-  }
-  const saved = readSavedOverride(storage);
-  if (saved) {
-    list.push(saved);
   }
   for (const c of runtimeCandidates()) {
     list.push(c);
@@ -139,7 +147,7 @@ const buildCandidateList = (origin, storage, candidates) => {
 };
 
 export const discoverServer = async ({
-  fetchImpl = globalThis.fetch,
+  fetchImpl = createBrowserLinoFetch((...args) => globalThis.fetch(...args)),
   storage = getLocalStorage(),
   origin = globalThis.location?.origin,
   candidates = [],
@@ -148,10 +156,11 @@ export const discoverServer = async ({
 } = {}) => {
   const seen = new Set();
   const list = buildCandidateList(origin, storage, candidates);
-  for (const candidate of list) {
+  for (const value of list) {
     if (signal?.aborted) {
       return null;
     }
+    const candidate = normalizeServerOrigin(value);
     if (!candidate || seen.has(candidate)) {
       continue;
     }
@@ -162,26 +171,33 @@ export const discoverServer = async ({
       (scheme) => candidate === `${scheme}//127.0.0.1:${DEFAULT_PORTS[0]}`
     );
     const timeout = probeTimeoutMs ?? (primary ? 15_000 : 1500);
-    if (await probe(candidate, fetchImpl, signal, timeout)) {
-      return { origin: candidate };
+    const identified = await probe(candidate, fetchImpl, signal, timeout);
+    if (identified) {
+      return { origin: candidate, ...identified };
     }
   }
   return null;
 };
 
 export const saveServerOverride = (origin, storage = getLocalStorage()) => {
+  const canonical = normalizeServerOrigin(origin);
+  if (!canonical) {
+    return false;
+  }
   try {
-    storage.setItem(STORAGE_KEY, origin);
+    storage?.setItem(STORAGE_KEY, canonical);
+    return storage?.getItem(STORAGE_KEY) === canonical;
   } catch {
-    // ignore — not all environments allow writes (private mode)
+    return false;
   }
 };
 
 export const clearServerOverride = (storage = getLocalStorage()) => {
   try {
-    storage.removeItem(STORAGE_KEY);
+    storage?.removeItem?.(STORAGE_KEY);
+    return storage?.getItem?.(STORAGE_KEY) === null;
   } catch {
-    // ignore
+    return false;
   }
 };
 

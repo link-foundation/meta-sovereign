@@ -1,0 +1,32 @@
+{
+  "archive": "server-selection.tar.gz",
+  "files": {
+    "ci-logs/issue56-csp-contract-after.log": "5f7e7a6bf3a3375f958e5f84cbf297e95145672a4b3cd4a8537e362fb11fc25e",
+    "ci-logs/issue56-csp-contract-before.log": "d7932e2c65a69ae9de86b618da25110dac32c676f4db6dc7809df7e10a13c4b2",
+    "ci-logs/issue56-server-selection-after.log": "8953dad01f4c6bae6a4aef7068ed3d2a7690d84475b203854aeec992bd8c3a44",
+    "ci-logs/issue56-server-selection-before.log": "e258ea8454acb6b330a57d950de29be2a8e06874b3a8169506f613c90b57c581",
+    "ci-logs/issue56-server-selection-build.log": "38a20dd3e4d3b19247de1afa348fe70af21b43ca5e24cf22817043221e836deb",
+    "ci-logs/issue56-server-selection-bundles.log": "04c50ecabcef17e5147aa81362c30287a85699db09dad059b3e330809a2a4541",
+    "ci-logs/issue56-server-selection-hosted-csp.log": "bc06beb69758f89e72127959aaf7f7e1fa5c9ae752353233ea277ebdb16d37dc",
+    "ci-logs/issue56-server-selection-hosted-csp.sha256": "0a6c2135242186afddd3325e3d9215453386c234e30a07b03d555c724da15e47",
+    "ci-logs/issue56-server-selection-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ci-logs/issue56-server-selection-mcp.json": "00540ebf20add9511d04521a0de34858fe5b67a91f5b12b64cc32b697bb41679",
+    "docs/screenshots/issue-56-server-selection/automatic.png": "9ed7cc650f3ff7075afa0a2e2b1c41fc87351024daf81185049afed477b83675",
+    "docs/screenshots/issue-56-server-selection/before.png": "a4fa01ce7424502e4bf4dbba0331da55dbd6f09f7bc3e7e96d2913f86af6753a",
+    "docs/screenshots/issue-56-server-selection/selected.png": "056c7f0502dfef57a1040ad366fffc578bd0705f5e932d569d1bf1b34cec79fc",
+    "docs/screenshots/issue-56-server-selection/unavailable.png": "ea3c783988a822df7b16c73527420925dc4578d95841f5a3a04550aae782b5ba",
+    "experiments/issue-56/separated-browser-worker-mcp.mjs": "eb7786bd8cf74da4b58e589fbe466edcbbeb267b328283061770028cec4a6e74",
+    "experiments/issue-56/server-selection-fixture.mjs": "ac67863b5331329f06cfd7315a34ffe1ffb12f6ebbfff30c73451944d8544b6c",
+    "experiments/issue-56/server-selection-mcp.mjs": "ab0a19089b1516e2cc0300840599797e8d8a7e4c17f877e6b9c0ab4cc8a0620b",
+    "js/src/web/discover.js": "9f8dfc962a5c6c5a401a56240dbff5ff6503310787e1cc6478ba5d9c6c784fbc",
+    "js/src/web/locales/connection-settings.js": "49ed6a7220767da18af8b8b94d0b760642bb27297b568a58f59e07cdc1fb13f2",
+    "js/src/web/locales/en.js": "13533a150d528396d710cfdc9aca6051a8412baca23c74d0ddc882057616bea7",
+    "js/src/web/locales/hi.js": "a5c8796232a22d32be3d4e5b97a20620b86e85e7fbafd2e55d508516f03f89ff",
+    "js/src/web/locales/ru.js": "ccc7c7873498d780edeb6183f86f941bba3c7ef35e83a33d1a437409302a84f1",
+    "js/src/web/locales/zh.js": "783d5ecd7fe25a7d327668269db4b6caa39248c4bcadd76669406b59133bb78f",
+    "js/src/web/server-address-form.js": "4e8af3550e4956f58a11562107abf73d1668243353b2608d681a9f6d49fad21a",
+    "js/src/web/settings-view.js": "9d0fbd3e2d7f214c26835cfff13b10957c3eefeb05f8a9f5047e5ead327aa03d",
+    "js/tests/discover.test.js": "a94f389bda5a85c7fc204ed296d811261df3623b045ea5fe38094c0da6fc5fca",
+    "metadata.json": "19591e9c4200bd84d6abae9f904f933cd63d6a9e2ca849126ed638f667feafbd"
+  }
+}

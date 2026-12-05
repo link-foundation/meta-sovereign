@@ -1,0 +1,31 @@
+{
+  "archive": "cv-grouped-workplace.tar.gz",
+  "files": {
+    "before/js/src/jobs/cv-workplace-created.js": "116ece5ab680361582bb3de5b0e29095cf5f4f254f88b02dff8e9fd763f2d14f",
+    "ci-logs/local-cv-grouped-before.log": "68cbe3814bd76796fb60106dc6a75cb7c46cbea1718f5158eb3b3a1daa7f25d0",
+    "ci-logs/local-cv-grouped-bun.log": "d3382dcd1d9c8d4294d5abef0a063c3d5dd4d47e3c64e4d9021418ef8cd7262d",
+    "ci-logs/local-cv-grouped-cv-created-workplace-buttons-chromium.log": "e179d71910a0fa807475556d9a7356c558463f72a5d3737cda0d504b724fd935",
+    "ci-logs/local-cv-grouped-cv-created-workplace-buttons-webkit.log": "4657e65c99ff0d52079b7c85f2760223d0c75cfc87ad0c3937cffcd5ac689a6d",
+    "ci-logs/local-cv-grouped-cv-created-workplace-hydrated-chromium.log": "9d4ed3c0aa48189c4995d8cabe79b6b126c6d69c5633c7ab7f955fc1c2478f31",
+    "ci-logs/local-cv-grouped-cv-created-workplace-hydrated-webkit.log": "b0235b6383ac9c8f3362c488565798d5330743ef7800175cd2262fe89bc4f7c8",
+    "ci-logs/local-cv-grouped-deno.log": "ca3e58684ac539eda2bed7e37452e9ce2adb973c4f9f27fe88d83931a59fe10d",
+    "ci-logs/local-cv-grouped-diff.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ci-logs/local-cv-grouped-format.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+    "ci-logs/local-cv-grouped-lint.log": "f495d67c2fa76a1d40191ea28c9f52af1f15ba1853fafd6f6b86c5311e2ef65c",
+    "ci-logs/local-cv-grouped-node.log": "bff1ff660dbb8336e166d08ddb090e29366130184db2cd821c5047928c4cf66d",
+    "docs/case-studies/issue-56/cv-grouped-workplace.md": "cc1e11c9334cef783fb97b13b45236c33fe5c4728d1dc3a03aeefbb0628a2f4c",
+    "docs/screenshots/issue-56-cv-workplace-grouped/after.png": "ad804bf73c215a72ec1d7faf0f36df24f615326a391cc08c01f7dc96f0befd5e",
+    "docs/screenshots/issue-56-cv-workplace-grouped/before.png": "7285e96dba87d78293c9affb772db0a8e6ba5c68e1cad95051633fa591bce320",
+    "docs/screenshots/issue-56-cv-workplace-grouped/contextual-after.png": "d455cd15dd2e52d8702ad4dbbdb55002585aa5e944a2397f05141832a0a509a4",
+    "docs/screenshots/issue-56-cv-workplace-grouped/contextual-before.png": "a312c87c2c541965608e31ec22060d7c15acee6a7dffb19ed3c02070a80a1f10",
+    "experiments/issue-56/archive-evidence.py": "23f160d291f56617115191c7af8faa17485051893bf84a4b77203043a5422a7f",
+    "experiments/issue-56/collect-cv-grouped-workplace.py": "7a21202c7f2239ef3c8f0a377453180f07f21d7aeccba2664b57d714731ab0e6",
+    "experiments/issue-56/cv-created-workplace-browser-fixture.mjs": "6546e2c52cb743bda8cc1988912fcc260cb2f318780f8427e0218b0eac62947b",
+    "experiments/issue-56/cv-created-workplace-fixture.mjs": "4df190ef51161cb2c3c16bac531dc6d337b13f105c594c8d5e05021aa624c5b2",
+    "experiments/issue-56/evidence_bundle.py": "8aa39f36205717af9e62c8c8c1d324061952752c34d7517b11e0513878d9dc03",
+    "js/src/jobs/cv-workplace-created.js": "adaa2845e8f42b3fea56eb70054913a9c30d719001e1fda88567ae9289da40b7",
+    "js/tests/e2e-cv-created-workplace-hydrated-browser.mjs": "178851b67987393580ff2d989640360abd2deefd3c87b10643c35f36a51a1041",
+    "js/tests/helpers/e2e-cv-created-workplace-buttons.mjs": "edb5d716ff614317513dc2ff320cf47bf76ec6a664e5448f3234e9084c6a065f",
+    "metadata.json": "6825e031a864a962fe272684e512b580516a7e1a5de9dbc2f30b3004110299f3"
+  }
+}

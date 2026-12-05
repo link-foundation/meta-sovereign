@@ -1,0 +1,25 @@
+{
+  "archive": "salary-ceiling-suffix.tar.gz",
+  "files": {
+    "ci-logs/issue56-salary-suffix-before.log": "58b9491d7866397d916f6b8701f41e8fb1762c72a7abf7077c9804a87d0f5a1b",
+    "ci-logs/issue56-salary-suffix-node.log": "ab351b27e41837928adbff3d889c1795d1b362e0f3a54379d6bae4d843a7bb1e",
+    "ci-logs/issue56-salary-suffix-deno.log": "a2ac0d9a7678bca089c659943fac493be255da02609c66fedb1e64ad82b39b4d",
+    "ci-logs/issue56-salary-suffix-bun.log": "29c4acf422cf74c6f1baee39ab619ae988a6a214ff3080df3b2c00a056e51a3e",
+    "ci-logs/issue56-salary-suffix-bundle.log": "5005d143d25c2f34624dff9d99a8ff0ba3f34230e6ea9d30cf2cc0b85a790204",
+    "ci-logs/issue56-salary-suffix-chromium.log": "088c7fad8306f76f653b8ba69cb3c474d49b1d219e7b0017452ea9065cc1494a",
+    "ci-logs/issue56-salary-suffix-mcp-before.log": "5a711666df975af217691f46675e3fc6999384e83fc14107150737b61594041d",
+    "docs/screenshots/issue-56-salary-ceiling-suffix/before.png": "a44ebd99f4cb2b47e0bca8e4673dcc1be48b4a06483ef1b5d79f6762b177c2d2",
+    "ci-logs/issue56-salary-suffix-mcp-after.log": "d803afefa98b9e53ec03f9a3b9d26b2d0727dc3e8e7456362d095c1e834b3d64",
+    "docs/screenshots/issue-56-salary-ceiling-suffix/after.png": "03a173b84df1343a5c631bace91073e37d7c23f39376c27f31071dbe09dd0c5a",
+    "before/js/src/automation/salary-options.js": "20069fa76c4d0d6de4237a3f129141a838a9a904fe4d65bbbf90e05e336f647d",
+    "js/src/automation/salary-options.js": "ede1fd1bd794d45f44f5188520209bf6a786a71ca6d86e60555cc1652d9dc381",
+    "js/tests/salary-range-syntax.test.js": "c5ee02ad9c0a632c64c3dd6cc1b0c8a18d25c22687d31398799f201f2c14932f",
+    "js/tests/helpers/e2e-form-salary-options.mjs": "fd95a8b5db466c8081a499f62239813e39e2b4debb87f4f42284aa717d21c8ad",
+    "experiments/issue-56/salary-option-fixture.mjs": "ec2bb75d193f6fa433cb2be2746482a63cc4080de67b63ff979d690d558d2fc2",
+    "experiments/issue-56/forms-reader-ui.mjs": "8626c73a6f80f918c6ccac6731c71b7c138490fb8d03bbe6ca58388754c3f55d",
+    "experiments/issue-56/salary-ceiling-suffix-before.mjs": "2e40bdd31f924b2d934f541dbcb6ac403fcda61d587d4ede88a055725250cba6",
+    "experiments/issue-56/salary-ceiling-suffix-mcp-code.mjs": "ea4c7456dbd65319fbcb9c72954d5909bd886bbb89739f62db1f422270551c3c",
+    "experiments/issue-56/evidence_bundle.py": "8aa39f36205717af9e62c8c8c1d324061952752c34d7517b11e0513878d9dc03",
+    "experiments/issue-56/collect-salary-ceiling-suffix.py": "fda4cb15d06970f732a23c8bb1139f94682db9c4f01f6f7236f5183758bc2f6c"
+  }
+}

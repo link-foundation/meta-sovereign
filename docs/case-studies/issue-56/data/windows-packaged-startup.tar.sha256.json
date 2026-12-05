@@ -1,0 +1,11 @@
+{
+  "archive": "windows-packaged-startup.tar.gz",
+  "files": {
+    "arm64/desktop-launch-windows-arm64.png": "234af1f1bceb3e459053bf1370b5a035278f71ee5440db19f8f06c838577dd98",
+    "logs/hosted-job-145620851103.log": "a52a50e9e0b2ccbd168f2b9177233cb8b4437274ebc949292f2ae46d42d7e2bd",
+    "logs/hosted-job-145620851259.log": "9d5767ad12b32aff82e23b86272819569aea06db02bb3e304216ab7a04ab1959",
+    "logs/hosted-job-145624058884.log": "f22091a01649eeb569a7e06e8d17a47f2bbb3b2b1c403513b9deb78484ae55cc",
+    "logs/hosted-job-145624058885.log": "4fcd468b703f67de52143c345028dc5e3b0d9acfc41e615522fdf608d5e157b6",
+    "x64/desktop-launch-windows-x64.png": "2be002f6f41cf6992a48d7745285ab7313273f648318950e90069193ad9ddd15"
+  }
+}

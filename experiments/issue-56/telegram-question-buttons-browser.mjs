@@ -1,0 +1,33 @@
+import { runBrowserScenarios } from '../../js/tests/helpers/e2e-browser-scenarios.mjs';
+import {
+  verifyTelegramDesktopRichLinks,
+  verifyTelegramDesktopTableLinks,
+  verifyTelegramQuestionButtons,
+  verifyTelegramRichLinks,
+} from '../../js/tests/helpers/e2e-question-api-links.mjs';
+
+const scenarios = [
+  [
+    '--desktop-rich',
+    'telegram-desktop-rich-questions',
+    verifyTelegramDesktopRichLinks,
+  ],
+  ['--rich', 'telegram-rich-questions', verifyTelegramRichLinks],
+  [
+    '--desktop-table',
+    'telegram-desktop-table-questions',
+    verifyTelegramDesktopTableLinks,
+  ],
+];
+const [, group, verify] = scenarios.find(([flag]) =>
+  process.argv.includes(flag)
+) ?? [null, 'telegram-question-buttons', verifyTelegramQuestionButtons];
+await runBrowserScenarios(group, [
+  (browser) =>
+    verify(browser, {
+      screenshots: process.argv.includes('--screenshots')
+        ? `docs/screenshots/issue-56-${group}`
+        : undefined,
+      before: process.argv.includes('--before'),
+    }),
+]);

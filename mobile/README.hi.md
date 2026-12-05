@@ -17,7 +17,7 @@ Commands:
   करता है और उसे Android Studio में खोलता है।
 
 Wrapper `package.json` से Capacitor CLI range पढ़ता है (वर्तमान में
-`@capacitor/cli@^8.6.0`)। Node.js 26.12.1 या नया संस्करण इस्तेमाल करें।
+`@capacitor/cli@^9.1.0`)। Node.js 26.13.1 या नया संस्करण इस्तेमाल करें।
 
 WebView React bundle से पहले `discovery-shell.js` load करता है। Native
 code या launch URL LAN server candidates को
@@ -25,3 +25,15 @@ code या launch URL LAN server candidates को
 `META_SOVEREIGN_DISCOVERY_CANDIDATES` global से दे सकते हैं। Normal
 browser discovery cascade उन candidates को probe करता है और कोई server
 उत्तर न दे तो local offline storage पर fallback करता है।
+
+iOS और Android पर **सेटिंग्स → सर्वर → आस-पास के सर्वर खोजें** से स्थानीय Bonjour
+विज्ञापन खोजें। पता चुनें और कनेक्ट करने के लिए उसे लागू करें।
+[LAN विज्ञापन सेटअप](../docs/case-studies/issue-56/nearby-server-discovery.md#set-up-an-advertisement) देखें।
+
+iOS ऐप का origin `capacitor://localhost` है और Android ऐप का origin
+`https://localhost` है। अगर फ़ोन पहले से किसी भरोसेमंद HTTPS बैकएंड तक पहुँच
+सकता है, तो सर्वर की `--allow-origin` सूची में ऐप का origin जोड़ें और
+**Settings → Server** में बैकएंड का URL भरें। Origin नीति और डिफ़ॉल्ट loopback
+listener के लिए [स्थानीय सर्वर की सुरक्षा](../docs/LOCAL-SERVER-SECURITY.md#browser-and-transport-access) देखें।
+
+सिम्युलेटर सेटअप और हस्ताक्षरित वितरण के लिए [मोबाइल बिल्ड और iOS वितरण निर्देश](../docs/USER-GUIDE.md#mobile-and-development-builds) देखें।

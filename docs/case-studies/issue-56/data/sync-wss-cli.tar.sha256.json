@@ -1,0 +1,14 @@
+{
+  "archive": "sync-wss-cli.tar.gz",
+  "files": {
+    "logs/issue56-sync-wss-after.log": "3a0f0e15fbf332bb348daf815d7ea844ba0e66be01fa9a5b74c5829726819e09",
+    "logs/issue56-sync-wss-before.log": "42ecbaaee48c110e1a34218fccb7b5ffa9a3266cb509217dcb2627abb3c92331",
+    "logs/issue56-sync-wss-focused.log": "626a99811825cbf0eb80b86e8d7b3cc6794ca843772036aa8795d174532abdab",
+    "logs/issue56-sync-wss-format.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+    "logs/issue56-sync-wss-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source/js/src/cli/commands.js": "295c7715f328489beaa7f263db5f419a1d7218696ae7cb88cebe81f565ff1d30",
+    "source/js/src/cli/help.js": "0fa0e6a75917f2a4c88ace6849d30a268269b4f174f484223b25e0bada321520",
+    "source/js/src/sync/websocket-client.js": "440f7c8e1aed2b99e2bb82c003cbb37b058391983978edd09f938c5c1049d79e",
+    "source/js/tests/lino-sync-wss-cli.test.js": "f44241902ca846aae5aa6a2c5a466a48cbe92b519032d32c87ecf76b22853f25"
+  }
+}

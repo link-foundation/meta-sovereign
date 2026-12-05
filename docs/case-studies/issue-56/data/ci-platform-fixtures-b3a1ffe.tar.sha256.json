@@ -1,0 +1,18 @@
+{
+  "archive": "ci-platform-fixtures-b3a1ffe.tar.gz",
+  "files": {
+    "ci-release-b3a1ffe-deno-macos-shard4.log": "99792921c94b0f67d753301130d6d6e188a1c9f0d7ae7308af4b8ec5b0f9fac0",
+    "ci-release-b3a1ffe-deno-windows-shard2.log": "7d7d942961d331e8ca388f293b7167e57f6a07087ddb9ec9bda4378275e9748e",
+    "ci-windows-fixture-format.txt": "378c64ccdca4c4729c008d2731ba96e9b0bbba96e509d62ca270ca9c3b6e021e",
+    "ci-windows-fixture-lint.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ci-windows-runner-browser.txt": "f3b33dcc4de59a490a5661fbc1a7cbdb4effd412b70902e0df78650eca4c69d2",
+    "ci-windows-runner-deno.txt": "83a4b742d67741e6b216a8e9d0a7706986fdeb362f672e82e9a6279ba252b17b",
+    "ci-windows-runner-node.txt": "d6b3c589c1f7faded5394980c3bea1695e19a950b9069411214d3446a3960a4b",
+    "hh-canonical-temp-before.txt": "97c7dbfb8b06debe779ac2966361c5896cbf1c3545c2bbf4aa95b769ccde5be2",
+    "hh-canonical-temp-deno.txt": "27abd908191049c0233f9fbc72ce76ad3b1ba0bb4dbc2b3fd94cfc4be04489d6",
+    "hh-canonical-temp-node.txt": "2d23ded035b0f9ef9b6cc8c6da43f2168f974ab6e1cba77b5d12ef91c1a83c94",
+    "hh-vacancy-context-before.txt": "a79b7a566c60ce3c2aa6510bd627eca0bb49c82d836bd59766c94ccf1a7129b4",
+    "hh-vacancy-context-deno.txt": "f8d4d22f82609fbbe210c673608b1b8c10a2222038b6a1aad252e1c439aa5648",
+    "hh-vacancy-context-node.txt": "fcd80594bc0e3085daa08ecffc93cc408ce414947fa219ce71a49daf938a7f6d"
+  }
+}

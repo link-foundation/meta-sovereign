@@ -105,6 +105,7 @@ export const createPasscodeLock = ({
   let misses = 0;
   let waitUntil = 0;
   const listeners = new Set();
+  const unlockListeners = new Set();
 
   // The file is looked at on every call, so a `passcode --clear` made in a
   // terminal takes effect at once, without a restart.
@@ -185,6 +186,12 @@ export const createPasscodeLock = ({
     }
     return true;
   };
+  const open = () => {
+    unlocked = true;
+    for (const listener of unlockListeners) {
+      listener();
+    }
+  };
 
   return {
     enabled,
@@ -196,15 +203,19 @@ export const createPasscodeLock = ({
       listeners.add(fn);
       return () => listeners.delete(fn);
     },
+    onUnlock: (fn) => {
+      unlockListeners.add(fn);
+      return () => unlockListeners.delete(fn);
+    },
     unlock: async (passcode) => {
       const result = await check(passcode);
-      unlocked = unlocked || result.ok;
+      if (result.ok && !unlocked) {
+        open();
+      }
       return result;
     },
     // Private worker handoff: the host already verified the previous lock state.
-    inheritUnlock: () => {
-      unlocked = true;
-    },
+    inheritUnlock: open,
     // Turn on (nothing set yet) or change (`current` asked for first).
     set: async ({ passcode, current }) => {
       if (!file) {
@@ -221,7 +232,7 @@ export const createPasscodeLock = ({
         record: await hashPasscode(passcode, cost),
         autoLockMinutes: data?.autoLockMinutes ?? 0,
       });
-      unlocked = true;
+      open();
       return { ok: true };
     },
     remove: async (passcode) => {
@@ -229,6 +240,9 @@ export const createPasscodeLock = ({
       if (proof.ok) {
         clearPasscode(dir);
         unlocked = false;
+        for (const listener of unlockListeners) {
+          listener();
+        }
       }
       return proof;
     },

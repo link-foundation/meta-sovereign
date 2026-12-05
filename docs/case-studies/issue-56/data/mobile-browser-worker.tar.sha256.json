@@ -1,0 +1,31 @@
+{
+  "archive": "mobile-browser-worker.tar.gz",
+  "files": {
+    "js/src/web/question-browser-controls.js": "2841454b3a9b5a62dfa48cf66f0333023e613b9508f68a2944c09435e7c83b90",
+    "js/src/web/question-browser-api.js": "f7b28eba1e54a4062ecd581817581720ebbedac54e325db043f2ac00d2e9e9f6",
+    "js/tests/question-browser-controls.test.js": "d2691fbc3f496b5c0fe998c4bd705a6ec86e103fd3b0c3117ee55de02cf7f9a8",
+    "js/tests/e2e-question-controls-browser.mjs": "9c879fa12b482466e170dfe28057d456bc8230fde51f7bc3f4241067c3c6d96c",
+    "js/tests/helpers/e2e-question-browser-capabilities.mjs": "896d35a5cc2eadd12ee327efc09a54214c5072d4c2ecae1dea98947a9a407a0d",
+    "js/tests/helpers/question-fixture-server.mjs": "6a5d1fb3789c7fa677ec79fd173eb6bd79723c9dc715e6fac4d7cbd23e99e2b6",
+    "experiments/issue-56/question-browser-server.mjs": "3afc86ed5b9858ba1df320631d3de8d18292a12ae125edd545b4c17e5e716852",
+    "experiments/issue-56/mobile-browser-worker-fixture.mjs": "5e0b23c99e44b6ba2605070ab7dd697d5f7f334e3b8e3b0ada1f42bb306392cb",
+    "experiments/issue-56/mobile-browser-worker-mcp.mjs": "2eab5b183793d1a9d22d4790df400e32eaefef2906c456072b0881caf676f874",
+    "ci-logs/issue56-browser-capabilities-before.log": "636c5ce2179ad0fa21ca50bcab859c33d057ad356a2a7b28b310f11d6cb6629f",
+    "ci-logs/issue56-browser-capabilities-node.log": "88affcb056be48ef6b2238731b773ecc9221d0c56bdf47dc6c43bb9980aafb99",
+    "ci-logs/issue56-browser-capabilities-chromium.log": "939c78e15c286887e57dbdbe45ef9ea7a9b5759613793597b78d41c12839710f",
+    "ci-logs/issue56-browser-capabilities-webkit.log": "5a239b35ac269ab690b16534d4d2f7006401bef45da2258b8286df75399e3b9d",
+    "ci-logs/issue56-browser-capabilities-mcp.json": "bf78db9dc042d9c374835630810c7d3e9a41822e59fb1b38b9860eef7ba2fe76",
+    "ci-logs/issue56-browser-capabilities-build.log": "172ad529c6905f60622a954672ad6106175b35f2accf42e172a01d2388d4e2bf",
+    "docs/screenshots/issue-56-mobile-browser-worker/recovered.png": "6a856c656ad84321842e99f32cac6a3b09b8a3150969c0f5b7bfe80021eb3bbf",
+    "docs/screenshots/issue-56-mobile-browser-worker/after.png": "d6537fa5371a37a958214242afae83af52fbfb58486580f50a955160c065df4d",
+    "docs/screenshots/issue-56-mobile-browser-worker/before.png": "ffeac1d86f7c175988933140ec527e14c054ea10ed98210738a3fa0585f0df8f",
+    "reference-checksums/apple-review-guidelines.html.sha256": "64c3f72ef9885747440ed701475d5ded6eda83ba3abb890c79e030a95a482563",
+    "reference-checksums/apple-wkwebview.html.sha256": "91743593626e95aec3676198753b72678695e0768f330244e3afd9fb7d322bbc",
+    "reference-checksums/apple-alternative-browser-engines.html.sha256": "09a8229a62c10a627248bdc3046c29d09c9d0d0c923848e834ced7832d31338f",
+    "reference-checksums/docker-desktop.html.sha256": "cf90207188ad4f391da73982776d5efdf3eca7978f59da9784f9619f207c32f2",
+    "reference-checksums/utm-ios.html.sha256": "891a7efdf20f7bce50fc856067b0abe41406fb51e1180f8f00db1d3855e99ca0",
+    "before/browser-worker-unavailable.png": "7ebc46f03ad6f2e998a5ab09cef9bb8c47a7a2f0747d6f1c98a59d21e27bc46d",
+    "metadata.json": "8f860ce815b5e3d6428cbde07c1bd30d3b0e9f8893fb620152716a4d716eea9e",
+    "ci-logs/issue56-browser-capabilities-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

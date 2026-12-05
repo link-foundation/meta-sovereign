@@ -1,0 +1,32 @@
+{
+  "archive": "runner-preparation-hosted-73d13c7e.tar.gz",
+  "files": {
+    "ci-logs/hosted-verification-73d13c7e-desktop.json": "2c727388792b8192c913a085c59049814806e2afc5fb21efcbd9c8a2afbc1818",
+    "experiments/issue-56/desktop-packaged-launch.mjs": "b2f597cf2b4fd3d811626a38d8fa67c9fe282a729defc9775a735dc9fc8aee8a",
+    "experiments/issue-56/desktop-packaged-runner.mjs": "3f9ebe2baac719305069901f4330aafeab60573741aacc723e9002a8e308fb1f",
+    ".github/workflows/desktop-release.yml": "32eda78c5978c3a3d5c99fa1a55ed7ec4def5515ea4bffd34fe76cf8f634a6f1",
+    "ci-logs/hosted-job-145565760601.log": "776b4a12bc04b4f79e66051a82eab4b462a3a575ae271c788aa6d35e0c726200",
+    "ci-logs/hosted-job-145565760824.log": "003e01a2ab50c8a6adeea175be2c208ce1fd1c5d8cb3ed690075317ebacab861",
+    "ci-logs/hosted-job-145565760358.log": "2f723f26215729ff14106def5fe8c01e3a3c3e290ae66d29d6fd1b19506407f8",
+    "ci-logs/hosted-job-145565760949.log": "549a06e3040f399b438893a75e7ce19e69d486051b5af819565e161d4d186714",
+    "ci-logs/hosted-job-145565760758.log": "9348ec054717dfa83f7141a8c61fc75364a8961836070a63b8d420f118662203",
+    "ci-logs/hosted-verification-73d13c7e-checks.json": "09707142f511893ae211e6e5e07741403c6a7a0a43b23812b5a393622d3c82ce",
+    "ci-logs/hosted-job-145568496401.log": "c2f891c40a15715d517853e9c641de433009a0f5b1122228267cd13f40e99f44",
+    ".github/workflows/release.yml": "641e238b9c55e94c07a70137088335050f8251b869284c2f7668e86e47f794c5",
+    "experiments/issue-56/runner-docker-hosted.sh": "0b8f5494260317d51d723c5d001224817275878f3c990691e0af15dac9b6b5a3",
+    "experiments/issue-56/runner-dependency-hosted.sh": "3c12e18c1f9812f24c83b2bdbc2b25971f6a9371a7c4a94155e3a137381af728",
+    "experiments/issue-56/runner-docker-hosted.mjs": "b23d9b5b74c59e69c26b46add59e2047259735f2445cb05cb5a9b36e57fbbce2",
+    "experiments/issue-56/runner-node-local.mjs": "a44c609af52adcc6b1eff6785556b5a6c2686d8becd15d24e90e0cbcae220be1",
+    "experiments/issue-56/runner-node-loopback-ssh.py": "7d93f431e27b59deca7172e2a1381d423094ce5163b2ffb26f909fc39b93df6b",
+    "experiments/issue-56/runner-deployment-native.mjs": "7aaebc69695c80a9b4b8cccb5ad03e4ce0aec2a98d3ce0fd67745de0df212715",
+    "js/src/server/runner-tools/locked-dependencies.json": "be9e41c4476196c7d4c967df35ead9d001c5056a87290361afa23f8cbc575bb8",
+    "ci-logs/pinned-vk-desktop-readme.json": "13d70b5b8c09a5fd1518b4f3451599dbafdd1068d9f06bf654f5aa2a81d54fcb",
+    "references/README.md": "b1f67e111548123ae67aee98d4221a0a684d77e20615a9420e6540281bcb7e5d",
+    "ci-logs/pinned-vk-desktop-ssh-installer.json": "e7899bca4597c5e4a55dca1294d00b0861cdd4ab8dc5d4d1f04daa0c156a70dc",
+    "references/src/server/ssh-installer.js": "3a75cfc814cfd28d4873e5692d59bf752e06a1d0ae5eb03abeac939ed161fde3",
+    "experiments/issue-56/collect-runner-preparation-hosted.py": "4c68eface5461a711d81021860f9f39180ed9215a1f23f6a7969566bb622eee1",
+    "experiments/issue-56/hosted_evidence.py": "99dd6a7218a11292cd77240739553b6c8d393d132490cfafb215d01898971118",
+    "experiments/issue-56/evidence_bundle.py": "8aa39f36205717af9e62c8c8c1d324061952752c34d7517b11e0513878d9dc03",
+    "metadata.json": "8f5cc4895080c1a696bf4a67e556fea3edb0f090683046c90cbcf5d5443628c3"
+  }
+}

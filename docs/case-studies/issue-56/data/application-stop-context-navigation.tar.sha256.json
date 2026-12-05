@@ -1,0 +1,16 @@
+{
+  "archive": "application-stop-context-navigation.tar.gz",
+  "files": {
+    "experiments/issue-56/application-salary-fixture.mjs": "8340eb541e144eb8772fb4b8a0dfd4bbe492857079b1f1b51d387c0f7f21775a",
+    "js/src/jobs/application-context-recovery.js": "79babd7d8e4599c6c36da8913ddb94d03ff322f6f07420683e8de051b0020601",
+    "js/tests/salary-application-admission.test.js": "1826f44d7e0ce750feda2cf1f7092dbfc267449774a39676483e779b47ebf6ba",
+    "before/experiments/issue-56/application-salary-fixture.mjs": "78083b5aa1569bcec616e236dadddeb7ec607d4d182c6db752784c5f2318535a",
+    "before/js/src/jobs/application-context-recovery.js": "7b3708115d18442da9d88cde6c0dfffb41f6a5f8e72cd912b52ddc05c9a7767f",
+    "before/js/tests/salary-application-admission.test.js": "bc7b4bcea5efadb2d6f7441a9d754352b8e85ccda9a8459c9e769ef3b152d2ae",
+    "ci-logs/application-stop-context-navigation-before.log": "4b9f54022340a24e5ab56ffff42493668feba5ba5488e146ba617b0ad1600529",
+    "ci-logs/application-stop-context-navigation-node.log": "44a561464b7d21d7144d84c970d137f019af5bf448fb857ee5530eb416ad54b9",
+    "ci-logs/application-stop-context-navigation-deno.log": "348f5369c77b57bf878c51768807dc92254144c389065482ee682f6f81572a3f",
+    "ci-logs/application-stop-context-navigation-bun.log": "6aacc175a3bff92ee79024a02c70743db7529ec28897eda5125d47194c7786ef",
+    "ci-logs/application-stop-context-navigation-static.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+  }
+}

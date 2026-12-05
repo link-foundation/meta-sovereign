@@ -211,6 +211,11 @@ function validateChangesetFile(filePath, packageName) {
   }
 }
 
+if (process.env.PR_HEAD_REF?.startsWith('changeset-release/')) {
+  console.log('Skipping changeset check for automated release PR');
+  process.exit(0);
+}
+
 try {
   console.log('Validating changesets added by this PR...');
 

@@ -1,0 +1,13 @@
+{
+  "archive": "ci-windows-configuration-72fece5e.tar.gz",
+  "files": {
+    "hosted/144602369873-19827-19843.log": "c029ebaf3909ccad4e7fb1b3f3dcb0d7efb351091da16b01f475b1d3d4429412",
+    "hosted/144602369406-21729-21779.log": "9e353e5c8749a7830d22ff263ee5827224ec3d95d8ce77facf54391a0a98a9cc",
+    "hosted/144602369406-23080-23109.log": "3501a50d5bab42b6b176315f31c85ac5108e510facd4c8a11d0e961e9c8b7020",
+    "local/pr-57-72fe-rolling-deno.log": "01edb5b2ebc657f8f0c0f6ca63c11dd5a8d93e1ea573fa0b010a73b0ec484cfb",
+    "local/pr-57-72fe-vk-priority-node.log": "fa18fed6292fc94929f3286208616b992460b628f47aa9a3f800165dcdf2cb38",
+    "local/pr-57-72fe-fix-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "js/tests/vk-legacy-priorities.test.js": "197234ae3bc397041f69c38f8b7e3058c201a039938541bc711024f0606c67f5",
+    "js/tests/rolling-cli.test.js": "ae82da6b97f1515410104fa6085fa017188ee777cc44d34078edb3d27b4578a7"
+  }
+}

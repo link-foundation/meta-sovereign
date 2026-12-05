@@ -1,0 +1,9 @@
+{
+  "archive": "mobile-build-archive.tar.gz",
+  "files": {
+    "issue56-mobile-lock-extract.log": "a7e17fd481ebaee2a05a1ca00e729506168a34c995cfc1c97d503f1d672fed9c",
+    "issue56-mobile-lock-frozen-install.log": "9b5aab76ab13ad855cf20d5cc24edb9c0d19d0dfcea02936de9dd9113dd2a9bd",
+    "issue56-mobile-lock-npm-audit-after.json": "9de17a5fedba13bf1eccd5411c5293c6342c40c9eab488a7fa7d8a173434b910",
+    "issue56-mobile-lock-npm-audit-before.json": "95d8395fb95d34c56862a3f119a5ff459169a3074efdae924ff64fc2c7f0c7b4"
+  }
+}

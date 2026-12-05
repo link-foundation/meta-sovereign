@@ -1,0 +1,26 @@
+{
+  "archive": "telegram-desktop-rich-blocks.tar.gz",
+  "files": {
+    "ci-logs/local-telegram-rich-blocks-before.log": "9782785cfabdfca97b3bdefbe06fa6e533d974e586b3a3cdaa9f723643909abc",
+    "ci-logs/local-telegram-rich-blocks-node.log": "7f848603ce4928b708e52d83d1db2956ecfffa2ca85240f9ee911c3ffaad5238",
+    "ci-logs/local-telegram-rich-blocks-deno.log": "3f60c946617f91884afaf45c2a218821da495ea370b84a335b9b4c6bde3dd88f",
+    "ci-logs/local-telegram-rich-blocks-chromium-before.log": "7d8c703fdbaaf52988c4bed972ea183303c51f4030b3e8fbc9e1eeabc947ea8f",
+    "ci-logs/local-telegram-rich-blocks-chromium-after.log": "4ec5d56d8bc6e128b9f622ef42f820a7ea928b04839ab758d8b826a1725465fd",
+    "ci-logs/local-telegram-rich-blocks-webkit-after.log": "f641d94e680acbab53d10e659a8e18847dce27cfdc882c2be61986867a5ef1e2",
+    "ci-logs/local-telegram-rich-blocks-mcp-server.log": "9da96d3c4ea761836b594e6492462e8652753a98085645870d8b388e28c03121",
+    "ci-logs/local-telegram-rich-blocks-build.log": "463fc26bd12aef9a24c1e0fe970fb777de621b9392fb0fb7485a42c0b1218df9",
+    "js/src/sources/telegram-desktop-rich.js": "631f87c652868c12d5b51eea355309b6546fc921200147f35528881b5a5f9c37",
+    "js/src/sources/telegram-instant-view-shape.js": "66efd23634ca2c6617ef1d4430fe8e425e6006d9ff4e2df3954e9f67cd83818e",
+    "js/tests/question-telegram-rich-links.test.js": "dc27dac78e78a4a5af0242308e38d99c191077b59a099a50d078067f720dee4c",
+    "js/tests/helpers/e2e-question-api-links.mjs": "9cf60a20d45f7f9c2883389c6da0f0a8f7bc95e05335885800033bacd80c96d1",
+    "experiments/issue-56/question-telegram-rich-fixture.mjs": "bd6db890b226d7d95d759f90e7fcc3b44ff30635957d538957bb21985040c2eb",
+    "experiments/issue-56/telegram-question-buttons-browser.mjs": "dd8e496b91f68800e47d52d46807040fa9fde11bdb28dbf52fc0a7f23d566b90",
+    "docs/screenshots/issue-56-telegram-desktop-table-questions/before-phone.png": "2b745f8cfe192ae4cc355d0479461892dec4ad647a135db47511935f77bd2cf3",
+    "docs/screenshots/issue-56-telegram-desktop-table-questions/after-phone.png": "8172510b9b9973a3e6081d755b9f7d1e978b80fc77c06c1d8e2abaa18b827e06",
+    "docs/screenshots/issue-56-telegram-desktop-table-questions/after.png": "c99a6a67bb4705e1f9b16d446df37bd58d3e8fc5af63a30ea6d0a57386a04a54",
+    "docs/screenshots/issue-56-telegram-desktop-table-questions/before.png": "1c9d9d62ecc6815b4d2527bef7235368187db9405c2a0e7aae8828d138224250",
+    "before/table-prior-loader.mjs": "5c3b6846666061a76db66aa012ef585f434933ebc3e192f2a704c34d99e83694",
+    "before/table-prior-telegram-desktop-rich.js": "9cf5c9fa3f5be2237fc00a829e0b878384c26d2d6e6fb552b60ea015ea865da9",
+    "mcp-receipt.json": "f3255dd6a35387e6560d83b04399e4ece4097c59d033c323ebd302544f00f00a"
+  }
+}

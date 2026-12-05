@@ -1,0 +1,25 @@
+{
+  "archive": "vk-browser-groups.tar.gz",
+  "files": {
+    "docs/case-studies/issue-56/vk-stickers.md": "e0e908c5adbd177d2eccff3cc0860266544aa969624998f66b0a8428bdc617e1",
+    "js/scripts/browser-checks.json": "9a560a9a4ef22e5ae9f4733f1188d60a5218598572bc3cc0e4c06dc951255c84",
+    "js/tests/ci-browser-shards.test.js": "e1c6cc0ccab8be33405b5a9a0a5ee6f070ac379945643629b83489dff3cd6b24",
+    "js/tests/e2e-desktop-diagnostics-browser.mjs": "10a140f44b51367b22bb8c62f7423c1c3128dc99d184fb5973505597418e2cdb",
+    "js/tests/e2e-vk-cached-data-browser.mjs": "c1932a0cd720931bae63beb4aabe85360e0b9a9074a2a4b2687022ee9c630a98",
+    "js/tests/e2e-vk-friend-policies-browser.mjs": "d20417a49207acc12659e7d215cd3a3a41c2fac4a7edfd526a5cfeee9f0943ac",
+    "js/tests/e2e-vk-friends-browser.mjs": "6358bf8367d825ad3a5c211b4058e76e625cb334114accb9eac55faa7331276f",
+    "js/tests/e2e-vk-wall-policies-browser.mjs": "b5e91829cb83ab1c1cc2555797ec78cbf2a8efe0c124cb186ee419622fb82825",
+    "js/tests/helpers/e2e-vk-stickers.mjs": "4cd0ccea09394c48a4853b9326ffbff345bff2f9379f81b065714891b01ed637",
+    "package.json": "93beb000ddba3918afd701310e981c20a98ba4afd4b17f08828f4b5ea9cf6ae4",
+    "ci-logs/hosted-cc22643a-webkit-1.log": "4fcf7ed44ad573a0cf22a647243c0e49260a7ef8f3ed2076fe25799b9c2f7338",
+    "ci-logs/hosted-cc22643a-chromium-1.log": "ca295d2123c54315bbde8882d161ca908403c5c28a4ed97c563f4371fba872b9",
+    "ci-logs/local-vk-browser-groups-before.log": "beb7b01857a4c49b6281eff15f26dc73ac7954808d9cae75afb22aaba36be4b3",
+    "ci-logs/local-vk-browser-groups-after.log": "049dd27ee5c45bd8caffb45f3633cea84b16e06a777a5166be08575591671f16",
+    "ci-logs/local-vk-stickers-before-webkit.log": "1660bba625c87e9fc882f7473caac23fe4ddad88ef462dce85a9090997682f41",
+    "ci-logs/local-vk-cached-data-after-webkit.log": "b336d71519046eab18bdf943a2fcffe57eb96134108d090003f69ab78dc2f561",
+    "ci-logs/hosted-verification-cc22643a-checks.json": "5242345a4a418b4b5c2f6741037249ce660b3fea6c7d7d83787e93d541cd87cf",
+    "before/js/tests/e2e-vk-friends-browser.mjs": "1a2d3181e83f091ffecc0c654edf64beb98b3180ee5a8ec537d029a5fb033afc",
+    "before/js/tests/helpers/e2e-vk-stickers.mjs": "04842345f2cb5678ad6a2bba94c7d77cced66862dd7a22ff9888a33f103b5bc3",
+    "metadata.json": "bd506c94f697d3108bdd651af35d5db582a13889cb5fa395f4c3535c2c801d1b"
+  }
+}

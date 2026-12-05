@@ -1,0 +1,25 @@
+{
+  "archive": "server-sync-peer.tar.gz",
+  "files": {
+    "logs/issue56-server-sync-peer-after.log": "fdf875d695e1ae9098c90ecd8cf968ef1ccf0a1948f6326e6cc070c729cab7ef",
+    "logs/issue56-server-sync-peer-before.log": "89a35982ff93d95c4b3d4234b80ec0b5df15882951441547ae6811166248aea3",
+    "logs/issue56-server-sync-peer-bun.log": "a9b52c7a1addcf5940f308d43edf2fe1f9bab447a92e58c36d2d6e6e705f74c6",
+    "logs/issue56-server-sync-peer-format.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+    "logs/issue56-server-sync-peer-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "logs/issue56-server-sync-peer-node.log": "6957e4eba1d2dc1cd69100645181f34c52bcf5778a6cb77a4d049e2fe683be34",
+    "logs/issue56-server-sync-peer-test-format.log": "cdc6fce323ed509acc27cd90ee0049354ab715ce1268431bb673f5065a2a6e74",
+    "logs/issue56-server-sync-peer-test-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source/js/src/cli/commands.js": "3da5214c746f169ec3ccf8f37085f68015f232b360c8f3bacd17a5d9e0e23e72",
+    "source/js/src/cli/help.js": "dc1257c0c430168d6d63d224e790500f63cb1ee74e5a72e98b1b4bc2c85fe6c3",
+    "source/js/src/cli/rolling-serve.js": "cf97701b5a75e73ab3d2573b85e4b11502e97b97c4fd35d16fb984619ae9098d",
+    "source/js/src/cli/server-options.js": "be831e7b2d60c0ad8640c637e7ce3a08131b158e04b42ab0e79f400bed2e1497",
+    "source/js/src/server/index.js": "774244106926f3065a63301baaaea6d69a88b4232d5657542b1a3c8caf4b04ab",
+    "source/js/src/server/passcode.js": "579c02a6dc8ac5b6812ff8fd0a7efa292e18e07c294ff21a3b8e7a5bffd9c1dc",
+    "source/js/src/server/runtime-lifecycle.js": "7d4b6f53d956866cd402fbb412a3e6440efb8a87e4b3fbcdc8fcec26cb4763e4",
+    "source/js/src/server/runtime-sockets.js": "e4bbbea622acd0b4b7f219db24a766a88c3717f84f3d89235e1e62c1a33927fa",
+    "source/js/src/server/sync-replica.js": "d437bae79ca3d23bfb4bb7f7365712f557dd65ab4d860698f526e0924d27e62c",
+    "source/js/src/sync/secure-url.js": "d75ccb6fa521913a4a0229836bd21511084c4b9c4a5f81d241ce5127ceccfb2e",
+    "source/js/src/sync/websocket-client.js": "ea9b6b528e4a9168771cb352026e3d85ab5d6ea55f85224e2c1bf5103ffe3912",
+    "source/js/tests/server-sync-peer.test.js": "2ca5f6ced506efa3ec59b9075eb4b793f9b60a16eb2b89022ea50cdec466fe58"
+  }
+}

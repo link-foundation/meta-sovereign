@@ -12,89 +12,374 @@
 //   RUN_BROWSER_E2E=1 npm run test:e2e:archive-media:webkit
 
 import { createHash } from 'node:crypto';
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
-import os from 'node:os';
-import path from 'node:path';
-import { createMemoryStore } from '../src/storage/universal.js';
-import { buildMessageLink } from '../src/sources/link.js';
-import { stampSourceLink } from '../src/sources/index.js';
+import { readFile, rm } from 'node:fs/promises';
+import { makeArchiveMediaFixture } from './helpers/archive-media-fixture.mjs';
+import { TUTORIAL_STORAGE_KEY, TUTORIAL_VERSION } from '../src/web/tutorial.js';
 import { assert, openChatApp } from './helpers/e2e-chat.mjs';
 import { zipOf } from './helpers/zip-fixture.js';
 
-const PNG = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
-  'base64'
-);
-const PDF = Buffer.from('%PDF-1.4 fake pdf bytes');
-const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
-
-const dir = await mkdtemp(path.join(os.tmpdir(), 'ms-e2e-archive-media-'));
-await mkdir(path.join(dir, 'media', 'facebook'), { recursive: true });
-const keep = async (bytes, ext) => {
-  const hash = sha(bytes);
-  await writeFile(path.join(dir, 'media', 'facebook', `${hash}${ext}`), bytes);
-  return hash;
-};
-const pngHash = await keep(PNG, '.png');
-const pdfHash = await keep(PDF, '.pdf');
-
-const message = (n, body, extra) =>
-  stampSourceLink(
-    buildMessageLink({
-      source: 'facebook',
-      externalId: `m${n}`,
-      sender: 'anna',
-      senderName: 'Anna',
-      chat: 'thread1',
-      chatName: 'Anna',
-      chatType: 'private',
-      body,
-      timestamp: `2026-01-05T10:0${n}:00.000Z`,
-      ...extra,
-    }),
-    'facebook'
-  );
-
-const store = createMemoryStore();
-await store.put(
-  message(1, 'look at this', {
-    attachments: [
-      {
-        kind: 'photo',
-        name: 'cat.png',
-        path: `media/facebook/${pngHash}.png`,
-        sha256: pngHash,
-        size: PNG.length,
-      },
-    ],
-    reactions: [{ emoji: '👍', count: 2, by: ['Anna', 'Bob'] }],
-  })
-);
-await store.put(
-  message(2, 'the plan', {
-    attachments: [
-      {
-        kind: 'file',
-        name: 'plan.pdf',
-        path: `media/facebook/${pdfHash}.pdf`,
-        sha256: pdfHash,
-        size: 3 * 1024,
-      },
-    ],
-  })
-);
-await store.put(
-  message(3, 'and this one', {
-    attachments: [{ kind: 'photo', name: 'lost.jpg' }],
-  })
-);
+const { dir, store, pngHash } = await makeArchiveMediaFixture();
 
 const { base, page, until, finish } = await openChatApp('archive-media', {
   store,
   serverOptions: { storeDir: dir },
 });
 
+const fixtureApis = (url) =>
+  url.origin === base && url.pathname.startsWith('/api/');
+const isolateDiscovery = (context) =>
+  context.route(
+    (url) =>
+      (url.protocol === 'http:' || url.protocol === 'https:') &&
+      url.origin !== base,
+    (route) =>
+      route.fulfill({
+        status: 503,
+        headers: { 'Access-Control-Allow-Origin': base },
+      })
+  );
+await isolateDiscovery(page.context());
+
+const assertSnippet = async ({ detail, label, provider }) => {
+  const status = detail.locator('.provider-archive-import .row > span.meta');
+  const receipt = await status
+    .filter({ hasText: /Import failed|Imported \d+ messages? from/i })
+    .textContent({ timeout: 10000 });
+  if (process.env.ARCHIVE_SNIPPET_SCREENSHOTS === '1') {
+    const phase = receipt.includes('Import failed') ? 'before' : 'after';
+    await status.scrollIntoViewIfNeeded();
+    await page.screenshot({
+      path: `docs/screenshots/issue-56-${provider}-archive-snippet-${phase}.png`,
+    });
+  }
+  assert(
+    receipt.includes(`Imported 1 messages from ${label}`),
+    `${provider} plain archive import receipt: ${receipt}`
+  );
+};
+
+const assertCachedSnippet = async (chat, body) => {
+  await page.goto(`${base}/#chat=${encodeURIComponent(chat)}`);
+  await page
+    .locator('[data-message]')
+    .filter({ hasText: body })
+    .waitFor({ timeout: 10000 });
+};
+
+const verifyManualArchives = async (facebook) => {
+  const body = 'One pasted Messenger message';
+  await facebook.locator('[data-action="archive-paste"]').fill(
+    JSON.stringify({
+      title: 'Manual Messenger archive',
+      thread_path: 'inbox/manual_messenger',
+      messages: [
+        {
+          sender_name: 'Messenger fixture',
+          timestamp_ms: 1760000000000,
+          content: body,
+        },
+      ],
+    })
+  );
+  await facebook.locator('[data-action="archive-import"]').click();
+  await assertSnippet({
+    detail: facebook,
+    label: 'pasted snippet',
+    provider: 'facebook',
+  });
+
+  // Serve the app shell while making the connected server API unavailable.
+  await page.route(fixtureApis, (route) => route.abort());
+  await page.goto(`${base}/#conn-telegram/manual`);
+  await page.reload();
+  const telegram = page.locator('#conn-telegram');
+  const file = 'result.json';
+  const text = 'One uploaded Telegram message';
+  await telegram.locator('[data-action="archive-file"]').setInputFiles({
+    name: file,
+    mimeType: 'application/json',
+    buffer: Buffer.from(
+      JSON.stringify({
+        id: 7900,
+        name: 'Manual Telegram archive',
+        messages: [
+          { id: 7901, type: 'message', text, date: '2026-01-01T10:00:00Z' },
+        ],
+      })
+    ),
+  });
+  await assertSnippet({
+    detail: telegram,
+    label: file,
+    provider: 'telegram',
+  });
+  await page.reload();
+  await assertCachedSnippet('facebook:manual_messenger', body);
+  await assertCachedSnippet('telegram:7900', text);
+};
+
+const verifyDeviceTransfer = async (library) => {
+  const [exported] = await Promise.all([
+    page.waitForEvent('download', { timeout: 5000 }),
+    library
+      .getByRole('button', { name: 'Export transfer file · cat.png' })
+      .click(),
+  ]);
+  assert(
+    exported.suggestedFilename() === 'cat.png.ms-attachment',
+    'transfer file extension'
+  );
+  const secondBytes = Buffer.from('A second offline attachment');
+  const secondHash = createHash('sha256').update(secondBytes).digest('hex');
+  const secondItem = {
+    path: `/api/media/whatsapp/${secondHash}.txt`,
+    size: secondBytes.length,
+    name: 'note.txt',
+  };
+  const secondBuffer = Buffer.concat([
+    Buffer.from(`MS-ATTACHMENT/1\n${JSON.stringify(secondItem)}\n`),
+    secondBytes,
+  ]);
+  const transferPayload = (name, buffer) => ({
+    name,
+    buffer,
+    mimeType: 'application/octet-stream',
+  });
+  const destination = await page.context().browser().newContext();
+  try {
+    await isolateDiscovery(destination);
+    await destination.route(fixtureApis, (route) => route.abort());
+    await destination.addInitScript(
+      ({ key, version }) =>
+        globalThis.localStorage.setItem(
+          key,
+          JSON.stringify({ off: true, v: version })
+        ),
+      { key: TUTORIAL_STORAGE_KEY, version: TUTORIAL_VERSION }
+    );
+    const restored = await destination.newPage();
+    restored.setDefaultTimeout(5000);
+    await restored.goto(`${base}/#/settings`);
+    const manage = restored.locator('[data-action="device-files-open"]');
+    await manage.click();
+    await restored.getByText('No saved files on this page.').waitFor();
+    const [chooser] = await Promise.all([
+      restored.waitForEvent('filechooser'),
+      restored
+        .getByRole('button', { name: 'Import transfer files', exact: true })
+        .click(),
+    ]);
+    assert(chooser.isMultiple(), 'the import picker accepts several files');
+    await chooser.setFiles([
+      transferPayload(
+        exported.suggestedFilename(),
+        await readFile(await exported.path())
+      ),
+      transferPayload('damaged.ms-attachment', Buffer.from('damaged')),
+      transferPayload('note.txt.ms-attachment', secondBuffer),
+    ]);
+    await restored.getByText('2 attachments saved on this device.').waitFor();
+    await restored
+      .getByRole('alert')
+      .filter({
+        hasText: 'Could not verify or store the attachment transfer.',
+      })
+      .waitFor();
+    await restored
+      .getByRole('list', {
+        name: 'Files that could not be imported',
+      })
+      .getByText('damaged.ms-attachment')
+      .waitFor();
+    await restored.reload();
+    await manage.click();
+    for (const [name, hash] of [
+      ['cat.png', pngHash],
+      ['note.txt', secondHash],
+    ]) {
+      const [download] = await Promise.all([
+        restored.waitForEvent('download'),
+        restored.getByRole('button', { name: `Download · ${name}` }).click(),
+      ]);
+      assert(
+        download.suggestedFilename() === name,
+        'restored original filename'
+      );
+      assert(
+        createHash('sha256')
+          .update(await readFile(await download.path()))
+          .digest('hex') === hash,
+        'the second context retained the original bytes with the server API blocked'
+      );
+    }
+  } finally {
+    await destination.close();
+  }
+  console.log(
+    '[archive-device-copy] verified transfer to a second offline browser context'
+  );
+};
+
+const verifyDeviceCopy = async (image) => {
+  const copy = page.getByRole('button', {
+    name: /Keep on this device · cat.png/,
+  });
+  await copy.waitFor({ timeout: 5000 });
+  await copy.click();
+  const ready = page
+    .getByRole('status', {
+      name: '',
+    })
+    .filter({ hasText: 'Available offline on this device' });
+  await ready.waitFor({ timeout: 5000 });
+  console.log('[archive-device-copy] verified save readback');
+  await until(
+    () =>
+      image.evaluate(
+        (img) =>
+          img.complete && img.naturalWidth === 1 && img.src.startsWith('blob:')
+      ),
+    'verified local image rendered'
+  );
+  const previewWidth = await image.evaluate((img) => {
+    const root = img.ownerDocument.documentElement;
+    const rootFontSize = Number.parseFloat(
+      globalThis.getComputedStyle(root).fontSize
+    );
+    return img.getBoundingClientRect().width / rootFontSize;
+  });
+  assert(
+    previewWidth <= 10.01,
+    `the small preview should stay within 10rem, got ${previewWidth}rem`
+  );
+
+  const sourcePattern = '**/api/media/facebook/**';
+  let mediaReads = 0;
+  const offline = async (route) => {
+    mediaReads += 1;
+    await route.abort();
+  };
+  await page.route(sourcePattern, offline);
+  try {
+    await page.reload();
+    await page.locator('[data-chat="facebook:thread1"]').click();
+    await ready.waitFor({ timeout: 5000 });
+    await until(
+      () =>
+        image.evaluate(
+          (img) =>
+            img.complete &&
+            img.naturalWidth === 1 &&
+            img.src.startsWith('blob:')
+        ),
+      'kept image after reload'
+    );
+    assert(
+      mediaReads === 0,
+      'kept image renders without reading its server URL'
+    );
+    assert(
+      (await page
+        .getByRole('button', { name: /Keep on this device · plan.pdf/ })
+        .count()) === 1,
+      'the unselected attachment has no device copy'
+    );
+  } finally {
+    await page.unroute(sourcePattern, offline);
+  }
+  await page
+    .getByRole('button', { name: /Remove device copy · cat.png/ })
+    .click();
+  await copy.waitFor({ timeout: 5000 });
+  await until(
+    () =>
+      image.evaluate(
+        (img) =>
+          img.complete && img.naturalWidth === 1 && !img.src.startsWith('blob:')
+      ),
+    'source remains readable after removing its device copy'
+  );
+  console.log(
+    '[archive-device-copy] verified selected copy, offline reload and local-only removal'
+  );
+
+  await copy.click();
+  await ready.waitFor({ timeout: 5000 });
+  const abortApi = (route) => route.abort();
+  await page.route(fixtureApis, abortApi);
+  try {
+    await page.goto(`${base}/#/settings`);
+    await page.reload();
+    await page
+      .locator('[data-action="device-files-open"]')
+      .click({ timeout: 5000 });
+    const library = page.locator('[data-archive-device-library]');
+    const downloadButton = library.getByRole('button', {
+      name: 'Download · cat.png',
+    });
+    const [download] = await Promise.all([
+      page.waitForEvent('download', { timeout: 5000 }),
+      downloadButton.click({ timeout: 5000 }),
+    ]);
+    assert(
+      download.suggestedFilename() === 'cat.png',
+      'original filename survives an offline Settings reload'
+    );
+    const hash = createHash('sha256')
+      .update(await readFile(await download.path()))
+      .digest('hex');
+    assert(hash === pngHash, 'library downloads the verified saved bytes');
+    await verifyDeviceTransfer(library);
+
+    const remove = library.getByRole('button', {
+      name: 'Remove device copy · cat.png',
+    });
+    await remove.click();
+    await page.locator('[data-action="remove-device-file-no"]').click();
+    await downloadButton.waitFor({ timeout: 5000 });
+    await remove.click();
+    await page.locator('[data-action="remove-device-file-yes"]').click();
+    await library
+      .getByText('No saved files on this page.')
+      .waitFor({ timeout: 5000 });
+  } finally {
+    await page.unroute(fixtureApis, abortApi);
+  }
+  await page.goto(`${base}/#chat=facebook%3Athread1`);
+  await page.reload();
+  await copy.waitFor({ timeout: 5000 });
+  await until(
+    () =>
+      image.evaluate(
+        (img) =>
+          img.complete && img.naturalWidth === 1 && !img.src.startsWith('blob:')
+      ),
+    'server image remains readable after removing its copy from Settings'
+  );
+  console.log(
+    '[archive-device-copy] verified offline Settings download, cancellation and removal'
+  );
+};
+
 await finish(async () => {
+  if (process.env.ARCHIVE_DEVICE_COPY_DEBUG === '1') {
+    await page.addInitScript(() => {
+      globalThis.metaSovereignDebug = true;
+    });
+    page.on('console', (message) => {
+      if (message.text().includes('archive-device-copy')) {
+        console.log(message.text());
+      }
+    });
+  }
+  await page.addInitScript(
+    ({ key, version }) =>
+      globalThis.localStorage.setItem(
+        key,
+        JSON.stringify({ off: true, v: version })
+      ),
+    { key: TUTORIAL_STORAGE_KEY, version: TUTORIAL_VERSION }
+  );
   await page.goto(`${base}/`);
   await page.locator('[data-chat="facebook:thread1"]').click();
 
@@ -146,6 +431,11 @@ await finish(async () => {
     (await page.locator('img[data-archive-image]').count()) === 1,
     'one picture'
   );
+
+  await verifyDeviceCopy(image);
+  if (process.env.ARCHIVE_DEVICE_COPY_ONLY === '1') {
+    return;
+  }
 
   // R-Z23: a zip picked in the import box goes to the server's importer.
   const thread = 'your_facebook_activity/messages/inbox/bob_Q1';
@@ -199,6 +489,7 @@ await finish(async () => {
     stored.every((l) => l.source === 'facebook'),
     'zip read as Facebook'
   );
+  await verifyManualArchives(detail);
 });
 
 await rm(dir, { recursive: true, force: true });

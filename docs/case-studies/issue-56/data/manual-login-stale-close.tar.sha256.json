@@ -1,0 +1,21 @@
+{
+  "archive": "manual-login-stale-close.tar.gz",
+  "files": {
+    "after/job-login-headed-native.mjs": "0e2f74606c542541c4024b9c1067dfe9233d3a8aed499f432871b005663eccd5",
+    "after/jobs-manual-login-controls.test.js": "2b1933977221f12e3b15dd87948ccde8400a3f1c142daf6b0f2c4b723d492031",
+    "after/jobs-manual-login.test.js": "28d3ae83cbc99616a8d338c15e4000cd883266ff1f94555824bc8d460b3295d7",
+    "after/login-service.js": "97ec4b4afc2f011de0ebe776d6b918098d24818b12b5ac33782dd41d8e0f9a58",
+    "before/job-login-headed-native.mjs": "77185ff2c8c9ad8d43ba685ca41148617c51e9d9afcbe79382c2eb1069351c94",
+    "before/jobs-manual-login-controls.test.js": "8bac6857abd4899b48f8a9934e2fb81480026b9fd3c05a3b585a2c8cb4a0027d",
+    "before/jobs-manual-login.test.js": "a179c2624c41f97baec406004623ec38985006ba2cd8958c52811e35d1d06400",
+    "before/login-service.js": "0cb2efa6631ab4cf912e49f2ddd6af4da2645a083250ca0ebc1ed2f5fd158d89",
+    "logs/manual-login-stale-close-bun.log": "4f52fff8fe29cafb695c60dc422c1a7c83878e350eb1be67753e96d9e0122c85",
+    "logs/manual-login-stale-close-deno.log": "183d65da934920d3e4fa72ac5136883c958eb3179e02a1b0fc11a33ebaf151e9",
+    "logs/manual-login-stale-close-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "logs/manual-login-stale-close-native-after.log": "fce6642a0a57073912a4f31e48f3425ea8144d7e6b94326ad6edc65f5a192835",
+    "logs/manual-login-stale-close-native-before.log": "b9f265092dfd59a0fbfd83008d282f108f720f2ac1df50eb680beef63a5ccbe5",
+    "logs/manual-login-stale-close-node.log": "ccab48ed02f70f91f5b95d61bfa00f627767cc446a2634b75884e509e661762a",
+    "logs/manual-login-stale-close-parent-combined.log": "1f53552d7cb408bfae3822dce19ad1a74319db0916e56e0625358eb111027a2e",
+    "parent.txt": "6ec3881a140c02afee5c3c1388e3944edbcf85e5cf7e486bcdde66911464f30a"
+  }
+}

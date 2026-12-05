@@ -1,0 +1,27 @@
+{
+  "archive": "assignment-scan-close.tar.gz",
+  "files": {
+    "before/js/src/web/form-review-controls.js": "6565b4888b2abcfd4999f061c7a72741a9fbe9156629647b5b46c3049edf6218",
+    "ci-logs/hosted-41723740-144797546277.log": "9c94a254d10bb93b066667d01d7c4810b66f7f23c29dc68569ed772327e2c6d5",
+    "ci-logs/hosted-b5635a31-144819968614.log": "1349c66e2beb2d74ad59e9ba9d00d7347066a8872f207f1ed14f0e173f513960",
+    "ci-logs/local-scan-close-build.log": "2d6877719f97e03268a7d1e1436e53ba09ed7fcde6d186e4ca793a2fbb22e041",
+    "ci-logs/local-scan-close-chromium-after.log": "8506337bbc42a414aaa62b79c58da84d8d34445f0befc7b23c4b8e332a0129f1",
+    "ci-logs/local-scan-close-ci-contract.log": "271859a6e634ab7b41a1ffeb61e8d777d986c2f886d00fa1956074b58ff925e8",
+    "ci-logs/local-scan-close-final-format.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+    "ci-logs/local-scan-close-format.log": "67039c8b4ac8078a4f5d2b164268d4f696d3c6003f88c5bc9351bdf290747221",
+    "ci-logs/local-scan-close-lint.log": "4430a440266cf384f731a1576cc6f79e8e8524a87ee2200a7fcca0ef1e76f8ab",
+    "ci-logs/local-scan-close-mcp-server.log": "1da9bdefefe73b631438184a7643ccb9beaf84f4f8d5dd32a595bd97741a2f54",
+    "ci-logs/local-scan-close-mcp.json": "ced229aa6c8e3bda2d100209fd4fa85fd1bff2e7ddbf4df5ec20c0299db73ffd",
+    "ci-logs/local-scan-close-plan-format.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+    "ci-logs/local-scan-close-product-format.log": "d6abcafc0051460f219ccfa163e5ebec15ed9ab484cee328c91bdda736f79b18",
+    "ci-logs/local-scan-close-webkit-after.log": "9a049194fdfe7423a053f0b8325b744a08f181172c8c8aa41ef00bb92f4f0daf",
+    "ci-logs/local-scan-close-webkit-before.log": "7184bd280230d2d7ce974f0fe1f969e221322c3e50680002df4416d455582472",
+    "docs/case-studies/issue-56/assignment-source.md": "429c4e144a0e3a2a9c6cb8e566105e4eaffe4458a5be79dc52fab0e837bbda2e",
+    "experiments/issue-56/archive-evidence.py": "23f160d291f56617115191c7af8faa17485051893bf84a4b77203043a5422a7f",
+    "experiments/issue-56/evidence_bundle.py": "8aa39f36205717af9e62c8c8c1d324061952752c34d7517b11e0513878d9dc03",
+    "js/src/web/form-review-controls.js": "87a6167a0c80e26a98d2bebb97f1347c8f9042136ccdacbe117df423a919dd27",
+    "js/tests/helpers/e2e-assignment-image.mjs": "fcc65d1b3dccf2d8765e17f4677586ab049c7ba87a69bf34182d40fbe6b50b9c",
+    "js/tests/helpers/e2e-form-review.mjs": "9717e1682eb020f965a3209bb6d2d51982ba5420fbf9295957be567794dec527",
+    "metadata.json": "bfcf07d6f67167c5729bfbdbea7d76784ea3b7e01e9e25c1eaf846ecd1dc98f7"
+  }
+}

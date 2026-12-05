@@ -1,0 +1,14 @@
+{
+  "archive": "x-public-chat.tar.gz",
+  "files": {
+    "x-chat-default-address-before.txt": "4a5485f2ed2c57e79ad120ac377ee03171ea7728b796b9141b1a7678b23b7486",
+    "x-chat-targets-deno.txt": "569e8dfa7202958e8d246fde56d1a4057741e333eff834b16b1e7636a40bd08a",
+    "x-chat-targets-eslint.txt": "503839bc703ef449c85942a8ad5ca0280b838698e5eb00cd035550c93ec00bae",
+    "x-chat-targets-node.txt": "30d6b246a17bcbc8e284a7fafa4173dd8bd257a157bae4e861bfb339e05e9a89",
+    "x-chat-targets-parent.txt": "79433d12d8c3fac287bb43007450c9631bdcf9403affe85db41054e8013c7ba2",
+    "x-public-chat-build.txt": "54d5c8069c2ead94366e5c0ceb74836b35a68aad3ddde346f691206fc4fec966",
+    "x-public-chat-chromium-before.txt": "d50a52b0a024da5759f003025f7acaef17c8e10cf26eac5cfefdfc353a19715b",
+    "x-public-chat-chromium-final.txt": "d84b02b66ade26294db6e1acdb47f45a0d743bec740e8a2c4865dd6e5b8d1aea",
+    "x-public-chat-webkit-final.txt": "28bb64448fe60de988b61f4476632128c6beca66ad267f3a2c1b74c32881a2fa"
+  }
+}

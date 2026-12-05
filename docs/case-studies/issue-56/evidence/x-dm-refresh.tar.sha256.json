@@ -1,0 +1,10 @@
+{
+  "archive": "x-dm-refresh.tar.gz",
+  "files": {
+    "x-dm-refresh-before.txt": "f67b6503ef9a73d4ab2ae39d9ee09b5943f0af4a9cfaf6dba42d7d3ea61f1278",
+    "x-dm-refresh-format.txt": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+    "x-dm-refresh-lint.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x-final-deno.txt": "516df22b6a897c611577cdb5e0a959a04eacb2be4d4f9a7c4db9a8785cb9ae78",
+    "x-final-node.txt": "82befb213479d715cf45095b52dbf16ab8c09ba3f9be7a5438e5b1f8b50e1fb5"
+  }
+}

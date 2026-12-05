@@ -1,0 +1,10 @@
+{
+  "archive": "forms-assignment-cleanup-ci.tar.gz",
+  "files": {
+    "ci-logs/hosted-694fe587-lint.log": "236d108c128a63d93fac92599f09812e9f7fdfaa7a124d73f6f98d85decf6dd9",
+    "ci-logs/local-forms-assignment-cleanup-lint.log": "8b9d6446a01d6f302dc4676905d62edbb8152a9788ecece9c3465814942b50c8",
+    "ci-logs/local-forms-assignment-cleanup-webkit.log": "1fe5875ee1bd946e5c388f6bfbcc7ff249fc170bb9410313a3d73a627026cc9c",
+    "js/tests/helpers/e2e-assignment-image.mjs": "19f77a1ead86c2a8714e2ff22ba79bce7af4af47b2c41fc6dfa49c6f3bfb5d67",
+    "metadata.json": "7fec172c3c700eb1f5c02dcf264ed323ff778a218182df89b52a632d81e3b970"
+  }
+}

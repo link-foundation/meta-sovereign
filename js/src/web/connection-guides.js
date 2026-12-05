@@ -236,10 +236,10 @@ export const providerCatalogue = {
     archive: {
       title: 'Import a WhatsApp chat export',
       titleKey: 'connections.whatsapp.archive.title',
-      hint: 'In the WhatsApp app, open a chat -> ... -> More -> Export chat (with or without media). Drop the resulting "WhatsApp Chat with NAME.txt" or .zip into the import box.',
+      hint: 'In WhatsApp, open a chat and choose More → Export chat. Import the .txt or .zip export, or import a saved WhatsApp Business Cloud webhook JSON file.',
       hintKey: 'connections.whatsapp.archive.hint',
-      fileHint: 'WhatsApp Chat with *.txt',
-      accept: '.txt,.zip,text/plain,application/zip',
+      fileHint: '.txt, .json',
+      accept: '.txt,.zip,.json,text/plain,application/zip,application/json',
     },
     apiCredentials: {
       title: 'Connect the WhatsApp Cloud API',
@@ -430,18 +430,18 @@ export const providerCatalogue = {
     label: 'hh.ru',
     labelKey: 'connections.hh.label',
     archive: {
-      title: 'Import an hh.ru negotiations archive',
+      title: 'Import hh.ru chat history',
       titleKey: 'connections.hh.archive.title',
-      hint: 'Open https://hh.ru/applicant/negotiations, use the JSON export, save the file and load it here.',
+      hint: 'Import JSON with negotiation messages, or use a connected server to import chat-history.json with saved edits. For live history, enter an API token and choose Fetch now.',
       hintKey: 'connections.hh.archive.hint',
-      fileHint: 'negotiations.json',
+      fileHint: 'chat-history.json / negotiations.json',
       accept: '.json,application/json',
     },
     apiCredentials: {
       title: 'Connect the hh.ru API',
       titleKey: 'connections.hh.api.title',
       envVar: 'HH_ACCESS_TOKEN',
-      hint: 'Register an app at https://dev.hh.ru/, run the OAuth2 client-credentials/authorisation-code flow and paste the access token as "secret:hh:token".',
+      hint: 'Register an app at https://dev.hh.ru/, authorize your HH account with OAuth and paste the user access token below. Chat access depends on app and account permissions.',
       hintKey: 'connections.hh.api.hint',
       docsUrl: 'https://github.com/hhru/api',
       apiBase: 'https://api.hh.ru',
@@ -990,6 +990,13 @@ export const connectionGuides = {
     providers: ['linkedin', 'hh', 'naukri', 'vietnamworks', 'topcv'],
     connectFirst: { providerId: 'linkedin' },
   },
+  forms: {
+    title: 'Form inspection',
+    titleKey: 'forms.title',
+    body: 'Read visible questions and current values in an isolated browser slot. Inspection leaves answers unchanged and closes its browser when finished.',
+    bodyKey: 'forms.hint',
+    providers: [],
+  },
   greetings: {
     title: 'Greetings',
     titleKey: 'guide.greetings.title',
@@ -1123,10 +1130,9 @@ export const localServerHelp = {
 // Convenience helper used by the React component below: persist a
 // manual server override (R-J2) and reload so discovery picks it up.
 export const applyLocalServerOverride = (origin, { storage, reload } = {}) => {
-  if (!origin) {
+  if (!saveServerOverride(origin, storage ?? getLocalStorage())) {
     return false;
   }
-  saveServerOverride(origin, storage ?? getLocalStorage());
   if (typeof reload === 'function') {
     reload();
   } else if (globalThis.location?.reload) {
