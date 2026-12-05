@@ -1,12 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
-import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
+import {
+  mkdtemp,
+  mkdir,
+  readdir,
+  readFile,
+  writeFile,
+  rm,
+} from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { formatIndented } from 'lino-objects-codec';
 import { desktopConfiguration } from '../electron/configuration.js';
 import { startDesktop, createMainWindow } from '../electron/main.js';
+import {
+  readDesktopUiPort,
+  rememberDesktopUiPort,
+} from '../electron/ui-port.js';
 import { attachLocalCertificate } from '../electron/local-certificate.js';
 import { makeLocalCertificate } from '../src/server/local-tls.js';
 import { certificateFingerprint } from '../src/server/local-key.js';
@@ -28,9 +39,9 @@ const fixture = async (run) => {
     await rm(cwd, { recursive: true, force: true });
   }
 };
-const shell = (utilityProcess) => {
+const shell = (utilityProcess, directory = '/unused-desktop-fixture') => {
   const app = new EventEmitter();
-  app.getPath = () => '/unused-desktop-fixture';
+  app.getPath = () => directory;
   app.whenReady = async () => {};
   const calls = { windows: [], closed: 0, options: null };
   class Window extends EventEmitter {
@@ -63,7 +74,10 @@ const shell = (utilityProcess) => {
     serverLoader: async () => ({
       startServer: async (options) => {
         calls.options = options;
-        return { port: 4321, close: async () => calls.closed++ };
+        return {
+          port: options.port || 4321,
+          close: async () => calls.closed++,
+        };
       },
     }),
   };
@@ -76,6 +90,7 @@ test(
     fixture(async (f) => {
       const empty = await desktopConfiguration([], { ...f, env: {} });
       assert.equal(empty.port, 0);
+      assert.equal(empty.rememberLocalUiPort, true);
       assert.equal(empty.localUi, true);
       assert.equal(empty.tls, false);
       assert.deepEqual(empty.uiDefaults, {});
@@ -108,6 +123,7 @@ test(
       const result = await desktopConfiguration(argv, { ...f, env: {} });
       assert.deepEqual(result, {
         port: 9001,
+        rememberLocalUiPort: false,
         localUi: true,
         tls: false,
         verbose: false,
@@ -179,7 +195,7 @@ test(
         assert.deepEqual(s.calls.options.vacancies, {
           vacancyCacheDir: join(f.cwd, 'runtime-archive'),
         });
-        assert.equal(s.calls.url, 'http://127.0.0.1:4321/');
+        assert.equal(s.calls.url, 'http://127.0.0.1:9001/');
       } finally {
         await lifecycle.close();
         lifecycle.dispose();
@@ -189,12 +205,99 @@ test(
 );
 
 test(
+  'desktop keeps its default local UI origin across launches',
+  { timeout: 5000 },
+  async () =>
+    fixture(async (f) => {
+      const launch = async (argv) => {
+        const s = shell(undefined, f.cwd);
+        const lifecycle = await startDesktop({
+          ...s,
+          argv,
+          configuration: { ...f, env: {} },
+        });
+        await lifecycle.close();
+        lifecycle.dispose();
+        return [s.calls.options.port, s.calls.url];
+      };
+
+      assert.deepEqual(await launch([]), [0, 'http://127.0.0.1:4321/']);
+      assert.deepEqual(await launch([]), [4321, 'http://127.0.0.1:4321/']);
+      assert.deepEqual(await launch(['--port=9001']), [
+        9001,
+        'http://127.0.0.1:9001/',
+      ]);
+      assert.deepEqual(await launch(['--port=0']), [
+        0,
+        'http://127.0.0.1:4321/',
+      ]);
+      assert.deepEqual(await launch(['--local-ui=false']), [
+        8787,
+        'http://127.0.0.1:8787/',
+      ]);
+
+      const s = shell(undefined, f.cwd);
+      const busy = Object.assign(new Error('port already in use'), {
+        code: 'EADDRINUSE',
+      });
+      const attempts = [];
+      await assert.rejects(
+        startDesktop({
+          ...s,
+          argv: [],
+          configuration: { ...f, env: {} },
+          serverLoader: async () => ({
+            startServer: async ({ port }) => {
+              attempts.push(port);
+              throw busy;
+            },
+          }),
+        }),
+        { code: 'EADDRINUSE' }
+      );
+      assert.deepEqual(attempts, [4321]);
+      assert.equal(s.calls.windows.length, 0);
+      assert.equal(
+        await readFile(join(f.cwd, 'desktop-ui-port'), 'utf8'),
+        '4321\n'
+      );
+    })
+);
+
+test(
+  'desktop startup preserves the first port saved by concurrent launches',
+  { timeout: 5000 },
+  async () =>
+    fixture(async ({ cwd }) => {
+      const directory = join(cwd, 'electron');
+      assert.equal(await readDesktopUiPort(directory), 0);
+      const ports = [4321, 5678];
+      const writes = await Promise.allSettled(
+        ports.map((port) => rememberDesktopUiPort(directory, port))
+      );
+      const winner = writes.findIndex(({ status }) => status === 'fulfilled');
+      assert.ok(winner >= 0);
+      const loser = writes[1 - winner];
+      assert.equal(loser.status, 'rejected');
+      assert.equal(loser.reason.code, 'EEXIST');
+      assert.equal(await readDesktopUiPort(directory), ports[winner]);
+      assert.deepEqual(await readdir(directory), ['desktop-ui-port']);
+
+      await writeFile(join(directory, 'desktop-ui-port'), '4321\n\n');
+      await assert.rejects(
+        readDesktopUiPort(directory),
+        /Invalid desktop-ui-port/
+      );
+    })
+);
+
+test(
   'desktop startup exposes the native runner without starting a process',
   { timeout: 5000 },
   async () =>
     fixture(async (configuration) => {
       let forks = 0;
-      const s = shell({ fork: () => forks++ });
+      const s = shell({ fork: () => forks++ }, configuration.cwd);
       const lifecycle = await startDesktop({
         ...s,
         argv: [],

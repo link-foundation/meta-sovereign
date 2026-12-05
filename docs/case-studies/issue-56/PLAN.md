@@ -2450,6 +2450,7 @@ Native profile persistence follow-up:
 - [x] Add an explicit iOS Bonjour search and verify the shared picker with a simulated native bridge. [Setup and verification](nearby-server-discovery.md)
 - [x] Generate an Android NSD bridge with the Android 17 permission and verify registration against the locked native template. [Setup and verification](nearby-server-discovery.md#android)
 - [x] Add an explicit Electron DNS-SD search and verify owned-window access, loopback DNS-SD, and the shared address picker. [Desktop setup and verification](nearby-server-discovery.md#electron-desktop)
+- [x] Reuse the default Electron UI origin so saved data and Settings persist after relaunch. [Restart regression and screenshots](nearby-server-discovery.md#desktop-origin-across-restarts)
 - [ ] Verify advertised discovery, TLS data access and bidirectional sync on separate physical mobile and desktop devices.
 
 ### Use a desktop browser worker from the mobile client (R-AA22)

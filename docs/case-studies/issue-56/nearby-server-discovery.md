@@ -67,8 +67,9 @@ from the app's own window. That request closes with the window. macOS can prompt
 for local network access. The picker filters results to HTTPS `.local` origins
 and lets the owner apply the address.
 
-Start the desktop app with a fixed local UI port such as `--port=8787` so the
-data server can allow the exact origin. For example, allow
+The desktop app remembers its default local UI port after the first launch.
+Allow that exact origin on the data server, or start the desktop app with a
+specific local UI port such as `--port=8787`. For example, allow
 `https://127.0.0.1:8787` when the desktop UI uses TLS on port 8787. Use the
 scheme of the desktop window and trust the advertised server's certificate
 on the desktop.
@@ -120,3 +121,22 @@ includes the [SHA-256 manifest](data/desktop-nearby-server-discovery.tar.sha256.
 R-AA20 still requires verification on separate physical devices with an
 owner-controlled LAN advertisement and trusted HTTPS endpoint, as well as
 bidirectional synchronization across device and server placements.
+
+### Desktop origin across restarts
+
+The desktop shell originally requested a new free port on every default launch.
+Chromium treats each port as a different origin, so the new window could lose
+access to its saved server selection and IndexedDB attachment copies.
+
+The focused startup test reproduced the second request for port zero before the
+fix. It passed after the fix along with twenty other desktop tests. Coverage
+includes a busy saved port, explicit port overrides, and concurrent first
+launches competing to save the assigned port.
+
+Playwright used the actual desktop startup routine and HTTP server with a
+window stub. With a changing test port, Settings lost the saved address. With
+the remembered port, Settings retained the address and reconnected to the
+selected data server after a server restart. See the [changing origin](../../screenshots/issue-56-desktop-origin/new-origin.png)
+and [remembered origin](../../screenshots/issue-56-desktop-origin/remembered-origin.png)
+screenshots and the [verification archive](data/desktop-ui-origin.tar.gz)
+with its [SHA-256 manifest](data/desktop-ui-origin.tar.sha256.json).

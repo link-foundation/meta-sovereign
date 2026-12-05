@@ -16,6 +16,7 @@ import path from 'node:path';
 import { attachDesktopLifecycle } from './lifecycle.js';
 import { openVkAuthorization } from './vk-authorization.js';
 import { desktopConfiguration } from './configuration.js';
+import { readDesktopUiPort, rememberDesktopUiPort } from './ui-port.js';
 import { DesktopOwnerAttention } from './owner-attention.js';
 import { createAttentionPrompt } from './attention-prompt.js';
 import { createDesktopLocalRunner } from './local-runner.js';
@@ -151,10 +152,14 @@ export const startDesktop = async ({
     },
     autoUpdater,
   ] = await Promise.all([electronLoader(), updaterLoader()]);
-  const options = await desktopConfiguration(
+  const { rememberLocalUiPort, ...options } = await desktopConfiguration(
     argv ?? process.argv.slice(app.isPackaged ? 1 : 2),
     configuration
   );
+  const uiDirectory = rememberLocalUiPort ? app.getPath('userData') : null;
+  if (uiDirectory) {
+    options.port = await readDesktopUiPort(uiDirectory);
+  }
   const { startServer } = await serverLoader();
   let mainWindow;
   const handle = await startServer({
@@ -203,6 +208,9 @@ export const startDesktop = async ({
     }));
 
   try {
+    if (uiDirectory && options.port === 0) {
+      await rememberDesktopUiPort(uiDirectory, handle.port);
+    }
     await app.whenReady();
     configureAutoUpdates({ app, autoUpdater });
     lifecycle = await attachDesktopLifecycle({

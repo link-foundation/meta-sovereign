@@ -14,6 +14,8 @@ export const desktopConfiguration = async (argv, configuration) => {
     port: Number(
       args.port ?? (String(args['local-ui']) === 'false' ? 8787 : 0)
     ),
+    rememberLocalUiPort:
+      args.port === undefined && String(args['local-ui']) !== 'false',
     localUi: true,
     ...serveOptions({ ...args, vacancyCacheDir }, { defaultTls: false }),
     ...(args.store !== undefined ? { storeDir: args.store } : {}),

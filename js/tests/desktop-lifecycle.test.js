@@ -168,6 +168,7 @@ test('startup failure drains the already opened runtime and removes app handlers
   }
   await assert.rejects(
     startDesktop({
+      argv: ['--port=0'],
       electronLoader: async () => ({ app, BrowserWindow: BrokenWindow }),
       serverLoader: async () => ({
         startServer: async () => ({
@@ -229,6 +230,7 @@ test(
       destroy() {}
     }
     const starting = startDesktop({
+      argv: ['--port=0'],
       electronLoader: async () => ({ app, BrowserWindow: Window }),
       serverLoader: async () => ({
         startServer: async () => ({

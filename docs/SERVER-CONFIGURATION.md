@@ -59,9 +59,13 @@ Keep tokens, passwords and cookies in the app's protected credential controls.
 
 The desktop executable accepts the same startup overrides, including
 `--app-config=<file>`, `--port=<n>` and `--store=<directory>`. Its defaults keep
-the bundled UI enabled, choose a free port and leave TLS off. With `localUi`
-false, the default port becomes 8787 so the hosted app can discover the server;
-an explicit custom port may require choosing that server in Settings. Explicit
+the bundled UI enabled and leave TLS off. The first launch chooses a free
+port and saves it in Electron's application data directory. Later launches
+reuse it so the window can open the same settings and saved files. If the
+port is busy, free it and relaunch to reopen that origin. An explicit
+`--port=0` chooses a new free port on each launch. With `localUi` false, the
+default port becomes 8787 so the hosted app can discover the server. An
+explicit custom port may require choosing that server in Settings. Explicit
 TLS uses HTTPS for the desktop window. Its certificate exception is limited to
 the owned window, exact local origin and server certificate fingerprint;
 unrelated certificates retain normal browser verification. Native clipboard
