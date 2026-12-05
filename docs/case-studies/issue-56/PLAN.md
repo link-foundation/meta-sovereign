@@ -2395,3 +2395,9 @@ Native profile persistence follow-up:
 - [x] Reproduce the missing outgoing evidence, unresolved quote and absent edit notice with the previous importer.
 - [x] Verify identity, local reply ownership, edit coverage, repeated import, Chat keyboard navigation and a read-only learning preview in the production bundle. Node and Deno each passed 39 focused checks. [Reproduction and screenshots](telegram-archive-learning.md).
 - [ ] Verify complete authenticated history retrieval and remaining cross-provider workflows.
+
+### Monochrome PDF assignment scans (QA24)
+
+- [x] Reproduce the unreadable-attachment response for an unrotated, one-bit grayscale scan.
+- [x] Preserve exact scan pixels, attachment hashes and owner review with the existing parser limits. [Reproduction and screenshots](assignment-source.md#review-a-monochrome-pdf-scan).
+- [ ] Verify the remaining scan layouts, authenticated provider workflows and native desktop notification acceptance.

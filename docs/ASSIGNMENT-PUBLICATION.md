@@ -46,6 +46,8 @@ For a linked PNG, JPEG, WebP, still GIF, supported PDF scan or supported Word pi
 `test-assignment --inspect-source=<instruction-url>` first. The inspection returns private JSON with the
 captured preview as base64 in `documents[].preview` and the matching `evidence.requestedUrl` and
 `evidence.fingerprint`. PDF and Word receipts bind the original document and the image preview.
+A PDF scan can contain multiple pages. Each page must be a complete, unrotated
+RGB or one-bit grayscale image. The combined preview is limited to one million pixels.
 A Word picture must be a single embedded PNG or JPEG displayed inline in an otherwise empty DOCX body.
 Review the preview and use the URL and fingerprint in a local Lino file with your transcription.
 Keep the receipt and transcription file private.

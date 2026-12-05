@@ -19,7 +19,11 @@ import {
   defaultWordPictureSection,
 } from './assignment-docx-fixture.mjs';
 import { readAssignmentImageFixture } from './assignment-image-fixture.mjs';
-import { readAssignmentMultiPageScanFixture } from './assignment-pdf-fixture.mjs';
+import {
+  assignmentScanFixture,
+  readAssignmentMultiPageScanFixture,
+} from './assignment-pdf-fixture.mjs';
+import { captureAssignmentMonochrome } from './assignment-monochrome-fixture.mjs';
 
 const store = createMemoryStore();
 await seedFormAnswers(store);
@@ -30,6 +34,8 @@ const chat = process.env.FORMS_ASSIGNMENT_CHAT_ONLY === '1';
 const graph = process.env.FORMS_ASSIGNMENT_GRAPH_ONLY === '1';
 const wordImage = process.env.FORMS_ASSIGNMENT_WORD_IMAGE_ONLY === '1';
 const scanPages = process.env.FORMS_ASSIGNMENT_SCAN_PAGES_ONLY === '1';
+const monochrome = process.env.FORMS_ASSIGNMENT_MONOCHROME_ONLY === '1';
+const scanFixture = scanPages || monochrome;
 const chatFormUrl = new URL('/assignment-chat-link', fixture.url).href;
 const vacancyReads = [];
 const owned = [];
@@ -55,6 +61,14 @@ try {
   browser = await chromium.launch({
     executablePath: process.env.E2E_EXECUTABLE_PATH,
   });
+  if (monochrome) {
+    fixture.setAssignmentImage(
+      assignmentScanFixture(undefined, {
+        monochrome: await captureAssignmentMonochrome(browser),
+      }),
+      '/scan-instructions.pdf'
+    );
+  }
   if (chat) {
     if (process.env.FORMS_ASSIGNMENT_NATIVE_CHAT === '1') {
       nativeCapture = await captureNativeAssignmentChat(
@@ -127,7 +141,7 @@ try {
     },
   });
   const url = new URL(`http://127.0.0.1:${server.port}/`);
-  const source = scanPages
+  const source = scanFixture
     ? 'scan'
     : [
         'pdf',

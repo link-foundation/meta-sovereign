@@ -393,3 +393,38 @@ node --test --test-concurrency=1 js/tests/browser-preparation-owners.test.js
 
 [Regression and focused runtime logs](data/assignment-validation-after-abort.tar.gz)
 · [File hashes](data/assignment-validation-after-abort.tar.sha256.json)
+
+## Review a monochrome PDF scan
+
+On `04bb4189`, open the isolated Forms fixture and select the PDF instruction
+link. **Inspect instruction links** returns `assignment-source-unreadable`
+for the complete monochrome page. The PDF worker received one-bit grayscale
+pixels and rejected their format during preview validation.
+
+The worker now expands each row to RGB inside the existing bounded PNG
+preview. It reads the packed bits in pixel order, skips row padding and
+preserves the original PDF hash. The existing page and attachment limits
+still apply. Open the preview and review or enter the transcription before
+drafting. The resulting evidence links to the resolved PDF and binds the text
+to the captured page and attachment.
+
+The focused PDF test compares every output byte for a 420-pixel row width,
+including the last pixel before padding and the first pixels on the next
+row. The exact-parent Playwright fixture records an HTTP 400 and zero model
+calls. After the fix, the inspection returns HTTP 200, Chromium decodes the
+420 × 190 preview, and Draft stays disabled until transcription. At 390
+pixels the private draft lists the resolved PDF without page overflow. The
+fixture closes its form and both source sessions, with one model call, zero
+submissions and zero external writes. Node, Deno and Bun each pass all 33
+focused PDF and image source checks.
+
+```sh
+node --test --test-concurrency=1 --test-name-pattern='one-bit grayscale' js/tests/assignment-pdf.test.js
+```
+
+![Forms refuses the same complete monochrome scan on the parent revision](../../screenshots/issue-56-assignment-monochrome/before.png)
+
+![Forms displays the monochrome scan for review](../../screenshots/issue-56-assignment-monochrome/review.png)
+
+[Private draft with PDF provenance](../../screenshots/issue-56-assignment-monochrome/draft.png) ·
+[Focused tests and Playwright evidence](data/assignment-monochrome-scan.tar.gz).

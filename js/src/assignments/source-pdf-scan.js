@@ -22,6 +22,20 @@ const pngChunk = (name, data) => {
   return chunk;
 };
 
+const writeScanRow = (rows, offset, image, row) => {
+  if (image.kind === ImageKind.RGB_24BPP) {
+    const stride = 3 * image.width;
+    rows.set(image.data.subarray(row * stride, (row + 1) * stride), offset);
+    return;
+  }
+  const start = row * Math.ceil(image.width / 8);
+  for (let column = 0; column < image.width; column++) {
+    const white = image.data[start + (column >> 3)] & (0x80 >> (column & 7));
+    const pixel = offset + 3 * column;
+    rows.fill(white ? 255 : 0, pixel, pixel + 3);
+  }
+};
+
 export const scannedPdfPreview = (images, { width, height }) => {
   const header = Buffer.alloc(13);
   header.writeUInt32BE(width);
@@ -33,10 +47,7 @@ export const scannedPdfPreview = (images, { width, height }) => {
   for (const image of images) {
     const pageStride = 3 * image.width;
     for (let row = 0; row < image.height; row++) {
-      rows.set(
-        image.data.subarray(row * pageStride, (row + 1) * pageStride),
-        offset
-      );
+      writeScanRow(rows, offset, image, row);
       rows.fill(255, offset + pageStride, offset + stride);
       offset += stride + 1;
     }
@@ -66,15 +77,17 @@ const scanImage = (page, [id, width, height]) => {
     return null;
   }
   const image = page.objs.get(id);
-  return image?.kind === ImageKind.RGB_24BPP &&
-    image.width === width &&
-    image.height === height &&
-    image.data?.length === width * height * 3
-    ? image
-    : null;
+  if (image?.width !== width || image.height !== height) {
+    return null;
+  }
+  const stride = {
+    [ImageKind.RGB_24BPP]: 3 * width,
+    [ImageKind.GRAYSCALE_1BPP]: Math.ceil(width / 8),
+  }[image.kind];
+  return stride && image.data?.length === stride * height ? image : null;
 };
 
-/** A complete preview is possible when a single RGB image is the entire page. */
+/** A complete preview is possible when a supported single image is the entire page. */
 export const readScannedPdfPage = async (doc, page) => {
   if (
     page.rotate !== 0 ||

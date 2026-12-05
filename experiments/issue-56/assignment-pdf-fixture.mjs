@@ -51,6 +51,7 @@ const stream = (attributes, content) =>
 
 const scanObjects = ({
   jpeg,
+  monochrome,
   pageRef,
   drawing = '',
   width = 420,
@@ -59,11 +60,14 @@ const scanObjects = ({
 }) => {
   const height = 190;
   const annotationRef = annotation ? `/Annots [${pageRef + 3} 0 R]` : '';
+  const encoding = monochrome
+    ? '/ColorSpace /DeviceGray /BitsPerComponent 1 /Filter /ASCIIHexDecode'
+    : '/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter [/ASCIIHexDecode /DCTDecode]';
   return [
     `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 420 ${height}] /Rotate ${rotation} ${annotationRef} /Resources << /XObject << /Scan ${pageRef + 1} 0 R >> >> /Contents ${pageRef + 2} 0 R >>`,
     stream(
-      `/Type /XObject /Subtype /Image /Width 420 /Height ${height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter [/ASCIIHexDecode /DCTDecode]`,
-      `${jpeg.toString('hex')}>`
+      `/Type /XObject /Subtype /Image /Width 420 /Height ${height} ${encoding}`,
+      `${(monochrome ?? jpeg).toString('hex')}>`
     ),
     stream('', `q ${width} 0 0 ${height} 0 0 cm /Scan Do Q ${drawing}`),
     ...(annotation

@@ -479,6 +479,33 @@ const previewRows = ({ preview }) => {
   });
 };
 
+test('a one-bit grayscale PDF scan preserves pixel order and row padding', async () => {
+  const data = Buffer.alloc(53 * 190, 0xff);
+  data[0] = 0x7f;
+  data[52] = 0xef;
+  data[53] = 0xbf;
+  const pdf = assignmentScanFixture(undefined, { monochrome: data });
+  const { read, events } = fixture(pdf);
+  const source = await read(requested, { preview: true });
+  assert.equal(source.image.width, 420);
+  assert.equal(source.image.height, 190);
+  assert.equal(
+    source.image.pdfSha256,
+    createHash('sha256').update(pdf).digest('hex')
+  );
+  const rows = previewRows(source);
+  const stride = 420 * 3 + 1;
+  const expected = Buffer.alloc(stride * 190, 255);
+  for (let offset = 0; offset < expected.length; offset += stride) {
+    expected[offset] = 0;
+  }
+  for (const offset of [1, 1 + 419 * 3, stride + 1 + 3]) {
+    expected.fill(0, offset, offset + 3);
+  }
+  assert.deepEqual(rows, expected);
+  assert.equal(events.at(-1), 'session-closed');
+});
+
 test('a PDF scan with separate pages keeps every preview row in document order', async () => {
   const first = await readAssignmentPhotoFixture();
   const second = await readAssignmentSecondScanFixture();
