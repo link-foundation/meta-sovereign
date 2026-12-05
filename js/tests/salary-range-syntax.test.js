@@ -7,6 +7,8 @@ import { assertQuestionPreviewSurfaces } from './helpers/question-surfaces.mjs';
 import {
   salaryOptionConfig as salary,
   salaryBothQuestion as question,
+  salaryCapChoice,
+  salaryFloorChoice,
 } from '../../experiments/issue-56/salary-option-fixture.mjs';
 
 test('salary alternatives and unrelated numeric labels never become intervals', () => {
@@ -95,6 +97,23 @@ test('a tax qualifier does not turn a fixed salary into an upper bound', () => {
   }
 });
 
+test('no more than and no less than preserve inclusive salary boundaries', () => {
+  const prompt = 'What salary in USD net do you expect?';
+  for (const [options, expected] of [
+    [[salaryCapChoice, salaryFloorChoice], salaryFloorChoice],
+    [
+      ['No less than USD 7000', 'No more than USD 6000'],
+      'No more than USD 6000',
+    ],
+  ]) {
+    for (const questionMode of ['chat', 'field']) {
+      const result = planAnswer(prompt, { salary, options, questionMode });
+      assert.equal(result.text, expected);
+      assert.equal(result.salary.option.contained, true);
+    }
+  }
+});
+
 test('signed negative options are not salary points or bands', () => {
   const prompt = 'What salary in USD net do you expect?';
   for (const choice of [
@@ -118,7 +137,7 @@ test('signed negative options are not salary points or bands', () => {
 });
 
 test(
-  'salary range syntax holds survive CLI, offline and both Lino preview formats',
+  'salary range syntax is shared by CLI, offline and both Lino preview formats',
   { timeout: 15000 },
   async () => {
     const store = createMemoryStore();
@@ -148,6 +167,20 @@ test(
         },
       });
     }
+    await assertQuestionPreviewSurfaces({
+      store,
+      automationId: 'salary-range-syntax',
+      input: {
+        question: 'What salary in USD net do you expect?',
+        salary,
+        options: [salaryCapChoice, salaryFloorChoice],
+      },
+      verify(answer) {
+        assert.equal(answer.text, salaryFloorChoice);
+        assert.equal(answer.complete, true);
+        assert.equal(answer.salary.option.contained, true);
+      },
+    });
     assert.equal(JSON.stringify(await store.query(() => true)), before);
   }
 );

@@ -108,3 +108,36 @@ QA13 still requires authenticated provider execution and hosted acceptance.
 The [verification archive](data/salary-option-boundaries.tar.gz) contains the
 parent failures, 29 passing tests per runtime on Node and Deno, the Chromium and
 WebKit receipts, and both independent Forms captures' logs.
+
+## Keep qualified salary floors and ceilings inclusive
+
+With a USD 6,000 net target, the shared planner matched `No more than USD 5000`
+as a lower bound. It ignored the leading `No` and matched `more than`. It
+also read `No less than USD 6000` as an exclusive upper bound. The parser now
+recognizes both qualified phrases as inclusive boundaries before open bounds.
+Chat and Forms use the same matcher. CLI, offline and both Lino previews use
+that selection and leave stored rules intact.
+
+```sh
+node --import ./experiments/issue-56/salary-qualified-bounds-before.mjs \
+  --test --test-concurrency=1 --test-name-pattern='no more than and no less than' \
+  js/tests/salary-range-syntax.test.js
+node --test --test-concurrency=1 js/tests/salary-range-syntax.test.js \
+  js/tests/salary-option-contract.test.js js/tests/salary-band-overlap.test.js
+```
+
+The first command reproduces the failure at `218fd605`. The focused test set
+passes all 15 checks on each of Node, Deno and Bun. The hosted Forms browser
+scenario exercises the corrected choice. An independent Playwright MCP run
+opened the owned form through the production UI on each revision, explicitly
+applied one field, recovered the receipt without a second edit and verified the
+selected value in the browser. Both runs preserved the owner comment and closed
+with zero submissions.
+
+| Before                                                                                                                     | After                                                                                                      |
+| -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| ![The USD 5,000 ceiling is selected for a USD 6,000 target](../../screenshots/issue-56-salary-qualified-bounds/before.png) | ![The inclusive USD 6,000 floor is selected](../../screenshots/issue-56-salary-qualified-bounds/after.png) |
+
+The [evidence archive](data/salary-qualified-bounds.tar.gz) preserves the
+parent failure, runtime results, browser receipts and exact matcher sources.
+Authenticated provider execution and hosted acceptance for QA13 remain open.

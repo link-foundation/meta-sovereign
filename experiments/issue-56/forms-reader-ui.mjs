@@ -43,6 +43,7 @@ const captureAutomaticFrames = async (page, read) => {
       both: document.querySelector('[name="both"]').value,
       ambiguous: document.querySelector('[name="ambiguous"]').value,
       inclusive: document.querySelector('[name="inclusive"]').value,
+      qualifiedBound: document.querySelector('[name="qualifiedBound"]').value,
       taxBasis: document.querySelector('[name="taxBasis"]').value,
       negative: document.querySelector('[name="negative"]').value,
       nearest:

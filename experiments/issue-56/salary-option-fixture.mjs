@@ -10,6 +10,8 @@ export const salaryBothChoices = ['USD 5000–8000', 'USD 8001–10000'];
 export const salaryGapChoices = ['USD 0–5000', 'USD 6500–8000'];
 export const salaryAlternativeChoice = 'USD 5000 or 8000';
 export const salaryInclusiveChoice = 'USD 6000 or more';
+export const salaryCapChoice = 'No more than USD 5000';
+export const salaryFloorChoice = 'No less than USD 6000';
 
 export const salaryOptionHtml = `<!doctype html><html lang="en"><meta charset="utf-8"><title>Salary range review</title>
 <style>body{font:16px system-ui;max-width:640px;margin:24px}fieldset,label,select{display:block;margin:16px 0}select{max-width:100%}</style>
@@ -17,6 +19,7 @@ export const salaryOptionHtml = `<!doctype html><html lang="en"><meta charset="u
 <label>${salaryBothQuestion}<select name="both"><option value="">Choose a range</option>${salaryBothChoices.map((label, i) => `<option value="${i}">${label}</option>`).join('')}</select></label>
 <label>${salaryBothQuestion}<select name="ambiguous"><option value="">Choose a range</option><option value="ambiguous">${salaryAlternativeChoice}</option></select></label>
 <label>What salary in USD net do you expect?<select name="inclusive"><option value="">Choose a range</option><option value="floor">${salaryInclusiveChoice}</option></select></label>
+<label>What salary in USD net do you expect?<select name="qualifiedBound"><option value="">Choose a range</option><option value="cap">${salaryCapChoice}</option><option value="floor">${salaryFloorChoice}</option></select></label>
 <label>Какую зарплату в USD до вычета налогов вы ожидаете?<select name="taxBasis"><option value="">Choose an amount</option><option value="fixed">USD 8000 до вычета налогов</option><option value="target">USD 7100 до вычета налогов</option></select></label>
 <label>What salary in USD net do you expect?<select name="negative"><option value="">Choose an amount</option><option value="minus">USD −6000</option></select></label>
 <fieldset><legend>What salary in USD net do you expect?</legend>${salaryGapChoices.map((label, i) => `<label><input type="radio" name="nearest" value="${i}">${label}</label>`).join('')}</fieldset>

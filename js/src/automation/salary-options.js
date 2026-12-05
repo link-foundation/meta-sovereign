@@ -42,13 +42,17 @@ const boundary = (label, value) => {
     ''
   );
   if (
-    /(?:>=|≥)|(?<!\p{L})(?:from|at\s+least|от|не\s+менее|(?:or|and)\s+(?:more|above)|(?:и|или)\s+(?:более|выше))(?!\p{L})/iu.test(
+    /(?:>=|≥)|(?<!\p{L})(?:from|at\s+least|no\s+less\s+than|от|не\s+менее|(?:or|and)\s+(?:more|above)|(?:и|или)\s+(?:более|выше))(?!\p{L})/iu.test(
       text
     )
   ) {
     return { low: value, high: Infinity };
   }
-  if (/(?:<=|≤)|(?<!\p{L})(?:up\s+to|to|до)(?!\p{L})/iu.test(text)) {
+  if (
+    /(?:<=|≤)|(?<!\p{L})(?:up\s+to|no\s+more\s+than|to|до)(?!\p{L})/iu.test(
+      text
+    )
+  ) {
     return { low: 0, high: value };
   }
   if (

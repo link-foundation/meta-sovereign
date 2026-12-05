@@ -7,6 +7,7 @@ import {
   salaryBothChoices,
   salaryGapChoices,
   salaryInclusiveChoice,
+  salaryFloorChoice,
 } from '../../../experiments/issue-56/salary-option-fixture.mjs';
 
 const capture = async (page) => {
@@ -30,6 +31,7 @@ const assertReviewedValues = (values) =>
       values.nearest === '1' &&
       values.ambiguous === '' &&
       values.inclusive === 'floor' &&
+      values.qualifiedBound === 'floor' &&
       values.taxBasis === 'target' &&
       values.negative === '' &&
       values.owner === 'Keep my explanation',
@@ -62,6 +64,9 @@ export const verifyFormSalaryOptions = async ({
   const both = plan.fields.find((field) => field.name === 'both');
   const ambiguous = plan.fields.find((field) => field.name === 'ambiguous');
   const inclusive = plan.fields.find((field) => field.name === 'inclusive');
+  const qualifiedBound = plan.fields.find(
+    (field) => field.name === 'qualifiedBound'
+  );
   const taxBasis = plan.fields.find((field) => field.name === 'taxBasis');
   const negative = plan.fields.find((field) => field.name === 'negative');
   const nearest = plan.fields.find(
@@ -94,6 +99,11 @@ export const verifyFormSalaryOptions = async ({
     'the inclusive native salary floor contains its exact boundary'
   );
   assert(
+    qualifiedBound?.answer.text === salaryFloorChoice &&
+      qualifiedBound.answer.salary.option.contained,
+    'a ceiling below the target does not compete with the inclusive floor'
+  );
+  assert(
     (await owner.page.locator('[name="both"]').inputValue()) === '' &&
       (await owner.page.locator('[name="inclusive"]').inputValue()) === '' &&
       !(await owner.page.locator('[name="nearest"]:checked').count()),
@@ -102,14 +112,14 @@ export const verifyFormSalaryOptions = async ({
   const input = {
     id,
     planId: plan.reviewPlan.id,
-    fields: [both.id, nearest.id, inclusive.id, taxBasis.id],
+    fields: [both.id, nearest.id, inclusive.id, taxBasis.id, qualifiedBound.id],
   };
   const result = await request('apply', input);
   assert(
     result.state === 'applied' &&
-      result.receipts.length === 4 &&
+      result.receipts.length === input.fields.length &&
       result.receipts.every((item) => item.status === 'applied'),
-    'four selected salary fields have positive readback receipts'
+    'selected salary fields have positive readback receipts'
   );
   const values = await owner.page.evaluate(() => {
     const { document } = globalThis;
@@ -118,6 +128,7 @@ export const verifyFormSalaryOptions = async ({
       nearest: document.querySelector('[name="nearest"]:checked')?.value,
       ambiguous: document.querySelector('[name="ambiguous"]').value,
       inclusive: document.querySelector('[name="inclusive"]').value,
+      qualifiedBound: document.querySelector('[name="qualifiedBound"]').value,
       taxBasis: document.querySelector('[name="taxBasis"]').value,
       negative: document.querySelector('[name="negative"]').value,
       owner: document.querySelector('[name="owner"]').value,
@@ -145,6 +156,7 @@ export const verifyFormSalaryOptions = async ({
       receipts: result.receipts.length,
       ambiguousHeld: true,
       inclusive: values.inclusive,
+      qualifiedBound: values.qualifiedBound,
       taxBasis: values.taxBasis,
       negativeHeld: values.negative === '',
       recovered: true,
