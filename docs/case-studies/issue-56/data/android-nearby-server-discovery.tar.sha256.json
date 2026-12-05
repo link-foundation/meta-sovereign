@@ -1,0 +1,14 @@
+{
+  "archive": "android-nearby-server-discovery.tar.gz",
+  "files": {
+    "ci-logs/issue56-android-nearby-format.log": "955490ec1b1ac0986f731e28a00e30623ef23dfb13a4d590f748edf3c3a0663b",
+    "ci-logs/issue56-android-nearby-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ci-logs/issue56-android-nearby-node.log": "c5e87c81f2247aaa3d58ba9e30907dc304c107cd4d1f1689a418c22fde035f6d",
+    "ci-logs/issue56-android-nearby-template.log": "aac71b446c878e70d3ba675401ad9e6620ee1f08f67a470a30475b3c0f5b971f",
+    "js/mobile-build/NearbyServersPlugin.java": "d72d93a03126c358899b3350a673cc308ef7a63c2621a1e38a99e0047407fdd3",
+    "js/scripts/android-nearby-servers.mjs": "1c60bb2d97d6c3ac6b15e5091246fbfa1a64fddcd4dfab8e56c6e17bc397f24c",
+    "js/scripts/mobile-platform.mjs": "e9e3743ebd60fc50134a5caef9ac051ecd333744fccb90bd2647fa53f6e2d1b3",
+    "js/tests/android-nearby-servers.test.js": "3b6788c780486ad569b34b2e6c5e7d17275b7a11dd8d894949bbdaf367f83daa",
+    "metadata.json": "ae0e81444e5d262ec413ad67d421a75ada5eec491019a12b05a81a2c50282e5c"
+  }
+}

@@ -2,6 +2,7 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { installAndroidNearbyServers } from './android-nearby-servers.mjs';
 import { spawnCommandSync } from './command-process.mjs';
 import { installIosNearbyServers } from './ios-nearby-servers.mjs';
 
@@ -43,10 +44,22 @@ const configureIos = async () => {
   }
 };
 
+const configureAndroid = async () => {
+  const { appId } = JSON.parse(readFileSync('capacitor.config.json', 'utf8'));
+  if (!(await installAndroidNearbyServers('android', appId))) {
+    console.warn(
+      'Nearby server search requires the Capacitor Java activity template or a custom native bridge registration.'
+    );
+  }
+};
+
 if (platform === 'sync') {
   run(['sync']);
   if (existsSync('ios')) {
     await configureIos();
+  }
+  if (existsSync('android')) {
+    await configureAndroid();
   }
   process.exit(0);
 }
@@ -57,6 +70,8 @@ if (!existsSync(platform)) {
 run(['sync', platform]);
 if (platform === 'ios') {
   await configureIos();
+} else {
+  await configureAndroid();
 }
 if (action === 'open') {
   run(['open', platform]);

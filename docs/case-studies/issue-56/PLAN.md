@@ -2448,6 +2448,8 @@ Native profile persistence follow-up:
       browser probes the canonical endpoint. [Reproduction and screenshots](server-address-recovery.md)
 - [x] Keep the data server selected in Settings, hold offline if it is unreachable, and restore automatic discovery on request. [Connection regression and screenshots](server-address-recovery.md#keep-the-selected-data-server)
 - [x] Add an explicit iOS Bonjour search and verify the shared picker with a simulated native bridge. [Setup and verification](nearby-server-discovery.md)
+- [x] Generate an Android NSD bridge with the Android 17 permission and verify registration against the locked native template. [Setup and verification](nearby-server-discovery.md#android)
+- [ ] Verify native discovery and TLS data access on physical iOS and Android devices, and provide the equivalent desktop discovery.
 - [ ] Verify LAN discovery and the physical mobile and desktop connections.
 
 ### Use a desktop browser worker from the mobile client (R-AA22)

@@ -26,7 +26,7 @@ global `META_SOVEREIGN_DISCOVERY_CANDIDATES`. Обычный browser discovery
 cascade затем проверяет эти candidates и возвращается к local offline
 storage, если ни один сервер не отвечает.
 
-На iOS **Настройки → Сервер → Найти серверы поблизости** запускает поиск
+На iOS и Android **Настройки → Сервер → Найти серверы поблизости** запускает поиск
 объявлений Bonjour. Выберите адрес и примените его для подключения.
 См. [настройку объявления в локальной сети](../docs/case-studies/issue-56/nearby-server-discovery.md#set-up-an-advertisement).
 

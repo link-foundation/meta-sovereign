@@ -56,6 +56,7 @@ on: # zizmor: ignore[dangerous-triggers]
       - 'js/scripts/build-mobile.mjs'
       - 'js/scripts/mobile-platform.mjs'
       - 'js/scripts/ios-nearby-servers.mjs'
+      - 'js/scripts/android-nearby-servers.mjs'
       - 'js/mobile-build/**'
       - 'js/scripts/build-runner-source.mjs'
       - 'js/scripts/validated-release-tree.mjs'
@@ -516,6 +517,11 @@ jobs:
         if: matrix.platform == 'android'
         working-directory: android
         run: bash ./gradlew --no-daemon --max-workers=2 :app:assembleDebug
+      - name: Verify the Android local network declaration
+        if: matrix.platform == 'android'
+        run: |
+          "$ANDROID_HOME/build-tools/37.0.0/aapt" dump permissions android/app/build/outputs/apk/debug/app-debug.apk > "$RUNNER_TEMP/android-permissions.txt"
+          grep -F 'android.permission.ACCESS_LOCAL_NETWORK' "$RUNNER_TEMP/android-permissions.txt"
       - name: Grant the Android emulator access to KVM
         if: matrix.platform == 'android'
         run: sudo chown "$(id -u)" /dev/kvm

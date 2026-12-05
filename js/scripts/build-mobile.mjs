@@ -29,7 +29,7 @@ await writeFile(
     {
       appId: 'foundation.link.meta.sovereign',
       discovery:
-        'The iOS shell browses _meta-sovereign._tcp when the owner searches for nearby servers. Managed shells can also inject configured discovery candidates.',
+        'The iOS and Android shells browse _meta-sovereign._tcp when the owner searches for nearby servers. Managed shells can also inject configured discovery candidates.',
       generatedFrom: 'js/scripts/build-mobile.mjs',
     },
     null,

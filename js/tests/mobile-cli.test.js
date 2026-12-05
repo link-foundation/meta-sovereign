@@ -89,6 +89,10 @@ test('mobile wrapper executes the locked CLI directly when present', async () =>
       join(scripts, 'ios-nearby-servers.mjs')
     );
     await copyFile(
+      'js/scripts/android-nearby-servers.mjs',
+      join(scripts, 'android-nearby-servers.mjs')
+    );
+    await copyFile(
       'js/mobile-build/NearbyServers.swift',
       join(fixture, 'js', 'mobile-build', 'NearbyServers.swift')
     );
