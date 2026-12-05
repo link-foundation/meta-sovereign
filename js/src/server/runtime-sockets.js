@@ -78,6 +78,7 @@ export const attachSockets = (
     : null;
   if (replica) {
     later.push(replica.start);
+    ctx.syncPeerStatus = replica.status;
   }
   const signaling = attachSignaling(server, {
     path: '/rtc',

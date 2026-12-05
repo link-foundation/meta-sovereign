@@ -33,6 +33,7 @@ import { BirthdaySettings } from './settings-birthdays.js';
 import { FeedbackSettings } from './settings-feedback.js';
 import { BrowserSettings } from './settings-browser.js';
 import { BrowserWorkerSettings } from './settings-browser-worker.js';
+import { ServerReplicationStatus } from './settings-server-replication.js';
 import { ServerAddressForm } from './server-address-form.js';
 import { DiagnosticSettings } from './settings-diagnostics.js';
 import { RunnerSettings } from './settings-runner.js';
@@ -218,6 +219,7 @@ const ConnectionSettings = () => {
         )
       : null,
     el(ServerAddressForm, { key: 'server-address' }),
+    el(ServerReplicationStatus, { key: 'server-replication' }),
     el(BrowserWorkerSettings, { key: 'browser-worker' }),
   ]);
 };

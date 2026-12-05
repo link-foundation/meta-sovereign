@@ -9,6 +9,7 @@ export const createSyncReplica = ({ peer, url, passcode, log }) => {
   let interval;
   let attempt;
   let disconnect;
+  let connected = false;
   let reportedFailure = false;
   const canConnect = () => interval !== undefined && !passcode.locked();
 
@@ -34,6 +35,7 @@ export const createSyncReplica = ({ peer, url, passcode, log }) => {
         unlink();
         handle.close();
       };
+      connected = true;
       reportedFailure = false;
       log?.({ level: 'info', event: 'sync_peer_connected' });
       await handle.closed;
@@ -54,6 +56,7 @@ export const createSyncReplica = ({ peer, url, passcode, log }) => {
   };
 
   const stopConnection = () => {
+    connected = false;
     attempt?.abort();
     attempt = undefined;
     disconnect?.();
@@ -62,6 +65,12 @@ export const createSyncReplica = ({ peer, url, passcode, log }) => {
   const offLock = passcode.onLock(stopConnection);
   const offUnlock = passcode.onUnlock(connect);
   return {
+    status() {
+      if (connected) {
+        return 'connected';
+      }
+      return attempt ? 'connecting' : 'waiting';
+    },
     start() {
       interval = globalThis.setInterval(() => {
         // The CLI can clear a persisted passcode from another process.

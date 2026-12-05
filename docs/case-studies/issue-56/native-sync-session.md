@@ -141,3 +141,28 @@ retain the parent failure, focused verification and affected implementation.
 R-AA20 still requires bidirectional connections and discovery between physical
 desktop and mobile clients. This server setting currently uses one explicit
 peer per server and replicates link records.
+
+### See the outbound connection in Settings
+
+Settings originally showed whether browser-to-browser sync was enabled, with
+no feedback about the data server's separate outbound connection. The focused
+status check expected `connected` after the test archive received remote
+history and returned `undefined` before this change.
+
+Connection recovery now shows the actual transport state of a configured
+outbound connection. The status refresh uses `/api/status?sync=1` to avoid
+scanning the archive. It reports whether the WebSocket is open and exposes
+neither peer addresses nor record counts. The discovery probe keeps its
+existing response.
+
+The focused Node tests passed with two isolated servers and certificate
+verification enabled. Chromium at 390 × 844 used the default Lino endpoint,
+confirmed the status is absent on an unconfigured server, captured the open
+WebSocket, and observed automatic refresh after closing the fixture peer. An
+interrupted status request displayed that the status was unavailable.
+See [before](../../screenshots/issue-56-server-replication/before.png),
+[connected](../../screenshots/issue-56-server-replication/connected.png), and
+[waiting for a retry](../../screenshots/issue-56-server-replication/waiting.png).
+The [verification archive](data/server-replication-status.tar.gz) and
+[manifest](data/server-replication-status.tar.sha256.json) retain the tests,
+source and screenshots.

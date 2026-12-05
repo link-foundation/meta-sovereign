@@ -1,5 +1,10 @@
 const dictionaries = {
   en: {
+    'settings.replication.connecting': 'Connecting to the data server peer…',
+    'settings.replication.connected': 'Data server peer connection open.',
+    'settings.replication.waiting':
+      'Waiting to reconnect to the data server peer.',
+    'settings.replication.unavailable': 'Data server peer status unavailable.',
     'guide.nearbyServers.search': 'Find nearby servers',
     'guide.nearbyServers.searching': 'Looking for servers on this network…',
     'guide.nearbyServers.results':
@@ -41,6 +46,11 @@ const dictionaries = {
       'Could not save the browser sync setting.',
   },
   hi: {
+    'settings.replication.connecting': 'दूसरे डेटा सर्वर से जुड़ रहे हैं…',
+    'settings.replication.connected': 'दूसरे डेटा सर्वर से कनेक्शन खुला है।',
+    'settings.replication.waiting': 'दूसरे डेटा सर्वर से फिर जुड़ने की प्रतीक्षा है।',
+    'settings.replication.unavailable':
+      'दूसरे डेटा सर्वर के कनेक्शन की स्थिति उपलब्ध नहीं है।',
     'guide.nearbyServers.search': 'आस-पास के सर्वर खोजें',
     'guide.nearbyServers.searching': 'इस नेटवर्क पर सर्वर खोजे जा रहे हैं…',
     'guide.nearbyServers.results': 'कनेक्ट करने के लिए पता चुनें और उसे लागू करें।',
@@ -78,6 +88,13 @@ const dictionaries = {
     'settings.connection.peerSyncFailed': 'ब्राउज़र सिंक की सेटिंग सेव नहीं हो सकी।',
   },
   ru: {
+    'settings.replication.connecting': 'Подключаемся к другому серверу данных…',
+    'settings.replication.connected':
+      'Соединение с другим сервером данных открыто.',
+    'settings.replication.waiting':
+      'Ожидаем повторного подключения к другому серверу данных.',
+    'settings.replication.unavailable':
+      'Состояние соединения с другим сервером данных недоступно.',
     'guide.nearbyServers.search': 'Найти серверы поблизости',
     'guide.nearbyServers.searching': 'Ищем серверы в этой сети…',
     'guide.nearbyServers.results':
@@ -120,6 +137,11 @@ const dictionaries = {
       'Не удалось сохранить настройку синхронизации браузера.',
   },
   zh: {
+    'settings.replication.connecting': '正在连接另一台数据服务器…',
+    'settings.replication.connected': '与另一台数据服务器的连接已建立。',
+    'settings.replication.waiting': '正在等待重新连接另一台数据服务器。',
+    'settings.replication.unavailable':
+      '无法获取与另一台数据服务器的连接状态。',
     'guide.nearbyServers.search': '查找附近的服务器',
     'guide.nearbyServers.searching': '正在此网络中查找服务器…',
     'guide.nearbyServers.results': '选择地址，然后应用以连接。',

@@ -89,6 +89,10 @@ outbound link pauses when the local workspace locks and reconnects when it
 unlocks. It also reconnects after a network interruption. Run `serve` again
 with `--sync-peer=none` to remove the peer from a running server.
 
+Settings shows whether the configured connection is open, connecting, or
+waiting for a retry. The status reports the transport state. Check the target
+archive to confirm it has received the records you expect.
+
 ## WhatsApp Business Cloud callback
 
 The JavaScript server can receive signed inbound WhatsApp Business Cloud

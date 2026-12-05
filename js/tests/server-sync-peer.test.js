@@ -31,6 +31,14 @@ const passcode = async (server, action, body) => {
 const waitForLink = (server, id) =>
   waitFor(() => server.store.get(id), { timeoutMs: 2000, what: id });
 
+const status = async (server, query) => {
+  const response = await fetch(
+    `http://127.0.0.1:${server.port}/api/status${query}`
+  );
+  assert.equal(response.status, 200);
+  return response.json();
+};
+
 test('serve accepts only explicit secure replication endpoints', () => {
   assert.equal(serveOptions({}).syncPeer, undefined);
   assert.equal(serveOptions({ 'sync-peer': 'none' }).syncPeer, null);
@@ -76,6 +84,12 @@ test(
       assert.deepEqual((await waitForLink(local, 'replica:history')).tokens, [
         'one',
       ]);
+      assert.equal((await status(local, '?sync=1')).syncPeer, 'connected');
+      assert.equal(
+        (await status(local, '?probe=1&sync=1')).syncPeer,
+        undefined
+      );
+      assert.equal((await status(remote, '?sync=1')).syncPeer, undefined);
       await local.store.put({ id: 'replica:live', tokens: ['two'] });
       assert.deepEqual((await waitForLink(remote, 'replica:live')).tokens, [
         'two',
@@ -105,6 +119,15 @@ test(
         timeoutMs: 6500,
         what: 'the replica to reconnect after clearing the passcode file',
       });
+      await remote.close();
+      remote = undefined;
+      await waitFor(
+        async () => (await status(local, '?sync=1')).syncPeer === 'waiting',
+        {
+          timeoutMs: 2000,
+          what: 'the outbound connection to drop before retrying',
+        }
+      );
     } finally {
       await local?.close();
       await remote?.close();

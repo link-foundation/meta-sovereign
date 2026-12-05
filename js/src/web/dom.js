@@ -665,6 +665,8 @@ const rawApi = {
     const { client } = await ensure();
     return client.status();
   },
+  replicationStatus: ({ signal } = {}) =>
+    serverFetch('/api/status?sync=1', { signal }, { recover: false }),
   isOnline: async () => {
     const { client } = await ensure();
     return client.isOnline();
