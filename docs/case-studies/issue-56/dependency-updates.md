@@ -2,6 +2,21 @@
 
 Related work: <https://github.com/link-foundation/meta-sovereign/pull/57>.
 
+## December desktop packaging refresh
+
+The Electron peer range now starts at 45.6.1, and Electron Builder stays on
+the 27 prerelease channel at 27.0.0-alpha.16. The lockfile uses glob 15.0.0
+for dependencies that share the glob override.
+
+The [isolated rehearsal](../../../experiments/issue-56/desktop-registry.sh)
+matched the staged tools to the manifest and lockfile, passed 23 packaging
+and command checks, and confirmed that the builder selects the native NSIS
+compiler from the checksum-verified bundle fixture. The fixture checks
+argument configuration and cleanup on Linux. Native packaging and launch
+checks run in GitHub Actions.
+
+[Rehearsal and audit logs](data/desktop-registry.tar.gz).
+
 ## December development tool refresh
 
 The lockfile updates Changesets, cross-spawn, ESLint, eslint-config-prettier,
