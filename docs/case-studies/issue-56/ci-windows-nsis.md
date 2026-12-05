@@ -37,3 +37,9 @@ plugin and elevation helper. The probe verifies selection and cleanup on
 Linux. Native Windows installer builds and launches run in GitHub Actions.
 
 [Hosted failures, regression and bundle evidence](data/nsis-3.13-layout.tar.gz).
+
+Both hosted Windows jobs passed on `ff899fbf`. Each built its installer and
+portable executable with NSIS 3.13. The ARM64 build records those targets at
+lines 575 and 583. The x64 build records them at lines 576 and 584.
+[Windows ARM64](https://github.com/link-foundation/meta-sovereign/actions/runs/47465503695/job/145502465960) ·
+[Windows x64](https://github.com/link-foundation/meta-sovereign/actions/runs/47465503695/job/145502466125)
