@@ -2447,6 +2447,7 @@ Native profile persistence follow-up:
 - [x] Validate and save the origin from the shared form and verify that the
       browser probes the canonical endpoint. [Reproduction and screenshots](server-address-recovery.md)
 - [x] Keep the data server selected in Settings, hold offline if it is unreachable, and restore automatic discovery on request. [Connection regression and screenshots](server-address-recovery.md#keep-the-selected-data-server)
+- [x] Add an explicit iOS Bonjour search and verify the shared picker with a simulated native bridge. [Setup and verification](nearby-server-discovery.md)
 - [ ] Verify LAN discovery and the physical mobile and desktop connections.
 
 ### Use a desktop browser worker from the mobile client (R-AA22)

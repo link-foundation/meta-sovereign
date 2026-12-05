@@ -1941,6 +1941,23 @@ button.primary:hover:not(:disabled) {
   align-items: center;
   flex-wrap: wrap;
 }
+.nearby-server-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--control-gap);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nearby-server-list li {
+  max-width: 100%;
+}
+.nearby-server-list button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
 /* Fields in a row share it and wrap on narrow screens. */
 .row > :where(input:not([type='checkbox'], [type='radio']), select) {
   flex: 1 1 12rem;

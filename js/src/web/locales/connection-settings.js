@@ -1,5 +1,12 @@
 const dictionaries = {
   en: {
+    'guide.nearbyServers.search': 'Find nearby servers',
+    'guide.nearbyServers.searching': 'Looking for servers on this network…',
+    'guide.nearbyServers.results':
+      'Choose an address, then apply it to connect.',
+    'guide.nearbyServers.empty': 'No nearby servers found.',
+    'guide.nearbyServers.failed':
+      'Nearby search is unavailable. Check Local Network access or enter the server address.',
     'guide.localServer.overrideHint':
       'Enter a server address to use it for this app. If that server is unavailable, the app stays offline until it reconnects or you restore automatic discovery.',
     'guide.localServer.automatic': 'Restore automatic discovery',
@@ -34,6 +41,12 @@ const dictionaries = {
       'Could not save the browser sync setting.',
   },
   hi: {
+    'guide.nearbyServers.search': 'आस-पास के सर्वर खोजें',
+    'guide.nearbyServers.searching': 'इस नेटवर्क पर सर्वर खोजे जा रहे हैं…',
+    'guide.nearbyServers.results': 'कनेक्ट करने के लिए पता चुनें और उसे लागू करें।',
+    'guide.nearbyServers.empty': 'आस-पास कोई सर्वर नहीं मिला।',
+    'guide.nearbyServers.failed':
+      'आस-पास की खोज उपलब्ध नहीं है। स्थानीय नेटवर्क की अनुमति जाँचें या सर्वर का पता दर्ज करें।',
     'guide.localServer.overrideHint':
       'इस ऐप के लिए सर्वर का पता डालें। अगर सर्वर उपलब्ध नहीं है, तो ऐप दोबारा जुड़ने या अपने आप सर्वर खोजने की सुविधा बहाल करने तक ऑफ़लाइन रहेगा।',
     'guide.localServer.automatic': 'अपने आप सर्वर खोजना बहाल करें',
@@ -65,6 +78,13 @@ const dictionaries = {
     'settings.connection.peerSyncFailed': 'ब्राउज़र सिंक की सेटिंग सेव नहीं हो सकी।',
   },
   ru: {
+    'guide.nearbyServers.search': 'Найти серверы поблизости',
+    'guide.nearbyServers.searching': 'Ищем серверы в этой сети…',
+    'guide.nearbyServers.results':
+      'Выберите адрес и примените его для подключения.',
+    'guide.nearbyServers.empty': 'Серверы поблизости не найдены.',
+    'guide.nearbyServers.failed':
+      'Поиск недоступен. Проверьте доступ к локальной сети или введите адрес сервера.',
     'guide.localServer.overrideHint':
       'Введите адрес сервера для этого приложения. Если сервер недоступен, приложение будет работать без сети до восстановления связи или включения автоматического поиска.',
     'guide.localServer.automatic': 'Восстановить автоматический поиск',
@@ -100,6 +120,12 @@ const dictionaries = {
       'Не удалось сохранить настройку синхронизации браузера.',
   },
   zh: {
+    'guide.nearbyServers.search': '查找附近的服务器',
+    'guide.nearbyServers.searching': '正在此网络中查找服务器…',
+    'guide.nearbyServers.results': '选择地址，然后应用以连接。',
+    'guide.nearbyServers.empty': '未找到附近的服务器。',
+    'guide.nearbyServers.failed':
+      '无法搜索附近的服务器。请检查本地网络权限或输入服务器地址。',
     'guide.localServer.overrideHint':
       '输入此应用要连接的服务器地址。如果服务器不可用，应用将保持离线，直到重新连接或恢复自动发现。',
     'guide.localServer.automatic': '恢复自动发现',

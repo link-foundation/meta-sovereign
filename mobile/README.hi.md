@@ -26,6 +26,10 @@ code या launch URL LAN server candidates को
 browser discovery cascade उन candidates को probe करता है और कोई server
 उत्तर न दे तो local offline storage पर fallback करता है।
 
+iOS पर **सेटिंग्स → सर्वर → आस-पास के सर्वर खोजें** से स्थानीय Bonjour
+विज्ञापन खोजें। पता चुनें और कनेक्ट करने के लिए उसे लागू करें।
+[LAN विज्ञापन सेटअप](../docs/case-studies/issue-56/nearby-server-discovery.md#set-up-an-advertisement) देखें।
+
 iOS ऐप का origin `capacitor://localhost` है और Android ऐप का origin
 `https://localhost` है। अगर फ़ोन पहले से किसी भरोसेमंद HTTPS बैकएंड तक पहुँच
 सकता है, तो सर्वर की `--allow-origin` सूची में ऐप का origin जोड़ें और

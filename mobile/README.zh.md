@@ -22,6 +22,10 @@ WebView 会先加载 `discovery-shell.js`，再加载 React bundle。原生代�
 服务器候选。普通浏览器的发现级联随后会探测这些候选，并在没有服务器响应
 时回退到本地离线存储。
 
+在 iOS 上，打开 **设置 → 服务器 → 查找附近的服务器** 即可搜索本地
+Bonjour 广播。选择地址后，点击使用此服务器进行连接。
+请参阅[局域网广播设置](../docs/case-studies/issue-56/nearby-server-discovery.md#set-up-an-advertisement)。
+
 iOS 应用的来源是 `capacitor://localhost`，Android 应用的来源是
 `https://localhost`。如果手机已能通过受信任的 HTTPS 访问后端，请在服务器的
 `--allow-origin` 列表中添加应用的来源，然后在 **设置 → 服务器** 中输入后端网址。

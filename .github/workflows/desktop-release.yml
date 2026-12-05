@@ -55,6 +55,7 @@ on: # zizmor: ignore[dangerous-triggers]
       - 'js/scripts/build-web.mjs'
       - 'js/scripts/build-mobile.mjs'
       - 'js/scripts/mobile-platform.mjs'
+      - 'js/scripts/ios-nearby-servers.mjs'
       - 'js/mobile-build/**'
       - 'js/scripts/build-runner-source.mjs'
       - 'js/scripts/validated-release-tree.mjs'
@@ -495,6 +496,12 @@ jobs:
       - name: Build unsigned iOS simulator app
         if: matrix.platform == 'ios'
         run: xcodebuild -project ios/App/App.xcodeproj -scheme App -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/ios-build" CODE_SIGNING_ALLOWED=NO build
+      - name: Verify iOS local network declarations
+        if: matrix.platform == 'ios'
+        run: |
+          plist="$RUNNER_TEMP/ios-build/Build/Products/Debug-iphonesimulator/App.app/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :NSBonjourServices' "$plist" | grep -Ex '[[:space:]]*_meta-sovereign\._tcp[[:space:]]*'
+          /usr/libexec/PlistBuddy -c 'Print :NSLocalNetworkUsageDescription' "$plist" | grep -q .
       - name: Launch the unsigned app on an iPhone simulator
         if: matrix.platform == 'ios'
         run: bash js/scripts/ios-simulator-smoke.sh "$RUNNER_TEMP/ios-build/Build/Products/Debug-iphonesimulator/App.app" "$RUNNER_TEMP/ios-launch.png"

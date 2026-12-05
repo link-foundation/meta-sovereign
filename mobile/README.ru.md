@@ -26,6 +26,10 @@ global `META_SOVEREIGN_DISCOVERY_CANDIDATES`. Обычный browser discovery
 cascade затем проверяет эти candidates и возвращается к local offline
 storage, если ни один сервер не отвечает.
 
+На iOS **Настройки → Сервер → Найти серверы поблизости** запускает поиск
+объявлений Bonjour. Выберите адрес и примените его для подключения.
+См. [настройку объявления в локальной сети](../docs/case-studies/issue-56/nearby-server-discovery.md#set-up-an-advertisement).
+
 Приложение использует origin `capacitor://localhost` на iOS и
 `https://localhost` на Android. Если сервер уже доступен с телефона по
 доверенному HTTPS, добавьте origin приложения в список `--allow-origin` на

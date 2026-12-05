@@ -26,6 +26,10 @@ code or launch URLs can provide LAN server candidates through
 discovery cascade then probes those candidates and falls back to local
 offline storage when none answer.
 
+On iOS, **Settings → Server → Find nearby servers** searches for local
+Bonjour advertisements on request. Tap a result to fill the address and
+press **Use this server** to connect. See the [LAN advertisement setup](../docs/case-studies/issue-56/nearby-server-discovery.md#set-up-an-advertisement).
+
 The bundled origins are `capacitor://localhost` on iOS and
 `https://localhost` on Android. When serving a backend that the phone can
 already reach over trusted HTTPS, add the app's origin to the server's

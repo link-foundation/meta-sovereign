@@ -3,6 +3,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { spawnCommandSync } from './command-process.mjs';
+import { installIosNearbyServers } from './ios-nearby-servers.mjs';
 
 const [platform, action = 'open'] = process.argv.slice(2);
 const valid = new Set(['ios', 'android']);
@@ -34,9 +35,19 @@ const run = (args) => {
     process.exit(result.status ?? 1);
   }
 };
+const configureIos = async () => {
+  if (!(await installIosNearbyServers('ios'))) {
+    console.warn(
+      'Nearby server search requires the Capacitor 9 SwiftUI template or a custom native bridge registration.'
+    );
+  }
+};
 
 if (platform === 'sync') {
   run(['sync']);
+  if (existsSync('ios')) {
+    await configureIos();
+  }
   process.exit(0);
 }
 
@@ -44,6 +55,9 @@ if (!existsSync(platform)) {
   run(['add', platform]);
 }
 run(['sync', platform]);
+if (platform === 'ios') {
+  await configureIos();
+}
 if (action === 'open') {
   run(['open', platform]);
 }

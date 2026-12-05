@@ -1,6 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { copyFile, mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
+import {
+  copyFile,
+  appendFile,
+  mkdtemp,
+  mkdir,
+  readFile,
+  writeFile,
+  rm,
+} from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -69,11 +77,30 @@ test('mobile wrapper executes the locked CLI directly when present', async () =>
     );
     await mkdir(scripts, { recursive: true });
     await mkdir(bin, { recursive: true });
-    await mkdir(join(fixture, 'ios'));
+    const app = join(fixture, 'ios', 'App', 'App');
+    await mkdir(app, { recursive: true });
     await copyFile('package.json', join(fixture, 'package.json'));
     await copyFile(
       'js/scripts/mobile-platform.mjs',
       join(scripts, 'mobile-platform.mjs')
+    );
+    await copyFile(
+      'js/scripts/ios-nearby-servers.mjs',
+      join(scripts, 'ios-nearby-servers.mjs')
+    );
+    await copyFile(
+      'js/mobile-build/NearbyServers.swift',
+      join(fixture, 'js', 'mobile-build', 'NearbyServers.swift')
+    );
+    const viewPath = join(app, 'CapacitorView.swift');
+    const plistPath = join(app, 'Info.plist');
+    await writeFile(
+      viewPath,
+      'func makeController() -> CAPBridgeViewController {\n    CAPBridgeViewController()\n}\n'
+    );
+    await writeFile(
+      plistPath,
+      '<plist><dict>\n\t<key>NSBonjourServices</key>\n\t<array><string>_other._tcp</string></array>\n</dict></plist>'
     );
     await writeFile(
       join(scripts, 'command-process.mjs'),
@@ -97,6 +124,23 @@ test('mobile wrapper executes the locked CLI directly when present', async () =>
       args: ['sync', 'ios'],
       telemetry: '1',
     });
+    const view = await readFile(viewPath, 'utf8');
+    const plist = await readFile(plistPath, 'utf8');
+    assert.match(view, /NearbyServersViewController\(\)/);
+    assert.match(view, /registerPluginInstance\(NearbyServersPlugin\(\)\)/);
+    assert.match(plist, /NSLocalNetworkUsageDescription/);
+    assert.match(plist, /_other\._tcp/);
+    assert.match(plist, /_meta-sovereign\._tcp/);
+    const ownerCode = '// Preserved customization after the generated block.\n';
+    await appendFile(viewPath, ownerCode);
+    const again = spawnSync(
+      'node',
+      [join(scripts, 'mobile-platform.mjs'), 'sync'],
+      { cwd: fixture, encoding: 'utf8' }
+    );
+    assert.equal(again.status, 0, again.stderr);
+    assert.equal(await readFile(viewPath, 'utf8'), view + ownerCode);
+    assert.equal(await readFile(plistPath, 'utf8'), plist);
   } finally {
     await rm(fixture, { recursive: true, force: true });
   }

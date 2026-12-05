@@ -1619,3 +1619,6 @@ automatic discovery.
 Export a saved archive attachment as a checked transfer file and import it in
 another app installation while both installations are offline (issue #56,
 R-AA21).
+
+Search for advertised HTTPS servers from the iOS app. Choose an address and
+apply it before connecting (issue #56, R-AA20).

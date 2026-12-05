@@ -6,6 +6,7 @@ import {
   readServerOverride,
 } from './discover.js';
 import { useT } from './i18n.js';
+import { NearbyServerPicker } from './nearby-server-picker.js';
 
 const el = React.createElement;
 
@@ -27,6 +28,11 @@ export const ServerAddressForm = () => {
     if (!applyLocalServerOverride(address)) {
       setError('storageFailure');
     }
+  };
+
+  const changeAddress = (value) => {
+    setAddress(value);
+    setError(null);
   };
 
   const reset = () => {
@@ -60,10 +66,7 @@ export const ServerAddressForm = () => {
         'aria-invalid': error === 'invalidAddress' || undefined,
         placeholder: 'http://127.0.0.1:8787',
         value: address,
-        onChange: (event) => {
-          setAddress(event.target.value);
-          setError(null);
-        },
+        onChange: (event) => changeAddress(event.target.value),
       }),
       el(
         'button',
@@ -78,6 +81,7 @@ export const ServerAddressForm = () => {
           )
         : null,
     ]),
+    el(NearbyServerPicker, { key: 'nearby', onChoose: changeAddress }),
     error
       ? el(
           'p',
