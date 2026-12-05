@@ -34,6 +34,15 @@ local and remote PATH and a preinstalled Node with no npm. The job log
 records these outcomes at lines 453–457 and 471–488.
 [Native helpers job](https://github.com/link-foundation/meta-sovereign/actions/runs/47474201021/job/145534182944)
 
+The same five packaged runner checks passed at
+`acd6c6d031f019a26e7b15a62bfc70f1a9fe6469`. The Linux native job repeated the
+SSH preparation and drain checks at lines 446–463 and the cold and warm
+runtime checks at lines 465–478.
+[Desktop release](https://github.com/link-foundation/meta-sovereign/actions/runs/47477015615) ·
+[Native helpers job](https://github.com/link-foundation/meta-sovereign/actions/runs/47477015700/job/145541700671) ·
+[Verification archive](data/runner-preparation-hosted-acd6c6d0.tar.gz) ·
+[SHA-256 manifest](data/runner-preparation-hosted-acd6c6d0.tar.sha256.json)
+
 The pinned README promises first-launch dependency preparation for local
 mode. The pinned SSH installer requires Screen or Docker on the receiving
 host and prepares the application, Node and the launcher. Our hosted fixture
