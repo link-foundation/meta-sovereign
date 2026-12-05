@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import { existsSync, readFileSync } from 'node:fs';
+import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { installAndroidNearbyServers } from './android-nearby-servers.mjs';
 import { spawnCommandSync } from './command-process.mjs';
@@ -37,6 +38,18 @@ const run = (args) => {
   }
 };
 const configureIos = async () => {
+  const appPath = 'ios/App/App/App.swift';
+  if (existsSync(appPath)) {
+    const app = await readFile(appPath, 'utf8');
+    // Keep the web app header below the system status bar and camera cutout.
+    const insetApp = app.replace(
+      /^([ \t]*CapacitorView\(\)[ \t]*\r?\n[ \t]*\.ignoresSafeArea)\(\)([ \t]*)(?=\r?$)/m,
+      '$1(edges: .bottom)$2'
+    );
+    if (insetApp !== app) {
+      await writeFile(appPath, insetApp);
+    }
+  }
   if (!(await installIosNearbyServers('ios'))) {
     console.warn(
       'Nearby server search requires the Capacitor 9 SwiftUI template or a custom native bridge registration.'

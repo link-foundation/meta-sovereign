@@ -102,6 +102,17 @@ test('mobile wrapper executes the locked CLI directly when present', async () =>
     );
     const viewPath = join(app, 'CapacitorView.swift');
     const plistPath = join(app, 'Info.plist');
+    const appPath = join(app, 'App.swift');
+    const appSource = [
+      'WindowGroup {',
+      '    CapacitorView()',
+      '        .ignoresSafeArea()',
+      '    Color.clear',
+      '        .ignoresSafeArea()',
+      '}',
+      '',
+    ].join('\r\n');
+    await writeFile(appPath, appSource);
     await writeFile(
       viewPath,
       'func makeController() -> CAPBridgeViewController {\n    CAPBridgeViewController()\n}\n'
@@ -146,6 +157,11 @@ test('mobile wrapper executes the locked CLI directly when present', async () =>
     });
     const view = await readFile(viewPath, 'utf8');
     const plist = await readFile(plistPath, 'utf8');
+    const safeAreaSource = appSource.replace(
+      '.ignoresSafeArea()',
+      '.ignoresSafeArea(edges: .bottom)'
+    );
+    assert.equal(await readFile(appPath, 'utf8'), safeAreaSource);
     assert.match(view, /NearbyServersViewController\(\)/);
     assert.match(view, /registerPluginInstance\(NearbyServersPlugin\(\)\)/);
     assert.match(view, /registerPluginInstance\(DeviceFilesPlugin\(\)\)/);
@@ -179,6 +195,7 @@ test('mobile wrapper executes the locked CLI directly when present', async () =>
     assert.equal(again.status, 0, again.stderr);
     assert.equal(await readFile(viewPath, 'utf8'), view + ownerCode);
     assert.equal(await readFile(plistPath, 'utf8'), plist);
+    assert.equal(await readFile(appPath, 'utf8'), safeAreaSource);
   } finally {
     await rm(fixture, { recursive: true, force: true });
   }

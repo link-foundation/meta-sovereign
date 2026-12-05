@@ -270,6 +270,21 @@ fixture startup and Files round trip.
 
 [Normal app launch artifact](https://github.com/link-foundation/meta-sovereign/actions/runs/47529998418/artifacts/15938195679) · [XCTest result](https://github.com/link-foundation/meta-sovereign/actions/runs/47529998418/artifacts/15937671754) · [Archived evidence](data/ios-fresh-container.tar.gz) · [SHA-256 manifest](data/ios-fresh-container.tar.sha256.json).
 
+### Keep the iPhone app header below the status bar
+
+The normal app launch also showed the offline label and header controls
+blurred under the system status bar. The Capacitor 9 SwiftUI template extends
+its WebView past every safe-area edge. Mobile sync now keeps the WebView
+inside the top and side edges and still extends it at the bottom.
+
+The mobile wrapper regression detects the original modifier and verifies
+that a repeated sync leaves the updated Swift source intact. The same
+change was applied to the locked template and parsed with Swift. The
+hosted launch screenshot is needed to verify the final layout on iOS.
+[SwiftUI safe-area documentation](<https://developer.apple.com/documentation/swiftui/view/ignoressafearea(_:edges:)>).
+
+![The iPhone status bar covers the normal app header before the fix](../../screenshots/issue-56-native-device-export/hosted-ios-app-header-before.png)
+
 ### Keep the mobile checks portable
 
 The [macOS Deno shard](https://github.com/link-foundation/meta-sovereign/actions/runs/47519147394/job/145675277858) and
