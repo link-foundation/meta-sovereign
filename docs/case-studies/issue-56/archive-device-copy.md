@@ -14,8 +14,8 @@ The focused browser scenario in `js/tests/e2e-archive-media-browser.mjs` verifie
 
 An isolated Playwright MCP session served the exact parent bundle and the rebuilt app on the same fixture. The parent had no copy control. The new app reloaded with zero archive-media requests and restored the original source after removing the local copy. The WebKit probe also surfaced an IndexedDB Blob write `UnknownError`. The verified version stores typed bytes and creates the Blob on read for playback.
 
-| Before | After |
-| --- | --- |
+| Before                                                                                             | After                                                                                                                                           |
+| -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | ![Imported chat in the parent revision](../../screenshots/issue-56-archive-device-copy/before.png) | ![Imported chat after reload with its device copy and the server media route blocked](../../screenshots/issue-56-archive-device-copy/after.png) |
 
 [Verification archive](data/archive-device-copy.tar.gz) and [SHA-256 manifest](data/archive-device-copy.tar.sha256.json) include the focused test output, screenshots, source snapshots and the WebKit failure trace.
@@ -26,8 +26,8 @@ Open the imported `cat.png` image and keep a device copy. On `961f721d`, the dev
 
 The focused archive device copy scenario reproduced the failure at 20rem in Chromium. With the CSS fix the same regression assertion passed in Chromium and WebKit, along with saving, disconnected media reload and local-only removal. Playwright MCP measured a 160-pixel preview in both the desktop view and a 390-pixel viewport.
 
-| Before | After | Narrow viewport |
-| --- | --- | --- |
+| Before                                                                                                          | After                                                                                                        | Narrow viewport                                                                                              |
+| --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
 | ![Small preview stretched to the group width](../../screenshots/issue-56-archive-device-copy-sizing/before.png) | ![Compact preview with local-copy controls](../../screenshots/issue-56-archive-device-copy-sizing/after.png) | ![Compact preview in a 390-pixel viewport](../../screenshots/issue-56-archive-device-copy-sizing/mobile.png) |
 
 ## Recover saved files without chat history
@@ -40,8 +40,8 @@ On `b3e90a41`, the device kept the attachment bytes but its controls lived in th
 
 The browser regression failed on the parent because Settings had no saved-file control. The same test passed in Chromium and WebKit, including the download hash and removal checks. Playwright MCP also checked the 390-pixel layout, 25 files on the first page, two on the next page, a legacy copy without filename metadata, and an empty catalog in another account slot. The catalog reads keys and small metadata records. It loads attachment bytes on download.
 
-| Before | Offline recovery in Settings | Narrow viewport |
-| --- | --- | --- |
+| Before                                                                                 | Offline recovery in Settings                                                                                  | Narrow viewport                                                                                           |
+| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | ![Settings in the parent revision](../../screenshots/issue-56-device-files/before.png) | ![Settings with one saved file and the server unavailable](../../screenshots/issue-56-device-files/after.png) | ![Download and removal controls at a 390-pixel width](../../screenshots/issue-56-device-files/mobile.png) |
 
 [Verification archive](data/device-files.tar.gz) and [SHA-256 manifest](data/device-files.tar.sha256.json) include the focused tests, source snapshots, and screenshots. Device-to-device transfer and physical iPhone cache and download placement remain open.

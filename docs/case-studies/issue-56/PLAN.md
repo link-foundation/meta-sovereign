@@ -2444,7 +2444,7 @@ Native profile persistence follow-up:
 
 - [x] Reproduce the incorrect discovery path and missing address control.
 - [x] Validate and save the origin from the shared form and verify that the
-  browser probes the canonical endpoint. [Reproduction and screenshots](server-address-recovery.md)
+      browser probes the canonical endpoint. [Reproduction and screenshots](server-address-recovery.md)
 - [ ] Verify LAN discovery and the physical mobile and desktop connections.
 
 ### Use a desktop browser worker from the mobile client (R-AA22)
@@ -2458,6 +2458,6 @@ Native profile persistence follow-up:
 
 - [x] Verify all five workflows and bind the archived jobs to `73d13c7e`.
 - [x] Verify [VD01](runner-launcher-preparation.md#hosted-acceptance-on-73d13c7e)
-  and [VD07](desktop-configuration-criteria-audit.md#hosted-acceptance-on-73d13c7e).
+      and [VD07](desktop-configuration-criteria-audit.md#hosted-acceptance-on-73d13c7e).
 - [ ] Complete the remaining 28 reference criteria and the outstanding
-  issue-wide device, provider and publication requirements.
+      issue-wide device, provider and publication requirements.
