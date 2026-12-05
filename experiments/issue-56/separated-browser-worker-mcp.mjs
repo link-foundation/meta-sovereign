@@ -63,14 +63,15 @@ export default async (
       ? route.continue()
       : route.abort();
   });
-  const primaryReady = () =>
-    page.waitForFunction(
-      (expected) =>
-        globalThis.__msApi
-          ?.serverOrigin()
-          .then((actual) => actual === expected),
-      primary
+  const primaryReady = async () => {
+    await page.waitForFunction(
+      () => typeof globalThis.__msApi?.serverOrigin === 'function'
     );
+    const actual = await page.evaluate(() => globalThis.__msApi.serverOrigin());
+    if (actual !== primary) {
+      throw new Error(`Expected data server ${primary}, got ${actual}`);
+    }
+  };
   await page.goto(`${client}#/settings`);
   await primaryReady();
   const settings = page.locator('[data-browser-worker-settings]');

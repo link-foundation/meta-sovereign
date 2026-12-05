@@ -1,5 +1,10 @@
 const dictionaries = {
   en: {
+    'guide.localServer.overrideHint':
+      'Enter a server address to use it for this app. If that server is unavailable, the app stays offline until it reconnects or you restore automatic discovery.',
+    'guide.localServer.automatic': 'Restore automatic discovery',
+    'guide.localServer.resetFailure':
+      'The browser could not clear the saved server address.',
     'settings.browserWorker.title': 'Browser worker',
     'settings.browserWorker.hint':
       'Send browser review inputs to another device. This tab keeps its current data connection. Use a worker address and key you control.',
@@ -29,6 +34,10 @@ const dictionaries = {
       'Could not save the browser sync setting.',
   },
   hi: {
+    'guide.localServer.overrideHint':
+      'इस ऐप के लिए सर्वर का पता डालें। अगर सर्वर उपलब्ध नहीं है, तो ऐप दोबारा जुड़ने या अपने आप सर्वर खोजने की सुविधा बहाल करने तक ऑफ़लाइन रहेगा।',
+    'guide.localServer.automatic': 'अपने आप सर्वर खोजना बहाल करें',
+    'guide.localServer.resetFailure': 'ब्राउज़र सहेजा गया सर्वर पता हटा नहीं सका।',
     'settings.browserWorker.title': 'ब्राउज़र वर्कर',
     'settings.browserWorker.hint':
       'ब्राउज़र समीक्षा का इनपुट दूसरे डिवाइस को भेजें। इस टैब का मौजूदा डेटा कनेक्शन बना रहेगा। अपना वर्कर पता और कुंजी इस्तेमाल करें।',
@@ -56,6 +65,11 @@ const dictionaries = {
     'settings.connection.peerSyncFailed': 'ब्राउज़र सिंक की सेटिंग सेव नहीं हो सकी।',
   },
   ru: {
+    'guide.localServer.overrideHint':
+      'Введите адрес сервера для этого приложения. Если сервер недоступен, приложение будет работать без сети до восстановления связи или включения автоматического поиска.',
+    'guide.localServer.automatic': 'Восстановить автоматический поиск',
+    'guide.localServer.resetFailure':
+      'Браузер не смог удалить сохранённый адрес сервера.',
     'settings.browserWorker.title': 'Браузерный воркер',
     'settings.browserWorker.hint':
       'Отправляйте данные для проверки в браузере на другое устройство. Текущий источник данных вкладки сохраняется. Используйте адрес и ключ своего воркера.',
@@ -86,6 +100,10 @@ const dictionaries = {
       'Не удалось сохранить настройку синхронизации браузера.',
   },
   zh: {
+    'guide.localServer.overrideHint':
+      '输入此应用要连接的服务器地址。如果服务器不可用，应用将保持离线，直到重新连接或恢复自动发现。',
+    'guide.localServer.automatic': '恢复自动发现',
+    'guide.localServer.resetFailure': '浏览器无法清除已保存的服务器地址。',
     'settings.browserWorker.title': '浏览器工作端',
     'settings.browserWorker.hint':
       '将浏览器审核的输入发送到另一台设备。此标签页继续使用当前数据连接。请使用你控制的工作端地址和密钥。',

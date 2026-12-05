@@ -387,8 +387,6 @@ export const ru = {
   'guide.localServer.docker': 'Docker',
   'guide.localServer.dockerHint':
     'Запускает тот же JS-сервер в контейнере. См. docker/web.Dockerfile.',
-  'guide.localServer.overrideHint':
-    'Когда сервер запущен, вставьте его URL ниже и нажмите «Использовать этот сервер» — SPA сохранит адрес и перезагрузится.',
   'guide.localServer.address': 'Адрес сервера',
   'guide.localServer.invalidAddress':
     'Введите HTTP- или HTTPS-адрес сервера без учётных данных, пути и параметров запроса.',

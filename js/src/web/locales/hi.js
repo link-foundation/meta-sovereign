@@ -374,8 +374,6 @@ export const hi = {
   'guide.localServer.docker': 'Docker',
   'guide.localServer.dockerHint':
     'कंटेनर में वही JS सर्वर शुरू करता है। docker/web.Dockerfile देखें।',
-  'guide.localServer.overrideHint':
-    'सर्वर चलने के बाद, उसका URL नीचे चिपकाएँ और "इस सर्वर का उपयोग करें" क्लिक करें — SPA उसे संग्रहीत करेगा और पुनः लोड होगा।',
   'guide.localServer.address': 'सर्वर का पता',
   'guide.localServer.invalidAddress':
     'सर्वर का HTTP या HTTPS पता डालें। उसमें लॉगिन जानकारी, पाथ या क्वेरी न जोड़ें।',

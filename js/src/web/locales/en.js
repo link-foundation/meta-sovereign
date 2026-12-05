@@ -384,8 +384,6 @@ export const en = {
   'guide.localServer.docker': 'Docker',
   'guide.localServer.dockerHint':
     'Spins up the same JS server in a container. See docker/web.Dockerfile.',
-  'guide.localServer.overrideHint':
-    'Once the server is running, paste its URL below and click "use this server" — the SPA will store it and reload.',
   'guide.localServer.address': 'Server address',
   'guide.localServer.invalidAddress':
     'Enter the server’s HTTP or HTTPS address without credentials, a path, or a query.',

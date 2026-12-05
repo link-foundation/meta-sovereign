@@ -1,15 +1,21 @@
 import React, { useId, useState } from 'react';
 import { applyLocalServerOverride } from './connection-guides.js';
-import { normalizeServerOrigin } from './discover.js';
+import {
+  clearServerOverride,
+  normalizeServerOrigin,
+  readServerOverride,
+} from './discover.js';
 import { useT } from './i18n.js';
 
 const el = React.createElement;
 
 export const ServerAddressForm = () => {
   const t = useT();
+  const addressId = useId();
   const descriptionId = useId();
   const errorId = useId();
-  const [address, setAddress] = useState('');
+  const [selected] = useState(() => readServerOverride());
+  const [address, setAddress] = useState(selected ?? '');
   const [error, setError] = useState(null);
 
   const apply = (event) => {
@@ -23,18 +29,31 @@ export const ServerAddressForm = () => {
     }
   };
 
+  const reset = () => {
+    if (clearServerOverride()) {
+      globalThis.location?.reload();
+    } else {
+      setError('resetFailure');
+    }
+  };
+
   return el('form', { className: 'col server-address-form', onSubmit: apply }, [
     el(
       'p',
       { key: 'hint', id: descriptionId, className: 'meta' },
       t('guide.localServer.overrideHint')
     ),
+    el(
+      'label',
+      { key: 'label', htmlFor: addressId },
+      t('guide.localServer.address')
+    ),
     el('div', { key: 'controls', className: 'row' }, [
       el('input', {
         key: 'address',
+        id: addressId,
         type: 'url',
         required: true,
-        'aria-label': t('guide.localServer.address'),
         'aria-describedby': error
           ? `${descriptionId} ${errorId}`
           : descriptionId,
@@ -51,6 +70,13 @@ export const ServerAddressForm = () => {
         { key: 'apply', type: 'submit', className: 'primary' },
         t('guide.useThisServer')
       ),
+      selected
+        ? el(
+            'button',
+            { key: 'reset', type: 'button', onClick: reset },
+            t('guide.localServer.automatic')
+          )
+        : null,
     ]),
     error
       ? el(

@@ -371,8 +371,6 @@ export const zh = {
   'guide.localServer.docker': 'Docker',
   'guide.localServer.dockerHint':
     '在容器中启动同一个 JS 服务器。参见 docker/web.Dockerfile。',
-  'guide.localServer.overrideHint':
-    '服务器运行后，将其 URL 粘贴到下方并点击「使用此服务器」——SPA 会保存它并重新加载。',
   'guide.localServer.address': '服务器地址',
   'guide.localServer.invalidAddress':
     '请输入服务器的 HTTP 或 HTTPS 地址，无需添加凭据、路径或查询参数。',

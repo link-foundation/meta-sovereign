@@ -25,3 +25,12 @@ The [source link check on `b3e90a41`](https://github.com/link-foundation/meta-so
 The focused regression failed against the earlier source and passed with the repair. It checks that the fallback resolves in the checkout and still opens the canonical app route in the published HTML. The direct offline Lychee check of the source download page reported zero errors.
 
 [Link repair verification archive](data/pages-source-link.tar.gz) and [SHA-256 manifest](data/pages-source-link.tar.sha256.json) preserve the hosted link report and the focused results.
+
+## Production and pull request status
+
+On December 5, 2026, the production project root responded with HTTP 200
+and the direct app path responded with HTTP 404. The Pages workflow deploys
+from the default branch and builds a separate artifact on pull requests.
+The [Pages workflow for `f49e5223`](https://github.com/link-foundation/meta-sovereign/actions/runs/47497361935)
+passed the pull request artifact check. R-AA18 still requires publication and
+the deployed functional check. [Production project root](https://link-foundation.github.io/meta-sovereign/)

@@ -9,18 +9,17 @@ import { createBrowserLinoFetch } from './connection-prefs.js';
  * we need to make sure we have a way to autodetect it, and configure
  * manually if everything failed)."
  *
- * Strategy, tried in order until one returns a healthy `/api/status`:
+ * If an owner selected a server, probe that origin only. Otherwise try these
+ * candidates in order until one returns a healthy `/api/status`:
  *   1. Same origin (when the SPA was *served* by the server itself —
  *      e.g. http://localhost:8787/. This is the GitHub Pages and
  *      "open the bundled index.html in a browser" case if a server
  *      happens to be reachable on the same origin).
- *   2. A previously-saved override stored under `metaServer` in the
- *      injected `storage` (localStorage in the browser).
- *   3. Runtime shell candidates injected by Electron/Capacitor WebViews.
- *   4. A short list of common local ports on 127.0.0.1 — over https
+ *   2. Runtime shell candidates injected by Electron/Capacitor WebViews.
+ *   3. A short list of common local ports on 127.0.0.1 — over https
  *      too from an https page: Safari blocks http://127.0.0.1 there but
  *      reaches a server whose certificate it trusts (R-Y64).
- *   5. A list of LAN candidates if the page knows them (passed in).
+ *   4. A list of LAN candidates if the page knows them (passed in).
  *
  * Returns `{ origin: string, capabilities? }` for the first reachable server, or
  * `null` when none answered. Callers use `null` to mean "go fully
@@ -123,22 +122,22 @@ const probe = async (origin, fetchImpl, signal, timeout) => {
   }
 };
 
-const readSavedOverride = (storage) => {
+export const readServerOverride = (storage = getLocalStorage()) => {
   try {
-    return storage?.getItem?.(STORAGE_KEY) ?? null;
+    return normalizeServerOrigin(storage?.getItem?.(STORAGE_KEY));
   } catch {
     return null;
   }
 };
 
 const buildCandidateList = (origin, storage, candidates) => {
+  const selected = readServerOverride(storage);
+  if (selected) {
+    return [selected];
+  }
   const list = [];
   if (origin && /^https?:/.test(origin)) {
     list.push(origin);
-  }
-  const saved = readSavedOverride(storage);
-  if (saved) {
-    list.push(saved);
   }
   for (const c of runtimeCandidates()) {
     list.push(c);
@@ -204,9 +203,10 @@ export const saveServerOverride = (origin, storage = getLocalStorage()) => {
 
 export const clearServerOverride = (storage = getLocalStorage()) => {
   try {
-    storage.removeItem(STORAGE_KEY);
+    storage?.removeItem?.(STORAGE_KEY);
+    return storage?.getItem?.(STORAGE_KEY) === null;
   } catch {
-    // ignore
+    return false;
   }
 };
 
