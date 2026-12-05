@@ -502,12 +502,16 @@ jobs:
       - name: Build unsigned iOS simulator app
         if: matrix.platform == 'ios'
         run: xcodebuild -project ios/App/App.xcodeproj -scheme App -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/ios-build" CODE_SIGNING_ALLOWED=NO build
-      - name: Verify iOS local network declarations
+      - name: Verify iOS local network and document type declarations
         if: matrix.platform == 'ios'
         run: |
           plist="$RUNNER_TEMP/ios-build/Build/Products/Debug-iphonesimulator/App.app/Info.plist"
           /usr/libexec/PlistBuddy -c 'Print :NSBonjourServices' "$plist" | grep -Ex '[[:space:]]*_meta-sovereign\._tcp[[:space:]]*'
           /usr/libexec/PlistBuddy -c 'Print :NSLocalNetworkUsageDescription' "$plist" | grep -q .
+          types=$(plutil -extract UTExportedTypeDeclarations xml1 -o - "$plist")
+          for extension in attachment attachments; do
+            grep -Exq "[[:space:]]*<string>foundation[.]link[.]meta[.]sovereign[.]$extension</string>" <<<"$types"
+          done
       - name: Install the pinned Xcode project generator
         if: matrix.platform == 'ios'
         env:
