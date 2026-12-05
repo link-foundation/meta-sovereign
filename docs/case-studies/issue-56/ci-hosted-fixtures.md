@@ -166,6 +166,15 @@ server and made no live provider requests. The [verification archive](data/vacan
 contains the hosted failure, local WebKit reproduction, passing WebKit and
 Chromium checks, and independent Playwright results.
 
+The [security audit on `f920df8a`](https://github.com/link-foundation/meta-sovereign/actions/runs/47457415388)
+flagged the recorded experiment's generated Playwright source at line 99
+(`js/bad-code-sanitization`). The helper now exports a static verifier and
+takes the loopback URL and paths as arguments. A focused Chromium run against
+an isolated server reproduced both prior states using that export. The
+parent field was disabled, the current field kept `Python` and keyboard
+focus, and Search stayed disabled in both captures. There were no provider
+clicks or browser errors. Hosted CodeQL verification is pending.
+
 ```sh
 RUN_BROWSER_E2E=1 E2E_BROWSER=webkit node js/tests/e2e-vacancy-blank-search-browser.mjs
 ```

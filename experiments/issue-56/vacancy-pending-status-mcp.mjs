@@ -5,17 +5,14 @@ import {
   TUTORIAL_VERSION,
 } from '../../js/src/web/tutorial.js';
 
-const [server, parentBundle] = process.argv.slice(2);
-const base = new URL(server);
-assert.equal(base.hostname, '127.0.0.1');
-const screenshotDir = resolve(
-  'docs/screenshots/issue-56-vacancy-pending-status'
-);
-
-const verify = async (
+export const verifyVacancyPendingStatus = async (
   page,
-  { base, parentBundle, screenshotDir, tutorial }
+  { server, parentBundle, screenshotDir }
 ) => {
+  const base = new URL(server);
+  assert.equal(base.hostname, '127.0.0.1');
+  const bundlePath = resolve(parentBundle);
+  const tutorial = { key: TUTORIAL_STORAGE_KEY, version: TUTORIAL_VERSION };
   await page.setViewportSize({ width: 860, height: 680 });
   await page.addInitScript(({ key, version }) => {
     globalThis.localStorage.setItem('metaSovereignLocale', 'en');
@@ -32,7 +29,7 @@ const verify = async (
     });
     const status = '**/api/vacancies/login-status?*';
     const bundle = (route) =>
-      route.fulfill({ path: parentBundle, contentType: 'text/javascript' });
+      route.fulfill({ path: bundlePath, contentType: 'text/javascript' });
     const wait = async (route) => {
       await held;
       await route.continue();
@@ -88,13 +85,3 @@ const verify = async (
   }
   return captures;
 };
-
-const configuration = {
-  base: base.href,
-  parentBundle: resolve(parentBundle),
-  screenshotDir,
-  tutorial: { key: TUTORIAL_STORAGE_KEY, version: TUTORIAL_VERSION },
-};
-process.stdout.write(
-  `async (page) => (${verify})(page, ${JSON.stringify(configuration)})\n`
-);
