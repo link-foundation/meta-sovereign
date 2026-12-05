@@ -124,8 +124,9 @@ const verifyDeviceCopy = async (image) => {
     'verified local image rendered'
   );
   const previewWidth = await image.evaluate((img) => {
+    const root = img.ownerDocument.documentElement;
     const rootFontSize = Number.parseFloat(
-      getComputedStyle(document.documentElement).fontSize
+      globalThis.getComputedStyle(root).fontSize
     );
     return img.getBoundingClientRect().width / rootFontSize;
   });
