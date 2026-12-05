@@ -12,6 +12,7 @@ export smoke_app="$stage/Example App.app"
 export smoke_screenshot="$stage/simulator launch.png"
 mkdir "$smoke_app"
 touch "$smoke_app/Info.plist"
+printf '%s\n' '{"server":{"iosScheme":"capacitor","hostname":"localhost"}}' >"$smoke_app/capacitor.config.json"
 
 cat >"$stage/plutil" <<'STUB'
 #!/usr/bin/env bash
@@ -34,15 +35,15 @@ if [[ $1 == list ]]; then
 {
   "devices": {
     "com.apple.CoreSimulator.SimRuntime.iOS-27-9": [
-      {"name":"iPhone Old","isAvailable":true,"udid":"OLD"}
+      {"name":"iPhone Old","isAvailable":true,"udid":"OLD","deviceTypeIdentifier":"older-iphone-type"}
     ],
     "com.apple.CoreSimulator.SimRuntime.iOS-27-10-iPhone19": [
       {"name":"iPhone Unavailable","isAvailable":false,"udid":"UNAVAILABLE"},
       {"name":"iPad","isAvailable":true,"udid":"TABLET"},
-      {"name":"iPhone New","isAvailable":true,"udid":"PHONE"}
+      {"name":"iPhone New","isAvailable":true,"udid":"PREINSTALLED","deviceTypeIdentifier":"newer-iphone-type"}
     ],
     "com.apple.CoreSimulator.SimRuntime.tvOS-28-0": [
-      {"name":"iPhone Wrong Platform","isAvailable":true,"udid":"WRONG"}
+      {"name":"iPhone Wrong Platform","isAvailable":true,"udid":"WRONG","deviceTypeIdentifier":"wrong-type"}
     ]
   }
 }
@@ -50,9 +51,21 @@ JSON
   fi
   exit
 fi
+if [[ $1 == create ]]; then
+  [[ $2 == 'Meta Sovereign Smoke '* && $3 == newer-iphone-type ]]
+  [[ $4 == com.apple.CoreSimulator.SimRuntime.iOS-27-10-iPhone19 ]]
+  echo PHONE
+  exit
+fi
+if [[ $2 == PREINSTALLED ]]; then
+  echo 'The preinstalled simulator has a failed data migration' >&2
+  exit 3
+fi
 [[ $2 == PHONE ]]
 case $1 in
-  bootstatus) [[ $3 == -b ]];;
+  bootstatus)
+    [[ $3 == -b && ${smoke_case:-} != boot-failed ]]
+    ;;
   install) [[ $3 == "$smoke_app" ]];;
   launch)
     if [[ ${smoke_case:-} == refused ]]; then
@@ -80,21 +93,23 @@ case $1 in
       echo preview >"$4"
     fi
     ;;
-  shutdown) ;;
+  shutdown|delete) ;;
   *) exit 1;;
 esac
 STUB
 
 chmod +x "$stage/plutil" "$stage/xcrun"
-smoke=("$repo_root/js/scripts/ios-simulator-smoke.sh" "$smoke_app" "$smoke_screenshot")
+smoke=("${1:-$repo_root/js/scripts/ios-simulator-smoke.sh}" "$smoke_app" "$smoke_screenshot")
 bash "${smoke[@]}"
-diff -u "$smoke_events" - <<EVENTS
+diff -u <(sed -E 's/^(create Meta Sovereign Smoke) [0-9]+ /\1 PID /' "$smoke_events") - <<EVENTS
 list devices available --json
+create Meta Sovereign Smoke PID newer-iphone-type com.apple.CoreSimulator.SimRuntime.iOS-27-10-iPhone19
 bootstatus PHONE -b
 install PHONE $smoke_app
 launch PHONE foundation.link.metasovereign
 io PHONE screenshot $smoke_screenshot
 shutdown PHONE
+delete PHONE
 EVENTS
 
 : >"$smoke_events"
@@ -102,7 +117,7 @@ rm "$smoke_screenshot"
 smoke_case=dual-display bash "${smoke[@]}"
 rg -Fx 'primary preview' "$smoke_screenshot"
 rg -Fx "io PHONE screenshot --display=1 $smoke_screenshot" "$smoke_events"
-[[ $(tail -n 1 "$smoke_events") == 'shutdown PHONE' ]]
+[[ $(tail -n 1 "$smoke_events") == 'delete PHONE' ]]
 
 : >"$smoke_events"
 rm "$smoke_screenshot"
@@ -118,7 +133,18 @@ if smoke_case=refused bash "${smoke[@]}"; then
   echo 'Expected a failed launch to fail the smoke check' >&2
   exit 1
 fi
-[[ $(tail -n 1 "$smoke_events") == "shutdown PHONE" ]]
+[[ $(tail -n 1 "$smoke_events") == 'delete PHONE' ]]
+
+: >"$smoke_events"
+if smoke_case=boot-failed bash "${smoke[@]}"; then
+  echo 'Expected a failed boot to fail the smoke check' >&2
+  exit 1
+fi
+[[ $(tail -n 2 "$smoke_events") == $'shutdown PHONE\ndelete PHONE' ]]
+if rg -q '^(install|launch) ' "$smoke_events"; then
+  echo 'Unexpected app activity after a failed simulator boot' >&2
+  exit 1
+fi
 
 : >"$smoke_events"
 if smoke_case=no-phone bash "${smoke[@]}" 2>"$stage/error"; then

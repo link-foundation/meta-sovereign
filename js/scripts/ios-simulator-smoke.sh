@@ -6,16 +6,26 @@ screenshot=${2:?Path for the simulator screenshot}
 bundle_id=$(plutil -extract CFBundleIdentifier raw -o - "$app/Info.plist")
 jq -e '.server.iosScheme == "capacitor" and ((.server.hostname // "localhost") == "localhost")' \
   "$app/capacitor.config.json" >/dev/null
-simulator=$(xcrun simctl list devices available --json | jq -er '
+selection=$(xcrun simctl list devices available --json | jq -er '
   [.devices | to_entries[]
-    | {version: (.key | capture("^com[.]apple[.]CoreSimulator[.]SimRuntime[.]iOS-(?<version>[0-9]+(?:-[0-9]+)*)(?:-[A-Za-z][A-Za-z0-9-]*)?$").version
+    | {runtime: .key,
+       version: (.key | capture("^com[.]apple[.]CoreSimulator[.]SimRuntime[.]iOS-(?<version>[0-9]+(?:-[0-9]+)*)(?:-[A-Za-z][A-Za-z0-9-]*)?$").version
                        | split("-") | map(tonumber)),
-       phones: [.value[] | select(.isAvailable and (.name | startswith("iPhone")))]}
+       phones: [.value[] | select(.isAvailable and (.name | startswith("iPhone"))
+                                   and ((.deviceTypeIdentifier // "") | length > 0))]}
     | select(.phones | length > 0)]
-  | sort_by(.version) | last | .phones[0].udid // error("No available iPhone simulator")
+  | sort_by(.version) | last // error("No available iPhone simulator")
+  | [.phones[0].deviceTypeIdentifier, .runtime] | @tsv
 ')
+IFS=$'\t' read -r device_type runtime <<<"$selection"
 
-trap 'xcrun simctl shutdown "$simulator" >/dev/null 2>&1 || true' EXIT
+# Use the runner's iPhone configuration with a fresh device data directory.
+simulator=$(xcrun simctl create "Meta Sovereign Smoke $$" "$device_type" "$runtime")
+cleanup() {
+  xcrun simctl shutdown "$simulator" >/dev/null 2>&1 || true
+  xcrun simctl delete "$simulator"
+}
+trap cleanup EXIT
 xcrun simctl bootstatus "$simulator" -b
 xcrun simctl install "$simulator" "$app"
 launch=$(xcrun simctl launch "$simulator" "$bundle_id")
