@@ -2,6 +2,23 @@
 
 Related work: <https://github.com/link-foundation/meta-sovereign/pull/57>.
 
+## December development tool refresh
+
+The lockfile updates Changesets, cross-spawn, ESLint, eslint-config-prettier,
+lint-staged, Prettier and Secretlint. Secretlint 14 bundles the recommended
+preset and resolves the same rule ID from the existing configuration. The
+standalone preset package is deprecated and has been removed.
+
+The previous command helper fails to load cross-spawn 8 because the new
+release exposes named exports. The updated helper imports those exports.
+The [isolated rehearsal](../../../experiments/issue-56/development-registry.sh)
+compares installed versions with the lockfile and runs three command tests,
+the changed lint and secret-scanning tools, a staged formatting check and
+Changesets release planning in a disposable repository. All passed on Linux.
+npm 12.2.3 found zero lockfile advisories. Platform checks run in GitHub Actions.
+
+[Rehearsal and audit logs](data/development-registry.tar.gz).
+
 ## December browser and command runner refresh
 
 Browser Commander 0.35.1 and the release scripts use the same Command Stream

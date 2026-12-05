@@ -1572,3 +1572,5 @@ command runner used by the release scripts.
 
 Update Teleproto to 1.236.0 and run Telegram media repair at the active API
 layer so newer SDKs can recover previously unsupported media.
+
+Refresh the release, lint, formatting and secret-scanning tools.
