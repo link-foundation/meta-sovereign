@@ -15,19 +15,19 @@ test -s "$workflow_step"
 enable -n mapfile
 
 npm() {
-  if [[ "${1-} ${2-}" == 'install --ignore-scripts' ]]; then
-    expected=$(command node -e '
-      const peers = require("./package.json").peerDependencies;
-      const specs = ["cli", "core", process.env.MOBILE_PLATFORM].map((name) => {
-        const key = "@capacitor/" + name;
-        if (!peers[key]) process.exit(1);
-        return key + "@" + peers[key];
-      });
-      console.log(specs.join(" "));
-    ')
-    [[ "$*" == "install --ignore-scripts --no-save --package-lock=false $expected" ]]
-    installs=$((installs + 1))
-  fi
+  case "$*" in
+    'ci --no-audit --no-fund') project_installs=$((project_installs + 1)) ;;
+    'ci --prefix js/mobile-build --ignore-scripts --no-audit --no-fund')
+      mobile_installs=$((mobile_installs + 1))
+      ;;
+    'run build:mobile') builds=$((builds + 1)) ;;
+    *) return 1 ;;
+  esac
+}
+
+ln() {
+  [[ "$*" == '-s ../js/mobile-build/node_modules/@capacitor node_modules/@capacitor' ]]
+  links=$((links + 1))
 }
 
 node() {
@@ -41,9 +41,13 @@ node() {
 
 for platform in ios android; do
   export MOBILE_PLATFORM="$platform"
-  installs=0
+  project_installs=0
+  mobile_installs=0
+  builds=0
+  links=0
   syncs=0
+  # shellcheck source=/dev/null
   source "$workflow_step"
-  [[ "$installs" == 1 && "$syncs" == 1 ]]
-  printf '%s\n' "Verified package selection and sync for $platform without mapfile."
+  [[ "$project_installs $mobile_installs $builds $links $syncs" == '1 1 1 1 1' ]]
+  printf '%s\n' "Verified lockfile installs and sync for $platform without mapfile."
 done

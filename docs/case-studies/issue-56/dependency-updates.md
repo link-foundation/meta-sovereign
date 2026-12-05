@@ -36,10 +36,20 @@ Device launch and signed distribution require separate evidence.
 
 The [first hosted iOS job](https://github.com/link-foundation/meta-sovereign/actions/runs/47461369690/job/145487451076)
 stopped at the dependency step with `mapfile: command not found`. The
-[workflow regression](../../../experiments/issue-56/mobile-workflow-shell.sh)
-executes that exact step with `mapfile` disabled and records the three
-Capacitor package arguments and the sync target for each platform. The
-workflow now uses Bash's tab-delimited `read -a`.
+[first hosted Android job](https://github.com/link-foundation/meta-sovereign/actions/runs/47461369690/job/145487451480)
+stopped at SDK installation with `sdkmanager: command not found`.
+The pinned Android SDK setup action now installs the command-line tools
+before requesting the SDK platform and build-tools packages.
+
+The workflow scanner also flagged the ad-hoc Capacitor package install.
+CI now installs the [dedicated mobile lockfile](../../../js/mobile-build/package-lock.json)
+with scripts disabled. The [workflow regression](../../../experiments/issue-56/mobile-workflow-shell.sh)
+verifies both `npm ci` calls and the platform sync command with `mapfile`
+disabled. A clean installation from the lockfile passed ten focused tests
+and synchronized both generated projects with npm offline. The workflow
+scanner reports zero findings after the change.
+
+[Locked mobile rehearsal and diagnostic excerpts](data/mobile-locked-workflow.tar.gz).
 
 ## December desktop packaging refresh
 

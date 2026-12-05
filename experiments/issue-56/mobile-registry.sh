@@ -28,8 +28,9 @@ for platform in android cli core ios; do
 done
 node --test --test-concurrency=1 js/tests/mobile-cli.test.js js/tests/mobile-electron-packaging.test.js
 node js/scripts/build-mobile.mjs
+ln -s "$mobile_modules" js/mobile-build/node_modules
 for platform in android ios; do
-  node js/scripts/mobile-platform.mjs "$platform" sync
+  npm_config_offline=true node js/scripts/mobile-platform.mjs "$platform" sync
 done
 for dest in android/app/src/main/assets/public ios/App/App/public; do
   cmp mobile/www/index.html "$dest/index.html"

@@ -55,6 +55,7 @@ on: # zizmor: ignore[dangerous-triggers]
       - 'js/scripts/build-web.mjs'
       - 'js/scripts/build-mobile.mjs'
       - 'js/scripts/mobile-platform.mjs'
+      - 'js/mobile-build/**'
       - 'js/scripts/build-runner-source.mjs'
       - 'js/scripts/validated-release-tree.mjs'
       - 'js/scripts/github-release-state.mjs'
@@ -445,6 +446,9 @@ jobs:
           retention-days: 14
 
   mobile:
+    concurrency:
+      group: check-${{ github.workflow }}-${{ github.ref }}-mobile-${{ matrix.platform }}
+      cancel-in-progress: true
     if: github.event_name == 'pull_request'
     name: Mobile shell (${{ matrix.platform }})
     runs-on: ${{ matrix.runner }}
@@ -471,26 +475,21 @@ jobs:
           java-version: '21'
           distribution: zulu
       - name: Install Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
         if: matrix.platform == 'android'
-        run: sdkmanager 'platforms;android-37.0' 'build-tools;37.0.0'
+        with:
+          cmdline-tools-version: '15859902'
+          packages: 'platforms;android-37.0 build-tools;37.0.0'
+      - name: Use pinned npm
+        run: npm install --global npm@12.2.3 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin.
       - name: Install dependencies and build the mobile web assets
         env:
           MOBILE_PLATFORM: ${{ matrix.platform }}
         shell: bash
         run: |
-          npm install --global npm@12.2.3 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin.
           npm ci --no-audit --no-fund
-          mobile_specs=$(node -e '
-            const peers = require("./package.json").peerDependencies;
-            const specs = ["cli", "core", process.env.MOBILE_PLATFORM].map((name) => {
-              const key = "@capacitor/" + name;
-              if (!peers[key]) throw new Error("Missing peer dependency " + key);
-              return key + "@" + peers[key];
-            });
-            console.log(specs.join("\t"));
-          ')
-          IFS=$'\t' read -r -a mobile_packages <<< "$mobile_specs"
-          npm install --ignore-scripts --no-save --package-lock=false "${mobile_packages[@]}"
+          npm ci --prefix js/mobile-build --ignore-scripts --no-audit --no-fund
+          ln -s ../js/mobile-build/node_modules/@capacitor node_modules/@capacitor
           npm run build:mobile
           node js/scripts/mobile-platform.mjs "$MOBILE_PLATFORM" sync
       - name: Build unsigned iOS simulator app

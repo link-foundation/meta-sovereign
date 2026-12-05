@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
+import { copyFile, mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -49,6 +49,54 @@ test('mobile wrapper invokes the declared Capacitor CLI without resolving anothe
       'cap',
       'sync',
     ]);
+  } finally {
+    await rm(fixture, { recursive: true, force: true });
+  }
+});
+
+test('mobile wrapper executes the locked CLI directly when present', async () => {
+  const fixture = await mkdtemp(join(tmpdir(), 'meta-mobile-lock-'));
+  try {
+    const scripts = join(fixture, 'js', 'scripts');
+    const bin = join(
+      fixture,
+      'js',
+      'mobile-build',
+      'node_modules',
+      '@capacitor',
+      'cli',
+      'bin'
+    );
+    await mkdir(scripts, { recursive: true });
+    await mkdir(bin, { recursive: true });
+    await mkdir(join(fixture, 'ios'));
+    await copyFile('package.json', join(fixture, 'package.json'));
+    await copyFile(
+      'js/scripts/mobile-platform.mjs',
+      join(scripts, 'mobile-platform.mjs')
+    );
+    await writeFile(
+      join(scripts, 'command-process.mjs'),
+      'export { spawnSync as spawnCommandSync } from "node:child_process";'
+    );
+    await writeFile(
+      join(bin, 'capacitor'),
+      'console.log(JSON.stringify({ args: process.argv.slice(2), telemetry: process.env.CAP_TELEMETRY_DISABLED }));'
+    );
+    const result = spawnSync(
+      'node',
+      [join(scripts, 'mobile-platform.mjs'), 'ios', 'sync'],
+      {
+        cwd: fixture,
+        env: { ...process.env, npm_config_offline: 'true' },
+        encoding: 'utf8',
+      }
+    );
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(JSON.parse(result.stdout), {
+      args: ['sync', 'ios'],
+      telemetry: '1',
+    });
   } finally {
     await rm(fixture, { recursive: true, force: true });
   }
