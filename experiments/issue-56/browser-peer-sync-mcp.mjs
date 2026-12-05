@@ -83,7 +83,9 @@ async (page) => {
       path: 'docs/screenshots/issue-56-browser-peer-sync/after.png',
     });
     await page.setViewportSize({ width: 390, height: 844 });
-    await card.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+    await card.evaluate((element) =>
+      element.scrollIntoView({ block: 'center' })
+    );
     await card.screenshot({
       path: 'docs/screenshots/issue-56-browser-peer-sync/mobile.png',
     });
@@ -107,4 +109,4 @@ async (page) => {
   } finally {
     await second.close();
   }
-}
+};
