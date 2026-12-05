@@ -1569,3 +1569,6 @@ Preserve Telegram Desktop export ownership, reply targets, and edit markers in C
 
 Update the optional browser automation and accessibility packages and the
 command runner used by the release scripts.
+
+Update Teleproto to 1.236.0 and run Telegram media repair at the active API
+layer so newer SDKs can recover previously unsupported media.

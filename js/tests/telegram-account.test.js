@@ -6,6 +6,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { NO_PACE } from '../src/sources/telegram-history.js';
+import {
+  installTelegramLayer,
+  SCHEMA_REV,
+} from '../src/sources/telegram-layer.js';
 import { createMemoryStore } from '../src/storage/universal.js';
 import {
   createTelegramAccount,
@@ -140,6 +144,41 @@ test('a user session wins over a bot token', async () => {
   assert.equal(creds.kind, 'user');
   assert.equal(creds.apiId, '123');
 });
+
+test(
+  'startup checks media repairs at the installed Telegram layer',
+  { timeout: 5000 },
+  async () => {
+    const store = createMemoryStore();
+    const { layer } = installTelegramLayer();
+    const marker = `repair:telegram:unsupported-layer-${layer}-r${SCHEMA_REV}`;
+    const { promise: saved, resolve } = Promise.withResolvers();
+    const account = accountWith(store, fakeClient(), {
+      pollMs: 60_000,
+      log: (event) => {
+        if (event.event === 'telegram_repair_unsupported') {
+          resolve(event);
+        }
+      },
+    });
+    // Keep the process alive for the startup check's bounded deadline.
+    let deadline;
+    const expired = new Promise((_, reject) => {
+      deadline = setTimeout(
+        () => reject(new Error('no media repair ran')),
+        4000
+      );
+    });
+    account.start();
+    try {
+      assert.equal((await Promise.race([saved, expired])).layer, layer);
+      assert.equal((await store.get(marker)).asked, 0);
+    } finally {
+      clearTimeout(deadline);
+      await account.stop();
+    }
+  }
+);
 
 test('dialog messages become chat links (mine, replies, media)', () => {
   const [incoming, mine] = telegramDialogLinks(

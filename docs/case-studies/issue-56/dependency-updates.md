@@ -71,6 +71,22 @@ and platform verification requirements.
 
 [Registry, runtime and lockfile evidence](data/assignment-registry-refresh.tar.gz).
 
+## Teleproto and startup media repair
+
+Teleproto 1.236.0 supplies Telegram API layer 236. On the exact registry
+tarball, the old startup condition required layer 232 and skipped media
+repair entirely. The focused startup test timed out waiting for the repair
+event. Startup now accepts the bundled fallback layer or a newer layer and
+stores the completed repair under the active layer and schema revision. A
+marker saved on layer 232 cannot hide an unread media repair on layer 236.
+
+Use the [isolated rehearsal](../../../experiments/issue-56/teleproto-layer.sh)
+with the locked npm tarball. It verifies its integrity and runs 73 focused
+checks each on Node, Deno and Bun. The checks include startup repair, current
+message types, used SDK methods, legacy session files, SDK contact discovery
+and rich media. The tests use fake credentials or local fixtures, without an
+authenticated Telegram account. [Reproduction and logs](data/teleproto-layer.tar.gz).
+
 The audit reads primary npm registry metadata for every direct dependency, optional dependency, development dependency, peer dependency and explicit override. It retains the project's existing prerelease channel for Electron Builder (`next`); blindly following `latest` would downgrade 27.x to 26.x. Reference overrides follow their direct dependency. `experiments/issue-56/dependency-audit.mjs` reproduces the audit sequentially.
 
 The initial results are preserved in `data/dependencies-2026-11-09.json`. They identify updates to Links Notation, the object codec, browser-commander, Playwright, Teleproto, Electron, Electron Builder, ESLint, jscpd, lino-arguments, glob and minimatch. The required default transport dependency, lino-rest-api, is added at the newest published version, 0.2.1; the pinned GitHub main manifest says 0.2.2, which is not yet published. Adding the dependency alone does not satisfy the transport requirement.

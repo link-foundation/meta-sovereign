@@ -1274,17 +1274,17 @@ const buildLiveAdapter = (messaging, actions) => ({
 // Mend what older versions stored wrong, once each, in the background.
 const runRepairs = (store, log, refresh) =>
   repairSenders(store, { log })
-    // Only worth it when GramJS really speaks the current layer.
-    .then(() =>
-      installTelegramLayer().layer === LAYER
+    .then(() => {
+      const { layer } = installTelegramLayer();
+      return layer >= LAYER
         ? rereadUnsupported(store, {
             refresh,
-            layer: LAYER,
+            layer,
             rev: SCHEMA_REV,
             log,
           })
-        : 0
-    )
+        : 0;
+    })
     .then(() => nameForwards(store, { refresh, log }))
     .catch((error) =>
       log({
