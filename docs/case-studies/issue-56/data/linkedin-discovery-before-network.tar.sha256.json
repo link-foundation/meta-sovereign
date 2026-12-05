@@ -1,0 +1,16 @@
+{
+  "archive": "linkedin-discovery-before-network.tar.gz",
+  "files": {
+    "before/js/tests/helpers/e2e-cv-linkedin-experience.mjs": "d9f3d5db37940d02206612ddace4da23ca070e33e5590947acbc079e47ab924f",
+    "ci-logs/hosted-job-145553850148.log.excerpt": "a4ae1f26667ca908ea31f814aaa476f2567162d8d6a53cc9788caf76dfec76dc",
+    "ci-logs/issue56-linkedin-webkit-discovery-parent.log": "a7adb0051667fe8997572ba2c174f639018da7a354c3250d58ba842115e8dd4a",
+    "ci-logs/issue56-linkedin-webkit-position-review-before.log": "36bf5e98ec7559a2c5288453a95551e5e69d4806a7c34acddb542e591c27b2c0",
+    "ci-logs/issue56-linkedin-webkit-position-review-after.log": "9381ef992ef03b0ad883e2e8978ab09fbae7d6fe4c7ba051f24027e84934abec",
+    "ci-logs/issue56-linkedin-webkit-position-review-unit.log": "38d08c8f916b4ee07f1a2990610f24357159936823faeddea8742aee4775fcf1",
+    "js/tests/helpers/e2e-cv-linkedin-experience.mjs": "91e3259c201ac17d734b6357afef5a6e3b95f2f3ac8f0f02c1e961da01d7de32",
+    "js/tests/e2e-linkedin-fixture-discovery.test.js": "4a674ac7583f721c33b83aca90256fecc2815095fca2d1944b041075f44ecca3",
+    "experiments/issue-56/linkedin-position-review-browser-check.mjs": "e3af3b7e55c757c1df5d94f05b59cc6f85934e45e4c0785cef40e6e4351d9706",
+    "experiments/issue-56/linkedin-position-review-browser-before.mjs": "6d66f7a7615d0d3ceffb139cdc1827e8b280df48db91555f9cfae745bf87c03f",
+    "ci-logs/issue56-linkedin-webkit-position-review-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

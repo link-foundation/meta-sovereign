@@ -17,19 +17,32 @@ import { verifyLinkedinPositionMedia } from '../../../experiments/issue-56/linke
 import { linkedinPositionReviewBrowserFixture } from '../../../experiments/issue-56/linkedin-position-review-browser-fixture.mjs';
 import { inspectLinkedinPositionReview } from '../../../experiments/issue-56/linkedin-position-review-inspect.mjs';
 
-// Model unrelated services without probing the runner's default ports.
+// WebKit can cancel an intercepted cross-origin fetch during a reload and
+// report a page error before the route's CORS response reaches the document.
+// Model unrelated services before those requests reach the network layer.
 export const isolateLinkedinFixtureDiscovery = (context, base) =>
-  context.route(
-    (url) =>
-      url.origin !== base &&
-      url.hostname === '127.0.0.1' &&
-      `${url.pathname}${url.search}` === DISCOVERY_PATH &&
-      DEFAULT_PORTS.includes(Number(url.port)),
-    (route) =>
-      route.fulfill({
-        headers: { 'access-control-allow-origin': base },
-        json: {},
-      })
+  context.addInitScript(
+    ({ base, ports, discoveryPath }) => {
+      if (globalThis.location.origin !== base) {
+        return;
+      }
+      const fetch = globalThis.fetch.bind(globalThis);
+      globalThis.fetch = async (input, options) => {
+        const request = input instanceof globalThis.Request ? input : null;
+        const url = new URL(request?.url ?? input, base);
+        if (
+          url.origin !== base &&
+          url.hostname === '127.0.0.1' &&
+          `${url.pathname}${url.search}` === discoveryPath &&
+          ports.includes(Number(url.port))
+        ) {
+          (options?.signal ?? request?.signal)?.throwIfAborted();
+          return globalThis.Response.json({});
+        }
+        return fetch(input, options);
+      };
+    },
+    { base, ports: DEFAULT_PORTS, discoveryPath: DISCOVERY_PATH }
   );
 
 export const verifyCvLinkedinPositionReview = async (browser) => {

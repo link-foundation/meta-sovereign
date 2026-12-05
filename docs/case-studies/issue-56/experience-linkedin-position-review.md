@@ -173,3 +173,32 @@ unidentified service. Discovery on the fixture origin continues through its
 actual HTTP endpoint. The regression checks both boundaries and preserves the
 page-error assertion. The focused Chromium and WebKit replays verified one
 Start, recovery after reload in four locales and one Skip with zero Saves.
+
+### Keep default discovery probes out of the browser network layer
+
+The [next hosted WebKit job](https://github.com/link-foundation/meta-sovereign/actions/runs/47480627342/job/145553850148#step:11:1154)
+again failed the page-error assertion. Lines 1154–1166 of the job log show
+four access-control diagnostics for intercepted default-port probes. The
+Linux WebKit position review passed on the parent. A focused browser check
+still observed all five probes reaching WebKit's network layer despite the
+synthetic route responses. This leaves an in-flight cross-origin request
+that WebKit can cancel at reload.
+
+The fixture now answers just those probes in the browser document before
+they reach the network. The fixture's own status request and all other
+requests still use normal fetch. The regression observes zero default-port
+requests and a real same-origin control. The position workflow still
+recovers after reload in four locales, with one Skip and zero Saves.
+
+```sh
+LINKEDIN_DISCOVERY_ONLY=1 RUN_BROWSER_E2E=1 E2E_BROWSER=webkit \
+  node --import ./experiments/issue-56/linkedin-position-review-browser-before.mjs \
+  experiments/issue-56/linkedin-position-review-browser-check.mjs
+RUN_BROWSER_E2E=1 E2E_BROWSER=webkit \
+  node experiments/issue-56/linkedin-position-review-browser-check.mjs
+node --test --test-concurrency=1 js/tests/e2e-linkedin-fixture-discovery.test.js \
+  js/tests/e2e-page-errors.test.js
+```
+
+[Evidence archive](data/linkedin-discovery-before-network.tar.gz) ·
+[Entry hashes](data/linkedin-discovery-before-network.tar.sha256.json).
