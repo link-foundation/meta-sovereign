@@ -158,6 +158,18 @@ and server recovery instructions behind the first-run tutorial.
 [Hosted iOS capture and logs](data/ios-startup-hosted-589e758b.tar.gz).
 Physical-device connectivity and signed distribution require separate evidence.
 
+### Verify startup without a signing account
+
+The [Desktop release workflow at `73d13c7e`](https://github.com/link-foundation/meta-sovereign/actions/runs/47485131202) passed all eight preparation, build and launch jobs. Distribution was skipped on the pull request.
+
+- The iOS job compiled with `CODE_SIGNING_ALLOWED=NO`, launched on an iPhone simulator and uploaded a 1398 × 2034 capture. See [build and launch steps](https://github.com/link-foundation/meta-sovereign/actions/runs/47485131202/job/145564904363#step:8:1) and the [simulator capture](https://github.com/link-foundation/meta-sovereign/actions/runs/47485131202/artifacts/15918567867).
+- The macOS job selected ad-hoc signing and launched the packaged arm64 app. It reported one visible window, a ready backend and a clean, drained shutdown. See [macOS launch](https://github.com/link-foundation/meta-sovereign/actions/runs/47485131202/job/145565760758#step:15:1) and the [packaged launch capture](https://github.com/link-foundation/meta-sovereign/actions/runs/47485131202/artifacts/15917654398).
+- The Android debug APK launched on the hosted emulator and rendered the offline recovery controls. See [Android launch](https://github.com/link-foundation/meta-sovereign/actions/runs/47485131202/job/145564904628#step:13:1) and the [emulator capture](https://github.com/link-foundation/meta-sovereign/actions/runs/47485131202/artifacts/15917918296).
+
+The [case archive](data/native-startup-hosted-73d13c7e.tar.gz) retains the run metadata, numbered excerpts and all three capture ZIPs. The collector verified each ZIP's SHA-256 against its GitHub artifact, its source commit and its PNG dimensions. See the [archive checksums](data/native-startup-hosted-73d13c7e.tar.sha256.json).
+
+R-AA19 covers starting without a developer account and documenting distribution with one. The guide covers the developer team, bundle ID, app record, archive and Organizer upload. Signed distribution, physical-device connections and cache transfer retain their own verification requirements. See the [distribution guide](../../USER-GUIDE.md#distribute-to-ios-devices), [App Store Connect app records](https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app/) and [Xcode distribution](https://developer.apple.com/documentation/xcode/distributing-your-app-for-beta-testing-and-releases).
+
 ## December runner launcher refresh
 
 The runner's embedded npm lock now pins Bun 1.4.5 and Start Command 0.46.0.
