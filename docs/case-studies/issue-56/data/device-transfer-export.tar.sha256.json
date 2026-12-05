@@ -1,0 +1,20 @@
+{
+  "archive": "device-transfer-export.tar.gz",
+  "files": {
+    "logs/issue56-device-transfer-export-after.log": "0b6dcf64429cb6828e27777750d37b12032eeb9a3cfbe5d5eac1ba6f837f878d",
+    "logs/issue56-device-transfer-export-before.log": "33da74de7ee5db87566f372bd480483273e49f6731b145ad1d27945faae04ef2",
+    "logs/issue56-device-transfer-export-build.log": "aac310833b30ad9a213aa61378363aa790f34392ca29b7be12b13052f1469a78",
+    "logs/issue56-device-transfer-export-docs-format.log": "586586ca05b2077f9f9cea011d9af7f41fa59b2e93d1bdf5b2e160620cb1c170",
+    "logs/issue56-device-transfer-export-final-format.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+    "logs/issue56-device-transfer-export-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "logs/playwright.txt": "88b560310bec6f33cacce03fea813d552da30af00e035954bd08152ecbeeca96",
+    "screenshots/before.png": "3c7d6e66913a368027b074d1b69c58fd27a40ce3cf26ce211324aea43f0155cd",
+    "screenshots/restored.png": "3fa42c6816b49646ba1b774f9bdf09828cf92c114d789825a84f8b0c29b6fdb7",
+    "screenshots/selected.png": "7a411e7e454b350e41c4923b3eefca44be2a369577b47a4baf87635e32df33a0",
+    "sources/archive-device-copy-ui.mjs": "15bd12e42664e01b0cf3930e95120407a80b2f76c2eebe923d2b7fb802a33c77",
+    "sources/archive-device-copy.js": "b3b9256a580d6e4da4acc8f62b6a2fe3fdd61edc828636c16578cadf309be69a",
+    "sources/archive-device-copy.test.js": "25e4fbd9b37f2cf0a72a9c601683aa402a7d5aa5b24ce7cd016a064f85235045",
+    "sources/device-transfer-export-mcp.mjs": "f856fb0bd56d2844cf1e0a742251c3d82ef6b0c4745ea34f575993324ee05ba5",
+    "sources/settings-archive-device.js": "c58011e2748ef7cb7ad9582a798856c1fa132566ee77632b29d741b92cc367c4"
+  }
+}

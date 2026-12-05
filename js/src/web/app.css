@@ -13531,8 +13531,14 @@ audio.remote-player {
   flex-wrap: wrap;
 }
 .device-file .storage-name {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
   min-width: min(12rem, 100%);
   overflow-wrap: anywhere;
+}
+.device-file .storage-name span {
+  min-width: 0;
 }
 .device-transfer-rejected {
   overflow-wrap: anywhere;

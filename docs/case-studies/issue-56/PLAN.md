@@ -2434,6 +2434,7 @@ Native profile persistence follow-up:
 - [x] Recover a saved file without the source chat or server API by downloading it from Settings. [Offline recovery regression and screenshots](archive-device-copy.md#recover-saved-files-without-chat-history)
 - [x] Export and restore a selected attachment into a second offline app installation. [Transfer regression and screenshots](archive-device-copy.md#transfer-a-selected-attachment-to-another-installation)
 - [x] Restore several selected transfer files offline with a receipt for successful and rejected files. [Batch regression and screenshots](archive-device-copy.md#restore-several-transfer-files)
+- [x] Export selected attachments from one Settings page as a single file and restore them in a separate offline installation. [Export regression and screenshots](archive-device-copy.md#export-selected-files-in-one-transfer)
 - [ ] Verify automatic, full and partial device placement, including native iPhone cache and downloads.
 
 ### Open the shared app from the GitHub Pages project site (R-AA18)

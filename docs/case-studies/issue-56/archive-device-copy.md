@@ -79,3 +79,15 @@ SHA-256 after reloading the offline destination.
 | ![Settings only saved the first selected file](../../screenshots/issue-56-device-transfer-batch/before.png) | ![Settings confirms both saved files and identifies the damaged transfer](../../screenshots/issue-56-device-transfer-batch/after.png) |
 
 [Verification archive](data/device-transfer-batch.tar.gz) and [SHA-256 manifest](data/device-transfer-batch.tar.sha256.json).
+
+## Export selected files in one transfer
+
+Open **Settings → Files on this device → Manage saved files**. Select individual files or select the current page. **Export selected files** downloads one `.ms-attachments` file. Import it from the same Settings panel in the destination installation. The existing per-file export and `.ms-attachment` imports also work.
+
+The file contains up to 25 attachments from a single page and permits up to 64 MiB of transfer data. Import checks the file framing before writing and validates each attachment's hash before saving it. A damaged entry is reported by position and the valid entries can still be restored.
+
+The focused Node regression checks the restored bytes, truncation, per-entry damage, cancellation and the entry-count limit. In Chromium, the 390-pixel viewport showed three saved files in the source installation. The existing build had only individual exports. The updated build exported two selections and restored the two named files in a clean browser context with all API requests blocked.
+
+[Before](../../screenshots/issue-56-device-transfer-export/before.png) · [Selected files](../../screenshots/issue-56-device-transfer-export/selected.png) · [Offline restore](../../screenshots/issue-56-device-transfer-export/restored.png)
+
+[Verification archive](data/device-transfer-export.tar.gz) and [SHA-256 manifest](data/device-transfer-export.tar.sha256.json).

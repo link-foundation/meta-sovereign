@@ -8,6 +8,8 @@ const MAX_COPY_BYTES = 16 * 1024 * 1024;
 const MAX_TRANSFER_HEADER = 2048;
 const TRANSFER_MARKER = 'MS-ATTACHMENT/1';
 const FILES_PER_PAGE = 25;
+const BUNDLE_MARKER = 'MS-ATTACHMENTS/1\n';
+const MAX_BUNDLE_BYTES = 64 * 1024 * 1024;
 const mediaPrefix = '/api/media/';
 const metadataKey = (path) => `metadata:${path}`;
 
@@ -63,6 +65,53 @@ const readTransfer = async (file) => {
     parsed,
     bytes: new Uint8Array(await file.slice(headerEnd + 1).arrayBuffer()),
   };
+};
+
+const unpackTransfers = async (file) => {
+  if ((await file.slice(0, BUNDLE_MARKER.length).text()) !== BUNDLE_MARKER) {
+    return [file];
+  }
+  if (file.size > MAX_BUNDLE_BYTES + MAX_TRANSFER_HEADER) {
+    throw copyError('transfer');
+  }
+  const header = new Uint8Array(
+    await file.slice(BUNDLE_MARKER.length, MAX_TRANSFER_HEADER).arrayBuffer()
+  );
+  const headerEnd = header.indexOf(10);
+  if (headerEnd < 0) {
+    throw copyError('transfer');
+  }
+  const lengths = JSON.parse(
+    new TextDecoder().decode(header.subarray(0, headerEnd))
+  );
+  if (
+    !Array.isArray(lengths) ||
+    !lengths.length ||
+    lengths.length > FILES_PER_PAGE
+  ) {
+    throw copyError('transfer');
+  }
+  let offset = BUNDLE_MARKER.length + headerEnd + 1;
+  if (file.size - offset > MAX_BUNDLE_BYTES) {
+    throw copyError('transfer');
+  }
+  const parts = [];
+  for (const length of lengths) {
+    if (
+      !Number.isSafeInteger(length) ||
+      length < 1 ||
+      length > MAX_COPY_BYTES + MAX_TRANSFER_HEADER ||
+      length > file.size - offset
+    ) {
+      throw copyError('transfer');
+    }
+    parts.push(file.slice(offset, offset + length));
+    offset += length;
+  }
+  if (offset !== file.size) {
+    throw copyError('transfer');
+  }
+  return parts;
 };
 
 const readBytes = async (response, size) => {
@@ -207,6 +256,23 @@ export const createArchiveDeviceCopy = ({
     await saveVerified(item, parsed, bytes, signal);
     return item.path;
   };
+  const exportTransfer = async (file) => {
+    const saved = await openSaved(file?.path);
+    const item = {
+      path: file?.path,
+      size: saved?.size,
+      name: safeName(file?.name),
+    };
+    const parsed = copyItem(item);
+    if (!parsed) {
+      throw copyError('unavailable');
+    }
+    await verify(new Uint8Array(await saved.arrayBuffer()), parsed);
+    return new globalThis.Blob([
+      `${TRANSFER_MARKER}\n${JSON.stringify(item)}\n`,
+      saved,
+    ]);
+  };
   return {
     supports: (item) => Boolean(copyItem(item)),
     list: async (after) => store.list(after),
@@ -214,21 +280,26 @@ export const createArchiveDeviceCopy = ({
     removeSaved,
     read: (item) =>
       copyItem(item) ? openSaved(item.path) : Promise.resolve(null),
-    async exportTransfer(file) {
-      const saved = await openSaved(file?.path);
-      const item = {
-        path: file?.path,
-        size: saved?.size,
-        name: safeName(file?.name),
-      };
-      const parsed = copyItem(item);
-      if (!parsed) {
-        throw copyError('unavailable');
+    exportTransfer,
+    async exportTransfers(files, signal) {
+      if (!files.length || files.length > FILES_PER_PAGE) {
+        throw copyError('transfer');
       }
-      await verify(new Uint8Array(await saved.arrayBuffer()), parsed);
+      const parts = [];
+      let total = 0;
+      for (const file of files) {
+        signal?.throwIfAborted();
+        const part = await exportTransfer(file);
+        total += part.size;
+        if (total > MAX_BUNDLE_BYTES) {
+          throw copyError('bundle-size');
+        }
+        parts.push(part);
+      }
+      signal?.throwIfAborted();
       return new globalThis.Blob([
-        `${TRANSFER_MARKER}\n${JSON.stringify(item)}\n`,
-        saved,
+        `${BUNDLE_MARKER}${JSON.stringify(parts.map((part) => part.size))}\n`,
+        ...parts,
       ]);
     },
     async importTransfer(file, signal) {
@@ -239,11 +310,27 @@ export const createArchiveDeviceCopy = ({
       const failed = [];
       for (const file of files) {
         signal?.throwIfAborted();
+        const label = safeName(file?.name);
+        let parts;
         try {
-          saved.add(await restoreTransfer(file, signal));
+          parts = await unpackTransfers(file);
         } catch {
           signal?.throwIfAborted();
-          failed.push(safeName(file?.name));
+          failed.push(label);
+          continue;
+        }
+        let index = 0;
+        for (const part of parts) {
+          index += 1;
+          signal?.throwIfAborted();
+          try {
+            saved.add(await restoreTransfer(part, signal));
+          } catch {
+            signal?.throwIfAborted();
+            failed.push(
+              parts.length > 1 && label ? `${label} #${index}` : label
+            );
+          }
         }
       }
       return { saved: saved.size, failed };

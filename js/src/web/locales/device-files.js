@@ -1,5 +1,11 @@
 const dictionaries = {
   en: {
+    'deviceFiles.select': 'Select {name}',
+    'deviceFiles.selectPage': 'Select this page',
+    'deviceFiles.clearSelection': 'Clear selection',
+    'deviceFiles.exportSelected': 'Export selected files',
+    'deviceFiles.bundleSize':
+      'The selection exceeds 64 MB. Select fewer files per export.',
     'deviceFiles.title': 'Files on this device',
     'deviceFiles.manage': 'Manage saved files',
     'deviceFiles.hint': 'Open or remove copies you kept from imported chats.',
@@ -21,6 +27,12 @@ const dictionaries = {
     'deviceFiles.next': 'More files',
   },
   hi: {
+    'deviceFiles.select': '{name} चुनें',
+    'deviceFiles.selectPage': 'इस पेज की फ़ाइलें चुनें',
+    'deviceFiles.clearSelection': 'चयन हटाएँ',
+    'deviceFiles.exportSelected': 'चुनी गई फ़ाइलें एक्सपोर्ट करें',
+    'deviceFiles.bundleSize':
+      'चुनी गई फ़ाइलें 64 MB से ज़्यादा हैं। एक बार में कम फ़ाइलें चुनें।',
     'deviceFiles.title': 'इस डिवाइस पर फ़ाइलें',
     'deviceFiles.manage': 'सेव की गई फ़ाइलें प्रबंधित करें',
     'deviceFiles.hint': 'इंपोर्ट की गई चैट से रखी गई कॉपी खोलें या हटाएँ।',
@@ -42,6 +54,12 @@ const dictionaries = {
     'deviceFiles.next': 'और फ़ाइलें',
   },
   ru: {
+    'deviceFiles.select': 'Выбрать {name}',
+    'deviceFiles.selectPage': 'Выбрать файлы на странице',
+    'deviceFiles.clearSelection': 'Снять выделение',
+    'deviceFiles.exportSelected': 'Экспортировать выбранные файлы',
+    'deviceFiles.bundleSize':
+      'Выбранные файлы превышают 64 МБ. Выберите меньше файлов для экспорта.',
     'deviceFiles.title': 'Файлы на этом устройстве',
     'deviceFiles.manage': 'Управление сохранёнными файлами',
     'deviceFiles.hint':
@@ -65,6 +83,11 @@ const dictionaries = {
     'deviceFiles.next': 'Следующие файлы',
   },
   zh: {
+    'deviceFiles.select': '选择{name}',
+    'deviceFiles.selectPage': '选择本页文件',
+    'deviceFiles.clearSelection': '清除选择',
+    'deviceFiles.exportSelected': '导出所选文件',
+    'deviceFiles.bundleSize': '所选文件超过 64 MB，请减少单次导出的文件数量。',
     'deviceFiles.title': '本设备上的文件',
     'deviceFiles.manage': '管理已保存的文件',
     'deviceFiles.hint': '打开或移除从导入聊天中保留的副本。',

@@ -31,6 +31,69 @@ const fixture = () => {
   };
 };
 
+test('exports selected device copies in one bundle and restores them offline', async () => {
+  const secondBytes = Buffer.from('Another attachment');
+  const second = {
+    path: `/api/media/whatsapp/${createHash('sha256').update(secondBytes).digest('hex')}.txt`,
+    size: secondBytes.length,
+    name: 'another.txt',
+  };
+  const source = fixture();
+  const copy = createArchiveDeviceCopy({
+    ...source,
+    account: 1,
+    fetchImpl: async (target) =>
+      new globalThis.Response(target === url ? bytes : secondBytes),
+  });
+  await copy.save(item, url);
+  await copy.save(second, second.path);
+  const bundle = await copy.exportTransfers([item, second]);
+  const restored = createArchiveDeviceCopy({
+    ...fixture(),
+    account: 2,
+    fetchImpl: () => assert.fail('an offline transfer cannot fetch'),
+  });
+  assert.deepEqual(await restored.importTransfers([bundle]), {
+    saved: 2,
+    failed: [],
+  });
+  assert.equal(await (await restored.read(item)).text(), String(bytes));
+  assert.equal(await (await restored.read(second)).text(), String(secondBytes));
+
+  const truncated = new globalThis.File(
+    [bundle.slice(0, -1)],
+    'truncated.ms-attachments'
+  );
+  await restored.removeSaved(item.path);
+  await restored.removeSaved(second.path);
+  assert.deepEqual(await restored.importTransfers([truncated]), {
+    saved: 0,
+    failed: [truncated.name],
+  });
+  assert.deepEqual((await restored.list()).files, []);
+  const altered = new globalThis.File(
+    [bundle.slice(0, -1), 'X'],
+    'altered.ms-attachments'
+  );
+  assert.deepEqual(await restored.importTransfers([altered]), {
+    saved: 1,
+    failed: [`${altered.name} #2`],
+  });
+  assert.equal(await (await restored.read(item)).text(), String(bytes));
+  assert.equal(await restored.read(second), null);
+  const canceled = globalThis.AbortSignal.abort();
+  await assert.rejects(() => restored.importTransfers([bundle], canceled), {
+    name: 'AbortError',
+  });
+  assert.equal(await restored.read(second), null);
+
+  await assert.rejects(() => copy.exportTransfers([]), /transfer/);
+  await assert.rejects(
+    () => copy.exportTransfers(Array.from({ length: 26 }, () => item)),
+    /transfer/
+  );
+});
+
 test('copies exactly one verified file and removes only that copy', async () => {
   const context = fixture();
   const copy = createArchiveDeviceCopy({

@@ -19,11 +19,29 @@ const download = (blob, name) => {
   globalThis.setTimeout(() => globalThis.URL.revokeObjectURL(url), 60_000);
 };
 
-const DeviceFile = ({ file, pending, onDownload, onExport, onRemove }) => {
+const DeviceFile = ({
+  file,
+  selected,
+  pending,
+  onSelect,
+  onDownload,
+  onExport,
+  onRemove,
+}) => {
   const t = useT();
   const name = fileName(file);
   return el('li', { className: 'storage-row device-file' }, [
-    el('span', { key: 'name', className: 'storage-name', title: name }, name),
+    el('label', { key: 'name', className: 'storage-name', title: name }, [
+      el('input', {
+        key: 'select',
+        type: 'checkbox',
+        checked: selected,
+        disabled: pending,
+        onChange: () => onSelect(file.path),
+        'aria-label': t('deviceFiles.select', { name }),
+      }),
+      el('span', { key: 'text' }, name),
+    ]),
     Number.isSafeInteger(file.size)
       ? el('span', { key: 'size', className: 'meta' }, bytesText(file.size))
       : null,
@@ -144,9 +162,13 @@ const useLibrary = () => {
           error: error?.name,
           action,
         });
-        setFailed(
-          action === 'import' || action === 'export' ? 'transfer' : true
-        );
+        if (error?.code === 'bundle-size') {
+          setFailed('bundleSize');
+        } else {
+          setFailed(
+            action === 'import' || action === 'export' ? 'transferFailed' : true
+          );
+        }
       }
     } finally {
       if (!signal.aborted) {
@@ -167,6 +189,13 @@ const useLibrary = () => {
         throw new Error('device-copy-missing');
       }
       download(blob, `${fileName(file)}${transfer ? '.ms-attachment' : ''}`);
+    });
+  const exportFiles = (files) =>
+    update('export', async (signal) => {
+      const bundle = await deviceCopy.exportTransfers(files, signal);
+      if (!signal.aborted) {
+        download(bundle, 'meta-sovereign.ms-attachments');
+      }
     });
 
   const importFiles = (event) => {
@@ -195,6 +224,7 @@ const useLibrary = () => {
     setAsking,
     receipt,
     downloadFile,
+    exportFiles,
     importFiles,
     refreshList,
     previous: history.length > 1,
@@ -250,6 +280,96 @@ const TransferReceipt = ({ receipt }) => {
   ]);
 };
 
+const DeviceFileSelection = ({
+  files,
+  next,
+  previous,
+  pending,
+  onNext,
+  onPrevious,
+  exportFiles,
+  downloadFile,
+  onRemove,
+}) => {
+  const t = useT();
+  const [selected, setSelected] = useState(() => new Set());
+  const chosen = files.filter(({ path }) => selected.has(path));
+  const allChosen = files.length > 0 && chosen.length === files.length;
+  const select = (path) =>
+    setSelected((previous) => {
+      const updated = new Set(previous);
+      if (updated.has(path)) {
+        updated.delete(path);
+      } else {
+        updated.add(path);
+      }
+      return updated;
+    });
+  const changePage = (navigate) => {
+    setSelected(new Set());
+    navigate();
+  };
+  return el(React.Fragment, null, [
+    files.length
+      ? el('div', { key: 'selection', className: 'row' }, [
+          el(
+            'button',
+            {
+              key: 'select',
+              type: 'button',
+              disabled: pending,
+              onClick: () =>
+                setSelected(
+                  new Set(allChosen ? [] : files.map(({ path }) => path))
+                ),
+            },
+            t(
+              allChosen
+                ? 'deviceFiles.clearSelection'
+                : 'deviceFiles.selectPage'
+            )
+          ),
+          el(
+            'button',
+            {
+              key: 'export',
+              type: 'button',
+              disabled: pending || !chosen.length,
+              onClick: () => exportFiles(chosen),
+            },
+            t('deviceFiles.exportSelected')
+          ),
+        ])
+      : null,
+    files.length
+      ? el(
+          'ul',
+          { key: 'files', className: 'storage-kinds' },
+          files.map((file) =>
+            el(DeviceFile, {
+              key: file.path,
+              file,
+              selected: selected.has(file.path),
+              pending,
+              onSelect: select,
+              onDownload: () => downloadFile(file),
+              onExport: () => downloadFile(file, true),
+              onRemove: () => onRemove(file),
+            })
+          )
+        )
+      : null,
+    el(FilePages, {
+      key: 'navigation',
+      previous,
+      next,
+      pending,
+      onPrevious: () => changePage(onPrevious),
+      onNext: () => changePage(onNext),
+    }),
+  ]);
+};
+
 const Library = () => {
   const t = useT();
   const transferInput = useRef(null);
@@ -262,6 +382,7 @@ const Library = () => {
     setAsking,
     receipt,
     downloadFile,
+    exportFiles,
     importFiles,
     refreshList,
     previous,
@@ -278,7 +399,7 @@ const Library = () => {
         key: 'transfer-input',
         ref: transferInput,
         type: 'file',
-        accept: '.ms-attachment',
+        accept: '.ms-attachment,.ms-attachments',
         multiple: true,
         hidden: true,
         onChange: importFiles,
@@ -318,37 +439,25 @@ const Library = () => {
       page?.files.length === 0
         ? el('p', { key: 'empty', role: 'status' }, t('deviceFiles.empty'))
         : null,
-      page?.files.length
-        ? el(
-            'ul',
-            { key: 'files', className: 'storage-kinds' },
-            page.files.map((file) =>
-              el(DeviceFile, {
-                key: file.path,
-                file,
-                pending,
-                onDownload: () => downloadFile(file),
-                onExport: () => downloadFile(file, true),
-                onRemove: () => setAsking(file),
-              })
-            )
-          )
-        : null,
-      el(FilePages, {
-        key: 'navigation',
-        previous,
+      el(DeviceFileSelection, {
+        key: 'files',
+        files: page?.files ?? [],
         next: page?.next,
+        previous,
         pending,
-        onPrevious,
         onNext,
+        onPrevious,
+        exportFiles,
+        downloadFile,
+        onRemove: setAsking,
       }),
       failed
         ? el(
             'p',
             { key: 'failed', role: 'alert' },
             t(
-              failed === 'transfer'
-                ? 'deviceFiles.transferFailed'
+              typeof failed === 'string'
+                ? `deviceFiles.${failed}`
                 : 'chat.archive.deviceCopyFailed'
             )
           )
