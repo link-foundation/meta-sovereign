@@ -8,6 +8,6 @@
     "@capacitor/ios": "9.1.0"
   },
   "overrides": {
-    "tar": "8.1.2"
+    "tar": "8.1.3"
   }
 }

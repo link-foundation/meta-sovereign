@@ -1,0 +1,17 @@
+{
+  "archive": "december-5-registry-followup.tar.gz",
+  "files": {
+    "browser-commander-release.json": "f15b7c77565c162c1605e75418f05b8aa462201fb53cb0a0d3c7eed288d7390a",
+    "click.js.diff": "e0a407a64f89d43f0af0c6adeba7218adc9c4af34fe068922bf1b3ad9850f7a2",
+    "dependencies-2026-12-05-final.json": "cb33c3a8c03aa906c55db6b6f9bfa5ed7db9001c05d1875abdccfa7b2bec155b",
+    "fill.js.diff": "9f3c0b5b2a6042715eab060b26f50771b3d96bc2adf2fd76776046216d0252ac",
+    "issue56-14h-mobile-audit.json": "9de17a5fedba13bf1eccd5411c5293c6342c40c9eab488a7fa7d8a173434b910",
+    "issue56-14h-root-audit.json": "db0d5ae9fb4d8a98c3d2ad8f269b8a2cbd67aef544cfd0457ed8c84291020670",
+    "issue56-browser-commander-0352-before.log": "b5e846a87ef4a63505d59ad3f95a29a8e676ee256b19e5b859ed18b32c60fe9d",
+    "issue56-browser-commander-0353-after.log": "e22d6aabbda2ddab60b8819c6a868817f5e9a2148ea5200f41d548ca8c474213",
+    "issue56-browser-commander-0353-files.log": "7f7abe44fd1c1c138563c0796c38221fcb0ff17359994ce33084270f67bd4b5b",
+    "issue56-tar-813-mobile-extract.log": "3e805dc5ff6c0ff59f47c89b4983827d19b059cc4d34ef9535470cc4326f1463",
+    "issue56-tar-813-mobile-install.log": "6c258a33051cbffebe325f09ddf5889dd4918dc481320fbfb64d8e0aaa28c4b4",
+    "tar-release.json": "997b04e92787ebd792afb5370233f0873cec998d0c1c619260e8a2cea3214be3"
+  }
+}

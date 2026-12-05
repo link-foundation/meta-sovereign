@@ -322,6 +322,20 @@ and platform verification requirements.
 
 [Registry, runtime and lockfile evidence](data/assignment-registry-refresh.tar.gz).
 
+### December 5 afternoon registry check
+
+The follow-up scan reviewed all 46 declared npm package channels. Browser
+Commander 0.35.3 and `tar` 8.1.3 were the new releases. The Browser Commander
+tarball comparison found two runtime source changes. Click and fill now
+translate the legacy scrolling option to the current option. The released
+click regression fails against 0.35.2 on the deprecated-option message. It
+passes with the other two focused scrolling checks on 0.35.3. The root and
+the isolated mobile build lockfiles use `tar` 8.1.3. A frozen mobile install
+and actual Capacitor extraction pass for both native templates. Both npm
+lockfile audits report zero advisories. The root uses the existing local
+Picomatch compatibility patch and keeps mobile and desktop peers optional.
+[Registry snapshot and focused checks](data/december-5-registry-followup.tar.gz)
+
 ## Teleproto and startup media repair
 
 Teleproto 1.236.0 supplies Telegram API layer 236. On the exact registry
