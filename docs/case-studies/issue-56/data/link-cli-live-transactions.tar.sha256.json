@@ -1,0 +1,13 @@
+{
+  "archive": "link-cli-live-transactions.tar.gz",
+  "files": {
+    "LinksServer.Query.cs": "ca149ec76f195456508df6b73a5b50f280f9e83d94bccab6d7bcbad0d5a22878",
+    "LinksServer.cs": "55c84ac29753f65079ba1ba03a5d504a0c3637b74ed8e4e97f84b18cb88699a8",
+    "Program.cs": "3b78e18c0b50b0997e627617e5db04cdee1b7174f77191a86ba87dc18256daa3",
+    "TransactionsDecorator.Writes.cs": "10d95e89c4bc6c6dd1c4acbcadc954b077b9048aa064d9c73ab1993a96f012ee",
+    "issue56-clink-560-live-standalone.log": "48720e44c38cd102c7b22dcee3d34f289c5a79f0887f9f85f171d0945c09da76",
+    "issue56-clink-560-live-transactions.log": "722d026bf3ac41050bceb2bc78c814744e54ffd9f5338adfc35a8b47f37c9474",
+    "reproduce-live-transactions.sh": "ad8b91eefd0affdf1bca45cbfdad87d6fbda832d0af53616218dbc4b634a7380",
+    "upstream-issue-url.txt": "60cf9d9bb2d39846e699a2a6574c2e25edc0020237bcadf133791d5386ecc462"
+  }
+}
