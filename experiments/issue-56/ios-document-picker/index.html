@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Native document picker check</title>
+  </head>
+  <body>
+    <button id="export" disabled>Export test document</button>
+    <output id="result" aria-live="polite"></output>
+    <script>
+      const button = document.querySelector('#export');
+      const result = document.querySelector('#result');
+      const capacitor = window.Capacitor;
+      if (capacitor?.isPluginAvailable('MetaSovereignDeviceFiles')) {
+        const files = capacitor.Plugins.MetaSovereignDeviceFiles;
+        const data = btoa(
+          String.fromCharCode(0, 1, 2, 10, 13, 65, 128, 254, 255)
+        );
+        button.disabled = false;
+        button.onclick = async () => {
+          button.disabled = true;
+          result.textContent = '';
+          let id;
+          try {
+            ({ id } = await files.begin({
+              name: 'ios-picker-check.ms-attachment',
+              size: atob(data).length,
+            }));
+            await files.append({ id, data });
+            const { saved } = await files.save({ id });
+            result.textContent = saved
+              ? 'Document saved'
+              : 'Document cancelled';
+          } catch (error) {
+            result.textContent = String(error);
+          } finally {
+            if (id) {
+              await files.discard({ id });
+            }
+            button.disabled = false;
+          }
+        };
+      } else {
+        result.textContent = 'Native document export bridge is unavailable';
+      }
+    </script>
+  </body>
+</html>

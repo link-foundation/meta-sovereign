@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+if [[ $# -ne 2 && $# -ne 5 ]]; then
+  echo "Usage: $0 APP SCREENSHOT [PROJECT_DIRECTORY DERIVED_DATA TEST_RESULTS]" >&2
+  exit 2
+fi
 app=${1:?Path to the built simulator app}
 screenshot=${2:?Path for the simulator screenshot}
 bundle_id=$(plutil -extract CFBundleIdentifier raw -o - "$app/Info.plist")
@@ -50,3 +54,9 @@ else
 fi
 test -s "$screenshot"
 kill -0 "$pid"
+
+if [[ $# -eq 5 ]]; then
+  xcrun simctl terminate "$simulator" "$bundle_id"
+  bash "$(dirname "$0")/../../experiments/issue-56/ios-document-picker/run.sh" \
+    "$simulator" "$bundle_id" "$3" "$4" "$5"
+fi

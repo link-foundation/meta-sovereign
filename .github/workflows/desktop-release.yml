@@ -59,6 +59,8 @@ on: # zizmor: ignore[dangerous-triggers]
       - 'js/scripts/android-webview-ready.mjs'
       - 'js/scripts/android-document-export-smoke.mjs'
       - 'js/scripts/ios-nearby-servers.mjs'
+      - 'js/scripts/ios-simulator-smoke.sh'
+      - 'experiments/issue-56/ios-document-picker/**'
       - 'js/scripts/android-nearby-servers.mjs'
       - 'js/mobile-build/**'
       - 'js/scripts/build-runner-source.mjs'
@@ -506,16 +508,44 @@ jobs:
           plist="$RUNNER_TEMP/ios-build/Build/Products/Debug-iphonesimulator/App.app/Info.plist"
           /usr/libexec/PlistBuddy -c 'Print :NSBonjourServices' "$plist" | grep -Ex '[[:space:]]*_meta-sovereign\._tcp[[:space:]]*'
           /usr/libexec/PlistBuddy -c 'Print :NSLocalNetworkUsageDescription' "$plist" | grep -q .
-      - name: Launch the unsigned app on an iPhone simulator
+      - name: Install the pinned Xcode project generator
         if: matrix.platform == 'ios'
-        run: bash js/scripts/ios-simulator-smoke.sh "$RUNNER_TEMP/ios-build/Build/Products/Debug-iphonesimulator/App.app" "$RUNNER_TEMP/ios-launch.png"
+        env:
+          GEM_HOME: ${{ runner.temp }}/ios-test-gems
+        run: gem install xcodeproj --version 1.27.0 --no-document # zizmor: ignore[adhoc-packages] -- Exact test generator pin.
+      - name: Launch the app and check document export on an iPhone simulator
+        if: matrix.platform == 'ios'
+        env:
+          GEM_HOME: ${{ runner.temp }}/ios-test-gems
+        run: |
+          bash js/scripts/ios-simulator-smoke.sh \
+            "$RUNNER_TEMP/ios-build/Build/Products/Debug-iphonesimulator/App.app" \
+            "$RUNNER_TEMP/ios-launch.png" ios/App "$RUNNER_TEMP/ios-build" \
+            "$RUNNER_TEMP/ios-document-picker.xcresult"
       - name: Upload the iPhone simulator launch screenshot
-        if: matrix.platform == 'ios'
+        if: always() && matrix.platform == 'ios'
         uses: actions/upload-artifact@v7.0.2
         with:
           name: ios-simulator-launch
           path: ${{ runner.temp }}/ios-launch.png
-          if-no-files-found: error
+          if-no-files-found: warn
+      - name: Export iPhone document picker screenshots
+        if: always() && matrix.platform == 'ios'
+        run: |
+          results="$RUNNER_TEMP/ios-document-picker.xcresult"
+          if [[ -d "$results" ]]; then
+            xcrun xcresulttool export attachments --path "$results" \
+              --output-path "$RUNNER_TEMP/ios-document-picker-attachments"
+          fi
+      - name: Upload the iPhone document picker test result
+        if: always() && matrix.platform == 'ios'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: ios-document-picker
+          path: |
+            ${{ runner.temp }}/ios-document-picker.xcresult
+            ${{ runner.temp }}/ios-document-picker-attachments
+          if-no-files-found: warn
       - name: Build Android debug APK
         if: matrix.platform == 'android'
         working-directory: android

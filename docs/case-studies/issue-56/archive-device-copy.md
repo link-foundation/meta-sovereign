@@ -147,3 +147,12 @@ hosted log excerpt, the picker capture and focused Bun and Deno results.
 The [hosted iOS simulator](https://github.com/link-foundation/meta-sovereign/actions/runs/47511732716/job/145648330520)
 compiled and launched the app with the native plugin. It captured the startup
 screen. Saving and reopening a document in the iOS picker remain unverified.
+
+The [iPhone simulator fixture](../../../experiments/issue-56/ios-document-picker)
+adds a UI test on the generated Capacitor project after the normal startup
+check. The test cancels and then saves the same nine-byte transfer through
+Files. The runner compares the file in the fixture app's Documents folder
+and retains the XCTest result with the picker screenshot. A local probe
+verified that the runner rejects truncated bytes, reports a failed XCTest
+command and restores the original project and assets after each result. The
+test still needs a successful hosted simulator run.
