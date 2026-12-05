@@ -2,6 +2,9 @@
 'meta-sovereign': minor
 ---
 
+Replicate records from the CLI over certificate-verified WSS with
+`sync-connect --url=wss://hostname/ws` (issue #56, R-AA20).
+
 Discover HeadHunter vacancies for the latest résumé observed in the selected
 browser slot. Keep the chosen résumé and search filters in the saved discovery
 receipt across pages and restart (issue #56, HH08).

@@ -370,6 +370,7 @@ ${TELEGRAM_LOGIN_HELP}
   resume        [--title=<t>] [--body=<b>] [--store=<dir>]
   sync-listen   [--port=<n>] [--store=<dir>] [--sync-format=lino|binary|json]
   sync-connect  --port=<n> [--host=<h>] [--store=<dir>] [--sync-format=lino|binary|json]
+  sync-connect  --url=wss://<host>[:<port>]/ws [--store=<dir>] [--sync-format=lino|binary|json]
                 JSON sync also requires --json-compatibility=true on both ends
   outreach      --query=<expr> --text=<msg> [--reply=<reply:id>] [--networks=t,vk] [--mode=preview|queue] [--store=<dir>]
 ${AUTOMATION_HELP}

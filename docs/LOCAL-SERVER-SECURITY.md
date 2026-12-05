@@ -50,6 +50,27 @@ Revoking trust leaves the local data and protected key in place. Keep `<store>/t
 
 The default store is the OS user’s application folder. Startup migrates an older checkout store without changing its certificate or protected key. See [persistent data and migration](CHAT-READINESS.md#durable-application-folder).
 
+## Replicate link records over WSS
+
+The CLI can connect to an exact `/ws` endpoint over TLS. Use the same Lino
+encoding on both peers. This example uses the installation certificate from the
+local server and a separate replica store.
+
+```bash
+NODE_EXTRA_CA_CERTS=/path/to/store/tls/localhost.crt node js/bin/meta-sovereign.js sync-connect \
+  --store=/path/to/replica --url=wss://localhost:8787/ws --sync-format=binary
+```
+
+In Node, set `NODE_EXTRA_CA_CERTS` before launch if you use a private trust
+root. Verify its fingerprint with the server owner before trusting it. For
+access from another device, use a privately reachable TLS gateway with a
+certificate valid for the gateway hostname. Configure the gateway to permit
+access only from authorized devices and forward WebSocket upgrades for
+`/ws` to the loopback server. The local certificate covers loopback addresses,
+and the server applies its existing passcode lock to the upgrade. The client
+requires certificate verification and exits when the server closes the
+connection.
+
 ## WhatsApp Business Cloud callback
 
 The JavaScript server can receive signed inbound WhatsApp Business Cloud

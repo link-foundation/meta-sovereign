@@ -81,3 +81,26 @@ then-pending verification flags. Other workflow jobs and the broader issue
 criteria require their own evidence.
 This unit does not establish automatic merging between editable browser tabs,
 every native provider route or completion of the remaining issue inventory.
+
+## CLI replication over verified TLS
+
+On `6045460d`, `sync-connect --url=wss://127.0.0.1:<port>/ws`
+still called the TCP dialer with a missing port. The regression reported
+`ERR_SOCKET_BAD_PORT` before reaching the server. The CLI now connects
+to the existing `/ws` endpoint over WSS and requires normal runtime
+certificate verification. It keeps both Lino encodings and exits on remote
+close. Incoming frames that arrive before the peer registers its handler use
+the existing bounded sync queue.
+
+The Node regression starts a separate local server with a fresh TLS identity
+and seeds different link records into two separate stores. The real CLI refuses
+the untrusted certificate and the plaintext URL. With the verified certificate
+loaded into the client trust store, it exchanges binary Lino records both ways.
+After the server closes the socket, the test reopens the replica and checks the
+persisted data. The [archive](data/sync-wss-cli.tar.gz) and
+[manifest](data/sync-wss-cli.tar.sha256.json) preserve the parent failure,
+focused tests and source.
+
+See [secure sync setup](../../LOCAL-SERVER-SECURITY.md#replicate-link-records-over-wss).
+R-AA20 still requires discovery and bidirectional sync between physical
+desktop and mobile clients.

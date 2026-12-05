@@ -94,6 +94,7 @@ import {
   connectSyncPeer,
   createPeer,
 } from '../sync/index.js';
+import { connectNativeWebSocket } from '../sync/websocket-client.js';
 import { extractFacts } from '../facts/index.js';
 import { localSearch } from '../crm/index.js';
 import { evalAudience } from '../crm/audience.js';
@@ -635,8 +636,28 @@ const waitForSyncStop = (handle, announce) =>
     announce();
   });
 
+const syncUrl = (args, listen) => {
+  if (args.url === undefined) {
+    return null;
+  }
+  if (listen || args.host !== undefined || args.port !== undefined) {
+    throw new Error(
+      'Use --url with sync-connect in place of --host and --port'
+    );
+  }
+  const url = URL.parse(args.url);
+  if (!url || url.protocol !== 'wss:' || url.href !== `${url.origin}/ws`) {
+    throw new Error('Use --url=wss://hostname[:port]/ws for secure sync');
+  }
+  if (process.env.NODE_TLS_REJECT_UNAUTHORIZED === '0') {
+    throw new Error('Secure sync requires TLS certificate verification');
+  }
+  return url.href;
+};
+
 const syncCmd = async (args, log, listen) => {
   const options = syncOptions(args);
+  const url = syncUrl(args, listen);
   const store = await openStore(args.store ?? defaultStoreDir());
   let handle;
   let off;
@@ -647,19 +668,26 @@ const syncCmd = async (args, log, listen) => {
       hub: listen,
       onMismatch: (error) => log(error.message),
     });
-    handle = listen
-      ? await startSyncListener({ port: Number(args.port ?? 0), ...options })
-      : await connectSyncPeer({
-          port: Number(args.port),
-          host: args.host ?? '127.0.0.1',
-          ...options,
-        });
+    if (listen) {
+      handle = await startSyncListener({
+        port: Number(args.port ?? 0),
+        ...options,
+      });
+    } else if (url) {
+      handle = await connectNativeWebSocket({ url, ...options });
+    } else {
+      handle = await connectSyncPeer({
+        port: Number(args.port),
+        host: args.host ?? '127.0.0.1',
+        ...options,
+      });
+    }
     off = peer.connect(handle.transport);
     await waitForSyncStop(handle, () =>
       log(
         listen
           ? `sync listener on tcp://127.0.0.1:${handle.port}`
-          : `sync client connected to tcp://${args.host ?? '127.0.0.1'}:${args.port}`
+          : `sync client connected to ${url ?? `tcp://${args.host ?? '127.0.0.1'}:${args.port}`}`
       )
     );
     return 0;
