@@ -191,6 +191,16 @@ preserved exit 65 when the bytes matched, rejected truncated bytes and
 accepted a successful XCTest run with all nine bytes. Hosted verification
 remains open.
 
+The iOS build now exports the `.ms-attachment` and `.ms-attachments`
+document types so Files can identify them during import. Each type declares
+its own filename extension and MIME type and conforms to `public.data` and
+`public.content`. The mobile wrapper regression failed on the missing
+declaration, then passed with both types and the custom declaration preserved
+across repeated syncs. A plist parser also verified the output from the
+locked Capacitor template and from a project with an empty type array.
+The hosted build checks both identifiers in the packaged app.
+[Apple's document type guide](https://developer.apple.com/documentation/uniformtypeidentifiers/defining-file-and-data-types-for-your-app).
+
 ![The iOS Files import picker shows an empty fixture directory with Open disabled](../../screenshots/issue-56-native-device-export/hosted-ios-import-before.png)
 
 [Hosted XCTest artifact](https://github.com/link-foundation/meta-sovereign/actions/runs/47519147422/artifacts/15933642725) · [Archived evidence](data/ios-picker-reopen.tar.gz) · [SHA-256 manifest](data/ios-picker-reopen.tar.sha256.json).
