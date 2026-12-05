@@ -38,5 +38,6 @@ JS
 
 export NO_COLOR=1
 node --max-old-space-size=384 --test --test-concurrency=1 \
-  js/tests/desktop-packaging.test.js js/tests/command-process.test.js
+  js/tests/desktop-packaging.test.js js/tests/command-process.test.js \
+  js/tests/desktop-nsis-toolset.test.js js/tests/desktop-updater-compatibility.test.js
 node experiments/issue-56/windows-nsis-toolset.mjs "$nsis_bundle"

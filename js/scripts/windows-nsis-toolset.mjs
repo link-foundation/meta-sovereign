@@ -1,4 +1,12 @@
-import { access, copyFile, cp, mkdtemp, rm } from 'node:fs/promises';
+import {
+  access,
+  copyFile,
+  cp,
+  mkdir,
+  mkdtemp,
+  readdir,
+  rm,
+} from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
@@ -20,10 +28,15 @@ export const withNativeNsisToolset = async ({ path: executable }, build) => {
   }
   const bundle = dirname(executable);
   const windows = join(bundle, 'windows');
-  await access(join(windows, 'Bin', 'makensis.exe'));
   const directory = await mkdtemp(join(tmpdir(), 'meta-sovereign-nsis-'));
   try {
     await cp(windows, directory, { recursive: true });
+    const compiler = join(directory, 'Bin', 'makensis.exe');
+    if ((await readdir(windows)).includes('makensis.exe')) {
+      await mkdir(dirname(compiler), { recursive: true });
+      await copyFile(join(windows, 'makensis.exe'), compiler);
+    }
+    await access(compiler);
     await copyFile(join(bundle, 'elevate.exe'), join(directory, 'elevate.exe'));
     // A custom directory without makensis.cmd selects the builder's supported
     // Bin/makensis.exe path and sets NSISDIR to that directory. A single native
