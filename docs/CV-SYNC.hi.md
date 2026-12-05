@@ -15,19 +15,19 @@ logged-in session के साथ चलता है, और उस platform �
 
 ## 1. परतें
 
-| परत       | फ़ाइल                          | ज़िम्मेदारी                                                                         |
+| परत       | फ़ाइल                           | ज़िम्मेदारी                                                                            |
 | --------- | ------------------------------ | ----------------------------------------------------------------------------------- |
 | Model     | `js/src/cv/model.js`           | एक canonical CV आकार और उसका links-notation projection (R-V1)।                      |
-| Diff      | `js/src/cv/diff.js`            | Key और path के हिसाब से तुलना और मेल (R-V2)।                                        |
-| Plans     | `js/src/cv/platforms/*.js`     | हर platform के लिए एक declarative, केवल-data plan (R-V3..R-V11)।                    |
+| Diff      | `js/src/cv/diff.js`            | Key और path के हिसाब से तुलना और मेल (R-V2)।                                            |
+| Plans     | `js/src/cv/platforms/*.js`     | हर platform के लिए एक declarative, केवल-data plan (R-V3..R-V11)।                      |
 | Registry  | `js/src/cv/platforms/index.js` | Catalogue, validation और confidence गणना (R-V12)।                                   |
-| Telemetry | `js/src/cv/telemetry.js`       | हर step, value, fallback और fingerprint — redaction के साथ (R-V13)।                 |
-| Runner    | `js/src/cv/runner.js`          | Plan को browser-commander पर चलाता है (R-V14)।                                      |
-| Browser   | `js/src/cv/browser.js`         | स्थायी browser-commander session खोलता है (R-V14)।                                  |
+| Telemetry | `js/src/cv/telemetry.js`       | हर step, value, fallback और fingerprint — redaction के साथ (R-V13)।                  |
+| Runner    | `js/src/cv/runner.js`          | Plan को browser-commander पर चलाता है (R-V14)।                                       |
+| Browser   | `js/src/cv/browser.js`         | स्थायी browser-commander session खोलता है (R-V14)।                                    |
 | Facade    | `js/src/cv/index.js`           | `readCvFrom`, `compareAllCvs`, `updateCvOn`, `syncCvAcross` (R-V15)।                |
 | HTTP      | `js/src/server/routes-cv.js`   | `/api/cv/*` (R-V16)।                                                                |
 | CLI       | `js/src/cli/cv-commands.js`    | `cv-platforms`, `cv-plan`, `cv-read`, `cv-diff`, `cv-sync`, `cv-telemetry` (R-V17)। |
-| SPA       | `js/src/web/cv-view.js`        | CV screen (R-V18), Node path को browser bundle से बाहर रखते हुए (R-V19)।            |
+| SPA       | `js/src/web/cv-view.js`        | CV screen (R-V18), Node path को browser bundle से बाहर रखते हुए (R-V19)।               |
 
 परतें हमेशा नीचे की ओर ही बात करती हैं, और browser के होने की जानकारी
 सिर्फ runner को है। इसीलिए पूरा प्रवाह — “ये चार fields Naukri पर लिखो”
@@ -73,20 +73,20 @@ plan को print किया जा सकता है, diff किया ज
 जा सकता है, और ऐसे platform के लिए भी भेजा जा सकता है जिसका authenticated
 markup हम अभी तक नहीं ला पाए।
 
-| Action        | अर्थ                                                                            |
-| ------------- | ------------------------------------------------------------------------------- |
-| `goto`        | URL पर जाएँ (`{{login}}` जैसे templates भर दिए जाते हैं)।                       |
-| `waitFor`     | Selector का इंतज़ार करें; timeout drift के रूप में दर्ज होता है, crash नहीं।    |
+| Action        | अर्थ                                                                |
+| ------------- | ------------------------------------------------------------------ |
+| `goto`        | URL पर जाएँ (`{{login}}` जैसे templates भर दिए जाते हैं)।                |
+| `waitFor`     | Selector का इंतज़ार करें; timeout drift के रूप में दर्ज होता है, crash नहीं।  |
 | `requireUrl`  | जाँचें कि हम अब भी वहीं हैं जहाँ होना चाहिए — यही “क्या मैं logged in हूँ?” है। |
-| `click`       | पहले match पर click करें।                                                       |
-| `fill`        | Canonical value field में लिखें, और पढ़कर सत्यापित करें।                        |
-| `press`       | एक key भेजें।                                                                   |
-| `read`        | एक scalar को किसी path में पढ़ें।                                               |
-| `readList`    | हर match को list section में पढ़ें।                                             |
-| `readRecords` | हर container match पर एक record, fields उसी के सापेक्ष।                         |
-| `extractJson` | Server-rendered JSON parse करें और नामित mapper से map करें।                    |
-| `snapshot`    | किसी क्षेत्र का HTML run artifact के रूप में सहेजें।                            |
-| `screenshot`  | Viewport का PNG run artifact के रूप में सहेजें।                                 |
+| `click`       | पहले match पर click करें।                                             |
+| `fill`        | Canonical value field में लिखें, और पढ़कर सत्यापित करें।                   |
+| `press`       | एक key भेजें।                                                         |
+| `read`        | एक scalar को किसी path में पढ़ें।                                       |
+| `readList`    | हर match को list section में पढ़ें।                                     |
+| `readRecords` | हर container match पर एक record, fields उसी के सापेक्ष।               |
+| `extractJson` | Server-rendered JSON parse करें और नामित mapper से map करें।            |
+| `snapshot`    | किसी क्षेत्र का HTML run artifact के रूप में सहेजें।                         |
+| `screenshot`  | Viewport का PNG run artifact के रूप में सहेजें।                           |
 
 हर selector candidates की सूची हो सकता है (`a, b, c`)। Runner उन्हें क्रम
 से आज़माता है और जब भी पहले के अलावा कुछ इस्तेमाल करना पड़े,
@@ -104,15 +104,15 @@ markup हम अभी तक नहीं ला पाए।
 
 ## 4. Platform coverage
 
-| Platform     | Id             | क्षेत्र | Markup access             | Read paths | Write paths | Steps | Verified          | Drafts |
-| ------------ | -------------- | ------- | ------------------------- | ---------- | ----------- | ----- | ----------------- | ------ |
-| LinkedIn     | `linkedin`     | global  | authenticated             | 7          | 4           | 32    | 7                 | 25     |
-| hh.ru        | `hh`           | ru      | authenticated             | 10         | 4           | 30    | 6 (+2 documented) | 22     |
-| Habr Career  | `habr-career`  | ru      | public profile            | 2 (+JSON)  | 3           | 17    | 12                | 5      |
-| Naukri       | `naukri`       | in      | authenticated             | 10         | 3           | 34    | 7                 | 27     |
-| VietnamWorks | `vietnamworks` | vn      | authenticated             | 9          | 8           | 32    | 11                | 21     |
-| TopCV        | `topcv`        | vn      | blocked without a browser | 12         | 6           | 32    | 5                 | 27     |
-| SuperJob     | `superjob`     | ru      | authenticated             | 6          | 2           | 18    | 5                 | 13     |
+| Platform     | Id             | क्षेत्र   | Markup access             | Read paths | Write paths | Steps | Verified          | Drafts |
+| ------------ | -------------- | ------ | ------------------------- | ---------- | ----------- | ----- | ----------------- | ------ |
+| LinkedIn     | `linkedin`     | global | authenticated             | 7          | 4           | 32    | 7                 | 25     |
+| hh.ru        | `hh`           | ru     | authenticated             | 10         | 4           | 30    | 6 (+2 documented) | 22     |
+| Habr Career  | `habr-career`  | ru     | public profile            | 2 (+JSON)  | 3           | 17    | 12                | 5      |
+| Naukri       | `naukri`       | in     | authenticated             | 10         | 3           | 34    | 7                 | 27     |
+| VietnamWorks | `vietnamworks` | vn     | authenticated             | 9          | 8           | 32    | 11                | 21     |
+| TopCV        | `topcv`        | vn     | blocked without a browser | 12         | 6           | 32    | 5                 | 27     |
+| SuperJob     | `superjob`     | ru     | authenticated             | 6          | 2           | 18    | 5                 | 13     |
 
 `markupAccess` ईमानदारी से बताता है कि session के बाहर से हमें क्या दिखा:
 `public-profile` का मतलब पढ़ने वाला हिस्सा live markup पर सत्यापित है,
@@ -147,21 +147,21 @@ Platform की `writePaths` एक allow-list है। उसके बाह�
 prefix के नीचे सहेजा जाता है और `cv-telemetry` या
 `GET /api/cv/telemetry` से दोबारा देखा जा सकता है:
 
-| Event                | कब निकलता है                                                  |
-| -------------------- | ------------------------------------------------------------- |
-| `run.start`          | read / update / drift run शुरू होता है।                       |
-| `step.start`         | हर step से पहले, उसके action और confidence के साथ।            |
+| Event                | कब निकलता है                                              |
+| -------------------- | -------------------------------------------------------- |
+| `run.start`          | read / update / drift run शुरू होता है।                     |
+| `step.start`         | हर step से पहले, उसके action और confidence के साथ।           |
 | `step.ok`            | Step ने वही किया जो कहा था, और वास्तव में उपयोग हुआ selector। |
-| `step.skip`          | वैकल्पिक step जिसकी शर्त पूरी नहीं हुई।                       |
-| `step.miss`          | Selector को कुछ नहीं मिला, या इंतज़ार timeout हो गया।         |
-| `step.error`         | Step ने error फेंका।                                          |
-| `value.read`         | कोई value CV में आई (redacted)।                               |
-| `value.write`        | कोई value page में लिखी गई, सत्यापन परिणाम के साथ।            |
+| `step.skip`          | वैकल्पिक step जिसकी शर्त पूरी नहीं हुई।                        |
+| `step.miss`          | Selector को कुछ नहीं मिला, या इंतज़ार timeout हो गया।        |
+| `step.error`         | Step ने error फेंका।                                        |
+| `value.read`         | कोई value CV में आई (redacted)।                            |
+| `value.write`        | कोई value page में लिखी गई, सत्यापन परिणाम के साथ।           |
 | `selector.fallback`  | पहले के बजाय बाद वाला candidate इस्तेमाल हुआ।                 |
-| `markup.fingerprint` | Snapshot किए गए क्षेत्र का FNV-1a fingerprint।                |
-| `markup.changed`     | वह fingerprint दर्ज baseline से अलग है।                       |
-| `screenshot`         | एक PNG artifact लिखा गया।                                     |
-| `run.finish`         | कुल गणना, अवधि और परिणाम।                                     |
+| `markup.fingerprint` | Snapshot किए गए क्षेत्र का FNV-1a fingerprint।              |
+| `markup.changed`     | वह fingerprint दर्ज baseline से अलग है।                     |
+| `screenshot`         | एक PNG artifact लिखा गया।                                |
+| `run.finish`         | कुल गणना, अवधि और परिणाम।                                 |
 
 Redaction डिफ़ॉल्ट रूप से चालू है: e-mail पते, phone numbers और लंबे token
 जैसा दिखने वाला सब कुछ event सहेजने से पहले बदल दिया जाता है। Artifact
@@ -229,10 +229,10 @@ meta-sovereign cv-telemetry --type=step.miss
 
 ## 9. Testing
 
-| स्तर               | क्या चलता है                                                                                                                                             |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unit               | Model, diff, plan validation, runner, telemetry — नकली commander के साथ।                                                                                 |
-| Fixture            | `js/tests/helpers/markup-fixture.js` हर plan का अपेक्षित DOM खुद plan से बनाता है।                                                                       |
+| स्तर              | क्या चलता है                                                                                                                                         |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unit             | Model, diff, plan validation, runner, telemetry — नकली commander के साथ।                                                                            |
+| Fixture          | `js/tests/helpers/markup-fixture.js` हर plan का अपेक्षित DOM खुद plan से बनाता है।                                                                      |
 | Browser (वैकल्पिक) | `RUN_BROWSER_E2E=1 npm run test:e2e:cv` इन fixtures को Playwright interception से platforms के अपने URL पर परोसकर सातों plans असली Chromium से चलाता है। |
 
 Fixture generator ही browser test को सार्थक बनाता है: वह page को plan के

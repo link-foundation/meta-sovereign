@@ -11,11 +11,11 @@ Rust server preferred local backend है: single binary, no runtime,
 fastest cold start। JS server fallback है: आज अधिक features देता है और
 Bun/Node/Deno वाले environment में चलता है।
 
-| Status    | Meaning                                      |
-| --------- | -------------------------------------------- |
+| Status    | Meaning                                   |
+| --------- | ----------------------------------------- |
 | Parity    | दोनों servers same route और wire shape देते। |
-| JS only   | JS server में है, Rust में अभी नहीं।         |
-| Rust only | Rust server में है, JS में नहीं।             |
+| JS only   | JS server में है, Rust में अभी नहीं।            |
+| Rust only | Rust server में है, JS में नहीं।                |
 
 ## 1. Links routes
 

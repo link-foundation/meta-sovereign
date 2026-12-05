@@ -79,10 +79,10 @@ Desktop और mobile apps GitHub Pages वाले उसी SPA को built-
 
 <https://link-foundation.github.io/meta-sovereign/download/> खोलें। Page आपका system पहचानता है, newest release से matching installer देता है, और बाकी सभी builds की list दिखाता है। हर file [GitHub releases](https://github.com/link-foundation/meta-sovereign/releases) पर भी attached है।
 
-| System  | Files (x64 और arm64)                                                       |
-| ------- | -------------------------------------------------------------------------- |
+| System  | Files (x64 और arm64)                                                     |
+| ------- | ------------------------------------------------------------------------ |
 | Linux   | `.AppImage` (x64 खुद update होता है), `.deb`, `.tar.gz`                    |
-| macOS   | `.dmg` (Applications में drag करें), `.zip`                                |
+| macOS   | `.dmg` (Applications में drag करें), `.zip`                                  |
 | Windows | `windows-installer` `.exe` (खुद update होता है), `windows-portable` `.exe` |
 
 Apple Silicon या दूसरे ARM64 system के लिए **arm64**, Intel/AMD के लिए **x64** चुनें। Install या open करने से पहले download की गई file जाँचें।
@@ -120,9 +120,9 @@ App अपना data system के per-user app folder में रखता �
 
 ### Mobile और development builds
 
-| Platform | Build command                                      |
-| -------- | -------------------------------------------------- |
-| Electron | `npm run electron` (source tree से चलता है)        |
+| Platform | Build command                                     |
+| -------- | ------------------------------------------------- |
+| Electron | `npm run electron` (source tree से चलता है)         |
 | iOS      | `npm run mobile:ios` (Xcode खोलता है)              |
 | Android  | `npm run mobile:android` (Android Studio खोलता है) |
 
@@ -180,11 +180,11 @@ macOS पर interactive `serve` पूरा setup करता है: इस 
 
 **स्वचालित बैकअप और ऑडियंस सिंक (एनवायरनमेंट वेरिएबल)।** सर्वर दो काम अपने आप चला सकता है; वे तभी शुरू होते हैं जब पोर्ट सचमुच आपका हो, बंद होने पर रुक जाते हैं और रीस्टार्ट के बाद दोबारा नहीं चलते। लॉग में केवल गिनतियाँ जाती हैं, संदेशों का पाठ या सीक्रेट कभी नहीं।
 
-| वेरिएबल                    | डिफ़ॉल्ट       | अर्थ                                                                                                                                                                                                                                         |
-| -------------------------- | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| वेरिएबल                     | डिफ़ॉल्ट        | अर्थ                                                                                                                                                                                                                |
+| -------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `MS_BACKUP_INTERVAL_HOURS` | `24` (रोज़ाना) | `archives` फ़ोल्डर में स्वचालित बैकअप के बीच घंटे (पहला शुरू होने के पूरे एक अंतराल बाद)। `0` स्वचालित बैकअप बंद करता है। `MS_SECRET_PASSPHRASE` सेट न हो तो सामान्य (बिना secrets); डिस्क लगभग भरी हो तो लॉग लाइन के साथ छोड़ दिया जाता है। |
-| `MS_BACKUP_KEEP`           | `3`            | कितने स्वचालित बैकअप रखने हैं; सबसे पुराने हटते हैं, सबसे नया सही बैकअप कभी नहीं। `0` सभी रखता है।                                                                                                                                           |
-| `MS_AUDIENCE_SYNC_HOURS`   | `24`           | नेटवर्क से सहेजी गई ऑडियंस (मित्र और चैट सदस्य) के रीफ़्रेश के बीच घंटे। `0`: बंद (पेज का सिंक बटन फिर भी काम करता है)।                                                                                                                      |
+| `MS_BACKUP_KEEP`           | `3`           | कितने स्वचालित बैकअप रखने हैं; सबसे पुराने हटते हैं, सबसे नया सही बैकअप कभी नहीं। `0` सभी रखता है।                                                                                                                                 |
+| `MS_AUDIENCE_SYNC_HOURS`   | `24`          | नेटवर्क से सहेजी गई ऑडियंस (मित्र और चैट सदस्य) के रीफ़्रेश के बीच घंटे। `0`: बंद (पेज का सिंक बटन फिर भी काम करता है)।                                                                                                               |
 
 0 या उससे बड़ी संख्या न होने वाला मान अनदेखा किया जाता है: डिफ़ॉल्ट लागू होता है और लॉग में एक पंक्ति लिखी जाती है (`backup_setting_ignored` या `audience_sync_setting_ignored`); सर्वर फिर भी शुरू होता है।
 
@@ -278,12 +278,12 @@ Email सबसे ऊपर है।
 server को browser process शुरू करने और store directory में लिखने की
 अनुमति चाहिए। वैकल्पिक settings:
 
-| Variable                                       | असर                                                                                                                                  |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Variable                                       | असर                                                                                                                       |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | `MS_BROWSER_CDP_URL`                           | चल रहे Chrome से जुड़ें (`chrome --remote-debugging-port=9222`, फिर `http://127.0.0.1:9222`)। Docker के लिए, जहाँ स्क्रीन नहीं होती। |
-| `MS_BROWSER_CHANNEL` / `MS_BROWSER_EXECUTABLE` | कोई दूसरा Chromium-आधारित ब्राउज़र।                                                                                                  |
-| `MS_BROWSER_HEADLESS=1`                        | बिना विंडो (केवल उन profiles के लिए जिनमें पहले से साइन इन है)।                                                                      |
-| `MS_BROWSER_VERBOSE=1`                         | browser-commander debug logs।                                                                                                        |
+| `MS_BROWSER_CHANNEL` / `MS_BROWSER_EXECUTABLE` | कोई दूसरा Chromium-आधारित ब्राउज़र।                                                                                          |
+| `MS_BROWSER_HEADLESS=1`                        | बिना विंडो (केवल उन profiles के लिए जिनमें पहले से साइन इन है)।                                                                   |
+| `MS_BROWSER_VERBOSE=1`                         | browser-commander debug logs।                                                                                             |
 
 Deno में server को `deno task serve` से चलाएँ; यह browser process के लिए
 `--allow-run` देता है। आयात केवल app से ही शुरू हो सकता है: दूसरी
@@ -338,14 +338,14 @@ Local server चलने पर यही operations HTTP से भी उप�
 `GET /api/cv/stored`, `POST /api/cv/read`, `POST /api/cv/compare`,
 `POST /api/cv/sync`, `GET /api/cv/telemetry`।
 
-| Symptom                              | इसका मतलब                                                                                                                   |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| Symptom                              | इसका मतलब                                                                                                          |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
 | `browser-commander is not installed` | ऊपर दी optional dependencies install करें, या `cv-platforms` / `cv-plan` / `cv-diff` इस्तेमाल करें — वे browser नहीं खोलते। |
-| Run `login-required` पर रुका         | Platform ने login page पर भेज दिया। `--headed` के साथ दोबारा चलाकर sign in करें।                                            |
-| Run `step-missed` पर रुका            | Site ने markup बदल दिया। कारण में selector लिखा है; `cv-telemetry` और `--artifacts` का HTML page दिखाते हैं।                |
-| Platform `unsupported` बताता है      | उस field के लिए platform के plan में editor नहीं है — change चुपचाप गिराया नहीं जाता, report होता है।                       |
-| Field `deselected` दिखता है          | वह writable है, पर आपके `--paths`/`--groups` filter ने उसे छोड़ दिया।                                                       |
-| CV screen कहता है JS server चाहिए    | जुड़ा हुआ backend (जैसे Rust server) `/api/cv/*` routes नहीं देता।                                                          |
+| Run `login-required` पर रुका          | Platform ने login page पर भेज दिया। `--headed` के साथ दोबारा चलाकर sign in करें।                                        |
+| Run `step-missed` पर रुका             | Site ने markup बदल दिया। कारण में selector लिखा है; `cv-telemetry` और `--artifacts` का HTML page दिखाते हैं।              |
+| Platform `unsupported` बताता है       | उस field के लिए platform के plan में editor नहीं है — change चुपचाप गिराया नहीं जाता, report होता है।                       |
+| Field `deselected` दिखता है           | वह writable है, पर आपके `--paths`/`--groups` filter ने उसे छोड़ दिया।                                                   |
+| CV screen कहता है JS server चाहिए     | जुड़ा हुआ backend (जैसे Rust server) `/api/cv/*` routes नहीं देता।                                                        |
 
 Canonical CV shape, step vocabulary, telemetry events और हर platform पर
 क्या verified है — यह सब
@@ -517,16 +517,16 @@ HTTP पर: `/api/automations` (list, सहेजने के लिए `PUT`
 
 ## 12. Troubleshooting
 
-| Symptom                                                                    | Fix                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| SPA loading spinner पर अटका है।                                            | Dev tools → Application → IndexedDB में `meta-sovereign` database देखें; storage disabled हो सकता है।                                                                                                                                                                                                                                                                                                                                                              |
-| SPA local server तक नहीं पहुँचता।                                          | App में **Settings → Server** खोलकर exact URL paste करें।                                                                                                                                                                                                                                                                                                                                                                                                          |
-| Server चल रहा है, फिर भी hosted app browser-only mode में है।              | **Check again** click करें। Browser का local network prompt allow करें। Safari में: `node js/bin/meta-sovereign.js trust` एक बार चलाएँ (macOS) या **सर्वर पर भरोसा करें** (<https://127.0.0.1:8787/trust>) खोलें, Show Details → visit this website click करें, फिर **Check again** करें। या `--local-ui=true` पर **सर्वर से ऐप खोलें** (<http://127.0.0.1:8787>) click करें। SPA खुद host करते हैं तो server को `--allow-origin=<आपका origin>` के साथ start करें। |
-| Hosted app में photos और avatars की जगह initials या खाली frames दिखते हैं। | Server update करें: page pictures को CORS requests से माँगता है, जिन्हें server केवल app के अपने origins के लिए आने देता है। SPA खुद host करते हैं तो उसका origin `--allow-origin` से जोड़ें। ठुकराए गए loads log में `telegram_media_refused` (किस page ने और कैसे माँगा) के रूप में, page में असफल loads `client_media_failed` (route के हिसाब से गिनती) के रूप में दिखते हैं।                                                                                   |
-| Reload के ठीक बाद कुछ messages या avatars नहीं दिखते।                      | कुछ सेकंड रुकें: chat अपने messages तब तक फिर माँगता है जब तक वे न आएँ, और Telegram से अभी download हो रही photo save होते ही दिखती है (पहली बार Telegram हर photo धीरे भेजता है)। बाद में saved photos तुरंत load होती हैं।                                                                                                                                                                                                                                       |
-| Server `EADDRINUSE` report करता है।                                        | `meta-sovereign serve --port=NNNN` या Rust `serve --port=NNNN` चलाएँ।                                                                                                                                                                                                                                                                                                                                                                                              |
-| WebRTC sync दो LANs के बीच रुकता है।                                       | TURN server configure करें: [`docs/WEBRTC-TURN.hi.md`](./WEBRTC-TURN.hi.md)।                                                                                                                                                                                                                                                                                                                                                                                       |
-| `cargo build` linker error देता है।                                        | C toolchain install करें (`build-essential` या Xcode CLI tools)।                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Symptom                                                               | Fix                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| SPA loading spinner पर अटका है।                                        | Dev tools → Application → IndexedDB में `meta-sovereign` database देखें; storage disabled हो सकता है।                                                                                                                                                                                                                                                                                                                                       |
+| SPA local server तक नहीं पहुँचता।                                        | App में **Settings → Server** खोलकर exact URL paste करें।                                                                                                                                                                                                                                                                                                                                                                                 |
+| Server चल रहा है, फिर भी hosted app browser-only mode में है।             | **Check again** click करें। Browser का local network prompt allow करें। Safari में: `node js/bin/meta-sovereign.js trust` एक बार चलाएँ (macOS) या **सर्वर पर भरोसा करें** (<https://127.0.0.1:8787/trust>) खोलें, Show Details → visit this website click करें, फिर **Check again** करें। या `--local-ui=true` पर **सर्वर से ऐप खोलें** (<http://127.0.0.1:8787>) click करें। SPA खुद host करते हैं तो server को `--allow-origin=<आपका origin>` के साथ start करें। |
+| Hosted app में photos और avatars की जगह initials या खाली frames दिखते हैं। | Server update करें: page pictures को CORS requests से माँगता है, जिन्हें server केवल app के अपने origins के लिए आने देता है। SPA खुद host करते हैं तो उसका origin `--allow-origin` से जोड़ें। ठुकराए गए loads log में `telegram_media_refused` (किस page ने और कैसे माँगा) के रूप में, page में असफल loads `client_media_failed` (route के हिसाब से गिनती) के रूप में दिखते हैं।                                                                                                   |
+| Reload के ठीक बाद कुछ messages या avatars नहीं दिखते।                     | कुछ सेकंड रुकें: chat अपने messages तब तक फिर माँगता है जब तक वे न आएँ, और Telegram से अभी download हो रही photo save होते ही दिखती है (पहली बार Telegram हर photo धीरे भेजता है)। बाद में saved photos तुरंत load होती हैं।                                                                                                                                                                                                                                 |
+| Server `EADDRINUSE` report करता है।                                    | `meta-sovereign serve --port=NNNN` या Rust `serve --port=NNNN` चलाएँ।                                                                                                                                                                                                                                                                                                                                                                  |
+| WebRTC sync दो LANs के बीच रुकता है।                                     | TURN server configure करें: [`docs/WEBRTC-TURN.hi.md`](./WEBRTC-TURN.hi.md)।                                                                                                                                                                                                                                                                                                                                                            |
+| `cargo build` linker error देता है।                                     | C toolchain install करें (`build-essential` या Xcode CLI tools)।                                                                                                                                                                                                                                                                                                                                                                        |
 
 ## 13. आगे कहाँ जाएँ
 

@@ -30,13 +30,13 @@ configuration_server:
 `meta-sovereign serve --port=8787` केवल पोर्ट बदलता है। नेस्टेड ऑब्जेक्ट नामित
 संदर्भों का उपयोग करते हैं; JSON या टाइप मार्कर आवश्यक नहीं हैं।
 
-| `server` फ़ील्ड                                  | मान                                                    | विकल्प                                                     |
+| `server` फ़ील्ड                                    | मान                                                    | विकल्प                                                      |
 | ------------------------------------------------ | ------------------------------------------------------ | ---------------------------------------------------------- |
-| `port`                                           | 0–65535; 0 उपलब्ध पोर्ट चुनता है                       | `--port`                                                   |
+| `port`                                           | 0–65535; 0 उपलब्ध पोर्ट चुनता है                           | `--port`                                                   |
 | `verbose`, `localUi`, `tls`, `jsonCompatibility` | `true` / `false`                                       | `--verbose`, `--local-ui`, `--tls`, `--json-compatibility` |
-| `backupIntervalHours`, `backupKeep`              | 0–596 घंटे; 0 बंद; 0–10000 संग्रह; 0 सब रखता है        | `--backup-interval-hours`, `--backup-keep`                 |
+| `backupIntervalHours`, `backupKeep`              | 0–596 घंटे; 0 बंद; 0–10000 संग्रह; 0 सब रखता है              | `--backup-interval-hours`, `--backup-keep`                 |
 | `recoveryFormats`                                | `text`, `binary`, `text,binary`, `binary,text`, `none` | `--recovery-formats`                                       |
-| `allowOrigin`, `uiUrl`                           | `none` या अल्पविराम/स्पेस से स्रोत; ऐप का HTTP(S) पता  | `--allow-origin`, `--ui-url`                               |
+| `allowOrigin`, `uiUrl`                           | `none` या अल्पविराम/स्पेस से स्रोत; ऐप का HTTP(S) पता       | `--allow-origin`, `--ui-url`                               |
 | `theme`                                          | `system`, `light`, `dark`, `auto`                      | `--theme`                                                  |
 | `skin`                                           | `t3`, `telegram`, `whatsapp`, `signal`                 | `--skin`                                                   |
 | `language`                                       | `system`, `en`, `ru`, `zh`, `hi`                       | `--language`                                               |
@@ -66,7 +66,7 @@ configuration_server:
 8 मिनट, वॉल आमंत्रणों के लिए 9 मिनट और जन्मदिन की शुभकामनाओं के लिए 23 घंटे का
 डिफ़ॉल्ट अंतराल है। अतिरिक्त फ़ील्ड:
 
-| नीति                  | फ़ील्ड                                                                                                                                                                                                         |
+| नीति                  | फ़ील्ड                                                                                                                                                                                                           |
 | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `friends`             | `maxFriends`, `batchSize`, `priorityIds`, `topPercentMutuals` (0–100), `acceptancePolicy` (`ranked-batch` / `desktop-ten-percent` / `desktop-configured`)                                                      |
 | `cleanup`, `outgoing` | `limit`, `priorityIds`                                                                                                                                                                                         |

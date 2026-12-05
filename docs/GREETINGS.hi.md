@@ -13,16 +13,16 @@ network पर करता है जिससे `meta-sovereign` पहले
 
 ## 1. परतें
 
-| परत      | फ़ाइल                               | ज़िम्मेदारी                                                                                    |
-| -------- | ----------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Catalog  | `js/src/greetings/catalog.js`       | Network capabilities, built-in stickers (ids + direct links), Telegram sets, texts।            |
+| परत      | फ़ाइल                                | ज़िम्मेदारी                                                                                  |
+| -------- | ----------------------------------- | ----------------------------------------------------------------------------------------- |
+| Catalog  | `js/src/greetings/catalog.js`       | Network capabilities, built-in stickers (ids + direct links), Telegram sets, texts।       |
 | Detector | `js/src/greetings/detect.js`        | आया हुआ message अभिवादन है या नहीं, और किस भाषा में।                                           |
-| Planner  | `js/src/greetings/plan.js`          | `planGreetings` / `planFromStore`: किसे और किस चीज़ से अभिवादन करना है। Pure और previewable।   |
+| Planner  | `js/src/greetings/plan.js`          | `planGreetings` / `planFromStore`: किसे और किस चीज़ से अभिवादन करना है। Pure और previewable।  |
 | Runner   | `js/src/greetings/index.js`         | `runGreetings`: messages के बीच pause के साथ भेजता है, `greeting:<net>:<chat>` record करता है। |
-| Adapters | `js/src/sources/{vk,telegram,…}.js` | `sticker` के साथ `live.post`, `listGreetingStickers`, Telegram `fetchFile`।                    |
-| HTTP     | `js/src/server/routes-greetings.js` | `/api/greetings/*`, Telegram thumbnail proxy सहित।                                             |
-| CLI      | `js/src/cli/greetings-commands.js`  | `greetings-stickers`, `greetings-select`, `greetings-plan`, `greetings-send`।                  |
-| SPA      | `js/src/web/greetings-view.js`      | **अभिवादन** screen: stickers चुनें, plan का preview देखें, भेजें।                              |
+| Adapters | `js/src/sources/{vk,telegram,…}.js` | `sticker` के साथ `live.post`, `listGreetingStickers`, Telegram `fetchFile`।                |
+| HTTP     | `js/src/server/routes-greetings.js` | `/api/greetings/*`, Telegram thumbnail proxy सहित।                                        |
+| CLI      | `js/src/cli/greetings-commands.js`  | `greetings-stickers`, `greetings-select`, `greetings-plan`, `greetings-send`।             |
+| SPA      | `js/src/web/greetings-view.js`      | **अभिवादन** screen: stickers चुनें, plan का preview देखें, भेजें।                                  |
 
 ## 2. Repository में कोई artwork नहीं
 
@@ -54,15 +54,15 @@ Content Security Policy images को सिर्फ `'self'`, `data:`, `blob:`
 
 ## 3. हर network क्या allow करता है
 
-| Network  | Sticker किससे पहचाना जाता है | Live listing                | किसका अभिवादन हो सकता है                                 |
-| -------- | ---------------------------- | --------------------------- | -------------------------------------------------------- |
-| VK       | `sticker_id`                 | `store.getStickersKeywords` | कोई भी ज्ञात chat (messages block हों तो error 901/902)। |
-| Telegram | `file_id` या `.webp`         | `getStickerSet`             | सिर्फ जवाब: bot बातचीत शुरू नहीं कर सकता।                |
-| WhatsApp | media id या `.webp`          | —                           | Contact के आखिरी message के 24 h के अंदर।                |
-| Facebook | `sticker_id`                 | —                           | Contact के आखिरी message के 24 h के अंदर।                |
-| Zalo     | `attachment_id`              | —                           | 48 h के अंदर (catalogued; अभी कोई Zalo adapter नहीं है)। |
-| X        | — (सिर्फ text)               | —                           | कोई भी ज्ञात chat।                                       |
-| Email    | — (सिर्फ text)               | —                           | कोई भी ज्ञात address।                                    |
+| Network  | Sticker किससे पहचाना जाता है | Live listing                | किसका अभिवादन हो सकता है                                |
+| -------- | -------------------------- | --------------------------- | ------------------------------------------------------ |
+| VK       | `sticker_id`               | `store.getStickersKeywords` | कोई भी ज्ञात chat (messages block हों तो error 901/902)। |
+| Telegram | `file_id` या `.webp`       | `getStickerSet`             | सिर्फ जवाब: bot बातचीत शुरू नहीं कर सकता।                  |
+| WhatsApp | media id या `.webp`        | —                           | Contact के आखिरी message के 24 h के अंदर।                  |
+| Facebook | `sticker_id`               | —                           | Contact के आखिरी message के 24 h के अंदर।                  |
+| Zalo     | `attachment_id`            | —                           | 48 h के अंदर (catalogued; अभी कोई Zalo adapter नहीं है)।   |
+| X        | — (सिर्फ text)              | —                           | कोई भी ज्ञात chat।                                      |
+| Email    | — (सिर्फ text)              | —                           | कोई भी ज्ञात address।                                   |
 
 Planner इन नियमों को failed sends की जगह skip reasons में बदलता है:
 `outside-messaging-window`, `network-unsupported` और
@@ -117,12 +117,12 @@ meta-sovereign greetings-send --mode=reply --delay-ms=30000
 
 अभिवादन स्क्रीन में चुनी गई भाषा के वाक्य संपादित करें, हर पंक्ति में एक। खाली सूची सहेजने पर उस भाषा के डिफ़ॉल्ट वाक्य लौट आते हैं और अन्य भाषाएँ बनी रहती हैं। CLI में यही सूची `--texts` से दें; `--prefer=text` उपलब्ध स्टिकर की जगह टेक्स्ट चुनता है। VK अभिवादन की योजना, पूर्वावलोकन और भेजना केवल निजी उपयोगकर्ता बातचीत के लिए हैं; आयातित आउटगोइंग संदेशों का जवाब नहीं दिया जाता।
 
-| Method | Path                       | उद्देश्य                                                   |
+| Method | Path                       | उद्देश्य                                                      |
 | ------ | -------------------------- | ---------------------------------------------------------- |
 | GET    | `/api/greetings/catalogue` | Networks, built-in stickers, Telegram sets, texts।         |
-| GET    | `/api/greetings/selection` | सहेजा गया selection (या default)।                          |
-| PUT    | `/api/greetings/selection` | Selection सहेजें; अज्ञात networks हटा दिए जाते हैं।        |
-| POST   | `/api/greetings/stickers`  | Stickers live list करें (`{networks}`)।                    |
+| GET    | `/api/greetings/selection` | सहेजा गया selection (या default)।                           |
+| PUT    | `/api/greetings/selection` | Selection सहेजें; अज्ञात networks हटा दिए जाते हैं।               |
+| POST   | `/api/greetings/stickers`  | Stickers live list करें (`{networks}`)।                      |
 | POST   | `/api/greetings/plan`      | Preview (`{mode, …}`) या send (`run: 'queue'`, `delayMs`)। |
 | GET    | `/api/greetings/file?id=`  | Telegram thumbnail proxy।                                  |
 

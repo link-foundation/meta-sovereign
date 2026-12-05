@@ -64,7 +64,7 @@ bun run changeset
 npm run changeset
 ```
 
-| Type      | कब उपयोग करें             | Examples                    |
+| Type      | कब उपयोग करें               | Examples                    |
 | --------- | ------------------------- | --------------------------- |
 | **Patch** | Bug fix या internal work  | typo, dependency, refactor  |
 | **Minor** | New feature, non-breaking | new function, optional arg  |

@@ -51,11 +51,11 @@ meta-sovereign test-assignment --draft-id=assignment-draft:UUID --server=http://
 
 विश्वसनीय POST मार्ग मौजूदा पाठ/बाइनरी Lino नेगोशिएशन उपयोग करते हैं:
 
-| मार्ग                           | इनपुट                                                                                                                                                           | परिणाम                                                                        |
-| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| मार्ग                            | इनपुट                                                                                                                                                        | परिणाम                                                                      |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
 | `/api/forms/assignment/draft`   | `inspection`, वर्तमान कार्य `revision`, `target`, `visibility`; वैकल्पिक `vacancyUrl`/`vacancy`, `sourceUrl`, `languageOverride`, `refreshVacancy`, `employers` | निजी `draft`, वैकल्पिक `sourceEvidence` और `languageOverride`, `state: draft` |
-| `/api/forms/assignment/restore` | `inspection`, वर्तमान कार्य `revision`                                                                                                                          | सहेजा ड्राफ़्ट और प्रकाशन प्रयास की स्थिति; GitHub/मॉडल कॉल नहीं              |
-| `/api/forms/assignment/publish` | `draftId`                                                                                                                                                       | सत्यापित रिपॉज़िटरी, issue, नया कार्य संशोधन या बरकरार `uncertain` चरण        |
+| `/api/forms/assignment/restore` | `inspection`, वर्तमान कार्य `revision`                                                                                                                        | सहेजा ड्राफ़्ट और प्रकाशन प्रयास की स्थिति; GitHub/मॉडल कॉल नहीं                    |
+| `/api/forms/assignment/publish` | `draftId`                                                                                                                                                   | सत्यापित रिपॉज़िटरी, issue, नया कार्य संशोधन या बरकरार `uncertain` चरण          |
 
 स्वतंत्र ड्राफ़्ट के लिए उसी मार्ग पर `standalone: true`, `target`, `visibility` और `sourceText` या `sourceUrl` में से एक भेजें। `standalone: true` और `target` से ड्राफ़्ट, प्रयास की स्थिति और चिपकाया पाठ बहाल करें। `draftId` से प्रकाशित करें। रसीद रिपॉज़िटरी और issue की पुष्टि करती है। निजी `standalone-assignment:` रिकॉर्ड हर लक्ष्य का नवीनतम ड्राफ़्ट रखते हैं।
 

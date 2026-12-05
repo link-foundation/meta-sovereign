@@ -201,6 +201,21 @@ npm 12.2.3 found zero lockfile advisories. Platform checks run in GitHub Actions
 
 [Rehearsal and audit logs](data/development-registry.tar.gz).
 
+### Apply the pinned formatter across existing documentation
+
+The [hosted lint job on `a1d3b0f7`](https://github.com/link-foundation/meta-sovereign/actions/runs/47471650623/job/145525579660)
+reported zero ESLint errors and failed the Prettier step for 31 files. The
+locked Prettier 3.10.2 reproduces all 31 failures on `43f62978`. Prettier
+3.9.10 accepts the same 30 Markdown files and flags the runner dependency JSON.
+The formatting refresh applies the pinned version to those 31 paths.
+
+The [content check](../../../experiments/issue-56/verify-format-refresh.mjs)
+compares parsed Markdown after ordinary prose wrapping is normalized and
+compares the runner dependencies as JSON. It verified all 31 files. The
+focused Prettier check passed for the same paths.
+
+[Before and after logs and file list](data/format-refresh-3.10.2.tar.gz).
+
 ## December browser and command runner refresh
 
 Browser Commander 0.35.1 and the release scripts use the same Command Stream
