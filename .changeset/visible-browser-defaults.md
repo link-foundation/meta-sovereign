@@ -1625,3 +1625,6 @@ Choose an address and apply it before connecting (issue #56, R-AA20).
 
 Keep the default Electron app origin across restarts so saved device files and
 the selected data server remain available (issue #56, R-AA20 and R-AA21).
+
+Import several offline attachment transfer files in one selection. See which
+files were saved and which could not be verified or written (issue #56, R-AA21).

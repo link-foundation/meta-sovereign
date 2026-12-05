@@ -189,3 +189,73 @@ test('leaves the destination untouched when a transfer is altered or invalid', a
   );
   assert.deepEqual((await destination.list()).files, []);
 });
+
+test('imports selected transfers offline and keeps successful writes when one fails', async () => {
+  const secondBytes = Buffer.from('Another attachment');
+  const secondHash = createHash('sha256').update(secondBytes).digest('hex');
+  const second = {
+    path: `/api/media/whatsapp/${secondHash}.png`,
+    size: secondBytes.length,
+    name: 'Another.png',
+  };
+  const source = createArchiveDeviceCopy({
+    ...fixture(),
+    fetchImpl: async (target) =>
+      new globalThis.Response(target === url ? bytes : secondBytes),
+  });
+  await source.save(item, url);
+  await source.save(second, second.path);
+  const firstTransfer = await source.exportTransfer(item);
+  const secondTransfer = await source.exportTransfer(second);
+  const damaged = Object.assign(
+    new globalThis.Blob([firstTransfer.slice(0, -1), 'X']),
+    { name: 'damaged.ms-attachment' }
+  );
+  const local = fixture();
+  const destination = createArchiveDeviceCopy({
+    ...local,
+    fetchImpl: async () => assert.fail('transfers must work offline'),
+  });
+
+  assert.deepEqual(
+    await destination.importTransfers([
+      firstTransfer,
+      damaged,
+      secondTransfer,
+      firstTransfer,
+    ]),
+    { saved: 2, failed: ['damaged.ms-attachment'] }
+  );
+  assert.deepEqual((await destination.list()).files, [item, second]);
+  assert.equal(await (await destination.read(item)).text(), String(bytes));
+  assert.equal(
+    await (await destination.read(second)).text(),
+    String(secondBytes)
+  );
+
+  const controller = new AbortController();
+  const stop = createArchiveDeviceCopy({
+    ...local,
+    store: {
+      ...local.store,
+      async write(...args) {
+        await local.store.write(...args);
+        controller.abort();
+      },
+    },
+  });
+  await assert.rejects(
+    () =>
+      stop.importTransfers(
+        [
+          firstTransfer,
+          {
+            size: 20,
+            slice: () => assert.fail('cancelled batch read a second file'),
+          },
+        ],
+        controller.signal
+      ),
+    { name: 'AbortError' }
+  );
+});

@@ -101,7 +101,7 @@ const useLibrary = () => {
   const [failed, setFailed] = useState(false);
   const [pending, setPending] = useState(false);
   const [asking, setAsking] = useState(null);
-  const [restored, setRestored] = useState(false);
+  const [receipt, setReceipt] = useState(null);
   const active = useRef(null);
 
   useEffect(() => {
@@ -135,7 +135,7 @@ const useLibrary = () => {
     const { signal } = active.current;
     setPending(true);
     setFailed(false);
-    setRestored(false);
+    setReceipt(null);
     try {
       await operation(signal);
     } catch (error) {
@@ -169,17 +169,19 @@ const useLibrary = () => {
       download(blob, `${fileName(file)}${transfer ? '.ms-attachment' : ''}`);
     });
 
-  const importFile = (event) => {
+  const importFiles = (event) => {
     const input = event.currentTarget;
-    const file = input.files[0];
+    const files = Array.from(input.files);
     input.value = '';
-    if (file) {
+    if (files.length) {
       update('import', async (signal) => {
-        await deviceCopy.importTransfer(file, signal);
+        const result = await deviceCopy.importTransfers(files, signal);
         if (!signal.aborted) {
-          setHistory([null]);
-          refreshList();
-          setRestored(true);
+          if (result.saved) {
+            setHistory([null]);
+            refreshList();
+          }
+          setReceipt(result);
         }
       });
     }
@@ -191,9 +193,9 @@ const useLibrary = () => {
     pending,
     asking,
     setAsking,
-    restored,
+    receipt,
     downloadFile,
-    importFile,
+    importFiles,
     refreshList,
     previous: history.length > 1,
     onPrevious: () => setHistory((previous) => previous.slice(0, -1)),
@@ -208,6 +210,46 @@ const useLibrary = () => {
   };
 };
 
+const TransferReceipt = ({ receipt }) => {
+  const t = useT();
+  const { saved, failed } = receipt;
+  const failedNames = failed.filter(Boolean);
+  return el(React.Fragment, null, [
+    saved
+      ? el(
+          'p',
+          { key: 'saved', role: 'status' },
+          t(saved === 1 ? 'deviceFiles.restored' : 'deviceFiles.restoredMany', {
+            count: saved,
+          })
+        )
+      : null,
+    failed.length
+      ? el(
+          'p',
+          { key: 'failed', role: 'alert' },
+          t(
+            failed.length === 1
+              ? 'deviceFiles.transferFailed'
+              : 'deviceFiles.transferFailedMany',
+            { count: failed.length }
+          )
+        )
+      : null,
+    failedNames.length
+      ? el(
+          'ul',
+          {
+            key: 'files',
+            className: 'device-transfer-rejected',
+            'aria-label': t('deviceFiles.rejectedFiles'),
+          },
+          failedNames.map((name, index) => el('li', { key: index }, name))
+        )
+      : null,
+  ]);
+};
+
 const Library = () => {
   const t = useT();
   const transferInput = useRef(null);
@@ -218,9 +260,9 @@ const Library = () => {
     pending,
     asking,
     setAsking,
-    restored,
+    receipt,
     downloadFile,
-    importFile,
+    importFiles,
     refreshList,
     previous,
     onPrevious,
@@ -237,8 +279,9 @@ const Library = () => {
         ref: transferInput,
         type: 'file',
         accept: '.ms-attachment',
+        multiple: true,
         hidden: true,
-        onChange: importFile,
+        onChange: importFiles,
       }),
       el(
         'button',
@@ -250,13 +293,7 @@ const Library = () => {
         },
         t('deviceFiles.import')
       ),
-      restored
-        ? el(
-            'p',
-            { key: 'restored', role: 'status' },
-            t('deviceFiles.restored')
-          )
-        : null,
+      receipt ? el(TransferReceipt, { key: 'receipt', receipt }) : null,
       listFailed
         ? el('div', { key: 'retry' }, [
             el(

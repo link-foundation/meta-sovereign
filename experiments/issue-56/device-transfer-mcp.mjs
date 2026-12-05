@@ -51,8 +51,7 @@ export default async (page, origin, directory, transferPath) => {
     const library = await openLibrary(destination.tab);
     await library.getByText('No saved files on this page.').waitFor();
     const importButton = library.getByRole('button', {
-      name: 'Import transfer file',
-      exact: true,
+      name: /^Import transfer files?$/,
     });
     const [chooser] = await Promise.all([
       destination.tab.waitForEvent('filechooser'),

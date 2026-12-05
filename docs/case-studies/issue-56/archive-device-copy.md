@@ -48,7 +48,7 @@ The browser regression failed on the parent because Settings had no saved-file c
 
 ## Transfer a selected attachment to another installation
 
-Open **Settings → Files on this device → Manage saved files** and select **Export transfer file** next to a saved attachment. Move the resulting `.ms-attachment` file to the destination device using a private transfer method. Open **Manage saved files** on that installation and select **Import transfer file**. The destination shows **Attachment saved on this device** after the IndexedDB write completes. An owner can then download the original filename or read it from the matching archive message when that chat is available. The source copy stays available.
+Open **Settings → Files on this device → Manage saved files** and select **Export transfer file** next to a saved attachment. Move the resulting `.ms-attachment` file to the destination device using a private transfer method. Open **Manage saved files** on that installation and select **Import transfer files**. The destination shows **Attachment saved on this device** after the IndexedDB write completes. An owner can then download the original filename or read it from the matching archive message when that chat is available. The source copy stays available.
 
 Each package carries a single selected attachment of up to 16 MiB. The import validates the version, archive path, exact size and SHA-256 before writing to the destination's current origin and account slot. A malformed or changed transfer leaves existing copies intact. The transfer contains the original attachment bytes and its filename, so handle the package with the same care as the original file. This exercises deliberate placement between app installations. Automatic placement of all caches and native iPhone file movement still require verification.
 
@@ -59,3 +59,23 @@ The parent regression on `112c1f12` showed that Settings could download the orig
 | ![Saved file controls in the parent revision](../../screenshots/issue-56-device-transfer/before.png) | ![Transfer export control for the selected file](../../screenshots/issue-56-device-transfer/export.png) | ![Offline import receipt and restored attachment](../../screenshots/issue-56-device-transfer/restored.png) |
 
 [Verification archive](data/device-transfer.tar.gz) and [SHA-256 manifest](data/device-transfer.tar.sha256.json) include the parent regression, browser logs and screenshots. The same source revision also updates the PR to carry one release changeset. [The failing hosted validation](https://github.com/link-foundation/meta-sovereign/actions/runs/47498138575/job/145606070193) reported three files at lines 480–491 of the raw job log. The repository validator passes with the combined minor changeset.
+
+### Restore several transfer files
+
+Select several `.ms-attachment` files in **Import transfer files**. The app
+verifies and writes one attachment at a time. If one file is malformed or fails
+to save, the app continues with the remaining files. The receipt counts
+distinct saved attachments and names the transfer files that failed. It only
+counts a saved file after its IndexedDB write completes.
+
+The parent picker only accepted one file. When the Chromium probe dispatched
+a three-file selection, the parent read just the first file. The updated
+picker accepted the selection, saved the two valid attachments and named the
+damaged file. Both Chromium and WebKit verified the two original files by
+SHA-256 after reloading the offline destination.
+
+| Before                                                                                                      | After                                                                                                                                 |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| ![Settings only saved the first selected file](../../screenshots/issue-56-device-transfer-batch/before.png) | ![Settings confirms both saved files and identifies the damaged transfer](../../screenshots/issue-56-device-transfer-batch/after.png) |
+
+[Verification archive](data/device-transfer-batch.tar.gz) and [SHA-256 manifest](data/device-transfer-batch.tar.sha256.json).

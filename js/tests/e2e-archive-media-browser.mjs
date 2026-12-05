@@ -25,6 +25,21 @@ const { base, page, until, finish } = await openChatApp('archive-media', {
   serverOptions: { storeDir: dir },
 });
 
+const fixtureApis = (url) =>
+  url.origin === base && url.pathname.startsWith('/api/');
+const isolateDiscovery = (context) =>
+  context.route(
+    (url) =>
+      (url.protocol === 'http:' || url.protocol === 'https:') &&
+      url.origin !== base,
+    (route) =>
+      route.fulfill({
+        status: 503,
+        headers: { 'Access-Control-Allow-Origin': base },
+      })
+  );
+await isolateDiscovery(page.context());
+
 const assertSnippet = async ({ detail, label, provider }) => {
   const status = detail.locator('.provider-archive-import .row > span.meta');
   const receipt = await status
@@ -74,7 +89,7 @@ const verifyManualArchives = async (facebook) => {
   });
 
   // Serve the app shell while making the connected server API unavailable.
-  await page.route('**/api/**', (route) => route.abort());
+  await page.route(fixtureApis, (route) => route.abort());
   await page.goto(`${base}/#conn-telegram/manual`);
   await page.reload();
   const telegram = page.locator('#conn-telegram');
@@ -114,9 +129,26 @@ const verifyDeviceTransfer = async (library) => {
     exported.suggestedFilename() === 'cat.png.ms-attachment',
     'transfer file extension'
   );
+  const secondBytes = Buffer.from('A second offline attachment');
+  const secondHash = createHash('sha256').update(secondBytes).digest('hex');
+  const secondItem = {
+    path: `/api/media/whatsapp/${secondHash}.txt`,
+    size: secondBytes.length,
+    name: 'note.txt',
+  };
+  const secondBuffer = Buffer.concat([
+    Buffer.from(`MS-ATTACHMENT/1\n${JSON.stringify(secondItem)}\n`),
+    secondBytes,
+  ]);
+  const transferPayload = (name, buffer) => ({
+    name,
+    buffer,
+    mimeType: 'application/octet-stream',
+  });
   const destination = await page.context().browser().newContext();
   try {
-    await destination.route('**/api/**', (route) => route.abort());
+    await isolateDiscovery(destination);
+    await destination.route(fixtureApis, (route) => route.abort());
     await destination.addInitScript(
       ({ key, version }) =>
         globalThis.localStorage.setItem(
@@ -134,27 +166,52 @@ const verifyDeviceTransfer = async (library) => {
     const [chooser] = await Promise.all([
       restored.waitForEvent('filechooser'),
       restored
-        .getByRole('button', { name: 'Import transfer file', exact: true })
+        .getByRole('button', { name: 'Import transfer files', exact: true })
         .click(),
     ]);
-    await chooser.setFiles(await exported.path());
-    await restored.getByText('Attachment saved on this device.').waitFor();
+    assert(chooser.isMultiple(), 'the import picker accepts several files');
+    await chooser.setFiles([
+      transferPayload(
+        exported.suggestedFilename(),
+        await readFile(await exported.path())
+      ),
+      transferPayload('damaged.ms-attachment', Buffer.from('damaged')),
+      transferPayload('note.txt.ms-attachment', secondBuffer),
+    ]);
+    await restored.getByText('2 attachments saved on this device.').waitFor();
+    await restored
+      .getByRole('alert')
+      .filter({
+        hasText: 'Could not verify or store the attachment transfer.',
+      })
+      .waitFor();
+    await restored
+      .getByRole('list', {
+        name: 'Files that could not be imported',
+      })
+      .getByText('damaged.ms-attachment')
+      .waitFor();
     await restored.reload();
     await manage.click();
-    const [download] = await Promise.all([
-      restored.waitForEvent('download'),
-      restored.getByRole('button', { name: 'Download · cat.png' }).click(),
-    ]);
-    assert(
-      download.suggestedFilename() === 'cat.png',
-      'restored original filename'
-    );
-    assert(
-      createHash('sha256')
-        .update(await readFile(await download.path()))
-        .digest('hex') === pngHash,
-      'the second context retained the original bytes with the server API blocked'
-    );
+    for (const [name, hash] of [
+      ['cat.png', pngHash],
+      ['note.txt', secondHash],
+    ]) {
+      const [download] = await Promise.all([
+        restored.waitForEvent('download'),
+        restored.getByRole('button', { name: `Download · ${name}` }).click(),
+      ]);
+      assert(
+        download.suggestedFilename() === name,
+        'restored original filename'
+      );
+      assert(
+        createHash('sha256')
+          .update(await readFile(await download.path()))
+          .digest('hex') === hash,
+        'the second context retained the original bytes with the server API blocked'
+      );
+    }
   } finally {
     await destination.close();
   }
@@ -249,7 +306,7 @@ const verifyDeviceCopy = async (image) => {
   await copy.click();
   await ready.waitFor({ timeout: 5000 });
   const abortApi = (route) => route.abort();
-  await page.route('**/api/**', abortApi);
+  await page.route(fixtureApis, abortApi);
   try {
     await page.goto(`${base}/#/settings`);
     await page.reload();
@@ -286,7 +343,7 @@ const verifyDeviceCopy = async (image) => {
       .getByText('No saved files on this page.')
       .waitFor({ timeout: 5000 });
   } finally {
-    await page.unroute('**/api/**', abortApi);
+    await page.unroute(fixtureApis, abortApi);
   }
   await page.goto(`${base}/#chat=facebook%3Athread1`);
   await page.reload();

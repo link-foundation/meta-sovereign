@@ -13534,6 +13534,9 @@ audio.remote-player {
   min-width: min(12rem, 100%);
   overflow-wrap: anywhere;
 }
+.device-transfer-rejected {
+  overflow-wrap: anywhere;
+}
 .storage-settings .storage-panel > button {
   align-self: flex-start;
 }

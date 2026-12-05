@@ -201,6 +201,12 @@ export const createArchiveDeviceCopy = ({
       { name: safeName(item.name), size: bytes.length }
     );
   };
+  const restoreTransfer = async (file, signal) => {
+    signal?.throwIfAborted();
+    const { item, parsed, bytes } = await readTransfer(file);
+    await saveVerified(item, parsed, bytes, signal);
+    return item.path;
+  };
   return {
     supports: (item) => Boolean(copyItem(item)),
     list: async (after) => store.list(after),
@@ -226,9 +232,21 @@ export const createArchiveDeviceCopy = ({
       ]);
     },
     async importTransfer(file, signal) {
-      signal?.throwIfAborted();
-      const { item, parsed, bytes } = await readTransfer(file);
-      await saveVerified(item, parsed, bytes, signal);
+      await restoreTransfer(file, signal);
+    },
+    async importTransfers(files, signal) {
+      const saved = new Set();
+      const failed = [];
+      for (const file of files) {
+        signal?.throwIfAborted();
+        try {
+          saved.add(await restoreTransfer(file, signal));
+        } catch {
+          signal?.throwIfAborted();
+          failed.push(safeName(file?.name));
+        }
+      }
+      return { saved: saved.size, failed };
     },
     async save(item, url, signal) {
       const parsed = copyItem(item);
