@@ -11,84 +11,13 @@
 //   RUN_BROWSER_E2E=1 npm run test:e2e:archive-media
 //   RUN_BROWSER_E2E=1 npm run test:e2e:archive-media:webkit
 
-import { createHash } from 'node:crypto';
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
-import os from 'node:os';
-import path from 'node:path';
-import { createMemoryStore } from '../src/storage/universal.js';
-import { buildMessageLink } from '../src/sources/link.js';
-import { stampSourceLink } from '../src/sources/index.js';
+import { rm } from 'node:fs/promises';
+import { makeArchiveMediaFixture } from './helpers/archive-media-fixture.mjs';
 import { TUTORIAL_STORAGE_KEY, TUTORIAL_VERSION } from '../src/web/tutorial.js';
 import { assert, openChatApp } from './helpers/e2e-chat.mjs';
 import { zipOf } from './helpers/zip-fixture.js';
 
-const PNG = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
-  'base64'
-);
-const PDF = Buffer.from('%PDF-1.4 fake pdf bytes');
-const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
-
-const dir = await mkdtemp(path.join(os.tmpdir(), 'ms-e2e-archive-media-'));
-await mkdir(path.join(dir, 'media', 'facebook'), { recursive: true });
-const keep = async (bytes, ext) => {
-  const hash = sha(bytes);
-  await writeFile(path.join(dir, 'media', 'facebook', `${hash}${ext}`), bytes);
-  return hash;
-};
-const pngHash = await keep(PNG, '.png');
-const pdfHash = await keep(PDF, '.pdf');
-
-const message = (n, body, extra) =>
-  stampSourceLink(
-    buildMessageLink({
-      source: 'facebook',
-      externalId: `m${n}`,
-      sender: 'anna',
-      senderName: 'Anna',
-      chat: 'thread1',
-      chatName: 'Anna',
-      chatType: 'private',
-      body,
-      timestamp: `2026-01-05T10:0${n}:00.000Z`,
-      ...extra,
-    }),
-    'facebook'
-  );
-
-const store = createMemoryStore();
-await store.put(
-  message(1, 'look at this', {
-    attachments: [
-      {
-        kind: 'photo',
-        name: 'cat.png',
-        path: `media/facebook/${pngHash}.png`,
-        sha256: pngHash,
-        size: PNG.length,
-      },
-    ],
-    reactions: [{ emoji: '👍', count: 2, by: ['Anna', 'Bob'] }],
-  })
-);
-await store.put(
-  message(2, 'the plan', {
-    attachments: [
-      {
-        kind: 'file',
-        name: 'plan.pdf',
-        path: `media/facebook/${pdfHash}.pdf`,
-        sha256: pdfHash,
-        size: 3 * 1024,
-      },
-    ],
-  })
-);
-await store.put(
-  message(3, 'and this one', {
-    attachments: [{ kind: 'photo', name: 'lost.jpg' }],
-  })
-);
+const { dir, store, pngHash } = await makeArchiveMediaFixture();
 
 const { base, page, until, finish } = await openChatApp('archive-media', {
   store,
@@ -173,7 +102,90 @@ const verifyManualArchives = async (facebook) => {
   await assertCachedSnippet('telegram:7900', text);
 };
 
+const verifyDeviceCopy = async (image) => {
+  const copy = page.getByRole('button', {
+    name: /Keep on this device · cat.png/,
+  });
+  await copy.waitFor({ timeout: 5000 });
+  await copy.click();
+  const ready = page
+    .getByRole('status', {
+      name: '',
+    })
+    .filter({ hasText: 'Available offline on this device' });
+  await ready.waitFor({ timeout: 5000 });
+  console.log('[archive-device-copy] verified save readback');
+  await until(
+    () =>
+      image.evaluate(
+        (img) =>
+          img.complete && img.naturalWidth === 1 && img.src.startsWith('blob:')
+      ),
+    'verified local image rendered'
+  );
+
+  const sourcePattern = '**/api/media/facebook/**';
+  let mediaReads = 0;
+  const offline = async (route) => {
+    mediaReads += 1;
+    await route.abort();
+  };
+  await page.route(sourcePattern, offline);
+  try {
+    await page.reload();
+    await page.locator('[data-chat="facebook:thread1"]').click();
+    await ready.waitFor({ timeout: 5000 });
+    await until(
+      () =>
+        image.evaluate(
+          (img) =>
+            img.complete &&
+            img.naturalWidth === 1 &&
+            img.src.startsWith('blob:')
+        ),
+      'kept image after reload'
+    );
+    assert(
+      mediaReads === 0,
+      'kept image renders without reading its server URL'
+    );
+    assert(
+      (await page
+        .getByRole('button', { name: /Keep on this device · plan.pdf/ })
+        .count()) === 1,
+      'the unselected attachment has no device copy'
+    );
+  } finally {
+    await page.unroute(sourcePattern, offline);
+  }
+  await page
+    .getByRole('button', { name: /Remove device copy · cat.png/ })
+    .click();
+  await copy.waitFor({ timeout: 5000 });
+  await until(
+    () =>
+      image.evaluate(
+        (img) =>
+          img.complete && img.naturalWidth === 1 && !img.src.startsWith('blob:')
+      ),
+    'source remains readable after removing its device copy'
+  );
+  console.log(
+    '[archive-device-copy] verified selected copy, offline reload and local-only removal'
+  );
+};
+
 await finish(async () => {
+  if (process.env.ARCHIVE_DEVICE_COPY_DEBUG === '1') {
+    await page.addInitScript(() => {
+      globalThis.metaSovereignDebug = true;
+    });
+    page.on('console', (message) => {
+      if (message.text().includes('archive-device-copy')) {
+        console.log(message.text());
+      }
+    });
+  }
   await page.addInitScript(
     ({ key, version }) =>
       globalThis.localStorage.setItem(
@@ -233,6 +245,11 @@ await finish(async () => {
     (await page.locator('img[data-archive-image]').count()) === 1,
     'one picture'
   );
+
+  await verifyDeviceCopy(image);
+  if (process.env.ARCHIVE_DEVICE_COPY_ONLY === '1') {
+    return;
+  }
 
   // R-Z23: a zip picked in the import box goes to the server's importer.
   const thread = 'your_facebook_activity/messages/inbox/bob_Q1';

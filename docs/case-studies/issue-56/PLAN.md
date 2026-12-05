@@ -2426,3 +2426,9 @@ Native profile persistence follow-up:
 - [x] Add an origin-local preference that stops browser WebRTC replication while retaining server access.
 - [x] Verify session closure, preference persistence, retained records and fresh sessions when re-enabled. [Browser regression and screenshots](browser-peer-sync-preference.md)
 - [ ] Verify bidirectional native client and server placement, including partial cache and download transfer to a physical iPhone.
+
+### Select imported attachments for browser storage (R-AA21)
+
+- [x] Verify and store a selected imported attachment, then report that it can be read locally.
+- [x] Reload without reading the server file and remove only the device copy. [Chromium and WebKit checks and screenshots](archive-device-copy.md)
+- [ ] Verify device-to-device transfer and physical iPhone cache and download placement.

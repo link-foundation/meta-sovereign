@@ -244,7 +244,7 @@ export const CSP =
   // VK's picture CDNs, for photos and stickers in VK chats (R-Z8).
   `${cspSources(VK_IMAGE_HOSTS)} ${cspSources(VK_CAPTCHA_HOSTS)}; ` +
   // Direct VK audio and video files (R-Z20); a VK video page is a link.
-  `media-src 'self' ${cspSources(VK_MEDIA_HOSTS)}; ` +
+  `media-src 'self' blob: ${cspSources(VK_MEDIA_HOSTS)}; ` +
   'frame-src https:; ' +
   "connect-src 'self' https: ws: wss: http://127.0.0.1:* http://localhost:*; " +
   "worker-src 'self'; " +

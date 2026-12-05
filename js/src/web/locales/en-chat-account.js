@@ -484,6 +484,10 @@ export const enChatAccount = {
   'automations.audiences.syncFailed':
     'The members could not be read. Try again.',
   // Imported archive media (R-Z15).
+  'chat.archive.keepDeviceCopy': 'Keep on this device',
+  'chat.archive.removeDeviceCopy': 'Remove device copy',
+  'chat.archive.deviceCopyReady': 'Available offline on this device',
+  'chat.archive.deviceCopyFailed': 'The device copy could not be updated.',
   'chat.archive.notImported': 'Media not imported: {name}',
   'chat.archive.notImportedShort': 'Media not imported',
   'chat.archive.save': 'Save {name}',

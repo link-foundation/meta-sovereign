@@ -1592,3 +1592,6 @@ Recognize inclusive salary ceilings ending in “or less” and equivalent
 Russian suffixes. Keep qualified two-number options open for owner review.
 
 Control browser peer replication independently from the server connection.
+
+Keep selected, verified copies of imported chat attachments in browser storage
+and remove a device copy while keeping the server file available.

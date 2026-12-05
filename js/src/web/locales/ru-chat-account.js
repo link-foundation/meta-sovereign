@@ -510,6 +510,10 @@ export const ruChatAccount = {
   'automations.audiences.syncFailed':
     'Не удалось прочитать участников. Попробуйте ещё раз.',
   // Imported archive media (R-Z15).
+  'chat.archive.keepDeviceCopy': 'Сохранить на этом устройстве',
+  'chat.archive.removeDeviceCopy': 'Удалить копию с устройства',
+  'chat.archive.deviceCopyReady': 'Доступно офлайн на этом устройстве',
+  'chat.archive.deviceCopyFailed': 'Не удалось обновить копию на устройстве.',
   'chat.archive.notImported': 'Медиа не импортировано: {name}',
   'chat.archive.notImportedShort': 'Медиа не импортировано',
   'chat.archive.save': 'Сохранить {name}',
