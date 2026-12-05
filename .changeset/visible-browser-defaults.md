@@ -1595,3 +1595,6 @@ Control browser peer replication independently from the server connection.
 
 Keep selected, verified copies of imported chat attachments in browser storage
 and remove a device copy while keeping the server file available.
+
+Declare the iOS WebView origin explicitly and document the server allow-list
+entries for both mobile shells.

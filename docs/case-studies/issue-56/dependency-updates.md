@@ -170,6 +170,14 @@ The [case archive](data/native-startup-hosted-73d13c7e.tar.gz) retains the run m
 
 R-AA19 covers starting without a developer account and documenting distribution with one. The guide covers the developer team, bundle ID, app record, archive and Organizer upload. Signed distribution, physical-device connections and cache transfer retain their own verification requirements. See the [distribution guide](../../USER-GUIDE.md#distribute-to-ios-devices), [App Store Connect app records](https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app/) and [Xcode distribution](https://developer.apple.com/documentation/xcode/distributing-your-app-for-beta-testing-and-releases).
 
+### Declare the bundled mobile origins
+
+Capacitor iOS 9.1.0 uses `capacitor` when WKWebView already handles the configured scheme. The previous `iosScheme: "https"` therefore declared the same origin for both apps while iOS loaded `capacitor://localhost`. The package digest matched the lockfile and the extracted Swift source matched the published source commit. See [Capacitor's scheme normalization](https://github.com/ionic-team/capacitor/blob/7f7624b1464c20c73bca0658202dfbb7123a87da/ios/Sources/Capacitor/CAPInstanceDescriptor.swift#L145-L157).
+
+The iOS build now declares its existing `capacitor://localhost` origin. Android uses `https://localhost`. To reproduce the mismatch, run `node --test --test-name-pattern='configured mobile app origins' js/tests/server-cors.test.js` with the previous Capacitor configuration. The check fails at the origin comparison. With the new configuration, all 12 CORS tests passed. A temporary loopback server refused both mobile origins by default, echoed each explicitly allowed origin on the preflight and discovery probe, and continued refusing the opaque `null` origin. The iPhone simulator smoke checks the packaged configuration before launch.
+
+The [mobile guide](../../../mobile/README.md) explains how to set the server URL and explicitly allow the app origin when a trusted HTTPS backend is already reachable. Physical device connectivity, LAN discovery and cross-device replication under R-AA20 still require their own verification.
+
 ## December runner launcher refresh
 
 The runner's embedded npm lock now pins Bun 1.4.5 and Start Command 0.46.0.

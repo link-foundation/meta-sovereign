@@ -26,4 +26,10 @@ global `META_SOVEREIGN_DISCOVERY_CANDIDATES`. Обычный browser discovery
 cascade затем проверяет эти candidates и возвращается к local offline
 storage, если ни один сервер не отвечает.
 
+Приложение использует origin `capacitor://localhost` на iOS и
+`https://localhost` на Android. Если сервер уже доступен с телефона по
+доверенному HTTPS, добавьте origin приложения в список `--allow-origin` на
+сервере и введите его URL в **Настройки → Сервер**. Правила доступа и
+настройки loopback описаны в [руководстве по безопасности локального сервера](../docs/LOCAL-SERVER-SECURITY.md#browser-and-transport-access).
+
 Настройка симулятора и распространение подписанной сборки описаны в [инструкции по мобильной сборке и распространению для iOS](../docs/USER-GUIDE.md#mobile-and-development-builds).

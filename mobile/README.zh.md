@@ -22,4 +22,9 @@ WebView 会先加载 `discovery-shell.js`，再加载 React bundle。原生代�
 服务器候选。普通浏览器的发现级联随后会探测这些候选，并在没有服务器响应
 时回退到本地离线存储。
 
+iOS 应用的来源是 `capacitor://localhost`，Android 应用的来源是
+`https://localhost`。如果手机已能通过受信任的 HTTPS 访问后端，请在服务器的
+`--allow-origin` 列表中添加应用的来源，然后在 **设置 → 服务器** 中输入后端网址。
+来源策略和默认的回环监听设置请参阅[本地服务器安全说明](../docs/LOCAL-SERVER-SECURITY.md#browser-and-transport-access)。
+
 模拟器设置和签名分发请参阅[移动端构建与 iOS 分发说明](../docs/USER-GUIDE.md#mobile-and-development-builds)。

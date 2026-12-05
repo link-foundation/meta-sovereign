@@ -4,6 +4,8 @@ set -euo pipefail
 app=${1:?Path to the built simulator app}
 screenshot=${2:?Path for the simulator screenshot}
 bundle_id=$(plutil -extract CFBundleIdentifier raw -o - "$app/Info.plist")
+jq -e '.server.iosScheme == "capacitor" and ((.server.hostname // "localhost") == "localhost")' \
+  "$app/capacitor.config.json" >/dev/null
 simulator=$(xcrun simctl list devices available --json | jq -er '
   [.devices | to_entries[]
     | {version: (.key | capture("^com[.]apple[.]CoreSimulator[.]SimRuntime[.]iOS-(?<version>[0-9]+(?:-[0-9]+)*)(?:-[A-Za-z][A-Za-z0-9-]*)?$").version

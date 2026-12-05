@@ -26,4 +26,11 @@ code or launch URLs can provide LAN server candidates through
 discovery cascade then probes those candidates and falls back to local
 offline storage when none answer.
 
+The bundled origins are `capacitor://localhost` on iOS and
+`https://localhost` on Android. When serving a backend that the phone can
+already reach over trusted HTTPS, add the app's origin to the server's
+`--allow-origin` list and enter the backend URL in **Settings → Server**.
+See [local server setup and security](../docs/LOCAL-SERVER-SECURITY.md#browser-and-transport-access)
+for the origin policy and loopback listener defaults.
+
 See the [mobile build and iOS distribution instructions](../docs/USER-GUIDE.md#mobile-and-development-builds) for simulator setup and signed distribution.

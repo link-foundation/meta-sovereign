@@ -26,4 +26,10 @@ code या launch URL LAN server candidates को
 browser discovery cascade उन candidates को probe करता है और कोई server
 उत्तर न दे तो local offline storage पर fallback करता है।
 
+iOS ऐप का origin `capacitor://localhost` है और Android ऐप का origin
+`https://localhost` है। अगर फ़ोन पहले से किसी भरोसेमंद HTTPS बैकएंड तक पहुँच
+सकता है, तो सर्वर की `--allow-origin` सूची में ऐप का origin जोड़ें और
+**Settings → Server** में बैकएंड का URL भरें। Origin नीति और डिफ़ॉल्ट loopback
+listener के लिए [स्थानीय सर्वर की सुरक्षा](../docs/LOCAL-SERVER-SECURITY.md#browser-and-transport-access) देखें।
+
 सिम्युलेटर सेटअप और हस्ताक्षरित वितरण के लिए [मोबाइल बिल्ड और iOS वितरण निर्देश](../docs/USER-GUIDE.md#mobile-and-development-builds) देखें।
