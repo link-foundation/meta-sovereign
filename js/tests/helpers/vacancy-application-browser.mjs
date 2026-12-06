@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { LINO_TEXT, decodeWire } from '../../src/transport/lino.js';
+import { resizeAndAssertViewportFits } from './e2e-viewport.mjs';
 
 /** Recover the same real native delivery through the saved-description UI. */
 export const verifySavedVacancyApplication = async (
@@ -58,14 +59,8 @@ export const verifySavedVacancyApplication = async (
         false
       );
     }
-    await page.setViewportSize({ width: 390, height: 900 });
+    await resizeAndAssertViewportFits(page, { width: 390, height: 900 });
     await shot('phone');
-    assert.equal(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= globalThis.innerWidth
-      ),
-      true
-    );
   }
   assert(fixture.records.every((row) => row.closed));
   assert.deepEqual(fixture.errors, []);

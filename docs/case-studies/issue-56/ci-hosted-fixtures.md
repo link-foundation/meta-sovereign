@@ -282,3 +282,20 @@ reads, writes or submissions.
 [Hosted shard 10, lines 2222–2236](https://github.com/link-foundation/meta-sovereign/actions/runs/47699923771/job/146247789184)
 
 [Raw hosted excerpts and local runs](data/webkit-login-resume-timing.tar.gz)
+
+## Measure the saved vacancy after phone layout
+
+On `d874543b`, the native application and guard cases passed before the
+saved-vacancy case failed at the immediate `scrollWidth` assertion after
+changing the viewport to 390 × 900. The unchanged assertion also failed on
+the matching local Ubuntu 26.04 WebKit fixture.
+[Hosted shard 5, lines 2440–2450](https://github.com/link-foundation/meta-sovereign/actions/runs/47702721620/job/146255236431)
+
+The saved-vacancy case now uses the shared phone viewport assertion, which
+lets the browser process the resize and still requires the entire page to
+fit. The complete job-application group measured 392 px immediately after
+the 390 × 900 resize and 390 px after the rendering update. The focused
+case captured the saved description and native review panel. It verified four locales,
+exactly one application entry and submission, one lost-response request,
+and zero submissions replayed by reload.
+[Hosted logs, local reproduction and phone screenshot](data/webkit-saved-vacancy-resize.tar.gz)

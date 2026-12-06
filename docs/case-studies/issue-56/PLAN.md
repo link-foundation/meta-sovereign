@@ -2434,6 +2434,10 @@ Native profile persistence follow-up:
 - [x] Restore a selected device file to the confirmed workspace through the app and both Lino API encodings. Verify cancel, older-server capability, changed destination, corrupted input and actual stored data. [Restore regression and screenshots](recovery-dumps.md#restore-a-saved-dump-to-a-connected-workspace)
 - [ ] Save and reopen a recovery dump through Files on a physical iPhone.
 
+### Verify the saved vacancy on hosted WebKit
+
+- [x] Reproduce the immediate resize assertion from hosted shard 5, then measure the saved-vacancy layout after the browser updates it. [Hosted failure and local verification](ci-hosted-fixtures.md#measure-the-saved-vacancy-after-phone-layout)
+
 ### Select imported attachments for browser storage (R-AA21)
 
 - [x] Verify and store a selected imported attachment, then report that it can be read locally.
