@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import { parse } from 'yaml';
+import { checkMatrices } from '../scripts/ci-platform-matrix.mjs';
 
 test('Deno uses the shared locked tree including local security overrides', () => {
   const config = JSON.parse(
@@ -32,12 +33,17 @@ test('every Deno platform retains native partitions, test discovery and deadline
       'utf8'
     )
   ).jobs.test;
-  const { matrix } = job.strategy;
+  assert.equal(
+    job.strategy.matrix,
+    '${{ fromJSON(needs.detect-changes.outputs.runtime-matrix) }}'
+  );
+  const { include } = checkMatrices(false)['runtime-matrix'];
+  const deno = include.filter(({ runtime }) => runtime === 'deno');
   for (const targetOS of ['ubuntu-26.04', 'macos-26', 'windows-2025']) {
     const count = targetOS === 'macos-26' ? 16 : 3;
     assert.deepEqual(
-      matrix.include
-        .filter(({ os, runtime }) => os === targetOS && runtime === 'deno')
+      deno
+        .filter(({ os }) => os === targetOS)
         .flatMap(({ shard }) => {
           const [index, parts] = shard.split('/').map(Number);
           const size = count / parts;
@@ -46,25 +52,16 @@ test('every Deno platform retains native partitions, test discovery and deadline
             { length: size },
             (_, offset) => (index - 1) * size + offset
           );
-        }),
+        })
+        .sort((a, b) => a - b),
       Array.from({ length: count }, (_, index) => index),
       targetOS
     );
-    assert.ok(
-      matrix.exclude.some(
-        ({ os, runtime }) => os === targetOS && runtime === 'deno'
-      ),
-      'exclude the original pair so every partition is appended'
-    );
   }
-  assert.deepEqual(matrix.os, ['ubuntu-26.04', 'macos-26', 'windows-2025']);
-  assert.deepEqual(matrix.runtime, ['node', 'bun', 'deno']);
-  const mac = matrix.include.filter(
-    ({ os, runtime }) => os === 'macos-26' && runtime === 'deno'
-  );
+  const mac = deno.filter(({ os }) => os === 'macos-26');
   assert.deepEqual(
-    mac.map(({ shard, runner }) => [shard, runner ?? 'macos-26']),
-    [
+    new Map(mac.map(({ shard, runner }) => [shard, runner])),
+    new Map([
       ['1/8', 'macos-26'],
       ['3/16', 'macos-26-intel'],
       ['4/16', 'macos-26-intel'],
@@ -74,7 +71,7 @@ test('every Deno platform retains native partitions, test discovery and deadline
       ['6/8', 'macos-26'],
       ['7/8', 'macos-26'],
       ['8/8', 'macos-26'],
-    ],
+    ]),
     'the original Intel range is split while the remaining ranges retain ARM'
   );
   assert.equal(job['runs-on'], '${{ matrix.runner || matrix.os }}');
