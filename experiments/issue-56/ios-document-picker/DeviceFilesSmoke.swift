@@ -13,6 +13,13 @@ final class DeviceFilesSmoke: XCTestCase {
                 String(app.debugDescription.prefix(4_000))
             )
         }
+        // Files can expose an actionable control as Button or Other in its remote view.
+        func pickerAction(label: String, identifier: String? = nil) -> XCUIElement {
+            let predicate = identifier.map {
+                NSPredicate(format: "identifier == %@ OR label == %@", $0, label)
+            } ?? NSPredicate(format: "label == %@", label)
+            return app.descendants(matching: .any).matching(predicate).firstMatch
+        }
         func openExportFolder() {
             let currentFolder = app.navigationBars.buttons["Meta Sovereign, Actions Menu"].firstMatch
             // Files can reopen directly in the fixture app's Documents folder.
@@ -44,7 +51,7 @@ final class DeviceFilesSmoke: XCTestCase {
         waitForExportButton()
 
         export.tap()
-        let cancel = app.buttons["Cancel"].firstMatch
+        let cancel = pickerAction(label: "Cancel")
         waitForPickerElement(cancel, timeout: 15)
         cancel.tap()
         XCTAssertTrue(app.staticTexts["Document cancelled"].waitForExistence(timeout: 10))
@@ -54,9 +61,7 @@ final class DeviceFilesSmoke: XCTestCase {
 
         openExportFolder()
 
-        let save = app.buttons.matching(
-            NSPredicate(format: "identifier == %@ OR label == %@", "DOCPicker.actionButton", "Save")
-        ).firstMatch
+        let save = pickerAction(label: "Save", identifier: "DOCPicker.actionButton")
         waitForPickerElement(save, timeout: 10)
         let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         screenshot.name = "iOS document export picker"
@@ -95,7 +100,7 @@ final class DeviceFilesSmoke: XCTestCase {
             filtered.name = "Filtered import picker before unfiltered comparison"
             filtered.lifetime = .keepAlways
             add(filtered)
-            let dismissImport = app.buttons["Cancel"].firstMatch
+            let dismissImport = pickerAction(label: "Cancel")
             waitForPickerElement(dismissImport, timeout: 10)
             dismissImport.tap()
             launchImportPicker(button: "Reopen without a file type filter")

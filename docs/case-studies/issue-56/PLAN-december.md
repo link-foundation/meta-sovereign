@@ -1,6 +1,18 @@
-# December 3–5 verification notes
+# December verification notes
 
 See the [work plan](PLAN.md) for the full issue checklist.
+
+### December 6 hosted iOS document picker
+
+- [x] Diagnose the export cancellation assertion. The job log reports a
+      timeout at `DeviceFilesSmoke.swift:11` while querying for a `Button`.
+      The same accessibility snapshot exposes a visible `Other` with label
+      `Cancel` (downloaded log lines 4115 and 4150). Match the Files controls
+      by accessibility label or identifier across element types. Swift syntax
+      parsing passes locally. [Hosted iOS job](https://github.com/link-foundation/meta-sovereign/actions/runs/47618978386)
+- [ ] Rerun the revised XCUITest through cancellation, save and file reopen on
+      macOS. PR iteration currently pauses macOS and iOS. The full matrix can
+      be restored using `CI_FULL_PLATFORM_MATRIX=1`. [CI operations](../../CI-OPERATIONS.md)
 
 ### December 5 Links Notation and runtime refresh
 
