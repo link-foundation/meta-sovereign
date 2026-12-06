@@ -38,6 +38,7 @@ import { AddlistHost } from './chat-folder-share.js';
 import { AddthemeHost, useApplyCloudTheme } from './cloud-themes.js';
 import { ContactLinkHost } from './contact-links.js';
 import { AppNotifications } from './app-notify.js';
+import { archivePlacementPolicy } from './archive-placement-policy.js';
 import { useDesktopAttention } from './desktop-attention.js';
 import { OwnerAttentionNotices } from './form-attention.js';
 import { VkFriendStatsBanner } from './vk-friend-stats-banner.js';
@@ -147,6 +148,7 @@ const ServerRecovery = ({ workspace, online, t }) => {
 };
 
 const App = () => {
+  useEffect(() => archivePlacementPolicy.watch(api), []);
   const [route, navigate] = useAppNavigation();
   const active = route.view;
   const counts = useNavigationCounts(api, active);

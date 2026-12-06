@@ -1,6 +1,12 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { deviceCopy } from './archive-device-copy-browser.js';
 import { copyArchiveCatalog } from './archive-device-placement.js';
+import { archivePlacementPolicy } from './archive-placement-policy.js';
 import { useT } from './i18n.js';
 import { READ_RECOVERED_EVENT } from './read-retry.js';
 import { ConfirmDialog } from './settings-confirm.js';
@@ -39,13 +45,14 @@ const useArchiveOrigin = (api) => {
   return origin;
 };
 
-const CopyReceipt = ({ receipt, t }) =>
+const CopyReceipt = ({ receipt, t, automatic = false }) =>
   el(
     'div',
     {
       role:
         receipt.state === 'finished' && !receipt.failed ? 'status' : 'alert',
-      'data-archive-placement-receipt': receipt.state,
+      'data-archive-placement-receipt': automatic ? undefined : receipt.state,
+      'data-archive-automatic-receipt': automatic ? receipt.state : undefined,
     },
     [
       el('p', { key: 'state' }, t(`deviceFiles.archiveCopy.${receipt.state}`)),
@@ -54,12 +61,108 @@ const CopyReceipt = ({ receipt, t }) =>
         { key: 'counts', className: 'meta' },
         t('deviceFiles.archiveCopyCounts', receipt)
       ),
+      automatic && receipt.excluded
+        ? el(
+            'p',
+            { key: 'excluded', className: 'meta' },
+            t('deviceFiles.archiveAutoExcluded', receipt)
+          )
+        : null,
     ]
   );
+
+const AutomaticPlacement = ({ origin, state, pending, t }) => {
+  const [selected, setSelected] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const save = (source) => {
+    setSelected(null);
+    setFailed(!archivePlacementPolicy.setSource(source));
+  };
+  const start = t('deviceFiles.archiveAutoStart');
+  return el('div', { 'data-archive-placement-policy': '' }, [
+    state.source
+      ? el(
+          'p',
+          { key: 'source', className: 'meta' },
+          t('deviceFiles.archiveAutoSource', state)
+        )
+      : null,
+    origin && origin !== state.source
+      ? el(
+          'button',
+          {
+            key: 'start',
+            type: 'button',
+            'data-action': 'archive-auto-start',
+            disabled: pending,
+            onClick: () => setSelected(origin),
+          },
+          start
+        )
+      : null,
+    state.source
+      ? el(
+          'button',
+          {
+            key: 'stop',
+            type: 'button',
+            'data-action': 'archive-auto-stop',
+            onClick: () => save(null),
+          },
+          t('deviceFiles.archiveAutoStop')
+        )
+      : null,
+    state.pending
+      ? el(
+          'p',
+          { key: 'copying', role: 'status' },
+          t('deviceFiles.archiveCopying')
+        )
+      : state.receipt
+        ? el(CopyReceipt, {
+            key: 'receipt',
+            receipt: state.receipt,
+            t,
+            automatic: true,
+          })
+        : null,
+    failed
+      ? el(
+          'p',
+          { key: 'failed', role: 'alert' },
+          t('deviceFiles.archiveAutoRefused')
+        )
+      : null,
+    selected
+      ? el(ConfirmDialog, {
+          key: 'dialog',
+          name: 'enable-automatic-archive',
+          title: start,
+          text: t('deviceFiles.archiveAutoConfirm', {
+            source: selected,
+            limit: bytesText(MAX_COPY_BYTES),
+          }),
+          yes: start,
+          onYes: () => save(selected),
+          onNo: () => setSelected(null),
+          danger: false,
+        })
+      : null,
+  ]);
+};
 
 export const useArchivePlacement = (api, refreshList) => {
   const t = useT();
   const origin = useArchiveOrigin(api);
+  const automatic = useSyncExternalStore(
+    archivePlacementPolicy.subscribe,
+    archivePlacementPolicy.snapshot
+  );
+  useEffect(() => {
+    if (automatic.receipt?.saved) {
+      refreshList();
+    }
+  }, [automatic.receipt, refreshList]);
   const [selected, setSelected] = useState(null);
   const [pending, setPending] = useState(false);
   const [receipt, setReceipt] = useState(null);
@@ -106,6 +209,14 @@ export const useArchivePlacement = (api, refreshList) => {
   return {
     pending,
     canCopy: Boolean(origin),
+    autoPending: automatic.pending,
+    autoSettings: el(AutomaticPlacement, {
+      key: 'automatic-archive',
+      origin,
+      state: automatic,
+      pending,
+      t,
+    }),
     select: () => setSelected(origin),
     dialog: selected
       ? el(ConfirmDialog, {

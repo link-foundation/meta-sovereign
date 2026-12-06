@@ -457,3 +457,42 @@ Telegram Web A keeps media size limits close to the download settings. T3
 Code puts the choice beside the Settings help text. The archive library
 uses the app's shared confirmation and file controls. [Telegram Web A data and storage settings](https://github.com/Ajaxy/telegram-tt/blob/f67a40879a7d78c2683ec5a296cf55bc22417d56/src/components/left/settings/SettingsDataStorage.tsx#L67-L176) ·
 [T3 Code Settings rows](https://github.com/pingdotgg/t3code/blob/08a463e29976617134de01e9341f898bc881d0eb/apps/web/src/components/settings/AppearanceSettingsPanel.tsx#L150-L180).
+
+### Keep archived attachments automatically
+
+Open **Settings → Files on this device → Manage saved files** and select
+**Copy automatically**. Confirm the exact address.
+The app remembers this choice for the current browser origin's primary
+workspace. The source keeps its files. The app scans when it opens, returns
+online, recovers a server read, finishes importing an archive, or returns
+to the foreground after five minutes. It copies eligible files one at a time
+with the same size and integrity checks as the manual action.
+
+**Remove device copy** now excludes that file from automatic copies. An
+explicit save or transfer import can keep it again. **Turn off automatic
+copy** stops copying and retains completed saves. A completed receipt
+includes the number of skipped files you chose to exclude.
+
+The browser regression on `cce8d419` fails while looking for the automatic
+control. The updated test confirms the correct server, removes one of
+three copies, creates a new file on the same server and reconnects. Only
+the new file is downloaded. Reloading retains the preference and the
+exclusion. Turning it off and reloading leaves previously saved files
+available with zero archive requests. Run the scenario independently with
+`ARCHIVE_DEVICE_AUTOMATIC_ONLY=1 RUN_BROWSER_E2E=1 E2E_BROWSER=chromium node js/tests/e2e-archive-media-browser.mjs`.
+
+The archive-media group passed in Chromium and Ubuntu 26.04 WebKit.
+Twenty-five Node tests and twenty Deno cases with six steps passed.
+An independent Playwright Chromium session confirmed the source, canceled
+with zero archive reads, and saved all three fixture files. After removing
+one file and reloading, both retained copies were present and the removed
+file was excluded. The 390-pixel viewport fit without horizontal overflow.
+
+| Before                                                                                                               | Automatic copy                                                                                                                          |
+| -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| ![Settings library before the automatic copy option](../../screenshots/issue-56-archive-placement-policy/before.png) | ![Settings receipt for a reconnect with a new file and an excluded file](../../screenshots/issue-56-archive-placement-policy/after.png) |
+
+![Confirmation shows the exact source and per-file limit](../../screenshots/issue-56-archive-placement-policy/confirm.png)
+
+[Fixture and check output](data/archive-placement-policy.tar.gz), SHA-256
+`b348d5e49aa9708d4d540eb25278ee30202e1b8dcc4c639865d8ea066b8f6ece`.

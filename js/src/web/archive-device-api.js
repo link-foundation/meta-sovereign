@@ -6,6 +6,7 @@ import {
 import { RECOVERY_UPLOAD_SOURCE } from '../storage/recovery-formats.js';
 import { httpLinoType } from './connection-prefs.js';
 import { LINO_BINARY } from '../transport/lino.js';
+import { ARCHIVE_CATALOG_CHANGED_EVENT } from './archive-device-placement.js';
 
 const receiver = ({ ensure, enabled, announceLocked }, options) => {
   const { source, capability, statuses } = options;
@@ -121,6 +122,17 @@ export const createArchiveDeviceApi = (binding) => {
   });
   return {
     ...archiveCatalog(binding),
+    // Stream the export to the server's importer, which can read the zip in place.
+    async archiveUpload(source, file, options) {
+      const path = `/api/archive/upload?source=${encodeURIComponent(source)}&name=${encodeURIComponent(file?.name || 'archive')}`;
+      const result = await binding.uploadTo(path, file, options);
+      if (result?.ok) {
+        globalThis.dispatchEvent?.(
+          new globalThis.Event(ARCHIVE_CATALOG_CHANGED_EVENT)
+        );
+      }
+      return result ?? { error: 'server required for archive uploads' };
+    },
     archiveDeviceDestination: attachments.destination,
     restoreArchiveDevice: attachments.upload,
     recoveryRestoreDestination: recovery.destination,

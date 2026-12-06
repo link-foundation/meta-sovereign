@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { open, readFile } from 'node:fs/promises';
+import { open, readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { MAX_COPY_BYTES } from '../../src/sources/archive/device-transfer.js';
 import {
@@ -20,12 +20,46 @@ const screenshot = async (page, name) => {
   }
 };
 
-const openLibrary = async (page, base) => {
+export const openDeviceLibrary = async (page, base) => {
   await page.goto(`${base}/#/settings`);
   const toggle = page.locator('[data-action="device-files-open"]');
   await toggle.click();
   await toggle.scrollIntoViewIfNeeded();
   return page.locator('[data-archive-device-library]');
+};
+
+export const openArchiveSettingsContext = async ({
+  page,
+  base,
+  isolateDiscovery,
+  parent,
+}) => {
+  const context = await page.context().browser().newContext({
+    viewport,
+    acceptDownloads: true,
+  });
+  try {
+    await isolateDiscovery(context);
+    if (parent) {
+      await context.route(
+        (url) => url.origin === base && url.pathname === '/app.min.js',
+        (route) =>
+          route.fulfill({ path: parent, contentType: 'text/javascript' })
+      );
+    }
+    await context.addInitScript(
+      ({ key, version }) =>
+        globalThis.localStorage.setItem(
+          key,
+          JSON.stringify({ off: true, v: version })
+        ),
+      { key: TUTORIAL_STORAGE_KEY, version: TUTORIAL_VERSION }
+    );
+    return context;
+  } catch (error) {
+    await context.close();
+    throw error;
+  }
 };
 
 const keepWithRetry = async (page, library, requested) => {
@@ -73,34 +107,21 @@ export const verifyArchiveDevicePlacement = async ({
   dir,
   isolateDiscovery,
 }) => {
-  const context = await page.context().browser().newContext({
-    viewport,
-    acceptDownloads: true,
+  const parent = process.env.ARCHIVE_DEVICE_PLACEMENT_PARENT_BUNDLE;
+  const context = await openArchiveSettingsContext({
+    page,
+    base,
+    isolateDiscovery,
+    parent,
   });
-  const large = await open(join(dir, 'media', 'facebook', tooLargeName), 'w');
+  const largePath = join(dir, 'media', 'facebook', tooLargeName);
   try {
-    await large.truncate(MAX_COPY_BYTES + 1);
-  } finally {
-    await large.close();
-  }
-  try {
-    await isolateDiscovery(context);
-    const parent = process.env.ARCHIVE_DEVICE_PLACEMENT_PARENT_BUNDLE;
-    if (parent) {
-      await context.route(
-        (url) => url.origin === base && url.pathname === '/app.min.js',
-        (route) =>
-          route.fulfill({ path: parent, contentType: 'text/javascript' })
-      );
+    const large = await open(largePath, 'w');
+    try {
+      await large.truncate(MAX_COPY_BYTES + 1);
+    } finally {
+      await large.close();
     }
-    await context.addInitScript(
-      ({ key, version }) =>
-        globalThis.localStorage.setItem(
-          key,
-          JSON.stringify({ off: true, v: version })
-        ),
-      { key: TUTORIAL_STORAGE_KEY, version: TUTORIAL_VERSION }
-    );
     const requested = [];
     let breakNotes = true;
     await context.route(
@@ -117,7 +138,7 @@ export const verifyArchiveDevicePlacement = async ({
       }
     );
     const next = await context.newPage();
-    const library = await openLibrary(next, base);
+    const library = await openDeviceLibrary(next, base);
     await library
       .getByText('No saved files on this page.')
       .scrollIntoViewIfNeeded();
@@ -132,7 +153,7 @@ export const verifyArchiveDevicePlacement = async ({
       (route) => route.abort()
     );
     await next.reload();
-    const reopened = await openLibrary(next, base);
+    const reopened = await openDeviceLibrary(next, base);
     const [download] = await Promise.all([
       next.waitForEvent('download', { timeout: 5000 }),
       reopened.getByRole('button', { name: `Download · ${notesName}` }).click(),
@@ -145,5 +166,6 @@ export const verifyArchiveDevicePlacement = async ({
     );
   } finally {
     await context.close();
+    await rm(largePath, { force: true });
   }
 };

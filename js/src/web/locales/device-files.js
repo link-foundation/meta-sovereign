@@ -51,6 +51,15 @@ const dictionaries = {
       'Device storage is full. Free space to continue.',
     'deviceFiles.archiveCopyCounts':
       '{saved} saved · {present} already here · {skipped} too large · {failed} failed',
+    'deviceFiles.archiveAutoStart': 'Copy automatically',
+    'deviceFiles.archiveAutoStop': 'Turn off automatic copy',
+    'deviceFiles.archiveAutoSource':
+      'Automatic copies are enabled for {source}.',
+    'deviceFiles.archiveAutoConfirm':
+      'Copy eligible archived attachments from {source} when connected? Files up to {limit} can be saved here.',
+    'deviceFiles.archiveAutoRefused':
+      'Could not save your automatic copy preference.',
+    'deviceFiles.archiveAutoExcluded': '{excluded} excluded by your choice',
     'deviceFiles.bundleSize':
       'The selection exceeds 64 MB. Select fewer files at a time.',
     'deviceFiles.title': 'Files on this device',
@@ -123,6 +132,14 @@ const dictionaries = {
       'डिवाइस का स्टोरेज भर गया है। जारी रखने के लिए जगह खाली करें।',
     'deviceFiles.archiveCopyCounts':
       '{saved} सेव हुईं · {present} पहले से मौजूद · {skipped} बहुत बड़ी · {failed} विफल',
+    'deviceFiles.archiveAutoStart': 'अपने आप कॉपी करें',
+    'deviceFiles.archiveAutoStop': 'अपने आप कॉपी करना बंद करें',
+    'deviceFiles.archiveAutoSource':
+      '{source} के लिए अपने आप कॉपी की सुविधा चालू है।',
+    'deviceFiles.archiveAutoConfirm':
+      'कनेक्ट होने पर {source} से योग्य आर्काइव अटैचमेंट कॉपी करें? यहाँ {limit} तक की फ़ाइलें सेव की जा सकती हैं।',
+    'deviceFiles.archiveAutoRefused': 'अपने आप कॉपी करने की सेटिंग सेव नहीं हो सकी।',
+    'deviceFiles.archiveAutoExcluded': '{excluded} आपकी पसंद से छोड़ दी गईं',
     'deviceFiles.bundleSize':
       'चुनी गई फ़ाइलें 64 MB से ज़्यादा हैं। एक बार में कम फ़ाइलें चुनें।',
     'deviceFiles.title': 'इस डिवाइस पर फ़ाइलें',
@@ -198,6 +215,14 @@ const dictionaries = {
       'Память устройства заполнена. Освободите место, чтобы продолжить.',
     'deviceFiles.archiveCopyCounts':
       'Сохранено {saved} · уже было {present} · слишком большие {skipped} · ошибок {failed}',
+    'deviceFiles.archiveAutoStart': 'Копировать автоматически',
+    'deviceFiles.archiveAutoStop': 'Отключить автокопирование',
+    'deviceFiles.archiveAutoSource': 'Автокопирование включено для {source}.',
+    'deviceFiles.archiveAutoConfirm':
+      'Копировать подходящие архивные вложения с {source} при подключении? Здесь можно сохранить файлы размером до {limit}.',
+    'deviceFiles.archiveAutoRefused':
+      'Не удалось сохранить настройку автокопирования.',
+    'deviceFiles.archiveAutoExcluded': 'Исключено по вашему выбору {excluded}',
     'deviceFiles.bundleSize':
       'Выбранные файлы превышают 64 МБ. Выберите меньше файлов за один раз.',
     'deviceFiles.title': 'Файлы на этом устройстве',
@@ -260,6 +285,13 @@ const dictionaries = {
     'deviceFiles.archiveCopy.full': '设备存储空间已满。请释放空间后继续。',
     'deviceFiles.archiveCopyCounts':
       '已保存 {saved} · 已在此设备 {present} · 过大 {skipped} · 失败 {failed}',
+    'deviceFiles.archiveAutoStart': '自动复制',
+    'deviceFiles.archiveAutoStop': '关闭自动复制',
+    'deviceFiles.archiveAutoSource': '已为 {source} 启用自动复制。',
+    'deviceFiles.archiveAutoConfirm':
+      '连接时自动从 {source} 复制符合条件的归档附件？此处可保存不超过 {limit} 的文件。',
+    'deviceFiles.archiveAutoRefused': '无法保存自动复制设置。',
+    'deviceFiles.archiveAutoExcluded': '按你的选择排除了 {excluded} 个文件',
     'deviceFiles.confirmServerCopy':
       '将选中的 {count} 个文件复制到 {destination}？本设备会保留副本。',
     'deviceFiles.copyingToServer': '正在将文件复制到服务器…',

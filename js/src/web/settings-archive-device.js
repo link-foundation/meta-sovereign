@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { deviceCopy } from './archive-device-copy-browser.js';
 import { debugBrowser } from './client-log.js';
 import { downloadDeviceFile } from './device-file-download.js';
@@ -140,7 +140,7 @@ const useLibrary = () => {
     return () => controller.abort();
   }, [cursor, refresh]);
 
-  const refreshList = () => setRefresh((value) => value + 1);
+  const refreshList = useCallback(() => setRefresh((value) => value + 1), []);
   const update = async (action, operation) => {
     const { signal } = active.current;
     setPending(true);
@@ -439,7 +439,7 @@ const Library = ({ api }) => {
             {
               key: 'copy-archive',
               type: 'button',
-              disabled: pending,
+              disabled: [pending, placement.autoPending].some(Boolean),
               'data-action': 'archive-copy-from-server',
               onClick: placement.select,
             },
@@ -448,6 +448,7 @@ const Library = ({ api }) => {
         : null,
       placement.status,
       placement.dialog,
+      placement.autoSettings,
       server.status,
       server.dialog,
       listFailed

@@ -17,6 +17,29 @@ import { sha256Hex } from './download/verify.js';
 
 const mediaPrefix = '/api/media/';
 const metadataKey = (path) => `metadata:${path}`;
+const excludedKey = (path) => `excluded:${path}`;
+
+const writeAttachment = (store, path, value, details, automatic) => {
+  let written = false;
+  const put = () => {
+    store.put(details, metadataKey(path));
+    store.put(value, path);
+    written = true;
+  };
+  if (automatic) {
+    // The automatic save and an owner's removal serialize in IndexedDB.
+    const excluded = store.getKey(excludedKey(path));
+    excluded.onsuccess = () => {
+      if (excluded.result === undefined) {
+        put();
+      }
+    };
+  } else {
+    store.delete(excludedKey(path));
+    put();
+  }
+  return () => written;
+};
 
 const readBytes = async (response, size) => {
   if (response.status !== 200 || (!response.body && size !== 0)) {
@@ -66,7 +89,8 @@ const attachmentStore = (factory, account) => {
     return new Promise((resolve, reject) => {
       const transaction = database.transaction('attachments', mode);
       const request = action(transaction.objectStore('attachments'));
-      transaction.oncomplete = () => resolve(request.result);
+      transaction.oncomplete = () =>
+        resolve(typeof request === 'function' ? request() : request.result);
       transaction.onabort = () => reject(transaction.error);
     });
   };
@@ -74,13 +98,17 @@ const attachmentStore = (factory, account) => {
     read: (path) => transact('readonly', (store) => store.get(path)),
     has: async (path) =>
       Boolean(await transact('readonly', (store) => store.getKey(path))),
-    write: (path, value, details) =>
-      transact('readwrite', (store) => {
-        store.put(details, metadataKey(path));
-        return store.put(value, path);
-      }),
+    excluded: async (path) =>
+      Boolean(
+        await transact('readonly', (store) => store.getKey(excludedKey(path)))
+      ),
+    write: (path, value, details, automatic) =>
+      transact('readwrite', (store) =>
+        writeAttachment(store, path, value, details, automatic)
+      ),
     remove: (path) =>
       transact('readwrite', (store) => {
+        store.put(true, excludedKey(path));
         store.delete(metadataKey(path));
         return store.delete(path);
       }),
@@ -180,7 +208,7 @@ const saveSelectedArchiveCopies = async (
 const fetchArchiveCopy = async (
   item,
   url,
-  { fetchImpl, saveVerified, signal }
+  { fetchImpl, saveVerified, signal, automatic }
 ) => {
   const parsed = copyItem(item);
   if (!parsed || !url) {
@@ -193,7 +221,13 @@ const fetchArchiveCopy = async (
     signal,
   });
   const bytes = await readBytes(response, item.size);
-  await saveVerified(item, parsed, bytes, signal);
+  return saveVerified(item, parsed, bytes, signal, automatic);
+};
+
+const verifyBytes = async (bytes, parsed, subtle) => {
+  if ((await sha256Hex(bytes, subtle)) !== parsed.sha256) {
+    throw copyError('integrity');
+  }
 };
 
 export const createArchiveDeviceCopy = ({
@@ -219,26 +253,26 @@ export const createArchiveDeviceCopy = ({
       changed(path);
     }
   };
-  const verify = async (bytes, parsed) => {
-    if ((await sha256Hex(bytes, subtle)) !== parsed.sha256) {
-      throw copyError('integrity');
-    }
-  };
-  const saveVerified = async (item, parsed, bytes, signal) => {
-    await verify(bytes, parsed);
+  const saveVerified = async (item, parsed, bytes, signal, automatic) => {
+    await verifyBytes(bytes, parsed, subtle);
     signal?.throwIfAborted();
     const saved = {
       bytes,
       type: archiveMediaInlineType(parsed.ext) ?? 'application/octet-stream',
     };
-    await store.write(item.path, saved, {
-      name: safeName(item.name),
-      size: bytes.length,
-    });
-    changed(item.path, saved);
+    const written = await store.write(
+      item.path,
+      saved,
+      { name: safeName(item.name), size: bytes.length },
+      automatic
+    );
+    if (written !== false) {
+      changed(item.path, saved);
+    }
+    return written !== false;
   };
-  const save = (item, url, signal) =>
-    fetchArchiveCopy(item, url, { fetchImpl, saveVerified, signal });
+  const save = (item, url, signal, { automatic = false } = {}) =>
+    fetchArchiveCopy(item, url, { fetchImpl, saveVerified, signal, automatic });
   const restoreTransfer = async (file, signal) => {
     signal?.throwIfAborted();
     const { item, parsed, bytes } = await readTransfer(file);
@@ -256,7 +290,11 @@ export const createArchiveDeviceCopy = ({
     if (!parsed) {
       throw copyError('unavailable');
     }
-    await verify(new Uint8Array(await saved.arrayBuffer()), parsed);
+    await verifyBytes(
+      new Uint8Array(await saved.arrayBuffer()),
+      parsed,
+      subtle
+    );
     return new globalThis.Blob([
       `${TRANSFER_MARKER}\n${JSON.stringify(item)}\n`,
       saved,
@@ -265,6 +303,7 @@ export const createArchiveDeviceCopy = ({
   return {
     supports: (item) => Boolean(copyItem(item)),
     has: (path) => store.has(path),
+    excluded: (path) => store.excluded(path),
     subscribe,
     list: async (after) => store.list(after),
     openSaved,

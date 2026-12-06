@@ -18,6 +18,7 @@ import { makeArchiveMediaFixture } from './helpers/archive-media-fixture.mjs';
 import { TUTORIAL_STORAGE_KEY, TUTORIAL_VERSION } from '../src/web/tutorial.js';
 import { assert, openChatApp } from './helpers/e2e-chat.mjs';
 import { verifyArchiveDevicePlacement } from './helpers/e2e-archive-device-placement.mjs';
+import { verifyArchivePlacementPolicy } from './helpers/e2e-archive-placement-policy.mjs';
 import { resizeAndAssertViewportFits } from './helpers/e2e-viewport.mjs';
 import { zipOf } from './helpers/zip-fixture.js';
 
@@ -789,14 +790,18 @@ const verifyArchiveMedia = async () => {
 };
 
 await finish(async () => {
-  if (
-    !['COPY', 'SELECTION', 'SERVER_RESTORE'].some(
-      (group) => process.env[`ARCHIVE_DEVICE_${group}_ONLY`] === '1'
-    )
-  ) {
+  const focused = ['COPY', 'SELECTION', 'SERVER_RESTORE'].some(
+    (group) => process.env[`ARCHIVE_DEVICE_${group}_ONLY`] === '1'
+  );
+  const manual = process.env.ARCHIVE_DEVICE_PLACEMENT_ONLY === '1';
+  const automatic = process.env.ARCHIVE_DEVICE_AUTOMATIC_ONLY === '1';
+  if (!focused && !automatic) {
     await verifyArchiveDevicePlacement({ page, base, dir, isolateDiscovery });
   }
-  if (process.env.ARCHIVE_DEVICE_PLACEMENT_ONLY !== '1') {
+  if (!focused && !manual) {
+    await verifyArchivePlacementPolicy({ page, base, dir, isolateDiscovery });
+  }
+  if (!manual && !automatic) {
     await verifyArchiveMedia();
   }
 });

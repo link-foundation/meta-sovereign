@@ -975,18 +975,11 @@ const rawApi = {
       : await serverPostReport(`/api/whatsapp/web/${action}`, {}).catch(
           (error) => ({ error: error.message })
         )) ?? { error: 'server required for WhatsApp Web' },
-  // An export file streamed to the server's importer (R-Z23): any size,
-  // a zip read in place. `{ error }` without a server.
-  archiveUpload: async (source, file, options) =>
-    (await uploadTo(
-      `/api/archive/upload?source=${encodeURIComponent(source)}&name=${encodeURIComponent(file?.name || 'archive')}`,
-      file,
-      options
-    )) ?? { error: 'server required for archive uploads' },
   ...createArchiveDeviceApi({
     ensure,
     enabled: () => activeAccount() === 1 && !workspaceName(),
     announceLocked,
+    uploadTo,
   }),
   whatsappArchive: async (name, data) =>
     (await serverPostReport('/api/whatsapp/archive', { name, data }).catch(

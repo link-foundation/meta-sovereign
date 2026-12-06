@@ -4,6 +4,8 @@ import {
 } from '../sources/archive/device-catalog.js';
 import { parseMediaPath } from '../sources/archive/media-path.js';
 
+export const ARCHIVE_CATALOG_CHANGED_EVENT = 'ms-archive-catalog-changed';
+
 const fileEntry = (record) =>
   record?.kind === 'file' &&
   typeof record.path === 'string' &&
@@ -17,7 +19,7 @@ const startsCatalog = (record) =>
 const endsCatalog = (record, files) =>
   record?.kind === 'end' && record.files === files;
 
-const keep = async (device, file, origin, signal) => {
+const keep = async (device, file, { origin, signal, automatic }) => {
   if (!device.supports(file)) {
     return 'skipped';
   }
@@ -25,8 +27,18 @@ const keep = async (device, file, origin, signal) => {
     if (await device.has(file.path)) {
       return 'present';
     }
-    await device.save(file, new URL(file.path, origin).href, signal);
-    return 'saved';
+    if (automatic && (await device.excluded(file.path))) {
+      return 'excluded';
+    }
+    const written = await device.save(
+      file,
+      new URL(file.path, origin).href,
+      signal,
+      {
+        automatic,
+      }
+    );
+    return written === false ? 'excluded' : 'saved';
   } catch (error) {
     signal.throwIfAborted();
     if (error?.name === 'QuotaExceededError') {
@@ -37,8 +49,17 @@ const keep = async (device, file, origin, signal) => {
 };
 
 /** Leave verified copies in place so a new pass only fetches missing files. */
-export const copyArchiveCatalog = async ({ open, device, origin, signal }) => {
+export const copyArchiveCatalog = async ({
+  open,
+  device,
+  origin,
+  signal,
+  automatic = false,
+}) => {
   const receipt = { saved: 0, present: 0, skipped: 0, failed: 0 };
+  if (automatic) {
+    receipt.excluded = 0;
+  }
   try {
     const stream = await open(origin, signal);
     signal.throwIfAborted();
@@ -61,7 +82,11 @@ export const copyArchiveCatalog = async ({ open, device, origin, signal }) => {
       } else if (ended) {
         return { ...receipt, state: 'interrupted' };
       } else if (fileEntry(record)) {
-        const outcome = await keep(device, record, origin, signal);
+        const outcome = await keep(device, record, {
+          origin,
+          signal,
+          automatic,
+        });
         receipt[outcome] += 1;
         files += 1;
       } else if (endsCatalog(record, files)) {

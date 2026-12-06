@@ -1666,3 +1666,6 @@ installation. The files use the same verified restore format as server dumps.
 
 Restore either Lino recovery format directly into the browser's durable local
 store from the device file picker, with a receipt after the records are saved.
+
+Copy eligible archived attachments automatically from a confirmed workspace.
+Keep individual files excluded after removing their device copies.

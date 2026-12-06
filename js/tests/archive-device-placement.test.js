@@ -151,3 +151,36 @@ test('preserves verified files on incomplete streams, quota exhaustion and a can
   assert.equal((await pending).state, 'canceled');
   assert.equal(canceled, true);
 });
+
+test('respects removal before and during automatic copying and permits manual placement', async () => {
+  const saves = [];
+  const device = {
+    supports: () => true,
+    has: async () => false,
+    excluded: async (path) => path === first.path,
+    save: async (entry, url, signal, { automatic }) => {
+      saves.push(entry.path);
+      return !automatic;
+    },
+  };
+  const open = streamRecords([start, first, second, end(2)]);
+  const copy = (automatic) =>
+    copyArchiveCatalog({
+      open,
+      device,
+      origin,
+      signal: new globalThis.AbortController().signal,
+      automatic,
+    });
+  assert.deepEqual(await copy(true), {
+    saved: 0,
+    present: 0,
+    skipped: 0,
+    failed: 0,
+    excluded: 2,
+    state: 'finished',
+  });
+  assert.deepEqual(saves, [second.path]);
+  assert.equal((await copy(false)).saved, 2);
+  assert.deepEqual(saves, [second.path, first.path, second.path]);
+});
