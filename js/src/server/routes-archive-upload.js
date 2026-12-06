@@ -3,11 +3,15 @@
  *   POST /api/archive/upload?source=<network>&name=<file name>
  *        (application/octet-stream body: the file's bytes)
  *     -> { ok, imported, files: [{ name, imported, error? }], media?, chat? }
+ *   GET /api/archive/upload?source=device-attachments
+ *     -> { ok, deviceTransfer: 1 } on data servers with a media store
+ *   POST /api/archive/upload?source=device-attachments
+ *     -> { ok, saved, failed: [{ part, code }] } for a bounded device transfer
  *
  * The page's import box sends an export it was given (a Facebook, X,
  * LinkedIn or WhatsApp .zip, a Telegram result.json, ...) here. The bytes
  * are streamed to a private temp folder in the store (never held in
- * memory, never base64, no fixed size cap) and read by the same importer
+ * memory, never base64, no general archive size cap) and read by the same importer
  * as auto-import (../sources/auto-import/files.js: a zip is opened in
  * place, media copied to `<store>/media/<network>/`); a WhatsApp export
  * keeps its own importer (../sources/whatsapp-file.js), which copies the
@@ -38,6 +42,11 @@ import {
   isWhatsAppCloudFile,
 } from '../sources/whatsapp-cloud-archive.js';
 import { isFatalWrite } from '../sources/archive/context.js';
+import { DEVICE_TRANSFER_SOURCE } from '../sources/archive/device-transfer.js';
+import {
+  MAX_DEVICE_TRANSFER_BYTES,
+  restoreDeviceTransfer,
+} from '../sources/archive/restore-device-transfer.js';
 
 export const ARCHIVE_UPLOAD_ROUTE = '/api/archive/upload';
 const UPLOADS = 'uploads';
@@ -117,6 +126,21 @@ const NOT_WHOLE = Object.freeze([
   { error: 'the file did not arrive whole; try again', code: 'upload-failed' },
 ]);
 
+const restoreUploaded = async (file, storeDir) => {
+  try {
+    const result = await restoreDeviceTransfer(
+      file,
+      path.join(storeDir, 'media')
+    );
+    return [result.saved ? 200 : 422, result];
+  } catch {
+    return [
+      400,
+      { code: 'bad-device-transfer', error: 'invalid device transfer' },
+    ];
+  }
+};
+
 // The bytes to `file`, then the import: `[status, body]`.
 const importInto = async (req, ctx, file, { source, name, size }) => {
   try {
@@ -126,6 +150,9 @@ const importInto = async (req, ctx, file, { source, name, size }) => {
   }
   if ((await fs.stat(file)).size !== size) {
     return NOT_WHOLE;
+  }
+  if (source === DEVICE_TRANSFER_SOURCE) {
+    return restoreUploaded(file, ctx.storeDir);
   }
   try {
     const out = await importUploaded(ctx.store, {
@@ -163,6 +190,9 @@ const uploadSizeError = (source, name, size) => {
   if (!Number.isSafeInteger(size) || size <= 0) {
     return [411, 'length-required', 'the file size is needed'];
   }
+  if (source === DEVICE_TRANSFER_SOURCE && size > MAX_DEVICE_TRANSFER_BYTES) {
+    return [413, 'device-transfer-size', 'the device transfer is too large'];
+  }
   if (source === 'whatsapp' && isWhatsAppCloudFile(name)) {
     try {
       checkWhatsAppCloudArchiveSize(size);
@@ -173,44 +203,25 @@ const uploadSizeError = (source, name, size) => {
   return null;
 };
 
-/** POST /api/archive/upload (see the header). */
-export const handleArchiveUpload = async (store, req, res, p, ctx) => {
-  if (p !== ARCHIVE_UPLOAD_ROUTE || req.method !== 'POST') {
-    return false;
-  }
+const checkUpload = (req, ctx, { deviceTransfer, permitted, source }) => {
   const type = String(req.headers['content-type'] ?? '').toLowerCase();
   if (
     !type.startsWith('application/octet-stream') ||
-    classifyOrigin(req, ctx?.allowOrigins ?? []) === 'denied'
+    !permitted ||
+    (deviceTransfer && ctx?.cloud)
   ) {
-    return refuse(
-      req,
-      res,
-      403,
-      'forbidden',
-      'archives are sent from the app only'
-    );
+    return [403, 'forbidden', 'archives are sent from the app only'];
   }
-  const query = new URL(req.url, 'http://local').searchParams;
-  const source = query.get('source') ?? '';
-  if (!Object.hasOwn(autoImportRecipes, source)) {
-    return refuse(
-      req,
-      res,
-      400,
-      'bad-source',
-      `no archive import for "${source}"`
-    );
+  if (!deviceTransfer && !Object.hasOwn(autoImportRecipes, source)) {
+    return [400, 'bad-source', `no archive import for "${source}"`];
   }
   if (!ctx?.storeDir) {
-    return refuse(
-      req,
-      res,
-      501,
-      'no-store',
-      'archive uploads need a store folder'
-    );
+    return [501, 'no-store', 'archive uploads need a store folder'];
   }
+  return null;
+};
+
+const receiveUpload = async (store, req, res, ctx, source, query) => {
   const size = Number(req.headers['content-length']);
   const name = uploadName(query.get('name'));
   const invalidSize = uploadSizeError(source, name, size);
@@ -237,4 +248,31 @@ export const handleArchiveUpload = async (store, req, res, p, ctx) => {
       size,
     }
   );
+};
+
+/** Negotiate or receive an archive in the account's data store. */
+export const handleArchiveUpload = async (store, req, res, p, ctx) => {
+  if (p !== ARCHIVE_UPLOAD_ROUTE) {
+    return false;
+  }
+  const query = new URL(req.url, 'http://local').searchParams;
+  const source = query.get('source') ?? '';
+  const deviceTransfer = source === DEVICE_TRANSFER_SOURCE;
+  const permitted = classifyOrigin(req, ctx?.allowOrigins ?? []) !== 'denied';
+  if (
+    req.method === 'GET' &&
+    deviceTransfer &&
+    permitted &&
+    !ctx?.cloud &&
+    ctx?.storeDir
+  ) {
+    return reply(res, 200, { deviceTransfer: 1 });
+  }
+  if (req.method !== 'POST') {
+    return false;
+  }
+  const invalid = checkUpload(req, ctx, { deviceTransfer, permitted, source });
+  return invalid
+    ? refuse(req, res, ...invalid)
+    : receiveUpload(store, req, res, ctx, source, query);
 };

@@ -350,3 +350,62 @@ controls. [Telegram Web A message menu](https://github.com/Ajaxy/telegram-tt/blo
 This workflow covers user-selected archived attachments in browser storage.
 Full placement and automatic transfer of caches and downloads to a physical
 iPhone remain open under R-AA21.
+
+### Restore copies to a data server
+
+In **Settings → Files on this device**, select saved files and choose
+**Copy to server**. The confirmation shows the exact connected server address
+and selected file count. Closing it retains the selection. The progress can
+be canceled and a completed request reports how many files are available at
+the destination. An interrupted request whose outcome is unknown can be
+retried. Confirmed restores retain the original local copies.
+
+The action is available on data servers that advertise attachment restore for
+the app's primary workspace. The browser checks the chosen origin again
+before it sends any bytes and refuses redirects. Files are limited to 16 MiB
+each and up to 25 files and 64 MiB per transfer. The server verifies each
+SHA-256 digest and writes to its existing content-addressed media store.
+It reuses valid bytes already present and keeps independently verified files
+when another entry fails. The operation copies attachment bytes for use by
+existing message records.
+
+A portable `.ms-attachment` or `.ms-attachments` file can also be restored
+directly into the selected store:
+
+```sh
+meta-sovereign restore --device-attachments --file=selected.ms-attachments --store=./workspace
+```
+
+The CLI reports saved and rejected entries and exits nonzero when an entry
+fails. Clients can discover capability and upload the same raw transfer at
+`/api/archive/upload?source=device-attachments`. The receipt follows the
+negotiated text or binary Lino format.
+
+The previous app fails when the regression looks for **Copy to server**.
+The updated fixture removes the original server file, confirms HTTP 404,
+cancels once with zero uploads, then confirms one upload. It obtains the
+original bytes from the server and checks that Settings can still download
+the device copy. The workflow passes in Chromium and Ubuntu 26.04 WebKit.
+Twenty-two Node and thirteen Deno checks cover file copying, normal archive
+uploads, both Lino encodings, partial receipts, retry, and origin changes.
+A separate Playwright Chromium run confirms a 390-pixel viewport, the
+selection after Escape, the one submitted restore and the retained download.
+Its provider-free fixture shows six Telegram API 404s and a CSS deprecation
+warning, with zero page exceptions or external requests.
+[Archived regression and browser logs](data/archive-server-restore.tar.gz).
+
+| Before                                                                                                                | After                                                                                                                   |
+| --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| ![Saved file selected in the previous Settings library](../../screenshots/issue-56-archive-server-restore/before.png) | ![The selected file can be copied to the connected server](../../screenshots/issue-56-archive-server-restore/after.png) |
+
+![Phone confirmation names the exact server address and selected file count](../../screenshots/issue-56-archive-server-restore/confirm.png)
+
+![Phone Settings reports the restored server file and keeps the local download](../../screenshots/issue-56-archive-server-restore/receipt.png)
+
+The Settings library keeps explicit file actions like Telegram's message
+menu and uses the application's shared confirmation layout, following T3
+Code's conventional title and action placement. [Telegram Web A message menu](https://github.com/Ajaxy/telegram-tt/blob/6002824b6532f3d913997ce496d9ab5f9b86bc22/src/components/middle/message/MessageContextMenu.tsx#L593-L599) ·
+[T3 Code dialog](https://github.com/pingdotgg/t3code/blob/08a463e29976617134de01e9341f898bc881d0eb/apps/web/src/components/ui/dialog.tsx#L135-L177).
+
+Automatic cache movement, full-store placement and the physical iPhone
+round trip remain open under R-AA21.

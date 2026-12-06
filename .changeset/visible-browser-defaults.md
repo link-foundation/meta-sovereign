@@ -8,6 +8,9 @@ Home and End. The selected tab is the only stop in each tab strip (issue #56).
 Replicate records from the CLI over certificate-verified WSS with
 `sync-connect --url=wss://hostname/ws` (issue #56, R-AA20).
 
+Copy selected saved attachments to the confirmed data server from Settings,
+or restore a portable attachment transfer through the CLI (issue #56, R-AA21).
+
 Disconnect active server sync and signaling sockets when the workspace locks
 (issue #56, R-AA20).
 

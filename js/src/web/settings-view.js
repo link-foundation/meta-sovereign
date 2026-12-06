@@ -414,6 +414,6 @@ export const SettingsView = () => {
     el(ScaleSettings, { key: 'scale' }),
     el(ProxySettings, { key: 'proxy', api }),
     el(StorageSettings, { key: 'storage', api }),
-    el(ArchiveDeviceSettings, { key: 'archive-device' }),
+    el(ArchiveDeviceSettings, { key: 'archive-device', api }),
   ]);
 };

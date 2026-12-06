@@ -4338,6 +4338,9 @@ button.primary .recommended-tag {
   gap: 0.5rem;
   justify-content: flex-end;
 }
+.delete-dialog[data-dialog='copy-archive-to-server'] p {
+  overflow-wrap: anywhere;
+}
 .delete-dialog-btns button.danger {
   background: var(--danger-fill);
   color: #fff;

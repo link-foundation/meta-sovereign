@@ -547,6 +547,99 @@ const verifyOperatorDeviceSelection = async () => {
   );
 };
 
+const verifyArchiveServerRestore = async () => {
+  const file = 'cat.png';
+  const media = `/api/media/facebook/${pngHash}.png`;
+  const stored = join(dir, media.slice('/api/'.length));
+  const original = await readFile(stored);
+  await page
+    .getByRole('button', { name: `Keep on this device · ${file}` })
+    .click();
+  await page
+    .getByRole('button', { name: `Remove device copy · ${file}` })
+    .waitFor();
+  await page.goto(`${base}/#/settings`);
+  await page.locator('[data-action="device-files-open"]').click();
+  await resizeAndAssertViewportFits(page, { width: 390, height: 844 });
+  const library = page.locator('[data-archive-device-library]');
+  const selection = library.getByRole('checkbox', { name: `Select ${file}` });
+  const copy = library.getByRole('button', {
+    name: 'Copy to server',
+    exact: true,
+  });
+  await selection.check();
+  const screenshots = process.env.ARCHIVE_DEVICE_SERVER_RESTORE_SCREENSHOTS;
+  const screenshot = (target, phase) =>
+    screenshots &&
+    target.screenshot({
+      path: join(screenshots, `${phase}.png`),
+      animations: 'disabled',
+    });
+  if (process.env.ARCHIVE_DEVICE_SERVER_RESTORE_PARENT === '1') {
+    assert(
+      (await copy.count()) === 0,
+      'parent library cannot restore files onto a server'
+    );
+    await screenshot(library, 'before');
+    return;
+  }
+  await copy.waitFor({ timeout: 5000 });
+  await screenshot(library, 'after');
+  await rm(stored);
+  assert(
+    (await fetch(`${base}${media}`)).status === 404,
+    'fixture server lacks the file'
+  );
+
+  const target = '**/api/archive/upload?source=device-attachments';
+  let submissions = 0;
+  const count = (route) => {
+    if (route.request().method() === 'POST') {
+      submissions += 1;
+    }
+    return route.continue();
+  };
+  await page.route(target, count);
+  const dialog = page.getByRole('dialog', { name: 'Copy to server' });
+  try {
+    await copy.click();
+    await dialog
+      .getByText(`Copy 1 selected file to ${base}?`, { exact: false })
+      .waitFor();
+    await screenshot(page, 'confirm');
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'hidden' });
+    assert(
+      submissions === 0 && (await selection.isChecked()),
+      'cancel keeps the selection and sends no file'
+    );
+    await copy.click();
+    await dialog.getByRole('button', { name: 'Copy to server' }).click();
+    await library
+      .getByText('Available on the server: 1. Could not save: 0.')
+      .waitFor({ timeout: 5000 });
+    await screenshot(page, 'receipt');
+    assert(submissions === 1, 'one confirmed restore submission');
+    const response = await fetch(`${base}${media}`);
+    assert(
+      response.ok && original.equals(Buffer.from(await response.arrayBuffer())),
+      'server serves the exact restored file'
+    );
+    await library.getByRole('button', { name: `Download · ${file}` }).waitFor();
+  } finally {
+    await page.unroute(target, count);
+  }
+  await library
+    .getByRole('button', { name: `Remove device copy · ${file}` })
+    .click();
+  await page.locator('[data-action="remove-device-file-yes"]').click();
+  await library.getByText('No saved files on this page.').waitFor();
+  await page.goto(`${base}/#chat=facebook%3Athread1`);
+  console.log(
+    '[archive-device-copy] confirmed exact server placement and retained local copy'
+  );
+};
+
 await finish(async () => {
   if (process.env.ARCHIVE_DEVICE_COPY_DEBUG === '1') {
     await page.addInitScript(() => {
@@ -618,6 +711,10 @@ await finish(async () => {
     'one picture'
   );
 
+  if (process.env.ARCHIVE_DEVICE_SERVER_RESTORE_ONLY === '1') {
+    await verifyArchiveServerRestore();
+    return;
+  }
   if (process.env.ARCHIVE_DEVICE_COPY_ONLY !== '1') {
     await verifySelectedDeviceCopies();
     if (process.env.ARCHIVE_DEVICE_SELECTION_PARENT !== '1') {
@@ -627,6 +724,7 @@ await finish(async () => {
     if (process.env.ARCHIVE_DEVICE_SELECTION_ONLY === '1') {
       return;
     }
+    await verifyArchiveServerRestore();
     await page.setViewportSize({ width: 1280, height: 900 });
   }
   await verifyDeviceCopy(image);

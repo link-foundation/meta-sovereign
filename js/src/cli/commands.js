@@ -220,7 +220,36 @@ const passcodeCmd = async (args, log) => {
   return 0;
 };
 
+const restoreDeviceCopies = async (args, log) => {
+  if (typeof args.file !== 'string' || args.replace || args.passphrase) {
+    log(
+      'usage: meta-sovereign restore --device-attachments --file=<path> --store=<dir>'
+    );
+    return 1;
+  }
+  const { restoreDeviceTransfer } =
+    await import('../sources/archive/restore-device-transfer.js');
+  try {
+    const restored = await restoreDeviceTransfer(
+      args.file,
+      path.join(args.store ?? defaultStoreDir(), 'media')
+    );
+    log(JSON.stringify(restored));
+    return restored.failed.length ? 1 : 0;
+  } catch (error) {
+    const reason = {
+      ENOENT: 'missing file',
+      transfer: 'invalid transfer',
+    }[error?.code];
+    log(`Could not restore the device transfer (${reason ?? 'read failed'}).`);
+    return 1;
+  }
+};
+
 const restoreCmd = async (args, log) => {
+  if ([true, 'true'].includes(args['device-attachments'])) {
+    return restoreDeviceCopies(args, log);
+  }
   if (args.replace) {
     // Swap the whole log in one step; the store must not be in use (R-Z16).
     const n = await restoreBackupToDir(

@@ -4,8 +4,16 @@ const dictionaries = {
     'deviceFiles.selectPage': 'Select this page',
     'deviceFiles.clearSelection': 'Clear selection',
     'deviceFiles.exportSelected': 'Export selected files',
+    'deviceFiles.copyToServer': 'Copy to server',
+    'deviceFiles.confirmServerCopy':
+      'Copy {count, plural, one {# selected file} other {# selected files}} to {destination}? This device keeps its copies.',
+    'deviceFiles.copyingToServer': 'Copying files to the server…',
+    'deviceFiles.serverCopyResult':
+      'Available on the server: {saved}. Could not save: {failed}.',
+    'deviceFiles.serverCopyUnknown':
+      'Could not confirm the server copies. You can try again.',
     'deviceFiles.bundleSize':
-      'The selection exceeds 64 MB. Select fewer files per export.',
+      'The selection exceeds 64 MB. Select fewer files at a time.',
     'deviceFiles.title': 'Files on this device',
     'deviceFiles.manage': 'Manage saved files',
     'deviceFiles.hint': 'Open or remove copies you kept from imported chats.',
@@ -31,6 +39,14 @@ const dictionaries = {
     'deviceFiles.selectPage': 'इस पेज की फ़ाइलें चुनें',
     'deviceFiles.clearSelection': 'चयन हटाएँ',
     'deviceFiles.exportSelected': 'चुनी गई फ़ाइलें एक्सपोर्ट करें',
+    'deviceFiles.copyToServer': 'सर्वर पर कॉपी करें',
+    'deviceFiles.confirmServerCopy':
+      '{count, plural, one {चुनी हुई # फ़ाइल} other {चुनी हुई # फ़ाइलें}} {destination} पर कॉपी करें? इस डिवाइस पर कॉपियाँ बनी रहेंगी।',
+    'deviceFiles.copyingToServer': 'फ़ाइलें सर्वर पर कॉपी हो रही हैं…',
+    'deviceFiles.serverCopyResult':
+      'सर्वर पर उपलब्ध: {saved}। सेव नहीं हो सकीं: {failed}।',
+    'deviceFiles.serverCopyUnknown':
+      'सर्वर की कॉपियों की पुष्टि नहीं हो सकी। आप फिर कोशिश कर सकते हैं।',
     'deviceFiles.bundleSize':
       'चुनी गई फ़ाइलें 64 MB से ज़्यादा हैं। एक बार में कम फ़ाइलें चुनें।',
     'deviceFiles.title': 'इस डिवाइस पर फ़ाइलें',
@@ -58,8 +74,16 @@ const dictionaries = {
     'deviceFiles.selectPage': 'Выбрать файлы на странице',
     'deviceFiles.clearSelection': 'Снять выделение',
     'deviceFiles.exportSelected': 'Экспортировать выбранные файлы',
+    'deviceFiles.copyToServer': 'Копировать на сервер',
+    'deviceFiles.confirmServerCopy':
+      'Копировать выбранные файлы ({count}) на {destination}? Копии на этом устройстве сохранятся.',
+    'deviceFiles.copyingToServer': 'Копирование файлов на сервер…',
+    'deviceFiles.serverCopyResult':
+      'Доступно на сервере: {saved}. Не удалось сохранить: {failed}.',
+    'deviceFiles.serverCopyUnknown':
+      'Не удалось подтвердить копирование на сервер. Можно повторить попытку.',
     'deviceFiles.bundleSize':
-      'Выбранные файлы превышают 64 МБ. Выберите меньше файлов для экспорта.',
+      'Выбранные файлы превышают 64 МБ. Выберите меньше файлов за один раз.',
     'deviceFiles.title': 'Файлы на этом устройстве',
     'deviceFiles.manage': 'Управление сохранёнными файлами',
     'deviceFiles.hint':
@@ -87,7 +111,14 @@ const dictionaries = {
     'deviceFiles.selectPage': '选择本页文件',
     'deviceFiles.clearSelection': '清除选择',
     'deviceFiles.exportSelected': '导出所选文件',
-    'deviceFiles.bundleSize': '所选文件超过 64 MB，请减少单次导出的文件数量。',
+    'deviceFiles.copyToServer': '复制到服务器',
+    'deviceFiles.confirmServerCopy':
+      '将选中的 {count} 个文件复制到 {destination}？本设备会保留副本。',
+    'deviceFiles.copyingToServer': '正在将文件复制到服务器…',
+    'deviceFiles.serverCopyResult':
+      '服务器上可用：{saved} 个。未能保存：{failed} 个。',
+    'deviceFiles.serverCopyUnknown': '无法确认服务器上的副本。你可以重试。',
+    'deviceFiles.bundleSize': '所选文件超过 64 MB，请减少单次选择的文件数量。',
     'deviceFiles.title': '本设备上的文件',
     'deviceFiles.manage': '管理已保存的文件',
     'deviceFiles.hint': '打开或移除从导入聊天中保留的副本。',

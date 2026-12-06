@@ -19,6 +19,7 @@ import { LOCKED_EVENT } from './passcode.js';
 import { createRecoveringRequest } from './request-recovery.js';
 import { LINO_LINE, decodeWire } from '../transport/lino.js';
 import { isReadRequest } from './request-policy.js';
+import { createArchiveDeviceApi } from './archive-device-api.js';
 import { withCausalWrites } from '../storage/causal-writes.js';
 import { openCausalBrowserStore } from '../storage/open-browser-store.js';
 import {
@@ -969,6 +970,11 @@ const rawApi = {
       file,
       options
     )) ?? { error: 'server required for archive uploads' },
+  ...createArchiveDeviceApi({
+    ensure,
+    enabled: () => activeAccount() === 1 && !workspaceName(),
+    announceLocked,
+  }),
   whatsappArchive: async (name, data) =>
     (await serverPostReport('/api/whatsapp/archive', { name, data }).catch(
       (error) => ({ error: error.message })

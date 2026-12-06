@@ -2436,6 +2436,7 @@ Native profile persistence follow-up:
 - [x] Export and restore a selected attachment into a second offline app installation. [Transfer regression and screenshots](archive-device-copy.md#transfer-a-selected-attachment-to-another-installation)
 - [x] Restore several selected transfer files offline with a receipt for successful and rejected files. [Batch regression and screenshots](archive-device-copy.md#restore-several-transfer-files)
 - [x] Export selected attachments from one Settings page as a single file and restore them in a separate offline installation. [Export regression and screenshots](archive-device-copy.md#export-selected-files-in-one-transfer)
+- [x] Confirm a connected data server and recover exact selected attachment bytes there from Settings or a portable transfer through the CLI. [Restore regression and screenshots](archive-device-copy.md#restore-copies-to-a-data-server)
 - [x] Route native attachment downloads and both export types through the system document picker. [Bridge regression and screenshots](archive-device-copy.md#save-an-exported-attachment-from-the-native-shell)
 - [x] Save through the real Android picker and read back the exact bytes on the hosted emulator. [Hosted log and screenshot](archive-device-copy.md#save-an-exported-attachment-from-the-native-shell)
 - [x] Save through the real iOS picker and read back the exact bytes on the hosted simulator. [Hosted log and picker comparison](archive-device-copy.md#distinguish-saving-from-reopening-on-ios)

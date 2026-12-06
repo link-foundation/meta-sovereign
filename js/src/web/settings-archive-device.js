@@ -4,6 +4,7 @@ import { debugBrowser } from './client-log.js';
 import { downloadDeviceFile } from './device-file-download.js';
 import { useT } from './i18n.js';
 import { ConfirmDialog } from './settings-confirm.js';
+import { useRestoreArchiveToServer } from './settings-archive-restore.js';
 import { bytesText } from './settings-storage.js';
 
 const el = React.createElement;
@@ -286,6 +287,7 @@ const DeviceFileSelection = ({
   onNext,
   onPrevious,
   exportFiles,
+  restoreFiles,
   downloadFile,
   onRemove,
 }) => {
@@ -337,6 +339,18 @@ const DeviceFileSelection = ({
             },
             t('deviceFiles.exportSelected')
           ),
+          restoreFiles
+            ? el(
+                'button',
+                {
+                  key: 'restore',
+                  type: 'button',
+                  disabled: pending || !chosen.length,
+                  onClick: () => restoreFiles(chosen),
+                },
+                t('deviceFiles.copyToServer')
+              )
+            : null,
         ])
       : null,
     files.length
@@ -368,14 +382,15 @@ const DeviceFileSelection = ({
   ]);
 };
 
-const Library = () => {
+const Library = ({ api }) => {
   const t = useT();
   const transferInput = useRef(null);
+  const server = useRestoreArchiveToServer(api);
   const {
     page,
     listFailed,
     failed,
-    pending,
+    pending: devicePending,
     asking,
     setAsking,
     receipt,
@@ -388,6 +403,7 @@ const Library = () => {
     onNext,
     removeFile,
   } = useLibrary();
+  const pending = devicePending || server.pending;
   return el(
     'div',
     { className: 'storage-panel', 'data-archive-device-library': '' },
@@ -413,6 +429,8 @@ const Library = () => {
         t('deviceFiles.import')
       ),
       receipt ? el(TransferReceipt, { key: 'receipt', receipt }) : null,
+      server.status,
+      server.dialog,
       listFailed
         ? el('div', { key: 'retry' }, [
             el(
@@ -446,6 +464,7 @@ const Library = () => {
         onNext,
         onPrevious,
         exportFiles,
+        restoreFiles: server.canRestore ? server.select : null,
         downloadFile,
         onRemove: setAsking,
       }),
@@ -479,7 +498,7 @@ const Library = () => {
   );
 };
 
-export const ArchiveDeviceSettings = () => {
+export const ArchiveDeviceSettings = ({ api }) => {
   const t = useT();
   const [open, setOpen] = useState(false);
   if (!deviceCopy) {
@@ -508,7 +527,7 @@ export const ArchiveDeviceSettings = () => {
         },
         t('deviceFiles.manage')
       ),
-      open ? el(Library, { key: 'library' }) : null,
+      open ? el(Library, { key: 'library', api }) : null,
     ]
   );
 };

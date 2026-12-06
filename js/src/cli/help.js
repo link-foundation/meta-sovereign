@@ -304,6 +304,7 @@ Commands:
   backup        --store=<dir> --archive=<dir> [--keep=<n>] [--formats=text,binary] [--passphrase=<pp>]
   backup-config [--store=<dir>] [--interval-hours=<h>] [--keep=<n>] [--formats=text,binary|none]
   restore       --file=<path> --store=<dir> [--replace] [--passphrase=<pp>]
+  restore       --device-attachments --file=<transfer> --store=<dir>
   passcode      --clear [--store=<dir>]   (remove a forgotten local passcode)
   runner        status|start local|start server|stop local|stop server [--profile=<runner.lino> | --url=<server-origin>]
                 direct local overrides: [--session=<name>] [--local-port=<n>] [--server-host=<ssh-host>] [--local-<field>=<value>] [--server-<field>=<value>] (see docs/DESKTOP-RUNNER.md)
