@@ -22,6 +22,12 @@ workflow toolchain now uses Bun 1.4.5, Rust 1.100.1, Swift 6.4.3,
 cargo-audit 0.23.0 and zizmor 1.33.1. The workspace still supports the
 declared minimum Rust version.
 
+A December 6 audit checked the 21 pinned GitHub Actions against their upstream
+release or commit references. Both cargo-audit jobs now use the verified commit
+for install-action 2.90.16. CodeQL remains pinned to action 4.39.5, the latest
+action tag in the repository that also publishes separate bundle releases.
+[install-action release](https://github.com/taiki-e/install-action/releases/tag/v2.90.16) · [CodeQL action release](https://github.com/github/codeql-action/releases/tag/v4.39.5)
+
 ## Rust Links Notation refresh
 
 The native Rust server now uses Links Notation 0.32.0, matching the
