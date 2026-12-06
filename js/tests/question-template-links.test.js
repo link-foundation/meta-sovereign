@@ -13,6 +13,7 @@ import {
   templateMeetingExample,
   templateBoundaryExample,
   templateContactExample,
+  templatePhoneExample,
   templatePrefixExample,
   templateRequestExample,
   templateSmsExample,
@@ -161,6 +162,38 @@ test('a saved wildcard cannot absorb a text-message or calling destination', () 
   }
 });
 
+test('a saved wildcard cannot absorb a visible international phone number', () => {
+  const { pattern, target } = templatePhoneExample;
+  for (const number of [
+    target,
+    '+12025550100',
+    '+1.202.555.0100',
+    '+1\u00a0202\u202f555\u00a00100',
+  ]) {
+    const observed = `Can we use ${number} to submit?`;
+    assert.deepEqual(textReviewTargets(observed), [number]);
+    assert.equal(matchQuestion(pattern, observed), null);
+    assert.equal(matchQuestion(observed, observed), 'exact');
+    assert.equal(noticeHasLink({ body: observed }), true);
+    assert.equal(linkOf(observed), null);
+  }
+  assert.equal(matchQuestion('Use +12025550100?', 'Use 12025550100?'), null);
+  assert.deepEqual(
+    textReviewTargets('Hours +10–20, tag C++17, budget +1 500 000'),
+    []
+  );
+  assert.deepEqual(
+    textReviewTargets('Tag item+12025550100 or +1234567890123456'),
+    []
+  );
+  assert.deepEqual(
+    textReviewTargets(
+      'Use tel:+12025550100 or https://example.test/+12025550100'
+    ),
+    ['tel:+12025550100', 'https://example.test/+12025550100']
+  );
+});
+
 test('exact answers retain action parameters and explicit web schemes', () => {
   for (const [saved, observed] of [
     ['sms:+1-202-555-0100?body=Confirm', 'sms:+1-202-555-0100?body=confirm'],
@@ -218,6 +251,7 @@ for (const [sample, expectedDrafts, name] of [
     (sample) => [sample, 1, `a new ${sample.id} requires review`]
   ),
   [templateSmsExample, 1, 'a new text-message destination requires review'],
+  [templatePhoneExample, 1, 'a new visible phone number requires review'],
   [
     templateContactExample,
     1,

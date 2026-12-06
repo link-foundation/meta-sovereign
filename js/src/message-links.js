@@ -12,6 +12,9 @@ const MAILBOX_START =
   /(?<![\p{L}\p{M}\p{N}_@.+%/!-])[\p{L}\p{M}\p{N}._%+!-]{1,64}@/u;
 const REVIEW_ACTION = /(?:sms|smsto|mms|mmsto|sip|sips|https?|ftp):[^\s<>"']+/u;
 const REVIEW_SUFFIX = /(?::\d{1,5})?(?:[/?#][^\s<>"']*)?/u;
+// A displayed international number has an explicit plus and may group digits.
+const REVIEW_PHONE =
+  /(?<![\p{L}\p{M}\p{N}_@./:+-])\+[1-9](?:[ ().\u00a0\u202f-]{0,2}\d){7,14}(?![\p{L}\p{M}\p{N}_]|[ ().\u00a0\u202f-]{0,2}\d)/u;
 const relativeAddress = `(?:${BRACKETED_ADDRESS.source}|${DOTTED_ADDRESS.source})${ADDRESS_END.source}`;
 const bareIPv4 = `(?:${IPV4_OCTET.source}\\.){3}${IPV4_OCTET.source}`;
 const REVIEW_LINK = new RegExp(
@@ -21,6 +24,7 @@ const REVIEW_LINK = new RegExp(
     `${REVIEW_START.source}${REVIEW_ACTION.source}`,
     LINK.source,
     `${REVIEW_START.source}(?:${BRACKETED_ADDRESS.source}|${bareIPv4})${ADDRESS_END.source}${REVIEW_SUFFIX.source}`,
+    REVIEW_PHONE.source,
   ].join('|'),
   'giu'
 );

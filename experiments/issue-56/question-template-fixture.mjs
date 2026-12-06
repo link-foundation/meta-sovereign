@@ -29,6 +29,15 @@ export const templateSmsExample = {
   answer: 'Yes, that works.',
 };
 
+export const templatePhoneExample = {
+  id: 'plain-phone-destination',
+  target: '+1 (202) 555-0100',
+  reviewMatch: 'unanswered',
+  pattern: 'Can we use … to submit?',
+  question: 'Can we use +1 (202) 555-0100 to submit?',
+  answer: 'Yes, that works.',
+};
+
 export const templateAddressExamples = [
   ['ipv4-destination', '192.0.2.1:8080', 'approximate'],
   ['ipv6-destination', '[2001:db8::1]', 'unanswered'],

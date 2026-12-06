@@ -2,6 +2,17 @@
 
 See the [work plan](PLAN.md) for the full issue checklist.
 
+### Review phone destinations in saved question patterns (QA04)
+
+- [x] Reproduce an approved wildcard match after adding a plain international
+      phone number. Preserve the visible destination in the shared review
+      scanner and require fresh review across six provider plans.
+- [x] Exercise Browser Chat review before and after the change. Verify an
+      empty answer and disabled Send with zero provider clicks and sends.
+      [Reproduction and screenshots](question-template-contact.md#review-a-phone-number-written-as-ordinary-text)
+- [ ] Verify on the exact hosted revision and complete authenticated provider
+      acceptance and the remaining QA04 cases.
+
 ### December 6 shared UI and Linux iteration checks
 
 - [x] Reuse Link Foundation UI 0.7.0 for keyboard navigation in Connections

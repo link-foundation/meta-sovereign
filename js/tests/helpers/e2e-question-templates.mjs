@@ -14,6 +14,7 @@ import {
   templateBoundaryExample,
   templateContactExample,
   templateLinkExample,
+  templatePhoneExample,
   templatePrefixExample,
   templateRequestExample,
   templateSmsExample,
@@ -177,6 +178,7 @@ const verifyTemplateGuard = async (
             'boundary',
             'ipv6',
             'meeting',
+            'phone',
             'prefix',
           ].includes(kind)
         ) {
@@ -216,6 +218,7 @@ const verifyTemplateGuard = async (
       ipv6: 'ipv6DestinationRequiresReview',
       link: 'newLinkRequiresReview',
       meeting: 'meetingRequiresReview',
+      phone: 'visiblePhoneRequiresReview',
       prefix: 'suffixRequestRequiresReview',
       request: 'newRequestRequiresReview',
       sms: 'smsDestinationRequiresReview',
@@ -244,6 +247,9 @@ export const verifyTemplateLinkGuards = (browser, options) =>
 
 export const verifyTemplateContactGuards = (browser, options) =>
   verifyTemplateGuard(browser, templateContactExample, 'contact', options);
+
+export const verifyTemplatePhoneGuards = (browser, options) =>
+  verifyTemplateGuard(browser, templatePhoneExample, 'phone', options);
 
 export const verifyTemplateRequestGuards = (browser, options) =>
   verifyTemplateGuard(browser, templateRequestExample, 'request', options);
