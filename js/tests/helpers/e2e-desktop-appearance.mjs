@@ -48,6 +48,13 @@ const themes = async (page, screenshots) => {
     'system-theme-russian',
     true
   );
+  const size = page.locator('[data-action=text-size]');
+  const reset = page.locator('[data-action=text-size-default]');
+  const normalSize = await size.inputValue();
+  await size.press('ArrowRight');
+  assert.equal(Number(await size.inputValue()), Number(normalSize) + 1);
+  await reset.click();
+  assert.equal(await size.inputValue(), normalSize);
 };
 
 /** Same shared shell as Electron, without an owner profile or provider account. */

@@ -80,10 +80,21 @@ export const verifyDesktopLanding = async (
     );
     await shot('after-desktop');
     await page.setViewportSize({ width: 390, height: 844 });
+    const fileInputs = page.locator('[aria-labelledby=verify] .inputs');
     for (const locale of ['ru', 'hi', 'zh', 'en']) {
       await page.locator('.locale select').selectOption(locale);
       assert.equal(await page.locator('html').getAttribute('lang'), locale);
       await assertViewportFits(page);
+      assert.equal(
+        await fileInputs.evaluate((group) => {
+          const right = group.getBoundingClientRect().right;
+          return [...group.querySelectorAll('input[type=file]')].every(
+            (input) => input.getBoundingClientRect().right <= right
+          );
+        }),
+        true,
+        `File inputs must stay within the verification panel in ${locale}`
+      );
       assert.equal(await windows.getAttribute('href'), null);
     }
     await shot('after-phone');

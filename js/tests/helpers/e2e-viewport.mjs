@@ -37,6 +37,10 @@ export const assertViewportFits = async (page) => {
                 {
                   tag: node.localName,
                   className: node.getAttribute('class'),
+                  action: node.getAttribute('data-action'),
+                  parentClass: node.parentElement?.getAttribute('class'),
+                  sectionClass:
+                    node.parentElement?.parentElement?.getAttribute('class'),
                   right: Math.round(right),
                   width: Math.round(width),
                 },

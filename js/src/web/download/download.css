@@ -270,6 +270,13 @@ dd {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.inputs input {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .result {

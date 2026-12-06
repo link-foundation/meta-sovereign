@@ -204,7 +204,13 @@ body {
     padding: 0 0.5rem 0 0.75rem;
     gap: 0.35rem;
   }
+  .topbar h1 {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .header-btn {
+    flex-shrink: 0;
     width: var(--control-h);
     padding: 0.25rem;
   }
@@ -10562,6 +10568,9 @@ span.bubble-effect {
   gap: 0.5rem;
   margin: 0.25rem 0;
 }
+.scale-settings .media-limit {
+  flex-wrap: wrap;
+}
 .ringtone-list {
   margin: 0.4rem 0;
   padding: 0;
@@ -11184,8 +11193,8 @@ span.bubble-effect {
   gap: 0.3rem;
 }
 .scale-settings input[type='range'] {
-  flex: 1;
-  min-width: 8rem;
+  flex: 1 1 8rem;
+  min-width: min(8rem, 100%);
 }
 
 /* Channel direct messages and suggested posts (R-Y191) */
