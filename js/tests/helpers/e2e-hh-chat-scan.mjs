@@ -217,12 +217,34 @@ const verifyInterruption = async (browser, outcomes) => {
       onMove: async (page) => {
         if (!moved) {
           moved = true;
-          await page.locator('#list').hover();
+          const list = page.locator('#list');
+          await list.evaluate((node) => {
+            node.addEventListener(
+              'wheel',
+              (event) => {
+                if (!event.isTrusted) {
+                  return;
+                }
+                // Keep the actual owner gesture while avoiding animated wheel
+                // offsets that can keep changing after the scan has stopped.
+                event.preventDefault();
+                const before = node.scrollTop;
+                node.scrollTop += event.deltaY;
+                if (node.scrollTop > before) {
+                  node.dataset.ownerWheelPosition = String(node.scrollTop);
+                }
+              },
+              { once: true, passive: false }
+            );
+          });
+          await list.hover();
           await page.mouse.wheel(0, 80);
-          await page.waitForTimeout(30);
-          ownerPosition = await page
-            .locator('#list')
-            .evaluate((node) => node.scrollTop);
+          const scrolled = page.locator('#list[data-owner-wheel-position]');
+          await scrolled.waitFor({ state: 'attached', timeout: 5000 });
+          ownerPosition = Number(
+            await scrolled.getAttribute('data-owner-wheel-position')
+          );
+          assert.notEqual(ownerPosition, 300);
         }
       },
     },
