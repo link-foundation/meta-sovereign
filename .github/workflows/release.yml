@@ -445,6 +445,7 @@ jobs:
         # remain isolated in fixture stores and never use personal accounts.
         env:
           CI_CRYPTO_DIAGNOSTICS: ${{ runner.os == 'Windows' && '1' || '0' }}
+          CI_DESKTOP_PACKAGING_DEBUG: ${{ runner.os == 'Windows' && '1' || '0' }}
           MS_LIFECYCLE_DEBUG: ${{ runner.os != 'Linux' && '1' || '0' }}
           RUST_BACKTRACE: '1'
           DENO_TEST_SHARD: ${{ matrix.shard || '1/1' }}

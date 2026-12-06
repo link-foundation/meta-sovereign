@@ -18,6 +18,15 @@ See the [work plan](PLAN.md) for the full issue checklist.
       Android emulator. A hosted `zizmor` scan flagged two template expansions
       after the desktop matrix moved to a job output. Both screenshot commands
       now pass the matrix label through the environment. [Audit job](https://github.com/link-foundation/meta-sovereign/actions/runs/47689041673/job/146207459530)
+- [x] Verify the full Deno partition contract against the matrix planner. The
+      hosted contract used the old static YAML shape and failed on its missing
+      `include` array. The assertion now checks every generated partition and
+      the Intel runner overrides. [Failing contract](https://github.com/link-foundation/meta-sovereign/actions/runs/47690164209/job/146211169797)
+- [ ] Diagnose the Windows Deno owner-attention timeout after the native matrix
+      resumes. Log lines 25183–25214 show the unchanged five-second deadline
+      expiring before any fixture phase was logged. Opt-in elapsed time traces
+      now cover staging, import, localization and cleanup, and the Windows Deno
+      workflow enables them. [Failed run](https://github.com/link-foundation/meta-sovereign/actions/runs/47618978433)
 
 ### December 6 hosted iOS document picker
 

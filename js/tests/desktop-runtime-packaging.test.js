@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { cp, mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
+import { performance } from 'node:perf_hooks';
 import { pathToFileURL } from 'node:url';
 import { validateDesktopRuntime } from '../scripts/validate-desktop-runtime.mjs';
 
@@ -10,6 +11,18 @@ test(
   'desktop owner attention loads and localizes outside a checkout without renderer dependencies',
   { timeout: 5000 },
   async () => {
+    const debug = process.env.CI_DESKTOP_PACKAGING_DEBUG === '1';
+    const start = performance.now();
+    const report = (stage) => {
+      if (debug) {
+        console.error(
+          '[desktop owner attention] %s after %dms',
+          stage,
+          Math.round(performance.now() - start)
+        );
+      }
+    };
+    report('creating fixture');
     const out = await mkdtemp(join(tmpdir(), 'desktop-attention-boundary-'));
     try {
       await writeFile(join(out, 'package.json'), '{"type":"module"}');
@@ -31,12 +44,15 @@ test(
       for (const path of files) {
         const destination = join(out, path);
         await mkdir(dirname(destination), { recursive: true });
+        report(`copying ${path}`);
         await cp(new URL(`../../${path}`, import.meta.url), destination, {
           recursive: true,
         });
       }
       const entry = pathToFileURL(join(out, files[0]));
+      report('importing staged module');
       const { DesktopOwnerAttention } = await import(entry.href);
+      report('localizing owner attention');
       const controller = new DesktopOwnerAttention({ owner: {} });
       controller.locale = 'ru';
       const labels = controller.labels({
@@ -47,7 +63,9 @@ test(
         assert.match(label, /\p{Script=Cyrillic}/u);
       }
     } finally {
+      report('removing fixture');
       await rm(out, { recursive: true, force: true });
+      report('fixture removed');
     }
   }
 );
