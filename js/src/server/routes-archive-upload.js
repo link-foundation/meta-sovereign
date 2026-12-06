@@ -7,6 +7,10 @@
  *     -> { ok, deviceTransfer: 1 } on data servers with a media store
  *   POST /api/archive/upload?source=device-attachments
  *     -> { ok, saved, failed: [{ part, code }] } for a bounded device transfer
+ *   GET /api/archive/upload?source=recovery-dump
+ *     -> { ok, recoveryRestore: 1 } for a local workspace
+ *   POST /api/archive/upload?source=recovery-dump
+ *     -> { ok, recoveryRestore: 1, restored, format } for a checked Lino dump
  *
  * The page's import box sends an export it was given (a Facebook, X,
  * LinkedIn or WhatsApp .zip, a Telegram result.json, ...) here. The bytes
@@ -34,6 +38,9 @@ import { classifyOrigin } from './cors.js';
 import { safeMessage } from './redact.js';
 import { enoughSpace } from '../storage/disk-space.js';
 import { ensurePrivateDir } from '../storage/durable.js';
+import { restoreBackup } from '../storage/backup.js';
+import { recoveryFormatOf } from '../storage/recovery-dump.js';
+import { RECOVERY_UPLOAD_SOURCE } from '../storage/recovery-formats.js';
 import { autoImportRecipes } from '../sources/auto-import/recipes.js';
 import { importDownloadedFile } from '../sources/auto-import/files.js';
 import { importWhatsAppPath } from '../sources/whatsapp-file.js';
@@ -52,6 +59,10 @@ export const ARCHIVE_UPLOAD_ROUTE = '/api/archive/upload';
 const UPLOADS = 'uploads';
 // A temp folder this old is a crashed upload's: no request lives that long.
 const STALE_MS = 6 * 60 * 60_000;
+const LOCAL_UPLOAD_CAPABILITIES = new Map([
+  [DEVICE_TRANSFER_SOURCE, 'deviceTransfer'],
+  [RECOVERY_UPLOAD_SOURCE, 'recoveryRestore'],
+]);
 /** How long a request may take to arrive (the server's `requestTimeout`). */
 export const UPLOAD_TIMEOUT_MS = 3 * 60 * 60_000;
 
@@ -141,6 +152,24 @@ const restoreUploaded = async (file, storeDir) => {
   }
 };
 
+const restoreRecovery = async (store, file) => {
+  try {
+    const format = await recoveryFormatOf(file);
+    if (format) {
+      const restored = await restoreBackup(store, file);
+      return [200, { recoveryRestore: 1, restored, format }];
+    }
+  } catch (error) {
+    if (isFatalWrite(error)) {
+      return [507, { code: 'store-write-failed', error: safeMessage(error) }];
+    }
+  }
+  return [
+    400,
+    { code: 'bad-recovery-dump', error: 'could not restore the recovery dump' },
+  ];
+};
+
 // The bytes to `file`, then the import: `[status, body]`.
 const importInto = async (req, ctx, file, { source, name, size }) => {
   try {
@@ -153,6 +182,9 @@ const importInto = async (req, ctx, file, { source, name, size }) => {
   }
   if (source === DEVICE_TRANSFER_SOURCE) {
     return restoreUploaded(file, ctx.storeDir);
+  }
+  if (source === RECOVERY_UPLOAD_SOURCE) {
+    return restoreRecovery(ctx.store, file);
   }
   try {
     const out = await importUploaded(ctx.store, {
@@ -203,16 +235,16 @@ const uploadSizeError = (source, name, size) => {
   return null;
 };
 
-const checkUpload = (req, ctx, { deviceTransfer, permitted, source }) => {
+const checkUpload = (req, ctx, { localCapability, permitted, source }) => {
   const type = String(req.headers['content-type'] ?? '').toLowerCase();
   if (
     !type.startsWith('application/octet-stream') ||
     !permitted ||
-    (deviceTransfer && ctx?.cloud)
+    (localCapability && ctx?.cloud)
   ) {
     return [403, 'forbidden', 'archives are sent from the app only'];
   }
-  if (!deviceTransfer && !Object.hasOwn(autoImportRecipes, source)) {
+  if (!localCapability && !Object.hasOwn(autoImportRecipes, source)) {
     return [400, 'bad-source', `no archive import for "${source}"`];
   }
   if (!ctx?.storeDir) {
@@ -223,7 +255,10 @@ const checkUpload = (req, ctx, { deviceTransfer, permitted, source }) => {
 
 const receiveUpload = async (store, req, res, ctx, source, query) => {
   const size = Number(req.headers['content-length']);
-  const name = uploadName(query.get('name'));
+  const name =
+    source === RECOVERY_UPLOAD_SOURCE
+      ? 'recovery'
+      : uploadName(query.get('name'));
   const invalidSize = uploadSizeError(source, name, size);
   if (invalidSize) {
     return refuse(req, res, ...invalidSize);
@@ -257,21 +292,21 @@ export const handleArchiveUpload = async (store, req, res, p, ctx) => {
   }
   const query = new URL(req.url, 'http://local').searchParams;
   const source = query.get('source') ?? '';
-  const deviceTransfer = source === DEVICE_TRANSFER_SOURCE;
+  const localCapability = LOCAL_UPLOAD_CAPABILITIES.get(source);
   const permitted = classifyOrigin(req, ctx?.allowOrigins ?? []) !== 'denied';
   if (
     req.method === 'GET' &&
-    deviceTransfer &&
+    localCapability &&
     permitted &&
     !ctx?.cloud &&
     ctx?.storeDir
   ) {
-    return reply(res, 200, { deviceTransfer: 1 });
+    return reply(res, 200, { [localCapability]: 1 });
   }
   if (req.method !== 'POST') {
     return false;
   }
-  const invalid = checkUpload(req, ctx, { deviceTransfer, permitted, source });
+  const invalid = checkUpload(req, ctx, { localCapability, permitted, source });
   return invalid
     ? refuse(req, res, ...invalid)
     : receiveUpload(store, req, res, ctx, source, query);

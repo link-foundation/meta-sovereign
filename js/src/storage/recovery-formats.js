@@ -1,5 +1,6 @@
 // Startup validates format names without loading archive streams or codecs.
 export const RECOVERY_FORMATS = Object.freeze(['text', 'binary']);
+export const RECOVERY_UPLOAD_SOURCE = 'recovery-dump';
 
 export const recoveryFormats = (value = RECOVERY_FORMATS) => {
   if (value === 'none') {

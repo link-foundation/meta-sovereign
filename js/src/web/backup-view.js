@@ -4,6 +4,7 @@ import { useT, useDates } from './i18n.js';
 import { useFeedbackRead } from './feedback-read.js';
 import { PageLoading } from './spinner.js';
 import { ConfirmDialog } from './settings-confirm.js';
+import { RestoreDeviceDump } from './backup-device-restore.js';
 import {
   downloadDeviceFile,
   MAX_DEVICE_FILE_BYTES,
@@ -203,13 +204,14 @@ const useRecoveryDownload = ({ api, t, setStatus, refresh, working }) => {
 export const BackupView = ({ api = defaultApi }) => {
   const t = useT();
   const { dateTime } = useDates();
-  const read = useFeedbackRead(
-    async () => ({
-      settings: await api.recoverySettings(),
-      files: await api.listBackups(),
-    }),
-    'backups'
-  );
+  const read = useFeedbackRead(async () => {
+    const [settings, files, destination] = await Promise.all([
+      api.recoverySettings(),
+      api.listBackups(),
+      api.recoveryRestoreDestination?.(),
+    ]);
+    return { settings, files, destination };
+  }, 'backups');
   const [passphrase, setPassphrase] = useState('');
   const [working, setWorking] = useState(false);
   const [status, setStatus] = useState('');
@@ -300,26 +302,36 @@ export const BackupView = ({ api = defaultApi }) => {
             ),
           ]),
           el('p', { key: 'raw', className: 'meta' }, t('backup.rawHint')),
-          el(
-            'p',
-            { key: 'status', role: 'status', 'data-backup-status': true },
-            status
-          ),
-          el(Files, {
-            key: 'files',
-            files: read.data.files,
-            busy,
-            restore: setRestore,
-            download: typeof api.recoveryFile === 'function' ? download : null,
-            t,
-            dateTime,
-          }),
         ])
       : el(
           'p',
           { key: 'unavailable', className: 'meta' },
           t('backup.unavailable')
         ),
+    el(RestoreDeviceDump, {
+      key: 'restore-device',
+      api,
+      origin: read.data.destination,
+      busy,
+      run,
+      t,
+    }),
+    el(
+      'p',
+      { key: 'status', role: 'status', 'data-backup-status': true },
+      status
+    ),
+    read.data.settings.available
+      ? el(Files, {
+          key: 'files',
+          files: read.data.files,
+          busy,
+          restore: setRestore,
+          download: typeof api.recoveryFile === 'function' ? download : null,
+          t,
+          dateTime,
+        })
+      : null,
     restore
       ? el(ConfirmDialog, {
           key: 'confirm',

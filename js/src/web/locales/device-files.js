@@ -1,5 +1,8 @@
 const dictionaries = {
   en: {
+    'backup.restoreDevice': 'Restore from device',
+    'backup.restoreDeviceAsk':
+      'Restore “{file}” on {destination}? Matching records there will be overwritten.',
     'backup.download': 'Download',
     'backup.download.started': 'Recovery dump download started.',
     'backup.download.saved': 'Recovery dump saved to this device.',
@@ -42,6 +45,9 @@ const dictionaries = {
     'deviceFiles.next': 'More files',
   },
   hi: {
+    'backup.restoreDevice': 'डिवाइस से रीस्टोर करें',
+    'backup.restoreDeviceAsk':
+      '“{file}” को {destination} पर रीस्टोर करें? वहाँ मेल खाने वाले रिकॉर्ड बदल दिए जाएँगे।',
     'backup.download': 'डाउनलोड करें',
     'backup.download.started': 'पुनर्प्राप्ति डंप का डाउनलोड शुरू हुआ।',
     'backup.download.saved': 'पुनर्प्राप्ति डंप इस डिवाइस पर सहेजा गया।',
@@ -83,6 +89,9 @@ const dictionaries = {
     'deviceFiles.next': 'और फ़ाइलें',
   },
   ru: {
+    'backup.restoreDevice': 'Восстановить с устройства',
+    'backup.restoreDeviceAsk':
+      'Восстановить «{file}» на {destination}? Совпадающие записи будут перезаписаны.',
     'backup.download': 'Скачать',
     'backup.download.started': 'Скачивание копии для восстановления началось.',
     'backup.download.saved':
@@ -128,6 +137,9 @@ const dictionaries = {
     'deviceFiles.next': 'Следующие файлы',
   },
   zh: {
+    'backup.restoreDevice': '从设备恢复',
+    'backup.restoreDeviceAsk':
+      '要在 {destination} 上恢复“{file}”吗？服务器上匹配的记录将被覆盖。',
     'backup.download': '下载',
     'backup.download.started': '已开始下载恢复转储。',
     'backup.download.saved': '恢复转储已保存到此设备。',

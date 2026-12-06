@@ -72,7 +72,8 @@ export const en = {
   'backup.saved': 'Recovery settings saved.',
   'backup.created':
     'Backup verified; {count} independent recovery dumps verified.',
-  'backup.restored': 'Restored {count} records.',
+  'backup.restored':
+    'Restored {count, plural, one {# record} other {# records}}.',
   'backup.working': 'Working…',
   'backup.failed':
     'The operation could not be confirmed. Check the file list before retrying.',

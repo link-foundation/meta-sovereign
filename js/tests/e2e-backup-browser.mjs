@@ -6,9 +6,12 @@ import { createMemoryStore } from '../src/storage/universal.js';
 import { restoreBackup } from '../src/storage/backup.js';
 import { assert, fulfil, openChatApp } from './helpers/e2e-chat.mjs';
 import { resizeAndAssertViewportFits } from './helpers/e2e-viewport.mjs';
+import { verifyDeviceRestore } from './helpers/e2e-backup-upload.mjs';
 
 const evidence = process.env.BACKUP_DOWNLOAD_EVIDENCE;
 const parentBundle = process.env.BACKUP_DOWNLOAD_PARENT_BUNDLE;
+const uploadEvidence = process.env.BACKUP_UPLOAD_EVIDENCE;
+const uploadParent = process.env.BACKUP_UPLOAD_PARENT_BUNDLE;
 
 const store = createMemoryStore();
 const original = {
@@ -49,12 +52,14 @@ const verifyPortableDownloads = async () => {
       .count()) === 0,
     'the existing archive has no dump download action'
   );
+  const copies = new Map();
   for (const format of ['Text', 'Binary']) {
     const row = rows.filter({ hasText: `${format} Lino dump` });
     const button = row.getByRole('button', { name: 'Download', exact: true });
     const downloading = page.waitForEvent('download', { timeout: 10_000 });
     await button.click();
     const file = await downloading;
+    copies.set(format, file);
     assert(
       file.suggestedFilename() === (await row.getAttribute('data-backup-file')),
       'download preserves the recovery filename'
@@ -81,10 +86,15 @@ const verifyPortableDownloads = async () => {
       path: path.join(evidence, 'receipt.png'),
     });
   }
+  return copies;
+};
+
+const verifyMissingDump = async () => {
   await page.route('**/api/backups/file?*', (route) =>
     route.fulfill({ status: 404 })
   );
-  await rows
+  await page
+    .locator('[data-backup-file]')
     .filter({ hasText: 'Binary Lino dump' })
     .getByRole('button', { name: 'Download', exact: true })
     .click();
@@ -96,9 +106,12 @@ const verifyPortableDownloads = async () => {
 };
 
 await finish(async () => {
-  if (parentBundle) {
+  if (parentBundle || uploadParent) {
     await page.route(/\/app\.min\.js(?:\?|$)/, (route) =>
-      route.fulfill({ path: parentBundle, contentType: 'text/javascript' })
+      route.fulfill({
+        path: parentBundle || uploadParent,
+        contentType: 'text/javascript',
+      })
     );
   }
   await page.goto(`${base}/#backup`);
@@ -144,7 +157,19 @@ await finish(async () => {
     async () => (await page.locator('[data-backup-file]').count()) === 3,
     'archive and both dumps listed'
   );
-  await verifyPortableDownloads();
+  const copies = await verifyPortableDownloads();
+  await verifyDeviceRestore({
+    page,
+    base,
+    until,
+    status,
+    copies,
+    store,
+    original,
+    evidence: uploadEvidence,
+    parentBundle: uploadParent,
+  });
+  await verifyMissingDump();
   await store.put({ ...original, body: 'changed after backup' });
   const dump = page
     .locator('[data-backup-file]')

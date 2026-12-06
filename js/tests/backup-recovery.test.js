@@ -7,6 +7,7 @@ import { createMemoryStore } from '../src/storage/universal.js';
 import { startServer } from '../src/server/index.js';
 import {
   encodeWire,
+  LINO_BINARY,
   LINO_TEXT,
   readWireResponse,
 } from '../src/transport/lino.js';
@@ -22,6 +23,7 @@ import {
   scanRecoveryDump,
 } from '../src/storage/recovery-dump.js';
 import { encodeLine } from 'lino-objects-codec';
+import { createArchiveDeviceApi } from '../src/web/archive-device-api.js';
 import {
   parseLinoRecords,
   applyLinoRecords,
@@ -168,6 +170,143 @@ test(
     }
   }
 );
+
+test(
+  'restores a selected recovery dump only after complete verification',
+  { timeout: 15_000 },
+  async (t) => {
+    const made = await backup(t, { passphrase: 'fixture recovery passphrase' });
+    const storeDir = await directory(t);
+    const store = createMemoryStore();
+    const server = await startServer({
+      store,
+      storeDir,
+      port: 0,
+      tls: false,
+      enableSync: false,
+      enableHandlers: false,
+      telegramAccount: false,
+      automations: { scheduler: false },
+      backups: { intervalHours: 0 },
+      log: null,
+    });
+    const url = `http://127.0.0.1:${server.port}/api/archive/upload?source=recovery-dump`;
+    const upload = (accept, body, headers = {}) =>
+      fetch(url, {
+        method: 'POST',
+        headers: {
+          accept,
+          'content-type': 'application/octet-stream',
+          ...headers,
+        },
+        body,
+      });
+    try {
+      const unrelated = { id: 'note:other', text: 'keep this record' };
+      const changed = { id: 'note:1', text: 'current target value' };
+      await store.put(unrelated);
+      for (const [dump, accept] of made.recovery.map((file, index) => [
+        file,
+        [LINO_TEXT, LINO_BINARY][index],
+      ])) {
+        const capability = await fetch(url, { headers: { accept } });
+        assert.equal(capability.status, 200);
+        assert.deepEqual(await readWireResponse(capability), {
+          ok: true,
+          recoveryRestore: 1,
+        });
+        await store.put(changed);
+        const bytes = await fs.readFile(dump.file);
+        const corrupt = await upload(accept, bytes.subarray(0, -1));
+        assert.equal(corrupt.status, 400);
+        assert.equal(
+          (await readWireResponse(corrupt)).code,
+          'bad-recovery-dump'
+        );
+        assert.deepEqual(await store.get(changed.id), changed);
+        const restored = await upload(accept, bytes);
+        assert.equal(restored.status, 200);
+        assert.deepEqual(await readWireResponse(restored), {
+          ok: true,
+          recoveryRestore: 1,
+          format: dump.format,
+          restored: 1,
+        });
+        assert.equal((await store.get(changed.id)).text, 'before');
+        assert.deepEqual(await store.get(unrelated.id), unrelated);
+      }
+      const encrypted = await upload(LINO_TEXT, await fs.readFile(made.file));
+      assert.equal(encrypted.status, 400);
+      await encrypted.body?.cancel();
+      const otherOrigin = await upload(
+        LINO_TEXT,
+        await fs.readFile(made.recovery[0].file),
+        {
+          origin: 'https://other.invalid',
+        }
+      );
+      assert.equal(otherOrigin.status, 403);
+      await otherOrigin.body?.cancel();
+      assert.deepEqual(await fs.readdir(path.join(storeDir, 'uploads')), []);
+    } finally {
+      await server.close();
+    }
+  }
+);
+
+test('does not upload a recovery dump after the selected destination changes', async () => {
+  let origin = 'https://first.example.test';
+  let available = true;
+  const requests = [];
+  const api = createArchiveDeviceApi({
+    enabled: () => true,
+    announceLocked: (response) => response,
+    ensure: async () => ({
+      origin,
+      requests: {
+        request: async (url, init) => {
+          requests.push({ url, ...init });
+          return {
+            status: 200,
+            json: async () => ({
+              ok: true,
+              recoveryRestore: available ? 1 : 0,
+            }),
+          };
+        },
+      },
+    }),
+  });
+  const { signal } = new globalThis.AbortController();
+  const destination = await api.recoveryRestoreDestination(signal);
+  const bytes = new globalThis.Blob(['fixture']);
+  assert.equal(destination, origin);
+  origin = 'https://second.example.test';
+  assert.equal(
+    await api.restoreRecoveryUpload(bytes, destination, signal),
+    null
+  );
+  assert.equal(requests.length, 1);
+  origin = destination;
+  available = false;
+  assert.equal(
+    await api.restoreRecoveryUpload(bytes, destination, signal),
+    null
+  );
+  available = true;
+  await api.restoreRecoveryUpload(bytes, destination, signal);
+  assert.deepEqual(
+    requests.map(({ method }) => method ?? 'GET'),
+    ['GET', 'GET', 'GET', 'POST']
+  );
+  assert.ok(
+    requests.every(
+      ({ url, redirect }) =>
+        new URL(url).origin === destination && redirect === 'error'
+    )
+  );
+  assert.equal(requests.at(-1).body, bytes);
+});
 
 test(
   'one backup produces independently restorable text and binary recovery dumps',
