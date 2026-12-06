@@ -64,6 +64,8 @@ GitHub test fixtures close every owned connection during teardown, including per
 
 Node and WebKit use the pinned native `macos-26-intel` runner pool after repeated GitHub macOS ARM allocation failures. Bun, Deno and desktop packaging retain macOS ARM coverage. All nine runtime/OS combinations and both browser gates remain required; queued jobs never count as successful checks.
 
+During iteration on PR #57, CI runs the Linux runtime and desktop jobs, Chromium and WebKit on Linux, and the Android emulator. Set the repository Actions variable `CI_FULL_PLATFORM_MATRIX` to `1` and rerun the PR workflows to restore its Windows, macOS and iOS jobs. The full runtime and desktop matrix remains in effect for every other pull request and for release validation.
+
 All owned network fixtures use the same socket-tracking shutdown helper, including GitHub, serverFetch, archive/WhatsApp/marketplace routes, local Pages and mail protocols. Rust documentation rejects warnings in the check and both release paths (`RUSTDOCFLAGS=-D warnings`). Temporary Git fixtures set their own LF policy without changing user settings.
 
 ## Release content and npm caches

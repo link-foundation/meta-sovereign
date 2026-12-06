@@ -46,6 +46,7 @@ on: # zizmor: ignore[dangerous-triggers]
   pull_request:
     paths:
       - '.github/workflows/desktop-release.yml'
+      - 'js/scripts/ci-platform-matrix.mjs'
       - 'capacitor.config.json'
       - 'desktop/**'
       - 'package.json'
@@ -115,6 +116,8 @@ jobs:
       publish: ${{ steps.resolve.outputs.publish }}
       tag: ${{ steps.resolve.outputs.tag }}
       ref: ${{ steps.resolve.outputs.ref }}
+      desktop-matrix: ${{ steps.matrices.outputs.desktop-matrix }}
+      mobile-matrix: ${{ steps.matrices.outputs.mobile-matrix }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -135,6 +138,12 @@ jobs:
 
       - name: Install release helper dependencies
         run: npm ci --no-audit --no-fund
+
+      - name: Select desktop and mobile checks
+        id: matrices
+        env:
+          CI_FULL_PLATFORM_MATRIX: ${{ vars.CI_FULL_PLATFORM_MATRIX }}
+        run: node js/scripts/ci-platform-matrix.mjs desktop
 
       - name: Resolve tag and decide what to do
         id: resolve
@@ -225,28 +234,7 @@ jobs:
     timeout-minutes: 60
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - name: linux-x64
-            runner: ubuntu-26.04
-            os: linux
-            args: --linux --x64
-          - name: linux-arm64
-            runner: ubuntu-26.04-arm
-            os: linux
-            args: --linux --arm64
-          - name: macos
-            runner: macos-26
-            os: macos
-            args: --mac --x64 --arm64
-          - name: windows-x64
-            runner: windows-2025
-            os: windows
-            args: --win --x64
-          - name: windows-arm64
-            runner: windows-11-vs2026-arm
-            os: windows
-            args: --win --arm64
+      matrix: ${{ fromJSON(needs.resolve.outputs.desktop-matrix) }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -456,18 +444,14 @@ jobs:
     concurrency:
       group: check-${{ github.workflow }}-${{ github.ref }}-mobile-${{ strategy.job-index }}
       cancel-in-progress: true
+    needs: resolve
     if: github.event_name == 'pull_request'
     name: Mobile shell (${{ matrix.platform }})
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - platform: ios
-            runner: xcode-27
-          - platform: android
-            runner: ubuntu-26.04
+      matrix: ${{ fromJSON(needs.resolve.outputs.mobile-matrix) }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:

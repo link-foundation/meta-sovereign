@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import { parse } from 'yaml';
+import { checkMatrices } from '../scripts/ci-platform-matrix.mjs';
 
 for (const targetOS of ['macos-26', 'windows-2025']) {
   test(`${targetOS} Node shards retain every test and fail on a failing shard`, (t) => {
@@ -14,19 +15,13 @@ for (const targetOS of ['macos-26', 'windows-2025']) {
         'utf8'
       )
     ).jobs.test;
-    const shards = job.strategy.matrix.include.filter(
+    const shards = checkMatrices(false)['runtime-matrix'].include.filter(
       ({ os, runtime }) => os === targetOS && runtime === 'node'
     );
     const count = targetOS === 'macos-26' ? 8 : 3;
     assert.deepEqual(
       shards.map(({ shard }) => shard).sort(),
       Array.from({ length: count }, (_, index) => `${index + 1}/${count}`)
-    );
-    assert.ok(
-      job.strategy.matrix.exclude.some(
-        ({ os, runtime }) => os === targetOS && runtime === 'node'
-      ),
-      'append all shards without replacing properties on the original pair'
     );
     assert.equal(job.strategy['fail-fast'], false);
     assert.equal(job['timeout-minutes'], 10);

@@ -13,6 +13,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { parse } from 'yaml';
 import { partitionBrowserChecks } from '../scripts/browser-check-shards.mjs';
+import { checkMatrices } from '../scripts/ci-platform-matrix.mjs';
 
 const source = (file) =>
   readFileSync(new URL(`../scripts/${file}`, import.meta.url));
@@ -426,9 +427,10 @@ test('both mandatory browser engines run every check once with bounded shards an
       'utf8'
     )
   ).jobs['e2e-browser'];
-  assert.deepEqual(job.strategy.matrix.browser, ['chromium', 'webkit']);
-  const shards = job.strategy.matrix.shard;
-  assert.deepEqual(shards, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  const matrix = checkMatrices(false)['browser-matrix'].include;
+  const browsers = [...new Set(matrix.map(({ browser }) => browser))];
+  assert.deepEqual(browsers, ['chromium', 'webkit']);
+  const shards = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
   const shardLabel = `\${{ matrix.shard }}/${shards.length}`;
   assert.equal(job.strategy['fail-fast'], false);
   assert.equal(job['timeout-minutes'], 35);
@@ -443,11 +445,10 @@ test('both mandatory browser engines run every check once with bounded shards an
     source('run-browser-checks.mjs').toString(),
     /timeout: 180_000/u
   );
-  for (const browser of job.strategy.matrix.browser) {
-    assert.ok(
-      job.strategy.matrix.include.some(
-        (entry) => entry.browser === browser && entry.runner
-      )
+  for (const browser of browsers) {
+    assert.deepEqual(
+      matrix.filter((job) => job.browser === browser).map((job) => job.shard),
+      shards
     );
     const partitions = shards.map((index) =>
       partitionBrowserChecks(registry, `${index}/${shards.length}`)

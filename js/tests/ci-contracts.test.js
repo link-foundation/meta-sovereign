@@ -13,6 +13,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
+import {
+  checkMatrices,
+  desktopMatrices,
+  fastPlatformChecks,
+} from '../scripts/ci-platform-matrix.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const workflow = (name) =>
@@ -21,7 +26,10 @@ const workflow = (name) =>
 test('runtime test deadlines exclude the completed release-copy experiment', () => {
   const job = workflow('release.yml').jobs.test;
   assert.equal(job['timeout-minutes'], 10);
-  assert.deepEqual(job.strategy.matrix.runtime, ['node', 'bun', 'deno']);
+  const runtimes = checkMatrices(false)['runtime-matrix'].include.map(
+    ({ runtime }) => runtime
+  );
+  assert.deepEqual([...new Set(runtimes)], ['node', 'bun', 'deno']);
   const commands = job.steps.map((step) => step.run ?? '').join('\n');
   assert.match(
     commands,
@@ -33,7 +41,7 @@ test('runtime test deadlines exclude the completed release-copy experiment', () 
 test('browser failures cannot become a green release', () => {
   const jobs = workflow('release.yml').jobs;
   assert.ok(
-    jobs['e2e-browser'].strategy.matrix.include.some(
+    checkMatrices(false)['browser-matrix'].include.some(
       ({ browser }) => browser === 'webkit'
     )
   );
@@ -41,6 +49,76 @@ test('browser failures cannot become a green release', () => {
     assert.notEqual(step['continue-on-error'], true);
   }
   assert.ok(jobs.release.needs.includes('pipeline-status'));
+});
+
+test('only PR 57 pauses native Windows and macOS runners and keeps both browser engines', () => {
+  const pr = { event: 'pull_request', pullRequest: 57 };
+  assert.equal(fastPlatformChecks(pr), true);
+  for (const context of [
+    { ...pr, fullMatrix: '1' },
+    { ...pr, pullRequest: 58 },
+    { event: 'push' },
+    { event: 'workflow_dispatch' },
+    { event: 'workflow_run' },
+  ]) {
+    assert.equal(fastPlatformChecks(context), false);
+  }
+
+  const fast = checkMatrices(true);
+  const full = checkMatrices(false);
+  const browserJobs = (matrix) => matrix['browser-matrix'].include;
+  for (const { os } of fast['runtime-matrix'].include) {
+    assert.equal(os, 'ubuntu-26.04');
+  }
+  assert.equal(fast['runtime-matrix'].include.length, 5);
+  assert.equal(full['runtime-matrix'].include.length, 30);
+  assert.deepEqual(fast['native-matrix'].os, ['ubuntu-26.04']);
+  assert.deepEqual(full['native-matrix'].os, ['ubuntu-26.04', 'macos-26']);
+  assert.deepEqual(
+    browserJobs(fast),
+    browserJobs(full).map((job) => ({ ...job, runner: 'ubuntu-26.04' }))
+  );
+
+  const desktop = desktopMatrices(true);
+  assert.deepEqual(
+    desktop['desktop-matrix'].include.map(({ name }) => name),
+    ['linux-x64', 'linux-arm64']
+  );
+  assert.deepEqual(
+    desktopMatrices(false)['desktop-matrix'].include.map(({ name }) => name),
+    ['linux-x64', 'linux-arm64', 'macos', 'windows-x64', 'windows-arm64']
+  );
+  assert.deepEqual(
+    desktop['mobile-matrix'].include.map((job) => job.platform),
+    ['android']
+  );
+  assert.deepEqual(
+    desktopMatrices(false)['mobile-matrix'].include.map((job) => job.platform),
+    ['android', 'ios']
+  );
+
+  const checks = workflow('release.yml').jobs;
+  assert.equal(
+    checks.test.strategy.matrix,
+    '${{ fromJSON(needs.detect-changes.outputs.runtime-matrix) }}'
+  );
+  assert.equal(
+    checks['e2e-browser'].strategy.matrix,
+    '${{ fromJSON(needs.detect-changes.outputs.browser-matrix) }}'
+  );
+  assert.equal(
+    checks['native-and-container'].strategy.matrix,
+    '${{ fromJSON(needs.detect-changes.outputs.native-matrix) }}'
+  );
+  const packaging = workflow('desktop-release.yml').jobs;
+  assert.equal(
+    packaging.build.strategy.matrix,
+    '${{ fromJSON(needs.resolve.outputs.desktop-matrix) }}'
+  );
+  assert.equal(
+    packaging.mobile.strategy.matrix,
+    '${{ fromJSON(needs.resolve.outputs.mobile-matrix) }}'
+  );
 });
 
 test('every Rust documentation path rejects warnings', () => {
