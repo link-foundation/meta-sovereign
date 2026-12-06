@@ -25,6 +25,20 @@ const matchesOperations = (actual, expected) =>
   actual.length === expected.length &&
   expected.every((op, index) => op === actual[index]);
 
+const scanPaint = ({ fnArray, argsArray }) => {
+  if (matchesOperations(fnArray, SCAN_OPERATIONS)) {
+    return argsArray[3];
+  }
+  if (!matchesOperations(fnArray, MASKED_SCAN_OPERATIONS)) {
+    return null;
+  }
+  // PDF.js embeds the mask in the pixels and clears the canvas mask for the paint.
+  const [state] = argsArray[4];
+  return state.length === 1 && state[0][0] === 'SMask' && state[0][1] === false
+    ? argsArray[5]
+    : null;
+};
+
 const pngChunk = (name, data) => {
   const chunk = Buffer.alloc(data.length + 12);
   chunk.writeUInt32BE(data.length);
@@ -66,22 +80,23 @@ export const scannedPdfPreview = (images, { width, height }) => {
   header.writeUInt32BE(height, 4);
   header.set([8, 2], 8);
   const stride = 3 * width;
-  const rows = Buffer.alloc((stride + 1) * height);
+  const rowLength = stride + 1;
+  const rows = Buffer.alloc(rowLength * height, 255);
+  for (let row = 0; row < height; row++) {
+    rows[row * rowLength] = 0;
+  }
   let offset = 1;
-  for (const scan of images) {
-    const { image, rotation } = scan;
-    const rowLength = stride + 1;
-    for (let row = 0; row < scan.height; row++) {
-      const start = offset + row * rowLength;
-      rows.fill(255, start + 3 * scan.width, start + stride);
-    }
+  for (const { image, rotation, height: pageHeight, left, top } of images) {
+    const origin = offset + 3 * left + top * rowLength;
     if (rotation === 0) {
       for (let row = 0; row < image.height; row++) {
-        writeScanRow(rows, offset + row * rowLength, image, row);
+        writeScanRow(rows, origin + row * rowLength, image, row);
       }
     } else {
-      const lastColumn = 3 * (scan.width - 1);
-      const lastRow = rowLength * (scan.height - 1);
+      const upsideDown = rotation === 180;
+      const lastColumn = 3 * ((upsideDown ? image.width : image.height) - 1);
+      const lastRow =
+        rowLength * ((upsideDown ? image.height : image.width) - 1);
       // Map the image's top-left pixel and its two axes into the PDF display.
       const [start, across, down] = {
         90: [lastColumn, rowLength, -3],
@@ -91,7 +106,7 @@ export const scannedPdfPreview = (images, { width, height }) => {
       const pixels = Buffer.alloc(3 * image.width);
       for (let row = 0; row < image.height; row++) {
         writeScanRow(pixels, 0, image, row);
-        let target = offset + start + row * down;
+        let target = origin + start + row * down;
         for (let pixel = 0; pixel < pixels.length; pixel += 3) {
           rows[target] = pixels[pixel];
           rows[target + 1] = pixels[pixel + 1];
@@ -100,7 +115,7 @@ export const scannedPdfPreview = (images, { width, height }) => {
         }
       }
     }
-    offset += scan.height * rowLength;
+    offset += pageHeight * rowLength;
   }
   const compressed = deflateSync(rows, { level: 1 });
   if (compressed.length + PNG_OVERHEAD > MAX_SCAN_BYTES) {
@@ -138,7 +153,39 @@ const scanImage = (page, [id, width, height]) => {
   return stride && image.data?.length === stride * height ? image : null;
 };
 
-/** A complete preview is possible when a supported single image is the entire page. */
+const scanMargins = (view, matrix, image) => {
+  const [left, bottom, right, top] = view;
+  const [width, skewX, skewY, height, x, y] = matrix;
+  if (
+    matrix.length !== 6 ||
+    !matrix.every(Number.isFinite) ||
+    width <= 0 ||
+    height <= 0 ||
+    skewX !== 0 ||
+    skewY !== 0
+  ) {
+    return null;
+  }
+  const margins = [
+    x - left,
+    top - (y + height),
+    right - (x + width),
+    y - bottom,
+  ];
+  if (margins.every((value) => value === 0)) {
+    return margins;
+  }
+  if (width * image.height !== height * image.width) {
+    return null;
+  }
+  // Blanking only exact pixel margins preserves the captured scan without resampling.
+  const pixels = margins.map((points) => (points * image.width) / width);
+  return pixels.every((value) => Number.isSafeInteger(value) && value >= 0)
+    ? pixels
+    : null;
+};
+
+/** A complete preview contains the single supported image and any blank page margins. */
 export const readScannedPdfPage = async (doc, page) => {
   const rotation = page.rotate;
   if (
@@ -151,44 +198,38 @@ export const readScannedPdfPage = async (doc, page) => {
   ) {
     return null;
   }
-  const { fnArray, argsArray } = await page.getOperatorList({
+  const operations = await page.getOperatorList({
     annotationMode: AnnotationMode.DISABLE,
   });
-  const masked = matchesOperations(fnArray, MASKED_SCAN_OPERATIONS);
-  if (!masked && !matchesOperations(fnArray, SCAN_OPERATIONS)) {
-    return null;
-  }
-  if (masked) {
-    // PDF.js embeds the mask in the pixels and clears the canvas mask for the paint.
-    const [state] = argsArray[4];
-    if (
-      state.length !== 1 ||
-      state[0][0] !== 'SMask' ||
-      state[0][1] !== false
-    ) {
-      return null;
-    }
-  }
-  const paint = argsArray[masked ? 5 : 3];
-  const [left, bottom, right, top] = page.view;
-  const pageMatrix = [right - left, 0, 0, top - bottom, left, bottom];
-  if (
-    argsArray[1].length !== pageMatrix.length ||
-    !pageMatrix.every((value, index) => value === argsArray[1][index]) ||
-    argsArray[2].length !== 1 ||
-    argsArray[2][0] !== paint[0]
-  ) {
+  const paint = scanPaint(operations);
+  const [, transform, dependency] = operations.argsArray;
+  if (!paint || dependency.length !== 1 || dependency[0] !== paint[0]) {
     return null;
   }
   const image = scanImage(page, paint);
   if (!image) {
     return null;
   }
+  const margins = scanMargins(page.view, transform, image);
+  if (!margins) {
+    return null;
+  }
+  const [left, top, right, bottom] = margins;
+  const [displayLeft, displayTop] = {
+    0: [left, top],
+    90: [bottom, left],
+    180: [right, bottom],
+    270: [top, right],
+  }[rotation];
+  const width = left + image.width + right;
+  const height = top + image.height + bottom;
   const sideways = rotation === 90 || rotation === 270;
   return {
     image,
     rotation,
-    width: sideways ? image.height : image.width,
-    height: sideways ? image.width : image.height,
+    width: sideways ? height : width,
+    height: sideways ? width : height,
+    left: displayLeft,
+    top: displayTop,
   };
 };

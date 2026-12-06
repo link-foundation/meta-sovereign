@@ -74,6 +74,7 @@ See the [work plan](PLAN.md) for the full issue checklist.
 - [x] Carry each reviewed source through the private draft, the copy/employer checks, the model's instruction context and publication recovery. Show the captured documents in Forms and preserve the original single-source flow and previously saved drafts.
 - [x] Verify parent failures, selected and unselected destinations, deeper selections, changed links, cycle and bound handling, both transports, and the Forms review with before/after screenshots. [Results and screenshots](assignment-source.md#review-additional-instruction-links).
 - [x] Add an owner-reviewed transcription for an explicitly selected static PNG and bind it to the owned capture across Forms, CLI and both Lino encodings. Verify the parent refusal, changed-image refusal and private draft recovery. [Reproduction and screenshots](assignment-source.md#review-a-linked-image).
+- [x] Preserve blank margins on bounded scanned PDF pages. Verify the previous refusal, pixel placement for all four quarter-turns, clip and size refusals, and the phone-width review with the exact source in the private draft. [Reproduction and screenshots](assignment-source.md#review-a-pdf-scan-with-blank-page-margins).
 - [ ] Complete remaining image-only formats, transcription assistance, authenticated provider acceptance and native desktop notification verification for QA24.
 
 ### Review WhatsApp contact cards in pending turns (QA04)

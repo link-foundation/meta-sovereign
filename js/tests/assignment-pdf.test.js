@@ -643,6 +643,45 @@ const previewRows = ({ preview }) => {
   });
 };
 
+test('a PDF scan with blank margins keeps the complete page and rotation', async () => {
+  const photo = await readAssignmentPhotoFixture();
+  const capture = (bytes) => fixture(bytes).read(requested, { preview: true });
+  const original = previewRows(await capture(assignmentScanFixture(photo)));
+  const margins = { pageBox: [5, 10, 455, 205], imageOrigin: [14, 13] };
+  const orientations = [
+    [0, 450, 195, (x, y) => [9 + x, 2 + y]],
+    [90, 195, 450, (x, y) => [192 - y, 9 + x]],
+    [180, 450, 195, (x, y) => [440 - x, 192 - y]],
+    [270, 195, 450, (x, y) => [2 + y, 440 - x]],
+  ];
+  for (const [rotation, width, height, position] of orientations) {
+    const pdf = assignmentScanFixture(photo, { ...margins, rotation });
+    const source = await capture(pdf);
+    assert.equal(source.image.width, width);
+    assert.equal(source.image.height, height);
+    assert.equal(
+      source.image.pdfSha256,
+      createHash('sha256').update(pdf).digest('hex')
+    );
+    const stride = 3 * width + 1;
+    const expected = Buffer.alloc(stride * height, 255);
+    for (let offset = 0; offset < expected.length; offset += stride) {
+      expected[offset] = 0;
+    }
+    for (let y = 0; y < 190; y++) {
+      for (let x = 0; x < 420; x++) {
+        const start = y * (420 * 3 + 1) + 1 + x * 3;
+        const [column, row] = position(x, y);
+        expected.set(
+          original.subarray(start, start + 3),
+          row * stride + 1 + column * 3
+        );
+      }
+    }
+    assert.deepEqual(previewRows(source), expected);
+  }
+});
+
 test('a one-bit grayscale PDF scan preserves pixel order and row padding', async () => {
   const data = Buffer.alloc(53 * 190, 0xff);
   data[0] = 0x7f;
@@ -763,6 +802,12 @@ test('an incomplete PDF scan never falls back to a partial image preview', async
   for (const data of [
     assignmentScanFixture(photo, { drawing: '0 0 110 110 re f' }),
     assignmentScanFixture(photo, { width: 419 }),
+    assignmentScanFixture(photo, { imageOrigin: [-1, 0] }),
+    assignmentScanFixture(photo, {
+      imageOrigin: [0.5, 0],
+      pageBox: [0, 0, 421, 190],
+    }),
+    assignmentScanFixture(photo, { pageBox: [0, 0, 4097, 190] }),
     assignmentScanFixture(photo, { annotation: true }),
     assignmentScanPagesFixture([
       { jpeg: photo },

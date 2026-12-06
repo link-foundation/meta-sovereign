@@ -4,14 +4,15 @@ async (page) => {
   const form = fixture.searchParams.get('fixture');
   const source = new URL('/scan-source-redirect', form).href;
   const resolved = new URL('/scan-instructions.pdf', form).href;
-  const softMask = fixture.searchParams.has('soft-mask');
-  const rotated = fixture.searchParams.has('rotated-scan');
-  const scanKind = rotated
-    ? 'rotated-scan'
-    : softMask
-      ? 'soft-mask'
-      : 'monochrome';
-  const screenshots = `/tmp/gh-issue-solver-1796301623724/docs/screenshots/issue-56-assignment-${scanKind}`;
+  const [scanKind, dimensions] = [
+    ['scan-margins', '460x230'],
+    ['rotated-scan', '190x420'],
+    ['soft-mask', '420x190'],
+  ].find(([kind]) => fixture.searchParams.has(kind)) ?? [
+    'monochrome',
+    '420x190',
+  ];
+  const screenshots = `${fixture.searchParams.get('screenshots') ?? 'docs/screenshots'}/issue-56-assignment-${scanKind}`;
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript(() => {
     globalThis.localStorage.setItem('metaSovereignLocale', 'en');
@@ -67,7 +68,7 @@ async (page) => {
     result.draftHeld = await draft.isDisabled();
     if (
       !inspection.ok() ||
-      result.dimensions.join('x') !== (rotated ? '190x420' : '420x190') ||
+      result.dimensions.join('x') !== dimensions ||
       !result.draftHeld
     ) {
       throw new Error(JSON.stringify(result));

@@ -10,7 +10,7 @@ The vacancy field, CLI `--vacancy` and Lino `vacancyUrl` accept an HH URL or a n
 
 When Forms finds an instruction link in the task section, choose it from **Instruction links in the form** or enter a readable alternative in **Instruction document URL**. Drafting requires a source when the form contains a detected link. A separate owned browser reads visible HTML, plain text, literal Markdown (`text/markdown`) and PDF text after you request the draft. It can also read plain-text and Markdown attachments served as UTF-8. Review the resolved link and capture time beside the draft. The private saved draft retains the captured text and fingerprint for restore and publication. HTML capture excludes hidden text, editable answers and form values. Further links in the instructions stay unopened.
 
-PDF capture supports selectable text on every page, including PDF attachments, within 2 MiB, 20 pages and 30,000 characters. The review labels the source **PDF text used**. A scan consisting of one image that fills a single page also supports **Inspect instruction links** and manual transcription. The original PDF must fit within 2 MiB, the scan within one million pixels, and its preview within 512 KiB. For other image-only PDFs, embedded documents, blocked or oversized sources, supply a readable text version.
+PDF capture supports selectable text on every page, including PDF attachments, within 2 MiB, 20 pages and 30,000 characters. The review labels the source **PDF text used**. Choose **Inspect instruction links** to review and transcribe a scan with one image per scanned page, including supported blank margins. The original PDF must fit within 2 MiB, the combined scan layout within one million pixels, and its preview within 512 KiB. For other image-only PDFs, embedded documents, blocked or oversized sources, supply a readable text version.
 
 For a linked static PNG, JPEG, WebP or GIF, choose **Inspect instruction links** and transcribe the captured preview before drafting. This also works for an image you select from another instruction document. Review the resolved link beside the draft. The private draft keeps your text and the hash of the image. If the image or its final URL changes, inspect it again before reusing the text. Images must fit within 512 KiB, 4,096 pixels on either side and eight million pixels total.
 
@@ -46,8 +46,10 @@ For a linked PNG, JPEG, WebP, still GIF, supported PDF scan or supported Word pi
 `test-assignment --inspect-source=<instruction-url>` first. The inspection returns private JSON with the
 captured preview as base64 in `documents[].preview` and the matching `evidence.requestedUrl` and
 `evidence.fingerprint`. PDF and Word receipts bind the original document and the image preview.
-A PDF scan can contain multiple pages. Each page must be a complete, unrotated
-RGB or one-bit grayscale image. The combined preview is limited to one million pixels.
+A PDF scan can contain multiple pages. Each scanned page must contain one
+complete image without additional drawing or annotations. The preview applies
+the PDF page rotation and preserves blank margins that align to exact image
+pixels. The combined preview is limited to one million pixels.
 A Word picture must be a single embedded PNG or JPEG displayed inline in an otherwise empty DOCX body.
 Review the preview and use the URL and fingerprint in a local Lino file with your transcription.
 Keep the receipt and transcription file private.
@@ -88,7 +90,7 @@ For a standalone draft, pass `standalone: true`, `target`, `visibility` and exac
 
 Inspect linked instructions using `/api/forms/assignment/sources` with `sourceUrl` and optional `sourceLinks`. An image receipt has scope `image-transcription-required` and a private base64 preview. Submit each reviewed image to `/draft` in `sourceTranscriptions` as a record with `url`, `fingerprint` and `text`. Use the receipt's requested URL and fingerprint. The draft returns `reviewed-image-text` evidence with the hash and dimensions.
 
-For a PDF with selectable text pages and full-page scans, Forms displays each page in order. Review every scanned page before drafting. An inspection receipt with scope `pdf-transcription-required` returns the ordered `pdfPages`. In `sourceTranscriptions`, provide the PDF's requested `url`, document `fingerprint` and `pages`, an ascending list of `{ page, text }` records for just the one-based scanned pages. The CLI accepts the same shape in a private `--source-transcriptions` Lino file. The draft returns `reviewed-pdf-text` evidence with the original PDF hash and review fingerprints. A different PDF at the same address requires fresh review.
+For a PDF with selectable text pages and supported scans, Forms displays each page in order. Review every scanned page before drafting. An inspection receipt with scope `pdf-transcription-required` returns the ordered `pdfPages`. In `sourceTranscriptions`, provide the PDF's requested `url`, document `fingerprint` and `pages`, an ascending list of `{ page, text }` records for just the one-based scanned pages. The CLI accepts the same shape in a private `--source-transcriptions` Lino file. The draft returns `reviewed-pdf-text` evidence with the original PDF hash and review fingerprints. A different PDF at the same address requires fresh review.
 
 Pass the image fingerprint, or the fingerprint of a single scanned PDF page, as `recognize` in the Sources endpoint. A successful response includes `suggestion` with `fingerprint`, `language: eng` and `text` on the matching document or page. Only `sourceTranscriptions` carries the owner's reviewed text into a draft.
 

@@ -45,10 +45,11 @@ const scanPages = process.env.FORMS_ASSIGNMENT_SCAN_PAGES_ONLY === '1';
 const monochrome = process.env.FORMS_ASSIGNMENT_MONOCHROME_ONLY === '1';
 const softMask = process.env.FORMS_ASSIGNMENT_SOFT_MASK_ONLY === '1';
 const rotatedScan = process.env.FORMS_ASSIGNMENT_ROTATED_SCAN_ONLY === '1';
+const scanMargins = process.env.FORMS_ASSIGNMENT_SCAN_MARGINS_ONLY === '1';
 const mixedPdf = process.env.FORMS_ASSIGNMENT_MIXED_PDF_ONLY === '1';
 const mixedPdfText = 'Use the inventory figures from both scanned pages.';
 const scanFixture =
-  scanPages || monochrome || softMask || rotatedScan || mixedPdf;
+  scanPages || monochrome || softMask || rotatedScan || scanMargins || mixedPdf;
 const chatFormUrl = new URL('/assignment-chat-link', fixture.url).href;
 const vacancyReads = [];
 const owned = [];
@@ -104,6 +105,15 @@ try {
     fixture.setAssignmentImage(
       assignmentScanFixture(await readAssignmentPhotoFixture(), {
         rotation: 90,
+      }),
+      '/scan-instructions.pdf'
+    );
+  }
+  if (scanMargins) {
+    fixture.setAssignmentImage(
+      assignmentScanFixture(await readAssignmentPhotoFixture(), {
+        pageBox: [0, 0, 460, 230],
+        imageOrigin: [20, 20],
       }),
       '/scan-instructions.pdf'
     );
@@ -219,6 +229,9 @@ try {
   }
   if (rotatedScan) {
     url.searchParams.set('rotated-scan', '1');
+  }
+  if (scanMargins) {
+    url.searchParams.set('scan-margins', '1');
   }
   console.log(JSON.stringify({ url }));
   process.stdin.resume();

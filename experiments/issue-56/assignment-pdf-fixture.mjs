@@ -76,6 +76,8 @@ const scanObjects = ({
   pageRef,
   drawing = '',
   width = 420,
+  pageBox = [0, 0, 420, 190],
+  imageOrigin = [0, 0],
   rotation = 0,
   annotation = false,
 }) => {
@@ -86,12 +88,15 @@ const scanObjects = ({
     ? '/ColorSpace /DeviceGray /BitsPerComponent 1 /Filter /ASCIIHexDecode'
     : '/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter [/ASCIIHexDecode /DCTDecode]';
   return [
-    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 420 ${height}] /Rotate ${rotation} ${annotationRef} /Resources << /XObject << /Scan ${pageRef + 1} 0 R >> >> /Contents ${pageRef + 2} 0 R >>`,
+    `<< /Type /Page /Parent 2 0 R /MediaBox [${pageBox.join(' ')}] /Rotate ${rotation} ${annotationRef} /Resources << /XObject << /Scan ${pageRef + 1} 0 R >> >> /Contents ${pageRef + 2} 0 R >>`,
     stream(
       `/Type /XObject /Subtype /Image /Width 420 /Height ${height} ${encoding} ${maskRef}`,
       `${(monochrome ?? jpeg).toString('hex')}>`
     ),
-    stream('', `q ${width} 0 0 ${height} 0 0 cm /Scan Do Q ${drawing}`),
+    stream(
+      '',
+      `q ${width} 0 0 ${height} ${imageOrigin.join(' ')} cm /Scan Do Q ${drawing}`
+    ),
     ...(annotation
       ? [
           '<< /Type /Annot /Subtype /Text /Rect [20 20 40 40] /Contents (Fixture annotation) >>',

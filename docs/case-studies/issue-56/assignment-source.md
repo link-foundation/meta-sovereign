@@ -488,6 +488,40 @@ or GitHub writes.
 [Private draft with PDF provenance](../../screenshots/issue-56-assignment-rotated-scan/draft.png) ·
 [Regression and Playwright evidence](data/assignment-rotated-scan.tar.gz).
 
+## Review a PDF scan with blank page margins
+
+On `00b3c101`, open the linked scan fixture in Forms and choose **Inspect
+instruction links**. The PDF has a single undistorted scan and a blank
+20-pixel margin on each side. The reader refused it because its image
+transformation had to fill the page exactly. Forms returned HTTP 400 with
+`assignment-source-unreadable` before any draft request.
+
+The preview includes the scan and its white margins at the original image
+resolution. Margins must align to the image's pixel grid and fit within the
+existing dimension, pixel and output budgets. The page rotation applies to the
+image and margins together. The original PDF hash binds the preview to the
+reviewed draft. The reader still refuses clipping, extra drawing, annotations
+and nonuniformly scaled inset images.
+
+```sh
+node --test --test-concurrency=1 --test-name-pattern='PDF.*(scan|review evidence)' js/tests/assignment-pdf.test.js
+FORMS_ASSIGNMENT_SCAN_MARGINS_ONLY=1 E2E_EXECUTABLE_PATH=/usr/bin/google-chrome node experiments/issue-56/assignment-linked-mcp-fixture.mjs
+```
+
+The reader regression compares the full pixel layout for each quarter-turn.
+Run the [Playwright sequence](../../../experiments/issue-56/assignment-monochrome-mcp.mjs)
+with the fixture URL to verify the phone layout, review hold and draft provenance.
+Add `before=1` to the URL when using the previous reader. The updated fixture
+returns HTTP 200 and a 460 × 230 preview. It records one private draft and zero
+submissions or external writes. QA24 still requires authenticated use and native
+notification evidence.
+
+![Forms refuses the scan with blank margins](../../screenshots/issue-56-assignment-scan-margins/before.png)
+
+![Forms displays the complete scan with its margins](../../screenshots/issue-56-assignment-scan-margins/review.png)
+
+[Private draft with the reviewed PDF source](../../screenshots/issue-56-assignment-scan-margins/draft.png).
+
 ## Select authored links in a text PDF
 
 Choose the PDF instruction link in the Forms review, then select **Inspect
