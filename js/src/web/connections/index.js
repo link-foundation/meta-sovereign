@@ -68,6 +68,7 @@ import { MarketplaceAccounts } from '../marketplace-accounts.js';
 import { VkToken } from './vk-token.js';
 import { workspaceName } from '../cloud-workspace.js';
 import { isHhRecording, parseHhArchive } from '../../sources/hh-recording.js';
+import { onTabListKeyDown } from '../tab-keyboard.js';
 
 const el = React.createElement;
 const VkConnectionJobs = () =>
@@ -1218,21 +1219,10 @@ export const ConnectionsList = ({ status, onOpen, initialAutoImport }) => {
   );
 };
 
-const DETAIL_MODES = ['import', 'manual'];
-
 // "Import with browser" | "Enter manually": two separate ways to
-// connect, one shown at a time (WAI-ARIA tabs, ←/→ between them).
+// connect, one shown at a time.
 const SetupTabs = ({ providerId, mode, onMode }) => {
   const t = useT();
-  const onKeyDown = (event) => {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') {
-      return;
-    }
-    event.preventDefault();
-    const next = DETAIL_MODES[(DETAIL_MODES.indexOf(mode) + 1) % 2];
-    onMode?.(next);
-    globalThis.document?.getElementById(`conn-tab-${next}`)?.focus();
-  };
   const tab = (id, label, extra = null) =>
     el(
       'button',
@@ -1257,7 +1247,7 @@ const SetupTabs = ({ providerId, mode, onMode }) => {
       className: 'connections-tabs',
       role: 'tablist',
       'aria-label': t('connections.howToConnect'),
-      onKeyDown,
+      onKeyDown: onTabListKeyDown,
     },
     [
       tab(

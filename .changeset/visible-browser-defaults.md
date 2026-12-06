@@ -2,6 +2,9 @@
 'meta-sovereign': minor
 ---
 
+Navigate Connections setup, Chat filters and forum topics with arrow keys,
+Home and End. The selected tab is the only stop in each tab strip (issue #56).
+
 Replicate records from the CLI over certificate-verified WSS with
 `sync-connect --url=wss://hostname/ws` (issue #56, R-AA20).
 

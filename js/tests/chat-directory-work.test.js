@@ -122,6 +122,9 @@ test('viewport offsets cover all rows while only a nearby slice is rendered', ()
   assert.equal(offsets.at(-1), 2430);
   assert.deepEqual(listRange(offsets, 1200, 300), { start: 15, end: 31 });
   assert.deepEqual(listRange(offsets, 4000, 300), { start: 41, end: 41 });
+  assert.deepEqual(listRange(offsets, 2430, 0), { start: 41, end: 41 });
+  assert.deepEqual(listRange([0, 30, 90], 0, 15), { start: 0, end: 2 });
+  assert.deepEqual(listRange([0], 0, 300), { start: 0, end: 0 });
 });
 
 test('local sends immediately update previews without changing confirmed chat data', () => {

@@ -7,6 +7,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { indexAt } from '@link-foundation/ui-components/data';
 import { groupChats } from './chat-model.js';
 import { debugBrowser } from './client-log.js';
 
@@ -28,25 +29,13 @@ export const listOffsets = (entries, sizes) => {
   return offsets;
 };
 
-const indexAt = (offsets, position) => {
-  let low = 0;
-  let high = offsets.length - 1;
-  while (low < high) {
-    const middle = Math.ceil((low + high) / 2);
-    if (offsets[middle] <= position) {
-      low = middle;
-    } else {
-      high = middle - 1;
-    }
-  }
-  return low;
-};
-
 export const listRange = (offsets, top, height) => {
   const count = offsets.length - 1;
+  const overscanTop = Math.max(0, top - height);
   return {
-    start: Math.min(count, indexAt(offsets, Math.max(0, top - height))),
-    end: Math.min(count, indexAt(offsets, top + height * 2) + 1),
+    start:
+      overscanTop >= offsets[count] ? count : indexAt(offsets, overscanTop),
+    end: indexAt(offsets, top + height * 2) + 1,
   };
 };
 

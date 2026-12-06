@@ -2,6 +2,23 @@
 
 See the [work plan](PLAN.md) for the full issue checklist.
 
+### December 6 shared UI and Linux iteration checks
+
+- [x] Reuse Link Foundation UI 0.7.0 for keyboard navigation in Connections
+      and Chat, and for viewport indexing in the chat directory. `End`
+      reproduced a missing focus and selection change on the previous bundle.
+      The Chromium and WebKit regression exercises wrapping, `Home`, `End`,
+      tab stops and the selected setup panel. [Before](../../screenshots/issue-56-connection-tabs-before.png) · [After](../../screenshots/issue-56-connection-tabs-after.png)
+- [ ] Shared dialog focus depends on visibility filtering and remains in the
+      application. In Playwright Chromium, `tabbables()` included a
+      `display: none` control and `trapFocus()` left focus outside the dialog.
+      [Upstream reproduction](https://github.com/link-foundation/ui/issues/304) · [Chat migration](https://github.com/link-foundation/ui/issues/68)
+- [x] Preserve the Windows and macOS test definitions and omit these platforms
+      in PR #57 during iteration. Linux runs both browser engines and the
+      Android emulator. A hosted `zizmor` scan flagged two template expansions
+      after the desktop matrix moved to a job output. Both screenshot commands
+      now pass the matrix label through the environment. [Audit job](https://github.com/link-foundation/meta-sovereign/actions/runs/47689041673/job/146207459530)
+
 ### December 6 hosted iOS document picker
 
 - [x] Diagnose the export cancellation assertion. The job log reports a

@@ -167,10 +167,15 @@ await finish(async () => {
   assert(await shows('release plan'), 'every topic shown under All');
 
   // A topic: its messages alone, its history asked by the topic.
-  await tab('2').click();
+  await tab('all').press('End');
   await until(
-    async () => (await tab('2').getAttribute('aria-selected')) === 'true',
-    'Design chosen'
+    () =>
+      tab('2').evaluate(
+        (node) =>
+          node === node.ownerDocument.activeElement &&
+          node.getAttribute('aria-selected') === 'true'
+      ),
+    'Design chosen and focused with End'
   );
   await until(async () => !(await shows('general chatter')), 'filtered');
   assert(await shows('first design note'), 'its first note');

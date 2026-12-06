@@ -33,6 +33,7 @@ import { useDraftsSync } from './chat-drafts-clear.js';
 import { useSelectedTab } from './chat-tab-scroll.js';
 import { VirtualChats, useListHandler } from './chat-list-window.js';
 import { ChatProviderFilter } from './chat-provider-filter.js';
+import { onTabListKeyDown } from './tab-keyboard.js';
 
 const el = React.createElement;
 
@@ -145,6 +146,7 @@ const FilterTabs = ({ state }) => {
       ref,
       role: 'tablist',
       'aria-label': t('chat.filter.label'),
+      onKeyDown: onTabListKeyDown,
     },
     [
       menu && state.folderTools
@@ -165,6 +167,7 @@ const FilterTabs = ({ state }) => {
             className:
               state.filter === tab.key ? 'chat-filter active' : 'chat-filter',
             'aria-selected': state.filter === tab.key ? 'true' : 'false',
+            tabIndex: state.filter === tab.key ? 0 : -1,
             'data-filter': tab.key,
             // A folder's tab can be dragged sideways (R-Y172).
             ...(state.folderTools && !tab.fixed && /^folder:\d+$/.test(tab.key)
@@ -209,6 +212,7 @@ const KindTabs = ({ state }) => {
           className: 'chat-kind-filters',
           role: 'tablist',
           'aria-label': t('chat.filter.label'),
+          onKeyDown: onTabListKeyDown,
         },
         OWN_TABS.map((tab) =>
           el(
@@ -222,6 +226,7 @@ const KindTabs = ({ state }) => {
                   ? 'chat-filter active'
                   : 'chat-filter',
               'aria-selected': state.kindFilter === tab.key,
+              tabIndex: state.kindFilter === tab.key ? 0 : -1,
               'data-kind-filter': tab.key,
               onClick: () => state.setKindFilter(tab.key),
             },
