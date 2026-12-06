@@ -153,7 +153,7 @@ Partial QA02 and QA06 include [edited answer history](question-archive-revisions
 
 [Russian transcription suggestions](assignment-image-feasibility.md#review-a-linked-russian-image) use explicit language selection with the same exact-image evidence. Node, Bun, Deno, Chromium, WebKit and phone-width Playwright verified the synthetic fixture and the owner review boundary. QA24 remains open for authenticated and native desktop acceptance.
 
-[Held assignment notices](forms-assignment-prerequisite.md#owner-attention-for-a-held-assignment) reach the shared attention panel, foreground Forms console and desktop notification dispatcher. Both Lino encodings, Chromium and phone Playwright MCP exercise the exact plan and verification cleanup. Authenticated and native platform acceptance remain open for QA24.
+[Held assignment notices](forms-assignment-prerequisite.md#owner-attention-for-a-held-assignment) reach the shared attention panel, foreground Forms console and desktop notification dispatcher. Both Lino encodings, Chromium and phone Playwright MCP exercise the exact plan and verification cleanup. The [Linux desktop actions](forms-assignment-prerequisite.md#linux-desktop-notification-actions) focus the exact held review or defer its reminder after the app renderer closes. Authenticated acceptance and native Windows and macOS verification remain open for QA24.
 
 [X expanded destinations](question-x-links.md) reach the shared reviewer from archive and API inputs, including exact confirmation, private-link learning refusal and phone-width screenshots. QA04 remains open.
 

@@ -46,4 +46,31 @@ The 61 focused checks on each of Node and Deno cover both Lino encodings, change
 
 ![The attention panel shows the held assignment on a phone](../../screenshots/issue-56-assignment-attention-after-mobile.png)
 
-External document coverage, authenticated provider/model execution, native notification verification on all supported desktops and every unchecked issue-wide criterion remain open in PR 57.
+### Linux desktop notification actions
+
+The focused Electron experiment uses production Forms review planning, the
+desktop IPC bridge, a headed Chromium tab and an isolated Freedesktop
+notification service. After enabling notices and closing the app renderer,
+it creates two held assignment reviews. **Show browser** brings the exact
+first review to the foreground. An attempt to focus it after closing the
+review is refused. **Later** dismisses the second notification and defers
+its reminder for 15 minutes while keeping the assignment held. Neither
+action submits a form. Both notification bodies contain only the generic
+assignment prompt, and the Freedesktop service confirms both dismissals.
+
+Use Electron 45.6.1, a Chromium executable, Xvfb, libnotify and Python 3.12
+with `dbus-next` 0.2.3. Launch with a private notification bus.
+
+```sh
+META_SOVEREIGN_TEST_CHROMIUM=/absolute/path/to/chromium \
+  dbus-run-session -- python3.12 experiments/issue-56/desktop-owner-attention-bus.py \
+  xvfb-run -a /absolute/path/to/electron experiments/issue-56/desktop-assignment-attention.mjs
+```
+
+The session bus delivered both actions on Electron 45.6.1 and Chromium
+158.0.8127.88. The Linux runner has no system D-Bus socket. The notification
+service uses the private session bus. [Linux native verification log](data/desktop-assignment-attention.tar.gz)
+(SHA-256 `6f82a1feca5cdd4083102c981a95b3d0a5a741b841e407beb5a7cc1be85b4ef6`).
+Authenticated provider/model execution, external document coverage, native
+Windows and macOS notification verification and other unchecked issue-wide
+criteria remain open in PR 57.
