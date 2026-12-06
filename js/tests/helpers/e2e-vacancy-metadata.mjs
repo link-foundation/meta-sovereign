@@ -8,7 +8,7 @@ import {
   vacancyDescriptionHtml,
 } from '../../../experiments/issue-56/vacancy-metadata-fixture.mjs';
 import { decodeWire, LINO_TEXT } from '../../src/transport/lino.js';
-import { assertViewportFits } from './e2e-viewport.mjs';
+import { resizeAndAssertViewportFits } from './e2e-viewport.mjs';
 
 const verifyCachedHtml = async (page, base, history) => {
   const response = await page.request.get(`${base}/api/vacancies/stored`, {
@@ -47,9 +47,8 @@ const verifyInitialCache = async (snapshot, saved, gross) => {
 };
 
 const verifyPhone = async (page, shot) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+  await resizeAndAssertViewportFits(page, { width: 390, height: 844 });
   await shot('phone');
-  await assertViewportFits(page);
 };
 
 /** One focused native metadata/cache scenario, also mandatory in browser CI. */
