@@ -70,3 +70,11 @@ The upstream CLI selects its command-batch transaction path when no server endpo
 `CLINK_BIN=/absolute/path/to/clink node experiments/issue-56/link-cli-repeat-import.mjs` verifies the direct subprocess alternative on C# 5.6.0. Two binary imports into the same database updated one named record and its synchronization clock while retaining an independent record. A third command applied a valid binary update followed by an invalid text import. It exited with status 1 and a fresh binary export showed the previous records and clocks intact. [Focused result](data/link-cli-repeat-import.txt)
 
 Binary input files let the caller pass a batch without putting record bodies in subprocess arguments. A production backend still needs to preserve the app's atomic write and handoff contract, migrate existing stores, and verify process overhead and journal growth under representative workloads.
+
+The same live-transaction probe against the available Rust link-cli 3.5.2
+binary also records one local transaction and six live transactions. Both
+acknowledged links survive abrupt termination. The published Rust 3.6.2
+source explicitly skips the local compound transaction when `--serve` is
+present. Its server dispatches the request through the session engine. The
+3.6.2 GitHub release has no binaries. Verification of that version covers
+the published source. [Rust probe output](data/link-cli-rust-live-transactions.txt) · [Rust 3.6.2 transaction code](https://docs.rs/crate/link-cli/3.6.2/source/src/cli_transaction.rs) · [Upstream Rust report](https://github.com/link-foundation/link-cli/issues/226)

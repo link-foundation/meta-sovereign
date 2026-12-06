@@ -13,6 +13,10 @@ See the [work plan](PLAN.md) for the full issue checklist.
       application. In Playwright Chromium, `tabbables()` included a
       `display: none` control and `trapFocus()` left focus outside the dialog.
       [Upstream reproduction](https://github.com/link-foundation/ui/issues/304) · [Chat migration](https://github.com/link-foundation/ui/issues/68)
+- [ ] The shared Chat bubble renders raw custom delivery states in Chromium
+      and accepts only a static label per state. The app preserves its own
+      per-message delivery and retry text. The public data entry also bundles
+      the renderer when imported for viewport indexing alone. [Delivery slot](https://github.com/link-foundation/ui/issues/306) · [Pure data entry](https://github.com/link-foundation/ui/issues/305)
 - [x] Preserve the Windows and macOS test definitions and omit these platforms
       in PR #57 during iteration. Linux runs both browser engines and the
       Android emulator. A hosted `zizmor` scan flagged two template expansions
