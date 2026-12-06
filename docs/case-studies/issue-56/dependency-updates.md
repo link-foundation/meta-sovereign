@@ -2,6 +2,18 @@
 
 Related work: <https://github.com/link-foundation/meta-sovereign/pull/57>.
 
+## December 6 packaging and staged-file refresh
+
+The December 6 npm registry audit checked 47 declared package channels. The
+new releases were Electron Builder 27.0.0-alpha.17 on the existing prerelease
+channel and lint-staged 17.7.0. npm 12.2.3 updated the lockfile with install
+scripts disabled. Builder now invokes its bundled Windows NSIS compiler
+directly, and lint-staged uses Git stdin for file lists and improves recovery
+of unstaged edits. The installed packages passed 32 focused Node checks for
+the pre-commit hook, native prebuild filtering, NSIS toolsets, desktop metadata
+and downloader compatibility. Hosted native Windows packaging remains paused.
+[Builder release](https://github.com/electron-userland/electron-builder/releases/tag/electron-builder%4027.0.0-alpha.17) · [lint-staged release](https://github.com/lint-staged/lint-staged/releases/tag/v17.7.0)
+
 ## December CI toolchain refresh
 
 The [December registry audit](data/tools-2026-12-05.json) records the current
