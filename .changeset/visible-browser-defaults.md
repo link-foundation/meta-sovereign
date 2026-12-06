@@ -1672,3 +1672,6 @@ Keep individual files excluded after removing their device copies.
 
 Copy a verified recovery dump from Backup into this app installation's local
 store for offline use. The confirmation shows the exact file and workspace.
+
+Keep offline reply suggestions scoped to the connected workspace and Telegram
+account. Reconnect once to rebuild a reply cache created by an earlier release.

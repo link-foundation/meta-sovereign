@@ -29,13 +29,14 @@ import { openCausalBrowserStore } from '../storage/open-browser-store.js';
 import {
   createBrowserStore,
   pickBrowserDriver,
-  pickSnapshotDriver,
 } from '../storage/browser-store.js';
 import {
   discoverServer,
   findServerByPicture,
   mayNeedPicture,
+  readServerOverride,
 } from './discover.js';
+import { replyCacheDriver } from './reply-cache-scope.js';
 import { createOfflineClient } from './client.js';
 import { createPageLifetime, followServer } from './server-follow.js';
 import { createHandlerBus, broadcastHandler } from '../handlers/index.js';
@@ -176,12 +177,13 @@ const boot = async () => {
     cloud ? workspaceFetch : (url, init) => globalThis.fetch(url, init)
   );
   const fetchScoped = (url, init) =>
-    request(scopedUrl(String(url), init?.method ?? 'GET'), init);
+    request(scopedUrl(String(url), init?.method ?? 'GET', slot), init);
   const driver = cloud ? null : pickBrowserDriver({ suffix });
   const store = cloud
     ? createWorkspaceStore(fetchScoped)
     : await openMigratedStore(driver);
   const bus = cloud ? null : makeBus(store);
+  const selectedOrigin = readServerOverride();
   const discovered = await bootDiscovery(cloud);
   debugBrowser('boot-discovery', { discovered });
   if (discovered) {
@@ -201,7 +203,7 @@ const boot = async () => {
     server,
     replyDriver: cloud
       ? null
-      : pickSnapshotDriver(`meta-sovereign:reply-model${suffix}`),
+      : replyCacheDriver({ discovered, selectedOrigin, suffix }),
     signal: pageLifetime,
     onReplyCacheError: (error) =>
       debugBrowser('reply-cache-refused', { code: error.code }),

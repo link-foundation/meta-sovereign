@@ -62,3 +62,42 @@ and exact new-head hosted checks remain required. The
 focused/native/MCP results and source snapshots. This advances R-Y70 and the
 storage foundations of R-AA21; device data placement, native provider parity
 and all other unchecked original issue requirements remain unfinished.
+
+## Keep reply suggestions in their source workspace
+
+The earlier browser boot key used the Telegram account alone. Two data server
+addresses opened from the same app installation therefore shared a derived
+reply index. On `4b4532ab`, choosing a new, unreachable address caused the
+composer to suggest a reply learned from the prior workspace.
+
+The root now includes the canonical data server origin and the tab's Telegram
+account. An explicit address selects its root even when it is unreachable.
+Automatic discovery remembers its last reachable origin for offline reload.
+The next successful connection rebuilds a legacy reply model from the source
+because the old root carries no server identity. The old bytes are preserved,
+and the editable browser store keeps its existing replication policy.
+
+An isolated native-browser test warms the first source, selects a second
+source while it is unavailable, brings it online, then reloads offline under
+both addresses. It verifies the first source's reply is absent in the
+unvisited workspace, the second source starts its model request with an empty
+version, both keep their own replies, the extra account opens its own root,
+and automatic discovery recovers its own last source. The fixture leaves a
+legacy root intact and blocks external traffic.
+
+```sh
+RUN_BROWSER_E2E=1 REPLY_SCOPE_BEFORE=4b4532ab npm run test:e2e:reply-cache-scope
+RUN_BROWSER_E2E=1 npm run test:e2e:reply-cache-scope
+RUN_BROWSER_E2E=1 E2E_BROWSER=webkit npm run test:e2e:reply-cache-scope
+```
+
+Chromium and WebKit pass. The original boot path returned `alpha.0` and
+`First workspace reply` for the unavailable second workspace. The updated path
+returns an empty reply list there. Sixty-six focused Node tests passed.
+The [before](../../screenshots/issue-56-reply-cache-scope/before.png) and
+[after](../../screenshots/issue-56-reply-cache-scope/after.png) captures show
+the actual Chat composer with the second address selected. Set
+`REPLY_SCOPE_SCREENSHOT` to a PNG output path to reproduce either capture.
+The [archive](data/reply-cache-scope.tar.gz) and
+[manifest](data/reply-cache-scope.tar.sha256.json) preserve the raw reproduction,
+focused verification and source snapshots.

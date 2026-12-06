@@ -132,6 +132,7 @@
   "browser-storage",
   "browser-merge",
   "reply-cache-ownership",
+  "reply-cache-scope",
   "vacancy-choices",
   "job-application",
   "job-application-drafts",

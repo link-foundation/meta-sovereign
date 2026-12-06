@@ -6,6 +6,7 @@ This checklist tracks the browser, mobile, desktop and server requirements from 
 
 - [x] Add an origin-local preference that stops browser WebRTC replication while retaining server access.
 - [x] Verify session closure, preference persistence, retained records and fresh sessions when re-enabled. [Browser regression and screenshots](browser-peer-sync-preference.md)
+- [x] Recover only the selected workspace and account's derived reply cache while offline. [Workspace isolation regression](reply-cache-ownership.md#keep-reply-suggestions-in-their-source-workspace)
 - [ ] Verify bidirectional native client and server placement, including partial cache and download transfer to a physical iPhone.
 
 ### Save independent recovery dumps to the current device (R-AA17 and R-AA21)
