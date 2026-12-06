@@ -11,30 +11,23 @@ import { createHash, randomBytes } from 'node:crypto';
 import path from 'node:path';
 import { Readable } from 'node:stream';
 import { decodeLine, encodeLine } from 'lino-objects-codec';
-import {
-  encodeLinoValue,
-  decodeWire,
-  LINO_LINE,
-  LINO_BINARY,
-} from '../transport/lino.js';
-import {
-  archiveError,
-  archivePlainLines,
-  isRecordLine,
-} from './backup-archive.js';
+import { decodeWire, LINO_LINE, LINO_BINARY } from '../transport/lino.js';
+import { archivePlainLines, isRecordLine } from './backup-archive.js';
 import { writeStreamDurable } from './durable.js';
 import { RECOVERY_FORMATS, recoveryFormats } from './recovery-formats.js';
+import {
+  MAX_DUMP_RECORD_BYTES,
+  RECOVERY_MAGIC as MAGIC,
+  checkedRecoveryManifest,
+  encodeRecoveryPacket as packet,
+  invalidRecoveryDump as invalid,
+  recoveryManifest,
+} from './recovery-packets.js';
 
 export { RECOVERY_FORMATS, recoveryFormats } from './recovery-formats.js';
+export { MAX_DUMP_RECORD_BYTES } from './recovery-packets.js';
 
-export const MAX_DUMP_RECORD_BYTES = 4 * 1024 * 1024;
-const MAGIC = {
-  text: Buffer.from('MSDUMP1T\n'),
-  binary: Buffer.from('MSDUMP1B\n'),
-};
 const HEADER_BYTES = MAGIC.text.length;
-const invalid = (message = 'the recovery dump is damaged or incomplete') =>
-  archiveError('BACKUP_INVALID', message);
 
 export const isRecoveryFile = (name) =>
   /^recovery-.*\.lino(\.bin)?$/.test(name);
@@ -54,21 +47,6 @@ export const recoveryFormatOf = async (file) => {
   } finally {
     await handle.close();
   }
-};
-
-const packet = (value, format) => {
-  const body = Buffer.from(
-    encodeLinoValue(value, format === 'text' ? LINO_LINE : LINO_BINARY)
-  );
-  if (body.length > MAX_DUMP_RECORD_BYTES) {
-    throw invalid('a recovery record exceeds the 4 MiB limit');
-  }
-  if (format === 'text') {
-    return Buffer.concat([body, Buffer.from('\n')]);
-  }
-  const length = Buffer.alloc(4);
-  length.writeUInt32BE(body.length);
-  return Buffer.concat([length, body]);
 };
 
 const nextPacket = (pending, format) => {
@@ -116,18 +94,6 @@ async function* packets(file, format) {
   }
 }
 
-const checkedManifest = (value) => {
-  if (
-    value?.kind !== 'manifest' ||
-    value.format !== 'meta-sovereign-recovery' ||
-    value.version !== 1 ||
-    value.secrets !== 'excluded'
-  ) {
-    throw invalid('not a supported recovery manifest');
-  }
-  return value;
-};
-
 const checkedRecordLine = (value) => {
   const record = value?.value;
   if (
@@ -160,7 +126,7 @@ export const scanRecoveryDump = async (file, { onLine } = {}) => {
       throw invalid('data after the recovery trailer');
     }
     if (!manifest) {
-      manifest = checkedManifest(value);
+      manifest = checkedRecoveryManifest(value);
     } else if (value?.kind === 'end') {
       trailer = value;
       continue;
@@ -186,18 +152,7 @@ const content = (archive, { format, passphrase, manifest, stats }) => {
       return bytes;
     };
     yield hashed(MAGIC[format]);
-    yield hashed(
-      packet(
-        {
-          ...manifest,
-          kind: 'manifest',
-          format: 'meta-sovereign-recovery',
-          version: 1,
-          secrets: 'excluded',
-        },
-        format
-      )
-    );
+    yield hashed(packet(recoveryManifest(manifest), format));
     for await (const line of archivePlainLines(archive, { passphrase })) {
       if (!isRecordLine(line)) {
         continue;

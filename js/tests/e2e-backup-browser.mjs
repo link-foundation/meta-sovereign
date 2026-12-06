@@ -7,11 +7,14 @@ import { restoreBackup } from '../src/storage/backup.js';
 import { assert, fulfil, openChatApp } from './helpers/e2e-chat.mjs';
 import { resizeAndAssertViewportFits } from './helpers/e2e-viewport.mjs';
 import { verifyDeviceRestore } from './helpers/e2e-backup-upload.mjs';
+import { verifyLocalRecovery } from './helpers/e2e-backup-local.mjs';
 
 const evidence = process.env.BACKUP_DOWNLOAD_EVIDENCE;
 const parentBundle = process.env.BACKUP_DOWNLOAD_PARENT_BUNDLE;
 const uploadEvidence = process.env.BACKUP_UPLOAD_EVIDENCE;
 const uploadParent = process.env.BACKUP_UPLOAD_PARENT_BUNDLE;
+const localParent = process.env.BACKUP_LOCAL_PARENT_BUNDLE;
+const localEvidence = process.env.BACKUP_LOCAL_EVIDENCE;
 
 const store = createMemoryStore();
 const original = {
@@ -106,6 +109,16 @@ const verifyMissingDump = async () => {
 };
 
 await finish(async () => {
+  if (localParent || process.env.BACKUP_LOCAL_ONLY === '1') {
+    await verifyLocalRecovery({
+      page,
+      base,
+      until,
+      parent: localParent,
+      evidence: localEvidence,
+    });
+    return;
+  }
   if (parentBundle || uploadParent) {
     await page.route(/\/app\.min\.js(?:\?|$)/, (route) =>
       route.fulfill({
@@ -214,4 +227,5 @@ await finish(async () => {
     (await create.count()) === 0,
     'unsupported server does not offer file operations'
   );
+  await verifyLocalRecovery({ page, base, until, evidence: localEvidence });
 });

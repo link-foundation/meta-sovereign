@@ -55,6 +55,28 @@ The app checks `GET /api/archive/upload?source=recovery-dump` for `recoveryResto
 
 The [before](../../screenshots/issue-56-backup-upload/before.png) and [after](../../screenshots/issue-56-backup-upload/after.png) comparison shows the new picker action at 390 pixels. The browser regression verifies the [confirmation](../../screenshots/issue-56-backup-upload/confirm.png), a canceled attempt with no upload, one exact upload and verified restore for each format, and a truncated dump that leaves the target unchanged. It also checks the [receipt](../../screenshots/issue-56-backup-upload/receipt.png) and an older server without the capability. Independent Playwright uses the actual file input and checks the isolated workspace's restored note. [Focused logs](data/backup-upload.tar.gz) include the parent failure, Chromium and WebKit runs, and the Node and Deno tests. Device-picker verification on physical iOS hardware remains open.
 
+## Save browser records without a server
+
+Open **Backup** in browser-only mode and choose **Text Lino dump** or
+**Binary Lino dump** under **Save a local recovery dump**. The download uses
+the current account's local links, including causal deletions, and excludes
+secret records, server-only data and separately saved files. Use the same
+connected-workspace picker or CLI command to recover the file elsewhere.
+Each download uses the device file limit and the same packet encoder and
+SHA-256 scope as server dumps. Automatic scheduling remains a server
+capability. A browser working on a scratch copy because its durable store
+uses a newer schema offers no local dump.
+
+The [before](../../screenshots/issue-56-backup-local/before.png) and
+[after](../../screenshots/issue-56-backup-local/after.png) captures use
+the same offline fixture and 390-pixel viewport. Chromium and Ubuntu 26.04
+WebKit restored both downloads into clean stores and verified the note,
+causal deletion and secret exclusion. The browser reports the download
+handoff and made zero requests to server backup endpoints. Independent
+Playwright downloaded the binary file at phone width and recovered the
+seeded note in a separate store. [Download receipt](../../screenshots/issue-56-backup-local/receipt.png) ·
+[Focused logs](data/backup-local.tar.gz)
+
 ## Focused evidence
 
 `js/tests/backup-recovery.test.js` covers independently restoring both formats, Unicode/nested values/large numeric types/nonfinite values/undefined, secret exclusion from encrypted source archives, corruption without target mutation, streamed updates and tombstones without a live-store query, bounded malicious lengths, failed-pair cleanup, per-format retention and atomic folder replacement with local secrets preserved. The initial regression fails before implementation; all seven cases pass afterward. Existing plain, encrypted and legacy restore checks also exercise the shared stream-reader refactor.

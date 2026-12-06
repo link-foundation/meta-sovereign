@@ -5,6 +5,7 @@ import { useFeedbackRead } from './feedback-read.js';
 import { PageLoading } from './spinner.js';
 import { ConfirmDialog } from './settings-confirm.js';
 import { RestoreDeviceDump } from './backup-device-restore.js';
+import { RECOVERY_FORMATS } from '../storage/recovery-formats.js';
 import {
   downloadDeviceFile,
   MAX_DEVICE_FILE_BYTES,
@@ -166,11 +167,17 @@ const Files = ({ files, busy, restore, download, t, dateTime }) =>
       )
     : el('p', { className: 'meta' }, t('backup.empty'));
 
-const useRecoveryDownload = ({ api, t, setStatus, refresh, working }) => {
+const readRecoveryFile = async (api, file, signal) => {
+  const response = await api.recoveryFile(file.file, signal);
+  const blob = await readDeviceDownload(response, file.size, signal);
+  return { blob, name: file.file };
+};
+
+const useRecoveryDownload = ({ t, setStatus, refresh, working }) => {
   const [pending, setPending] = useState(false);
   const downloadRequest = useRef(null);
   useEffect(() => () => downloadRequest.current?.abort(), []);
-  const download = async (file) => {
+  const download = async (load) => {
     if (working || downloadRequest.current) {
       return;
     }
@@ -180,15 +187,20 @@ const useRecoveryDownload = ({ api, t, setStatus, refresh, working }) => {
     setPending(true);
     setStatus(t('backup.working'));
     try {
-      const response = await api.recoveryFile(file.file, signal);
-      const blob = await readDeviceDownload(response, file.size, signal);
-      const state = await downloadDeviceFile(blob, file.file, signal);
+      const { blob, name } = await load(signal);
+      const state = await downloadDeviceFile(blob, name, signal);
       if (!signal.aborted) {
         setStatus(t(`backup.download.${state}`));
       }
-    } catch {
+    } catch (error) {
       if (!signal.aborted) {
-        setStatus(t('backup.download.failed'));
+        setStatus(
+          t(
+            error?.code === 'BACKUP_SIZE'
+              ? 'backup.localTooLarge'
+              : 'backup.download.failed'
+          )
+        );
         refresh();
       }
     } finally {
@@ -201,29 +213,80 @@ const useRecoveryDownload = ({ api, t, setStatus, refresh, working }) => {
   return { pending, download };
 };
 
+const LocalRecovery = ({ busy, download, t }) =>
+  el('section', { className: 'card col' }, [
+    el('h3', { key: 'title' }, t('backup.localTitle')),
+    el('p', { key: 'scope', className: 'meta' }, t('backup.localHint')),
+    el(
+      'div',
+      { key: 'formats', className: 'row' },
+      RECOVERY_FORMATS.map((format) =>
+        el(
+          'button',
+          {
+            key: format,
+            type: 'button',
+            disabled: busy,
+            'data-action': `backup-local-download-${format}`,
+            onClick: () => download(format),
+          },
+          t(`backup.format.${format}`)
+        )
+      )
+    ),
+  ]);
+
+const CreateBackup = ({ busy, create, passphrase, setPassphrase, t }) =>
+  el('div', { className: 'row' }, [
+    el('input', {
+      key: 'pass',
+      type: 'password',
+      placeholder: t('backup.passphrasePlaceholder'),
+      'aria-label': t('backup.passphrasePlaceholder'),
+      className: 'grow',
+      value: passphrase,
+      disabled: busy,
+      onChange: (event) => setPassphrase(event.target.value),
+    }),
+    el(
+      'button',
+      {
+        key: 'button',
+        type: 'button',
+        className: 'primary',
+        disabled: busy,
+        'data-action': 'backup-create',
+        onClick: create,
+      },
+      t('backup.create')
+    ),
+  ]);
+
 export const BackupView = ({ api = defaultApi }) => {
   const t = useT();
   const { dateTime } = useDates();
   const read = useFeedbackRead(async () => {
-    const [settings, files, destination] = await Promise.all([
+    const [settings, files, destination, local] = await Promise.all([
       api.recoverySettings(),
       api.listBackups(),
       api.recoveryRestoreDestination?.(),
+      api.localRecoveryAvailable?.(),
     ]);
-    return { settings, files, destination };
+    return { settings, files, destination, local };
   }, 'backups');
   const [passphrase, setPassphrase] = useState('');
   const [working, setWorking] = useState(false);
   const [status, setStatus] = useState('');
   const [restore, setRestore] = useState(null);
   const { pending, download } = useRecoveryDownload({
-    api,
     t,
     setStatus,
     refresh: read.refresh,
     working,
   });
   const busy = working || pending;
+  const downloadRemote = (file) =>
+    download((signal) => readRecoveryFile(api, file, signal));
   const run = async (action, task) => {
     if (busy) {
       return;
@@ -274,40 +337,37 @@ export const BackupView = ({ api = defaultApi }) => {
             save: (settings) =>
               run('saved', () => api.saveRecoverySettings(settings)),
           }),
-          el('div', { key: 'create', className: 'row' }, [
-            el('input', {
-              key: 'pass',
-              type: 'password',
-              placeholder: t('backup.passphrasePlaceholder'),
-              'aria-label': t('backup.passphrasePlaceholder'),
-              className: 'grow',
-              value: passphrase,
-              disabled: busy,
-              onChange: (event) => setPassphrase(event.target.value),
-            }),
-            el(
-              'button',
-              {
-                key: 'button',
-                type: 'button',
-                className: 'primary',
-                disabled: busy,
-                'data-action': 'backup-create',
-                onClick: () =>
-                  run('created', () =>
-                    api.createBackup({ passphrase: passphrase || null })
-                  ),
-              },
-              t('backup.create')
-            ),
-          ]),
+          el(CreateBackup, {
+            key: 'create',
+            busy,
+            t,
+            passphrase,
+            setPassphrase,
+            create: () =>
+              run('created', () =>
+                api.createBackup({ passphrase: passphrase || null })
+              ),
+          }),
           el('p', { key: 'raw', className: 'meta' }, t('backup.rawHint')),
         ])
       : el(
           'p',
           { key: 'unavailable', className: 'meta' },
-          t('backup.unavailable')
+          t(
+            read.data.local
+              ? 'backup.scheduleUnavailable'
+              : 'backup.unavailable'
+          )
         ),
+    read.data.local
+      ? el(LocalRecovery, {
+          key: 'local',
+          busy,
+          t,
+          download: (format) =>
+            download((signal) => api.localRecoveryFile(format, signal)),
+        })
+      : null,
     el(RestoreDeviceDump, {
       key: 'restore-device',
       api,
@@ -327,7 +387,8 @@ export const BackupView = ({ api = defaultApi }) => {
           files: read.data.files,
           busy,
           restore: setRestore,
-          download: typeof api.recoveryFile === 'function' ? download : null,
+          download:
+            typeof api.recoveryFile === 'function' ? downloadRemote : null,
           t,
           dateTime,
         })

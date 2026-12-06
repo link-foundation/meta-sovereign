@@ -1,5 +1,11 @@
 const dictionaries = {
   en: {
+    'backup.scheduleUnavailable':
+      'Automatic backups require a connected server with archive storage.',
+    'backup.localTitle': 'Save a local recovery dump',
+    'backup.localHint':
+      'Export records from this app installation. Secret records, server-only records, and separately saved files are excluded. Keep the dump private.',
+    'backup.localTooLarge': 'This local dump exceeds the 64 MB file limit.',
     'backup.restoreDevice': 'Restore from device',
     'backup.restoreDeviceAsk':
       'Restore “{file}” on {destination}? Matching records there will be overwritten.',
@@ -45,6 +51,12 @@ const dictionaries = {
     'deviceFiles.next': 'More files',
   },
   hi: {
+    'backup.scheduleUnavailable':
+      'अपने-आप बैकअप के लिए आर्काइव स्टोरेज वाले सर्वर से जुड़ें।',
+    'backup.localTitle': 'स्थानीय पुनर्प्राप्ति डंप सेव करें',
+    'backup.localHint':
+      'इस ऐप इंस्टॉलेशन के रिकॉर्ड एक्सपोर्ट करें। गुप्त रिकॉर्ड, केवल सर्वर पर मौजूद रिकॉर्ड और अलग से सेव की गई फ़ाइलें शामिल नहीं हैं। डंप को निजी रखें।',
+    'backup.localTooLarge': 'यह स्थानीय डंप 64 MB की फ़ाइल सीमा से बड़ा है।',
     'backup.restoreDevice': 'डिवाइस से रीस्टोर करें',
     'backup.restoreDeviceAsk':
       '“{file}” को {destination} पर रीस्टोर करें? वहाँ मेल खाने वाले रिकॉर्ड बदल दिए जाएँगे।',
@@ -89,6 +101,12 @@ const dictionaries = {
     'deviceFiles.next': 'और फ़ाइलें',
   },
   ru: {
+    'backup.scheduleUnavailable':
+      'Для автоматического резервного копирования подключите сервер с хранилищем архивов.',
+    'backup.localTitle': 'Сохранить локальную копию для восстановления',
+    'backup.localHint':
+      'Экспортируются записи этой установки приложения. Секретные записи, записи только на сервере и отдельно сохранённые файлы в копию не входят. Храните копию в защищённом месте.',
+    'backup.localTooLarge': 'Размер локальной копии превышает 64 МБ.',
     'backup.restoreDevice': 'Восстановить с устройства',
     'backup.restoreDeviceAsk':
       'Восстановить «{file}» на {destination}? Совпадающие записи будут перезаписаны.',
@@ -137,6 +155,11 @@ const dictionaries = {
     'deviceFiles.next': 'Следующие файлы',
   },
   zh: {
+    'backup.scheduleUnavailable': '自动备份需要连接提供归档存储的服务器。',
+    'backup.localTitle': '保存本地恢复转储',
+    'backup.localHint':
+      '导出此应用安装中的记录。其中不包含机密记录、仅存于服务器的记录或单独保存的文件。请妥善保管转储。',
+    'backup.localTooLarge': '此本地转储超过 64 MB 的文件大小限制。',
     'backup.restoreDevice': '从设备恢复',
     'backup.restoreDeviceAsk':
       '要在 {destination} 上恢复“{file}”吗？服务器上匹配的记录将被覆盖。',

@@ -2432,6 +2432,8 @@ Native profile persistence follow-up:
 - [x] Download the exact text and binary files from a connected workspace, preserving filename and separating the browser handoff from the native picker outcome. [Regression and screenshots](recovery-dumps.md#save-a-recovery-point-on-the-current-device)
 - [x] Recover both downloaded files in fresh stores and test a missing file, unavailable capability, unauthorized origin and locked workspace.
 - [x] Restore a selected device file to the confirmed workspace through the app and both Lino API encodings. Verify cancel, older-server capability, changed destination, corrupted input and actual stored data. [Restore regression and screenshots](recovery-dumps.md#restore-a-saved-dump-to-a-connected-workspace)
+- [x] Save restorable text and binary dumps from the browser-only store. Verify note data, causal deletions, secret exclusion, protected newer data and zero server backup requests. [Offline export regression and screenshots](recovery-dumps.md#save-browser-records-without-a-server)
+- [ ] Restore a portable recovery dump into a browser-only data store.
 - [ ] Save and reopen a recovery dump through Files on a physical iPhone.
 
 ### Verify the saved vacancy on hosted WebKit

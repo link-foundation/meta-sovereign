@@ -1657,3 +1657,6 @@ files from Settings (issue #56, R-AA21).
 
 Keep the isolated Capacitor build's archive dependency aligned with the root
 lockfile and audit both lockfiles in CI.
+
+Save portable text and binary Lino recovery dumps from an offline browser
+installation. The files use the same verified restore format as server dumps.

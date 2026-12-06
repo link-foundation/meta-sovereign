@@ -20,6 +20,7 @@ import { createRecoveringRequest } from './request-recovery.js';
 import { LINO_LINE, decodeWire } from '../transport/lino.js';
 import { isReadRequest } from './request-policy.js';
 import { createArchiveDeviceApi } from './archive-device-api.js';
+import { createLocalRecoveryApi } from './local-recovery-dump.js';
 import { withCausalWrites } from '../storage/causal-writes.js';
 import { openCausalBrowserStore } from '../storage/open-browser-store.js';
 import {
@@ -888,6 +889,10 @@ const rawApi = {
       confirm: true,
     })) ?? { ok: false, error: 'server required' },
   listBackups: async () => (await serverFetch('/api/backups')) ?? [],
+  ...createLocalRecoveryApi(
+    ensure,
+    () => !workspaceName() && globalThis.msSchemaTooNew !== true
+  ),
   recoveryFile: (file, signal) =>
     serverResponse(
       `/api/backups/file?file=${encodeURIComponent(file)}`,
