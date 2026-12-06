@@ -446,6 +446,15 @@ export const zhChatAccount = {
   'chat.archive.removeDeviceCopy': '移除此设备上的副本',
   'chat.archive.deviceCopyReady': '可在此设备上离线使用',
   'chat.archive.deviceCopyFailed': '无法更新此设备上的副本。',
+  'chat.archive.keepSelected': '保存文件',
+  'chat.archive.keepSelectedDescription':
+    '将所选消息中已导入的文件保存为离线副本（{count} 个）。',
+  'chat.archive.keepSelectedProgress': '正在将文件保存到此设备…',
+  'chat.archive.keepSelectedResult':
+    '可离线使用：{saved} 个。未能保存：{failed} 个。',
+  'chat.archive.keepSelectedLimit':
+    '最多选择 25 个文件，总大小不得超过 64 MiB。',
+  'chat.archive.keepSelectedDone': '完成',
   'chat.archive.notImported': '媒体未导入：{name}',
   'chat.archive.notImportedShort': '媒体未导入',
   'chat.archive.save': '保存 {name}',

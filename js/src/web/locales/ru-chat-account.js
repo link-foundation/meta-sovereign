@@ -514,6 +514,15 @@ export const ruChatAccount = {
   'chat.archive.removeDeviceCopy': 'Удалить копию с устройства',
   'chat.archive.deviceCopyReady': 'Доступно офлайн на этом устройстве',
   'chat.archive.deviceCopyFailed': 'Не удалось обновить копию на устройстве.',
+  'chat.archive.keepSelected': 'Сохранить файлы',
+  'chat.archive.keepSelectedDescription':
+    'Сохранить офлайн-копии импортированных файлов из выбранных сообщений ({count}).',
+  'chat.archive.keepSelectedProgress': 'Сохраняем файлы на этом устройстве…',
+  'chat.archive.keepSelectedResult':
+    'Доступно офлайн: {saved}. Не удалось сохранить: {failed}.',
+  'chat.archive.keepSelectedLimit':
+    'Выберите до 25 файлов общим размером не более 64 МиБ.',
+  'chat.archive.keepSelectedDone': 'Готово',
   'chat.archive.notImported': 'Медиа не импортировано: {name}',
   'chat.archive.notImportedShort': 'Медиа не импортировано',
   'chat.archive.save': 'Сохранить {name}',

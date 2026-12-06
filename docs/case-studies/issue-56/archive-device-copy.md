@@ -303,3 +303,50 @@ reproduced the failure before the fix. CRLF and LF fixtures both pass.
 
 [Hosted failure excerpts and focused checks](data/mobile-test-portability.tar.gz) ·
 [SHA-256 manifest](data/mobile-test-portability.tar.sha256.json).
+
+### Keep the files from selected messages
+
+Open an imported conversation, choose **Select** from a message menu, and
+select two messages with files. The selection bar now offers **Keep files**
+with the number of eligible files. The same action is available on imported
+conversations in Operator. Its confirmation lists the scope and leaves the
+selection available after closing. Keeping a file in Operator does not
+acknowledge the unread card.
+
+The action admits up to 25 distinct attachments and 64 MiB total per
+selection, with a 16 MiB limit per file. It reuses the attachment's recorded
+size, digest and account-scoped device store. Cancel stops further work and
+keeps copies already committed. A failed file produces a partial receipt,
+and running the action again skips copies already committed on this device.
+The same conversation shows the saved copy immediately.
+
+The phone regression selects the PNG and PDF, cancels once, refuses the PDF
+on the first attempt, then retries. It verifies the receipts of one saved and
+one failed, then two saved and zero failed. The only file fetches are the PNG,
+the failed PDF and the retried PDF. After reload, both files come from the
+device store with the server media route blocked. The unselected text file
+stays available to select, and missing media retains its existing label.
+The previous app fails when the regression looks for **Keep files**.
+
+All nine focused storage tests pass in Node and Deno. The new Chat
+and Operator checks pass in Chromium and Ubuntu 26.04 WebKit. The full
+archive-media fixture also passes in WebKit. An independent Playwright
+Chromium session verifies that Escape closes only the confirmation,
+the phone content fits 390 pixels, and both files reopen without a
+server media request. [Archived regression and browser logs](data/archive-selection.tar.gz).
+
+| Before                                                                                                      | After                                                                                                     |
+| ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| ![Two selected messages with the original toolbar](../../screenshots/issue-56-archive-selection/before.png) | ![The selection toolbar offers to keep two files](../../screenshots/issue-56-archive-selection/after.png) |
+
+![Phone receipt confirms both selected files are available offline](../../screenshots/issue-56-archive-selection/receipt.png)
+
+Telegram Web A keeps download and selection as explicit message actions. T3
+Code keeps dialog headings and actions in consistent positions at narrow
+widths. This app uses the existing Chat and Operator selection and modal
+controls. [Telegram Web A message menu](https://github.com/Ajaxy/telegram-tt/blob/6002824b6532f3d913997ce496d9ab5f9b86bc22/src/components/middle/message/MessageContextMenu.tsx#L593-L599) ·
+[T3 Code dialog](https://github.com/pingdotgg/t3code/blob/08a463e29976617134de01e9341f898bc881d0eb/apps/web/src/components/ui/dialog.tsx#L135-L177).
+
+This workflow covers user-selected archived attachments in browser storage.
+Full placement and automatic transfer of caches and downloads to a physical
+iPhone remain open under R-AA21.

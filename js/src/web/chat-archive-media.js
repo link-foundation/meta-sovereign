@@ -134,16 +134,24 @@ const useDeviceCopy = (item) => {
       return undefined;
     }
     const controller = new globalThis.AbortController();
+    let updated = false;
+    const updateCopy = (blob) => {
+      updated = true;
+      setCopy(blob);
+      setReady(true);
+      setFailed(false);
+    };
+    const unsubscribe = deviceCopy.subscribe(item.path, updateCopy);
+    const needsInitialRead = () => !controller.signal.aborted && !updated;
     deviceCopy
       .read(item)
       .then((blob) => {
-        if (!controller.signal.aborted) {
-          setCopy(blob);
-          setReady(true);
+        if (needsInitialRead()) {
+          updateCopy(blob);
         }
       })
       .catch((error) => {
-        if (!controller.signal.aborted) {
+        if (needsInitialRead()) {
           debugBrowser('archive-device-copy-read-failed', {
             error: error?.name,
           });
@@ -152,6 +160,7 @@ const useDeviceCopy = (item) => {
         }
       });
     return () => {
+      unsubscribe();
       controller.abort();
       operation.current?.abort();
     };
@@ -188,10 +197,6 @@ const useDeviceCopy = (item) => {
           await deviceCopy.remove(item);
         } else {
           await deviceCopy.save(item, url, controller.signal);
-        }
-        const blob = await deviceCopy.read(item);
-        if (!controller.signal.aborted) {
-          setCopy(blob);
         }
       } catch (error) {
         debugBrowser('archive-device-copy-update-failed', {

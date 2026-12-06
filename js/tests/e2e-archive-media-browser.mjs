@@ -13,9 +13,11 @@
 
 import { createHash } from 'node:crypto';
 import { readFile, rm } from 'node:fs/promises';
+import { join } from 'node:path';
 import { makeArchiveMediaFixture } from './helpers/archive-media-fixture.mjs';
 import { TUTORIAL_STORAGE_KEY, TUTORIAL_VERSION } from '../src/web/tutorial.js';
 import { assert, openChatApp } from './helpers/e2e-chat.mjs';
+import { resizeAndAssertViewportFits } from './helpers/e2e-viewport.mjs';
 import { zipOf } from './helpers/zip-fixture.js';
 
 const { dir, store, pngHash } = await makeArchiveMediaFixture();
@@ -361,6 +363,190 @@ const verifyDeviceCopy = async (image) => {
   );
 };
 
+const selectedDeviceMediaRoute = '**/api/media/facebook/**';
+
+const verifySelectedCopiesOffline = async () => {
+  let offlineReads = 0;
+  const block = async (route) => {
+    offlineReads += 1;
+    await route.abort();
+  };
+  await page.route(selectedDeviceMediaRoute, block);
+  try {
+    await page.goto(`${base}/#chat=facebook%3Athread1`);
+    await page.reload();
+    await until(
+      () =>
+        page
+          .locator(
+            '[data-archive-media] [src^="blob:"], [data-archive-media] a[data-archive-file][href^="blob:"]'
+          )
+          .count()
+          .then((n) => n === 2),
+      'selected files use their copies after reload'
+    );
+    assert(
+      offlineReads === 0,
+      'offline copies require zero server media requests'
+    );
+    assert(
+      await page.getByText('Media not imported: lost.jpg').isVisible(),
+      'unavailable file remains visible'
+    );
+    assert(
+      await page
+        .getByRole('button', { name: 'Keep on this device · notes.txt' })
+        .isVisible(),
+      'the unselected imported file has no device copy'
+    );
+  } finally {
+    await page.unroute(selectedDeviceMediaRoute, block);
+  }
+};
+
+const verifySelectedDeviceCopies = async () => {
+  const top = page.locator('.selection-top');
+  const keep = top.locator('[data-action="keep-files"]');
+  const dialog = page.locator('[data-dialog="keep-selected-files"]');
+  const receipts = dialog.getByRole('status');
+  const picture = page.getByText('look at this', { exact: true });
+  const pdfChip = page.locator('a[data-archive-file]', { hasText: 'plan.pdf' });
+  const document = page.locator('[data-row]').filter({ has: pdfChip });
+  await resizeAndAssertViewportFits(page, { width: 390, height: 844 });
+  await picture.click({ button: 'right' });
+  await page.locator('[role="menu"] [data-action="select"]').click();
+  await document.locator('.bubble-check').click();
+  const screenshots = process.env.ARCHIVE_DEVICE_SELECTION_SCREENSHOTS;
+  if (process.env.ARCHIVE_DEVICE_SELECTION_PARENT === '1') {
+    await top.waitFor();
+    assert((await keep.count()) === 0, 'parent toolbar lacks batch placement');
+    if (screenshots) {
+      await top.screenshot({
+        path: join(screenshots, 'before.png'),
+        animations: 'disabled',
+      });
+    }
+    return;
+  }
+  await keep.waitFor({ timeout: 5000 });
+  assert((await keep.innerText()).includes('2'), 'two imported files selected');
+  if (screenshots) {
+    await top.screenshot({
+      path: join(screenshots, 'after.png'),
+      animations: 'disabled',
+    });
+  }
+  const requested = [];
+  let rejectPdf = true;
+  const track = async (route) => {
+    const request = route.request();
+    if (request.resourceType() === 'fetch') {
+      const file = new URL(request.url()).pathname.split('.').at(-1);
+      requested.push(file);
+      if (rejectPdf && file === 'pdf') {
+        return route.abort();
+      }
+    }
+    await route.continue();
+  };
+  await page.route(selectedDeviceMediaRoute, track);
+  const open = async () => {
+    await keep.click();
+    await dialog.waitFor();
+  };
+  const save = () =>
+    dialog.getByRole('button', { name: 'Keep files', exact: true }).click();
+  const done = () => dialog.getByRole('button', { name: 'Done' }).click();
+  try {
+    await open();
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    assert(requested.length === 0, 'canceling cannot read server files');
+    await open();
+    await save();
+    await receipts
+      .getByText('Available offline: 1. Could not save: 1.')
+      .waitFor();
+    await done();
+    rejectPdf = false;
+    await open();
+    await save();
+    await receipts
+      .getByText('Available offline: 2. Could not save: 0.')
+      .waitFor();
+    if (screenshots) {
+      await page.screenshot({
+        path: join(screenshots, 'receipt.png'),
+        animations: 'disabled',
+      });
+    }
+    await done();
+    assert(
+      requested.join(',') === 'png,pdf,pdf',
+      'only missing selected files fetched'
+    );
+    assert(
+      (await page
+        .getByRole('button', { name: /Remove device copy ·/ })
+        .count()) === 2,
+      'both existing media controls received the committed copies'
+    );
+  } finally {
+    await page.unroute(selectedDeviceMediaRoute, track);
+  }
+  await verifySelectedCopiesOffline();
+  for (const name of ['cat.png', 'plan.pdf']) {
+    await page
+      .getByRole('button', { name: `Remove device copy · ${name}` })
+      .click();
+    await page
+      .getByRole('button', { name: `Keep on this device · ${name}` })
+      .waitFor();
+  }
+  console.log(
+    '[archive-device-copy] selected files, partial retry and offline reload verified'
+  );
+};
+
+const verifyOperatorDeviceSelection = async () => {
+  const readId = 'read:facebook:thread1';
+  await store.put({
+    id: readId,
+    tokens: ['read', 'facebook', 'thread1'],
+    kind: 'read',
+    source: 'facebook',
+    chat: 'thread1',
+    unreadCount: 1,
+  });
+  await page.goto(`${base}/#/operator`);
+  const card = page.locator('.operator-card');
+  await card
+    .getByText('look at this', { exact: true })
+    .click({ button: 'right' });
+  await page.locator('[role="menu"] [data-action="select"]').click();
+  await card.locator('[data-action="keep-files"]').click();
+  const dialog = page.locator('[data-dialog="keep-selected-files"]');
+  await dialog.getByRole('button', { name: 'Keep files', exact: true }).click();
+  await dialog.getByText('Available offline: 1. Could not save: 0.').waitFor();
+  await dialog.getByRole('button', { name: 'Done' }).click();
+  await card
+    .getByRole('button', { name: 'Remove device copy · cat.png' })
+    .waitFor();
+  assert(
+    (await store.get(readId)).unreadCount === 1,
+    'placement preserves Operator unread work'
+  );
+  await card.locator('.selection-top [data-action="clear"]').click();
+  await card
+    .getByRole('button', { name: 'Remove device copy · cat.png' })
+    .click();
+  await card
+    .getByRole('button', { name: 'Keep on this device · cat.png' })
+    .waitFor();
+  console.log(
+    '[archive-device-copy] Operator selection saved a file without marking the chat read'
+  );
+};
+
 await finish(async () => {
   if (process.env.ARCHIVE_DEVICE_COPY_DEBUG === '1') {
     await page.addInitScript(() => {
@@ -406,7 +592,7 @@ await finish(async () => {
   );
 
   // The PDF is a chip with its name and size, served as a download.
-  const chip = page.locator('a[data-archive-file]');
+  const chip = page.locator('a[data-archive-file]', { hasText: 'plan.pdf' });
   await chip.waitFor({ timeout: 10000 });
   const label = await chip.innerText();
   assert(
@@ -432,6 +618,17 @@ await finish(async () => {
     'one picture'
   );
 
+  if (process.env.ARCHIVE_DEVICE_COPY_ONLY !== '1') {
+    await verifySelectedDeviceCopies();
+    if (process.env.ARCHIVE_DEVICE_SELECTION_PARENT !== '1') {
+      await verifyOperatorDeviceSelection();
+      await page.goto(`${base}/#chat=facebook%3Athread1`);
+    }
+    if (process.env.ARCHIVE_DEVICE_SELECTION_ONLY === '1') {
+      return;
+    }
+    await page.setViewportSize({ width: 1280, height: 900 });
+  }
   await verifyDeviceCopy(image);
   if (process.env.ARCHIVE_DEVICE_COPY_ONLY === '1') {
     return;

@@ -31,6 +31,80 @@ const fixture = () => {
   };
 };
 
+test('keeps unique selected files, reuses local copies and reports failures', async () => {
+  const secondBytes = Buffer.from('Another attachment');
+  const second = {
+    path: `/api/media/whatsapp/${createHash('sha256').update(secondBytes).digest('hex')}.txt`,
+    size: secondBytes.length,
+    name: 'another.txt',
+  };
+  const reads = [];
+  const changed = [];
+  let corrupt = true;
+  const copy = createArchiveDeviceCopy({
+    ...fixture(),
+    account: 1,
+    fetchImpl: async (target) => {
+      reads.push(target);
+      return new globalThis.Response(
+        target === item.path
+          ? bytes
+          : corrupt
+            ? Buffer.alloc(secondBytes.length)
+            : secondBytes
+      );
+    },
+  });
+  const unsubscribe = copy.subscribe(item.path, () => changed.push(item.path));
+  const selection = [item, second, item];
+  const urlFor = async (path) => path;
+  assert.deepEqual(await copy.saveSelection(selection, urlFor), {
+    saved: 1,
+    failed: 1,
+  });
+  assert.deepEqual(reads, [item.path, second.path]);
+  assert.deepEqual(changed, [item.path]);
+  assert.equal(await (await copy.read(item)).text(), String(bytes));
+  assert.equal(await copy.read(second), null);
+  corrupt = false;
+  assert.deepEqual(await copy.saveSelection(selection, urlFor), {
+    saved: 2,
+    failed: 0,
+  });
+  assert.deepEqual(reads, [item.path, second.path, second.path]);
+  assert.deepEqual(changed, [item.path]);
+  assert.equal(await (await copy.read(second)).text(), String(secondBytes));
+  await copy.removeSaved(item.path);
+  assert.deepEqual(changed, [item.path, item.path]);
+  unsubscribe();
+  await copy.save(item, item.path);
+  assert.deepEqual(changed, [item.path, item.path]);
+});
+
+test('bounds and cancels a selected batch before fetching', async () => {
+  const copy = createArchiveDeviceCopy({
+    ...fixture(),
+    account: 1,
+    fetchImpl: () => assert.fail('refused selections cannot fetch'),
+  });
+  const files = (count, size) =>
+    Array.from({ length: count }, (_, n) => ({
+      path: `/api/media/facebook/${n.toString(16).padStart(64, '0')}.pdf`,
+      size,
+    }));
+  const obtainUrl = () => assert.fail('refused selections cannot resolve URLs');
+  for (const selection of [files(26, 1), files(5, 16 * 1024 * 1024)]) {
+    await assert.rejects(() => copy.saveSelection(selection, obtainUrl), {
+      code: 'selection-size',
+    });
+  }
+  await assert.rejects(
+    () => copy.saveSelection([item], obtainUrl, globalThis.AbortSignal.abort()),
+    { name: 'AbortError' }
+  );
+  assert.deepEqual((await copy.list()).files, []);
+});
+
 test('exports selected device copies in one bundle and restores them offline', async () => {
   const secondBytes = Buffer.from('Another attachment');
   const second = {

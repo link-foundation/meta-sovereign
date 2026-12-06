@@ -470,6 +470,14 @@ export const hiChatAccount = {
   'chat.archive.removeDeviceCopy': 'डिवाइस की कॉपी हटाएँ',
   'chat.archive.deviceCopyReady': 'इस डिवाइस पर ऑफ़लाइन उपलब्ध',
   'chat.archive.deviceCopyFailed': 'डिवाइस की कॉपी अपडेट नहीं हो सकी।',
+  'chat.archive.keepSelected': 'फ़ाइलें रखें',
+  'chat.archive.keepSelectedDescription':
+    'चुने गए संदेशों की आयातित फ़ाइलों की ऑफ़लाइन कॉपी सहेजें ({count})।',
+  'chat.archive.keepSelectedProgress': 'इस डिवाइस पर फ़ाइलें सहेजी जा रही हैं…',
+  'chat.archive.keepSelectedResult':
+    'ऑफ़लाइन उपलब्ध: {saved}। सहेजी नहीं जा सकीं: {failed}।',
+  'chat.archive.keepSelectedLimit': 'कुल 64 MiB तक की अधिकतम 25 फ़ाइलें चुनें।',
+  'chat.archive.keepSelectedDone': 'हो गया',
   'chat.archive.notImported': 'मीडिया आयात नहीं हुआ: {name}',
   'chat.archive.notImportedShort': 'मीडिया आयात नहीं हुआ',
   'chat.archive.save': '{name} सहेजें',

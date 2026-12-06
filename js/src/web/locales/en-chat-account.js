@@ -488,6 +488,15 @@ export const enChatAccount = {
   'chat.archive.removeDeviceCopy': 'Remove device copy',
   'chat.archive.deviceCopyReady': 'Available offline on this device',
   'chat.archive.deviceCopyFailed': 'The device copy could not be updated.',
+  'chat.archive.keepSelected': 'Keep files',
+  'chat.archive.keepSelectedDescription':
+    'Save offline copies of the imported files in the selected messages ({count}).',
+  'chat.archive.keepSelectedProgress': 'Saving files on this device…',
+  'chat.archive.keepSelectedResult':
+    'Available offline: {saved}. Could not save: {failed}.',
+  'chat.archive.keepSelectedLimit':
+    'Select up to 25 files totaling 64 MiB or less.',
+  'chat.archive.keepSelectedDone': 'Done',
   'chat.archive.notImported': 'Media not imported: {name}',
   'chat.archive.notImportedShort': 'Media not imported',
   'chat.archive.save': 'Save {name}',

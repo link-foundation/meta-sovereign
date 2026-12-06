@@ -696,10 +696,12 @@ export const SelectionTop = ({
   canForward = true,
   canDelete = true,
   canReport = false,
+  fileCount = 0,
   onClear,
   onForward,
   onDelete,
   onReport,
+  onKeepFiles,
 }) => {
   const t = useT();
   return el(
@@ -731,6 +733,15 @@ export const SelectionTop = ({
             label: t('chat.selection.report'),
             count,
             onClick: onReport,
+          })
+        : null,
+      fileCount > 0
+        ? el(TopButton, {
+            key: 'files',
+            action: 'keep-files',
+            label: t('chat.archive.keepSelected'),
+            count: fileCount,
+            onClick: onKeepFiles,
           })
         : null,
       el('span', { key: 'gap', className: 'selection-top-gap' }),

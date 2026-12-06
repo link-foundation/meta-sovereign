@@ -10,7 +10,8 @@ const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
   'base64'
 );
-const PDF = Buffer.from('%PDF-1.4 fake pdf bytes');
+const PDF = Buffer.from('%PDF-1.4 fake pdf bytes'.padEnd(3 * 1024, ' '));
+const NOTES = Buffer.from('Archive notes');
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
 export const makeArchiveMediaFixture = async () => {
@@ -26,6 +27,7 @@ export const makeArchiveMediaFixture = async () => {
   };
   const pngHash = await keep(PNG, '.png');
   const pdfHash = await keep(PDF, '.pdf');
+  const notesHash = await keep(NOTES, '.txt');
 
   const message = (n, body, extra) =>
     stampSourceLink(
@@ -75,6 +77,19 @@ export const makeArchiveMediaFixture = async () => {
   await store.put(
     message(3, 'and this one', {
       attachments: [{ kind: 'photo', name: 'lost.jpg' }],
+    })
+  );
+  await store.put(
+    message(4, 'the notes', {
+      attachments: [
+        {
+          kind: 'file',
+          name: 'notes.txt',
+          path: `media/facebook/${notesHash}.txt`,
+          sha256: notesHash,
+          size: NOTES.length,
+        },
+      ],
     })
   );
   return { dir, store, pngHash };

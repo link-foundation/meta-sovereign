@@ -2431,6 +2431,7 @@ Native profile persistence follow-up:
 
 - [x] Verify and store a selected imported attachment, then report that it can be read locally.
 - [x] Reload without reading the server file and remove only the device copy. [Chromium and WebKit checks and screenshots](archive-device-copy.md)
+- [x] Keep the imported files from selected messages in the shared conversation view. Verify a partial result, retry only the missing file, then reload from the device copies. [Selection verification](archive-device-copy.md#keep-the-files-from-selected-messages)
 - [x] Recover a saved file without the source chat or server API by downloading it from Settings. [Offline recovery regression and screenshots](archive-device-copy.md#recover-saved-files-without-chat-history)
 - [x] Export and restore a selected attachment into a second offline app installation. [Transfer regression and screenshots](archive-device-copy.md#transfer-a-selected-attachment-to-another-installation)
 - [x] Restore several selected transfer files offline with a receipt for successful and rejected files. [Batch regression and screenshots](archive-device-copy.md#restore-several-transfer-files)

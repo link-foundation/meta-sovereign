@@ -209,6 +209,87 @@ const attachmentStore = (factory, account) => {
   };
 };
 
+const savedBlob = (saved) =>
+  saved ? new globalThis.Blob([saved.bytes], { type: saved.type }) : null;
+
+const copySubscriptions = () => {
+  const listeners = new Map();
+  return {
+    changed(path, saved) {
+      const subscribers = listeners.get(path);
+      if (subscribers) {
+        const blob = savedBlob(saved);
+        for (const listener of subscribers) {
+          listener(blob);
+        }
+      }
+    },
+    subscribe(path, listener) {
+      const current = listeners.get(path) ?? new Set();
+      current.add(listener);
+      listeners.set(path, current);
+      return () => {
+        current.delete(listener);
+        if (current.size === 0) {
+          listeners.delete(path);
+        }
+      };
+    },
+  };
+};
+
+const saveSelectedArchiveCopies = async (
+  items,
+  { read, save, urlFor, signal }
+) => {
+  const files = [...new Map(items.map((item) => [item.path, item])).values()];
+  if (
+    files.length > FILES_PER_PAGE ||
+    files.some((item) => !copyItem(item)) ||
+    files.reduce((total, item) => total + item.size, 0) > MAX_BUNDLE_BYTES
+  ) {
+    throw copyError('selection-size');
+  }
+  let saved = 0;
+  let failed = 0;
+  for (const file of files) {
+    signal?.throwIfAborted();
+    try {
+      const existing = await read(file.path);
+      if (existing?.bytes?.byteLength !== file.size) {
+        const url = await urlFor(file.path);
+        signal?.throwIfAborted();
+        await save(file, url, signal);
+      }
+      saved += 1;
+    } catch {
+      signal?.throwIfAborted();
+      failed += 1;
+    }
+  }
+  signal?.throwIfAborted();
+  return { saved, failed };
+};
+
+const fetchArchiveCopy = async (
+  item,
+  url,
+  { fetchImpl, saveVerified, signal }
+) => {
+  const parsed = copyItem(item);
+  if (!parsed || !url) {
+    throw copyError('unavailable');
+  }
+  const response = await fetchImpl(url, {
+    credentials: 'same-origin',
+    cache: 'no-store',
+    redirect: 'error',
+    signal,
+  });
+  const bytes = await readBytes(response, item.size);
+  await saveVerified(item, parsed, bytes, signal);
+};
+
 export const createArchiveDeviceCopy = ({
   account,
   factory = globalThis.indexedDB,
@@ -219,18 +300,17 @@ export const createArchiveDeviceCopy = ({
   if (!store || !subtle) {
     return null;
   }
+  const { changed, subscribe } = copySubscriptions();
   const openSaved = async (path) => {
     if (typeof path !== 'string' || !parseMediaPath(path)) {
       return null;
     }
-    const saved = await store.read(path);
-    return saved
-      ? new globalThis.Blob([saved.bytes], { type: saved.type })
-      : null;
+    return savedBlob(await store.read(path));
   };
   const removeSaved = async (path) => {
     if (typeof path === 'string' && parseMediaPath(path)) {
       await store.remove(path);
+      changed(path);
     }
   };
   const verify = async (bytes, parsed) => {
@@ -241,15 +321,18 @@ export const createArchiveDeviceCopy = ({
   const saveVerified = async (item, parsed, bytes, signal) => {
     await verify(bytes, parsed);
     signal?.throwIfAborted();
-    await store.write(
-      item.path,
-      {
-        bytes,
-        type: archiveMediaInlineType(parsed.ext) ?? 'application/octet-stream',
-      },
-      { name: safeName(item.name), size: bytes.length }
-    );
+    const saved = {
+      bytes,
+      type: archiveMediaInlineType(parsed.ext) ?? 'application/octet-stream',
+    };
+    await store.write(item.path, saved, {
+      name: safeName(item.name),
+      size: bytes.length,
+    });
+    changed(item.path, saved);
   };
+  const save = (item, url, signal) =>
+    fetchArchiveCopy(item, url, { fetchImpl, saveVerified, signal });
   const restoreTransfer = async (file, signal) => {
     signal?.throwIfAborted();
     const { item, parsed, bytes } = await readTransfer(file);
@@ -275,6 +358,7 @@ export const createArchiveDeviceCopy = ({
   };
   return {
     supports: (item) => Boolean(copyItem(item)),
+    subscribe,
     list: async (after) => store.list(after),
     openSaved,
     removeSaved,
@@ -335,20 +419,14 @@ export const createArchiveDeviceCopy = ({
       }
       return { saved: saved.size, failed };
     },
-    async save(item, url, signal) {
-      const parsed = copyItem(item);
-      if (!parsed || !url) {
-        throw copyError('unavailable');
-      }
-      const response = await fetchImpl(url, {
-        credentials: 'same-origin',
-        cache: 'no-store',
-        redirect: 'error',
+    save,
+    saveSelection: (items, urlFor, signal) =>
+      saveSelectedArchiveCopies(items, {
+        read: (path) => store.read(path),
+        save,
+        urlFor,
         signal,
-      });
-      const bytes = await readBytes(response, item.size);
-      await saveVerified(item, parsed, bytes, signal);
-    },
+      }),
     async remove(item) {
       if (copyItem(item)) {
         await removeSaved(item.path);
