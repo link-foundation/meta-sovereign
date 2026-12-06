@@ -262,18 +262,23 @@ const CreateBackup = ({ busy, create, passphrase, setPassphrase, t }) =>
     ),
   ]);
 
+const useRecoverySources = (api) =>
+  useFeedbackRead(async () => {
+    const [settings, files, destination, local, restoreLocal] =
+      await Promise.all([
+        api.recoverySettings(),
+        api.listBackups(),
+        api.recoveryRestoreDestination?.(),
+        api.localRecoveryAvailable?.(),
+        api.localRecoveryRestoreAvailable?.(),
+      ]);
+    return { settings, files, destination, local, restoreLocal };
+  }, 'backups');
+
 export const BackupView = ({ api = defaultApi }) => {
   const t = useT();
   const { dateTime } = useDates();
-  const read = useFeedbackRead(async () => {
-    const [settings, files, destination, local] = await Promise.all([
-      api.recoverySettings(),
-      api.listBackups(),
-      api.recoveryRestoreDestination?.(),
-      api.localRecoveryAvailable?.(),
-    ]);
-    return { settings, files, destination, local };
-  }, 'backups');
+  const read = useRecoverySources(api);
   const [passphrase, setPassphrase] = useState('');
   const [working, setWorking] = useState(false);
   const [status, setStatus] = useState('');
@@ -310,9 +315,12 @@ export const BackupView = ({ api = defaultApi }) => {
         throw new Error('operation not confirmed');
       }
       setStatus(
-        t(`backup.${action}`, {
-          count: result.restored ?? result.recovery?.length ?? 0,
-        })
+        t(
+          result.refreshRequired ? 'backup.restoredReload' : `backup.${action}`,
+          {
+            count: result.restored ?? result.recovery?.length ?? 0,
+          }
+        )
       );
     } catch {
       setStatus(t('backup.failed'));
@@ -372,6 +380,7 @@ export const BackupView = ({ api = defaultApi }) => {
       key: 'restore-device',
       api,
       origin: read.data.destination,
+      local: read.data.restoreLocal,
       busy,
       run,
       t,

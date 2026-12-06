@@ -1660,3 +1660,6 @@ lockfile and audit both lockfiles in CI.
 
 Save portable text and binary Lino recovery dumps from an offline browser
 installation. The files use the same verified restore format as server dumps.
+
+Restore either Lino recovery format directly into the browser's durable local
+store from the device file picker, with a receipt after the records are saved.

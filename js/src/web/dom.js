@@ -109,10 +109,10 @@ const localBroadcast = async (networks, body) =>
 // The page's store, brought to the current data schema (R-Z17). One written
 // by a newer build is not touched: the page works on a scratch copy and
 // says so (`ms-schema-too-new`), so nothing of it is overwritten.
-const openMigratedStore = async (suffix) => {
+const openMigratedStore = async (driver) => {
   try {
     return await openCausalBrowserStore({
-      driver: pickBrowserDriver({ suffix }),
+      driver,
       signal: pageLifetime,
       onError: (error) =>
         debugBrowser('snapshot-merge-refused', { code: error?.code }),
@@ -174,9 +174,10 @@ const boot = async () => {
   );
   const fetchScoped = (url, init) =>
     request(scopedUrl(String(url), init?.method ?? 'GET'), init);
+  const driver = cloud ? null : pickBrowserDriver({ suffix });
   const store = cloud
     ? createWorkspaceStore(fetchScoped)
-    : await openMigratedStore(suffix);
+    : await openMigratedStore(driver);
   const bus = cloud ? null : makeBus(store);
   const discovered = await bootDiscovery(cloud);
   debugBrowser('boot-discovery', { discovered });
@@ -216,6 +217,7 @@ const boot = async () => {
   const rtc = peerSync(store, discovered, cloud ? null : slot);
   return {
     store,
+    driver,
     bus,
     client,
     requests: createRecoveringRequest({

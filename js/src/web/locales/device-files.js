@@ -6,6 +6,16 @@ const dictionaries = {
     'backup.localHint':
       'Export records from this app installation. Secret records, server-only records, and separately saved files are excluded. Keep the dump private.',
     'backup.localTooLarge': 'This local dump exceeds the 64 MB file limit.',
+    'backup.localRestoreAsk':
+      'Restore “{file}” into this app installation? Newer local changes can remain in place.',
+    'backup.localRestoreFailed':
+      'The selected file could not be verified and saved here.',
+    'backup.localRestoreNewer':
+      'This dump uses a newer data schema. Update the app to restore it.',
+    'backup.localRestoreValue':
+      'This dump contains values the browser store cannot preserve. Restore it on a server.',
+    'backup.restoredReload':
+      'Restored {count, plural, one {# record} other {# records}}. Reload to see the updated data.',
     'backup.restoreDevice': 'Restore from device',
     'backup.restoreDeviceAsk':
       'Restore “{file}” on {destination}? Matching records there will be overwritten.',
@@ -57,6 +67,16 @@ const dictionaries = {
     'backup.localHint':
       'इस ऐप इंस्टॉलेशन के रिकॉर्ड एक्सपोर्ट करें। गुप्त रिकॉर्ड, केवल सर्वर पर मौजूद रिकॉर्ड और अलग से सेव की गई फ़ाइलें शामिल नहीं हैं। डंप को निजी रखें।',
     'backup.localTooLarge': 'यह स्थानीय डंप 64 MB की फ़ाइल सीमा से बड़ा है।',
+    'backup.localRestoreAsk':
+      '“{file}” को इस ऐप इंस्टॉलेशन में रीस्टोर करें? नए स्थानीय बदलाव बने रह सकते हैं।',
+    'backup.localRestoreFailed':
+      'चुनी गई फ़ाइल की पुष्टि करके उसे यहाँ सेव नहीं किया जा सका।',
+    'backup.localRestoreNewer':
+      'इस डंप में डेटा स्कीमा का नया संस्करण है। रीस्टोर करने के लिए ऐप अपडेट करें।',
+    'backup.localRestoreValue':
+      'इस डंप के कुछ मान ब्राउज़र स्टोर में सुरक्षित नहीं रखे जा सकते। इसे सर्वर पर रीस्टोर करें।',
+    'backup.restoredReload':
+      '{count} रिकॉर्ड रीस्टोर हुए। अपडेट किया गया डेटा देखने के लिए फिर से लोड करें।',
     'backup.restoreDevice': 'डिवाइस से रीस्टोर करें',
     'backup.restoreDeviceAsk':
       '“{file}” को {destination} पर रीस्टोर करें? वहाँ मेल खाने वाले रिकॉर्ड बदल दिए जाएँगे।',
@@ -107,6 +127,16 @@ const dictionaries = {
     'backup.localHint':
       'Экспортируются записи этой установки приложения. Секретные записи, записи только на сервере и отдельно сохранённые файлы в копию не входят. Храните копию в защищённом месте.',
     'backup.localTooLarge': 'Размер локальной копии превышает 64 МБ.',
+    'backup.localRestoreAsk':
+      'Восстановить «{file}» в этой установке приложения? Более новые локальные изменения могут сохраниться.',
+    'backup.localRestoreFailed':
+      'Не удалось проверить и сохранить здесь выбранную копию.',
+    'backup.localRestoreNewer':
+      'В копии используется более новая схема данных. Обновите приложение, чтобы восстановить данные.',
+    'backup.localRestoreValue':
+      'Хранилище браузера не поддерживает некоторые значения в этой копии. Восстановите её на сервере.',
+    'backup.restoredReload':
+      'Восстановлено записей: {count}. Перезагрузите страницу, чтобы увидеть обновлённые данные.',
     'backup.restoreDevice': 'Восстановить с устройства',
     'backup.restoreDeviceAsk':
       'Восстановить «{file}» на {destination}? Совпадающие записи будут перезаписаны.',
@@ -160,6 +190,14 @@ const dictionaries = {
     'backup.localHint':
       '导出此应用安装中的记录。其中不包含机密记录、仅存于服务器的记录或单独保存的文件。请妥善保管转储。',
     'backup.localTooLarge': '此本地转储超过 64 MB 的文件大小限制。',
+    'backup.localRestoreAsk':
+      '将“{file}”恢复到此应用安装中？较新的本地更改可能会保留。',
+    'backup.localRestoreFailed': '无法验证所选文件并将其保存到此处。',
+    'backup.localRestoreNewer':
+      '此转储使用较新的数据架构。请更新应用后再恢复。',
+    'backup.localRestoreValue':
+      '浏览器存储无法保留此转储中的部分值。请在服务器上恢复。',
+    'backup.restoredReload': '已恢复 {count} 条记录。重新加载后即可看到更新。',
     'backup.restoreDevice': '从设备恢复',
     'backup.restoreDeviceAsk':
       '要在 {destination} 上恢复“{file}”吗？服务器上匹配的记录将被覆盖。',

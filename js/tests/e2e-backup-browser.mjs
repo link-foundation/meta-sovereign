@@ -15,6 +15,8 @@ const uploadEvidence = process.env.BACKUP_UPLOAD_EVIDENCE;
 const uploadParent = process.env.BACKUP_UPLOAD_PARENT_BUNDLE;
 const localParent = process.env.BACKUP_LOCAL_PARENT_BUNDLE;
 const localEvidence = process.env.BACKUP_LOCAL_EVIDENCE;
+const localRestoreParent = process.env.BACKUP_LOCAL_RESTORE_PARENT_BUNDLE;
+const localRestoreEvidence = process.env.BACKUP_LOCAL_RESTORE_EVIDENCE;
 
 const store = createMemoryStore();
 const original = {
@@ -109,13 +111,19 @@ const verifyMissingDump = async () => {
 };
 
 await finish(async () => {
-  if (localParent || process.env.BACKUP_LOCAL_ONLY === '1') {
+  if (
+    localParent ||
+    localRestoreParent ||
+    process.env.BACKUP_LOCAL_ONLY === '1'
+  ) {
     await verifyLocalRecovery({
       page,
       base,
       until,
       parent: localParent,
       evidence: localEvidence,
+      restoreParent: localRestoreParent,
+      restoreEvidence: localRestoreEvidence,
     });
     return;
   }
@@ -227,5 +235,11 @@ await finish(async () => {
     (await create.count()) === 0,
     'unsupported server does not offer file operations'
   );
-  await verifyLocalRecovery({ page, base, until, evidence: localEvidence });
+  await verifyLocalRecovery({
+    page,
+    base,
+    until,
+    evidence: localEvidence,
+    restoreEvidence: localRestoreEvidence,
+  });
 });

@@ -1,9 +1,11 @@
 import { CURRENT_SCHEMA, SCHEMA_ID } from '../storage/migrations/index.js';
+import { restoreBrowserDump } from '../storage/browser-recovery-restore.js';
 import { RECOVERY_FORMATS } from '../storage/recovery-formats.js';
 import {
   RECOVERY_MAGIC,
   encodeRecoveryPacket,
   recoveryManifest,
+  recoverySha256,
 } from '../storage/recovery-packets.js';
 import { syncRecords } from '../storage/sync-deletions.js';
 import { MAX_DEVICE_FILE_BYTES } from './device-file-download.js';
@@ -63,14 +65,8 @@ const createLocalRecoveryDump = async (store, format, signal) => {
   signal.throwIfAborted();
   const body = new globalThis.Blob(parts);
   parts.length = 0;
-  const digest = await globalThis.crypto.subtle.digest(
-    'SHA-256',
-    await body.arrayBuffer()
-  );
+  const sha256 = await recoverySha256(await body.arrayBuffer());
   signal.throwIfAborted();
-  const sha256 = Array.from(new Uint8Array(digest), (byte) =>
-    byte.toString(16).padStart(2, '0')
-  ).join('');
   const end = encodeRecoveryPacket(
     { kind: 'end', lines, secretsExcluded, sha256 },
     format
@@ -90,14 +86,37 @@ const createLocalRecoveryDump = async (store, format, signal) => {
 export const createLocalRecoveryApi = (ensure, enabled) => {
   const available = ({ origin, store }) =>
     !origin && enabled() && supportsLocalRecovery(store);
+  const canRestore = (binding) =>
+    available(binding) && binding.driver?.revisioned;
   return {
     localRecoveryAvailable: async () => available(await ensure()),
+    localRecoveryRestoreAvailable: async () =>
+      canRestore(await ensure()) === true,
     async localRecoveryFile(format, signal) {
       const binding = await ensure();
       if (!available(binding)) {
         throw new Error('Local recovery is unavailable');
       }
       return createLocalRecoveryDump(binding.store, format, signal);
+    },
+    async restoreLocalRecovery(file, signal) {
+      const binding = await ensure();
+      if (!canRestore(binding)) {
+        return null;
+      }
+      try {
+        const result = await restoreBrowserDump(binding.driver, file, {
+          signal,
+          maxBytes: MAX_DEVICE_FILE_BYTES,
+        });
+        const refreshed = await binding.store.refresh().then(
+          () => true,
+          () => false
+        );
+        return { ...result, refreshRequired: !refreshed };
+      } catch (error) {
+        return { ok: false, code: error?.code };
+      }
     },
   };
 };

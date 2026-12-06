@@ -9,6 +9,7 @@ import { restoreBackup } from '../../src/storage/backup.js';
 import { createMemoryStore } from '../../src/storage/universal.js';
 import { assert } from './e2e-chat.mjs';
 import { resizeAndAssertViewportFits } from './e2e-viewport.mjs';
+import { verifyLocalRestore } from './e2e-backup-local-restore.mjs';
 
 const note = {
   id: 'note:offline-recovery',
@@ -16,7 +17,7 @@ const note = {
   vc: { fixture: 1 },
 };
 
-const seedBrowserRoot = (page, version) =>
+const accessBrowserRoot = (page, links) =>
   page.evaluate(
     (links) =>
       new Promise((resolve, reject) => {
@@ -26,25 +27,32 @@ const seedBrowserRoot = (page, version) =>
         request.onerror = () => reject(request.error);
         request.onsuccess = () => {
           const db = request.result;
-          const write = db.transaction('snapshot', 'readwrite');
-          write.objectStore('snapshot').put({ links }, 'current');
-          write.oncomplete = () => {
+          const transaction = db.transaction(
+            'snapshot',
+            links ? 'readwrite' : 'readonly'
+          );
+          const root = transaction.objectStore('snapshot');
+          const action = links
+            ? root.put({ links }, 'current')
+            : root.get('current');
+          transaction.oncomplete = () => {
             db.close();
-            resolve();
+            resolve(action.result?.links);
           };
-          write.onerror = () => {
+          transaction.onerror = () => {
             db.close();
-            reject(write.error);
+            reject(transaction.error);
           };
         };
       }),
-    [
-      schemaLink({ version }),
-      note,
-      { id: 'secret:offline', value: 'sample-credential-excluded' },
-      { id: 'note:deleted', __msSyncDeleted: 1, vc: { fixture: 2 } },
-    ]
+    links
   );
+
+const source = [
+  note,
+  { id: 'secret:offline', value: 'sample-credential-excluded' },
+  { id: 'note:deleted', __msSyncDeleted: 1, vc: { fixture: 2 } },
+];
 
 export const verifyLocalRecovery = async ({
   page,
@@ -52,6 +60,8 @@ export const verifyLocalRecovery = async ({
   until,
   parent,
   evidence,
+  restoreParent,
+  restoreEvidence,
 }) => {
   const requestedBackups = [];
   const seed = `${base}/__backup_fixture__`;
@@ -69,13 +79,17 @@ export const verifyLocalRecovery = async ({
       }
       return route.fulfill({ status: 404 });
     }
-    if (parent && url.pathname === '/app.min.js') {
-      return route.fulfill({ path: parent, contentType: 'text/javascript' });
+    const previous = parent ?? restoreParent;
+    if (previous && url.pathname === '/app.min.js') {
+      return route.fulfill({ path: previous, contentType: 'text/javascript' });
     }
     return route.continue();
   });
   await page.goto(seed);
-  await seedBrowserRoot(page, CURRENT_SCHEMA);
+  await accessBrowserRoot(page, [
+    schemaLink({ version: CURRENT_SCHEMA }),
+    ...source,
+  ]);
   await page.goto(`${base}/#backup`);
   const status = page.locator('[data-backup-status]');
   await status.waitFor({ state: 'attached', timeout: 10_000 });
@@ -99,6 +113,7 @@ export const verifyLocalRecovery = async ({
     (await page.locator('[data-action="backup-create"]').count()) === 0,
     'offline Backup hides server scheduling and file creation'
   );
+  const downloads = new Map();
   for (const format of ['text', 'binary']) {
     const downloading = page.waitForEvent('download', { timeout: 10_000 });
     await page
@@ -112,6 +127,7 @@ export const verifyLocalRecovery = async ({
       'the local dump uses the corresponding Lino filename'
     );
     const filePath = await file.path();
+    downloads.set(format, filePath);
     const checked = await scanRecoveryDump(filePath);
     const store = createMemoryStore();
     const restored = await restoreBackup(store, filePath);
@@ -147,12 +163,32 @@ export const verifyLocalRecovery = async ({
   if (evidence) {
     await page.screenshot({ path: path.join(evidence, 'receipt.png') });
   }
+  await verifyLocalRestore({
+    page,
+    until,
+    downloads,
+    parent: restoreParent,
+    evidence: restoreEvidence,
+    accessRoot: () => accessBrowserRoot(page, null),
+    openDestination: async (records) => {
+      await page.goto(seed);
+      await accessBrowserRoot(page, [
+        schemaLink({ version: CURRENT_SCHEMA }),
+        ...records,
+      ]);
+      await page.goto(`${base}/#backup`);
+      await status.waitFor({ state: 'attached', timeout: 10_000 });
+    },
+  });
   assert(
     requestedBackups.length === 0,
-    'local download uses no server backup endpoints'
+    'local recovery uses no server backup endpoints'
   );
   await page.goto(seed);
-  await seedBrowserRoot(page, CURRENT_SCHEMA + 1);
+  await accessBrowserRoot(page, [
+    schemaLink({ version: CURRENT_SCHEMA + 1 }),
+    ...source,
+  ]);
   await page.goto(`${base}/#backup`);
   await status.waitFor({ state: 'attached', timeout: 10_000 });
   assert(

@@ -11,23 +11,23 @@ import { createHash, randomBytes } from 'node:crypto';
 import path from 'node:path';
 import { Readable } from 'node:stream';
 import { decodeLine, encodeLine } from 'lino-objects-codec';
-import { decodeWire, LINO_LINE, LINO_BINARY } from '../transport/lino.js';
 import { archivePlainLines, isRecordLine } from './backup-archive.js';
 import { writeStreamDurable } from './durable.js';
 import { RECOVERY_FORMATS, recoveryFormats } from './recovery-formats.js';
 import {
-  MAX_DUMP_RECORD_BYTES,
+  RECOVERY_HEADER_BYTES as HEADER_BYTES,
   RECOVERY_MAGIC as MAGIC,
   checkedRecoveryManifest,
+  checkedRecoveryRecord,
   encodeRecoveryPacket as packet,
   invalidRecoveryDump as invalid,
+  readRecoveryPacket,
+  recoveryFormatOfBytes,
   recoveryManifest,
 } from './recovery-packets.js';
 
 export { RECOVERY_FORMATS, recoveryFormats } from './recovery-formats.js';
 export { MAX_DUMP_RECORD_BYTES } from './recovery-packets.js';
-
-const HEADER_BYTES = MAGIC.text.length;
 
 export const isRecoveryFile = (name) =>
   /^recovery-.*\.lino(\.bin)?$/.test(name);
@@ -35,9 +35,7 @@ export const isRecoveryFile = (name) =>
 export const recoveryFormatOfHandle = async (handle) => {
   const bytes = Buffer.alloc(HEADER_BYTES);
   const { bytesRead } = await handle.read(bytes, 0, bytes.length, 0);
-  return bytesRead === HEADER_BYTES
-    ? (RECOVERY_FORMATS.find((format) => bytes.equals(MAGIC[format])) ?? null)
-    : null;
+  return bytesRead === HEADER_BYTES ? recoveryFormatOfBytes(bytes) : null;
 };
 
 export const recoveryFormatOf = async (file) => {
@@ -49,42 +47,13 @@ export const recoveryFormatOf = async (file) => {
   }
 };
 
-const nextPacket = (pending, format) => {
-  const end = format === 'text' ? pending.indexOf(10) : -1;
-  const length =
-    format === 'text'
-      ? end
-      : pending.length >= 4
-        ? pending.readUInt32BE(0)
-        : -1;
-  if (
-    length > MAX_DUMP_RECORD_BYTES ||
-    (length < 0 && pending.length > MAX_DUMP_RECORD_BYTES + 4)
-  ) {
-    throw invalid('a recovery record exceeds the 4 MiB limit');
-  }
-  const size = format === 'text' ? length + 1 : length + 4;
-  if (length < 0 || pending.length < size) {
-    return null;
-  }
-  if (length === 0) {
-    throw invalid();
-  }
-  const raw = pending.subarray(0, size);
-  const body = format === 'text' ? raw.subarray(0, -1) : raw.subarray(4);
-  return {
-    raw,
-    value: decodeWire(body, format === 'text' ? LINO_LINE : LINO_BINARY),
-  };
-};
-
 // Decode incrementally, rejecting a declared oversized packet before allocation.
 async function* packets(file, format) {
   let pending = Buffer.alloc(0);
   for await (const chunk of createReadStream(file, { start: HEADER_BYTES })) {
     pending = Buffer.concat([pending, chunk]);
     let next;
-    while ((next = nextPacket(pending, format))) {
+    while ((next = readRecoveryPacket(pending, format))) {
       yield next;
       pending = pending.subarray(next.raw.length);
     }
@@ -93,21 +62,6 @@ async function* packets(file, format) {
     throw invalid();
   }
 }
-
-const checkedRecordLine = (value) => {
-  const record = value?.value;
-  if (
-    value?.kind !== 'record' ||
-    !record ||
-    Array.isArray(record) ||
-    typeof record.id !== 'string' ||
-    !record.id ||
-    record.id.startsWith('secret:')
-  ) {
-    throw invalid('a recovery record is malformed');
-  }
-  return encodeLine({ obj: record });
-};
 
 /** Checked completely before restore writes anything. onLine uses the existing
  * archive replay interface, including tombstones, migrations and batch limits.
@@ -131,7 +85,7 @@ export const scanRecoveryDump = async (file, { onLine } = {}) => {
       trailer = value;
       continue;
     } else {
-      const line = checkedRecordLine(value);
+      const line = encodeLine({ obj: checkedRecoveryRecord(value) });
       lines += 1;
       await onLine?.(line);
     }

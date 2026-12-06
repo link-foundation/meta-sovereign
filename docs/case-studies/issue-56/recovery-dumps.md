@@ -77,6 +77,28 @@ Playwright downloaded the binary file at phone width and recovered the
 seeded note in a separate store. [Download receipt](../../screenshots/issue-56-backup-local/receipt.png) ·
 [Focused logs](data/backup-local.tar.gz)
 
+## Restore a recovery dump into a browser-only installation
+
+Open **Backup**, choose **Restore from device**, select a text or binary Lino
+dump and confirm the local destination. The app checks the complete file
+and its SHA-256 digest before writing. It migrates older records and uses
+the current account's durable store to merge matching records. Causal
+deletions and newer local changes are preserved. The receipt counts changes
+that reached the durable store. The browser refuses records with values its
+store cannot represent and dumps from a newer schema.
+
+The [before](../../screenshots/issue-56-backup-local-restore/before.png)
+and [after](../../screenshots/issue-56-backup-local-restore/after.png)
+captures show the same offline fixture at 390 pixels. The automated test
+checks the [confirmation](../../screenshots/issue-56-backup-local-restore/confirm.png),
+cancel, a truncated file and a [saved receipt](../../screenshots/issue-56-backup-local-restore/receipt.png)
+for both formats in Chromium and Ubuntu WebKit. It reads back the note,
+causal deletion and existing secret from IndexedDB with zero server
+backup requests. The storage regression exercises an intervening write,
+an aborted restore, a quota failure and repeat recovery. Independent
+Playwright selects a binary file and reads the saved note from IndexedDB.
+[Focused logs](data/backup-local-restore.tar.gz)
+
 ## Focused evidence
 
 `js/tests/backup-recovery.test.js` covers independently restoring both formats, Unicode/nested values/large numeric types/nonfinite values/undefined, secret exclusion from encrypted source archives, corruption without target mutation, streamed updates and tombstones without a live-store query, bounded malicious lengths, failed-pair cleanup, per-format retention and atomic folder replacement with local secrets preserved. The initial regression fails before implementation; all seven cases pass afterward. Existing plain, encrypted and legacy restore checks also exercise the shared stream-reader refactor.
@@ -97,7 +119,7 @@ CLINK_BIN=/absolute/path/to/clink node --test --test-concurrency=1 \
 
 The first check writes through the app's primary store, imports its actual `data.bin` into clink, and exports from the same clink database in a separate process. Both decoded records match exactly, including nested values, Unicode and the synchronization clock. It also opens a fresh app store from each recovery format and reads back the same record and clock. The second check exercises the live clink reply index with learning, difficult strings and reopening. Both passed. The [evidence bundle](data/link-cli-560.tar.gz) contains the output and the release metadata.
 
-The primary app store still writes durably to `data.lino` and uses `data.bin` as a snapshot. The optional reply index uses live clink queries. Primary link-cli database integration remains open under R-AA15. The [Rust link-cli 3.6.2 release](https://github.com/link-foundation/link-cli/releases/tag/rust-v3.6.2) published no GitHub binaries. These runs verified the C# build. Browser-only and native mobile recovery parity remain open in [PR 57](https://github.com/link-foundation/meta-sovereign/pull/57).
+The primary app store still writes durably to `data.lino` and uses `data.bin` as a snapshot. The optional reply index uses live clink queries. Primary link-cli database integration remains open under R-AA15. The [Rust link-cli 3.6.2 release](https://github.com/link-foundation/link-cli/releases/tag/rust-v3.6.2) published no GitHub binaries. These runs verified the C# build. Physical mobile recovery verification remains open in [PR 57](https://github.com/link-foundation/meta-sovereign/pull/57).
 
 ### Transaction boundaries in the live C# backend
 

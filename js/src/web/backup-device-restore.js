@@ -3,12 +3,18 @@ import { ConfirmDialog } from './settings-confirm.js';
 
 const el = React.createElement;
 
-export const RestoreDeviceDump = ({ api, origin, busy, run, t }) => {
+const localErrors = {
+  BACKUP_SIZE: 'backup.localTooLarge',
+  BACKUP_TOO_NEW: 'backup.localRestoreNewer',
+  BACKUP_BROWSER_VALUE: 'backup.localRestoreValue',
+};
+
+export const RestoreDeviceDump = ({ api, origin, local, busy, run, t }) => {
   const [selected, setSelected] = useState(null);
   const input = useRef(null);
   const request = useRef(null);
   useEffect(() => () => request.current?.abort(), []);
-  if (!origin) {
+  if (!origin && !local) {
     return null;
   }
 
@@ -18,6 +24,19 @@ export const RestoreDeviceDump = ({ api, origin, busy, run, t }) => {
       const owner = new globalThis.AbortController();
       request.current = owner;
       try {
+        if (selected.local) {
+          const result = await api.restoreLocalRecovery(
+            selected.file,
+            owner.signal
+          );
+          if (result?.ok === false) {
+            return {
+              ok: false,
+              error: t(localErrors[result.code] ?? 'backup.localRestoreFailed'),
+            };
+          }
+          return result;
+        }
         return await api.restoreRecoveryUpload(
           selected.file.slice(
             0,
@@ -47,7 +66,7 @@ export const RestoreDeviceDump = ({ api, origin, busy, run, t }) => {
         const [file] = event.target.files;
         event.target.value = '';
         if (file) {
-          setSelected({ file, origin });
+          setSelected({ file, origin, local });
         }
       },
     }),
@@ -67,10 +86,15 @@ export const RestoreDeviceDump = ({ api, origin, busy, run, t }) => {
           key: 'confirm',
           name: 'backup-restore-device',
           title: label,
-          text: t('backup.restoreDeviceAsk', {
-            file: selected.file.name,
-            destination: selected.origin,
-          }),
+          text: t(
+            selected.local
+              ? 'backup.localRestoreAsk'
+              : 'backup.restoreDeviceAsk',
+            {
+              file: selected.file.name,
+              destination: selected.origin,
+            }
+          ),
           yes: t('backup.restore'),
           onNo: () => setSelected(null),
           onYes: restore,
