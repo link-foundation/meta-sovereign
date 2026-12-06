@@ -25,11 +25,12 @@ const loginPage = `<!doctype html><html lang="en"><body>
 </body></html>`;
 
 /** Native login controls with every provider request fulfilled by an owned fixture. */
-export const jobLoginBrowserFixture = async (browser) => {
+export const jobLoginBrowserFixture = async (browser, { beforeClose } = {}) => {
   const pages = [];
   return {
     ...(await vacancyBrowserFixture(browser, {
       exports: {
+        beforeClose,
         prepare: async (context) => {
           context.on('page', (page) => pages.push(page));
         },

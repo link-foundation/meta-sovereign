@@ -2481,3 +2481,10 @@ Native profile persistence follow-up:
       and [VD07](desktop-configuration-criteria-audit.md#hosted-acceptance-on-73d13c7e).
 - [ ] Complete the remaining 28 reference criteria and the outstanding
       issue-wide device, provider and publication requirements.
+
+### Verify the settled WebKit discovery layout and login receipt
+
+- [x] Diagnose the hosted failures from the exact job logs and retain the evidence.
+- [x] Verify that the 390 px résumé discovery layout fits and that manual login
+      attention clears before the exact saved closure receipt. [Hosted failures and focused regressions](ci-hosted-fixtures.md#distinguish-phone-rendering-and-login-cleanup-from-earlier-ui-events)
+- [ ] Verify both cases on the hosted workflow for the published revision.

@@ -257,3 +257,28 @@ The chat scan remains bound to a trusted Playwright wheel gesture. Its virtual-l
 The next hosted [WebKit shard 1](https://github.com/link-foundation/meta-sovereign/actions/runs/47698743972/job/146240618820) still failed the vacancy metadata case at lines 2139–2145. The initial assertion read 392 px, followed by a diagnostic read of 390 px with no elements outside the viewport. The same fixture reproduced both readings in the disposable Ubuntu 26.04 container. The vacancy case now waits for the viewport rendering update before measuring and capturing its phone view. The complete vacancy case passed with four variants and no provider clicks or page errors. In the same sequential check, native letter attachment and supervised application also settled from 392 px to 390 px and passed with their fixture sessions closed. [Raw hosted and local logs](data/webkit-vacancy-resize.tar.gz)
 
 [Raw hosted logs and focused local evidence](data/linux-webkit-4320d2d6.tar.gz) · [File hashes](data/linux-webkit-4320d2d6.tar.sha256.json)
+
+## Distinguish phone rendering and login cleanup from earlier UI events
+
+On `44544d89`, latest résumé discovery selected the English résumé, read two
+pages and restored its saved settings. The hosted check then measured the
+phone viewport immediately after changing its size and failed at
+`latest-resume-discovery-browser.mjs:92`. The original assertion passed in one
+local run. The updated case measures after the browser's rendering update and
+still requires the full page to fit. The focused Ubuntu 26.04 WebKit run
+measured 390 px in the 390 px viewport and confirmed zero provider clicks.
+[Hosted shard 7, lines 2427–2450](https://github.com/link-foundation/meta-sovereign/actions/runs/47699923771/job/146247789219)
+
+Manual login attention cleared after the owner closed the tab. The older test
+expected the fixture context to have finished closing at that point. The
+service clears attention as soon as the tab closes, allows a short grace
+period to detect browser disconnection, then saves the terminal receipt after
+closing the browser context. The regression holds context cleanup open and
+checks that the banner and attention API have cleared while the exact login
+receipt still reports an active session. It then releases the context and
+requires the saved `closed` receipt and the closed fixture. Both manual-login
+scenarios passed on WebKit, with one focus of the owned tab and zero credential
+reads, writes or submissions.
+[Hosted shard 10, lines 2222–2236](https://github.com/link-foundation/meta-sovereign/actions/runs/47699923771/job/146247789184)
+
+[Raw hosted excerpts and local runs](data/webkit-login-resume-timing.tar.gz)

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { vacancyBrowserFixture } from './vacancy-browser-fixture.mjs';
+import { resizeAndAssertViewportFits } from '../../js/tests/helpers/e2e-viewport.mjs';
 
 export const verifyLatestResumeDiscovery = async (
   browser,
@@ -88,12 +89,7 @@ export const verifyLatestResumeDiscovery = async (
     await completed.waitFor();
     assert.equal(records.length, count);
     assert(records.every((row) => row.closed && row.clicks === 0));
-    await page.setViewportSize({ width: 390, height: 900 });
-    assert(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= globalThis.innerWidth
-      )
-    );
+    await resizeAndAssertViewportFits(page, { width: 390, height: 900 });
     await shot(before ? 'before-phone' : 'after-phone', completed);
     assert.deepEqual(errors, []);
     return {

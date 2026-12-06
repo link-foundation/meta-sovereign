@@ -228,6 +228,7 @@ export const vacancyBrowserFixture = async (
       // The outer browser is headless in CI. Exercise a requested visible policy explicitly.
       policy: { headless: options.headless ?? true },
       async close() {
+        await exports?.beforeClose?.();
         record.clicks = await page
           .evaluate(() => globalThis.fixtureClicks ?? 0)
           .catch(() => 0);

@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { jobLoginBrowserFixture } from '../../../experiments/issue-56/job-login-browser-fixture.mjs';
 import { LINO_TEXT, readWireResponse } from '../../src/transport/lino.js';
 import { captureVkAutomationLayouts } from './vk-automation-browser.mjs';
+import { assertViewportFits } from './e2e-viewport.mjs';
+import { waitFor } from './wait-for.js';
 
 const captureFailure = async (page, panel) => {
   if (process.env.JOBS_LOGIN_SCREENSHOTS === '1') {
@@ -163,16 +165,24 @@ const captureAttention = async (page, stage) => {
 };
 
 export const verifyManualLoginAttention = async (browser) => {
-  const fixture = await jobLoginBrowserFixture(browser);
+  const cleanup = Promise.withResolvers();
+  let cleaning = false;
+  const fixture = await jobLoginBrowserFixture(browser, {
+    beforeClose() {
+      cleaning = true;
+      return cleanup.promise;
+    },
+  });
   const { page, base } = fixture;
   page.context().setDefaultTimeout(10000);
   const banner = page.locator('[data-login-attention="manual-account"]');
-  const current = async () => {
-    const response = await fetch(`${base}/api/vacancies/login-attention`, {
+  const readLogin = async (route) => {
+    const response = await fetch(`${base}/api/vacancies/${route}`, {
       headers: { accept: LINO_TEXT },
+      signal: globalThis.AbortSignal.timeout(2000),
     });
     assert.equal(response.status, 200, 'read-only HeadHunter login route');
-    return (await readWireResponse(response)).attention;
+    return readWireResponse(response);
   };
   try {
     await page.goto(`${base}/#/cv`);
@@ -197,7 +207,7 @@ export const verifyManualLoginAttention = async (browser) => {
     await page.goto(`${base}/#/settings`);
     await page.locator('main[data-view="settings"]').waitFor();
     await captureAttention(page, 'before');
-    const [notice] = await current();
+    const [notice] = (await readLogin('login-attention')).attention;
     assert.equal(notice.kind, 'hh-manual-login');
     assert.equal(notice.browserSlot, 'manual-account');
     await banner
@@ -205,14 +215,7 @@ export const verifyManualLoginAttention = async (browser) => {
         exact: true,
       })
       .waitFor();
-    assert.equal(
-      await page.evaluate(
-        () =>
-          globalThis.document.documentElement.scrollWidth <=
-          globalThis.innerWidth
-      ),
-      true
-    );
+    await assertViewportFits(page);
     await captureAttention(page, 'after');
     await page.goto(`${base}/#/operator`);
     await page.locator('main[data-view="operator"]').waitFor();
@@ -227,8 +230,25 @@ export const verifyManualLoginAttention = async (browser) => {
     const privateAccess = await owner.evaluate(() => globalThis.loginAccess);
     assert.deepEqual(privateAccess, { reads: 0, writes: 0, submits: 0 });
     await owner.close();
-    assert.deepEqual(await current(), []);
+    assert.deepEqual((await readLogin('login-attention')).attention, []);
     await banner.waitFor({ state: 'detached' });
+    await waitFor(() => cleaning, { what: 'the browser cleanup to begin' });
+    const query = new URLSearchParams({
+      browserSlot: notice.browserSlot,
+      requestId: notice.requestId,
+    });
+    const status = async () => (await readLogin(`login-status?${query}`)).login;
+    assert.equal((await status()).active, true);
+    assert.equal(fixture.records[0].closed, false);
+    cleanup.resolve();
+    const ended = await waitFor(
+      async () => {
+        const login = await status();
+        return login?.state === 'closed' && login;
+      },
+      { stepMs: 50, what: 'the saved browser closure receipt' }
+    );
+    assert.equal(ended.active, false);
     assert.equal(fixture.records[0].closed, true);
     assert.deepEqual(fixture.errors, []);
     return {
@@ -238,6 +258,7 @@ export const verifyManualLoginAttention = async (browser) => {
       closed: true,
     };
   } finally {
+    cleanup.resolve();
     await fixture.close();
   }
 };
