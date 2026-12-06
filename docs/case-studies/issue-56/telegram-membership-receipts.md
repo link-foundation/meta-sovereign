@@ -46,3 +46,15 @@ After a web-view result: no membership claim or automatic retry.
 ![Unconfirmed membership guidance](screenshots/telegram-membership-after.png)
 
 ![The same guidance on mobile](screenshots/telegram-membership-mobile.png)
+
+## Accept an invite request during shell mount
+
+Dispatch an invite request in the same React commit that mounts the invite host. On `2acf9fe8`, the host subscribed during the passive effect phase and missed that request. The regression timed out waiting for the Study circle preview. The host now subscribes in a layout effect, before the mounted links can be used.
+
+The focused `membership-receipts` case passed in Chromium and Ubuntu 26.04 WebKit. It covers the startup request, a read-only preview, and the existing handling of web view, unknown and pending receipts. It requires the dialog to close between each attempt. Thirty focused Node checks passed. A separate Playwright run opened the invite from an actual Chat message and showed Cancel and Join without navigating or sending a join request. These checks use a local Telegram fixture.
+
+The older hosted WebKit job timed out waiting for the same title, and its screenshot showed the Automation screen with the dialog absent. The job did not log when each request was sent. The screenshots show that older hosted failure and the updated Chat fixture. [Hosted failure at lines 2170–2176](https://github.com/link-foundation/meta-sovereign/actions/runs/47706701576/job/146265819167#step:9:2171)
+
+| Hosted failure                                                                                             | Updated Chat preview                                                                                              |
+| ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| ![Automation with no invite preview after a request](../../screenshots/issue-56-invite-startup/before.png) | ![Chat presents the Study circle preview and waits for Join](../../screenshots/issue-56-invite-startup/after.png) |

@@ -9,7 +9,7 @@
 //   invite: with Copy, and "Revoke link" (asked in the page, never by the
 //   browser) which makes a new primary link.
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useT } from './i18n.js';
 import { navigateApp, chatHash } from './app-route.js';
 import { Icon } from './icons.js';
@@ -241,7 +241,8 @@ const InviteDialog = ({ api, hash, close }) => {
 /** Mounted once: opens the invite dialog when a link asks for it. */
 export const InviteHost = ({ api }) => {
   const [hash, setHash] = useState(null);
-  useEffect(() => {
+  // Receive requests as soon as the shell mounts and its links can be used.
+  useLayoutEffect(() => {
     const on = (event) => setHash(event.detail?.hash ?? null);
     globalThis.addEventListener?.(EVENT, on);
     return () => globalThis.removeEventListener?.(EVENT, on);

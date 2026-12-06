@@ -1,4 +1,5 @@
 import { assert, openChatApp } from './helpers/e2e-chat.mjs';
+import { startSnapshotFixture } from './helpers/browser-storage-fixture.mjs';
 import {
   membershipFixture,
   memberUpdates,
@@ -40,6 +41,43 @@ const { page, base, finish } = await openChatApp('membership-receipts', {
     stop: async () => {},
   },
 });
+const checkInviteAtMount = async () => {
+  const fixture = await startSnapshotFixture({
+    entry: `import React, { useLayoutEffect } from 'react';
+      import { createRoot } from 'react-dom/client';
+      import { InviteHost, openInvite } from './js/src/web/chat-invite.js';
+      const el = React.createElement;
+      const api = {
+        telegramInviteCheck: async () => ({
+          ok: true,
+          invite: { title: 'Study circle', members: 3 },
+        }),
+      };
+      function RequestOnMount() {
+        useLayoutEffect(() => {
+          openInvite('StartupHash12');
+        }, []);
+        return null;
+      }
+      createRoot(document.body.appendChild(document.createElement('div')))
+        .render(el(React.Fragment, null, el(InviteHost, { api }), el(RequestOnMount)));`,
+  });
+  const startup = await page.context().newPage();
+  try {
+    await startup.goto(fixture.url);
+    await startup.evaluate(async () => {
+      await import('/after.js');
+    });
+    await startup
+      .locator('[data-dialog="invite"]')
+      .getByText('Study circle', { exact: true })
+      .waitFor({ timeout: 5000 });
+  } finally {
+    await startup.close();
+    await fixture.close();
+  }
+};
+
 page.setDefaultTimeout(10000);
 await page.addInitScript(
   ({ key, version }) => {
@@ -52,6 +90,7 @@ await page.addInitScript(
   { key: TUTORIAL_STORAGE_KEY, version: TUTORIAL_VERSION }
 );
 await finish(async () => {
+  await checkInviteAtMount();
   await page.goto(`${base}/#/automation`);
   await page.locator('[data-follow-chats-panel]').waitFor();
   for (const [hash, text] of [
@@ -59,6 +98,9 @@ await finish(async () => {
     ['UnknownHash12', 'Telegram did not confirm the result.'],
     ['PendingHash12', 'Your request to join was sent.'],
   ]) {
+    if (process.env.CI_BROWSER_DEBUG === '1') {
+      console.log(`[e2e-membership-receipts] checking preview for ${hash}`);
+    }
     const before = f.calls.filter(
       (r) => r.className === 'messages.ImportChatInvite'
     ).length;
@@ -102,6 +144,7 @@ await finish(async () => {
       'unconfirmed join never navigates'
     );
     await dialog.locator('[data-action="cancel"]').click();
+    await dialog.waitFor({ state: 'hidden' });
   }
   await page.setViewportSize({ width: 390, height: 844 });
   await page.evaluate(() =>
