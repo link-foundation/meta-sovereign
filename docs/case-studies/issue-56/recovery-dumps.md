@@ -99,6 +99,41 @@ an aborted restore, a quota failure and repeat recovery. Independent
 Playwright selects a binary file and reads the saved note from IndexedDB.
 [Focused logs](data/backup-local-restore.tar.gz)
 
+## Keep a connected recovery dump in the browser
+
+In **Backup**, choose **Copy to this device** on a listed independent Lino
+dump. Confirm the filename and exact workspace address. The app reads
+the private download, checks the listed length, verifies the complete dump
+and merges its records into this installation's durable browser store. The
+receipt counts changes saved on this device. The operation reads the source
+workspace and leaves unrelated records and existing local secrets in place.
+The action is available for the primary account with a writable local store
+and independent dumps within the device restore limit of 64 MiB and 2,048
+records. The app verifies the record count before writing. Archive media
+can be placed independently from [Settings](archive-device-copy.md).
+
+The 390-pixel [before](../../screenshots/issue-56-backup-connected-copy/before.png)
+and [after](../../screenshots/issue-56-backup-connected-copy/after.png) captures
+show the additional action. Reproduce the missing action with the parent
+bundle, then rerun the same regression with the current bundle.
+
+```sh
+git show 7e410fca:js/src/web/app.min.js > /tmp/backup-copy-parent.js
+BACKUP_CONNECTED_COPY_PARENT_BUNDLE=/tmp/backup-copy-parent.js RUN_BROWSER_E2E=1 E2E_BROWSER=chromium node js/tests/e2e-backup-browser.mjs
+BACKUP_CONNECTED_COPY_ONLY=1 RUN_BROWSER_E2E=1 E2E_BROWSER=chromium node js/tests/e2e-backup-browser.mjs
+```
+
+The complete Backup browser group passes in Chromium and Ubuntu WebKit.
+For each format it checks the exact [confirmation](../../screenshots/issue-56-backup-connected-copy/confirm.png),
+zero reads on cancel, rejection of a same-length corrupted response,
+the durable [receipt](../../screenshots/issue-56-backup-connected-copy/receipt.png),
+and readback after blocking the server API and reloading. The source
+retains its more recent note. The storage tests refuse a changed server
+or local binding, and 35 focused checks pass in each of Node and Deno.
+Independent Playwright verifies the binary copy and reads the saved note
+from IndexedDB after reloading with the API blocked. [Focused logs](data/backup-connected-copy.tar.gz)
+(SHA-256 `2202fc293ad3ae44c51cbadb351690b87e74141dbd8028655a1271a491745d19`).
+
 ## Focused evidence
 
 `js/tests/backup-recovery.test.js` covers independently restoring both formats, Unicode/nested values/large numeric types/nonfinite values/undefined, secret exclusion from encrypted source archives, corruption without target mutation, streamed updates and tombstones without a live-store query, bounded malicious lengths, failed-pair cleanup, per-format retention and atomic folder replacement with local secrets preserved. The initial regression fails before implementation; all seven cases pass afterward. Existing plain, encrypted and legacy restore checks also exercise the shared stream-reader refactor.

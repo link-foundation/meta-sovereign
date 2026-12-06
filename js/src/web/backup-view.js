@@ -4,7 +4,11 @@ import { useT, useDates } from './i18n.js';
 import { useFeedbackRead } from './feedback-read.js';
 import { PageLoading } from './spinner.js';
 import { ConfirmDialog } from './settings-confirm.js';
-import { RestoreDeviceDump } from './backup-device-restore.js';
+import {
+  CopyRecoveryDump,
+  RestoreDeviceDump,
+} from './backup-device-restore.js';
+import { isCopyableRecoveryFile } from './local-recovery-dump.js';
 import { RECOVERY_FORMATS } from '../storage/recovery-formats.js';
 import {
   downloadDeviceFile,
@@ -21,6 +25,20 @@ const confirmed = (action, result) =>
     : action === 'created'
       ? typeof result.file === 'string' && Array.isArray(result.recovery)
       : Number.isInteger(result.restored) && result.restored >= 0;
+
+const backupStatus = (action, result, t) => {
+  if (result?.ok === false || result?.error) {
+    return t('backup.refused', {
+      reason: result.error ?? result.code ?? t('backup.failed'),
+    });
+  }
+  if (!result || !confirmed(action, result)) {
+    return t('backup.failed');
+  }
+  return t(`backup.${action}${result.refreshRequired ? 'Reload' : ''}`, {
+    count: result.restored ?? result.recovery?.length ?? 0,
+  });
+};
 
 const Schedule = ({ settings, save, busy, t }) => {
   const [hours, setHours] = useState(String(settings.intervalHours));
@@ -97,7 +115,7 @@ const Schedule = ({ settings, save, busy, t }) => {
   );
 };
 
-const Files = ({ files, busy, restore, download, t, dateTime }) =>
+const Files = ({ files, busy, restore, download, copy, t, dateTime }) =>
   files.length
     ? files.map((file) =>
         el(
@@ -150,6 +168,19 @@ const Files = ({ files, busy, restore, download, t, dateTime }) =>
                       { key: 'download-size', className: 'meta' },
                       t('backup.downloadTooLarge')
                     )
+                : null,
+              copy && isCopyableRecoveryFile(file)
+                ? el(
+                    'button',
+                    {
+                      key: 'copy',
+                      type: 'button',
+                      disabled: busy,
+                      'data-action': 'backup-copy-to-device',
+                      onClick: () => copy(file),
+                    },
+                    t('backup.copyToDevice')
+                  )
                 : null,
               el(
                 'button',
@@ -264,15 +295,16 @@ const CreateBackup = ({ busy, create, passphrase, setPassphrase, t }) =>
 
 const useRecoverySources = (api) =>
   useFeedbackRead(async () => {
-    const [settings, files, destination, local, restoreLocal] =
+    const [settings, files, destination, local, restoreLocal, copyOrigin] =
       await Promise.all([
         api.recoverySettings(),
         api.listBackups(),
         api.recoveryRestoreDestination?.(),
         api.localRecoveryAvailable?.(),
         api.localRecoveryRestoreAvailable?.(),
+        api.recoveryCopyOrigin?.(),
       ]);
-    return { settings, files, destination, local, restoreLocal };
+    return { settings, files, destination, local, restoreLocal, copyOrigin };
   }, 'backups');
 
 export const BackupView = ({ api = defaultApi }) => {
@@ -283,6 +315,7 @@ export const BackupView = ({ api = defaultApi }) => {
   const [working, setWorking] = useState(false);
   const [status, setStatus] = useState('');
   const [restore, setRestore] = useState(null);
+  const [copy, setCopy] = useState(null);
   const { pending, download } = useRecoveryDownload({
     t,
     setStatus,
@@ -299,29 +332,7 @@ export const BackupView = ({ api = defaultApi }) => {
     setWorking(true);
     setStatus(t('backup.working'));
     try {
-      const result = await task();
-      if (!result) {
-        throw new Error('operation not confirmed');
-      }
-      if (result.ok === false || result.error) {
-        setStatus(
-          t('backup.refused', {
-            reason: result.error ?? result.code ?? t('backup.failed'),
-          })
-        );
-        return;
-      }
-      if (!confirmed(action, result)) {
-        throw new Error('operation not confirmed');
-      }
-      setStatus(
-        t(
-          result.refreshRequired ? 'backup.restoredReload' : `backup.${action}`,
-          {
-            count: result.restored ?? result.recovery?.length ?? 0,
-          }
-        )
-      );
+      setStatus(backupStatus(action, await task(), t));
     } catch {
       setStatus(t('backup.failed'));
     } finally {
@@ -398,10 +409,21 @@ export const BackupView = ({ api = defaultApi }) => {
           restore: setRestore,
           download:
             typeof api.recoveryFile === 'function' ? downloadRemote : null,
+          copy: read.data.copyOrigin
+            ? (file) => setCopy({ file, origin: read.data.copyOrigin })
+            : null,
           t,
           dateTime,
         })
       : null,
+    el(CopyRecoveryDump, {
+      key: 'copy',
+      api,
+      selected: copy,
+      clear: () => setCopy(null),
+      run,
+      t,
+    }),
     restore
       ? el(ConfirmDialog, {
           key: 'confirm',

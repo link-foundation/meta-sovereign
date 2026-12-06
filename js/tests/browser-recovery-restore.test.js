@@ -11,6 +11,7 @@ import {
   recoverySha256,
 } from '../src/storage/recovery-packets.js';
 import { snapshotLocks, snapshotStorage } from './helpers/snapshot-locks.mjs';
+import { createLocalRecoveryApi } from '../src/web/local-recovery-dump.js';
 
 const setup = async () => {
   const storage = snapshotStorage();
@@ -144,4 +145,60 @@ test('invalid input, interrupted admission and disk refusal leave the current ro
   );
   assert.equal(storage.getItem('snapshot'), before);
   assert.equal(await store.get('note:incoming'), null);
+});
+
+test('connected copy uses the confirmed workspace and rejects a replaced binding', async (t) => {
+  const { driver, store, storage } = await setup();
+  t.after(() => store.close());
+  const source = 'https://archive.example.test';
+  const note = { id: 'note:copy', body: 'saved on the device' };
+  const blob = await dump([note]);
+  const file = {
+    file: 'recovery.lino.bin',
+    downloadable: true,
+    format: 'binary',
+    size: blob.size,
+  };
+  let binding = { origin: source, driver, store };
+  let replacesBinding = true;
+  const requested = [];
+  const api = createLocalRecoveryApi(
+    async () => binding,
+    () => true,
+    {
+      canReadRemote: () => true,
+      recoveryFile: async (name, signal, origin) => {
+        requested.push({ name, signal, origin });
+        if (replacesBinding) {
+          binding = { ...binding };
+        }
+        return new globalThis.Response(blob, {
+          headers: {
+            'content-type': 'application/octet-stream',
+            'content-length': String(blob.size),
+          },
+        });
+      },
+    }
+  );
+  const { signal } = options();
+  const before = storage.getItem('snapshot');
+  assert.equal(await api.recoveryCopyOrigin(), source);
+  assert.equal(
+    await api.copyRecoveryToDevice(file, 'https://other.example.test', signal),
+    null
+  );
+  assert.deepEqual(requested, []);
+  assert.equal(await api.copyRecoveryToDevice(file, source, signal), null);
+  assert.equal(storage.getItem('snapshot'), before);
+  replacesBinding = false;
+  assert.deepEqual(await api.copyRecoveryToDevice(file, source, signal), {
+    restored: 1,
+    refreshRequired: false,
+  });
+  assert.deepEqual(requested, [
+    { name: file.file, signal, origin: source },
+    { name: file.file, signal, origin: source },
+  ]);
+  assert.equal((await store.get(note.id)).body, note.body);
 });

@@ -16,6 +16,13 @@ const dictionaries = {
       'This dump contains values the browser store cannot preserve. Restore it on a server.',
     'backup.restoredReload':
       'Restored {count, plural, one {# record} other {# records}}. Reload to see the updated data.',
+    'backup.copyToDevice': 'Copy to this device',
+    'backup.copyToDeviceAsk':
+      'Copy records from “{file}” at {source} for offline use in this app installation?',
+    'backup.copied':
+      'Saved {count, plural, one {# record} other {# records}} on this device.',
+    'backup.copiedReload':
+      'Saved {count, plural, one {# record} other {# records}} on this device. Reload to see the updated data.',
     'backup.restoreDevice': 'Restore from device',
     'backup.restoreDeviceAsk':
       'Restore “{file}” on {destination}? Matching records there will be overwritten.',
@@ -99,6 +106,12 @@ const dictionaries = {
       'इस डंप के कुछ मान ब्राउज़र स्टोर में सुरक्षित नहीं रखे जा सकते। इसे सर्वर पर रीस्टोर करें।',
     'backup.restoredReload':
       '{count} रिकॉर्ड रीस्टोर हुए। अपडेट किया गया डेटा देखने के लिए फिर से लोड करें।',
+    'backup.copyToDevice': 'इस डिवाइस पर कॉपी करें',
+    'backup.copyToDeviceAsk':
+      '{source} पर मौजूद “{file}” के रिकॉर्ड इस ऐप में ऑफलाइन इस्तेमाल के लिए कॉपी करें?',
+    'backup.copied': '{count} रिकॉर्ड इस डिवाइस पर सेव हुए।',
+    'backup.copiedReload':
+      '{count} रिकॉर्ड इस डिवाइस पर सेव हुए। अपडेट किया गया डेटा देखने के लिए फिर से लोड करें।',
     'backup.restoreDevice': 'डिवाइस से रीस्टोर करें',
     'backup.restoreDeviceAsk':
       '“{file}” को {destination} पर रीस्टोर करें? वहाँ मेल खाने वाले रिकॉर्ड बदल दिए जाएँगे।',
@@ -179,6 +192,12 @@ const dictionaries = {
       'Хранилище браузера не поддерживает некоторые значения в этой копии. Восстановите её на сервере.',
     'backup.restoredReload':
       'Восстановлено записей: {count}. Перезагрузите страницу, чтобы увидеть обновлённые данные.',
+    'backup.copyToDevice': 'Скопировать на это устройство',
+    'backup.copyToDeviceAsk':
+      'Скопировать записи из «{file}» на {source} для работы без сети в этой установке приложения?',
+    'backup.copied': 'Сохранено записей на этом устройстве: {count}.',
+    'backup.copiedReload':
+      'Сохранено записей на этом устройстве: {count}. Перезагрузите страницу, чтобы увидеть обновлённые данные.',
     'backup.restoreDevice': 'Восстановить с устройства',
     'backup.restoreDeviceAsk':
       'Восстановить «{file}» на {destination}? Совпадающие записи будут перезаписаны.',
@@ -261,6 +280,12 @@ const dictionaries = {
     'backup.localRestoreValue':
       '浏览器存储无法保留此转储中的部分值。请在服务器上恢复。',
     'backup.restoredReload': '已恢复 {count} 条记录。重新加载后即可看到更新。',
+    'backup.copyToDevice': '复制到此设备',
+    'backup.copyToDeviceAsk':
+      '要从 {source} 上的“{file}”复制记录，以便在此应用安装中离线使用吗？',
+    'backup.copied': '已在此设备上保存 {count} 条记录。',
+    'backup.copiedReload':
+      '已在此设备上保存 {count} 条记录。重新加载后即可看到更新。',
     'backup.restoreDevice': '从设备恢复',
     'backup.restoreDeviceAsk':
       '要在 {destination} 上恢复“{file}”吗？服务器上匹配的记录将被覆盖。',

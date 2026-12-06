@@ -20,7 +20,10 @@ import { createRecoveringRequest } from './request-recovery.js';
 import { LINO_LINE, decodeWire } from '../transport/lino.js';
 import { isReadRequest } from './request-policy.js';
 import { createArchiveDeviceApi } from './archive-device-api.js';
-import { createLocalRecoveryApi } from './local-recovery-dump.js';
+import {
+  createLocalRecoveryApi,
+  createRecoveryFileReader,
+} from './local-recovery-dump.js';
 import { withCausalWrites } from '../storage/causal-writes.js';
 import { openCausalBrowserStore } from '../storage/open-browser-store.js';
 import {
@@ -312,6 +315,8 @@ const announceLocked = (response) => {
   }
   return response;
 };
+
+const recoveryFile = createRecoveryFileReader(ensure, announceLocked);
 
 // The local passcode (R-Y183): `op` is status, unlock, lock, set, remove or
 // auto-lock; the answer has `httpStatus`, null offline.
@@ -893,14 +898,10 @@ const rawApi = {
   listBackups: async () => (await serverFetch('/api/backups')) ?? [],
   ...createLocalRecoveryApi(
     ensure,
-    () => !workspaceName() && globalThis.msSchemaTooNew !== true
+    () => !workspaceName() && globalThis.msSchemaTooNew !== true,
+    { recoveryFile, canReadRemote: () => activeAccount() === 1 }
   ),
-  recoveryFile: (file, signal) =>
-    serverResponse(
-      `/api/backups/file?file=${encodeURIComponent(file)}`,
-      { signal, redirect: 'error' },
-      { recover: false, body: null }
-    ),
+  recoveryFile,
   recoverySettings: async () =>
     (await serverFetch('/api/backups/settings')) ?? { available: false },
   saveRecoverySettings: (settings) =>

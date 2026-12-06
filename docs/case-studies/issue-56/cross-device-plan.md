@@ -15,6 +15,7 @@ This checklist tracks the browser, mobile, desktop and server requirements from 
 - [x] Restore a selected device file to the confirmed workspace through the app and both Lino API encodings. Verify cancel, older-server capability, changed destination, corrupted input and actual stored data. [Restore regression and screenshots](recovery-dumps.md#restore-a-saved-dump-to-a-connected-workspace)
 - [x] Save restorable text and binary dumps from the browser-only store. Verify note data, causal deletions, secret exclusion, protected newer data and zero server backup requests. [Offline export regression and screenshots](recovery-dumps.md#save-browser-records-without-a-server)
 - [x] Restore both Lino recovery formats from the device into a browser-only data store. Verify confirmation, corruption, older schemas, parallel changes, causal deletions and secret isolation. [Offline restore regression and screenshots](recovery-dumps.md#restore-a-recovery-dump-into-a-browser-only-installation)
+- [x] Copy a listed dump from the confirmed server directly into the app's local store. Verify cancellation, file integrity, workspace changes and offline reload. [Connected copy regression and screenshots](recovery-dumps.md#keep-a-connected-recovery-dump-in-the-browser)
 - [ ] Save and reopen a recovery dump through Files on a physical iPhone.
 
 ### Select imported attachments for browser storage (R-AA21)

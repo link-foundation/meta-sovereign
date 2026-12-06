@@ -17,7 +17,7 @@ const note = {
   vc: { fixture: 1 },
 };
 
-const accessBrowserRoot = (page, links) =>
+export const accessBrowserRoot = (page, links) =>
   page.evaluate(
     (links) =>
       new Promise((resolve, reject) => {

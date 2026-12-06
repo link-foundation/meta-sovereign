@@ -8,7 +8,29 @@ import {
   recoverySha256,
 } from '../storage/recovery-packets.js';
 import { syncRecords } from '../storage/sync-deletions.js';
-import { MAX_DEVICE_FILE_BYTES } from './device-file-download.js';
+import {
+  MAX_DEVICE_FILE_BYTES,
+  readDeviceDownload,
+} from './device-file-download.js';
+import { scopedUrl } from './telegram-account-scope.js';
+
+export const createRecoveryFileReader =
+  (ensure, announceLocked) => async (file, signal, expectedOrigin) => {
+    const { origin, requests } = await ensure();
+    if (!origin || (expectedOrigin && origin !== expectedOrigin)) {
+      return null;
+    }
+    const url = new URL('/api/backups/file', origin);
+    url.searchParams.set('file', file);
+    return requests
+      .request(
+        scopedUrl(url.href),
+        { signal, redirect: 'error' },
+        { retry: false, json: true, body: null }
+      )
+      .then(announceLocked)
+      .catch(() => null);
+  };
 
 const tooLarge = () =>
   Object.assign(new Error('The local recovery dump exceeds the file limit'), {
@@ -83,15 +105,47 @@ const createLocalRecoveryDump = async (store, format, signal) => {
   };
 };
 
-export const createLocalRecoveryApi = (ensure, enabled) => {
-  const available = ({ origin, store }) =>
-    !origin && enabled() && supportsLocalRecovery(store);
+export const isCopyableRecoveryFile = (file) =>
+  file?.downloadable === true &&
+  typeof file.file === 'string' &&
+  RECOVERY_FORMATS.includes(file.format) &&
+  Number.isSafeInteger(file.size) &&
+  file.size > 0 &&
+  file.size <= MAX_DEVICE_FILE_BYTES;
+
+const restoreDump = async (binding, file, signal) => {
+  const result = await restoreBrowserDump(binding.driver, file, {
+    signal,
+    maxBytes: MAX_DEVICE_FILE_BYTES,
+  });
+  const refreshed = await binding.store.refresh().then(
+    () => true,
+    () => false
+  );
+  return { ...result, refreshRequired: !refreshed };
+};
+
+export const createLocalRecoveryApi = (
+  ensure,
+  enabled,
+  { recoveryFile, canReadRemote } = {}
+) => {
+  const eligible = ({ store }) => enabled() && supportsLocalRecovery(store);
+  const available = ({ origin, store }) => !origin && eligible({ store });
   const canRestore = (binding) =>
     available(binding) && binding.driver?.revisioned;
+  const copyOrigin = (binding) =>
+    binding.origin &&
+    eligible(binding) &&
+    binding.driver?.revisioned &&
+    canReadRemote?.()
+      ? binding.origin
+      : null;
   return {
     localRecoveryAvailable: async () => available(await ensure()),
     localRecoveryRestoreAvailable: async () =>
       canRestore(await ensure()) === true,
+    recoveryCopyOrigin: async () => copyOrigin(await ensure()),
     async localRecoveryFile(format, signal) {
       const binding = await ensure();
       if (!available(binding)) {
@@ -105,15 +159,27 @@ export const createLocalRecoveryApi = (ensure, enabled) => {
         return null;
       }
       try {
-        const result = await restoreBrowserDump(binding.driver, file, {
-          signal,
-          maxBytes: MAX_DEVICE_FILE_BYTES,
-        });
-        const refreshed = await binding.store.refresh().then(
-          () => true,
-          () => false
-        );
-        return { ...result, refreshRequired: !refreshed };
+        return await restoreDump(binding, file, signal);
+      } catch (error) {
+        return { ok: false, code: error?.code };
+      }
+    },
+    async copyRecoveryToDevice(file, origin, signal) {
+      const binding = await ensure();
+      if (
+        !origin ||
+        copyOrigin(binding) !== origin ||
+        !isCopyableRecoveryFile(file)
+      ) {
+        return null;
+      }
+      try {
+        const response = await recoveryFile(file.file, signal, origin);
+        const blob = await readDeviceDownload(response, file.size, signal);
+        if ((await ensure()) !== binding || copyOrigin(binding) !== origin) {
+          return null;
+        }
+        return await restoreDump(binding, blob, signal);
       } catch (error) {
         return { ok: false, code: error?.code };
       }

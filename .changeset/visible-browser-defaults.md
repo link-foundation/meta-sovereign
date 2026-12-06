@@ -1669,3 +1669,6 @@ store from the device file picker, with a receipt after the records are saved.
 
 Copy eligible archived attachments automatically from a confirmed workspace.
 Keep individual files excluded after removing their device copies.
+
+Copy a verified recovery dump from Backup into this app installation's local
+store for offline use. The confirmation shows the exact file and workspace.

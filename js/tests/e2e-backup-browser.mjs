@@ -8,6 +8,7 @@ import { assert, fulfil, openChatApp } from './helpers/e2e-chat.mjs';
 import { resizeAndAssertViewportFits } from './helpers/e2e-viewport.mjs';
 import { verifyDeviceRestore } from './helpers/e2e-backup-upload.mjs';
 import { verifyLocalRecovery } from './helpers/e2e-backup-local.mjs';
+import { verifyConnectedRecoveryCopy } from './helpers/e2e-backup-connected-copy.mjs';
 
 const evidence = process.env.BACKUP_DOWNLOAD_EVIDENCE;
 const parentBundle = process.env.BACKUP_DOWNLOAD_PARENT_BUNDLE;
@@ -17,6 +18,8 @@ const localParent = process.env.BACKUP_LOCAL_PARENT_BUNDLE;
 const localEvidence = process.env.BACKUP_LOCAL_EVIDENCE;
 const localRestoreParent = process.env.BACKUP_LOCAL_RESTORE_PARENT_BUNDLE;
 const localRestoreEvidence = process.env.BACKUP_LOCAL_RESTORE_EVIDENCE;
+const copyParent = process.env.BACKUP_CONNECTED_COPY_PARENT_BUNDLE;
+const copyEvidence = process.env.BACKUP_CONNECTED_COPY_EVIDENCE;
 
 const store = createMemoryStore();
 const original = {
@@ -178,6 +181,17 @@ await finish(async () => {
     async () => (await page.locator('[data-backup-file]').count()) === 3,
     'archive and both dumps listed'
   );
+  await verifyConnectedRecoveryCopy({
+    page,
+    base,
+    store,
+    note: original,
+    parent: copyParent,
+    evidence: copyEvidence,
+  });
+  if (copyParent || process.env.BACKUP_CONNECTED_COPY_ONLY === '1') {
+    return;
+  }
   const copies = await verifyPortableDownloads();
   await verifyDeviceRestore({
     page,

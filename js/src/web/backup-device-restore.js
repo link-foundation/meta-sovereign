@@ -9,6 +9,53 @@ const localErrors = {
   BACKUP_BROWSER_VALUE: 'backup.localRestoreValue',
 };
 
+const localResult = (result, t) =>
+  result?.ok === false
+    ? {
+        ok: false,
+        error: t(localErrors[result.code] ?? 'backup.localRestoreFailed'),
+      }
+    : result;
+
+export const CopyRecoveryDump = ({ api, selected, clear, run, t }) => {
+  const request = useRef(null);
+  useEffect(() => () => request.current?.abort(), []);
+  if (!selected) {
+    return null;
+  }
+  const label = t('backup.copyToDevice');
+  return el(ConfirmDialog, {
+    name: 'backup-copy-device',
+    title: label,
+    text: t('backup.copyToDeviceAsk', {
+      file: selected.file.file,
+      source: selected.origin,
+    }),
+    yes: label,
+    danger: false,
+    onNo: clear,
+    onYes: () => {
+      clear();
+      run('copied', async () => {
+        const owner = new globalThis.AbortController();
+        request.current = owner;
+        try {
+          return localResult(
+            await api.copyRecoveryToDevice(
+              selected.file,
+              selected.origin,
+              owner.signal
+            ),
+            t
+          );
+        } finally {
+          request.current = null;
+        }
+      });
+    },
+  });
+};
+
 export const RestoreDeviceDump = ({ api, origin, local, busy, run, t }) => {
   const [selected, setSelected] = useState(null);
   const input = useRef(null);
@@ -25,17 +72,10 @@ export const RestoreDeviceDump = ({ api, origin, local, busy, run, t }) => {
       request.current = owner;
       try {
         if (selected.local) {
-          const result = await api.restoreLocalRecovery(
-            selected.file,
-            owner.signal
+          return localResult(
+            await api.restoreLocalRecovery(selected.file, owner.signal),
+            t
           );
-          if (result?.ok === false) {
-            return {
-              ok: false,
-              error: t(localErrors[result.code] ?? 'backup.localRestoreFailed'),
-            };
-          }
-          return result;
         }
         return await api.restoreRecoveryUpload(
           selected.file.slice(
