@@ -1,5 +1,12 @@
 const dictionaries = {
   en: {
+    'backup.download': 'Download',
+    'backup.download.started': 'Recovery dump download started.',
+    'backup.download.saved': 'Recovery dump saved to this device.',
+    'backup.download.canceled': 'Recovery dump download canceled.',
+    'backup.download.failed': 'Could not download the recovery dump.',
+    'backup.downloadTooLarge':
+      'Download this large dump from the server’s archive folder.',
     'deviceFiles.select': 'Select {name}',
     'deviceFiles.selectPage': 'Select this page',
     'deviceFiles.clearSelection': 'Clear selection',
@@ -35,6 +42,12 @@ const dictionaries = {
     'deviceFiles.next': 'More files',
   },
   hi: {
+    'backup.download': 'डाउनलोड करें',
+    'backup.download.started': 'पुनर्प्राप्ति डंप का डाउनलोड शुरू हुआ।',
+    'backup.download.saved': 'पुनर्प्राप्ति डंप इस डिवाइस पर सहेजा गया।',
+    'backup.download.canceled': 'पुनर्प्राप्ति डंप का डाउनलोड रद्द हुआ।',
+    'backup.download.failed': 'पुनर्प्राप्ति डंप डाउनलोड नहीं हो सका।',
+    'backup.downloadTooLarge': 'यह बड़ा डंप सर्वर के संग्रह फ़ोल्डर से डाउनलोड करें।',
     'deviceFiles.select': '{name} चुनें',
     'deviceFiles.selectPage': 'इस पेज की फ़ाइलें चुनें',
     'deviceFiles.clearSelection': 'चयन हटाएँ',
@@ -70,6 +83,14 @@ const dictionaries = {
     'deviceFiles.next': 'और फ़ाइलें',
   },
   ru: {
+    'backup.download': 'Скачать',
+    'backup.download.started': 'Скачивание копии для восстановления началось.',
+    'backup.download.saved':
+      'Копия для восстановления сохранена на этом устройстве.',
+    'backup.download.canceled': 'Скачивание копии для восстановления отменено.',
+    'backup.download.failed': 'Не удалось скачать копию для восстановления.',
+    'backup.downloadTooLarge':
+      'Скачайте эту большую копию из папки архивов сервера.',
     'deviceFiles.select': 'Выбрать {name}',
     'deviceFiles.selectPage': 'Выбрать файлы на странице',
     'deviceFiles.clearSelection': 'Снять выделение',
@@ -107,6 +128,12 @@ const dictionaries = {
     'deviceFiles.next': 'Следующие файлы',
   },
   zh: {
+    'backup.download': '下载',
+    'backup.download.started': '已开始下载恢复转储。',
+    'backup.download.saved': '恢复转储已保存到此设备。',
+    'backup.download.canceled': '已取消下载恢复转储。',
+    'backup.download.failed': '无法下载恢复转储。',
+    'backup.downloadTooLarge': '请从服务器的归档文件夹下载此大文件。',
     'deviceFiles.select': '选择{name}',
     'deviceFiles.selectPage': '选择本页文件',
     'deviceFiles.clearSelection': '清除选择',

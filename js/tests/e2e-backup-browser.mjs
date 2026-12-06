@@ -1,7 +1,14 @@
 // Real local recovery files and production Lino API; isolated memory store,
 // temporary archive folder and no accounts. Both engines are checked in CI.
+import { mkdir } from 'node:fs/promises';
+import path from 'node:path';
 import { createMemoryStore } from '../src/storage/universal.js';
+import { restoreBackup } from '../src/storage/backup.js';
 import { assert, fulfil, openChatApp } from './helpers/e2e-chat.mjs';
+import { resizeAndAssertViewportFits } from './helpers/e2e-viewport.mjs';
+
+const evidence = process.env.BACKUP_DOWNLOAD_EVIDENCE;
+const parentBundle = process.env.BACKUP_DOWNLOAD_PARENT_BUNDLE;
 
 const store = createMemoryStore();
 const original = {
@@ -21,7 +28,79 @@ const binary = page.locator('[data-field="backup-binary"]');
 const save = page.locator('[data-action="backup-save"]');
 const create = page.locator('[data-action="backup-create"]');
 
+const verifyPortableDownloads = async () => {
+  const rows = page.locator('[data-backup-file]');
+  await resizeAndAssertViewportFits(page, { width: 390, height: 844 });
+  if (evidence) {
+    await mkdir(evidence, { recursive: true });
+    await rows.last().scrollIntoViewIfNeeded();
+    await page.screenshot({
+      path: path.join(evidence, parentBundle ? 'before.png' : 'after.png'),
+    });
+  }
+  assert(
+    (await page.locator('[data-action="backup-download"]').count()) === 2,
+    'both independent dumps offer downloads'
+  );
+  assert(
+    (await rows
+      .filter({ hasText: 'Recovery archive' })
+      .getByRole('button', { name: 'Download', exact: true })
+      .count()) === 0,
+    'the existing archive has no dump download action'
+  );
+  for (const format of ['Text', 'Binary']) {
+    const row = rows.filter({ hasText: `${format} Lino dump` });
+    const button = row.getByRole('button', { name: 'Download', exact: true });
+    const downloading = page.waitForEvent('download', { timeout: 10_000 });
+    await button.click();
+    const file = await downloading;
+    assert(
+      file.suggestedFilename() === (await row.getAttribute('data-backup-file')),
+      'download preserves the recovery filename'
+    );
+    const recovered = createMemoryStore();
+    const restored = await restoreBackup(recovered, await file.path());
+    const noteRestored =
+      (await recovered.get(original.id))?.body === original.body;
+    console.log(
+      '[backup-download]',
+      JSON.stringify({ format, restored, noteRestored })
+    );
+    assert(
+      restored >= 1 && noteRestored,
+      `${format} download recovers the original record in a fresh store`
+    );
+    await until(
+      async () => (await status.textContent()).includes('download started'),
+      'the download status describes browser handoff'
+    );
+  }
+  if (evidence) {
+    await page.screenshot({
+      path: path.join(evidence, 'receipt.png'),
+    });
+  }
+  await page.route('**/api/backups/file?*', (route) =>
+    route.fulfill({ status: 404 })
+  );
+  await rows
+    .filter({ hasText: 'Binary Lino dump' })
+    .getByRole('button', { name: 'Download', exact: true })
+    .click();
+  await until(
+    async () => (await status.textContent()).includes('Could not download'),
+    'a missing dump stays a download failure'
+  );
+  await page.unroute('**/api/backups/file?*');
+};
+
 await finish(async () => {
+  if (parentBundle) {
+    await page.route(/\/app\.min\.js(?:\?|$)/, (route) =>
+      route.fulfill({ path: parentBundle, contentType: 'text/javascript' })
+    );
+  }
   await page.goto(`${base}/#backup`);
   await hours.waitFor({ timeout: 10_000 });
   assert((await hours.inputValue()) === '24', 'daily default');
@@ -65,6 +144,7 @@ await finish(async () => {
     async () => (await page.locator('[data-backup-file]').count()) === 3,
     'archive and both dumps listed'
   );
+  await verifyPortableDownloads();
   await store.put({ ...original, body: 'changed after backup' });
   const dump = page
     .locator('[data-backup-file]')
@@ -82,13 +162,6 @@ await finish(async () => {
   assert(
     (await store.get(original.id)).body === original.body,
     'binary dump really restores'
-  );
-  await page.setViewportSize({ width: 390, height: 844 });
-  assert(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= globalThis.innerWidth
-    ),
-    'mobile page has no horizontal overflow'
   );
   await page.route('**/api/backups', (route) =>
     route.request().method() === 'POST'

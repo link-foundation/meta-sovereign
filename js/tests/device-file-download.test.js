@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import { Blob } from 'node:buffer';
 import test from 'node:test';
-import { downloadDeviceFile } from '../src/web/device-file-download.js';
+import {
+  downloadDeviceFile,
+  MAX_DEVICE_FILE_BYTES,
+  readDeviceDownload,
+} from '../src/web/device-file-download.js';
 
 const bridge = (t, plugin) => {
   const previous = globalThis.Capacitor;
@@ -52,10 +56,13 @@ test('streams exact attachment bytes to the native picker in bounded chunks', as
       calls.push('discard');
     },
   });
-  await downloadDeviceFile(
-    new Blob([original]),
-    `/${'界'.repeat(100)}.ms-attachment`,
-    new AbortController().signal
+  assert.equal(
+    await downloadDeviceFile(
+      new Blob([original]),
+      `/${'界'.repeat(100)}.ms-attachment`,
+      new AbortController().signal
+    ),
+    'canceled'
   );
   assert.deepEqual(calls, ['begin', 'save', 'discard']);
 });
@@ -87,5 +94,35 @@ test('reports an unavailable native bridge without opening a browser download', 
       new AbortController().signal
     ),
     /Native document export is unavailable/
+  );
+});
+
+test('reads only a complete binary response of the listed device download size', async () => {
+  const { signal } = new AbortController();
+  const body = (bytes, length) =>
+    new globalThis.Response(bytes, {
+      headers: {
+        'content-type': 'application/octet-stream',
+        'content-length': String(length),
+      },
+    });
+  const bytes = new Uint8Array([0, 23, 255]);
+  const complete = await readDeviceDownload(body(bytes, 3), 3, signal);
+  assert.deepEqual(new Uint8Array(await complete.arrayBuffer()), bytes);
+  await assert.rejects(
+    readDeviceDownload(body(bytes, 4), 4, signal),
+    /incomplete/
+  );
+  await assert.rejects(
+    readDeviceDownload(body(bytes, 2), 2, signal),
+    /exceeds/
+  );
+  await assert.rejects(
+    readDeviceDownload(body(bytes, 3), 2, signal),
+    /listed file/
+  );
+  await assert.rejects(
+    readDeviceDownload(body(bytes, 3), MAX_DEVICE_FILE_BYTES + 1, signal),
+    /listed file/
   );
 });

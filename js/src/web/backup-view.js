@@ -1,9 +1,14 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { api as defaultApi } from './dom.js';
 import { useT, useDates } from './i18n.js';
 import { useFeedbackRead } from './feedback-read.js';
 import { PageLoading } from './spinner.js';
 import { ConfirmDialog } from './settings-confirm.js';
+import {
+  downloadDeviceFile,
+  MAX_DEVICE_FILE_BYTES,
+  readDeviceDownload,
+} from './device-file-download.js';
 
 const el = React.createElement;
 const MAX_HOURS = Math.floor(0x7fffffff / 3_600_000);
@@ -90,7 +95,7 @@ const Schedule = ({ settings, save, busy, t }) => {
   );
 };
 
-const Files = ({ files, busy, restore, t, dateTime }) =>
+const Files = ({ files, busy, restore, download, t, dateTime }) =>
   files.length
     ? files.map((file) =>
         el(
@@ -124,20 +129,76 @@ const Files = ({ files, busy, restore, t, dateTime }) =>
                 })
               ),
             ]),
-            el(
-              'button',
-              {
-                key: 'restore',
-                type: 'button',
-                disabled: busy,
-                onClick: () => restore(file.file),
-              },
-              t('backup.restore')
-            ),
+            el('div', { key: 'actions', className: 'row' }, [
+              file.downloadable && download
+                ? file.size <= MAX_DEVICE_FILE_BYTES
+                  ? el(
+                      'button',
+                      {
+                        key: 'download',
+                        type: 'button',
+                        disabled: busy,
+                        'data-action': 'backup-download',
+                        onClick: () => download(file),
+                      },
+                      t('backup.download')
+                    )
+                  : el(
+                      'span',
+                      { key: 'download-size', className: 'meta' },
+                      t('backup.downloadTooLarge')
+                    )
+                : null,
+              el(
+                'button',
+                {
+                  key: 'restore',
+                  type: 'button',
+                  disabled: busy,
+                  onClick: () => restore(file.file),
+                },
+                t('backup.restore')
+              ),
+            ]),
           ]
         )
       )
     : el('p', { className: 'meta' }, t('backup.empty'));
+
+const useRecoveryDownload = ({ api, t, setStatus, refresh, working }) => {
+  const [pending, setPending] = useState(false);
+  const downloadRequest = useRef(null);
+  useEffect(() => () => downloadRequest.current?.abort(), []);
+  const download = async (file) => {
+    if (working || downloadRequest.current) {
+      return;
+    }
+    const request = new globalThis.AbortController();
+    downloadRequest.current = request;
+    const { signal } = request;
+    setPending(true);
+    setStatus(t('backup.working'));
+    try {
+      const response = await api.recoveryFile(file.file, signal);
+      const blob = await readDeviceDownload(response, file.size, signal);
+      const state = await downloadDeviceFile(blob, file.file, signal);
+      if (!signal.aborted) {
+        setStatus(t(`backup.download.${state}`));
+      }
+    } catch {
+      if (!signal.aborted) {
+        setStatus(t('backup.download.failed'));
+        refresh();
+      }
+    } finally {
+      downloadRequest.current = null;
+      if (!signal.aborted) {
+        setPending(false);
+      }
+    }
+  };
+  return { pending, download };
+};
 
 export const BackupView = ({ api = defaultApi }) => {
   const t = useT();
@@ -150,14 +211,22 @@ export const BackupView = ({ api = defaultApi }) => {
     'backups'
   );
   const [passphrase, setPassphrase] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [working, setWorking] = useState(false);
   const [status, setStatus] = useState('');
   const [restore, setRestore] = useState(null);
+  const { pending, download } = useRecoveryDownload({
+    api,
+    t,
+    setStatus,
+    refresh: read.refresh,
+    working,
+  });
+  const busy = working || pending;
   const run = async (action, task) => {
     if (busy) {
       return;
     }
-    setBusy(true);
+    setWorking(true);
     setStatus(t('backup.working'));
     try {
       const result = await task();
@@ -183,7 +252,7 @@ export const BackupView = ({ api = defaultApi }) => {
     } catch {
       setStatus(t('backup.failed'));
     } finally {
-      setBusy(false);
+      setWorking(false);
       read.refresh();
     }
   };
@@ -241,6 +310,7 @@ export const BackupView = ({ api = defaultApi }) => {
             files: read.data.files,
             busy,
             restore: setRestore,
+            download: typeof api.recoveryFile === 'function' ? download : null,
             t,
             dateTime,
           }),

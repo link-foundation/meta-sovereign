@@ -888,6 +888,12 @@ const rawApi = {
       confirm: true,
     })) ?? { ok: false, error: 'server required' },
   listBackups: async () => (await serverFetch('/api/backups')) ?? [],
+  recoveryFile: (file, signal) =>
+    serverResponse(
+      `/api/backups/file?file=${encodeURIComponent(file)}`,
+      { signal, redirect: 'error' },
+      { recover: false, body: null }
+    ),
   recoverySettings: async () =>
     (await serverFetch('/api/backups/settings')) ?? { available: false },
   saveRecoverySettings: (settings) =>

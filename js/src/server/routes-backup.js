@@ -5,6 +5,7 @@
  * read-only browser-bound deployment cannot accidentally write to disk):
  *
  *   GET    /api/backups            -> list available archives
+ *   GET    /api/backups/file?file=  -> stream an independent Lino recovery dump
  *   POST   /api/backups            -> create one now (optional passphrase)
  *   POST   /api/backups/restore    -> { file, passphrase? } -> restored count
  *
@@ -14,10 +15,12 @@
  * endpoint, and we re-resolve under `archiveDir` to prevent traversal.
  */
 
-import { promises as fs } from 'node:fs';
+import { constants, promises as fs } from 'node:fs';
 import path from 'node:path';
+import { pipeline } from 'node:stream/promises';
 import { json, readBody } from './util.js';
 import { safeMessage } from './redact.js';
+import { fromApp } from './routes-telegram-files.js';
 import {
   isBackupFile,
   makeBackup,
@@ -26,27 +29,39 @@ import {
 } from '../storage/backup.js';
 import {
   isRecoveryFile,
+  recoveryFormatOfHandle,
   recoveryFormats,
   pruneRecoveryDumps,
 } from '../storage/recovery-dump.js';
+
+const portableName = (name) =>
+  typeof name === 'string' &&
+  /^[a-z\d._-]{1,255}$/i.test(name) &&
+  isRecoveryFile(name);
 
 const listFiles = async (archiveDir) => {
   const entries = await fs.readdir(archiveDir).catch(() => []);
   const ours = entries.filter(isBackupFile).sort();
   const out = [];
   for (const f of ours) {
-    const stat = await fs.stat(path.join(archiveDir, f)).catch(() => null);
+    const file = path.join(archiveDir, f);
+    const entry = await fs.lstat(file).catch(() => null);
+    const stat = entry?.isSymbolicLink()
+      ? await fs.stat(file).catch(() => null)
+      : entry;
     if (stat) {
+      const format = isRecoveryFile(f)
+        ? f.endsWith('.bin')
+          ? 'binary'
+          : 'text'
+        : 'archive';
       out.push({
         file: f,
         size: stat.size,
         mtime: stat.mtime.toISOString(),
         encrypted: f.endsWith('.enc'),
-        format: isRecoveryFile(f)
-          ? f.endsWith('.bin')
-            ? 'binary'
-            : 'text'
-          : 'archive',
+        ...(entry.isFile() && portableName(f) ? { downloadable: true } : {}),
+        format,
       });
     }
   }
@@ -64,6 +79,64 @@ const safeUnder = (dir, name) => {
 const handleList = async (res, archiveDir) => {
   json(res, 200, await listFiles(archiveDir));
   return true;
+};
+
+const downloadRecovery = async (req, res, archiveDir, allowOrigins) => {
+  if (!fromApp(req, allowOrigins)) {
+    return json(res, 403, { code: 'forbidden', error: 'use the app' }) ?? true;
+  }
+  const name = new URL(req.url, 'http://local').searchParams.get('file');
+  const missing = () =>
+    json(res, 404, { code: 'not-found', error: 'recovery dump not found' }) ??
+    true;
+  if (!portableName(name)) {
+    return missing();
+  }
+  const file = path.join(archiveDir, name);
+  const expected = await fs.lstat(file).catch(() => null);
+  if (!expected?.isFile()) {
+    return missing();
+  }
+  const fd = await fs
+    .open(
+      file,
+      constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK
+    )
+    .catch(() => null);
+  if (!fd) {
+    return missing();
+  }
+  try {
+    const stat = await fd.stat().catch(() => null);
+    if (
+      !stat?.isFile() ||
+      stat.dev !== expected.dev ||
+      stat.ino !== expected.ino
+    ) {
+      return missing();
+    }
+    const format = await recoveryFormatOfHandle(fd).catch(() => null);
+    if (format !== (name.endsWith('.bin') ? 'binary' : 'text')) {
+      return missing();
+    }
+    res.writeHead(200, {
+      'content-type': 'application/octet-stream',
+      'content-disposition': `attachment; filename="${name}"`,
+      'content-length': stat.size,
+      'cache-control': 'private, no-store',
+      'x-content-type-options': 'nosniff',
+    });
+    if (req.method === 'HEAD') {
+      res.end();
+    } else {
+      await pipeline(fd.createReadStream({ end: stat.size - 1 }), res).catch(
+        () => res.destroy()
+      );
+    }
+    return true;
+  } finally {
+    await fd.close();
+  }
 };
 
 // The passphrase typed on the page, else the server's own
@@ -190,13 +263,16 @@ export const handleBackupRoutes = async (
   res,
   p,
   archiveDir,
-  { fallbackPassphrase = null, recovery = null } = {}
+  { fallbackPassphrase = null, recovery = null, allowOrigins } = {}
 ) => {
   if (p === '/api/backups/settings') {
     return handleSettings(req, res, recovery, archiveDir);
   }
   if (!archiveDir) {
     return false;
+  }
+  if (p === '/api/backups/file' && ['GET', 'HEAD'].includes(req.method)) {
+    return downloadRecovery(req, res, archiveDir, allowOrigins);
   }
   if (p === '/api/backups' && req.method === 'GET') {
     return handleList(res, archiveDir);

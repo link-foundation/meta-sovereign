@@ -1,4 +1,46 @@
 const CHUNK_BYTES = 128 * 1024;
+export const MAX_DEVICE_FILE_BYTES = 64 * 1024 * 1024 + 2048;
+
+/** Read a remote file of the listed size without accepting an unbounded body. */
+export const readDeviceDownload = async (response, size, signal) => {
+  if (
+    response?.status !== 200 ||
+    !response.body ||
+    !Number.isSafeInteger(size) ||
+    size <= 0 ||
+    size > MAX_DEVICE_FILE_BYTES ||
+    response.headers.get('content-type') !== 'application/octet-stream' ||
+    response.headers.get('content-length') !== String(size)
+  ) {
+    await response?.body?.cancel().catch(() => {});
+    throw new Error('The server did not return the listed file');
+  }
+  const reader = response.body.getReader();
+  const chunks = [];
+  let received = 0;
+  try {
+    for (
+      let part = await reader.read();
+      !part.done;
+      part = await reader.read()
+    ) {
+      signal.throwIfAborted();
+      received += part.value.byteLength;
+      if (received > size) {
+        throw new Error('The download exceeds its listed size');
+      }
+      chunks.push(part.value);
+    }
+  } finally {
+    await reader.cancel().catch(() => {});
+    reader.releaseLock();
+  }
+  signal.throwIfAborted();
+  if (received !== size) {
+    throw new Error('The download is incomplete');
+  }
+  return new globalThis.Blob(chunks, { type: 'application/octet-stream' });
+};
 
 const encodeChunk = (bytes) => {
   let binary = '';
@@ -59,12 +101,15 @@ export const downloadDeviceFile = async (blob, name, signal) => {
         await plugin.append({ id, data: encodeChunk(bytes) });
       }
       signal.throwIfAborted();
-      await plugin.save({ id });
+      const { saved } = (await plugin.save({ id })) ?? {};
+      if (typeof saved !== 'boolean') {
+        throw new Error('The native document picker did not report an outcome');
+      }
+      return saved ? 'saved' : 'canceled';
     } finally {
       // The native save also cleans up on success, cancellation, and failure.
       await plugin.discard({ id }).catch(() => {});
     }
-    return;
   }
 
   const url = globalThis.URL.createObjectURL(
@@ -75,4 +120,5 @@ export const downloadDeviceFile = async (blob, name, signal) => {
   anchor.download = name;
   anchor.click();
   globalThis.setTimeout(() => globalThis.URL.revokeObjectURL(url), 60_000);
+  return 'started';
 };

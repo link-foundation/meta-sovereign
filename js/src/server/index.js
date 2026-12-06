@@ -42,6 +42,7 @@
  *   GET  /api/media/<network>/<sha256>[.ext] -> imported archive media (routes-media.js, R-Z15)
  *   POST /api/archive/upload?source=&name= -> import an export file (routes-archive-upload.js)
  *   GET  /api/backups              -> list archives (gated on archiveDir)
+ *   GET  /api/backups/file?file=   -> download an independent recovery dump
  *   POST /api/backups              -> { passphrase?, keep? } -> { file }
  *   POST /api/backups/restore      -> { file, passphrase? } -> { restored }
  *   GET  /api/auto-import          -> browser auto-import status + jobs
@@ -868,6 +869,7 @@ const routeOn = async (store, req, res, ctx, url, p) => {
     await handleBackupRoutes(store, req, res, p, ctx.archiveDir, {
       fallbackPassphrase: ctx.secretPassphrase,
       recovery: ctx.recovery,
+      allowOrigins: ctx.allowOrigins,
     })
   ) {
     return;

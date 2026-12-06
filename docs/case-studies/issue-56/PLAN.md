@@ -2427,6 +2427,12 @@ Native profile persistence follow-up:
 - [x] Verify session closure, preference persistence, retained records and fresh sessions when re-enabled. [Browser regression and screenshots](browser-peer-sync-preference.md)
 - [ ] Verify bidirectional native client and server placement, including partial cache and download transfer to a physical iPhone.
 
+### Save independent recovery dumps to the current device (R-AA17 and R-AA21)
+
+- [x] Download the exact text and binary files from a connected workspace, preserving filename and separating the browser handoff from the native picker outcome. [Regression and screenshots](recovery-dumps.md#save-a-recovery-point-on-the-current-device)
+- [x] Recover both downloaded files in fresh stores and test a missing file, unavailable capability, unauthorized origin and locked workspace.
+- [ ] Save and reopen a recovery dump through Files on a physical iPhone.
+
 ### Select imported attachments for browser storage (R-AA21)
 
 - [x] Verify and store a selected imported attachment, then report that it can be read locally.

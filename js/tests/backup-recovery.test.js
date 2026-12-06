@@ -4,6 +4,12 @@ import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createMemoryStore } from '../src/storage/universal.js';
+import { startServer } from '../src/server/index.js';
+import {
+  encodeWire,
+  LINO_TEXT,
+  readWireResponse,
+} from '../src/transport/lino.js';
 import {
   makeBackup,
   restoreBackup,
@@ -37,6 +43,131 @@ const backup = async (t, options = {}) => {
     ...options,
   });
 };
+
+test(
+  'streams only independently recoverable Lino dumps from the open workspace',
+  { timeout: 15_000 },
+  async (t) => {
+    const made = await backup(t, { passphrase: 'fixture recovery passphrase' });
+    const archiveDir = path.dirname(made.file);
+    const storeDir = await directory(t);
+    const server = await startServer({
+      store: createMemoryStore(),
+      storeDir,
+      archiveDir,
+      port: 0,
+      tls: false,
+      enableSync: false,
+      enableHandlers: false,
+      telegramAccount: false,
+      automations: { scheduler: false },
+      backups: { intervalHours: 0 },
+      log: null,
+    });
+    const base = `http://127.0.0.1:${server.port}`;
+    const lo = { accept: LINO_TEXT };
+    const download = (name, init = {}) =>
+      fetch(`${base}/api/backups/file?${new URLSearchParams({ file: name })}`, {
+        ...init,
+        headers: { ...lo, ...init.headers },
+      });
+    try {
+      const listing = await readWireResponse(
+        await fetch(`${base}/api/backups`, { headers: lo })
+      );
+      assert.deepEqual(
+        listing
+          .filter((entry) => entry.downloadable)
+          .map((entry) => entry.format)
+          .sort(),
+        ['binary', 'text']
+      );
+      for (const dump of made.recovery) {
+        const name = path.basename(dump.file);
+        const expected = await fs.readFile(dump.file);
+        const response = await download(name);
+        assert.equal(response.status, 200);
+        assert.equal(
+          response.headers.get('content-disposition'),
+          `attachment; filename="${name}"`
+        );
+        assert.equal(
+          response.headers.get('cache-control'),
+          'private, no-store'
+        );
+        assert.equal(
+          response.headers.get('content-type'),
+          'application/octet-stream'
+        );
+        assert.equal(
+          response.headers.get('content-length'),
+          String(expected.length)
+        );
+        assert.deepEqual(Buffer.from(await response.arrayBuffer()), expected);
+        const head = await download(name, { method: 'HEAD' });
+        assert.equal(head.status, 200);
+        assert.equal(
+          head.headers.get('content-length'),
+          String(expected.length)
+        );
+        assert.equal((await head.arrayBuffer()).byteLength, 0);
+      }
+      const good = path.basename(made.recovery[0].file);
+      const invalid = 'recovery-wrong-content.lino';
+      await fs.writeFile(path.join(archiveDir, invalid), 'Different file');
+      const refused = [invalid, `../${good}`, path.basename(made.file)];
+      if (process.platform !== 'win32') {
+        const symbolic = 'recovery-symbolic.lino';
+        await fs.symlink(
+          made.recovery[0].file,
+          path.join(archiveDir, symbolic)
+        );
+        refused.push(symbolic);
+        const files = await readWireResponse(
+          await fetch(`${base}/api/backups`, { headers: lo })
+        );
+        assert.equal(
+          files.find((entry) => entry.file === symbolic)?.format,
+          'text'
+        );
+        assert.notEqual(
+          files.find((entry) => entry.file === symbolic)?.downloadable,
+          true
+        );
+      }
+      for (const name of refused) {
+        const response = await download(name);
+        assert.equal(response.status, 404);
+        await response.body?.cancel();
+      }
+      const external = await download(good, {
+        headers: {
+          origin: 'https://other.invalid',
+          'sec-fetch-site': 'cross-site',
+        },
+      });
+      assert.equal(external.status, 403);
+      await external.body?.cancel();
+      for (const [action, input] of [
+        ['set', { passcode: 'test passcode' }],
+        ['lock', {}],
+      ]) {
+        const response = await fetch(`${base}/api/passcode/${action}`, {
+          method: 'POST',
+          headers: { ...lo, 'content-type': LINO_TEXT },
+          body: encodeWire(input, LINO_TEXT),
+        });
+        assert.equal(response.status, 200);
+        await response.body?.cancel();
+      }
+      const locked = await download(good);
+      assert.equal(locked.status, 423);
+      await locked.body?.cancel();
+    } finally {
+      await server.close();
+    }
+  }
+);
 
 test(
   'one backup produces independently restorable text and binary recovery dumps',

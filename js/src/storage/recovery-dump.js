@@ -39,14 +39,18 @@ const invalid = (message = 'the recovery dump is damaged or incomplete') =>
 export const isRecoveryFile = (name) =>
   /^recovery-.*\.lino(\.bin)?$/.test(name);
 
+export const recoveryFormatOfHandle = async (handle) => {
+  const bytes = Buffer.alloc(HEADER_BYTES);
+  const { bytesRead } = await handle.read(bytes, 0, bytes.length, 0);
+  return bytesRead === HEADER_BYTES
+    ? (RECOVERY_FORMATS.find((format) => bytes.equals(MAGIC[format])) ?? null)
+    : null;
+};
+
 export const recoveryFormatOf = async (file) => {
   const handle = await fs.open(file, 'r');
   try {
-    const bytes = Buffer.alloc(HEADER_BYTES);
-    const { bytesRead } = await handle.read(bytes, 0, bytes.length, 0);
-    return bytesRead === HEADER_BYTES
-      ? (RECOVERY_FORMATS.find((format) => bytes.equals(MAGIC[format])) ?? null)
-      : null;
+    return await recoveryFormatOfHandle(handle);
   } finally {
     await handle.close();
   }
