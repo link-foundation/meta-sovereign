@@ -165,6 +165,7 @@ import { profileDirIn } from '../sources/whatsapp-web-signin.js';
 import { handleMessageRoutes } from './routes-messages.js';
 import { handleEmailGets } from './routes-email.js';
 import { handleMediaGets, sendStaticAudio } from './routes-media.js';
+import { handleArchiveCatalog } from './routes-archive-catalog.js';
 import {
   handleArchiveUpload,
   UPLOAD_TIMEOUT_MS,
@@ -904,6 +905,7 @@ const routeOn = async (store, req, res, ctx, url, p) => {
     () => handleTelegramRoutes(req, res, p, ctx),
     () => handleMessageRoutes(store, req, res, p, url, ctx),
     () => handleEmailGets(store, req, res, p, url, ctx),
+    () => handleArchiveCatalog(req, res, url, ctx),
     () => handleMediaGets(req, res, p, ctx),
     () => handleDeletedRoutes(store, req, res, p, url, ctx),
     () => handleVersionRoutes(store, req, res, p, url, ctx),

@@ -11,6 +11,9 @@ Replicate records from the CLI over certificate-verified WSS with
 Copy selected saved attachments to the confirmed data server from Settings,
 or restore a portable attachment transfer through the CLI (issue #56, R-AA21).
 
+Copy a connected archive's eligible attachments to the browser. Confirm the
+source and retry only missing files after a partial copy (issue #56, R-AA21).
+
 Download either independent Lino recovery dump from Backup, or choose a saved
 dump and verify its restore to the connected workspace (issue #56, R-AA17).
 

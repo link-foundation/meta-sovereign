@@ -5,6 +5,7 @@ import { downloadDeviceFile } from './device-file-download.js';
 import { useT } from './i18n.js';
 import { ConfirmDialog } from './settings-confirm.js';
 import { useRestoreArchiveToServer } from './settings-archive-restore.js';
+import { useArchivePlacement } from './settings-archive-placement.js';
 import { bytesText } from './settings-storage.js';
 
 const el = React.createElement;
@@ -403,7 +404,10 @@ const Library = ({ api }) => {
     onNext,
     removeFile,
   } = useLibrary();
-  const pending = devicePending || server.pending;
+  const placement = useArchivePlacement(api, refreshList);
+  const pending = [devicePending, server.pending, placement.pending].some(
+    Boolean
+  );
   return el(
     'div',
     { className: 'storage-panel', 'data-archive-device-library': '' },
@@ -429,6 +433,21 @@ const Library = ({ api }) => {
         t('deviceFiles.import')
       ),
       receipt ? el(TransferReceipt, { key: 'receipt', receipt }) : null,
+      placement.canCopy
+        ? el(
+            'button',
+            {
+              key: 'copy-archive',
+              type: 'button',
+              disabled: pending,
+              'data-action': 'archive-copy-from-server',
+              onClick: placement.select,
+            },
+            t('deviceFiles.copyArchive')
+          )
+        : null,
+      placement.status,
+      placement.dialog,
       server.status,
       server.dialog,
       listFailed

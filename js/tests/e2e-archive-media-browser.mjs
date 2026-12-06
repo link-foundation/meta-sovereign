@@ -17,6 +17,7 @@ import { join } from 'node:path';
 import { makeArchiveMediaFixture } from './helpers/archive-media-fixture.mjs';
 import { TUTORIAL_STORAGE_KEY, TUTORIAL_VERSION } from '../src/web/tutorial.js';
 import { assert, openChatApp } from './helpers/e2e-chat.mjs';
+import { verifyArchiveDevicePlacement } from './helpers/e2e-archive-device-placement.mjs';
 import { resizeAndAssertViewportFits } from './helpers/e2e-viewport.mjs';
 import { zipOf } from './helpers/zip-fixture.js';
 
@@ -640,7 +641,7 @@ const verifyArchiveServerRestore = async () => {
   );
 };
 
-await finish(async () => {
+const verifyArchiveMedia = async () => {
   if (process.env.ARCHIVE_DEVICE_COPY_DEBUG === '1') {
     await page.addInitScript(() => {
       globalThis.metaSovereignDebug = true;
@@ -785,6 +786,19 @@ await finish(async () => {
     'zip read as Facebook'
   );
   await verifyManualArchives(detail);
+};
+
+await finish(async () => {
+  if (
+    !['COPY', 'SELECTION', 'SERVER_RESTORE'].some(
+      (group) => process.env[`ARCHIVE_DEVICE_${group}_ONLY`] === '1'
+    )
+  ) {
+    await verifyArchiveDevicePlacement({ page, base, dir, isolateDiscovery });
+  }
+  if (process.env.ARCHIVE_DEVICE_PLACEMENT_ONLY !== '1') {
+    await verifyArchiveMedia();
+  }
 });
 
 await rm(dir, { recursive: true, force: true });

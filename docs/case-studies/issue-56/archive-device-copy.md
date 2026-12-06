@@ -409,3 +409,51 @@ Code's conventional title and action placement. [Telegram Web A message menu](ht
 
 Automatic cache movement, full-store placement and the physical iPhone
 round trip remain open under R-AA21.
+
+### Copy archived attachments from a connected workspace
+
+Open **Settings → Files on this device → Manage saved files** and choose
+**Copy archived attachments**. Confirm the displayed server address. The
+browser streams a catalog from that workspace and copies eligible files
+one at a time. It checks each file's size and archive hash before saving
+it in the current browser's attachment library. The source keeps its files.
+
+The receipt counts saved files, existing copies, files over the 16 MiB
+per-file limit, and failed downloads. You can cancel during the copy or
+retry after an interruption. Completed files stay available and the next
+pass only downloads missing bytes. Downloads from the library work after
+the app reloads offline, even if the corresponding chat is unavailable.
+The catalog is available on data servers with a local archive in the
+primary workspace. It uses the client's text or binary Lino preference.
+
+The same browser regression fails on `598295e5` when it looks for the copy
+action. With the updated app, the fixture blocks one of three small files
+and includes a fourth file above the size limit. Declining confirmation
+starts zero file requests. The first run saves two files and reports the
+failed and oversized files. A second run downloads only the missing file.
+The test then blocks the API and checks the exact downloaded bytes.
+
+Run the new scenario independently with
+`ARCHIVE_DEVICE_PLACEMENT_ONLY=1 RUN_BROWSER_E2E=1 E2E_BROWSER=chromium node js/tests/e2e-archive-media-browser.mjs`.
+The registered archive-media group passes in Chromium and Ubuntu 26.04
+WebKit. Twenty-two Node tests and seventeen Deno cases with six subtests
+also exercise both wire encodings, cancellation while the stream is idle,
+quota exhaustion and a catalog interrupted before its completion record.
+An independent Playwright Chromium session confirmed an exact source
+address, canceled via Escape with zero file reads, and saved all three
+available files. It read back thirteen bytes after disconnecting and
+measured a 390-pixel viewport with no page exceptions.
+[Fixture and check output](data/archive-device-placement.tar.gz).
+
+| Before                                                                                                             | Copy action in Settings                                                                                         |
+| ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| ![Settings library before the archive copy action](../../screenshots/issue-56-archive-device-placement/before.png) | ![Settings library with the archive copy action](../../screenshots/issue-56-archive-device-placement/after.png) |
+
+![Phone confirmation shows the connected archive source and per-file limit](../../screenshots/issue-56-archive-device-placement/confirm.png)
+
+![Phone receipt reports two saved files, one oversized file and one failed download](../../screenshots/issue-56-archive-device-placement/receipt.png)
+
+Telegram Web A keeps media size limits close to the download settings. T3
+Code puts the choice beside the Settings help text. The archive library
+uses the app's shared confirmation and file controls. [Telegram Web A data and storage settings](https://github.com/Ajaxy/telegram-tt/blob/f67a40879a7d78c2683ec5a296cf55bc22417d56/src/components/left/settings/SettingsDataStorage.tsx#L67-L176) ·
+[T3 Code Settings rows](https://github.com/pingdotgg/t3code/blob/08a463e29976617134de01e9341f898bc881d0eb/apps/web/src/components/settings/AppearanceSettingsPanel.tsx#L150-L180).

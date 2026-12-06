@@ -38,6 +38,19 @@ const dictionaries = {
       'Available on the server: {saved}. Could not save: {failed}.',
     'deviceFiles.serverCopyUnknown':
       'Could not confirm the server copies. You can try again.',
+    'deviceFiles.copyArchive': 'Copy archived attachments',
+    'deviceFiles.confirmArchiveCopy':
+      'Copy archived attachments from {source} to this device? Files up to {limit} can be saved here.',
+    'deviceFiles.archiveCopying':
+      'Copying archived attachments to this device…',
+    'deviceFiles.archiveCopy.finished': 'Archive copy finished.',
+    'deviceFiles.archiveCopy.interrupted':
+      'Archive copy was interrupted. Try again to continue.',
+    'deviceFiles.archiveCopy.canceled': 'Archive copy canceled.',
+    'deviceFiles.archiveCopy.full':
+      'Device storage is full. Free space to continue.',
+    'deviceFiles.archiveCopyCounts':
+      '{saved} saved · {present} already here · {skipped} too large · {failed} failed',
     'deviceFiles.bundleSize':
       'The selection exceeds 64 MB. Select fewer files at a time.',
     'deviceFiles.title': 'Files on this device',
@@ -98,6 +111,18 @@ const dictionaries = {
       'सर्वर पर उपलब्ध: {saved}। सेव नहीं हो सकीं: {failed}।',
     'deviceFiles.serverCopyUnknown':
       'सर्वर की कॉपियों की पुष्टि नहीं हो सकी। आप फिर कोशिश कर सकते हैं।',
+    'deviceFiles.copyArchive': 'आर्काइव के अटैचमेंट कॉपी करें',
+    'deviceFiles.confirmArchiveCopy':
+      '{source} से आर्काइव के अटैचमेंट इस डिवाइस पर कॉपी करें? यहाँ {limit} तक की फ़ाइलें सेव की जा सकती हैं।',
+    'deviceFiles.archiveCopying': 'आर्काइव के अटैचमेंट इस डिवाइस पर कॉपी हो रहे हैं…',
+    'deviceFiles.archiveCopy.finished': 'आर्काइव की कॉपी पूरी हुई।',
+    'deviceFiles.archiveCopy.interrupted':
+      'आर्काइव की कॉपी बीच में रुक गई। जारी रखने के लिए फिर से कोशिश करें।',
+    'deviceFiles.archiveCopy.canceled': 'आर्काइव की कॉपी रद्द हुई।',
+    'deviceFiles.archiveCopy.full':
+      'डिवाइस का स्टोरेज भर गया है। जारी रखने के लिए जगह खाली करें।',
+    'deviceFiles.archiveCopyCounts':
+      '{saved} सेव हुईं · {present} पहले से मौजूद · {skipped} बहुत बड़ी · {failed} विफल',
     'deviceFiles.bundleSize':
       'चुनी गई फ़ाइलें 64 MB से ज़्यादा हैं। एक बार में कम फ़ाइलें चुनें।',
     'deviceFiles.title': 'इस डिवाइस पर फ़ाइलें',
@@ -160,6 +185,19 @@ const dictionaries = {
       'Доступно на сервере: {saved}. Не удалось сохранить: {failed}.',
     'deviceFiles.serverCopyUnknown':
       'Не удалось подтвердить копирование на сервер. Можно повторить попытку.',
+    'deviceFiles.copyArchive': 'Копировать вложения из архива',
+    'deviceFiles.confirmArchiveCopy':
+      'Скопировать архивные вложения с {source} на это устройство? Здесь можно сохранить файлы размером до {limit}.',
+    'deviceFiles.archiveCopying':
+      'Копирование архивных вложений на это устройство…',
+    'deviceFiles.archiveCopy.finished': 'Копирование архива завершено.',
+    'deviceFiles.archiveCopy.interrupted':
+      'Копирование архива прервано. Повторите попытку, чтобы продолжить.',
+    'deviceFiles.archiveCopy.canceled': 'Копирование архива отменено.',
+    'deviceFiles.archiveCopy.full':
+      'Память устройства заполнена. Освободите место, чтобы продолжить.',
+    'deviceFiles.archiveCopyCounts':
+      'Сохранено {saved} · уже было {present} · слишком большие {skipped} · ошибок {failed}',
     'deviceFiles.bundleSize':
       'Выбранные файлы превышают 64 МБ. Выберите меньше файлов за один раз.',
     'deviceFiles.title': 'Файлы на этом устройстве',
@@ -212,6 +250,16 @@ const dictionaries = {
     'deviceFiles.clearSelection': '清除选择',
     'deviceFiles.exportSelected': '导出所选文件',
     'deviceFiles.copyToServer': '复制到服务器',
+    'deviceFiles.copyArchive': '复制归档附件',
+    'deviceFiles.confirmArchiveCopy':
+      '将 {source} 上的归档附件复制到此设备？此处可保存不超过 {limit} 的文件。',
+    'deviceFiles.archiveCopying': '正在将归档附件复制到此设备…',
+    'deviceFiles.archiveCopy.finished': '归档附件复制完成。',
+    'deviceFiles.archiveCopy.interrupted': '归档附件复制中断。请重试以继续。',
+    'deviceFiles.archiveCopy.canceled': '已取消复制归档附件。',
+    'deviceFiles.archiveCopy.full': '设备存储空间已满。请释放空间后继续。',
+    'deviceFiles.archiveCopyCounts':
+      '已保存 {saved} · 已在此设备 {present} · 过大 {skipped} · 失败 {failed}',
     'deviceFiles.confirmServerCopy':
       '将选中的 {count} 个文件复制到 {destination}？本设备会保留副本。',
     'deviceFiles.copyingToServer': '正在将文件复制到服务器…',

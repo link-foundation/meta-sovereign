@@ -72,6 +72,8 @@ const attachmentStore = (factory, account) => {
   };
   return {
     read: (path) => transact('readonly', (store) => store.get(path)),
+    has: async (path) =>
+      Boolean(await transact('readonly', (store) => store.getKey(path))),
     write: (path, value, details) =>
       transact('readwrite', (store) => {
         store.put(details, metadataKey(path));
@@ -262,6 +264,7 @@ export const createArchiveDeviceCopy = ({
   };
   return {
     supports: (item) => Boolean(copyItem(item)),
+    has: (path) => store.has(path),
     subscribe,
     list: async (after) => store.list(after),
     openSaved,
