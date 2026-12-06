@@ -584,6 +584,7 @@ jobs:
       CI_PROFILE_NAVIGATION_DEBUG: '1'
       CI_CV_KEYBOARD_DEBUG: '1'
       CI_CV_WORKPLACE_DEBUG: '1'
+      CI_VIEWPORT_DEBUG: ${{ matrix.browser == 'webkit' && '1' || '0' }}
       CI_RESUME_INPUT_DEBUG: '1'
       CI_FOLLOW_DISCLOSURE_DEBUG: '1'
       CI_CHAT_LOADING_DEBUG: '1'

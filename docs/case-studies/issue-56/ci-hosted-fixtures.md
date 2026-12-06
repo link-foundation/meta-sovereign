@@ -231,3 +231,23 @@ These changes preserve the existing waits and delivery assertions. The hosted
 causes remain unconfirmed.
 
 [Hosted excerpts and local traces](data/hosted-fixture-traces.tar.gz)
+
+## Linux WebKit phone layouts and owner-wheel interruption
+
+The [December 6 check run](https://github.com/link-foundation/meta-sovereign/actions/runs/47692948482) used Ubuntu 26.04, Playwright 1.65.2 and WebKit 27.2 build 2388 on `4320d2d6`. All Linux runtime jobs and Chromium shards passed. Seven WebKit shards failed.
+
+| WebKit job                                                                                              | Failure                                                                                                                                                                                 |
+| ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Shard 1](https://github.com/link-foundation/meta-sovereign/actions/runs/47692948482/job/146224071308)  | Vacancy metadata at line 2136 and the desktop download page at line 2296 exceeded the 390 px viewport.                                                                                  |
+| [Shard 3](https://github.com/link-foundation/meta-sovereign/actions/runs/47692948482/job/146224071112)  | Application rejection exceeded the phone viewport at lines 2159–2182.                                                                                                                   |
+| [Shard 4](https://github.com/link-foundation/meta-sovereign/actions/runs/47692948482/job/146224071211)  | Native letter attachment reached the phone assertion at line 2564.                                                                                                                      |
+| [Shard 7](https://github.com/link-foundation/meta-sovereign/actions/runs/47692948482/job/146224071230)  | Supervised application reached the same assertion at line 2349.                                                                                                                         |
+| [Shard 8](https://github.com/link-foundation/meta-sovereign/actions/runs/47692948482/job/146224071115)  | Desktop appearance measured 396 px of content in a 390 px viewport at line 3041. Vacancy suggestions failed the phone assertion at lines 3091–3114.                                     |
+| [Shard 9](https://github.com/link-foundation/meta-sovereign/actions/runs/47692948482/job/146224071199)  | Application salary review exceeded the viewport at line 2345. The chat scan sampled 207 px during an owner wheel gesture and measured 233 px after the scan stopped at lines 2083–2105. |
+| [Shard 10](https://github.com/link-foundation/meta-sovereign/actions/runs/47692948482/job/146224070998) | Application limits and CV snapshot publication failed at lines 2181–2233.                                                                                                               |
+
+Five affected app checks passed on local Ubuntu 24.04 with Playwright 1.65.2. The desktop appearance and download fixtures also passed in a disposable Ubuntu 26.04 container with the hosted WebKit build. The hosted layout cause remains unknown. The shared assertion now records the layout and visual viewport widths, the bounding boxes of elements beyond the viewport and an overflow screenshot when diagnostics are enabled. Cases that measured immediately after resizing now check after the browser has processed the viewport change. Persistent overflow of any size still fails. The [bounded viewport probe](../../../experiments/issue-56/phone-viewport-frames.mjs) verifies that an 800 px element still fails a 390 px check and identifies the element in the trace.
+
+The chat scan remains bound to a trusted Playwright wheel gesture. Its virtual-list fixture applies the wheel delta synchronously, records the observed new offset and verifies the scan reports owner activity without restoring the initial offset. The old 30 ms sample could capture an intermediate point in the browser's wheel animation. The full HeadHunter chat-list group passed in the Ubuntu 26.04 container, including the 12 scan cases.
+
+[Raw hosted logs and focused local evidence](data/linux-webkit-4320d2d6.tar.gz) · [File hashes](data/linux-webkit-4320d2d6.tar.sha256.json)

@@ -8,6 +8,7 @@ import {
   unfinishedLandingRelease,
 } from '../../../experiments/issue-56/desktop-landing-fixture.mjs';
 import { RELEASES_URL } from '../../src/web/download/downloads.js';
+import { assertViewportFits } from './e2e-viewport.mjs';
 
 export const verifyDesktopLanding = async (
   browser,
@@ -82,12 +83,7 @@ export const verifyDesktopLanding = async (
     for (const locale of ['ru', 'hi', 'zh', 'en']) {
       await page.locator('.locale select').selectOption(locale);
       assert.equal(await page.locator('html').getAttribute('lang'), locale);
-      assert.equal(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth > globalThis.innerWidth
-        ),
-        false
-      );
+      await assertViewportFits(page);
       assert.equal(await windows.getAttribute('href'), null);
     }
     await shot('after-phone');

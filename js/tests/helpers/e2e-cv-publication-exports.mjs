@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { cvPublicationBrowserFixture } from '../../../experiments/issue-56/cv-publication-browser-fixture.mjs';
+import { resizeAndAssertViewportFits } from './e2e-viewport.mjs';
 
 /** One existing browser, two source types, one local push and no provider session. */
 export const verifyNativeExportPublication = async (
@@ -76,13 +77,7 @@ export const verifyNativeExportPublication = async (
       assert.equal(await page.locator('html').getAttribute('lang'), locale);
       assert.doesNotMatch(await panel.innerText(), /cvPublish\.[a-z]/u);
     }
-    await page.setViewportSize({ width: 390, height: 950 });
-    assert.equal(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth > globalThis.innerWidth
-      ),
-      false
-    );
+    await resizeAndAssertViewportFits(page, { width: 390, height: 950 });
     await shot('review-phone');
     await consent.check();
     await action('publish').click();

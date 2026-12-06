@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { vacancyBrowserFixture } from './vacancy-browser-fixture.mjs';
+import { resizeAndAssertViewportFits } from '../../js/tests/helpers/e2e-viewport.mjs';
 
 export const verifySuggestedApplicationBatch = async (
   browser,
@@ -118,12 +119,7 @@ export const verifySuggestedApplicationBatch = async (
     await done.waitFor();
     await suggested.waitFor();
     assert.equal(records.length, count);
-    await page.setViewportSize({ width: 390, height: 900 });
-    assert(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= globalThis.innerWidth
-      )
-    );
+    await resizeAndAssertViewportFits(page, { width: 390, height: 900 });
     await shot('after-phone', suggested);
     assert.deepEqual(errors, []);
     return {

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
+import { resizeAndAssertViewportFits } from './e2e-viewport.mjs';
 
 const selectionPaths = [
   '/api/vacancies/search',
@@ -119,13 +120,7 @@ export const applicationPanelBrowser = (fixture) => {
       }
     },
     async phone() {
-      await page.setViewportSize({ width: 390, height: 1440 });
-      assert.equal(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= globalThis.innerWidth
-        ),
-        true
-      );
+      await resizeAndAssertViewportFits(page, { width: 390, height: 1440 });
     },
     async close(owned) {
       await action('close').click();

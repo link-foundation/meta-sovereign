@@ -3,6 +3,7 @@ import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { cvPublicationBrowserFixture } from '../../../experiments/issue-56/cv-publication-browser-fixture.mjs';
 import { storedExperienceDocument } from '../../src/cv/experience-store.js';
+import { resizeAndAssertViewportFits } from './e2e-viewport.mjs';
 
 /** One finite local Git push, two private sources and no provider sessions. */
 export const verifyExperiencePublication = async (
@@ -73,13 +74,7 @@ export const verifyExperiencePublication = async (
       assert.equal(await page.locator('html').getAttribute('lang'), locale);
       assert.doesNotMatch(await panel.innerText(), /cvPublish\.[a-z]/u);
     }
-    await page.setViewportSize({ width: 390, height: 950 });
-    assert.equal(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth > globalThis.innerWidth
-      ),
-      false
-    );
+    await resizeAndAssertViewportFits(page, { width: 390, height: 950 });
     await shot('review-phone');
     await consent.check();
     await action('publish').click();
