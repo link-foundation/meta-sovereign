@@ -349,6 +349,8 @@ jobs:
       - name: Smoke test (Linux)
         if: matrix.os == 'linux'
         shell: bash
+        env:
+          DESKTOP_MATRIX_NAME: ${{ matrix.name }}
         run: |
           set -euo pipefail
           cd dist/desktop/release
@@ -365,7 +367,7 @@ jobs:
           test -x squashfs-root/meta-sovereign
           mkdir -p "$GITHUB_WORKSPACE/artifacts"
           xvfb-run -a node "$GITHUB_WORKSPACE/experiments/issue-56/desktop-packaged-launch.mjs" \
-            squashfs-root/meta-sovereign "$GITHUB_WORKSPACE/artifacts/desktop-launch-${{ matrix.name }}.png"
+            squashfs-root/meta-sovereign "$GITHUB_WORKSPACE/artifacts/desktop-launch-${DESKTOP_MATRIX_NAME}.png"
           rm -rf squashfs-root
           tar -tzf meta-sovereign-desktop-linux-*.tar.gz > tar-contents.txt
           grep -q '/meta-sovereign$' tar-contents.txt
@@ -380,7 +382,9 @@ jobs:
       - name: Smoke test (Windows)
         if: matrix.os == 'windows'
         shell: pwsh
-        run: ./js/scripts/verify-windows-packages.ps1 -Screenshot "artifacts/desktop-launch-${{ matrix.name }}.png"
+        env:
+          DESKTOP_MATRIX_NAME: ${{ matrix.name }}
+        run: ./js/scripts/verify-windows-packages.ps1 -Screenshot "artifacts/desktop-launch-$env:DESKTOP_MATRIX_NAME.png"
 
       - name: Launch packaged app (macOS)
         if: matrix.os == 'macos'
