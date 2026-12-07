@@ -299,3 +299,32 @@ case captured the saved description and native review panel. It verified four lo
 exactly one application entry and submission, one lost-response request,
 and zero submissions replayed by reload.
 [Hosted logs, local reproduction and phone screenshot](data/webkit-saved-vacancy-resize.tar.gz)
+
+## Verify the search words and idle timer before advancing the browser
+
+On `7e95027a`, the latest résumé scenario selected the expected English résumé
+but both HeadHunter fixture URLs omitted `text=Python`. The group still found
+vacancies because its local provider returns them for a blank search as well.
+The original input sequence passed once on matching Ubuntu 26.04 WebKit. A
+separate input probe preserved the query on the wire when filling, typing, and
+dispatching paired events. The hosted failure leaves the point where the query
+was lost unconfirmed. [WebKit shard 8, lines 3103–3136](https://github.com/link-foundation/meta-sovereign/actions/runs/47722682493/job/146332732024#step:14:3109)
+
+The latest résumé case now types through the browser keyboard after the controls
+render and asserts the search words after typing, before starting discovery, in
+the saved search, and in both outgoing URLs. If it fails, opt-in diagnostics
+record input node identities, lengths, focus and disabled states. The focused
+WebKit case passed with two provider fixture reads, zero native clicks, and
+restoration without repeating the reads.
+
+The passcode scenario on the same revision timed out waiting for the idle lock.
+It advanced the clock as soon as the profile appeared. The idle timer is
+registered in a separate effect, so the profile can become visible before the
+timer starts. The fixture now waits for the opt-in timer event before advancing
+the clock, then checks the unlock screen and the server's HTTP 423 response.
+WebKit recorded the timer arming for one minute and requesting the lock after
+90,111 ms of virtual idle time. Twelve focused passcode tests also passed.
+[WebKit shard 10, lines 2053–2057](https://github.com/link-foundation/meta-sovereign/actions/runs/47722682493/job/146332732331#step:14:2054)
+
+[Before and after passcode captures](../../screenshots/issue-56-passcode-idle)
+and [hosted excerpts and focused logs](data/webkit-latest-resume-passcode.tar.gz).
