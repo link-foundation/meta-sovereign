@@ -6,6 +6,7 @@
 // explains why that is safe). The entity-like kinds (R-Y225) are drawn there.
 
 import React, { useState } from 'react';
+import { telegramMapHref } from '../sources/telegram-instant-view-shape.js';
 import { Formula, richKindNode } from './rich-text-nodes.js';
 
 const el = React.createElement;
@@ -406,15 +407,12 @@ const relatedCard = (one, ctx) => {
   );
 };
 
-const mapHref = (b) =>
-  `https://www.openstreetmap.org/?mlat=${b.lat}&mlon=${b.lon}#map=${Math.min(Math.max(b.zoom || 14, 1), 19)}/${b.lat}/${b.lon}`;
-
 const mapBlock = (b, ctx) =>
   el('figure', { className: 'iv-figure iv-map' }, [
     el(
       React.Fragment,
       { key: 'k' },
-      cardLink(mapHref(b), ctx.t('chat.iv.openMap'), null)
+      cardLink(telegramMapHref(b), ctx.t('chat.iv.openMap'), null)
     ),
     el(Caption, { key: 'c', caption: b.caption, ctx }),
   ]);

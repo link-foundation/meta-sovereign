@@ -162,3 +162,39 @@ The article preview screenshots are byte-identical to the matching media
 preview screenshots, which use the same question and destination. [Before](../../screenshots/issue-56-telegram-desktop-media-questions/before-phone.png) · [After](../../screenshots/issue-56-telegram-desktop-media-questions/after-phone.png)
 
 [Card verification archive](data/telegram-rich-article.tar.gz) · [File hashes](data/telegram-rich-article.tar.sha256.json)
+
+## Review the destination of a map card
+
+Preview an approved Telegram question with a native map card containing a
+synthetic point. On `a13e5916`, Chat could render **Open map** while the
+planner marked the answer `Approved and complete.` The map destination is
+derived from the map fields. The planner previously checked text and authored
+URLs, which left that derived destination out of the approval evidence.
+
+The chat renderer and question planner now derive the same address. The
+preview shows it as text and requires review. Changing the zoom invalidates
+the previously reviewed draft. Native and imported maps with unverified
+destination fields keep the question ineligible for automatic answers.
+Telegram Desktop imports preserve captions, credits and derived destinations
+for exports containing `map` or `input_map`. Reimport the source file to
+recover its map card fields. [Telegram Desktop map fields](https://github.com/telegramdesktop/tdesktop/blob/d9e3a015e30b62e3af643e71d5198bc1c883a09a/Telegram/SourceFiles/export/output/export_output_json.cpp#L1460-L1475)
+
+Four regression checks failed against the published parent. Node, Deno and
+Bun each passed 40 focused checks after the change, including the CLI and both
+Lino encodings. Chromium shows the change from an approved answer to one
+requiring review. Independent Playwright on a 390 px viewport found the
+exact text destination and recorded zero sends and zero external requests.
+The browser reported an existing CSS deprecation. It recorded zero page
+exceptions and no horizontal overflow in this fixture.
+
+```sh
+node --import ./experiments/issue-56/telegram-rich-map-before.mjs --test --test-name-pattern='native map|Desktop map|map fields' js/tests/question-telegram-rich-links.test.js
+node --test --test-concurrency=1 js/tests/question-telegram-rich-links.test.js js/tests/instant-view.test.js
+RUN_BROWSER_E2E=1 node experiments/issue-56/telegram-question-buttons-browser.mjs --rich-map --screenshots
+```
+
+| Before                                                                                                                                                | After                                                                                                                                      |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| ![The answer preview marks the draft approved and omits the map destination](../../screenshots/issue-56-telegram-rich-map-questions/before-phone.png) | ![The preview lists the exact map destination and requires review](../../screenshots/issue-56-telegram-rich-map-questions/after-phone.png) |
+
+[Phone verification](../../screenshots/issue-56-telegram-rich-map-questions/mcp-phone.png) · [Map verification archive](data/telegram-rich-map.tar.gz) · [File hashes](data/telegram-rich-map.tar.sha256.json)

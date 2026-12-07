@@ -407,17 +407,27 @@ const channelBlock = (block) => {
   };
 };
 
+export const telegramMapCoordinates = ({ geo, zoom = 0 }) => {
+  const { lat, long: lon } = geo ?? {};
+  if (
+    !Number.isFinite(lat) ||
+    Math.abs(lat) > 90 ||
+    !Number.isFinite(lon) ||
+    Math.abs(lon) > 180 ||
+    !Number.isInteger(zoom)
+  ) {
+    return null;
+  }
+  return { lat, lon, zoom };
+};
+
+export const telegramMapHref = ({ lat, lon, zoom }) =>
+  `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=${Math.min(Math.max(zoom || 14, 1), 19)}/${lat}/${lon}`;
+
 const mapBlock = (block, ctx) => {
-  const lat = Number(block.geo?.lat);
-  const lon = Number(block.geo?.long);
-  return Number.isFinite(lat) && Number.isFinite(lon)
-    ? {
-        k: 'map',
-        lat,
-        lon,
-        zoom: Number(block.zoom) || 0,
-        caption: caption(block.caption, ctx),
-      }
+  const coordinates = telegramMapCoordinates(block);
+  return coordinates
+    ? { k: 'map', ...coordinates, caption: caption(block.caption, ctx) }
     : null;
 };
 
@@ -563,6 +573,7 @@ const flat = {
   PageBlockChannel: channelBlock,
   PageBlockTable: tableBlock,
   PageBlockMap: mapBlock,
+  InputPageBlockMap: mapBlock,
   PageBlockRelatedArticles: (b, ctx) => ({
     k: 'related',
     title: shapeText(b.title, ctx),

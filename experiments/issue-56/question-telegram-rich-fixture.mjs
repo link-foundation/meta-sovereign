@@ -38,6 +38,30 @@ export const seedTelegramRichStore = async () => {
   return store;
 };
 
+export const syntheticTelegramMapUrl =
+  'https://www.openstreetmap.org/?mlat=0&mlon=0#map=12/0/0';
+
+export const nativeMapQuestion = (zoom = 12) =>
+  richTelegramMessage([
+    paragraph(plain(apiLink.question)),
+    {
+      className: 'PageBlockMap',
+      geo: { className: 'GeoPoint', lat: 0, long: 0 },
+      zoom,
+      w: 240,
+      h: 120,
+      caption: { className: 'PageCaption', text: plain('') },
+    },
+  ]);
+
+export const seedTelegramMapStore = async () => {
+  const store = createMemoryStore();
+  await store.put(apiLinkRule);
+  await store.put(nativeMapQuestion());
+  await store.put(normalizeAutomation(apiLinkAutomation));
+  return store;
+};
+
 export const desktopPlain = (text) => ({ type: 'plain', text });
 export const desktopRich = (text, blocks = []) => ({
   rtl: false,
@@ -152,6 +176,28 @@ export const archivedArticleQuestion = (url) => ({
       type: 'related_articles',
       title: { type: 'empty' },
       articles: [{ url, webpage_id: '19', title: apiLink.question }],
+    },
+  ],
+});
+
+export const archivedMapQuestion = (type = 'map') => ({
+  rtl: false,
+  part: false,
+  blocks: [
+    {
+      type,
+      geo: {
+        source_type: type === 'map' ? 'geo_point' : 'input_geo_point',
+        latitude: 0,
+        longitude: 0,
+      },
+      zoom: 12,
+      width: 240,
+      height: 120,
+      caption: {
+        text: desktopPlain(apiLink.question),
+        credit: { type: 'empty' },
+      },
     },
   ],
 });

@@ -188,6 +188,34 @@ const mediaBlocks = ({ string, array, inline, block }) => {
     };
   };
 
+  const map = (input) => (node, depth) => {
+    fields(node, ['type', 'geo', 'zoom', 'width', 'height', 'caption']);
+    const geo = node.geo;
+    fields(geo, [
+      'source_type',
+      'latitude',
+      'longitude',
+      'access_hash',
+      'accuracy_radius',
+    ]);
+    if (
+      geo.source_type !== (input ? 'input_geo_point' : 'geo_point') ||
+      ![node.zoom, node.width, node.height].every(Number.isInteger)
+    ) {
+      invalid();
+    }
+    return {
+      className: input ? 'InputPageBlockMap' : 'PageBlockMap',
+      geo: {
+        className: input ? 'InputGeoPoint' : 'GeoPoint',
+        lat: geo.latitude,
+        long: geo.longitude,
+      },
+      zoom: node.zoom,
+      caption: caption(node.caption, depth),
+    };
+  };
+
   return [
     [
       'photo',
@@ -228,6 +256,8 @@ const mediaBlocks = ({ string, array, inline, block }) => {
     ['file', documentBlock('PageBlockDocument', 'documentId')],
     ['collage', gallery('PageBlockCollage')],
     ['slideshow', gallery('PageBlockSlideshow')],
+    ['map', map(false)],
+    ['input_map', map(true)],
   ];
 };
 

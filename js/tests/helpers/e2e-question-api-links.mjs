@@ -13,7 +13,9 @@ import {
   archivedMediaQuestion,
   archivedTableQuestion,
   seedTelegramDesktopRichStore,
+  seedTelegramMapStore,
   seedTelegramRichStore,
+  syntheticTelegramMapUrl,
 } from '../../../experiments/issue-56/question-telegram-rich-fixture.mjs';
 
 export const verifyApiQuestionLinks = (browser, options = {}) =>
@@ -46,6 +48,14 @@ export const verifyTelegramRichLinks = (browser, options = {}) =>
     fixtureFactory: () => questionApiLinksServer(seedTelegramRichStore),
     automation: apiLinkAutomation.id,
     target: apiLink.first,
+  });
+
+export const verifyTelegramRichMap = (browser, options = {}) =>
+  verifyStoredQuestionLinks(browser, {
+    ...options,
+    fixtureFactory: () => questionApiLinksServer(seedTelegramMapStore),
+    automation: apiLinkAutomation.id,
+    target: syntheticTelegramMapUrl,
   });
 
 export const verifyTelegramDesktopRichLinks = (browser, options = {}) =>

@@ -1,6 +1,10 @@
 import { contactMessageTarget } from '../message-link-targets.js';
 import { telegramUrlTarget } from './telegram-button-targets.js';
-import { richPlainText } from './telegram-instant-view-shape.js';
+import {
+  richPlainText,
+  telegramMapCoordinates,
+  telegramMapHref,
+} from './telegram-instant-view-shape.js';
 
 const invalid = () => {
   throw Object.assign(
@@ -100,6 +104,13 @@ const richTarget = (node) => {
     ['url', 'href', 'email', 'phone'].some((key) => node[key] !== undefined)
   ) {
     invalid();
+  }
+  if (className === 'PageBlockMap' || className === 'InputPageBlockMap') {
+    const geoType = className === 'PageBlockMap' ? 'GeoPoint' : 'InputGeoPoint';
+    const coordinates = telegramMapCoordinates(node);
+    return node.geo?.className === geoType && coordinates
+      ? telegramMapHref(coordinates)
+      : invalid();
   }
 };
 

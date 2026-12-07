@@ -119,6 +119,8 @@ Partial QA02 and QA06 include [edited answer history](question-archive-revisions
 
 [Telegram rich covers](telegram-rich-questions.md#review-text-and-photo-destinations-inside-covers) keep an additional native request visible to the answer guard. Imported Desktop photo covers retain their caption and exact destination in CLI, Lino and the shared browser preview. QA04 remains open for broader provider verification.
 
+[Telegram map card review](telegram-rich-questions.md#review-the-destination-of-a-map-card) includes the address shown by the Chat map action in the approval evidence. A changed action invalidates the prepared answer. Native and exported fixtures cover exact review with zero sends. Authenticated QA04 acceptance remains open.
+
 [Imported Telegram media captions](telegram-rich-questions.md#review-links-in-imported-media-captions) keep reviewed text and literal destinations from file, audio and video blocks inside galleries. CLI, both Lino encodings and the shared browser preview require a fresh review after a URL-only caption edit.
 
 [Telegram channel and article cards](telegram-rich-questions.md#keep-the-text-and-destination-of-channel-and-article-cards) expose additional requests and exact destinations to the shared answer guard from native history and Telegram Desktop imports. The focused CLI and Lino checks and phone preview verify the held review with synthetic records.

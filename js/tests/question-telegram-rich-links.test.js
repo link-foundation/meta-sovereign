@@ -14,17 +14,21 @@ import {
   anchoredQuestion,
   archivedArticleQuestion,
   archivedCoverQuestion,
+  archivedMapQuestion,
   archivedMediaQuestion,
   archivedQuestion,
   archivedTableQuestion,
   desktopPlain,
   desktopRich,
   importTelegramDesktopRich,
+  nativeMapQuestion,
   paragraph,
   plain,
   richTelegramMessage,
   seedTelegramDesktopRichStore,
+  seedTelegramMapStore,
   seedTelegramRichStore,
+  syntheticTelegramMapUrl,
 } from '../../experiments/issue-56/question-telegram-rich-fixture.mjs';
 
 const question = plain(apiLink.question);
@@ -127,6 +131,82 @@ test('Telegram native related articles retain the displayed descriptions and ori
   assert.deepEqual(sourceMessageLinkProperties(message), {
     links: [apiLink.first],
   });
+});
+
+test('Telegram native map actions require review and a zoom edit invalidates the approval', async () => {
+  const message = nativeMapQuestion();
+  assert.equal(message.body, apiLink.question);
+  assert.deepEqual(sourceMessageLinkProperties(message), {
+    links: [syntheticTelegramMapUrl],
+  });
+  const [draft] = plan(message).drafts;
+  assert.equal(draft.answer.requiresReview, true);
+  const store = createMemoryStore();
+  await store.put(message);
+  assert.equal(
+    (
+      await validateAnswerDraft(store, apiLinkAutomation, draft, {
+        reviewed: true,
+      })
+    ).ok,
+    true
+  );
+  await store.put(nativeMapQuestion(13));
+  assert.equal(
+    (
+      await validateAnswerDraft(store, apiLinkAutomation, draft, {
+        reviewed: true,
+      })
+    ).code,
+    'answer-changed'
+  );
+});
+
+test('Telegram native map destinations reach CLI and both Lino encodings', async () => {
+  await assertQuestionLinkSurfaces({
+    store: await seedTelegramMapStore(),
+    automation: apiLinkAutomation,
+    target: syntheticTelegramMapUrl,
+  });
+});
+
+test('Telegram Desktop map and input map captions retain their derived destinations', async () => {
+  for (const type of ['map', 'input_map']) {
+    const message = await importTelegramDesktopRich(archivedMapQuestion(type));
+    assert.equal(message.body, apiLink.question);
+    assert.deepEqual(message.links, [syntheticTelegramMapUrl]);
+    assert.equal(plan(message).drafts[0].answer.requiresReview, true);
+  }
+});
+
+test('Telegram map fields that cannot define a destination make the answer ineligible', async () => {
+  const native = nativeMapQuestion();
+  const [prompt, block] = native.raw.richMessage.blocks;
+  for (const change of [
+    { geo: { className: 'GeoPointEmpty' } },
+    { geo: { ...block.geo, lat: null } },
+    { zoom: '12' },
+  ]) {
+    const message = richTelegramMessage([prompt, { ...block, ...change }]);
+    assert.deepEqual(sourceMessageLinkProperties(message), { links: null });
+    assert.equal(plan(message).drafts.length, 0);
+  }
+  const desktop = archivedMapQuestion();
+  const [card] = desktop.blocks;
+  for (const geo of [
+    { ...card.geo, longitude: 181 },
+    { ...card.geo, longitude: null },
+    { ...card.geo, longitude: '0' },
+    { ...card.geo, source_type: 'input_geo_point' },
+    { ...card.geo, href: apiLink.first },
+  ]) {
+    const message = await importTelegramDesktopRich({
+      ...desktop,
+      blocks: [{ ...card, geo }],
+    });
+    assert.equal(message.links, null);
+    assert.equal(plan(message).drafts.length, 0);
+  }
 });
 
 test('Telegram native rich inline buttons share the same exact destination review', () => {
