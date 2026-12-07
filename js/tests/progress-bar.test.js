@@ -42,7 +42,7 @@ test('upload, export and boost meters keep their width and accessibility value e
       React.createElement(ProgressBar, { percent, label: 'Progress' })
     );
     assert(html.includes(`aria-valuenow="${percent}"`));
-    assert(html.includes(`width:${percent}%`));
+    assert(html.includes(`--ui-progress-value: ${percent / 100};`));
   }
 });
 
@@ -51,14 +51,37 @@ test('unknown progress has no invented percentage and malformed counts never cre
     const html = renderToStaticMarkup(
       React.createElement(ProgressBar, { percent, label: 'Working' })
     );
-    assert(html.includes('data-progress="indeterminate"'));
+    assert(html.includes('data-indeterminate=""'));
     assert(!html.includes('aria-valuenow'));
-    assert(!html.includes('width:'));
   }
   assert.equal(countPercent(-2, 10), 0);
   assert.equal(countPercent(20, 10), 100);
   assert.equal(countPercent(1, 0), null);
   assert.equal(countPercent(NaN, 10), null);
+});
+
+test('each shared meter has its own accessible label, rendered as text', () => {
+  const html = renderToStaticMarkup(
+    React.createElement(React.Fragment, null, [
+      React.createElement(ProgressBar, {
+        key: 'sending',
+        percent: 40,
+        label: 'Sending <photo> & file',
+      }),
+      React.createElement(ProgressBar, {
+        key: 'exporting',
+        percent: null,
+        label: 'Preparing archive',
+      }),
+    ])
+  );
+  const references = [...html.matchAll(/aria-labelledby="([^"]+)"/g)];
+  assert.equal(references.length, 2);
+  assert.notEqual(references[0][1], references[1][1]);
+  assert(
+    html.includes(`id="${references[0][1]}">Sending &lt;photo&gt; &amp; file`)
+  );
+  assert(html.includes(`id="${references[1][1]}">Preparing archive`));
 });
 
 test('zero-percent poll results do not paint a nonzero share', () => {

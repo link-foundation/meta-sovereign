@@ -65,7 +65,9 @@ try {
       for (const variant of variants) {
         for (const value of values.filter((value) => value !== null)) {
           await assertProgress(
-            page.locator(`[data-case="${variant}-${value}"] .progress-track`),
+            page
+              .locator(`[data-case="${variant}-${value}"]`)
+              .getByRole('progressbar'),
             value
           );
         }
@@ -73,19 +75,20 @@ try {
     }
   }
   for (const variant of variants) {
-    const bar = page.locator(`[data-case="${variant}-null"] .progress-track`);
+    const control = page.locator(`[data-case="${variant}-null"] ui-progress`);
+    const bar = control.getByRole('progressbar', { name: 'Working' });
     assert(
       (await bar.getAttribute('aria-valuenow')) === null,
       'unknown progress is not a fake measured value'
     );
     assert(
-      (await bar.getAttribute('data-progress')) === 'indeterminate',
+      (await control.getAttribute('data-indeterminate')) !== null,
       'unknown progress has a distinct state'
     );
   }
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const animation = await page
-    .locator('[data-progress="indeterminate"] .progress-fill')
+    .locator('ui-progress[data-indeterminate] [data-part="indicator"]')
     .first()
     .evaluate((node) => globalThis.getComputedStyle(node).animationName);
   assert(

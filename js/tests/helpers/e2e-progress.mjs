@@ -2,7 +2,7 @@ import { assert } from './e2e-chat.mjs';
 
 export const assertProgress = async (locator, percent) => {
   const measured = await locator.evaluate((track) => {
-    const fill = track.querySelector('.progress-fill');
+    const fill = track.querySelector('[data-part="indicator"]');
     const style = globalThis.getComputedStyle(fill);
     return {
       value: track.getAttribute('aria-valuenow'),

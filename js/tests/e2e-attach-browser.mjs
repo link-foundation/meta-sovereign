@@ -251,7 +251,10 @@ try {
     null,
     { timeout: 5000 }
   );
-  await assertProgress(page.locator('.attach-progress-bar'), 68);
+  await assertProgress(
+    page.locator('.attach-progress-bar').getByRole('progressbar'),
+    68
+  );
   releaseFirstSend();
   assert(
     uploads.length === 2 && uploads.every((u) => u.size === PNG.length),
@@ -370,6 +373,7 @@ try {
   console.error(`[e2e-attach] FAIL (${engine}): ${error.message}`);
   console.error(
     JSON.stringify({
+      errors,
       progressReads,
       progressText: await page.locator('.attach-progress').allTextContents(),
     })

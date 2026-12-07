@@ -344,7 +344,6 @@ const Progress = ({ job, t }) => {
     el(ProgressBar, {
       key: 'bar',
       className: 'export-bar',
-      fillClassName: 'export-bar-fill',
       percent: job.state === 'done' ? 100 : percent,
       label: t(`chat.export.state.${job.state}`),
     }),

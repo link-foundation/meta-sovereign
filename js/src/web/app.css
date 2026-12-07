@@ -106,7 +106,8 @@ body {
   color: var(--text);
 }
 /* Visually hidden, still announced by screen readers. */
-.sr-only {
+.sr-only,
+.progress-meter ui-progress > [data-part='label'] {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -5376,18 +5377,18 @@ button[aria-busy='true']::before {
   gap: 0.6rem;
   font-size: 0.85rem;
 }
-.progress-track {
-  height: 4px;
-  border-radius: 2px;
+.progress-meter [data-part='track'] {
+  height: var(--progress-height, 4px);
+  border-radius: calc(var(--progress-height, 4px) / 2);
   background: var(--progress-track);
   overflow: hidden;
 }
-.progress-fill {
-  display: block;
+.progress-meter [data-part='indicator'] {
+  width: calc(var(--ui-progress-value) * 100%);
   height: 100%;
   background: var(--progress-fill);
 }
-.progress-track[data-progress='indeterminate'] > .progress-fill {
+.progress-meter ui-progress[data-indeterminate] [data-part='indicator'] {
   width: 35%;
   animation: progress-travel 1.2s ease-in-out infinite;
 }
@@ -5400,7 +5401,7 @@ button[aria-busy='true']::before {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .progress-track[data-progress='indeterminate'] > .progress-fill {
+  .progress-meter ui-progress[data-indeterminate] [data-part='indicator'] {
     animation: none;
     transform: translateX(93%);
   }
@@ -9481,8 +9482,7 @@ span.bubble-effect {
   gap: 0.25rem;
 }
 .boosts-bar {
-  height: 6px;
-  border-radius: 3px;
+  --progress-height: 6px;
 }
 .boosts-link {
   display: flex;
@@ -10983,8 +10983,7 @@ span.bubble-effect {
   overflow-wrap: anywhere;
 }
 .export-bar {
-  height: 8px;
-  border-radius: 4px;
+  --progress-height: 8px;
 }
 
 .paid-earnings,
