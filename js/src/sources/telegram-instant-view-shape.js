@@ -638,6 +638,7 @@ const wordsOf = (node, out) => {
     for (const key of [
       'c',
       'items',
+      'block',
       'blocks',
       'buttons',
       'title',

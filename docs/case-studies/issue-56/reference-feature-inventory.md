@@ -117,6 +117,8 @@ Partial QA02 and QA06 include [edited answer history](question-archive-revisions
 
 [Native Telegram rich destinations](telegram-rich-questions.md) bind anchors, inline buttons and contact destinations to the reviewed text, including a URL-only edit after preparation. [Supported Telegram Desktop rich JSON exports](telegram-rich-questions.md#rich-messages-in-telegram-desktop-exports) recover the visible question and retain the same exact destinations, including in lists, quotes and table cells. Additional block types, authenticated verification and broader QA04 contexts remain open.
 
+[Telegram rich covers](telegram-rich-questions.md#review-text-and-photo-destinations-inside-covers) keep an additional native request visible to the answer guard. Imported Desktop photo covers retain their caption and exact destination in CLI, Lino and the shared browser preview. QA04 remains open for broader provider verification.
+
 [Saved WhatsApp Cloud webhook events](question-whatsapp-links.md#import-a-saved-cloud-webhook-event) import through the CLI, both Lino encodings and Connections. Online import feeds the shared Automation preview, and offline import remains available in the device’s Chat. QA02, QA04 and QA06 remain open for authenticated receipt and complete provider history.
 
 [WhatsApp Cloud delivery receipts](whatsapp-delivery-receipts.md) preserve Meta's outgoing message ID and move the same Chat message from API acceptance through matching signed delivery events. Replays produce one provider request, and acceptance or failure supplies no learned answer. Authenticated delivery and historical retrieval remain open for QA02 and QA06.

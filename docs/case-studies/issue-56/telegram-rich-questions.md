@@ -56,3 +56,42 @@ The actual ZIP upload route also has a regression for the earlier empty question
 | Before                                                                                                                                | After                                                                                                                                        |
 | ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | ![Earlier preview leaves out the imported rich question](../../screenshots/issue-56-telegram-desktop-rich-questions/before-phone.png) | ![Imported question reveals its destination and requires review](../../screenshots/issue-56-telegram-desktop-rich-questions/after-phone.png) |
+
+## Review text and photo destinations inside covers
+
+Approve `Do you have experience?` and preview a native Telegram message with
+those words followed by a cover block containing `Can you send a portfolio?`.
+The renderer could display both blocks, but the plain-text extractor skipped
+the cover's child. The earlier preview marked the answer eligible for automatic
+delivery. The extractor now includes the cover text. A saved native record
+whose old text differs from its stored rich blocks stays ineligible until a
+fresh provider read supplies the complete text.
+
+Telegram Desktop saves a cover's child under `block`. A photo child can have
+an exact URL, caption and credit even when the image file was skipped. The
+importer now converts that structure to the native shape for question review.
+The caption supplies the question and the photo URL requires review. Changing
+only that URL invalidates the previously reviewed draft. An archive imported
+before this change needs its original export again to recover fields omitted by
+the old parser. [Telegram Desktop export format](https://github.com/telegramdesktop/tdesktop/blob/d9e3a015e30b62e3af643e71d5198bc1c883a09a/Telegram/SourceFiles/export/output/export_output_json.cpp#L1269-L1322)
+
+Three assertions reproduce the omissions on `afadae93`. The correction passes
+31 focused tests in each of Node, Deno and Bun, including the foreground CLI
+and both Lino encodings. Chromium shows the earlier empty-import preview and
+the corrected review with the exact URL. Independent Playwright verification
+found the non-clickable URL and the review prompt at 390 px, with zero sends,
+page exceptions or horizontal overflow. The fixture returned a favicon 404,
+and Chromium reported an existing CSS deprecation. These checks use synthetic
+records. Authenticated delivery and remaining rich block coverage are open
+under QA04.
+
+```sh
+node --test --test-concurrency=1 js/tests/question-telegram-rich-links.test.js
+RUN_BROWSER_E2E=1 node experiments/issue-56/telegram-question-buttons-browser.mjs --desktop-cover
+```
+
+| Before                                                                                                                    | After                                                                                                                                               |
+| ------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ![The imported cover produces no candidate](../../screenshots/issue-56-telegram-desktop-cover-questions/before-phone.png) | ![The cover caption and exact photo URL appear in the required review](../../screenshots/issue-56-telegram-desktop-cover-questions/after-phone.png) |
+
+[Cover verification archive](data/telegram-rich-cover.tar.gz) · [File hashes](data/telegram-rich-cover.tar.sha256.json)

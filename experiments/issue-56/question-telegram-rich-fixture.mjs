@@ -97,6 +97,27 @@ export const archivedTableQuestion = (href) => {
   };
 };
 
+export const archivedCoverQuestion = (url) => ({
+  rtl: false,
+  part: false,
+  blocks: [
+    {
+      type: 'cover',
+      block: {
+        type: 'photo',
+        photo_id: '9007199254740993',
+        photo_skip_reason: 'unavailable',
+        spoiler: false,
+        url,
+        caption: {
+          text: desktopPlain(apiLink.question),
+          credit: { type: 'empty' },
+        },
+      },
+    },
+  ],
+});
+
 export const seedTelegramDesktopRichStore = async (
   rich = archivedQuestion(apiLink.first)
 ) => {

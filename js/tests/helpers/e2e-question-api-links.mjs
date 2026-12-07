@@ -8,6 +8,7 @@ import {
 import { verifyStoredQuestionLinks } from './e2e-stored-question-links.mjs';
 import { seedTelegramButtonStore } from '../../../experiments/issue-56/question-telegram-buttons-fixture.mjs';
 import {
+  archivedCoverQuestion,
   archivedTableQuestion,
   seedTelegramDesktopRichStore,
   seedTelegramRichStore,
@@ -61,6 +62,18 @@ export const verifyTelegramDesktopTableLinks = (browser, options = {}) =>
     fixtureFactory: () =>
       questionApiLinksServer(() =>
         seedTelegramDesktopRichStore(archivedTableQuestion(apiLink.first))
+      ),
+    automation: apiLinkAutomation.id,
+    target: apiLink.first,
+  });
+
+export const verifyTelegramDesktopCoverLinks = (browser, options = {}) =>
+  verifyStoredQuestionLinks(browser, {
+    ...options,
+    beforeMissingDraft: true,
+    fixtureFactory: () =>
+      questionApiLinksServer(() =>
+        seedTelegramDesktopRichStore(archivedCoverQuestion(apiLink.first))
       ),
     automation: apiLinkAutomation.id,
     target: apiLink.first,

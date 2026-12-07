@@ -124,7 +124,7 @@ const inlineTarget = (node, string) => {
   }
 };
 
-const structuredBlocks = ({ visit, array, inline, block }) => {
+const structuredBlocks = ({ visit, string, array, inline, block }) => {
   const content = (node, allowed, depth) => {
     switch (node.content) {
       case 'text':
@@ -246,6 +246,48 @@ const structuredBlocks = ({ visit, array, inline, block }) => {
           className: 'PageBlockTable',
           title: inline(node.title, depth + 1),
           rows: array(node.rows, row, depth + 1),
+        };
+      },
+    ],
+    [
+      'cover',
+      (node, depth) => {
+        fields(node, ['type', 'block']);
+        return {
+          className: 'PageBlockCover',
+          cover: block(node.block, depth + 1),
+        };
+      },
+    ],
+    [
+      'photo',
+      (node, depth) => {
+        fields(node, [
+          'type',
+          'photo_id',
+          'photo',
+          'photo_skip_reason',
+          'photo_file_size',
+          'width',
+          'height',
+          'spoiler',
+          'url',
+          'webpage_id',
+          'caption',
+        ]);
+        const photoId = string(node.photo_id);
+        if (!/^\d{1,20}$/u.test(photoId) || typeof node.spoiler !== 'boolean') {
+          invalid();
+        }
+        fields(node.caption, ['text', 'credit']);
+        return {
+          className: 'PageBlockPhoto',
+          photoId,
+          ...(node.url === undefined ? {} : { url: string(node.url) }),
+          caption: {
+            text: inline(node.caption.text, depth + 1),
+            credit: inline(node.caption.credit, depth + 1),
+          },
         };
       },
     ],
@@ -382,7 +424,7 @@ export const telegramDesktopRich = (rich) => {
     }
   };
 
-  const structured = structuredBlocks({ visit, array, inline, block });
+  const structured = structuredBlocks({ visit, string, array, inline, block });
   return {
     className: 'RichMessage',
     part: rich.part,

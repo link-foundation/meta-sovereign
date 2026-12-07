@@ -12,6 +12,7 @@ import {
 } from '../../experiments/issue-56/question-api-links-fixture.mjs';
 import {
   anchoredQuestion,
+  archivedCoverQuestion,
   archivedQuestion,
   archivedTableQuestion,
   desktopPlain,
@@ -61,6 +62,24 @@ test('Telegram native rich links participate in exact review and final confirmat
     ).code,
     'answer-changed'
   );
+});
+
+test('Telegram native rich text retains an additional request in a cover', () => {
+  const prompt = 'Can you send a portfolio?';
+  const message = richTelegramMessage([
+    paragraph(question),
+    { className: 'PageBlockCover', cover: paragraph(plain(prompt)) },
+  ]);
+  assert.equal(message.body, `${apiLink.question}\n${prompt}`);
+  const { drafts } = plan(message);
+  assert.equal(
+    drafts.some(({ answer }) => !answer.requiresReview),
+    false
+  );
+
+  const stale = { ...message, body: apiLink.question, links: [] };
+  assert.deepEqual(sourceMessageLinkProperties(stale), { links: null });
+  assert.equal(plan(stale).drafts.length, 0);
 });
 
 test('Telegram native rich inline buttons share the same exact destination review', () => {
@@ -327,6 +346,52 @@ test('Telegram Desktop table URL edits invalidate an already reviewed draft', as
   );
 });
 
+test('Telegram Desktop photo covers retain caption text and the exact photo destination', async () => {
+  const message = await importTelegramDesktopRich(
+    archivedCoverQuestion(apiLink.first)
+  );
+  assert.equal(message.body, apiLink.question);
+  assert.deepEqual(message.links, [apiLink.first]);
+  const [draft] = plan(message).drafts;
+  assert.equal(draft.answer.requiresReview, true);
+  const store = createMemoryStore();
+  await store.put(message);
+  assert.equal(
+    (
+      await validateAnswerDraft(store, apiLinkAutomation, draft, {
+        reviewed: true,
+      })
+    ).ok,
+    true
+  );
+  await store.put(
+    await importTelegramDesktopRich(archivedCoverQuestion(apiLink.second))
+  );
+  assert.equal(
+    (
+      await validateAnswerDraft(store, apiLinkAutomation, draft, {
+        reviewed: true,
+      })
+    ).code,
+    'answer-changed'
+  );
+});
+
+test('Telegram Desktop refuses photo covers with contradictory or unsafe metadata', async () => {
+  for (const fields of [
+    { url: 'http://' },
+    { href: apiLink.second },
+    { photo_id: Number.MAX_SAFE_INTEGER + 1 },
+    { caption: { text: desktopPlain(apiLink.question), credit: null } },
+  ]) {
+    const record = archivedCoverQuestion(apiLink.first);
+    Object.assign(record.blocks[0].block, fields);
+    const message = await importTelegramDesktopRich(record);
+    assert.equal(message.links, null);
+    assert.equal(plan(message).drafts.length, 0);
+  }
+});
+
 test('Telegram Desktop mismatched rich variants and concealed cell destinations remain ineligible', async () => {
   const text = desktopAnchor(apiLink.first);
   for (const block of [
@@ -391,6 +456,7 @@ test('Telegram Desktop rich export destinations reach the CLI and text and binar
   for (const archive of [
     archivedQuestion(apiLink.first),
     archivedTableQuestion(apiLink.first),
+    archivedCoverQuestion(apiLink.first),
   ]) {
     await assertQuestionLinkSurfaces({
       store: await seedTelegramDesktopRichStore(archive),
