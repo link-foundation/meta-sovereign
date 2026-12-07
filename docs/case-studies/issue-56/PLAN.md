@@ -1,5 +1,11 @@
 [December 3–5 verification notes](PLAN-december.md) track recent changes and hosted checks.
 
+### December 7 exact question boundaries (QA02, QA04, QA06 and QA20)
+
+- [x] Reproduce the approved draft, incorrect summary choice and combined learned answer group when only the placement of a question mark changes.
+- [x] Preserve interior question marks in matching, summary recovery, repetition and archive and Forms learning. Keep saved approvals attached to the displayed question. [Comparison and evidence](question-template-requests.md#keep-explicit-boundaries-in-exact-matches-and-learned-answers)
+- [ ] Inspect exact hosted checks and verify the remaining authenticated provider workflows.
+
 ### December 7 HeadHunter read badges during reconnect (HH09 and HH10)
 
 - [x] Reproduce the stale badge after a confirmed native read without live link delivery. [WebKit reproduction](hh-common-history.md#show-a-confirmed-read-while-the-live-feed-is-unavailable)

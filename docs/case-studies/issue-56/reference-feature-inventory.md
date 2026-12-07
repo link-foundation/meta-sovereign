@@ -95,6 +95,8 @@ Partial QA02 and QA06 include [edited answer history](question-archive-revisions
 
 [Question boundaries in templates](question-template-requests.md#a-question-mark-moves-to-a-different-clause) keep an added question from inheriting approval by moving the original question mark. CLI, both Lino encodings, six provider plans and native Chromium verify the review hold. Remaining QA04 provider contexts and exact hosted verification stay open.
 
+[Exact question boundaries](question-template-requests.md#keep-explicit-boundaries-in-exact-matches-and-learned-answers) protect approved answers and accepted summaries even when the words match. The same guard keeps distinct archive and Forms replies in separate groups with their own evidence. CLI, both Lino encodings, six shared provider plans and native browser review verify the correction. QA02, QA04, QA06 and QA20 remain open.
+
 [Word-prefix wildcard review](question-template-requests.md#a-word-prefix-wildcard-absorbs-a-new-request) also sends added intent in joined words to review. Four published-parent regressions, 88 focused checks per runtime and Chromium and Playwright MCP receipts cover the correction. QA04 remains open.
 
 [Added assessments and delivery requests](question-template-requests.md#an-assessment-or-delivery-request-follows-an-approved-question) require fresh review in shared question and notice planning. Parent CLI and Lino failures, 71 focused checks per runtime and Chromium and Playwright MCP comparisons capture the correction. QA04 remains open.

@@ -115,3 +115,22 @@ RUN_BROWSER_E2E=1 E2E_BROWSER=chromium E2E_EXECUTABLE_PATH=/usr/bin/google-chrom
 ![After, the full message remains visible and the empty reply requires review](../../screenshots/issue-56-template-meeting/meeting-guard-after-phone.png)
 
 [Evidence archive](data/question-template-meeting.tar.gz) · [Entry hashes](data/question-template-meeting.tar.sha256.json). Authenticated provider contexts and hosted verification remain open for QA04.
+
+## Keep explicit boundaries in exact matches and learned answers
+
+Save and approve an answer to `Do you have experience or can you learn quickly?`. Inspect `Do you have experience? Or can you learn quickly?` in Automation. At `6562bac7`, the shared planner discarded the extra question mark, labeled the changed message as an exact match and prefilled the approved draft. Accepted summaries could also supply a choice for the changed question, while the archive learner grouped replies to both messages in the same rule.
+
+The shared matcher retains question marks between words and recognizes ASCII, Arabic and full-width marks. The final mark remains optional, and repeated marks in the same position do not create an additional clause. Same-word changes in question boundaries also leave the reply empty under both similarity algorithms. The repetition guard and accepted-summary lookup compare the same boundaries, and archive and Forms proposals retain separate counts and source IDs for separately observed answers. An existing learned identifier stays with its displayed question and approval. The update preserves historic counts and evidence already saved under that identifier.
+
+The exact-match, CLI, Lino and provider-planning checks fail on the original code. Separate regressions reproduce the summary selection, mistaken repetition and combined archive and scoped Forms groups. All 87 focused checks pass on Node and on Deno. The fixed provider planner emits zero drafts for the changed question across HeadHunter, Telegram, VK, email, Facebook and WhatsApp. Chromium and WebKit inspection record zero sends and leave Send disabled. In the independent Chromium check the 390-pixel review fits the phone viewport.
+
+```sh
+node --test --test-concurrency=1 js/tests/question-template-workflows.test.js js/tests/question-archive.test.js js/tests/question-summary-choice.test.js js/tests/question-repeated-answer.test.js js/tests/forms-questionnaire-learning.test.js
+RUN_BROWSER_E2E=1 E2E_BROWSER=chromium node experiments/issue-56/question-template-request-browser.mjs --exact-boundary
+```
+
+![Before, Exact match prefills the saved reply for the changed question](../../screenshots/issue-56-exact-question-boundary/before.png)
+
+![After, the changed question requires review and the reply remains empty](../../screenshots/issue-56-exact-question-boundary/after.png)
+
+The archived Playwright log records an existing CSS deprecation warning and the fixture's missing favicon. It records no page exceptions. Authenticated provider execution and hosted checks remain open for QA02, QA04, QA06 and QA20. [Evidence archive](data/exact-question-boundary.tar.gz) · [Entry hashes](data/exact-question-boundary.tar.sha256.json)
