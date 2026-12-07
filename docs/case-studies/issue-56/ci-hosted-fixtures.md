@@ -328,3 +328,30 @@ WebKit recorded the timer arming for one minute and requesting the lock after
 
 [Before and after passcode captures](../../screenshots/issue-56-passcode-idle)
 and [hosted excerpts and focused logs](data/webkit-latest-resume-passcode.tar.gz).
+
+Hosted WebKit on `a2977a7c` passed both revised checks. The résumé scenario
+selected the English résumé, verified `Python` in both search URLs, and restored
+the saved search without repeating provider reads. Passcode completed with
+exit code zero after verifying the idle lock and HTTP 423 response.
+[Résumé shard, lines 3103–3106](https://github.com/link-foundation/meta-sovereign/actions/runs/47733849184/job/146355388786#step:14:3105) · [Passcode shard, lines 2052–2055](https://github.com/link-foundation/meta-sovereign/actions/runs/47733849184/job/146355388858#step:14:2053)
+
+## Measure the modern vacancy and other phone layouts after resizing
+
+On `a2977a7c`, the delayed vacancy description passed and the modern vacancy
+check failed its width assertion immediately after changing to 390 × 844.
+The original assertion passed once in the matching local WebKit container.
+The hosted job recorded the failed comparison without the measured widths.
+[Hosted shard 2, lines 2803–2830](https://github.com/link-foundation/meta-sovereign/actions/runs/47733849184/job/146355388854#step:14:2814)
+
+The modern vacancy check and the other fixtures with the same immediate
+measurement now use the shared assertion after a browser rendering update.
+The full vacancy group passed on Ubuntu 26.04 WebKit. The modern metadata
+scenario measured 390 px before and after the update, verified four valid
+variants and eight refusals, read its saved result through both Lino encodings,
+and recorded zero provider clicks and page errors. The viewport probe verifies
+that 391 px still fails the standard 390 px check. The marketplace retains its
+existing 1 px tolerance, and the probe verifies that 392 px fails even with it.
+The marketplace fixture and all six browser watcher cases also passed on
+the same WebKit build.
+
+[Hosted failure and focused runs](data/webkit-modern-vacancy-resize.tar.gz)

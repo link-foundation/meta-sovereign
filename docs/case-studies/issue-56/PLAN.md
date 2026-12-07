@@ -2454,4 +2454,12 @@ The [cross-device checklist](cross-device-plan.md) tracks browser peer replicati
 
 - [x] Reproduce the hosted assertion with a held status response and verify the
       disabled and enabled states in focused WebKit. [Worker recovery evidence](separated-browser-worker.md#wait-for-the-restored-review-before-sending)
-- [ ] Verify the hosted `question-controls` shard on the published revision.
+- [x] Verify the hosted `question-controls` shard after the reconnect fix.
+      [WebKit shard 5 on `7e95027a`](https://github.com/link-foundation/meta-sovereign/actions/runs/47722682493/job/146332732276)
+
+### Verify the modern vacancy after a viewport resize
+
+- [x] Save the hosted failure and verify the original fixture on matching local WebKit.
+- [x] Share the resize assertion across immediate layout checks and retain the existing marketplace tolerance.
+- [x] Verify the vacancy group, watcher recovery and intentional overflow locally. [Case study and logs](ci-hosted-fixtures.md#measure-the-modern-vacancy-and-other-phone-layouts-after-resizing)
+- [ ] Verify the updated revision in hosted CI.
