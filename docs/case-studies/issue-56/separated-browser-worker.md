@@ -44,3 +44,29 @@ authenticated production provider still need end-to-end verification.
 [Worker setup](../../BROWSER-WORKER.md) · [Mobile execution options](mobile-browser-worker.md)
 
 [Verification archive](data/separated-browser-worker.tar.gz) · [SHA-256 manifest](data/separated-browser-worker.tar.sha256.json)
+
+## Wait for the restored review before sending
+
+Hosted WebKit saw the existing review text as soon as the worker returned its
+capabilities. The review status request was still pending and Send was disabled.
+The test treated visible review text as proof that the status reload had finished.
+[Hosted failure, lines 2231–2259](https://github.com/link-foundation/meta-sovereign/actions/runs/47712466651/job/146290012140#step:9:2243)
+
+The browser regression holds the status request after the capabilities response.
+It checks that Send stays disabled and the provider records zero clicks while
+the confirmed state is pending. Releasing the request restores the selected
+answer. The test waits for Send to be enabled, submits once, and checks that
+reconnecting preserves the confirmed receipt without another click.
+
+| Review response pending                                                                                              | Current review restored                                                                                      |
+| -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| ![Selected option with Send disabled during refresh](../../screenshots/issue-56-question-worker-restore/pending.png) | ![Same option with Send enabled after refresh](../../screenshots/issue-56-question-worker-restore/ready.png) |
+
+```sh
+RUN_BROWSER_E2E=1 E2E_BROWSER=webkit QUESTION_BROWSER_CAPABILITIES_ONLY=1 \
+  node js/tests/e2e-question-controls-browser.mjs
+```
+
+[Hosted excerpt](evidence/github/question-worker-restore-47712466651.log) ·
+[Held request with the old assertion](evidence/local/question-worker-restore-before.log) ·
+[Focused WebKit verification](evidence/local/question-worker-restore-after.log)

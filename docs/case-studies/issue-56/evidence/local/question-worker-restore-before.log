@@ -1,0 +1,25 @@
+[browser-scenario] {"group":"question-controls","scenario":"","phase":"started","at":"2026-12-07T00:22:01.838Z"}
+[browser-scenario] {"group":"question-controls","scenario":"","phase":"failed","at":"2026-12-07T00:22:11.744Z","elapsedMs":9906}
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+false !== true
+
+    at file:///workspace/js/tests/helpers/e2e-question-browser-capabilities.mjs:65:18
+    at async Object.run (file:///workspace/js/tests/helpers/question-browser-ui.mjs:107:7)
+    at async verifyQuestionBrowserCapabilities (file:///workspace/js/tests/helpers/e2e-question-browser-capabilities.mjs:22:5)
+    at async traceBrowserScenario (file:///workspace/js/tests/helpers/e2e-browser-scenarios.mjs:18:20)
+    at async runBrowserScenarios (file:///workspace/js/tests/helpers/e2e-browser-scenarios.mjs:47:7)
+    at async file:///workspace/js/tests/e2e-question-controls-browser.mjs:21:3 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.14.0

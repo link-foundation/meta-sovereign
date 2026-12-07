@@ -8,6 +8,7 @@ export const verifyQuestionBrowserCapabilities = async (
   const scenario = await questionBrowserUi(browser, { screenshots });
   const { fixture, page, controls, open, inspect, status, shot } = scenario;
   const capabilities = '**/api/automations/answers/browser';
+  const review = `${capabilities}/status`;
   const reload = controls.getByRole('button', {
     name: 'Reload browser capabilities and last review',
     exact: true,
@@ -46,9 +47,28 @@ export const verifyQuestionBrowserCapabilities = async (
         assert.equal((await fixture.stats()).clicks, 0);
 
         await page.unroute(capabilities);
-        await reload.click();
-        await status('review').waitFor();
-        assert.equal(await send.isEnabled(), true);
+        const release = Promise.withResolvers();
+        await page.route(
+          review,
+          async (route) => {
+            await release.promise;
+            await route.continue();
+          },
+          { times: 1 }
+        );
+        try {
+          await Promise.all([page.waitForRequest(review), reload.click()]);
+          await status('review').waitFor();
+          assert.equal(await send.isEnabled(), false);
+          assert.equal((await fixture.stats()).clicks, 0);
+          await send.scrollIntoViewIfNeeded();
+          await shot('browser-worker-restoring');
+        } finally {
+          release.resolve();
+        }
+        await controls
+          .locator('[data-browser-answer-select]:enabled')
+          .waitFor();
         assert.equal((await fixture.stats()).clicks, 0);
         await send.scrollIntoViewIfNeeded();
         await shot('browser-worker-restored');
@@ -74,6 +94,8 @@ export const verifyQuestionBrowserCapabilities = async (
         await page.unroute(disconnected);
         await reload.click();
         await status('sent').waitFor();
+        await reload.and(controls.locator('button:enabled')).waitFor();
+        assert.equal(await send.isEnabled(), false);
         assert.equal((await fixture.stats()).clicks, 1);
       }
     );

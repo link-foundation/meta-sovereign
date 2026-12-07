@@ -1,0 +1,29 @@
+2026-12-07T00:05:45.7262480Z ##[endgroup]
+2026-12-07T00:05:45.7263030Z ##[group]Browser check: question-controls
+2026-12-07T00:05:55.2007625Z [browser-scenario] {"group":"question-controls","scenario":"verifyQuestionBrowserCapabilities","phase":"started","at":"2026-12-07T00:05:46.874Z"}
+2026-12-07T00:05:55.2008784Z [browser-scenario] {"group":"question-controls","scenario":"verifyQuestionBrowserCapabilities","phase":"failed","at":"2026-12-07T00:05:55.132Z","elapsedMs":8258}
+2026-12-07T00:05:55.2009461Z node:internal/modules/run_main:111
+2026-12-07T00:05:55.2009834Z     triggerUncaughtException(
+2026-12-07T00:05:55.2010173Z     ^
+2026-12-07T00:05:55.2010304Z
+2026-12-07T00:05:55.2010573Z AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+2026-12-07T00:05:55.2010852Z
+2026-12-07T00:05:55.2011193Z false !== true
+2026-12-07T00:05:55.2011372Z
+2026-12-07T00:05:55.2012003Z     at file:///home/runner/work/meta-sovereign/meta-sovereign/js/tests/helpers/e2e-question-browser-capabilities.mjs:51:16
+2026-12-07T00:05:55.2012950Z     at async Object.run (file:///home/runner/work/meta-sovereign/meta-sovereign/js/tests/helpers/question-browser-ui.mjs:107:7)
+2026-12-07T00:05:55.2013924Z     at async verifyQuestionBrowserCapabilities (file:///home/runner/work/meta-sovereign/meta-sovereign/js/tests/helpers/e2e-question-browser-capabilities.mjs:21:5)
+2026-12-07T00:05:55.2014885Z     at async traceBrowserScenario (file:///home/runner/work/meta-sovereign/meta-sovereign/js/tests/helpers/e2e-browser-scenarios.mjs:18:20)
+2026-12-07T00:05:55.2015758Z     at async runBrowserScenarios (file:///home/runner/work/meta-sovereign/meta-sovereign/js/tests/helpers/e2e-browser-scenarios.mjs:47:7)
+2026-12-07T00:05:55.2016575Z     at async file:///home/runner/work/meta-sovereign/meta-sovereign/js/tests/e2e-question-controls-browser.mjs:21:3 {
+2026-12-07T00:05:55.2017077Z   generatedMessage: true,
+2026-12-07T00:05:55.2017590Z   code: 'ERR_ASSERTION',
+2026-12-07T00:05:55.2017836Z   actual: false,
+2026-12-07T00:05:55.2018062Z   expected: true,
+2026-12-07T00:05:55.2018432Z   operator: 'strictEqual',
+2026-12-07T00:05:55.2018729Z   diff: 'simple'
+2026-12-07T00:05:55.2019021Z }
+2026-12-07T00:05:55.2019192Z
+2026-12-07T00:05:55.2019364Z Node.js v26.14.0
+2026-12-07T00:05:55.2019542Z
+2026-12-07T00:05:55.2019775Z Completed question-controls in 9475ms; exit 1

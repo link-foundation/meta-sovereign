@@ -2449,3 +2449,9 @@ The [cross-device checklist](cross-device-plan.md) tracks browser peer replicati
 - [x] Verify that the 390 px résumé discovery layout fits and that manual login
       attention clears before the exact saved closure receipt. [Hosted failures and focused regressions](ci-hosted-fixtures.md#distinguish-phone-rendering-and-login-cleanup-from-earlier-ui-events)
 - [ ] Verify both cases on the hosted workflow for the published revision.
+
+### Verify the browser worker review after reconnect
+
+- [x] Reproduce the hosted assertion with a held status response and verify the
+      disabled and enabled states in focused WebKit. [Worker recovery evidence](separated-browser-worker.md#wait-for-the-restored-review-before-sending)
+- [ ] Verify the hosted `question-controls` shard on the published revision.
