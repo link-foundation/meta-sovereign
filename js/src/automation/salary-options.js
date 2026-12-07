@@ -67,6 +67,22 @@ const fullBoundaryMarker = (text) => {
   const [marker] = boundaryMarkers(text);
   return marker?.marker === text ? marker : undefined;
 };
+const singleRange = (text, value) => {
+  const [marker, ...others] = boundaryMarkers(text);
+  if (!marker) {
+    return { low: value, high: value };
+  }
+  if (
+    others.some(
+      ({ lower, open }) => lower !== marker.lower || open !== marker.open
+    )
+  ) {
+    return null;
+  }
+  return marker.lower
+    ? { low: value, high: Infinity, lowOpen: marker.open }
+    : { low: 0, high: value, highOpen: marker.open };
+};
 const pairedRange = (prefix, separator, suffix, values) => {
   const second = /^(?:and|и)\s+(.+)$/iu.exec(separator);
   if (!second || suffix) {
@@ -136,20 +152,7 @@ const range = (text, config) => {
       ? { low: values[0], high: values[1] }
       : null;
   }
-  const [marker, ...others] = boundaryMarkers(text);
-  if (!marker) {
-    return { low: values[0], high: values[0] };
-  }
-  if (
-    others.some(
-      ({ lower, open }) => lower !== marker.lower || open !== marker.open
-    )
-  ) {
-    return null;
-  }
-  return marker.lower
-    ? { low: values[0], high: Infinity, lowOpen: marker.open }
-    : { low: 0, high: values[0], highOpen: marker.open };
+  return singleRange(text, values[0]);
 };
 const contains = (band, target) =>
   (band.lowOpen ? target > band.low : target >= band.low) &&
