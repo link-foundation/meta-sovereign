@@ -20,6 +20,10 @@ See the [work plan](PLAN.md) for the full issue checklist.
       reproduced a missing focus and selection change on the previous bundle.
       The Chromium and WebKit regression exercises wrapping, `Home`, `End`,
       tab stops and the selected setup panel. [Before](../../screenshots/issue-56-connection-tabs-before.png) · [After](../../screenshots/issue-56-connection-tabs-after.png)
+- [x] Mount the shared Progress control through the official React adapter for
+      attachments, exports and boosts. Focused Chromium and WebKit checks and
+      phone-width Playwright verify the existing appearance and live values.
+      [Evidence](shared-progress.md)
 - [ ] Shared dialog focus depends on visibility filtering and remains in the
       application. In Playwright Chromium, `tabbables()` included a
       `display: none` control and `trapFocus()` left focus outside the dialog.
