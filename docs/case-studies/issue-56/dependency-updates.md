@@ -2,6 +2,21 @@
 
 Related work: <https://github.com/link-foundation/meta-sovereign/pull/57>.
 
+## December 7 archive dependency patches
+
+The December 7 npm audit compared 47 declared package channels. The root
+lockfile now uses `glob` 15.0.2 and `tar` 8.1.4. The mobile build lockfile
+uses the same `tar` version. npm 12.2.3 regenerated both lockfiles with
+install scripts disabled. The root lockfile passed a frozen-install dry run.
+Electron's locked ASAR module archived and extracted the exact fixture entry
+with the new `glob`. A clean mobile install extracted the Android and iOS
+templates through Capacitor with the new `tar`. Six focused mobile CLI and
+lockfile tests passed, and both npm audits reported zero advisories.
+[Glob release](https://github.com/isaacs/node-glob/releases/tag/v15.0.2) ·
+[Tar release](https://github.com/isaacs/node-tar/releases/tag/v8.1.4) ·
+[Registry snapshot](data/dependencies-2026-12-07.json) ·
+[Focused results](evidence/local/december-7-dependency-patches.log)
+
 ## December 6 packaging and staged-file refresh
 
 The December 6 npm registry audit checked 47 declared package channels. The
