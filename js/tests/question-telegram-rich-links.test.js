@@ -12,6 +12,7 @@ import {
 } from '../../experiments/issue-56/question-api-links-fixture.mjs';
 import {
   anchoredQuestion,
+  archivedArticleQuestion,
   archivedCoverQuestion,
   archivedMediaQuestion,
   archivedQuestion,
@@ -81,6 +82,51 @@ test('Telegram native rich text retains an additional request in a cover', () =>
   const stale = { ...message, body: apiLink.question, links: [] };
   assert.deepEqual(sourceMessageLinkProperties(stale), { links: null });
   assert.equal(plan(stale).drafts.length, 0);
+});
+
+test('Telegram native channel titles retain a second visible request', () => {
+  const prompt = 'Can you send a portfolio?';
+  const message = richTelegramMessage([
+    paragraph(question),
+    {
+      className: 'PageBlockChannel',
+      channel: { className: 'ChannelForbidden', id: '8', title: prompt },
+    },
+  ]);
+  assert.equal(message.body, `${apiLink.question}\n${prompt}`);
+  assert.equal(
+    plan(message).drafts.some(({ answer }) => !answer.requiresReview),
+    false
+  );
+  assert.deepEqual(
+    sourceMessageLinkProperties({ ...message, body: apiLink.question }),
+    { links: null }
+  );
+});
+
+test('Telegram native related articles retain the displayed descriptions and original URL', () => {
+  const message = richTelegramMessage([
+    {
+      className: 'PageBlockRelatedArticles',
+      title: question,
+      articles: [
+        {
+          className: 'PageRelatedArticle',
+          url: apiLink.first,
+          title: 'Assignment',
+          description: 'Can you send a portfolio?',
+          author: 'Hiring team',
+        },
+      ],
+    },
+  ]);
+  assert.equal(
+    message.body,
+    `${apiLink.question}\nAssignment\nCan you send a portfolio?\nHiring team`
+  );
+  assert.deepEqual(sourceMessageLinkProperties(message), {
+    links: [apiLink.first],
+  });
 });
 
 test('Telegram native rich inline buttons share the same exact destination review', () => {
@@ -467,6 +513,69 @@ test('Telegram Desktop refuses malformed or ambiguous nested media', async () =>
   }
 });
 
+test('Telegram Desktop related articles retain exact destinations and require fresh review after an edit', async () => {
+  const message = await importTelegramDesktopRich(
+    archivedArticleQuestion(apiLink.first)
+  );
+  assert.equal(message.body, apiLink.question);
+  assert.deepEqual(message.links, [apiLink.first]);
+  const [draft] = plan(message).drafts;
+  assert.equal(draft.answer.requiresReview, true);
+  const store = createMemoryStore();
+  await store.put(message);
+  assert.equal(
+    (
+      await validateAnswerDraft(store, apiLinkAutomation, draft, {
+        reviewed: true,
+      })
+    ).ok,
+    true
+  );
+  await store.put(
+    await importTelegramDesktopRich(archivedArticleQuestion(apiLink.second))
+  );
+  assert.equal(
+    (
+      await validateAnswerDraft(store, apiLinkAutomation, draft, {
+        reviewed: true,
+      })
+    ).code,
+    'answer-changed'
+  );
+});
+
+test('Telegram Desktop channel and related article metadata are verified together with the text', async () => {
+  const text = desktopPlain(apiLink.question);
+  const channel = {
+    type: 'channel',
+    channel: {
+      source_type: 'channel',
+      id: '18',
+      title: 'Send a portfolio?',
+      username: 'Recruiting_Example',
+      broadcast: true,
+      megagroup: false,
+      monoforum: false,
+    },
+  };
+  const message = await importTelegramDesktopRich(desktopRich(text, [channel]));
+  assert.equal(message.body, `${apiLink.question}\nSend a portfolio?`);
+  assert.deepEqual(message.links, ['https://t.me/Recruiting_Example']);
+  const unknown = archivedArticleQuestion(apiLink.first);
+  unknown.blocks[0].articles[0].href = apiLink.second;
+  for (const record of [
+    desktopRich(text, [
+      { ...channel, channel: { ...channel.channel, username: 'bad/path' } },
+    ]),
+    unknown,
+    archivedArticleQuestion('http://'),
+  ]) {
+    const invalid = await importTelegramDesktopRich(record);
+    assert.equal(invalid.links, null);
+    assert.equal(plan(invalid).drafts.length, 0);
+  }
+});
+
 test('Telegram Desktop mismatched rich variants and concealed cell destinations remain ineligible', async () => {
   const text = desktopAnchor(apiLink.first);
   for (const block of [
@@ -533,6 +642,7 @@ test('Telegram Desktop rich export destinations reach the CLI and text and binar
     archivedTableQuestion(apiLink.first),
     archivedCoverQuestion(apiLink.first),
     archivedMediaQuestion(apiLink.first),
+    archivedArticleQuestion(apiLink.first),
   ]) {
     await assertQuestionLinkSurfaces({
       store: await seedTelegramDesktopRichStore(archive),

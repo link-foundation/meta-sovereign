@@ -142,15 +142,15 @@ const inlineTarget = (node, string) => {
   }
 };
 
-const mediaBlocks = ({ string, array, inline, block }) => {
-  const mediaId = (value) => {
-    const id = string(value);
-    if (!/^\d{1,20}$/u.test(id)) {
-      invalid();
-    }
-    return id;
-  };
+const numericId = (value, string) => {
+  const id = string(value);
+  if (!/^\d{1,20}$/u.test(id)) {
+    invalid();
+  }
+  return id;
+};
 
+const mediaBlocks = ({ string, array, inline, block }) => {
   const caption = (node, depth) => {
     fields(node, ['text', 'credit']);
     return {
@@ -174,7 +174,7 @@ const mediaBlocks = ({ string, array, inline, block }) => {
       }
       return {
         className,
-        [idField]: mediaId(node.document_id),
+        [idField]: numericId(node.document_id, string),
         caption: caption(node.caption, depth),
       };
     };
@@ -210,7 +210,7 @@ const mediaBlocks = ({ string, array, inline, block }) => {
         }
         return {
           className: 'PageBlockPhoto',
-          photoId: mediaId(node.photo_id),
+          photoId: numericId(node.photo_id, string),
           ...(node.url === undefined ? {} : { url: string(node.url) }),
           caption: caption(node.caption, depth),
         };
@@ -228,6 +228,91 @@ const mediaBlocks = ({ string, array, inline, block }) => {
     ['file', documentBlock('PageBlockDocument', 'documentId')],
     ['collage', gallery('PageBlockCollage')],
     ['slideshow', gallery('PageBlockSlideshow')],
+  ];
+};
+
+const channelTypes = new Set([
+  'chat_empty',
+  'chat',
+  'chat_forbidden',
+  'channel',
+  'channel_forbidden',
+  'community',
+  'community_forbidden',
+]);
+
+const cardBlocks = ({ visit, string, array, inline }) => {
+  const optionalText = (value) => (value === undefined ? '' : string(value));
+  const article = (node, depth) => {
+    visit(depth);
+    fields(node, [
+      'url',
+      'webpage_id',
+      'title',
+      'description',
+      'author',
+      'photo_id',
+      'photo',
+      'photo_skip_reason',
+      'photo_file_size',
+      'photo_width',
+      'photo_height',
+      'published_date',
+      'published_date_unixtime',
+    ]);
+    return {
+      className: 'PageRelatedArticle',
+      url: string(node.url),
+      webpageId: numericId(node.webpage_id, string),
+      title: optionalText(node.title),
+      description: optionalText(node.description),
+      author: optionalText(node.author),
+    };
+  };
+
+  return [
+    [
+      'related_articles',
+      (node, depth) => {
+        fields(node, ['type', 'title', 'articles']);
+        if (node.articles?.length > 50) {
+          invalid();
+        }
+        return {
+          className: 'PageBlockRelatedArticles',
+          title: inline(node.title, depth + 1),
+          articles: array(node.articles, article, depth + 1),
+        };
+      },
+    ],
+    [
+      'channel',
+      (node) => {
+        fields(node, ['type', 'channel']);
+        const channel = node.channel;
+        fields(channel, [
+          'source_type',
+          'id',
+          'access_hash',
+          'title',
+          'username',
+          'broadcast',
+          'megagroup',
+          'monoforum',
+        ]);
+        if (!channelTypes.has(channel.source_type)) {
+          invalid();
+        }
+        return {
+          className: 'PageBlockChannel',
+          channel: {
+            id: numericId(channel.id, string),
+            title: optionalText(channel.title),
+            username: optionalText(channel.username),
+          },
+        };
+      },
+    ],
   ];
 };
 
@@ -367,6 +452,7 @@ const structuredBlocks = ({ visit, string, array, inline, block }) => {
       },
     ],
     ...mediaBlocks({ string, array, inline, block }),
+    ...cardBlocks({ visit, string, array, inline }),
   ]);
 };
 

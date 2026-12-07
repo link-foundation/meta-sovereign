@@ -128,3 +128,37 @@ RUN_BROWSER_E2E=1 node experiments/issue-56/telegram-question-buttons-browser.mj
 | ![The slideshow caption produces no preview candidate](../../screenshots/issue-56-telegram-desktop-media-questions/before-phone.png) | ![The exact caption URL appears and the preview requires review](../../screenshots/issue-56-telegram-desktop-media-questions/after-phone.png) |
 
 [Media verification archive](data/telegram-rich-media.tar.gz) · [File hashes](data/telegram-rich-media.tar.sha256.json)
+
+## Keep the text and destination of channel and article cards
+
+Preview an approved question followed by a native Telegram channel card
+titled `Can you send a portfolio?`. On `e8455b1e` the planner skipped the
+title and used only the original question. Related article titles,
+descriptions and credits were also skipped. The shared extractor now includes
+these fields. If a previously saved native record has older text, it requires
+a fresh source read before the question can be planned.
+
+The Telegram Desktop importer now maps channel and related article cards to
+that same native shape. Article destinations keep their literal bytes.
+A changed URL invalidates the previously reviewed answer. An invalid
+address, username or extra unsupported destination makes the import
+ineligible for automated answers. Reimport the original file to recover
+previously omitted card fields. [Telegram Desktop card serialization](https://github.com/telegramdesktop/tdesktop/blob/d9e3a015e30b62e3af643e71d5198bc1c883a09a/Telegram/SourceFiles/export/output/export_output_json.cpp#L1015-L1105)
+
+Five focused checks failed on the preceding revision. Node, Deno and Bun
+each passed 38 after the fix, including CLI and both Lino encodings.
+Chromium used the related article export and recorded zero sends before and
+after. Independent Playwright at 390 px found the exact destination as plain
+text, with review required and no page exceptions or horizontal overflow.
+The fixture logged a favicon 404 and the existing CSS deprecation. These
+checks use synthetic native records and exports.
+
+```sh
+node --test --test-concurrency=1 js/tests/question-telegram-rich-links.test.js
+RUN_BROWSER_E2E=1 node experiments/issue-56/telegram-question-buttons-browser.mjs --desktop-article
+```
+
+The article preview screenshots are byte-identical to the matching media
+preview screenshots, which use the same question and destination. [Before](../../screenshots/issue-56-telegram-desktop-media-questions/before-phone.png) · [After](../../screenshots/issue-56-telegram-desktop-media-questions/after-phone.png)
+
+[Card verification archive](data/telegram-rich-article.tar.gz) · [File hashes](data/telegram-rich-article.tar.sha256.json)

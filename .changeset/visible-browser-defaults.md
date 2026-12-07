@@ -8,6 +8,9 @@ captions imported from Telegram Desktop (issue #56, QA04).
 Include linked video, audio and file captions and gallery credits from
 Telegram Desktop imports in answer review (issue #56, QA04).
 
+Keep Telegram channel titles and related article descriptions and destinations
+in the question text and review evidence (issue #56, QA04).
+
 Update the locked Rust byte-search dependency to memchr 2.8.4 (issue #56).
 
 Wait for the browser storage process before comparing and acknowledging a

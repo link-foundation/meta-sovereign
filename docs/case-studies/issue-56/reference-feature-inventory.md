@@ -121,6 +121,8 @@ Partial QA02 and QA06 include [edited answer history](question-archive-revisions
 
 [Imported Telegram media captions](telegram-rich-questions.md#review-links-in-imported-media-captions) keep reviewed text and literal destinations from file, audio and video blocks inside galleries. CLI, both Lino encodings and the shared browser preview require a fresh review after a URL-only caption edit.
 
+[Telegram channel and article cards](telegram-rich-questions.md#keep-the-text-and-destination-of-channel-and-article-cards) expose additional requests and exact destinations to the shared answer guard from native history and Telegram Desktop imports. The focused CLI and Lino checks and phone preview verify the held review with synthetic records.
+
 [Saved WhatsApp Cloud webhook events](question-whatsapp-links.md#import-a-saved-cloud-webhook-event) import through the CLI, both Lino encodings and Connections. Online import feeds the shared Automation preview, and offline import remains available in the device’s Chat. QA02, QA04 and QA06 remain open for authenticated receipt and complete provider history.
 
 [WhatsApp Cloud delivery receipts](whatsapp-delivery-receipts.md) preserve Meta's outgoing message ID and move the same Chat message from API acceptance through matching signed delivery events. Replays produce one provider request, and acceptance or failure supplies no learned answer. Authenticated delivery and historical retrieval remain open for QA02 and QA06.

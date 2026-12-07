@@ -144,6 +144,18 @@ export const archivedMediaQuestion = (href) => ({
   ],
 });
 
+export const archivedArticleQuestion = (url) => ({
+  rtl: false,
+  part: false,
+  blocks: [
+    {
+      type: 'related_articles',
+      title: { type: 'empty' },
+      articles: [{ url, webpage_id: '19', title: apiLink.question }],
+    },
+  ],
+});
+
 export const seedTelegramDesktopRichStore = async (
   rich = archivedQuestion(apiLink.first)
 ) => {

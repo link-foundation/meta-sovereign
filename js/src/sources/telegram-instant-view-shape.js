@@ -629,7 +629,9 @@ export const shapeRich = (rich) => {
 
 // The words of shaped blocks, one line per block (a list item, a button).
 const wordsOf = (node, out) => {
-  if (Array.isArray(node)) {
+  if (typeof node === 'string' && node) {
+    out.push('\n', node, '\n');
+  } else if (Array.isArray(node)) {
     node.forEach((one) => wordsOf(one, out));
   } else if (node && typeof node === 'object') {
     if (typeof node.s === 'string') {
@@ -642,6 +644,9 @@ const wordsOf = (node, out) => {
       'blocks',
       'buttons',
       'title',
+      'articles',
+      'description',
+      'author',
       'rows',
       'credit',
       'caption',
