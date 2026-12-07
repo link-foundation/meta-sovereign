@@ -197,3 +197,33 @@ revision, preserves the owner’s comment and records zero submissions.
 
 [Evidence archive](data/salary-ceiling-suffix.tar.gz) ·
 [Entry hashes](data/salary-ceiling-suffix.tar.sha256.json).
+
+## Review labels that give both a salary floor and ceiling
+
+Open the synthetic salary fixture in Forms with a USD 6,000 net target. On
+`a0370233`, the planner leaves `At least USD 6000 and at most USD 8000`
+blank and proposes `At least USD 6000 and up to an agreed maximum`.
+The shared planner now requires an explicit amount for each bound in a paired
+range. It honors inclusive and exclusive bounds in either order. The first
+option contains the target and the second remains open for review.
+
+```sh
+node --import ./experiments/issue-56/salary-paired-bounds-before.mjs \
+  --test --test-concurrency=1 js/tests/salary-range-syntax.test.js
+node --test --test-concurrency=1 js/tests/salary-{range-syntax,band-numbers,option-contract,band-overlap}.test.js
+FORMS_SALARY_OPTIONS_ONLY=1 RUN_BROWSER_E2E=1 E2E_BROWSER=webkit \
+  node js/tests/e2e-forms-reader-browser.mjs
+```
+
+Four assertions fail on the original planner. All 25 focused Node checks pass
+on the revision, including CLI, offline preview and both Lino encodings.
+WebKit verifies eight approved native fields, identical receipts on retry,
+and zero submissions. Independent Chromium Playwright MCP runs confirm one
+explicitly applied native choice per revision and preserve the owner comment.
+
+| Before                                                                                                                         | After                                                                                                                         |
+| ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| ![The incomplete range is applied and the complete range is blank](../../screenshots/issue-56-salary-paired-bounds/before.png) | ![The complete range is applied and the incomplete range is blank](../../screenshots/issue-56-salary-paired-bounds/after.png) |
+
+[Evidence archive](data/salary-paired-bounds.tar.gz) ·
+[Entry hashes](data/salary-paired-bounds.tar.sha256.json).

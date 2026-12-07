@@ -51,6 +51,9 @@ const captureAutomaticFrames = async (page, read) => {
       suffixedCeiling: document.querySelector('[name="suffixedCeiling"]').value,
       suffixedInterval: document.querySelector('[name="suffixedInterval"]')
         .value,
+      pairedBounds: document.querySelector('[name="pairedBounds"]').value,
+      incompleteBounds: document.querySelector('[name="incompleteBounds"]')
+        .value,
       taxBasis: document.querySelector('[name="taxBasis"]').value,
       negative: document.querySelector('[name="negative"]').value,
       nearest:
@@ -62,6 +65,11 @@ const captureAutomaticFrames = async (page, read) => {
         path: process.env.SALARY_RANGE_SCREENSHOT,
         fullPage: true,
       });
+    }
+    if (process.env.SALARY_BOUNDS_SCREENSHOT) {
+      await page
+        .locator('fieldset', { has: page.locator('[name="pairedBounds"]') })
+        .screenshot({ path: process.env.SALARY_BOUNDS_SCREENSHOT });
     }
   }
   if (new URL(page.url()).pathname === '/assignment') {

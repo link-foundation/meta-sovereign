@@ -2463,3 +2463,13 @@ The [cross-device checklist](cross-device-plan.md) tracks browser peer replicati
 - [x] Share the resize assertion across immediate layout checks and retain the existing marketplace tolerance.
 - [x] Verify the vacancy group, watcher recovery and intentional overflow locally. [Case study and logs](ci-hosted-fixtures.md#measure-the-modern-vacancy-and-other-phone-layouts-after-resizing)
 - [ ] Verify the updated revision in hosted CI.
+
+### Verify paired salary floors and ceilings
+
+- [x] Reproduce the incomplete automatic proposal and the unrecognized
+      complete range at the saved target.
+- [x] Verify explicit bounds in the shared planner, CLI, offline preview and
+      both Lino encodings. Preserve review for incomplete or conflicting bounds.
+- [x] Verify exact native field readback in WebKit and the before and after
+      Forms behavior in Playwright. [Case study and logs](salary-option-contract.md#review-labels-that-give-both-a-salary-floor-and-ceiling)
+- [ ] Verify the updated revision in hosted CI and confirm authenticated QA13.

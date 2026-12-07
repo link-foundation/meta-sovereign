@@ -83,6 +83,8 @@ Partial QA24 and HH01 Forms prerequisite: [active owner notices](forms-attention
 
 [Salary choice signs and tax qualifiers](salary-option-contract.md#keep-gross-qualifiers-and-signed-amounts-distinct-from-ranges) preserve exact gross labels and hold negative values in chat and Forms. QA13 still requires authenticated provider acceptance.
 
+[Paired salary floors and ceilings](salary-option-contract.md#review-labels-that-give-both-a-salary-floor-and-ceiling) use both explicit amounts and preserve review for an unspecified bound. The CLI, offline preview, both Lino encodings and native Forms verify the shared decision. QA13 remains open for authenticated execution.
+
 Partial QA02 and QA06 include [edited answer history](question-archive-revisions.md). Saved revisions keep their original reply turn, earlier wordings count once, and missing versions are disclosed across CLI, text/binary Lino and Questions. Complete provider history and authenticated parity remain required.
 
 [HeadHunter recorder history](hh-recording-import.md) imports existing keyed conversation archives into Chat and preserves the available revisions. Unknown message times and delivery remain visible as unknown, and undated conversations are excluded from learning. The synthetic verification adds evidence for QA02 and QA06.
