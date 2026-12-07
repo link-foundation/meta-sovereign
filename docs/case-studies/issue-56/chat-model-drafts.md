@@ -67,3 +67,26 @@ Independent refusal and recovery:
 ![MCP recovered preview](../../screenshots/issue-56-chat-model-mcp-desktop.png)
 
 ![MCP pending Chat draft](../../screenshots/issue-56-chat-model-mcp-chat.png)
+
+## Recover from missing server credentials
+
+On `4080e2ec`, enable the Claude Code draft adapter on a server with no provider credentials. Preview a chat containing one approved answer and one unresolved question. Claude Code 2.1.319 exited with status 1 before making a provider request. The adapter reported `answer-model-exit`, leaving the owner without a recovery action. The installed CLI emitted an error result with a login diagnostic in an isolated configuration and an assistant `authentication_failed` event followed by an error result in the host configuration.
+
+The adapter now maps both shapes to `answer-model-authentication`. It discards child output from public results and keeps the generic refusal for unrelated exits. The shared UI explains that the server needs API or model provider credentials, and CLI previews and both Lino encodings expose the specific code. Bare mode obtains authentication from the API key or configured provider credentials. [Claude Code headless authentication](https://code.claude.com/docs/en/headless#start-faster-with-bare-mode)
+
+The installed executable completed a real structured-output exchange against a loopback fixture using a synthetic API key. The endpoint received one synthetic request with the structured-output tool and returned a clarification. With the key omitted, it received zero requests and the adapter reported the new code. The authentication regression fails with the original code. All 49 focused checks pass in Node and Deno.
+
+Independent Playwright reproduced the generic failure in the original app and the recovery guidance in the rebuilt app at 390 × 844. Both kept the approved line and the unresolved placeholder. A second preview after simulated recovery filled only the unresolved part. Both fixture servers recorded zero sends, and the browser reported no page exceptions. Its console recorded the existing CSS deprecation and the fixture's absent favicon.
+
+```sh
+node experiments/issue-56/claude-answer-model-contract.mjs
+node experiments/issue-56/claude-answer-model-contract.mjs --unauthenticated
+node --test --test-concurrency=1 js/tests/{answer-model-process,chat-answer-model,forms-private-model,forms-model-review,question-pending-plan}.test.js
+node experiments/issue-56/chat-model-mcp-server.mjs --authentication-refusal
+```
+
+![Before, the model review shows a generic exit code](../../screenshots/issue-56-model-authentication/before.png)
+
+![After, the model review identifies the server credential recovery action](../../screenshots/issue-56-model-authentication/after.png)
+
+Authenticated hosted inference and employer account workflows remain open for QA18. [Evidence archive](data/model-authentication.tar.gz) · [Per-file hashes](data/model-authentication.tar.sha256.json)

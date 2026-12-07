@@ -2479,3 +2479,10 @@ The [cross-device checklist](cross-device-plan.md) tracks browser peer replicati
 - [x] Verify exact native field readback in WebKit and the before and after
       Forms behavior in Playwright. [Case study and logs](salary-option-contract.md#review-labels-that-give-both-a-salary-floor-and-ceiling)
 - [ ] Verify the updated revision in hosted CI and confirm authenticated QA13.
+
+### Verify model authentication and recovery
+
+- [x] Reproduce the generic failure using the installed CLI with credentials absent.
+- [x] Verify a normal structured response through a synthetic loopback endpoint and a zero-request refusal without credentials.
+- [x] Verify the specific refusal in CLI, text and binary Lino, the four locales, and phone review. [Case study and logs](chat-model-drafts.md#recover-from-missing-server-credentials)
+- [ ] Verify the published revision in CI and authenticated inference and account workflows for QA18.
