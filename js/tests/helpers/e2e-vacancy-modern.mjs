@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { resizeAndAssertViewportFits } from './e2e-viewport.mjs';
 import {
   collectFirstVacancy,
   vacancySnapshotShot,
@@ -145,14 +146,8 @@ export const verifyVacancyModern = async (browser, { screenshots } = {}) => {
       assert.equal(saved.firstSeenAt, initial.firstSeenAt);
       assert.equal(saved.lastSeenAt, acknowledged.lastSeenAt);
     }
-    await page.setViewportSize({ width: 390, height: 844 });
+    await resizeAndAssertViewportFits(page, { width: 390, height: 844 });
     await shot('phone');
-    assert.equal(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= globalThis.innerWidth
-      ),
-      true
-    );
     await verifyDirectDom(browser);
     assert.ok(
       fixture.records.every((record) => record.closed && record.clicks === 0)

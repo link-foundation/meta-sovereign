@@ -1,3 +1,4 @@
+import { resizeAndAssertViewportFits } from './e2e-viewport.mjs';
 import { assert } from './e2e-chat.mjs';
 import { LINO_TEXT, encodeWire, decodeWire } from '../../src/transport/lino.js';
 
@@ -94,14 +95,7 @@ export const verifyFormCapacityUi = async ({
     'settings preserve unsaved form answers'
   );
   await screenshot(page, 'after');
-  await page.setViewportSize({ width: 390, height: 844 });
-  assert(
-    await page.evaluate(
-      () =>
-        globalThis.document.documentElement.scrollWidth <= globalThis.innerWidth
-    ),
-    'capacity fits a phone'
-  );
+  await resizeAndAssertViewportFits(page, { width: 390, height: 844 });
   await screenshot(page, 'mobile');
   await page.setViewportSize({ width: 1200, height: 800 });
   await page.locator('[data-review-action="close"]').click();

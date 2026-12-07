@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { questionBrowserServer } from '../../../experiments/issue-56/question-browser-server.mjs';
 import { mountRepeatedQuestion } from '../../../experiments/issue-56/repeated-question-fixture.mjs';
 import { openFollowDisclosure as openNativeDisclosure } from './follow-disclosure.mjs';
+import { resizeAndAssertViewportFits } from './e2e-viewport.mjs';
 import {
   traceBrowserInputs,
   traceBrowserDetails,
@@ -339,14 +340,8 @@ const verifyWatchRecovery = async ({
       await phase('owner-draft').waitFor();
       await open();
       await phase('owner-draft').waitFor();
-      await page.setViewportSize({ width: 390, height: 844 });
+      await resizeAndAssertViewportFits(page, { width: 390, height: 844 });
       await shot('watch-owner-mobile');
-      assert.equal(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= globalThis.innerWidth
-        ),
-        true
-      );
       await stop();
       await shot('watch-stopped-mobile');
       assert.deepEqual(await fixture.stats(), {

@@ -1,4 +1,5 @@
 // Real account routes and readable Lino, with bounded SDK fakes and no sends.
+import { resizeAndAssertViewportFits } from './helpers/e2e-viewport.mjs';
 import {
   greetingDocument,
   greetingStickerFixture,
@@ -163,11 +164,7 @@ await finish(async () => {
     await button('reload').click();
     await button('refresh').waitFor();
     assert((await items.count()) === 100, 'reconnected account cache recovers');
-    await page.setViewportSize({ width: 390, height: 844 });
-    assert(
-      (await page.evaluate(() => document.documentElement.scrollWidth)) === 390,
-      'catalog fits mobile viewport'
-    );
+    await resizeAndAssertViewportFits(page, { width: 390, height: 844 });
     assert(
       !fixture.calls.some((call) => call.className === 'SendMedia'),
       'discovery never sends a message'

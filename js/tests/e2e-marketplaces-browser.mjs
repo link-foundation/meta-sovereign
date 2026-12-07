@@ -10,6 +10,7 @@ import {
 } from '../src/marketplaces/catalogue.js';
 import { createMarketplaceSessions } from '../src/marketplaces/sessions.js';
 import { assert, fulfil, openChatApp } from './helpers/e2e-chat.mjs';
+import { resizeAndAssertViewportFits } from './helpers/e2e-viewport.mjs';
 
 const urls = {
   upwork: 'https://www.upwork.com/freelancers/~fake123',
@@ -197,15 +198,15 @@ await finish(async () => {
       providerPages.get('fiverr').url() === urls.fiverr,
       'reopen resumes the saved profile URL'
     );
-    await page.setViewportSize({ width: 390, height: 844 });
+    await resizeAndAssertViewportFits(
+      page,
+      { width: 390, height: 844 },
+      { overflowTolerance: 1 }
+    );
     assert(
       (await page.locator('.marketplace-account').count()) === 4,
       'phone retains all four profile cards'
     );
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth > globalThis.innerWidth + 1
-    );
-    assert(!overflow, 'profile cards fit a phone without horizontal overflow');
   } finally {
     await sessions.stop();
     await rm(dir, { recursive: true, force: true });

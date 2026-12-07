@@ -7,9 +7,10 @@ const viewportWidths = () => ({
 });
 
 /** Shared review layout assertion using the actual viewport bounds. */
-export const assertViewportFits = async (page) => {
+export const assertViewportFits = async (page, overflowTolerance = 0) => {
   const { scrollWidth, innerWidth } = await page.evaluate(viewportWidths);
-  if (scrollWidth > innerWidth && process.env.CI_VIEWPORT_DEBUG === '1') {
+  const fits = scrollWidth <= innerWidth + overflowTolerance;
+  if (!fits && process.env.CI_VIEWPORT_DEBUG === '1') {
     console.log(
       '[review-overflow]',
       JSON.stringify(
@@ -63,12 +64,16 @@ export const assertViewportFits = async (page) => {
     }
   }
   assert.ok(
-    scrollWidth <= innerWidth,
-    `The review must fit the current viewport (${scrollWidth}px content, ${innerWidth}px viewport)`
+    fits,
+    `The page must fit the current viewport (${scrollWidth}px content, ${innerWidth}px viewport)`
   );
 };
 
-export const resizeAndAssertViewportFits = async (page, viewport) => {
+export const resizeAndAssertViewportFits = async (
+  page,
+  viewport,
+  { overflowTolerance = 0 } = {}
+) => {
   await page.setViewportSize(viewport);
   const debug = process.env.CI_VIEWPORT_DEBUG === '1';
   const before = debug ? await page.evaluate(viewportWidths) : undefined;
@@ -97,5 +102,5 @@ export const resizeAndAssertViewportFits = async (page, viewport) => {
       })
     );
   }
-  await assertViewportFits(page);
+  await assertViewportFits(page, overflowTolerance);
 };

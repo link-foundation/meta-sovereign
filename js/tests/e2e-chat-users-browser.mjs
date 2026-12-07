@@ -1,5 +1,6 @@
 // Account-backed scan/preview/apply through the production bundle and default
 // Lino wire protocol. No credentials or external provider requests.
+import { resizeAndAssertViewportFits } from './helpers/e2e-viewport.mjs';
 import { readFile, rm } from 'node:fs/promises';
 import { usersFixture, userOf } from './helpers/chat-users-fakes.mjs';
 import { assert, fulfil, openChatApp } from './helpers/e2e-chat.mjs';
@@ -145,11 +146,7 @@ await finish(async () => {
       2,
     'unknown stops next contact'
   );
-  await page.setViewportSize({ width: 390, height: 844 });
-  assert(
-    (await page.evaluate(() => document.documentElement.scrollWidth)) === 390,
-    'mobile dialog fits viewport'
-  );
+  await resizeAndAssertViewportFits(page, { width: 390, height: 844 });
   await button('close').scrollIntoViewIfNeeded();
   assert(await button('close').isVisible(), 'mobile close remains reachable');
   await button('close').click();

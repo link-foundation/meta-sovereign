@@ -1,3 +1,4 @@
+import { resizeAndAssertViewportFits } from './e2e-viewport.mjs';
 import {
   matchingQuestions,
   seedMatchingAnswers,
@@ -134,13 +135,7 @@ export const verifyQuestionMatching = async ({ page, panel, store, until }) => {
       .click();
     await matches.getByText('Matches 1–10 of 12', { exact: true }).waitFor();
     await screenshot(page, 'after');
-    await page.setViewportSize({ width: 390, height: 844 });
-    assert(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= globalThis.innerWidth
-      ),
-      'matching controls fit a phone'
-    );
+    await resizeAndAssertViewportFits(page, { width: 390, height: 844 });
     await screenshot(page, 'mobile');
     await page.setViewportSize({ width: 1200, height: 800 });
     await question.fill('What is your CITY?');

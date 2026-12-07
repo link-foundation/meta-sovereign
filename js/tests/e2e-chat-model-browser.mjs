@@ -1,3 +1,4 @@
+import { resizeAndAssertViewportFits } from './helpers/e2e-viewport.mjs';
 import { createMemoryStore } from '../src/storage/universal.js';
 import { assert, openChatApp } from './helpers/e2e-chat.mjs';
 import { decoded } from './helpers/e2e-form-review.mjs';
@@ -112,14 +113,8 @@ await finish(async () => {
     'actual Chat draft contains model text'
   );
   await screenshot('chat', card.locator('textarea'));
-  await page.setViewportSize({ width: 390, height: 844 });
+  await resizeAndAssertViewportFits(page, { width: 390, height: 844 });
   await screenshot('mobile', card.locator('textarea'));
-  assert(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= globalThis.innerWidth
-    ),
-    'review fits phone width'
-  );
   await page.setViewportSize({ width: 1200, height: 800 });
   await card.locator('[data-answer-parts] > summary').click();
   await screenshot('evidence', card.locator('[data-answer-parts]'));

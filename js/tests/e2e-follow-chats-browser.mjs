@@ -1,3 +1,4 @@
+import { resizeAndAssertViewportFits } from './helpers/e2e-viewport.mjs';
 import { openFollowDisclosure } from './helpers/follow-disclosure.mjs';
 import { assert, fulfil, openChatApp } from './helpers/e2e-chat.mjs';
 import { followChatsFixture } from './helpers/follow-chats.mjs';
@@ -109,13 +110,7 @@ await finish(async () => {
   );
   assert(await details.isVisible(), 'failed read preserves member details');
   await page.unroute('**/api/automations/follow/chats?**');
-  await page.setViewportSize({ width: 390, height: 844 });
-  assert(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= globalThis.innerWidth
-    ),
-    'group discovery fits a phone'
-  );
+  await resizeAndAssertViewportFits(page, { width: 390, height: 844 });
   assert(
     f.calls.every(({ method }) =>
       [

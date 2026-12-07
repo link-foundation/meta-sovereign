@@ -1,3 +1,4 @@
+import { resizeAndAssertViewportFits } from './e2e-viewport.mjs';
 import { assert } from './e2e-chat.mjs';
 import { decoded } from './e2e-form-review.mjs';
 import { openQuestionPreview } from './question-preview.mjs';
@@ -75,13 +76,7 @@ export const verifyQuestionWeighted = async ({ page, store, until }) => {
       await page.screenshot({
         path: 'docs/screenshots/issue-56-question-weighted/after.png',
       });
-      await page.setViewportSize({ width: 390, height: 844 });
-      assert(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= globalThis.innerWidth
-        ),
-        'weighted controls fit a phone'
-      );
+      await resizeAndAssertViewportFits(page, { width: 390, height: 844 });
       await settings.scrollIntoViewIfNeeded();
       await page.screenshot({
         path: 'docs/screenshots/issue-56-question-weighted/after-phone.png',

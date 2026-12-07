@@ -1,3 +1,4 @@
+import { resizeAndAssertViewportFits } from './e2e-viewport.mjs';
 import { assert } from './e2e-chat.mjs';
 import { storedFormAssignment } from '../../src/forms/assignment-store.js';
 import { taskDetails } from '../../../experiments/issue-56/form-assignment-section-fixture.mjs';
@@ -33,17 +34,11 @@ const captureLayouts = async (page, state) => {
     ['desktop', 1200, 800],
     ['mobile', 390, 844],
   ]) {
-    await page.setViewportSize({ width, height });
+    await resizeAndAssertViewportFits(page, { width, height });
     await captureAssignment(
       page,
       `${state}-${layout}`,
       page.locator('[data-form-assignment]')
-    );
-    assert(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= globalThis.innerWidth
-      ),
-      'assignment fits viewport'
     );
   }
   await page.setViewportSize({ width: 1200, height: 800 });

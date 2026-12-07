@@ -1,4 +1,5 @@
 // Production readable-Lino routes and SDK-shaped fakes. No live conversations.
+import { resizeAndAssertViewportFits } from './helpers/e2e-viewport.mjs';
 import { greetingSendFixture } from './helpers/greeting-send-fakes.mjs';
 import { assert, openChatApp } from './helpers/e2e-chat.mjs';
 
@@ -131,11 +132,5 @@ await finish(async () => {
     'capability recovery retains the draft'
   );
   assert(fixture.sends().length === 3, 'capability recovery never sends');
-  await page.setViewportSize({ width: 390, height: 844 });
-  assert(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= window.innerWidth
-    ),
-    'mobile controls fit the viewport'
-  );
+  await resizeAndAssertViewportFits(page, { width: 390, height: 844 });
 });

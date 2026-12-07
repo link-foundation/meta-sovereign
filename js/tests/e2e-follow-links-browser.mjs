@@ -1,3 +1,4 @@
+import { resizeAndAssertViewportFits } from './helpers/e2e-viewport.mjs';
 import { assert, fulfil, openChatApp } from './helpers/e2e-chat.mjs';
 import { followLinksFixture } from './helpers/follow-links.mjs';
 import { TUTORIAL_STORAGE_KEY, TUTORIAL_VERSION } from '../src/web/tutorial.js';
@@ -103,14 +104,7 @@ await finish(async () => {
   await panel
     .getByText('2 cached message references', { exact: true })
     .waitFor();
-  await page.setViewportSize({ width: 390, height: 844 });
-  assert(
-    await page.evaluate(
-      () =>
-        globalThis.document.documentElement.scrollWidth <= globalThis.innerWidth
-    ),
-    'cache controls fit a phone viewport'
-  );
+  await resizeAndAssertViewportFits(page, { width: 390, height: 844 });
   for (const message of f.messages) {
     assert(
       Boolean(await f.store.get(message.id)),

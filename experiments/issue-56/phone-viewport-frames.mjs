@@ -41,6 +41,17 @@ try {
     resizeAndAssertViewportFits(page, phone),
     /800px content, 390px viewport/u
   );
+  await page.locator('main').evaluate((node) => (node.style.width = '391px'));
+  await assert.rejects(
+    resizeAndAssertViewportFits(page, phone),
+    /391px content, 390px viewport/u
+  );
+  await resizeAndAssertViewportFits(page, phone, { overflowTolerance: 1 });
+  await page.locator('main').evaluate((node) => (node.style.width = '392px'));
+  await assert.rejects(
+    resizeAndAssertViewportFits(page, phone, { overflowTolerance: 1 }),
+    /392px content, 390px viewport/u
+  );
 } finally {
   await browser.close();
 }

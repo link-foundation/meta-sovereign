@@ -1,4 +1,5 @@
 // Production readable-Lino routes and bounded SDK fakes; no live conversations.
+import { resizeAndAssertViewportFits } from './helpers/e2e-viewport.mjs';
 import { groupGreetingFixture } from './helpers/group-greeting-fakes.mjs';
 import { userOf } from './helpers/chat-users-fakes.mjs';
 import { assert, openChatApp } from './helpers/e2e-chat.mjs';
@@ -161,11 +162,5 @@ await finish(async () => {
     'recovery retains draft'
   );
   assert(f.sends().length === 3, 'recovery cannot send');
-  await page.setViewportSize({ width: 390, height: 844 });
-  assert(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= window.innerWidth
-    ),
-    'mobile viewport fits'
-  );
+  await resizeAndAssertViewportFits(page, { width: 390, height: 844 });
 });

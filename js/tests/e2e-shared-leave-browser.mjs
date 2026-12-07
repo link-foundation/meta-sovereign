@@ -1,4 +1,5 @@
 // Production UI regression: partial receipts, uncertainty and double clicks.
+import { resizeAndAssertViewportFits } from './helpers/e2e-viewport.mjs';
 import { createMemoryStore } from '../src/storage/universal.js';
 import { assert, fulfil, openChatApp } from './helpers/e2e-chat.mjs';
 import { requestBody } from './helpers/http-wire.mjs';
@@ -108,13 +109,7 @@ await finish(async () => {
     'unknown leave cannot repeat'
   );
   assert((await row.count()) === 1, 'chat remains visible');
-  await page.setViewportSize({ width: 390, height: 844 });
-  assert(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= globalThis.innerWidth
-    ),
-    'mobile uncertainty fits the viewport'
-  );
+  await resizeAndAssertViewportFits(page, { width: 390, height: 844 });
   await page.keyboard.press('Escape');
   await dialog.waitFor({ state: 'detached' });
 });

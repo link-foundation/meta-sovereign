@@ -1,3 +1,4 @@
+import { resizeAndAssertViewportFits } from './e2e-viewport.mjs';
 import { assert } from './e2e-chat.mjs';
 import {
   responseFor,
@@ -72,13 +73,7 @@ export const verifyFormLinksUi = async ({ page, owned, fixture, until }) => {
     await page.locator(`[data-form-select="${byName(name).id}"]`).check();
   }
   await capture(page, byName('githubLink'), 'after');
-  await page.setViewportSize({ width: 390, height: 844 });
-  assert(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= globalThis.innerWidth
-    ),
-    'link proposals fit a phone'
-  );
+  await resizeAndAssertViewportFits(page, { width: 390, height: 844 });
   await capture(page, byName('linkedinLink'), 'mobile');
   await page.setViewportSize({ width: 1200, height: 800 });
   const applied = await applyCurrent(page);

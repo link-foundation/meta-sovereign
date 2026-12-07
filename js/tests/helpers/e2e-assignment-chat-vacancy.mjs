@@ -1,3 +1,4 @@
+import { resizeAndAssertViewportFits } from './e2e-viewport.mjs';
 import { assert } from './e2e-chat.mjs';
 import { openFormPlan, closeFormReview, decoded } from './e2e-form-review.mjs';
 import { seedAssignmentAnswers } from '../../../experiments/issue-56/forms-assignment-fixture.mjs';
@@ -10,15 +11,7 @@ const capture = async (page, review, state, native) => {
     ['desktop', 1200, 800],
     ['mobile', 390, 844],
   ]) {
-    await page.setViewportSize({ width, height });
-    assert(
-      await page.evaluate(
-        () =>
-          globalThis.document.documentElement.scrollWidth <=
-          globalThis.innerWidth
-      ),
-      'assignment review fits the viewport'
-    );
+    await resizeAndAssertViewportFits(page, { width, height });
     await review.evaluate((node) => node.scrollIntoView({ block: 'center' }));
     if (process.env.FORMS_ASSIGNMENT_CHAT_SCREENSHOTS === '1') {
       await page.screenshot({

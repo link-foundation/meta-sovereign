@@ -1,3 +1,4 @@
+import { resizeAndAssertViewportFits } from './e2e-viewport.mjs';
 import { assert } from './e2e-chat.mjs';
 import { responseFor, decoded, planCurrent } from './e2e-form-review.mjs';
 import {
@@ -191,13 +192,7 @@ export const verifyFormModelUi = async ({
     'clarification is displayed'
   );
   await capture(page, 'clarification', `[data-form-field="${unknown.id}"]`);
-  await page.setViewportSize({ width: 390, height: 844 });
-  assert(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= globalThis.innerWidth
-    ),
-    'model drafts fit a phone'
-  );
+  await resizeAndAssertViewportFits(page, { width: 390, height: 844 });
   await capture(page, 'mobile', `[data-form-field="${drafted.id}"]`);
   await page.setViewportSize({ width: 1200, height: 800 });
   pending = responseFor(page, 'apply');

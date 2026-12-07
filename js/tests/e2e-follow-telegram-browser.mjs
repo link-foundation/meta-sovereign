@@ -1,3 +1,4 @@
+import { resizeAndAssertViewportFits } from './helpers/e2e-viewport.mjs';
 import { assert, openChatApp } from './helpers/e2e-chat.mjs';
 import {
   followTelegramFixture,
@@ -182,11 +183,5 @@ await finish(async () => {
     f.writes.length === before + 1,
     'stop prevents remaining preference writes'
   );
-  await page.setViewportSize({ width: 390, height: 844 });
-  assert(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= globalThis.innerWidth
-    ),
-    'membership controls fit a phone'
-  );
+  await resizeAndAssertViewportFits(page, { width: 390, height: 844 });
 });

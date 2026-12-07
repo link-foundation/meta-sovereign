@@ -1,3 +1,4 @@
+import { resizeAndAssertViewportFits } from './e2e-viewport.mjs';
 import { decodeWire } from '../../src/transport/lino.js';
 import { assert } from './e2e-chat.mjs';
 
@@ -104,14 +105,7 @@ export const closeFormReview = async (page, until, message) => {
 /** Capture the selected field at the desktop and phone review sizes. */
 export const captureFormFieldLayouts = async (page, id, scenario) => {
   await captureFormField(page, id, 'after', scenario);
-  await page.setViewportSize({ width: 390, height: 844 });
-  assert(
-    await page.evaluate(
-      () =>
-        globalThis.document.documentElement.scrollWidth <= globalThis.innerWidth
-    ),
-    `${scenario} review fits phone width`
-  );
+  await resizeAndAssertViewportFits(page, { width: 390, height: 844 });
   await captureFormField(page, id, 'mobile', scenario);
   await page.setViewportSize({ width: 1200, height: 800 });
 };

@@ -1,4 +1,5 @@
 // Production UI and confirmation routes with isolated offline providers.
+import { resizeAndAssertViewportFits } from './helpers/e2e-viewport.mjs';
 import { createMemoryStore } from '../src/storage/universal.js';
 import { saveTarget } from '../src/broadcast/targets.js';
 import { saveBroadcastCredentials } from '../src/broadcast/credentials.js';
@@ -246,11 +247,5 @@ await finish(async () => {
     'interrupted publication blocks duplicate clicks'
   );
   await page.unroute('**/api/broadcast/publish');
-  await page.setViewportSize({ width: 390, height: 844 });
-  assert(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= globalThis.innerWidth
-    ),
-    'publication controls fit mobile width'
-  );
+  await resizeAndAssertViewportFits(page, { width: 390, height: 844 });
 });
