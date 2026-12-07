@@ -17,6 +17,18 @@ lockfile tests passed, and both npm audits reported zero advisories.
 [Registry snapshot](data/dependencies-2026-12-07.json) ·
 [Focused results](evidence/local/december-7-dependency-patches.log)
 
+### December 7 Rust lockfile
+
+The crates.io index reports `memchr` 2.8.4 as the latest stable version.
+The existing `nom` constraint accepts it. Only the version and checksum for
+`memchr` changed in the Rust lockfile. The other registry crates,
+`links-notation` 0.32.0 and `nom` 8.0.0, match the latest stable versions.
+All four focused Lino HTTP tests passed with one build job and one test
+thread on the available Rust 1.100.0. CI uses the pinned Rust 1.100.1.
+[Crate release](https://crates.io/crates/memchr/2.8.4) ·
+[Upstream changes](https://github.com/BurntSushi/memchr/compare/2.8.3...2.8.4) ·
+[Focused results](evidence/local/december-7-rust-dependency-patch.log)
+
 ## December 6 packaging and staged-file refresh
 
 The December 6 npm registry audit checked 47 declared package channels. The

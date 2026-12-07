@@ -2,6 +2,8 @@
 'meta-sovereign': minor
 ---
 
+Update the locked Rust byte-search dependency to memchr 2.8.4 (issue #56).
+
 Wait for the browser storage process before comparing and acknowledging a
 localStorage save. Keep concurrent WebKit tabs from replacing an unseen
 commit, and report saves that cannot be confirmed (issue #56).
