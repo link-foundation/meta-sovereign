@@ -98,6 +98,14 @@ export const templateArabicQuestionExample = {
   answer: 'Five years.',
 };
 
+export const exactBoundaryExample = {
+  id: 'experience-exact-boundary',
+  pattern: 'Do you have experience or can you learn quickly?',
+  question: 'Do you have experience? Or can you learn quickly?',
+  answer: 'I can learn quickly.',
+  beforeMatch: 'exact',
+};
+
 export const templatePrefixExample = {
   id: 'experience-prefix-template',
   pattern: '您有相关经验*？',

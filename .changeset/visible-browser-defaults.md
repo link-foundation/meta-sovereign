@@ -1688,3 +1688,6 @@ account. Reconnect once to rebuild a reply cache created by an earlier release.
 Use the shared Link Foundation UI progress control for attachment transfers,
 chat and account exports, and channel boosts. Keep an accessible name and stable
 indicator across measured progress and confirmation waits.
+
+Require review when a question mark moves between clauses of a saved question,
+even when the two messages otherwise contain the same words.

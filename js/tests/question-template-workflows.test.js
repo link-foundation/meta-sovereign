@@ -4,7 +4,10 @@ import { createMemoryStore } from '../src/storage/index.js';
 import { createAutomationCommands } from '../src/cli/automation-commands.js';
 import { normalizeAutomation } from '../src/automation/automations.js';
 import { createAutomationRunner } from '../src/automation/runner.js';
-import { matchQuestion } from '../src/automation/question-match.js';
+import {
+  matchQuestion,
+  questionSimilarity,
+} from '../src/automation/question-match.js';
 import {
   previewAnswer,
   saveAnswerRule,
@@ -19,6 +22,7 @@ import {
 } from '../src/transport/lino.js';
 import {
   templateExample as example,
+  exactBoundaryExample,
   templateAddressExamples,
   templateBareAddressExamples,
   templateArabicQuestionExample,
@@ -232,6 +236,40 @@ test('Arabic question marks bind their clauses without hiding an added question'
   );
 });
 
+test('moving an explicit question boundary invalidates a saved exact match', () => {
+  const { pattern, question } = exactBoundaryExample;
+  for (const mark of ['?', '؟', '？']) {
+    const split = question.replace('?', mark);
+    for (const [saved, input] of [
+      [pattern, split],
+      [split, pattern],
+    ]) {
+      assert.equal(matchQuestion(saved, input), null, input);
+      assert.equal(questionSimilarity(saved, input), 0, input);
+      assert.equal(
+        questionSimilarity(saved, input, undefined, { algorithm: 'weighted' }),
+        0,
+        input
+      );
+    }
+  }
+  assert.equal(matchQuestion(pattern, pattern.slice(0, -1)), 'exact');
+  assert.equal(
+    matchQuestion(
+      question,
+      '¿Do you have experience؟؟ or can you learn quickly？'
+    ),
+    'exact'
+  );
+  assert.equal(
+    matchQuestion(
+      question,
+      'Do you have experience or can you? Learn quickly?'
+    ),
+    null
+  );
+});
+
 const verifyControlPlan = async (example, match, requiresReview) => {
   const store = createMemoryStore();
   const cli = createAutomationCommands({ openStore: async () => store });
@@ -276,6 +314,7 @@ test('CLI and offline controls preserve templates and hold added links or reques
   await verifyControlPlan(templateAssessmentExample, 'unanswered', true);
   await verifyControlPlan(templateMeetingExample, 'unanswered', true);
   await verifyControlPlan(templateArabicQuestionExample, 'unanswered', true);
+  await verifyControlPlan(exactBoundaryExample, 'unanswered', true);
   for (const sample of [
     ...templateAddressExamples,
     ...templateBareAddressExamples,
@@ -314,6 +353,7 @@ test(
           [templateAssessmentExample, 'unanswered', true],
           [templateMeetingExample, 'unanswered', true],
           [templateArabicQuestionExample, 'unanswered', true],
+          [exactBoundaryExample, 'unanswered', true],
           ...[
             ...templateAddressExamples,
             ...templateBareAddressExamples,
@@ -396,8 +436,7 @@ test('saved template scope and approval survive the shared provider runner', asy
   }
 });
 
-test('the shared provider runner creates no draft for an added Arabic question', async () => {
-  const { id, pattern, question, answer } = templateArabicQuestionExample;
+const verifyHeldProviderPlans = async ({ id, pattern, question, answer }) => {
   for (const source of [
     'hh',
     'telegram',
@@ -413,7 +452,7 @@ test('the shared provider runner creates no draft for an added Arabic question',
       answers: [{ text: answer, approved: true }],
     });
     const automation = normalizeAutomation({
-      id: 'multilingual-templates',
+      id: 'question-boundary',
       action: { kind: 'answer-questions' },
       conditions: { mutual: false, cooldownDays: 0 },
       pacing: { typing: false },
@@ -430,6 +469,11 @@ test('the shared provider runner creates no draft for an added Arabic question',
     const plan = await runner.plan(automation, {
       targets: [{ source, chat: '7' }],
     });
-    assert.equal(plan.drafts.length, 0, source);
+    assert.equal(plan.drafts.length, 0, `${source}: ${question}`);
   }
+};
+
+test('the shared provider runner holds questions with an added boundary', async () => {
+  await verifyHeldProviderPlans(templateArabicQuestionExample);
+  await verifyHeldProviderPlans(exactBoundaryExample);
 });

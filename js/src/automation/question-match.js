@@ -16,6 +16,7 @@ import {
 export { MAX_QUESTION_LENGTH } from '../crm/question-recognition.js';
 const MAX_WORDS = 256;
 const MAX_TEMPLATE_TOKENS = 2 * MAX_WORDS + 1;
+const validWordCount = (count) => count > 0 && count <= MAX_WORDS;
 const fold = (text, { caseSensitive = false } = {}) => {
   const value = String(text ?? '')
     .normalize('NFKC')
@@ -32,6 +33,14 @@ export const questionWords = (text, options) =>
   fold(text, options).match(WORD) ?? [];
 export const questionKey = (text, options) =>
   questionWords(text, options).join(' ');
+// Keep explicit breaks between words. An omitted or repeated trailing mark
+// does not change the question, and NFKC folds a full-width mark to ASCII.
+export const exactQuestionKey = (text, options) =>
+  fold(text, options)
+    .split(/[?؟]+/u)
+    .map((clause) => (clause.match(WORD) ?? []).join(' '))
+    .filter(Boolean)
+    .join(' ? ');
 export const asksQuestion = isQuestion;
 
 const extraIntent = (text) =>
@@ -172,11 +181,7 @@ const matchTemplate = (pattern, text, options) => {
   const folded = fold(text, options).trim();
   const words = templateTokens(folded, MESSAGE_TOKEN);
   const wordCount = words.filter(({ value }) => !isBoundary(value)).length;
-  if (
-    !wordCount ||
-    wordCount > MAX_WORDS ||
-    words.length > MAX_TEMPLATE_TOKENS
-  ) {
+  if (!validWordCount(wordCount) || words.length > MAX_TEMPLATE_TOKENS) {
     return null;
   }
   const tokens = templateTokens(
@@ -221,9 +226,8 @@ export const matchQuestion = (pattern, text, options) => {
     return matchTemplate(pattern, text, options);
   }
   const words = questionWords(text, options);
-  return words.length &&
-    words.length <= MAX_WORDS &&
-    questionKey(pattern, options) === words.join(' ')
+  return validWordCount(words.length) &&
+    exactQuestionKey(pattern, options) === exactQuestionKey(text, options)
     ? 'exact'
     : null;
 };
@@ -241,7 +245,15 @@ export const questionSimilarity = (left, right, budget, options) => {
   }
   const a = questionWords(left, options);
   const b = questionWords(right, options);
-  if (!a.length || !b.length || a.length > MAX_WORDS || b.length > MAX_WORDS) {
+  if (!validWordCount(a.length) || !validWordCount(b.length)) {
+    return 0;
+  }
+  // The same words can make a separate request when a mark moves between
+  // them. Avoid pre-filling the saved answer as a perfect similarity match.
+  if (
+    a.join(' ') === b.join(' ') &&
+    exactQuestionKey(left, options) !== exactQuestionKey(right, options)
+  ) {
     return 0;
   }
   if (!sameQuestionSubjects(left, right)) {

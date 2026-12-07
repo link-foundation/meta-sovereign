@@ -1,6 +1,7 @@
 import { runBrowserScenarios } from './helpers/e2e-browser-scenarios.mjs';
 import {
   verifyQuestionTemplates,
+  verifyExactQuestionBoundary,
   verifyTemplateArabicQuestionGuards,
   verifyTemplateAssessmentGuards,
   verifyTemplateMeetingGuards,
@@ -51,4 +52,5 @@ await runBrowserScenarios('question-templates', [
   verifyTemplateAssessmentGuards,
   verifyTemplateMeetingGuards,
   verifyTemplateArabicQuestionGuards,
+  verifyExactQuestionBoundary,
 ]);

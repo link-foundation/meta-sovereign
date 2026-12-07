@@ -6,6 +6,7 @@ import { decoded } from './e2e-form-review.mjs';
 import { assertViewportFits } from './e2e-viewport.mjs';
 import {
   templateExample as example,
+  exactBoundaryExample,
   templateAddressExamples,
   templateBareAddressExamples,
   templateArabicQuestionExample,
@@ -170,12 +171,16 @@ const verifyTemplateGuard = async (
           (kind === 'link' || kind === 'contact'
             ? 'approximate'
             : 'unanswered');
-        assert.equal(review.plan.match, before ? 'template' : protectedMatch);
+        assert.equal(
+          review.plan.match,
+          before ? (example.beforeMatch ?? 'template') : protectedMatch
+        );
         if (
           [
             'arabic-question',
             'assessment',
             'boundary',
+            'exact-boundary',
             'ipv6',
             'meeting',
             'phone',
@@ -195,6 +200,7 @@ const verifyTemplateGuard = async (
           draft: '',
         });
         const label = {
+          exact: 'Exact match',
           template: 'Pattern match',
           approximate: 'Approximate match',
           unanswered: 'No matching answer',
@@ -215,6 +221,7 @@ const verifyTemplateGuard = async (
       'bare-ipv6': 'bareIpv6DestinationRequiresReview',
       boundary: 'separateQuestionRequiresReview',
       contact: 'bareEmailRequiresReview',
+      'exact-boundary': 'exactBoundaryRequiresReview',
       ipv6: 'ipv6DestinationRequiresReview',
       link: 'newLinkRequiresReview',
       meeting: 'meetingRequiresReview',
@@ -241,6 +248,9 @@ export const verifyTemplateArabicQuestionGuards = (browser, options) =>
     'arabic-question',
     options
   );
+
+export const verifyExactQuestionBoundary = (browser, options) =>
+  verifyTemplateGuard(browser, exactBoundaryExample, 'exact-boundary', options);
 
 export const verifyTemplateLinkGuards = (browser, options) =>
   verifyTemplateGuard(browser, templateLinkExample, 'link', options);
