@@ -2486,3 +2486,10 @@ The [cross-device checklist](cross-device-plan.md) tracks browser peer replicati
 - [x] Verify a normal structured response through a synthetic loopback endpoint and a zero-request refusal without credentials.
 - [x] Verify the specific refusal in CLI, text and binary Lino, the four locales, and phone review. [Case study and logs](chat-model-drafts.md#recover-from-missing-server-credentials)
 - [ ] Verify the published revision in CI and authenticated inference and account workflows for QA18.
+
+### Review conditional rejection notices
+
+- [x] Reproduce the automatic send in an owned inactive chat and an ordinary unread notice pass.
+- [x] Apply the shared passive-rejection check to Reply and Ignore, retain the original review, and verify a later terminal rejection still receives one confirmed reply.
+- [x] Verify zero provider sends and reservations in Chromium and phone-width manual review in Playwright. [Case study and logs](notice-policy.md#review-conditional-rejections-and-follow-up-requests)
+- [ ] Verify the revision in hosted CI and confirm authenticated QA17 and wider provider parity.

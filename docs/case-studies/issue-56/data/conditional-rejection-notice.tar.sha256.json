@@ -1,0 +1,30 @@
+{
+  "archive": "conditional-rejection-notice.tar.gz",
+  "files": {
+    ".changeset/visible-browser-defaults.md": "7327ad52b7e0399732e300803064cbe06d0913a011481fbf862642fe715ce877",
+    "experiments/issue-56/conditional-rejection-notice-browser.mjs": "f3508ba607242697d92fa37ae6dcc3b68419b70a634d8bbda36910eadc66c3e4",
+    "experiments/issue-56/notice-link-mcp.mjs": "424b53961a19de91c16b3f8593e46cf67294a3ab573968bd2661ba3590fcd318",
+    "experiments/issue-56/notice-policy-mcp-server.mjs": "2398a3cd4546dbccd706dc4a8a114e4c9f3429a7f45031cc4c3c20710c2b8cee",
+    "js/src/automation/question-notice-plan.js": "7d41556007e036356c159b1f981f1ddd8a00425ed173e67bd278861ee7a15f26",
+    "js/tests/helpers/e2e-notice-policy.mjs": "41b4b33847462e927839a7a327277ce42f373e2fc53014777a0d82a08d6f93c2",
+    "js/tests/question-notice-policy.test.js": "d85c959fcf9710bd27644ff48a4e76c1cd90e09344cdc67cd7be9fc7729fbebd",
+    "js/tests/question-notice-watch.test.js": "6fdc8934d28cbb435d2e71932b0a60bc66b32c6863a60d7e52aec2ae897442a9",
+    "js/tests/question-unread-notices.test.js": "d8a659ba50a5e9efe13f38319ab03798db76015c9f8e49ea5018731fa7b1a788",
+    "before/js/src/automation/question-notice-plan.js": "d50926d2dddce49f167188c856acbb8f4dc8df06446c71325cd12199d820ebaf",
+    "ci-logs/notice-rejection-node-before.log": "f134fcb0e2afacf9c8424c67e09688f22696e313dadf1b1914d00e83a8ce26b0",
+    "ci-logs/notice-rejection-browser-before.log": "1e621edca700f7cf077d4aa2343203add0662c947859050916d4273e0a676206",
+    "ci-logs/notice-rejection-node-after.log": "428c9de4ac54b2f60adbd27103aa2246e92a91ecbb643e00b584fa7489f58c6c",
+    "ci-logs/notice-rejection-deno.log": "05b0582d766ffd26eddef3eecbe1968180e8d89a130ade93149c8dc751c35810",
+    "ci-logs/notice-rejection-browser-after.log": "f6ebf774805826490b907abfd7c5f2da98e3dfcacc73d7cc4643b10df8fdba18",
+    "ci-logs/notice-rejection-mcp-result.json": "7badd788b5ca81d74ce7234febb8b0a1ca7fb563ee0f62bde67e98a5f6c0c010",
+    "ci-logs/notice-rejection-mcp-server.log": "1a3147b1f215f8df7f822ee30342f459725a8ca7fbdc13b2aacde7f4f4e85f9b",
+    "ci-logs/notice-rejection-format-check.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+    "ci-logs/notice-rejection-docs-format.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+    "ci-logs/notice-rejection-build.log": "132bf382d72dda230bb50c5639d3bb8a53f90d5759848eece6061a1885744f94",
+    "ci-logs/notice-rejection-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docs/screenshots/issue-56-conditional-rejection/after.png": "89c39552e2e1d30b1dd0b15a348813e93730c017732e2a6c36705fa3bc0bb19b",
+    "docs/screenshots/issue-56-conditional-rejection/before.png": "e14d30fc50f2317c873ac5173d716290582d40af0937b82a786534486e20424b",
+    "docs/screenshots/issue-56-conditional-rejection/mcp-phone.png": "01daac26a5891488f0ea0c629285cd64f2d7feb464abd9ab43de5954d62b7a4c",
+    "metadata.json": "86b4c04784fd22884143e9453b84077e4ae68bf769f5105764d047de7a45736f"
+  }
+}
