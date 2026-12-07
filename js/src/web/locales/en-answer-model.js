@@ -24,6 +24,8 @@ export const enAnswerModel = {
     'Saved answers already cover this plan; the model was not called.',
   'answerModel.state.refused':
     'No model draft was accepted ({code}). Existing answers are preserved.',
+  'answerModel.configureCredentials':
+    'Configure Claude Code API or model provider credentials on the server, then try again.',
   'answerModel.state.drafted':
     'Model drafts need review. Requested: {count}; outside this batch: {omitted}.',
   'answerModel.source': 'Model draft',

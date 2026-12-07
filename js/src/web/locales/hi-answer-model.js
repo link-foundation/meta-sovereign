@@ -25,6 +25,8 @@ export const hiAnswerModel = {
   'answerModel.state.drafted':
     'मॉडल ड्राफ़्ट की समीक्षा करें। अनुरोधित: {count}; इस बैच से बाहर: {omitted}।',
   'answerModel.source': 'मॉडल ड्राफ़्ट',
+  'answerModel.configureCredentials':
+    'सर्वर पर Claude Code API या मॉडल प्रदाता के क्रेडेंशियल सेट करें, फिर दोबारा कोशिश करें।',
   'answerModel.clarification': 'गायब तथ्यों के लिए मालिक से स्पष्टीकरण लें।',
   'answerModel.review': 'लागू करने से पहले मॉडल ड्राफ़्ट की समीक्षा करें।',
   'questions.match.model': 'मॉडल ड्राफ़्ट',

@@ -28,6 +28,8 @@ export const ruAnswerModel = {
   'answerModel.state.drafted':
     'Проверьте черновики модели. Запрошено: {count}; вне пакета: {omitted}.',
   'answerModel.source': 'Черновик модели',
+  'answerModel.configureCredentials':
+    'Настройте на сервере учётные данные API Claude Code или поставщика модели и повторите попытку.',
   'answerModel.clarification': 'Уточните недостающие факты у владельца.',
   'answerModel.review': 'Проверьте черновик модели перед применением.',
   'questions.match.model': 'Черновик модели',

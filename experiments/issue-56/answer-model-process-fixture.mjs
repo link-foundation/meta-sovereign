@@ -17,6 +17,23 @@ process.stdin.on('end', () => {
   } else if (mode === 'exit') {
     process.stderr.write('private-provider-detail');
     process.exitCode = 7;
+  } else if (['auth-result', 'auth-array', 'unrelated-result'].includes(mode)) {
+    const result = {
+      type: 'result',
+      is_error: true,
+      result:
+        mode === 'auth-result'
+          ? 'Not logged in · Please run /login'
+          : 'private-provider-detail',
+    };
+    process.stdout.write(
+      JSON.stringify(
+        mode === 'auth-array'
+          ? [{ type: 'assistant', error: 'authentication_failed' }, result]
+          : result
+      )
+    );
+    process.exitCode = 1;
   } else if (mode === 'invalid') {
     process.stdout.write('{broken');
   } else {

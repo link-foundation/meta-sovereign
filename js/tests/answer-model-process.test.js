@@ -60,6 +60,7 @@ test(
     for (const [mode, code] of [
       ['invalid', 'answer-model-response'],
       ['exit', 'answer-model-exit'],
+      ['unrelated-result', 'answer-model-exit'],
       ['overflow', 'answer-model-output'],
       ['stderr', 'answer-model-output'],
     ]) {
@@ -84,6 +85,25 @@ test(
       });
     } finally {
       await missing.stop();
+    }
+  }
+);
+
+test(
+  'native runner reports provider authentication failures without exposing child output',
+  { timeout: 5000 },
+  async () => {
+    for (const mode of ['auth-result', 'auth-array']) {
+      const model = service(mode);
+      try {
+        await assert.rejects(model.draft(input()), {
+          code: 'answer-model-authentication',
+          message:
+            'Configure Claude Code API or model provider credentials on the server.',
+        });
+      } finally {
+        await model.stop();
+      }
     }
   }
 );

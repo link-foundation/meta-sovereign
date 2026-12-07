@@ -22,6 +22,39 @@ const argumentsFor = ({ system, schema, settings }) => [
   ...(settings.model ? ['--model', settings.model] : []),
 ];
 
+const failedClaudeRequest = (stdout) => {
+  try {
+    const output = JSON.parse(stdout);
+    const messages = Array.isArray(output) ? output : [output];
+    const result = messages.at(-1);
+    // Claude Code emits either a single result or an array of session messages.
+    if (
+      result?.type === 'result' &&
+      result.is_error === true &&
+      (messages.some(
+        (message) =>
+          message?.type === 'assistant' &&
+          message.error === 'authentication_failed'
+      ) ||
+        (typeof result.result === 'string' &&
+          /^Not logged in(?: ·|[.!])? Please run \/login[.!]?$/iu.test(
+            result.result.trim()
+          )))
+    ) {
+      return failure(
+        'answer-model-authentication',
+        'Configure Claude Code API or model provider credentials on the server.'
+      );
+    }
+  } catch {
+    // Keep unstructured child output private.
+  }
+  return failure(
+    'answer-model-exit',
+    'Claude Code exited without a confirmed draft.'
+  );
+};
+
 const processDraft = (input, { start, command, prefix }) =>
   new Promise((resolve, reject) => {
     let child;
@@ -95,13 +128,7 @@ const processDraft = (input, { start, command, prefix }) =>
         refused: Boolean(refusal),
       });
       if (refusal || code !== 0) {
-        reject(
-          refusal ??
-            failure(
-              'answer-model-exit',
-              'Claude Code exited without a confirmed draft.'
-            )
-        );
+        reject(refusal ?? failedClaudeRequest(stdout));
         return;
       }
       try {

@@ -15,6 +15,7 @@ import { saveAnswerPolicy } from '../src/automation/question-policy.js';
 import { toForm, fromForm } from '../src/web/automations-model.js';
 import { AutomationActionFields } from '../src/web/question-actions.js';
 import { AnswerEvidence } from '../src/web/question-evidence.js';
+import { AnswerModelStatus } from '../src/web/answer-model-settings.js';
 import { createAutomationApi } from '../src/web/automation-api.js';
 import { LocaleContext, translate } from '../src/web/i18n.js';
 import { Notice } from '../src/web/notice.js';
@@ -479,15 +480,26 @@ test(
   async () => {
     for (const media of [LINO_TEXT, LINO_BINARY]) {
       const env = await setup();
+      let authenticated = false;
       const { server, base } = await formReviewHttp(
         {
           store: env.store,
-          answerModel: { draft: env.modelRunner, stop: async () => {} },
+          answerModel: {
+            draft: async (input) => {
+              if (!authenticated) {
+                throw Object.assign(new Error('private-provider-detail'), {
+                  code: 'answer-model-authentication',
+                });
+              }
+              return env.modelRunner(input);
+            },
+            stop: async () => {},
+          },
         },
         media
       );
-      const request = async (origin) => {
-        const response = await fetch(`${base}/api/automations/run`, {
+      const request = async (origin, action = 'run') => {
+        const response = await fetch(`${base}/api/automations/${action}`, {
           method: 'POST',
           headers: {
             accept: media,
@@ -504,6 +516,19 @@ test(
       try {
         assert.equal((await request('https://untrusted.example')).status, 403);
         assert.equal(env.calls.length, 0);
+        const refused = await request(undefined, 'plan');
+        assert.equal(refused.status, 200);
+        const { answer, text } = refused.body.drafts[0];
+        assert.equal(answer.model.state, 'refused');
+        assert.equal(answer.model.code, 'answer-model-authentication');
+        assert.equal(answer.complete, false);
+        assert.match(text, /My English level is B2\./u);
+        assert.match(text, /\{\{answer:2\}\}/u);
+        assert.doesNotMatch(
+          JSON.stringify(refused.body),
+          /private-provider-detail/u
+        );
+        authenticated = true;
         const response = await request();
         assert.equal(response.status, 200);
         assert.equal(response.body.queued[0].answer.model.state, 'drafted');
@@ -526,13 +551,35 @@ test(
   async () => {
     const env = await setup();
     const logs = [];
+    let authenticated = false;
     const commands = createAutomationCommands({
       openStore: async () => env.store,
-      modelRunner: env.modelRunner,
+      modelRunner: async (input) => {
+        if (!authenticated) {
+          throw Object.assign(new Error('private-provider-detail'), {
+            code: 'answer-model-authentication',
+          });
+        }
+        return env.modelRunner(input);
+      },
       send: async () => assert.fail('CLI run must not send'),
       setTyping: async () => null,
       sleep: async () => {},
     });
+    const planned = await commands.automations(
+      {
+        _: ['plan', env.automation.id],
+        chat: 'hh:model-chat',
+        test: true,
+        now: now.toISOString(),
+      },
+      (value) => logs.push(value)
+    );
+    assert.equal(planned, 0, logs.join('\n'));
+    assert.match(logs.join('\n'), /refused \(answer-model-authentication\)/u);
+    assert.doesNotMatch(logs.join('\n'), /private-provider-detail/u);
+    authenticated = true;
+    logs.length = 0;
     const status = await commands.automations(
       {
         _: ['run', env.automation.id],
@@ -606,6 +653,15 @@ test(
       );
       assert.match(message, /data-answer-model-state="unavailable"/);
       assert.equal(message.includes('answerModel.state.unavailable'), false);
+      const authentication = render(
+        React.createElement(AnswerModelStatus, {
+          model: { state: 'refused', code: 'answer-model-authentication' },
+        })
+      );
+      const recovery = translate(locale, 'answerModel.configureCredentials');
+      assert.notEqual(recovery, 'answerModel.configureCredentials');
+      assert.ok(authentication.includes(recovery));
+      assert.doesNotMatch(authentication, /answer-model-authentication/u);
       assert.notEqual(
         translate(locale, 'answerModel.optIn'),
         'answerModel.optIn'

@@ -22,6 +22,8 @@ export const zhAnswerModel = {
   'answerModel.state.drafted':
     '模型草稿需要审核。请求数：{count}；此批次以外：{omitted}。',
   'answerModel.source': '模型草稿',
+  'answerModel.configureCredentials':
+    '请在服务器上配置 Claude Code API 或模型提供商的凭据，然后重试。',
   'answerModel.clarification': '请向所有者确认缺失的事实。',
   'answerModel.review': '应用前请审核模型草稿。',
   'questions.match.model': '模型草稿',

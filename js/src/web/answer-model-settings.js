@@ -42,11 +42,14 @@ export const AnswerModelStatus = ({ model }) => {
           role: 'status',
           'data-answer-model-state': model.state,
         },
-        t(`answerModel.state.${model.state}`, {
-          code: model.code ?? '',
-          count: model.requested ?? 1,
-          omitted: model.omitted ?? 0,
-        })
+        model.state === 'refused' &&
+          model.code === 'answer-model-authentication'
+          ? t('answerModel.configureCredentials')
+          : t(`answerModel.state.${model.state}`, {
+              code: model.code ?? '',
+              count: model.requested ?? 1,
+              omitted: model.omitted ?? 0,
+            })
       )
     : null;
 };

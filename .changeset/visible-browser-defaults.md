@@ -1692,3 +1692,6 @@ indicator across measured progress and confirmation waits.
 Require review when a question mark moves between clauses of a saved question,
 even when the two messages otherwise contain the same words. Keep those
 clauses distinct in archived answers, Forms and accepted summaries.
+
+Report Claude Code authentication failures with the server credential recovery
+action in the web review and a specific status in CLI and Lino plans.

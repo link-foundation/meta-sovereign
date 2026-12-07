@@ -139,6 +139,9 @@ const listCmd = async ({ store, log }) => {
   return 0;
 };
 
+const modelPlanLabel = ({ state, code }) =>
+  `${state}${code ? ` (${code})` : ''}`;
+
 const logPlan = (plan, log) => {
   log(`${plan.name}: ${plan.total} to message (preview — nothing was sent)`);
   plan.drafts.forEach((draft, i) => {
@@ -155,14 +158,12 @@ const logPlan = (plan, log) => {
     }
     if (draft.answer?.model) {
       log(
-        `    model: ${draft.answer.model.state}; review required: ${draft.answer.requiresReview}`
+        `    model: ${modelPlanLabel(draft.answer.model)}; review required: ${draft.answer.requiresReview}`
       );
     }
   });
   for (const entry of plan.excluded.filter((item) => item.answer?.model)) {
-    log(
-      `${entry.key}: model ${entry.answer.model.state}${entry.answer.model.code ? ` (${entry.answer.model.code})` : ''}`
-    );
+    log(`${entry.key}: model ${modelPlanLabel(entry.answer.model)}`);
   }
   const reasons = {};
   for (const { reason } of plan.excluded) {
