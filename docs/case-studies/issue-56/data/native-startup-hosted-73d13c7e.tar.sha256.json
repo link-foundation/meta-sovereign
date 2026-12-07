@@ -1,0 +1,18 @@
+{
+  "archive": "native-startup-hosted-73d13c7e.tar.gz",
+  "files": {
+    "ci-logs/hosted-verification-73d13c7e-desktop.json": "2c727388792b8192c913a085c59049814806e2afc5fb21efcbd9c8a2afbc1818",
+    "ci-logs/hosted-artifact-15918567867.json": "0f682381c06ebeb5e53ab0d44f0c184d759a1c3fc02b8bd4c027b8b475823547",
+    "ci-logs/hosted-artifact-15918567867.zip": "2504ee9d40012ff78eca4850789120d7f580a299cb2d889809817c3857b9a326",
+    "hosted/hosted-job-145564904363-excerpts.log": "e810447123625cf18b80534c9c92ef892df7d115dfe9fc3a947faed827f8e32d",
+    "ci-logs/hosted-artifact-15917918296.json": "7ac21b7b6834f450c25ce0057d054d6d6b816a083cdf4c64980b609fe6c0aec5",
+    "ci-logs/hosted-artifact-15917918296.zip": "c584239e1b021e5068fcee841f9cff4d522d51b266954a6c1d6f09cc1e941928",
+    "hosted/hosted-job-145564904628-excerpts.log": "026f413f075e3545aaf495fbe60a0ce416c630b9a4828c23fdb7281441fafa96",
+    "ci-logs/hosted-artifact-15917654398.json": "e5db7bd95dec868ac2e1532f25947b359d87b5d77a06ccd20d4f0a32d0883c26",
+    "ci-logs/hosted-artifact-15917654398.zip": "f88271e3e8eecc7781ef583f60015b36204d400eb91edc1939dfd21226c43cbc",
+    "hosted/hosted-job-145565760758-excerpts.log": "fd5867b085d5d492a0424a27df597dc769a975379a0a2058d64bf62cf8846091",
+    "hosted/native-startup-receipt.json": "255bd3644522dcc5fe0a6de8228485ec69a814b7737dde1f4c51cbc6cbb42ec8",
+    "experiments/issue-56/collect-native-startup-hosted.py": "219e94497b2cde3685259b208f1d65966142f0ed08941934989980e7653277c1",
+    "experiments/issue-56/evidence_bundle.py": "8aa39f36205717af9e62c8c8c1d324061952752c34d7517b11e0513878d9dc03"
+  }
+}

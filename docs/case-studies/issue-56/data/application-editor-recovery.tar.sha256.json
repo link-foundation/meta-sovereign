@@ -1,0 +1,12 @@
+{
+  "archive": "application-editor-recovery.tar.gz",
+  "files": {
+    "ci-logs/application-bilingual-save-refresh-chromium-before.log": "4e40b74084650914f3c2a08a0cbc23829cbc78fcf31875d5886b82b216fab1f0",
+    "ci-logs/application-bilingual-save-refresh-held-chromium-after.log": "5d6751b185ed5d75d7c33e76d77d5386d84652e0f0f5e385979d70beed2a1c36",
+    "ci-logs/application-bilingual-save-refresh-held-chromium-before.log": "bb5901a232c401a461474be6c7b7b78dacd8e5a22bba168e420d81eb3f02eb7f",
+    "ci-logs/application-bilingual-save-refresh-hosted-excerpt.log": "98637bdda1a982dc6c25ef7ac70445809f2c9e1b0cdd1dd1e3c3d91bd83198c3",
+    "docs/case-studies/issue-56/ci-application-editor-recovery.md": "fb2e126ff2b199dd45286b7e1be102d0a09ef6a1a8b7668f7cef7fb56459e283",
+    "experiments/issue-56/application-bilingual-editor-browser.mjs": "527cf1dcc286966dea9a66987e8252af4b6a9e7fd4347304d00674772dc8adef",
+    "metadata.json": "34cea260da0ace1f154f76adb3f423311c4b4aad25cf57b3c74999c293f4b942"
+  }
+}

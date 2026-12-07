@@ -1,0 +1,18 @@
+{
+  "archive": "vk-bare-config.tar.gz",
+  "files": {
+    "js/src/cli/automation-configuration-lino.js": "8c306d82c86ef224371a4942a081d797a0945dea259e2aab940c7a5d73fc336f",
+    "js/src/cli/readable-configuration.js": "4bc8b681e2e20da44b68a562fa71d6278623a486d4ec8ce93c6dc801b3ac996f",
+    "js/src/cli/startup-configuration.js": "3c1663296b7f541c56d3d70db6c69ff3f7ea8b671e7303f46a82231f89b5eb7a",
+    "js/tests/automation-defaults.test.js": "463c3d9afb1aa6b61a9aa01705b49b3387246b995336300e2f23c9ce96c02410",
+    "experiments/issue-56/collect-vk-bare-config.py": "abbbb1c03adaceac048132d50de6fb8b34285ac582b771418ca993382f00d8bd",
+    "parent/js/src/cli/readable-configuration.js": "7aa71b520d5d9edcca1fd36f0d6bf7c003ad7399353a8337ec8d52ee82366f3c",
+    "parent/js/src/cli/startup-configuration.js": "d780a9305cb71b434251fc18b60057d74a9f6b52d0495cc4462d9f3cc164185b",
+    "ci-logs/vk-bare-config-before.log": "233bce85f8c7ea529b74bb30c6108b5ce76529fd76a88e25dce576272b1cfd24",
+    "ci-logs/vk-bare-config-node.log": "cf44c13b5d2c954742e7a36750a4220385e3fa170c52b487c9b8c6dfee4742ba",
+    "ci-logs/vk-bare-config-deno.log": "546981cb1a4939294d9b4a046708d385e401bec321b0cc4f8ece3fbb60e8e8a9",
+    "ci-logs/vk-bare-config-bun.log": "ae9faae5d169b93c5855277d9275b4fff11d0e79e8740cdafd5af37d68f66d99",
+    "ci-logs/vk-bare-config-format.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+    "ci-logs/vk-bare-config-eslint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

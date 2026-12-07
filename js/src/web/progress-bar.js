@@ -1,4 +1,9 @@
-import React from 'react';
+import React, { useId, useLayoutEffect, useState } from 'react';
+import { CONTROL_KIND_SPECS } from '@link-foundation/ui-components/controls';
+import { UiView, propOf } from '@link-foundation/ui-react';
+import { createStore } from '@link-foundation/ui-store/memory';
+
+const kinds = { progress: CONTROL_KIND_SPECS.progress };
 
 export const boundedPercent = (value) =>
   typeof value === 'number' && Number.isFinite(value)
@@ -23,27 +28,45 @@ export const countPercent = (done, total) =>
     ? boundedPercent(Math.round((done / total) * 100))
     : null;
 
-export const ProgressBar = ({
-  percent,
-  label,
-  className = '',
-  fillClassName = '',
-}) => {
-  const value = boundedPercent(percent);
-  return React.createElement(
-    'div',
-    {
-      className: `progress-track ${className}`.trim(),
-      role: 'progressbar',
-      'aria-label': label,
-      'aria-valuemin': 0,
-      'aria-valuemax': 100,
-      'aria-valuenow': value ?? undefined,
-      'data-progress': value === null ? 'indeterminate' : 'determinate',
-    },
-    React.createElement('span', {
-      className: `progress-fill ${fillClassName}`.trim(),
-      style: value === null ? undefined : { width: `${value}%` },
+export const ProgressBar = ({ percent, label, className = '' }) => {
+  const id = useId();
+  const labelText = String(label ?? '');
+  const value = boundedPercent(percent)?.toString();
+  const [store] = useState(() =>
+    createStore({
+      historyLimit: 0,
+      document: {
+        roots: [
+          {
+            id,
+            kind: 'progress',
+            properties: [
+              { name: 'label', values: [labelText] },
+              { name: 'value', values: value === undefined ? [] : [value] },
+            ],
+          },
+        ],
+      },
     })
   );
+
+  // Patch the mounted control so changing counts keeps its accessible node.
+  useLayoutEffect(() => {
+    const progress = store.get(id);
+    store.transaction(() => {
+      if (propOf(progress, 'label')[0] !== labelText) {
+        store.setProp(id, 'label', [labelText]);
+      }
+      if (propOf(progress, 'value')[0] !== value) {
+        store.setProp(id, 'value', value === undefined ? [] : [value]);
+      }
+    });
+  }, [store, id, labelText, value]);
+
+  return React.createElement(UiView, {
+    store,
+    kinds,
+    className: `progress-meter ${className}`.trim(),
+    ssr: typeof globalThis.document === 'undefined',
+  });
 };

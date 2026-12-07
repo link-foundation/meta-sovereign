@@ -1,0 +1,26 @@
+{
+  "archive": "ci-unread-empty-list.tar.gz",
+  "files": {
+    "before/js/src/sources/browser-chat-view-state.js": "ebb72b065c2e09d21f6470c35062e14b1ab2afe6f55c274dcaf62eb9813135aa",
+    "before/js/tests/helpers/e2e-unread-notice-controls.mjs": "ed7cf23fa5ccd8eef119cd8f35aa43f4d43b74daad123bfeb0772cd5109f1b0c",
+    "ci-logs/unread-empty-list-build.log": "711420889ca2f1fc790f4b134feccebe9525a32bcccdfeab4ca0dab2266a2b6e",
+    "ci-logs/unread-empty-list-chromium.log": "a587cf7b0afba35e53958731c755eb4c9e300312ef00f258c925c46d70f6655d",
+    "ci-logs/unread-empty-list-diff.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ci-logs/unread-empty-list-format.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+    "ci-logs/unread-empty-list-hosted-scenario.log": "9f9f9a8f53e446977d2f80d840cb9780b34f20f5c4cba596fb0100cc6a187156",
+    "ci-logs/unread-empty-list-hosted.log": "9444149ba435690b81b6049ae650ed6274bee21d03f362651737c04ab3c85cfd",
+    "ci-logs/unread-empty-list-lint.log": "a0bffd320726b4a963180fdff44f266577cd7f09461113d49f424b5eb00771e2",
+    "ci-logs/unread-empty-list-mcp.json": "ec8a2829b6b5e2b58103ff7aef9b59fdf486e1ec389fa803d9c9ea8b2bbf3a7a",
+    "ci-logs/unread-empty-list-node.log": "2cf1b452a184715b24a0b5308c820f5dd3870d5f27f5f137272d9785bc2e8a29",
+    "ci-logs/unread-empty-list-parent-lint.log": "39e6a537b5d2c2ac815808c1485eaa0790be523fee72346301aa14708621a541",
+    "ci-logs/unread-empty-list-parent.log": "661e4b2bd2be326c17fceb4f02d1dedebddb4126e7544cc3461c6467d9f0e495",
+    "docs/case-studies/issue-56/ci-unread-empty-list.md": "21032944259db2afea52215004dbbb2c24140e4c4f088601e57af6fa58f2653d",
+    "experiments/issue-56/archive-evidence.py": "23f160d291f56617115191c7af8faa17485051893bf84a4b77203043a5422a7f",
+    "experiments/issue-56/collect-unread-empty-list.py": "6668c25a4848d71fe09aaeae7e9679018ce2de3208b00606d5656ab9764bffd0",
+    "experiments/issue-56/evidence_bundle.py": "8aa39f36205717af9e62c8c8c1d324061952752c34d7517b11e0513878d9dc03",
+    "experiments/issue-56/unread-empty-list.py": "9c6be1bb69cb74d939ff3aed6bd17b6c33d4e273420a88ef86e99355fe2561e3",
+    "js/src/sources/browser-chat-view-state.js": "51ab961adff67a77996d2a88081f50f8a2252f0eda5b109c0c8409ec57b1a692",
+    "js/tests/helpers/e2e-unread-notice-controls.mjs": "9fcc7d53f1dd5139494844f23e93d8c891910873a4a5bdcd0111338d18d35c6d",
+    "metadata.json": "14988ef651de1bbfd39aa606142f36863fc8e70f0021a2c543524b94066a7de9"
+  }
+}

@@ -61,6 +61,9 @@ jobs:
       workflow-changed: ${{ steps.changes.outputs.workflow-changed }}
       rust-changed: ${{ steps.changes.outputs.rust-changed }}
       any-code-changed: ${{ steps.changes.outputs.any-code-changed }}
+      runtime-matrix: ${{ steps.matrices.outputs.runtime-matrix }}
+      browser-matrix: ${{ steps.matrices.outputs.browser-matrix }}
+      native-matrix: ${{ steps.matrices.outputs.native-matrix }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -73,6 +76,12 @@ jobs:
           GITHUB_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           GITHUB_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: node js/scripts/detect-code-changes.mjs
+
+      - name: Select platform checks
+        id: matrices
+        env:
+          CI_FULL_PLATFORM_MATRIX: ${{ vars.CI_FULL_PLATFORM_MATRIX }}
+        run: node js/scripts/ci-platform-matrix.mjs checks
 
   release-preflight:
     concurrency:
@@ -90,12 +99,12 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.12.1'
+          node-version: '26.14.0'
           package-manager-cache: false
       - name: Use pinned npm
-        run: npm install --global npm@12.2.1 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin; project dependencies use npm ci.
+        run: npm install --global npm@12.2.3 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin; project dependencies use npm ci.
 
       - name: Check dependency review capability before building
         id: graph
@@ -222,37 +231,26 @@ jobs:
           fetch-depth: 0
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.12.1'
+          node-version: '26.14.0'
           package-manager-cache: false
 
       - uses: $/.github/actions/npm-cache
 
       - name: Use pinned npm
-        run: npm install --global npm@12.2.1 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin; project dependencies use npm ci.
+        run: npm install --global npm@12.2.3 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin; project dependencies use npm ci.
 
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
       - name: Check for changesets
         env:
-          # Pass PR context to the validation script
           GITHUB_BASE_REF: ${{ github.base_ref }}
           PR_HEAD_REF: ${{ github.head_ref }}
           GITHUB_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           GITHUB_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          # Skip changeset check for automated version PRs
-          if [[ "$PR_HEAD_REF" == "changeset-release/"* ]]; then
-            echo "Skipping changeset check for automated release PR"
-            exit 0
-          fi
-
-          # Run changeset validation script
-          # This validates that exactly ONE changeset was ADDED by this PR
-          # Pre-existing changesets from other merged PRs are ignored
-          node js/scripts/validate-changeset.mjs
+        run: node js/scripts/validate-changeset.mjs
 
   # === LINT AND FORMAT CHECK ===
   # Lint runs independently of changeset-check - it's a fast check that should always run
@@ -290,9 +288,9 @@ jobs:
         run: bash js/scripts/simulate-fresh-merge.sh
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.12.1'
+          node-version: '26.14.0'
           package-manager-cache: false
 
       - uses: $/.github/actions/npm-cache
@@ -300,7 +298,7 @@ jobs:
           write: 'true'
 
       - name: Use pinned npm
-        run: npm install --global npm@12.2.1 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin; project dependencies use npm ci.
+        run: npm install --global npm@12.2.3 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin; project dependencies use npm ci.
 
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
@@ -325,11 +323,11 @@ jobs:
     concurrency:
       group: check-${{ github.workflow }}-${{ github.ref }}-test-${{ strategy.job-index || 0 }}
       cancel-in-progress: true
-    name: Test (${{ matrix.runtime }} on ${{ matrix.os }})
+    name: Test (${{ matrix.runtime }} on ${{ matrix.os }}${{ matrix.shard && format(', shard {0}', matrix.shard) || '' }})
     runs-on: ${{ matrix.runner || matrix.os }}
-    # Typical run: 13–55s (deno on Windows can spike to ~2min on cold runners).
-    # 10min cap surfaces a hung test or flaky network well before the
-    # 6h GitHub default — the user wants flaky tests to fail fast.
+    # Retain the 10min deadline. Cold setup must not materialize archived
+    # evidence; retain eight Node shards and three Windows shards.
+    # Native runtime sharding keeps every test without adding local parallelism.
     timeout-minutes: 10
     needs:
       [
@@ -354,22 +352,23 @@ jobs:
       (needs.check-file-line-limits.result == 'success' || needs.check-file-line-limits.result == 'skipped'))
     strategy:
       fail-fast: false
-      matrix:
-        os: [ubuntu-26.04, macos-26, windows-2025]
-        runtime: [node, bun, deno]
-        # Retain all nine runtime/OS targets. Use the separate native Intel
-        # pool for Node after repeated hosted ARM runner allocation failures;
-        # Bun/Deno and desktop packaging still cover macOS ARM.
-        include:
-          - os: macos-26
-            runtime: node
-            runner: macos-26-intel
+      matrix: ${{ fromJSON(needs.detect-changes.outputs.runtime-matrix) }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-          # For PRs, fetch enough history to merge with base branch
+          # Retain the full commit DAG for a fresh-base merge. Fetch current
+          # tree blobs on demand instead of every historical evidence bundle.
           fetch-depth: 0
+          filter: blob:none
+          # Runtime tests use source, fixtures and Markdown documentation.
+          # Keep archived evidence in Git without downloading its worktree.
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/docs/case-studies/issue-56/data/
+            !/docs/screenshots/
+            !/dev/log/
 
       - name: Simulate fresh merge with base branch (PR only)
         if: github.event_name == 'pull_request'
@@ -379,18 +378,20 @@ jobs:
         run: bash js/scripts/simulate-fresh-merge.sh
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.12.1'
+          node-version: '26.14.0'
           package-manager-cache: false
 
-      - uses: $/.github/actions/npm-cache
+      # Checkout already owns the exact merged source. A local reference also
+      # avoids downloading this repository's evidence archive during job setup.
+      - uses: ./.github/actions/npm-cache # zizmor: ignore[self-repository] -- Deliberately use the already checked-out fresh merge; $/ downloads the full evidence archive before checkout and can exhaust this job's deadline.
         if: matrix.runtime == 'node'
         with:
           write: ${{ matrix.os != 'ubuntu-26.04' && 'true' || 'false' }}
 
       - name: Use pinned npm
-        run: npm install --global npm@12.2.1 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin; project dependencies use npm ci.
+        run: npm install --global npm@12.2.3 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin; project dependencies use npm ci.
 
       - name: Install dependencies (Node.js)
         if: matrix.runtime == 'node'
@@ -398,15 +399,16 @@ jobs:
 
       - name: Run tests (Node.js)
         if: matrix.runtime == 'node'
-        env:
-          MS_LIFECYCLE_DEBUG: ${{ runner.os == 'Windows' && '1' || '0' }}
-        run: node --test --test-concurrency=2 --test-timeout=30000 js/tests/*.test.js
+        uses: ./.github/actions/node-tests # zizmor: ignore[self-repository] -- Use the already checked-out fresh merge; avoid downloading the full evidence archive before checkout.
+        with:
+          shard: ${{ matrix.shard || '1/1' }}
+          artifact: storage-timeout-node-windows-${{ strategy.job-index }}
 
       - name: Setup Bun
         if: matrix.runtime == 'bun'
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version: 1.4.4
+          bun-version: 1.4.5
 
       - name: Install dependencies (Bun)
         if: matrix.runtime == 'bun'
@@ -417,6 +419,11 @@ jobs:
         # --timeout caps an individual test at 30s. Default is 5s but a few
         # WebRTC / WebSocket scenarios run slower on cold runners; 30s leaves
         # headroom while still failing fast on a hung promise.
+        env:
+          MS_LIFECYCLE_DEBUG: ${{ runner.os != 'Linux' && '1' || '0' }}
+          # Keep the unresolved Windows publication deadline diagnosable.
+          CI_CV_PUBLICATION_DEBUG: ${{ runner.os == 'Windows' && '1' || '0' }}
+          CI_FIXTURE_DEBUG: ${{ runner.os == 'Windows' && '1' || '0' }}
         run: bun test --timeout 30000
 
       - name: Setup Deno
@@ -425,9 +432,11 @@ jobs:
         with:
           deno-version: v2.9.8
 
-      - name: Install reviewed native dependency scripts (Deno)
+      # Deno's installer skips local tarball overrides. Use the shared lock
+      # and reviewed npm install scripts, then run Deno against that tree.
+      - name: Install locked dependencies (Deno)
         if: matrix.runtime == 'deno'
-        run: deno install
+        run: npm ci --no-audit --no-fund
 
       - name: Run tests (Deno)
         if: matrix.runtime == 'deno'
@@ -436,10 +445,13 @@ jobs:
         # remain isolated in fixture stores and never use personal accounts.
         env:
           CI_CRYPTO_DIAGNOSTICS: ${{ runner.os == 'Windows' && '1' || '0' }}
+          CI_DESKTOP_PACKAGING_DEBUG: ${{ runner.os == 'Windows' && '1' || '0' }}
+          MS_LIFECYCLE_DEBUG: ${{ runner.os != 'Linux' && '1' || '0' }}
           RUST_BACKTRACE: '1'
+          DENO_TEST_SHARD: ${{ matrix.shard || '1/1' }}
         run: |
           if [ "$RUNNER_OS" = Windows ]; then node experiments/issue43-cifrante.mjs; fi
-          deno test --allow-all js/tests
+          deno test --allow-all --shard="$DENO_TEST_SHARD" js/tests
 
   # === RUST CRATES (R-Z6) ===
   # fmt, clippy (warnings are errors) and the crates' own tests, so the
@@ -471,9 +483,9 @@ jobs:
           persist-credentials: false
 
       - name: Setup Rust toolchain
-        uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
-          toolchain: 1.99.1
+          toolchain: 1.100.1
           components: rustfmt, clippy
 
       - name: Cache cargo
@@ -495,18 +507,53 @@ jobs:
       - name: cargo test
         run: cargo test --manifest-path rust/Cargo.toml --workspace
 
-  # === BROWSER E2E (R-Z6) ===
-  # A representative set of the `test:e2e:*` scripts in chromium: the SPA
-  # smoke test, the chat basics, rich and service messages, ephemeral
-  # messages, accounts and data export, offline, the passcode, rich text,
-  # Instant View, email, greetings, autopilot, the peer bar and the tutorial.
-  # Each script prints OK or fails; all run, then the job reports every
-  # failure at once; both engines are release gates.
+      - name: Setup Node.js for native wire interoperability
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '26.14.0'
+          package-manager-cache: false
+
+      - uses: $/.github/actions/npm-cache
+
+      - name: Use pinned npm
+        run: npm install --global npm@12.2.3 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin; project dependencies use npm ci.
+
+      - name: Install JavaScript wire codecs
+        run: npm ci --no-audit --no-fund
+
+      - name: Check production JavaScript against the native server
+        run: |
+          node experiments/issue-56/native-register-vectors.mjs --check
+          node experiments/issue-56/native-rich-vectors.mjs --check
+          node experiments/issue-56/native-recreated-children.mjs
+          python3 -B experiments/issue-56/native-cargo-reference-check.py
+          cargo build --manifest-path rust/Cargo.toml -p meta-sovereign-server --bin meta-sovereign-rs
+          python3 -B experiments/issue-56/native-durable-before.py
+          python3 -B experiments/issue-56/native-durable-before.py --sync
+          node experiments/issue-56/native-lino-interop.mjs rust/target/debug/meta-sovereign-rs
+          node experiments/issue-56/native-durable-interop.mjs rust/target/debug/meta-sovereign-rs 2>&1 | tee ci-logs/native-storage-network.log
+          node experiments/issue-56/native-sync-interop.mjs rust/target/debug/meta-sovereign-rs 2>&1 | tee ci-logs/native-session-network.log
+          node experiments/issue-56/native-sync-refusal.mjs rust/target/debug/meta-sovereign-rs 2>&1 | tee ci-logs/native-session-refusal.log
+
+      - name: Preserve native checkpoint regression evidence
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: native-checkpoint-evidence
+          path: |
+            ci-logs/native-storage-*.log
+            ci-logs/native-cargo-*.log
+            ci-logs/native-rustdoc-*.log
+            ci-logs/native-session-*.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # All assigned browser checks run and report failures; both engines gate release.
   e2e-browser:
     concurrency:
       group: check-${{ github.workflow }}-${{ github.ref }}-e2e-browser-${{ strategy.job-index || 0 }}
       cancel-in-progress: true
-    name: Browser e2e (${{ matrix.browser }})
+    name: Browser e2e (${{ matrix.browser }}, shard ${{ matrix.shard }}/10)
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 35
     needs:
@@ -524,40 +571,50 @@ jobs:
       !cancelled() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && (!cancelled() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && (needs.detect-changes.outputs.any-code-changed == 'true' || needs.detect-changes.outputs.workflow-changed == 'true'))
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - browser: chromium
-            runner: ubuntu-26.04
-          - browser: webkit
-            runner: macos-26-intel
+      matrix: ${{ fromJSON(needs.detect-changes.outputs.browser-matrix) }}
     env:
       RUN_BROWSER_E2E: '1'
       E2E_BROWSER: ${{ matrix.browser }}
+      E2E_SHARD: ${{ matrix.shard }}/10
       E2E_ENGINES: ${{ matrix.browser }}
       E2E_SAFARI: '0'
       E2E_ARTIFACT_DIR: artifacts/browser
       CI_TUTORIAL_DEBUG: '1'
+      CI_QUESTION_WATCH_DEBUG: '1'
+      CI_PROFILE_NAVIGATION_DEBUG: '1'
+      CI_CV_KEYBOARD_DEBUG: '1'
+      CI_CV_WORKPLACE_DEBUG: '1'
+      CI_VIEWPORT_DEBUG: ${{ matrix.browser == 'webkit' && '1' || '0' }}
+      CI_RESUME_INPUT_DEBUG: '1'
+      CI_FOLLOW_DISCLOSURE_DEBUG: '1'
+      CI_CHAT_LOADING_DEBUG: '1'
+      CI_LINO_SYNC_DEBUG: '1'
       DEBUG: ${{ vars.CI_BROWSER_DEBUG == '1' && 'pw:api' || '' }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
+          # Browser cases also read files under docs/screenshots from the current tree.
+          filter: blob:none
       - name: Test the fresh merge
         if: github.event_name == 'pull_request'
         env:
           BASE_REF: ${{ github.base_ref }}
         run: bash js/scripts/simulate-fresh-merge.sh
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.12.1'
+          node-version: '26.14.0'
           package-manager-cache: false
       - uses: $/.github/actions/npm-cache
 
       - name: Use pinned npm
-        run: npm install --global npm@12.2.1 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin; project dependencies use npm ci.
+        run: npm install --global npm@12.2.3 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin; project dependencies use npm ci.
 
       - run: npm ci --no-audit --no-fund
+      - name: Use the primary Ubuntu archive for browser dependencies
+        if: runner.os == 'Linux'
+        run: sudo node js/scripts/prepare-browser-apt.mjs
       - name: Install the browser
         env:
           BROWSER: ${{ matrix.browser }}
@@ -568,15 +625,31 @@ jobs:
       - name: Let Chromium sandbox itself
         if: runner.os == 'Linux'
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Verify automatic first browser preparation
+        id: browser-preparation
+        if: matrix.browser == 'chromium' && matrix.shard == 1
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/meta-sovereign-first-use
+          MS_BROWSER_PREPARATION_DEBUG: '1'
+        run: |
+          mkdir -p artifacts/browser
+          xvfb-run -a node experiments/issue-56/browser-preparation-native.mjs > artifacts/browser/browser-preparation.log 2>&1
+      - name: Verify visibility after reattaching an owned Chromium tab
+        id: browser-retained-visibility
+        if: matrix.browser == 'chromium' && matrix.shard == 1
+        run: |
+          mkdir -p artifacts/browser
+          node experiments/issue-56/persistent-browser-visibility.mjs --headless > artifacts/browser/retained-headless.log 2>&1
+          xvfb-run -a node experiments/issue-56/persistent-browser-visibility.mjs > artifacts/browser/retained-headed.log 2>&1
       - run: npm run build:web
       - name: Run browser checks
         id: browser-checks
-        run: node js/scripts/run-browser-checks.mjs
+        run: CI_DEFERRED_DEBUG=1 node js/scripts/run-browser-checks.mjs
       - name: Preserve browser diagnostics
-        if: ${{ !cancelled() && steps.browser-checks.outcome != 'skipped' && steps.browser-checks.outcome != '' }}
+        if: ${{ !cancelled() && ((steps.browser-checks.outcome != 'skipped' && steps.browser-checks.outcome != '') || steps.browser-preparation.outcome == 'success' || steps.browser-preparation.outcome == 'failure' || steps.browser-retained-visibility.outcome == 'success' || steps.browser-retained-visibility.outcome == 'failure') }}
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: browser-${{ matrix.browser }}
+          name: browser-${{ matrix.browser }}-${{ matrix.shard }}
           path: artifacts/browser/
           if-no-files-found: error
           retention-days: 14
@@ -618,15 +691,15 @@ jobs:
           persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.12.1'
+          node-version: '26.14.0'
           package-manager-cache: false
 
       - uses: $/.github/actions/npm-cache
 
       - name: Use pinned npm
-        run: npm install --global npm@12.2.1 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin; project dependencies use npm ci.
+        run: npm install --global npm@12.2.3 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin; project dependencies use npm ci.
 
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
@@ -635,9 +708,9 @@ jobs:
         run: npm run docs:api
 
       - name: Setup Rust toolchain
-        uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
-          toolchain: 1.99.1
+          toolchain: 1.100.1
 
       - name: Build Rust crate docs
         run: cargo doc --manifest-path rust/Cargo.toml --no-deps --workspace
@@ -678,58 +751,10 @@ jobs:
           persist-credentials: false
 
       - name: Check documentation file sizes
-        run: |
-          LIMIT=2500
-          FAILURES=()
-
-          echo "Checking that documentation files are under ${LIMIT} lines..."
-
-          while IFS= read -r -d '' file; do
-            line_count=$(wc -l < "$file")
-            if [ "$line_count" -gt "$LIMIT" ]; then
-              echo "ERROR: $file has $line_count lines (limit: ${LIMIT})"
-              echo "::error file=$file::Documentation file has $line_count lines (limit: ${LIMIT})"
-              FAILURES+=("$file")
-            fi
-          done < <(find docs -name "*.md" -type f -print0 2>/dev/null)
-
-          if [ "${#FAILURES[@]}" -gt 0 ]; then
-            echo "The following docs exceed the ${LIMIT} line limit:"
-            printf '  %s\n' "${FAILURES[@]}"
-            exit 1
-          else
-            echo "All documentation files are within the ${LIMIT} line limit."
-          fi
+        run: bash js/scripts/check-doc-line-limits.sh
 
       - name: Check required documentation files exist
-        run: |
-          REQUIRED_FILES=(
-            "docs/BEST-PRACTICES.md"
-            "docs/CONTRIBUTING.md"
-            "docs/ROADMAP.md"
-            "docs/REQUIREMENTS.md"
-            "README.md"
-            "CHANGELOG.md"
-          )
-
-          MISSING=()
-          for file in "${REQUIRED_FILES[@]}"; do
-            if [ ! -f "$file" ]; then
-              echo "ERROR: Required documentation file missing: $file"
-              MISSING+=("$file")
-            else
-              echo "Found: $file"
-            fi
-          done
-
-          if [ "${#MISSING[@]}" -gt 0 ]; then
-            echo ""
-            echo "Missing required documentation files:"
-            printf '  %s\n' "${MISSING[@]}"
-            exit 1
-          else
-            echo "All required documentation files present."
-          fi
+        run: bash js/scripts/check-required-docs.sh
 
   # The package as npm would ship it, without publishing: `npm pack`
   # builds the tarball `npm publish` uploads, npx runs it, and the
@@ -763,15 +788,15 @@ jobs:
           persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.12.1'
+          node-version: '26.14.0'
           package-manager-cache: false
 
       - uses: $/.github/actions/npm-cache
 
       - name: Use pinned npm
-        run: npm install --global npm@12.2.1 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin; project dependencies use npm ci.
+        run: npm install --global npm@12.2.3 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin; project dependencies use npm ci.
 
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
@@ -819,14 +844,14 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.12.1'
+          node-version: '26.14.0'
           package-manager-cache: false
       - uses: $/.github/actions/npm-cache
 
       - name: Use pinned npm
-        run: npm install --global npm@12.2.1 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin; project dependencies use npm ci.
+        run: npm install --global npm@12.2.3 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin; project dependencies use npm ci.
 
       - run: npm ci --no-audit --no-fund
       - name: Verify streaming memory bound and complete round trip
@@ -847,14 +872,14 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.12.1'
+          node-version: '26.14.0'
           package-manager-cache: false
       - uses: $/.github/actions/npm-cache
 
       - name: Use pinned npm
-        run: npm install --global npm@12.2.1 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin; project dependencies use npm ci.
+        run: npm install --global npm@12.2.3 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin; project dependencies use npm ci.
 
       - run: npm ci --no-audit --no-fund
       - uses: actions/setup-python@v7.1.0
@@ -867,7 +892,7 @@ jobs:
       - name: Compile standard-library Python utilities
         run: python -m compileall -q experiments
       - name: Install pinned workflow security scanner
-        run: python -m pip install --disable-pip-version-check zizmor==1.31.1
+        run: python -m pip install --disable-pip-version-check zizmor==1.33.1
       - name: Workflow security audit (offline deterministic policy)
         run: zizmor --offline --format plain .github
       - name: Check pipeline gate and browser coverage
@@ -879,6 +904,8 @@ jobs:
           python3 -B experiments/issue43-evidence-bundle.py verify
           python3 -B experiments/issue-52/archive.py --verify
           python3 -B experiments/issue-54/archive.py --verify
+          python3 -B experiments/issue-56/verify-evidence-archive.py
+          python3 -B experiments/issue-56/verify-entry-collectors.py
       - run: node --test --test-concurrency=1 js/tests/ci-*.test.js
       - name: Rehearse both release modes without dependency resolution
         run: |
@@ -898,18 +925,19 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.12.1'
+          node-version: '26.14.0'
           package-manager-cache: false
       - name: Use pinned npm
-        run: npm install --global npm@12.2.1 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin; project dependencies use npm ci.
+        run: npm install --global npm@12.2.3 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin; project dependencies use npm ci.
 
       - run: npm ci --no-audit --no-fund
       - run: npm audit --package-lock-only --audit-level=low
-      - uses: taiki-e/install-action@86f7a0ffb25f40114606501a311ebcfaf882ea32 # v2.88.0
+      - run: npm audit --prefix js/mobile-build --package-lock-only --audit-level=low
+      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
         with:
-          tool: cargo-audit@0.22.2
+          tool: cargo-audit@0.23.0
       - run: cargo audit --file rust/Cargo.lock --deny warnings
 
   codeql:
@@ -945,17 +973,17 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: github/codeql-action/init@v4.39.1
+      - uses: github/codeql-action/init@v4.39.5
         with:
           languages: ${{ matrix.language }}
           build-mode: none
           config-file: ./.github/codeql/codeql-config.yml
-      - uses: github/codeql-action/analyze@v4.39.1
+      - uses: github/codeql-action/analyze@v4.39.5
         with:
           output: artifacts/codeql
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.12.1'
+          node-version: '26.14.0'
           package-manager-cache: false
       - name: Reject unresolved CodeQL findings
         run: node js/scripts/check-codeql-results.mjs artifacts/codeql
@@ -980,7 +1008,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/dependency-review-action@v5.0.0
+      - uses: actions/dependency-review-action@v5.0.1
         with:
           fail-on-severity: low
           comment-summary-in-pr: never
@@ -996,33 +1024,56 @@ jobs:
     if: needs.detect-changes.outputs.any-code-changed == 'true' || github.event_name == 'workflow_dispatch'
     strategy:
       fail-fast: false
-      matrix:
-        os: [ubuntu-26.04, macos-26]
+      matrix: ${{ fromJSON(needs.detect-changes.outputs.native-matrix) }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - name: Set up Swift
         if: runner.os == 'macOS'
-        run: |
-          curl --fail --location --silent --show-error https://download.swift.org/swiftly/darwin/swiftly-1.2.0.pkg -o "$RUNNER_TEMP/swiftly.pkg"
-          echo "a1b48692b00ea6902957423473c87bee7c7f3e18c015a4a09317102f6820b987  $RUNNER_TEMP/swiftly.pkg" | shasum -a 256 --check
-          installer -pkg "$RUNNER_TEMP/swiftly.pkg" -target CurrentUserHomeDirectory
-          "$HOME/.swiftly/bin/swiftly" init --skip-install --assume-yes --no-modify-profile
-          . "$HOME/.swiftly/env.sh"
-          swiftly install 6.4.1 --use --assume-yes
-          echo "$HOME/.swiftly/bin" >> "$GITHUB_PATH"
+        run: bash js/scripts/setup-ci-swift.sh
       - name: Type-check Apple SDK helpers without accessing personal data
         if: runner.os == 'macOS'
         run: |
           swift_compiler_version=$(swiftc --version)
           echo "$swift_compiler_version"
-          [[ "$swift_compiler_version" == *"Swift version 6.4.1 "* ]]
+          [[ "$swift_compiler_version" == *"Swift version 6.4.3 "* ]]
           swiftc -typecheck js/src/server/local-key-enclave.swift
           swiftc -parse-as-library -typecheck js/src/sources/system-contacts.swift
       - name: Build both Docker services from the committed lockfile
         if: runner.os == 'Linux'
-        run: docker compose -f docker/docker-compose.yml build
+        run: docker compose --project-name meta-sovereign -f docker/docker-compose.yml build
+      - uses: actions/setup-node@v7.2.0
+        if: runner.os == 'Linux'
+        with:
+          node-version: '26.14.0'
+          package-manager-cache: false
+      - name: Bootstrap exact npm
+        if: runner.os == 'Linux'
+        run: npm install --global npm@12.2.3 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin; project dependencies use npm ci.
+      - name: Install the remote runner fixture application
+        if: runner.os == 'Linux'
+        run: npm ci --omit=dev --ignore-scripts
+      - name: Verify remote launcher preparation and native session lifecycle
+        if: runner.os == 'Linux'
+        env:
+          RUNNER_DOCKER_IMAGE: meta-sovereign-web
+          RUNNER_DOCKER_GRAPH_TRACE: '1'
+        run: |
+          mkdir -p ci-logs
+          set -o pipefail
+          bash experiments/issue-56/runner-docker-hosted.sh 2>&1 | tee ci-logs/runner-docker-hosted.log
+      - name: Verify native Screen dependency preparation
+        if: runner.os == 'Linux'
+        run: bash experiments/issue-56/runner-dependency-hosted.sh
+      - name: Preserve remote runner diagnostics
+        if: always() && runner.os == 'Linux'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: remote-runner-docker
+          path: ci-logs/runner-docker-*.log
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Verify hosted workspace isolation and persistence
         if: runner.os == 'Linux'
         run: bash docker/test-cloud-workspace.sh
@@ -1061,13 +1112,13 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.12.1'
+          node-version: '26.14.0'
           package-manager-cache: false
 
       - name: Use pinned npm
-        run: npm install --global npm@12.2.1 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin; project dependencies use npm ci.
+        run: npm install --global npm@12.2.3 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin; project dependencies use npm ci.
 
       - name: Require every selected check to pass
         env:
@@ -1104,14 +1155,14 @@ jobs:
         run: gh auth setup-git
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.12.1'
+          node-version: '26.14.0'
           package-manager-cache: false
           registry-url: 'https://registry.npmjs.org'
 
       - name: Use pinned npm
-        run: npm install --global npm@12.2.1 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin; project dependencies use npm ci.
+        run: npm install --global npm@12.2.3 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin; project dependencies use npm ci.
 
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
@@ -1174,9 +1225,9 @@ jobs:
 
       - name: Setup Rust toolchain for release docs
         if: steps.publish.outputs.published == 'true' || steps.check_release.outputs.github_release_missing == 'true'
-        uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
-          toolchain: 1.99.1
+          toolchain: 1.100.1
 
       - name: Build Rust crate docs for release
         if: steps.publish.outputs.published == 'true' || steps.check_release.outputs.github_release_missing == 'true'
@@ -1218,14 +1269,14 @@ jobs:
         run: gh auth setup-git
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.12.1'
+          node-version: '26.14.0'
           package-manager-cache: false
           registry-url: 'https://registry.npmjs.org'
 
       - name: Use pinned npm
-        run: npm install --global npm@12.2.1 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin; project dependencies use npm ci.
+        run: npm install --global npm@12.2.3 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin; project dependencies use npm ci.
 
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
@@ -1272,9 +1323,9 @@ jobs:
 
       - name: Setup Rust toolchain for release docs
         if: steps.publish.outputs.published == 'true'
-        uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
-          toolchain: 1.99.1
+          toolchain: 1.100.1
 
       - name: Build Rust crate docs for release
         if: steps.publish.outputs.published == 'true'
@@ -1307,13 +1358,13 @@ jobs:
           fetch-depth: 0
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.12.1'
+          node-version: '26.14.0'
           package-manager-cache: false
 
       - name: Use pinned npm
-        run: npm install --global npm@12.2.1 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin; project dependencies use npm ci.
+        run: npm install --global npm@12.2.3 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin; project dependencies use npm ci.
 
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
@@ -1332,7 +1383,7 @@ jobs:
           echo "Formatted changeset files"
 
       - name: Create Pull Request
-        uses: peter-evans/create-pull-request@5f6978faf089d4d20b00c7766989d076bb2fc7f1 # v8.1.1
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           commit-message: 'chore: add changeset for manual ${{ github.event.inputs.bump_type }} release'

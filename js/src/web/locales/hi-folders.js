@@ -37,8 +37,7 @@ export const hiFolders = {
   'chat.folderShare.leave': 'फ़ोल्डर छोड़ें',
   'chat.folderShare.leaveFolder': 'फ़ोल्डर छोड़ें',
   'chat.folderShare.suggested': 'सुझाया गया',
-  'chat.folderEdit.err.bad-chats':
-    'कुछ चैट साझा नहीं हो सकते या इस लिंक में नहीं हैं।',
+  'chat.folderEdit.err.bad-chats': 'कुछ चैट साझा नहीं हो सकते या इस लिंक में नहीं हैं।',
   'chat.folderEdit.err.too-many-links':
     'इस फ़ोल्डर के लिए आपके पास टेलीग्राम की अधिकतम लिंक हैं।',
   'chat.folderEdit.err.too-many-shared':

@@ -1,0 +1,19 @@
+{
+  "archive": "resume-proof-background-status.tar.gz",
+  "files": {
+    "hosted-webkit-shard-nine-batch-local.log": "cac4f385704fbeb5c9787d7aaf5e037d3f3573f59f4d13dd4c4fc93d9f3c945a",
+    "hosted-webkit-shard-nine-excerpts.log": "fe7f3e5a7b7d3a3b755949d097266774e46e5f8b09033480af240f004d5f14bf",
+    "hosted-webkit-shard-nine-resume-poll.log": "66b3430cc4e6e63a890c5936be0eb3a42c975daff5da31eda99c8c78e7c0902d",
+    "hosted-webkit-shard-nine-resume-selection.log": "f28629cef7ed7fa444791bbf2d798ade329614b237c2ed0ad7bdf7f139b445fb",
+    "hosted-webkit-shard-nine-vk-local.log": "f44ff19b7f1ac74e83e84417f46e003b7773eefe875ef0b3adf5f40795289a01",
+    "resume-proof-background-before.log": "58b7b39571321da7efb5471746bfc586501aa7905db1873defc8e33f4925f101",
+    "resume-proof-background-build.log": "ee771eb6e6fbc723156b56a58d41fa111e5672610060805f642e919d87290b86",
+    "resume-proof-background-bun.log": "29717fc2a187929a4f7501dfbf41b3fabed85caa6c77d99963e7d4391f743dc4",
+    "resume-proof-background-deno.log": "fd0310d8cd6dddd8b0f4ac33f4b0f3eba11bfdc0d5e9395d6b078e2c17a81c3c",
+    "resume-proof-background-eslint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "resume-proof-background-mcp-close.json": "2f89c9649836b71d6bbbef0e4a2aaa3c699f1109c4326067354415bf08d3145d",
+    "resume-proof-background-node.log": "1a8c767284ceb224a5bb0d20f19ba1ee32c520105d5281e0d747d21bee37782a",
+    "resume-proof-background-webkit-after.log": "2bd5562a38d5c1fbc80b739c6d00e40f5085d5d647ac5acff7d72fb0dae13663",
+    "resume-proof-background-webkit-before.log": "f38e4ff03e89347b984bc15d6fa079ad6ceffc700647fd49d45151bf2a6b2eb2"
+  }
+}

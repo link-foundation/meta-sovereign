@@ -1,0 +1,15 @@
+{
+  "archive": "hh-pair-draft.tar.gz",
+  "files": {
+    "ci-logs/hh-pair-draft-chromium.log": "f40941b42248c85cde5770dc9ce6b92296ca26a360d9d56dbf639a81df31b1be",
+    "ci-logs/hh-pair-draft-control.log": "9ed9bad2d04488085965d1deaf87498b3e273c0aa0b4adb1b355d9620dde7393",
+    "ci-logs/hh-pair-draft-format.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+    "ci-logs/hh-pair-draft-late-challenge-parent.log": "8a4a90790b3db8caca35301b820124ccdddff6fbe4d05bf6afcc11700ad60cb8",
+    "ci-logs/hh-pair-draft-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ci-logs/hh-pair-draft-node.log": "a71d844d8194faeca0bdad44cdf336307b3c42f3618b23ea53c754b05a22a443",
+    "ci-logs/hh-pair-draft-parent-first.log": "600152393f4a2ef19a764c254c56cdb0f2542fe12e26a7124573149e886974b5",
+    "ci-logs/hh-pair-draft-parent-list.log": "492700a92d9503d3c232257c0d86638dea4dbd7dbdbbbeda54a7891c697514c4",
+    "ci-logs/hh-pair-draft-webkit.log": "1048dae0aab8dc103aa8b7b251dc3450c90bc3f96f5dfcc8a2af7452d4aeea32",
+    "metadata.json": "759bafde64b7457ee3862bdff42030d68c5707911b0b71486f4ae49d6bf96903"
+  }
+}

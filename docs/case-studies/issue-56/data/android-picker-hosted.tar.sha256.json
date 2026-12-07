@@ -1,0 +1,9 @@
+{
+  "archive": "android-picker-hosted.tar.gz",
+  "files": {
+    "hosted-android-picker.png": "698b062a4a6c1a74787351ca1a4eebf474145d750504d0a21ad4ab1ab8a9902a",
+    "hosted-success.log": "1fbdab0b5b1fe86e179d4178fedb71d8dd5879634e31e167ef73e21a5dcbb01a",
+    "issue56-android-picker-readback-bun.log": "41f6223198bf90b4b80a360e29b23fec569079f85d88a17733c000dd059c46c9",
+    "issue56-android-picker-readback-deno.log": "9597cfc59dcbe4ed45ff8977f5815968a469369c42ca86279962ce3c93981a83"
+  }
+}

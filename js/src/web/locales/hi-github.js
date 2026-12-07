@@ -18,8 +18,7 @@ export const hiGithub = {
   'github.inbox.every.60': 'हर घंटे',
   'github.inbox.every.360': 'हर 6 घंटे',
   'github.inbox.every.1440': 'हर दिन',
-  'github.inbox.notifications':
-    'मेरी GitHub सूचनाएँ भी लाएँ (क्लासिक टोकन चाहिए)',
+  'github.inbox.notifications': 'मेरी GitHub सूचनाएँ भी लाएँ (क्लासिक टोकन चाहिए)',
   'github.inbox.discussions': 'चर्चाएँ (Discussions) भी लाएँ',
   'github.inbox.error.no-token': 'पहले GitHub एक्सेस टोकन सहेजें।',
   'github.inbox.error.rate-limited':

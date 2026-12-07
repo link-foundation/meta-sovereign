@@ -6,6 +6,7 @@ self-hosted-runner:
     - ubuntu-26.04
     - ubuntu-26.04-arm
     - windows-11-vs2026-arm
+    - xcode-27
 
 # actionlint 1.7.12 predates GitHub's supported self-repository syntax.
 # Ignore only this known action's syntax diagnostic, in its two callers.

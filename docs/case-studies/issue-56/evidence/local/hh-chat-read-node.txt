@@ -1,0 +1,45 @@
+[meta-sovereign] chat directory unavailable
+✔ refreshes coalesce, paint directory progress and retain live updates across a slow load (1.3443ms)
+✔ HeadHunter read receipts and feed events retain the newer provider observation (0.291658ms)
+✔ a failed directory cannot become a false empty queue or erase the last good snapshot (1.738892ms)
+✔ view remounts share their feed but separate accounts and API instances do not (0.248002ms)
+✔ overlapping views share one live stream and release it after the last view closes (0.310005ms)
+✔ Telegram status reads coalesce and preserve sign-in through transport errors, but accept real logout (1.144139ms)
+✔ an older failed availability probe cannot override a successful API response (1.109978ms)
+✔ default HH live reads actual paginated history, not negotiation collections or chat-card previews (54.008144ms)
+✔ bounded HH reads resume the inclusive boundary after storage and count observed turns once (12.026688ms)
+✔ failed storage cannot advance an HH history cursor (4.083175ms)
+✔ HH continuation resets for a changed account; an explicit foreign cursor is refused (1.949578ms)
+✔ HH current-participant flags determine direction for employer accounts; unknown flags never become outgoing (6.05724ms)
+✔ HH write refusal preserves blocked metadata and actual history without a block reason (2.663601ms)
+✔ HH rejects mismatched chats, missing message IDs, repeated cursors and missing pagination before storage (3.48831ms)
+✔ HH refuses invalid read limits before making provider calls (0.614924ms)
+✔ HH reports the documented list window as limited rather than complete (8.901422ms)
+✔ a changing HH chat list never becomes a full-history claim (1.25786ms)
+✔ HH imported chat replies use the common-chat endpoint, a UUID and a positive receipt (2.560317ms)
+✔ HH replies preserve the verified opaque message ID and refuse disabled targets (5.381495ms)
+✔ HH edits and removes one exact owned message in the common chat (4.168122ms)
+✔ HH message mutations refuse stale text, revoked ownership, an unsupported scope and uncertain receipts (2.893687ms)
+✔ HH marks the provider message and rereads the count instead of assuming zero (1.330869ms)
+✔ HH refuses to mark newly arrived history beyond the displayed message (0.745859ms)
+✔ HH reports uncertain read acknowledgement without re-opening the chat (0.530778ms)
+✔ HH missing send receipts stay ambiguous and are never replayed (2.563491ms)
+✔ opened Operator work survives zero unread updates until Done, with matching badges and postponed order (2.660177ms)
+✔ Next postpones unread work behind every other card; Done never jumps back to skipped work early (0.644648ms)
+✔ operator queues positive unread counts once, including muted chats, and excludes zero-count marks (0.3395ms)
+✔ HeadHunter badges use the provider count, and Done requires displayed history and confirmed zero (2.796632ms)
+✔ Operator defaults to private chats; configured types and badges share the filter (0.700043ms)
+✔ bots remain outside the default queue and badge, with an independent opt-in (0.30002ms)
+✔ Done acknowledges the displayed boundary and clears a manual mark explicitly (0.469296ms)
+✔ Done uses each other network’s read action and retains failures (0.264027ms)
+✔ missed call badges use chat read markers and reviewed-call boundaries (0.519701ms)
+✔ forum topic totals override stale dialog counters without losing later live messages (0.535055ms)
+✔ live and exported bot identity survives conversation summarization (1.298511ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 944.3656

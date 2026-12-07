@@ -1,0 +1,20 @@
+{
+  "archive": "assignment-validation-after-abort.tar.gz",
+  "files": {
+    "before/js/src/assignments/read-page.js": "635a577086c2f407616b86c0b612e64da10aca5e8535860a9146257ebf5a4aff",
+    "ci-logs/assignment-validation-after-abort-before.log": "60d6e6522b70befda9a80dbdb8e70b1513528ea0601c0305556929baf18dd260",
+    "ci-logs/assignment-validation-after-abort-bun.log": "a1ad7b3f2749a09a3ff1b7ac180cdc7d46f3e797e0c7016c5ff73603a17376c9",
+    "ci-logs/assignment-validation-after-abort-deno.log": "3cced16639e1a53b8130a3b6f3e7ecb7abb8c36be34ebd8ede10c7830a19bf8f",
+    "ci-logs/assignment-validation-after-abort-diff.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ci-logs/assignment-validation-after-abort-format.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+    "ci-logs/assignment-validation-after-abort-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ci-logs/assignment-validation-after-abort-node.log": "74830c01fc429550eeb1a3b2e575595adab3ab928974f2328c50b2f572ff3223",
+    "ci-logs/assignment-validation-after-abort-secrets.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docs/case-studies/issue-56/assignment-source.md": "6ac48362f46b80d4a3555b2e000c4d6733816566debcb895f16515c228a181c1",
+    "experiments/issue-56/archive-evidence.py": "23f160d291f56617115191c7af8faa17485051893bf84a4b77203043a5422a7f",
+    "experiments/issue-56/evidence_bundle.py": "8aa39f36205717af9e62c8c8c1d324061952752c34d7517b11e0513878d9dc03",
+    "js/src/assignments/read-page.js": "b31df985dc72eca17b1d5a4d89e98243a51bc89732234d993967ad05179d7d83",
+    "js/tests/browser-preparation-owners.test.js": "970436671da48fdea476844376f21b6db6b48f8364a16b34f81e3a004b9ceaa2",
+    "metadata.json": "70577fcef1379daf45c3e0c2ae6a3774c5db368916b75260a9697b33d6146db3"
+  }
+}

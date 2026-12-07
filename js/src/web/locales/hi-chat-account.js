@@ -6,8 +6,7 @@ export const hiChatAccount = {
   'chat.versions.edited': 'संपादित संदेश',
   'chat.versions.local':
     'इस सर्वर पर सहेजे गए संस्करण सेवा द्वारा संदेश बदलने या हटाने के बाद भी उपलब्ध रहते हैं।',
-  'chat.versions.partial':
-    'इस सर्वर को संदेश पहली बार मिलने से पहले के संस्करण सहेजे नहीं गए थे।',
+  'chat.versions.partial': 'कुछ पुराने संस्करण उपलब्ध नहीं हो सकते हैं।',
   'chat.versions.mediaMissing': 'इस संस्करण की संलग्न फ़ाइल सहेजी नहीं गई थी।',
   'chat.versions.attachment': 'संलग्न फ़ाइल',
   'chat.versions.download': 'सहेजी गई फ़ाइल डाउनलोड करें',
@@ -22,19 +21,16 @@ export const hiChatAccount = {
   'chat.archive.archiveAndMuteHint':
     'जो लोग आपके संपर्क में नहीं हैं, उनकी चैट म्यूट होकर संग्रह में जाती हैं।',
   'chat.archive.keepUnmuted': 'संग्रहित चैट अनम्यूट रखें',
-  'chat.archive.keepUnmutedHint':
-    'जो संग्रहित चैट म्यूट नहीं थीं, वे अनम्यूट रहती हैं।',
+  'chat.archive.keepUnmutedHint': 'जो संग्रहित चैट म्यूट नहीं थीं, वे अनम्यूट रहती हैं।',
   'chat.archive.keepFolders': 'संग्रह में फ़ोल्डर बनाए रखें',
-  'chat.archive.keepFoldersHint':
-    'फ़ोल्डर की चैट संग्रहित होने पर भी उनमें रहती हैं।',
+  'chat.archive.keepFoldersHint': 'फ़ोल्डर की चैट संग्रहित होने पर भी उनमें रहती हैं।',
   'chat.archive.hideReadMarks': 'पढ़ने का समय छिपाएँ',
   'chat.archive.hideReadMarksHint':
     'दूसरों को नहीं दिखता कि आपने उनके संदेश कब पढ़े। Telegram Premium चाहिए।',
   'chat.archive.requirePremium': 'केवल Premium उपयोगकर्ता मुझे संदेश भेज सकें',
   'chat.archive.requirePremiumHint':
     'अपरिचितों को आपको लिखने के लिए Telegram Premium चाहिए।',
-  'chat.privacy.err.premium-required':
-    'इस सेटिंग के लिए Telegram Premium चाहिए।',
+  'chat.privacy.err.premium-required': 'इस सेटिंग के लिए Telegram Premium चाहिए।',
   'chat.web.title': 'वेबसाइटें',
   'chat.web.none': 'Telegram से कोई वेबसाइट लॉग इन नहीं है।',
   'chat.web.disconnect': 'डिस्कनेक्ट करें',
@@ -57,8 +53,7 @@ export const hiChatAccount = {
   'chat.storyManage.err.failed': 'स्टोरी बदली नहीं जा सकी।',
   'chat.storyManage.err.no-access': 'आप यह स्टोरी नहीं बदल सकते।',
   'chat.storyManage.err.gone': 'यह स्टोरी अब उपलब्ध नहीं है।',
-  'chat.storyManage.err.flood':
-    'बहुत ज़्यादा प्रयास। कुछ देर रुककर फिर कोशिश करें।',
+  'chat.storyManage.err.flood': 'बहुत ज़्यादा प्रयास। कुछ देर रुककर फिर कोशिश करें।',
   'chat.storyManage.err.caption-too-long': 'कैप्शन बहुत लंबा है।',
   'chat.storyManage.err.users-invalid': 'कम से कम एक संपर्क चुनें।',
   'chat.storyManage.err.unchanged': 'कुछ नहीं बदला।',
@@ -162,14 +157,12 @@ export const hiChatAccount = {
   'chat.groupSet.err.not-admin':
     'यह केवल ग्रुप की जानकारी बदल सकने वाला एडमिन कर सकता है।',
   'chat.groupSet.err.unknown-set': 'ऐसा कोई सेट नहीं है।',
-  'chat.groupSet.err.too-few':
-    'अपना सेट रखने के लिए ग्रुप में सदस्य बहुत कम हैं।',
+  'chat.groupSet.err.too-few': 'अपना सेट रखने के लिए ग्रुप में सदस्य बहुत कम हैं।',
   'chat.groupSet.err.no-access': 'ग्रुप उपलब्ध नहीं है।',
   'chat.groupSet.err.boosts': 'इसके लिए ग्रुप को और बूस्ट चाहिए।',
   'chat.groupSet.err.flood': 'बहुत अधिक प्रयास। थोड़ा रुकें।',
   'chat.folderUpdates.title': '{name} में नई चैट',
-  'chat.folderUpdates.count':
-    '{count, plural, one {# नई चैट} other {# नई चैट}}',
+  'chat.folderUpdates.count': '{count, plural, one {# नई चैट} other {# नई चैट}}',
   'chat.folderUpdates.join': 'चैट से जुड़ें',
   'chat.folderUpdates.hide': 'छिपाएँ',
   'settings.notifyTg.signUp': 'नए संपर्क Telegram से जुड़े',
@@ -219,8 +212,7 @@ export const hiChatAccount = {
   'chat.service.confActive': 'कॉन्फ़्रेंस कॉल चल रही है',
   'chat.service.confEnded': 'कॉन्फ़्रेंस कॉल ({duration})',
   'chat.service.confStarted': 'कॉन्फ़्रेंस कॉल',
-  'chat.service.ttlSet':
-    '{actor} ने संदेश {period} बाद अपने आप हटने पर सेट किए',
+  'chat.service.ttlSet': '{actor} ने संदेश {period} बाद अपने आप हटने पर सेट किए',
   'chat.service.ttlSetMe': 'आपने संदेश {period} बाद अपने आप हटने पर सेट किए',
   'chat.service.ttlOff': '{actor} ने ऑटो-डिलीट बंद किया',
   'chat.service.ttlOffMe': 'आपने ऑटो-डिलीट बंद किया',
@@ -234,22 +226,17 @@ export const hiChatAccount = {
   'chat.service.wallpaperSame': '{actor} ने इस चैट के लिए वही वॉलपेपर लगाया',
   'chat.service.wallpaperSameMe': 'आपने इस चैट के लिए वही वॉलपेपर लगाया',
   'chat.service.wallpaperBoth': '{actor} ने आप दोनों के लिए नया वॉलपेपर लगाया',
-  'chat.service.wallpaperBothMe':
-    'आपने अपने और {peer} के लिए नया वॉलपेपर लगाया',
+  'chat.service.wallpaperBothMe': 'आपने अपने और {peer} के लिए नया वॉलपेपर लगाया',
   'chat.service.noFwdOn': '{actor} ने सामग्री सहेजना प्रतिबंधित किया',
   'chat.service.noFwdOnMe': 'आपने सामग्री सहेजना प्रतिबंधित किया',
   'chat.service.noFwdOff': '{actor} ने सामग्री सहेजने की अनुमति दी',
   'chat.service.noFwdOffMe': 'आपने सामग्री सहेजने की अनुमति दी',
   'chat.service.noFwdAskOn':
     '{actor} ने सामग्री सहेजना प्रतिबंधित करने का अनुरोध किया',
-  'chat.service.noFwdAskOnMe':
-    'आपने सामग्री सहेजना प्रतिबंधित करने का अनुरोध किया',
-  'chat.service.noFwdAskOff':
-    '{actor} ने सामग्री सहेजने की अनुमति देने का अनुरोध किया',
-  'chat.service.noFwdAskOffMe':
-    'आपने सामग्री सहेजने की अनुमति देने का अनुरोध किया',
-  'chat.service.noFwdExpired':
-    'सामग्री सहेजने में बदलाव का अनुरोध समाप्त हो गया',
+  'chat.service.noFwdAskOnMe': 'आपने सामग्री सहेजना प्रतिबंधित करने का अनुरोध किया',
+  'chat.service.noFwdAskOff': '{actor} ने सामग्री सहेजने की अनुमति देने का अनुरोध किया',
+  'chat.service.noFwdAskOffMe': 'आपने सामग्री सहेजने की अनुमति देने का अनुरोध किया',
+  'chat.service.noFwdExpired': 'सामग्री सहेजने में बदलाव का अनुरोध समाप्त हो गया',
   'chat.service.botAllowedDomain':
     'आपने इस बॉट को संदेश भेजने की अनुमति दी जब आपने {domain} पर लॉग इन किया',
   'chat.service.botAllowedApp':
@@ -293,8 +280,7 @@ export const hiChatAccount = {
   'chat.service.starGiftMe': 'आपने {peer} को उपहार भेजा: {gift} ({stars} ⭐)',
   'chat.service.giftUnique': '{actor} ने आपको अनोखा उपहार भेजा: {gift}',
   'chat.service.giftUniqueMe': 'आपने {peer} को अनोखा उपहार भेजा: {gift}',
-  'chat.service.giftUniqueUpgrade':
-    '{actor} ने उपहार को {gift} में अपग्रेड किया',
+  'chat.service.giftUniqueUpgrade': '{actor} ने उपहार को {gift} में अपग्रेड किया',
   'chat.service.giftUniqueUpgradeMe': 'आपने उपहार को {gift} में अपग्रेड किया',
   'chat.service.giftUniqueTransfer': '{actor} ने आपको {gift} भेजा',
   'chat.service.giftUniqueTransferMe': 'आपने {gift} को {peer} को भेजा',
@@ -325,8 +311,7 @@ export const hiChatAccount = {
   'chat.service.todoDoneMe': 'आपने पूरा किया: {tasks}',
   'chat.service.todoUndone': '{actor} ने अधूरा चिह्नित किया: {tasks}',
   'chat.service.todoUndoneMe': 'आपने अधूरा चिह्नित किया: {tasks}',
-  'chat.service.todoBoth':
-    '{actor} ने पूरा किया: {tasks}; फिर से खोला: {other}',
+  'chat.service.todoBoth': '{actor} ने पूरा किया: {tasks}; फिर से खोला: {other}',
   'chat.service.todoBothMe': 'आपने पूरा किया: {tasks}; फिर से खोला: {other}',
   'chat.service.suggestApproved': 'सुझाई गई पोस्ट स्वीकृत हुई',
   'chat.service.suggestRejected': 'सुझाई गई पोस्ट अस्वीकृत हुई',
@@ -365,8 +350,7 @@ export const hiChatAccount = {
   'chat.iv.download': 'डाउनलोड करें',
   'chat.ephemeralMark': 'यह संदेश केवल आपको दिखता है',
   'chat.ephemeralMessage': 'अस्थायी संदेश',
-  'chat.failure.pausedAfterRestart':
-    'रीस्टार्ट के बाद रुका है; तैयार होने पर चालू करें',
+  'chat.failure.pausedAfterRestart': 'रीस्टार्ट के बाद रुका है; तैयार होने पर चालू करें',
   'chat.failure.unknownSend':
     'संदेश गया या नहीं, पता नहीं; चैट देखें और भेजने के लॉग में तय करें',
   'chat.failure.tooManyFailures': 'लगातार कई विफलताओं के बाद रुका',
@@ -374,8 +358,7 @@ export const hiChatAccount = {
   'chat.failure.alreadySent': 'यह संदेश पहले ही भेजा जा चुका है',
   'chat.failure.sendInDoubt':
     'पिछला संदेश शायद चला गया; चैट देखें और भेजने के लॉग में तय करें',
-  'chat.failure.outboxUnavailable':
-    'भेजा नहीं गया: भेजने का लॉग नहीं लिखा जा सका',
+  'chat.failure.outboxUnavailable': 'भेजा नहीं गया: भेजने का लॉग नहीं लिखा जा सका',
   'chat.autopilot.quiet': 'शांत घंटे, {time} पर फिर चलेगा',
   'chat.autopilot.resume': 'फिर चालू करें',
   'automations.reason.opted-out': '"संदेश न भेजें" सूची में',
@@ -405,7 +388,11 @@ export const hiChatAccount = {
     'इस सूची की चैट और लोगों को कोई ऑटोमेशन, ऑटोपायलट, अभिवादन या प्रसारण संदेश नहीं भेजता। ब्लॉक, छोड़ी हुई चैट, हटाए गए खाते, बॉट और चैनल अपने आप छोड़ दिए जाते हैं।',
   'safety.optout.empty': 'सूची में कोई नहीं है।',
   'safety.optout.network': 'नेटवर्क',
-  'safety.optout.chat': 'चैट या व्यक्ति की आईडी',
+  'safety.optout.kind': 'इन्हें संदेश न भेजें',
+  'safety.optout.chatKind': 'चैट',
+  'safety.optout.contactKind': 'व्यक्ति',
+  'safety.optout.chat': 'चैट की आईडी',
+  'safety.optout.contact': 'व्यक्ति की आईडी',
   'safety.optout.note': 'टिप्पणी',
   'safety.optout.add': 'जोड़ें',
   'safety.optout.remove': 'हटाएँ',
@@ -416,6 +403,12 @@ export const hiChatAccount = {
   'safety.quiet.zone': 'समय क्षेत्र (खाली: इस कंप्यूटर का)',
   'safety.quiet.save': 'सहेजें',
   'safety.saved': 'सहेजा गया',
+  'safety.cooldown.label': 'स्वचालित संदेशों के बीच डिफ़ॉल्ट अंतराल (दिन)',
+  'safety.cooldown.hint':
+    'ऑटोमेशन का अपना अंतराल न होने पर लागू होता है; अंतिम बातचीत की शर्त भी लागू रहती है। खाली: {days} दिन।',
+  'safety.cooldown.invalid':
+    'शून्य या अधिक दिन दर्ज करें, या डिफ़ॉल्ट के लिए इसे खाली छोड़ें।',
+  'safety.failed': 'सेटिंग की पुष्टि नहीं हुई। आपके बदलाव सहेजे गए नहीं माने गए हैं।',
   'email.pull.button': 'अभी मेल लाएँ',
   'email.pull.working': 'मेल लाया जा रहा है…',
   'email.pull.done': '{count} नए संदेश मिले',
@@ -428,9 +421,18 @@ export const hiChatAccount = {
   'email.download': 'डाउनलोड करें',
   'pull.fetchNow': 'अभी प्राप्त करें',
   'pull.fetching': 'प्राप्त हो रहा है…',
+  'pull.history.changed':
+    'पढ़ते समय चैट सूची बदल गई। {count} संदेश पढ़े; कवरेज फिर जाँचने के लिए दोबारा लाएँ।',
+  'pull.history.hint':
+    'ज़रूरत पर HH इतिहास पढ़ें। अधूरा इतिहास जारी रखने के लिए फिर से लाएँ। इससे संदेश पढ़े हुए चिह्नित नहीं होते।',
+  'pull.history.complete':
+    '{count} संदेश पढ़े। उपलब्ध API इतिहास जाँचा गया: {chats} चैट में {total} संदेश।',
+  'pull.history.partial':
+    '{count} संदेश पढ़े। इतिहास अधूरा है ({total} संदेश, {chats} चैट पूरी)। जारी रखने के लिए फिर से लाएँ।',
+  'pull.history.limited':
+    '{count} संदेश पढ़े। API की चैट सूची सीमा आ गई; पुराने चैट गायब हो सकते हैं।',
   'pull.done': 'हो गया। {count} संदेश पढ़े गए।',
-  'pull.rateLimited':
-    'अभी-अभी प्राप्त किया गया। {seconds} सेकंड बाद फिर कोशिश करें।',
+  'pull.rateLimited': 'अभी-अभी प्राप्त किया गया। {seconds} सेकंड बाद फिर कोशिश करें।',
   'pull.notConnected': 'पहले एक्सेस टोकन सहेजें, फिर प्राप्त करें।',
   'pull.failed': 'प्राप्त नहीं हो सका: {error}',
   'pull.hint': 'ऐप चलते समय हर कुछ मिनट में अपने आप संदेश प्राप्त करता है।',
@@ -461,10 +463,21 @@ export const hiChatAccount = {
   'chat.deleted.err': 'यह नहीं हो सका। फिर कोशिश करें।',
   'automations.audiences.sync': 'सदस्य ताज़ा करें',
   'automations.audiences.syncing': 'नेटवर्क से सदस्य पढ़े जा रहे हैं...',
-  'automations.audiences.synced':
-    '{networks} नेटवर्क से {members} सदस्य पढ़े गए।',
+  'automations.audiences.synced': '{networks} नेटवर्क से {members} सदस्य पढ़े गए।',
   'automations.audiences.syncFailed': 'सदस्य नहीं पढ़े जा सके। फिर कोशिश करें।',
   // Imported archive media (R-Z15).
+  'chat.archive.keepDeviceCopy': 'इस डिवाइस पर रखें',
+  'chat.archive.removeDeviceCopy': 'डिवाइस की कॉपी हटाएँ',
+  'chat.archive.deviceCopyReady': 'इस डिवाइस पर ऑफ़लाइन उपलब्ध',
+  'chat.archive.deviceCopyFailed': 'डिवाइस की कॉपी अपडेट नहीं हो सकी।',
+  'chat.archive.keepSelected': 'फ़ाइलें रखें',
+  'chat.archive.keepSelectedDescription':
+    'चुने गए संदेशों की आयातित फ़ाइलों की ऑफ़लाइन कॉपी सहेजें ({count})।',
+  'chat.archive.keepSelectedProgress': 'इस डिवाइस पर फ़ाइलें सहेजी जा रही हैं…',
+  'chat.archive.keepSelectedResult':
+    'ऑफ़लाइन उपलब्ध: {saved}। सहेजी नहीं जा सकीं: {failed}।',
+  'chat.archive.keepSelectedLimit': 'कुल 64 MiB तक की अधिकतम 25 फ़ाइलें चुनें।',
+  'chat.archive.keepSelectedDone': 'हो गया',
   'chat.archive.notImported': 'मीडिया आयात नहीं हुआ: {name}',
   'chat.archive.notImportedShort': 'मीडिया आयात नहीं हुआ',
   'chat.archive.save': '{name} सहेजें',
@@ -564,8 +577,7 @@ export const hiChatAccount = {
   'chat.manage.deleteBody':
     '{name} सभी के लिए, सभी संदेशों सहित, हटा दिया जाएगा। इसे पूर्ववत नहीं किया जा सकता।',
   'chat.manage.deleteConfirm': 'सबके लिए हटाएँ',
-  'chat.manage.err.failed':
-    'Telegram ने इसे स्वीकार नहीं किया। फिर कोशिश करें।',
+  'chat.manage.err.failed': 'Telegram ने इसे स्वीकार नहीं किया। फिर कोशिश करें।',
   'chat.manage.err.invalid':
     'लिंक में 5 से 32 अक्षर, अंक या अंडरस्कोर हों और वह अक्षर से शुरू हो।',
   'chat.manage.err.taken': 'यह लिंक पहले से लिया जा चुका है।',
@@ -588,8 +600,7 @@ export const hiChatAccount = {
   'chat.emojiStatus.err.boosts': 'इसके लिए चैनल को और बूस्ट चाहिए।',
   'chat.contactLink.ok': 'ठीक है',
   'chat.contactLink.notFound': 'Telegram पर इस नंबर का कोई व्यक्ति नहीं है।',
-  'chat.contactLink.tokenInvalid':
-    'यह संपर्क लिंक अमान्य है या समाप्त हो चुका है।',
+  'chat.contactLink.tokenInvalid': 'यह संपर्क लिंक अमान्य है या समाप्त हो चुका है।',
   'chat.contactLink.failed': 'यह लिंक नहीं खुल सका।',
   'chat.contactShare.open': 'मेरा संपर्क साझा करें',
   'chat.contactShare.title': 'मेरा संपर्क साझा करें',
@@ -673,8 +684,7 @@ export const hiChatAccount = {
   'chat.reset.cancel': 'रीसेट अनुरोध रद्द करें',
   'chat.reset.cancelAsk': 'लंबित पासवर्ड रीसेट रद्द करें? पासवर्ड बना रहेगा।',
   'chat.passkeys.title': 'पासकी',
-  'chat.passkeys.hint':
-    'कोड की जगह फ़िंगरप्रिंट, चेहरे या स्क्रीन लॉक से साइन इन करें।',
+  'chat.passkeys.hint': 'कोड की जगह फ़िंगरप्रिंट, चेहरे या स्क्रीन लॉक से साइन इन करें।',
   'chat.passkeys.none': 'अभी कोई पासकी नहीं है।',
   'chat.passkeys.add': 'पासकी जोड़ें',
   'chat.passkeys.unsupported': 'यह ब्राउज़र पासकी नहीं बना सकता।',

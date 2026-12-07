@@ -1,0 +1,2 @@
+Incremental binary import updated the named record and retained its neighbour
+A later invalid text import rolled back the preceding binary update

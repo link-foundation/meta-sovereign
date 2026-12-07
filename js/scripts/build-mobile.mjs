@@ -10,6 +10,7 @@ const files = [
   'index.html',
   'app.css',
   'app.min.js',
+  'notification-chime.wav',
   'discovery-shell.js',
   'pattern-worker.js',
   'patterns-wasm.js',
@@ -28,7 +29,7 @@ await writeFile(
     {
       appId: 'foundation.link.meta.sovereign',
       discovery:
-        'Pass LAN server candidates through window.metaSovereignShell.discoveryCandidates before app.min.js loads.',
+        'The iOS and Android shells browse _meta-sovereign._tcp when the owner searches for nearby servers. Managed shells can also inject configured discovery candidates.',
       generatedFrom: 'js/scripts/build-mobile.mjs',
     },
     null,

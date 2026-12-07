@@ -118,7 +118,11 @@ describe('WhatsApp Cloud live adapter', () => {
       expect(call.init.headers.Authorization).toBe('Bearer wa-token');
       expect(call.body.to).toBe('15550001');
       expect(call.body.text.body).toBe('pong');
-      return { messages: [{ id: 'wamid.out' }] };
+      return {
+        messaging_product: 'whatsapp',
+        contacts: [{ input: '15550001', wa_id: '15550001' }],
+        messages: [{ id: 'wamid.out' }],
+      };
     });
     const live = createWhatsAppCloudLive({
       fetchImpl,
@@ -149,7 +153,12 @@ describe('WhatsApp Cloud live adapter', () => {
     });
     expect(pulled.links[0].id).toBe('msg:whatsapp:wamid.in');
     expect(pulled.links[0].body).toBe('ping');
-    await live.post({ to: '15550001', text: 'pong' }, { token: 'wa-token' });
+    const sent = await live.post(
+      { to: '15550001', text: 'pong' },
+      { token: 'wa-token' }
+    );
+    expect(sent.link.delivery).toBe('accepted');
+    expect(sent.link.id).toBe('msg:whatsapp:wamid.out');
   });
 });
 
@@ -287,9 +296,10 @@ describe('job-board live adapters', () => {
       pages: 1,
     }));
     const hh = createHhLive({ fetchImpl: hhFetch, baseUrl: 'https://hh.test' });
-    expect((await hh.pullMessages({ token: 'hh-token' })).links[0].body).toBe(
-      'hh hello'
-    );
+    expect(
+      (await hh.pullMessages({ token: 'hh-token', protocol: 'negotiations' }))
+        .links[0].body
+    ).toBe('hh hello');
     await expectUnsupported(() => hh.syncResume({ id: 'resume1' }));
 
     const habrFetch = mockFetch(() => ({

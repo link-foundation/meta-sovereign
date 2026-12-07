@@ -366,7 +366,6 @@ const DataProgress = ({ job, t }) => {
     el(ProgressBar, {
       key: 'bar',
       className: 'export-bar',
-      fillClassName: 'export-bar-fill',
       percent: job.state === 'done' ? 100 : percent,
       label: t(`dataExport.state.${job.state}`),
     }),

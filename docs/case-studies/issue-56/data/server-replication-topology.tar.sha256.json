@@ -1,0 +1,14 @@
+{
+  "archive": "server-replication-topology.tar.gz",
+  "files": {
+    "logs/issue56-server-topology-cert-after.log": "01fba6e8e4ad3317136a008a232019bc73d2b80a6599b8d6e9921a5f97b1faf1",
+    "logs/issue56-server-topology-cert-before.log": "ff5fae0793f0018a1aabab2aa71ae3580541b254d01bd57f272c538c806be041",
+    "logs/issue56-server-topology-format.log": "bb903ec8152eaaef69d9a0247ce22a83f9c006aa59f38b67bd7046a1949fc500",
+    "logs/issue56-server-topology-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "logs/issue56-server-topology-openssl-after.log": "fb5e1590487abde8219395fe7bb07b3fbf67033315fb86acb0b37c604d26a306",
+    "logs/issue56-server-topology-openssl-before.log": "9e963bb51b069116b12f3f59f0c26c784d929ce5d6ccda4d57c29645cdb4a1c7",
+    "logs/issue56-server-topology-verify.log": "e46a17ea103edc84b41ed98395a83ee1cce74ce2a0c46d8cd5bb6edb3fa2074b",
+    "sources/local-tls.js": "ddcdd9eff06ed716e95df73a438e676078171cbef9a2a2599d67a422793e4f47",
+    "sources/server-sync-peer.test.js": "952ff4b269326603e6a48d18503b401c9c4c66a6cd01304086d4f50a2168b8e8"
+  }
+}

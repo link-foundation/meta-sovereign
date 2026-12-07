@@ -1,0 +1,15 @@
+{
+  "archive": "question-hh-assessment.tar.gz",
+  "files": {
+    "hh-assessment-chromium-before.txt": "6a8d516fec6f46b12a06a598d7c8bc8f68b410abd2b8fb66a5952e8db39ee0b3",
+    "hh-assessment-chromium-final.txt": "75cad64286315162d1b40fd6ea745c70d72820bce04051ead06f952e9f4db8c9",
+    "hh-assessment-deno-final.txt": "6de20c239c3ac213ece9d6018600facaee87b8616089f203620234ea9b5e51fe",
+    "hh-assessment-node-final.txt": "8578b39974a24748644c277326c97811254f35684e2c60da1cd084e97d0de0de",
+    "hh-assessment-parent.txt": "7dd672d61ba2e4639de6a30f04ee4ca99edda6b85a83309ccdf1819d9dd3f6bc",
+    "hh-assessment-webkit-final.txt": "6377680d0d0681715537d1d13a314b68e25ed88fdc6ad5f1888e2f7079414b2c",
+    "openapi-schema-excerpt.yaml": "3f89300082e634faf4dbd35697ebfc0133689bf077450455d6b7fb730f4adcac",
+    "playwright-mcp-console.txt": "13ab16788ab99331aeaab16cee5e8255752342fcca4f2c8456378496f4213fff",
+    "playwright-mcp.json": "a8ea1e5274b1bc96bf4d99ddf82ca13b9a018762e3cbdb2a2ae34fd0fcd546d1",
+    "screenshot-sha256.txt": "4acda45e9ba887f9bb3589af68db3b1a06bb8da976adb335da25f99cfb42cda0"
+  }
+}

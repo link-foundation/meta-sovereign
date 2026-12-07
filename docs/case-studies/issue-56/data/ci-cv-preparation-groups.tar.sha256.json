@@ -1,0 +1,29 @@
+{
+  "archive": "ci-cv-preparation-groups.tar.gz",
+  "files": {
+    "before/js/scripts/browser-checks.json": "50dd1422c9dee54f70b893f90073b9d8357eaa81d2fdb1b879b4bb86e85c5a5b",
+    "before/js/tests/e2e-cv-translation-browser.mjs": "7d962c708060f80a03a79489fc3d8ae9142c4bbd1b67221083db590d5fe06139",
+    "before/package.json": "2ffce7e0783faa35a2825cc0ed62e72fc7ebf1ea8a6fad6b9a84046ef22f9c47",
+    "ci-logs/cv-shard-doc-format.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+    "ci-logs/cv-shard-eslint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ci-logs/cv-shard-format.log": "6343a34b097d18b1d141fb542cc556460733ac98c31987f5e29ed0d0b7023076",
+    "ci-logs/cv-shard-node.log": "4380fcef834c05546fa5964c7078d45d8d7c5bffce1e3e2b3b908c33309bfcae",
+    "ci-logs/cv-shard-parent-node.log": "750a18d0058c23e57613f7b5271410ccd9ea5f279611c26302086652e34bc59d",
+    "ci-logs/cv-shard-prettier.log": "823c4f7045c4ab56528be25bdf3a18353cbfd425b8b695b7781bc12852f64f59",
+    "ci-logs/cv-shard-webkit-about.log": "4ad7356d98e394034114a9fbc40e190f483b543247e1ed4cbb4c9dd56132afa2",
+    "ci-logs/hosted-47deb-144620652171.log": "c73b8d4aa1fc2ceba90c82e51291161a6684d3f31adef18c67b2652c9e1118fc",
+    "docs/case-studies/issue-56/ci-cv-preparation-groups.md": "a6c3381589df5eeb24c84bed935c2533fbf3a645bb064898cf5151df4318a96d",
+    "experiments/issue-56/archive-evidence.py": "23f160d291f56617115191c7af8faa17485051893bf84a4b77203043a5422a7f",
+    "experiments/issue-56/collect-cv-preparation-groups.py": "8c1ac282d048bbaea7a9440bb6b1618673225bf4d243257b5c33d06e5124470d",
+    "experiments/issue-56/evidence_bundle.py": "8aa39f36205717af9e62c8c8c1d324061952752c34d7517b11e0513878d9dc03",
+    "js/scripts/browser-checks.json": "ad1c055eb425893d25451ad964adac5332eb314ed721e19c50a0a0e3602f0733",
+    "js/scripts/run-browser-checks.mjs": "9a71f11954dc483e71cdd5c7cdd09eb1dce64b0eac665fb00b4c09d82d475c6b",
+    "js/tests/ci-browser-shards.test.js": "243e549558a7b0def56243153d3f95741e78d190bcef8d3aed02e732fa7bb25a",
+    "js/tests/e2e-cv-about-and-reports-browser.mjs": "2c240ffe6a8ec5ddec9778257818e4511843a8853b94048911fb0727dfd10a68",
+    "js/tests/e2e-cv-experience-preparation-browser.mjs": "9688fb342f21a3104bf3924fe55854a307c6296c5c7652a0543c208f2c2f3306",
+    "js/tests/e2e-cv-linkedin-experience-browser.mjs": "af3edead8ad551831efe6e14526dac1b848059a88e62c516d7a07475fe0294f7",
+    "js/tests/e2e-cv-translation-browser.mjs": "d78419519fe1de2cb7b265e64cfc23544d1a9a2320291b1474bd4fa3e65f9bd0",
+    "metadata.json": "ad3eb723c323acb7f14bd046a8289cba3b85d55eb54b8b207dcb39dbbda823a3",
+    "package.json": "22c96f0b833936ecb8af3395a2dc7fff28d43c7772d5e78cfd0db5b506f99797"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "archive": "salary-qualified-interval.tar.gz",
+  "files": {
+    "ci-logs/issue56-salary-two-bound-before.log": "51558fc44d5e1b914e115de3872373eaa951e6ad0bc6b322c6f46421e911bbce",
+    "ci-logs/issue56-salary-qualified-interval-node.log": "be6a1470b1830a26a819ddba73d988bf046d1b3cd38ceaed0307e7170750a78c",
+    "ci-logs/issue56-salary-qualified-interval-deno.log": "82481a446dfdead4a48791e66248c5241b8cff0a0f7972ac16d1490c178afc5d",
+    "ci-logs/issue56-salary-qualified-interval-bun.log": "4664933f82fe9d2f8c882099940e6765a06cbfb77066b68c373ad1fbfdf28147",
+    "ci-logs/issue56-salary-qualified-interval-bundle.log": "e2c1f80c7f1cad31028837356d47b1c2cc3909f72ec4a2f61ac44f11180cc3c3",
+    "ci-logs/issue56-salary-qualified-interval-chromium.log": "7d0de62681d8bb1c38dd442819f0e07a8310365a5f4b04d9d8e296fd5a9496f3",
+    "ci-logs/issue56-salary-qualified-interval-mcp-before.log": "056b26caa0707e0fec4fa9802cc61e157ef203a1851d6c56c82d693057b4281c",
+    "docs/screenshots/issue-56-salary-qualified-interval/before.png": "8b56ec55d18036782aff7c1c62645a680723c24d17c2fa5dd9bf7561719b88bc",
+    "ci-logs/issue56-salary-qualified-interval-mcp-after.log": "a72e612b189157affeffa0a71f9f18261196b83492681d152d2dd6498040ae1b",
+    "docs/screenshots/issue-56-salary-qualified-interval/after.png": "3f3599d18f17aa53712a4f941071c080e754909946243e31ebe6aa17be1c1870",
+    "before/js/src/automation/salary-options.js": "3bce41b442cbab4c4b5a9d657e11fa960780dab0d28d0b7bab9e8ae986b0c6e7",
+    "js/src/automation/salary-options.js": "20069fa76c4d0d6de4237a3f129141a838a9a904fe4d65bbbf90e05e336f647d",
+    "js/tests/salary-range-syntax.test.js": "b7f8e54d31827dc76a834a15125ef2c4cb2e5284490ce672f3ff5c9780dab9ee",
+    "js/tests/helpers/e2e-form-salary-options.mjs": "05b1ff786b555cd2fa4acc48645787b0470654c8cacb23047a21323a896c6007",
+    "experiments/issue-56/salary-option-fixture.mjs": "5dc09141ac3bf5670d232dfe9670e103770b694dae2454c2e4ade23465f98efd",
+    "experiments/issue-56/forms-reader-ui.mjs": "004fd44cf2df01969ab5dd2c1b743876a02ab1c436d3f27a41bb9d3eae608a5f",
+    "experiments/issue-56/salary-qualified-interval-before.mjs": "b1a123c8d851d6982dbfcb3b3e7597960675605a198773032e237b2cfab22c0a",
+    "experiments/issue-56/salary-qualified-interval-mcp-code.mjs": "f42978d1c4731d510b8c61df1825e69f9ef1b249d2d1caa2362c97425e21b7ed",
+    "experiments/issue-56/evidence_bundle.py": "8aa39f36205717af9e62c8c8c1d324061952752c34d7517b11e0513878d9dc03",
+    "experiments/issue-56/collect-salary-qualified-interval.py": "06ec3ad66c816e32e67d77ce845d7a91d994c5434a3b8452158ce8609d9dec4c"
+  }
+}

@@ -549,6 +549,11 @@ test('the renderer draws React elements, safe links and tables', () => {
   assert.match(html, /colSpan="2"|colspan="2"/i);
   assert.match(html, /rel="noopener noreferrer"/);
   assert.match(html, /iv-article/);
+  assert.ok(
+    html.includes(
+      'https://www.openstreetmap.org/?mlat=1.5&amp;mlon=2.5#map=12/1.5/2.5'
+    )
+  );
   assert.match(html, /\/m\?kind=photo&amp;id=5/);
   assert.ok(!/<script/i.test(html));
   assert.ok(!/javascript:/i.test(html));

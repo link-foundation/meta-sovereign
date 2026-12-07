@@ -1,0 +1,11 @@
+[browser-scenario] {"group":"question-controls","scenario":"","phase":"started","at":"2026-12-07T00:22:27.319Z"}
+[question-browser] PASS browser actions follow confirmed worker capabilities
+[question-browser] request failed {"url":"http://127.0.0.1:35477/api/health","navigation":false,"error":"Blocked by Web Inspector"}
+[question-browser] request failed {"url":"http://127.0.0.1:35477/api/status","navigation":false,"error":"Blocked by Web Inspector"}
+[question-browser] request failed {"url":"http://127.0.0.1:35477/api/telegram/status","navigation":false,"error":"Blocked by Web Inspector"}
+[question-browser] request failed {"url":"http://127.0.0.1:35477/api/status","navigation":false,"error":"Blocked by Web Inspector"}
+[question-browser] request failed {"url":"http://127.0.0.1:35477/api/health","navigation":false,"error":"Blocked by Web Inspector"}
+[question-browser] request failed {"url":"http://127.0.0.1:35477/api/status","navigation":false,"error":"Blocked by Web Inspector"}
+[question-browser] PASS disconnect withdraws browser actions without a capability reload
+[browser-scenario] {"group":"question-controls","scenario":"","phase":"passed","at":"2026-12-07T00:22:40.380Z","elapsedMs":13061,"result":{"cases":2,"pageErrors":[],"liveProvider":false}}
+[e2e-question-controls] OK (webkit)

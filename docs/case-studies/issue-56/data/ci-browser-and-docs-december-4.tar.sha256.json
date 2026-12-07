@@ -1,0 +1,9 @@
+{
+  "archive": "ci-browser-and-docs-december-4.tar.gz",
+  "files": {
+    "ci-logs/hosted-80d6349a-145065725103.log": "f7ffc70cb802394c9b316cd62ffbd67fb246e7b79541b009ce8e37edb0cf02c3",
+    "ci-logs/hosted-a39bec88-145046191820.log": "559095dd725ad0c754a4b1d19c901fec3e5150966c31900c4af7427a57328b3a",
+    "ci-logs/hosted-a39bec88-145046192909.log": "a21235dc14f5e7c0357a91e1a7f27147595ef812a5f05f14e1192d1878ff8c6b",
+    "metadata.json": "e495a2ef1292aa798f15c8a438a74954658711f1c76bd681cc52f96c8659acf4"
+  }
+}

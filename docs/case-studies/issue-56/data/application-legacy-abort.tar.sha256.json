@@ -1,0 +1,14 @@
+{
+  "archive": "application-legacy-abort.tar.gz",
+  "files": {
+    "ci-logs/application-legacy-abort-before.log": "65c2922d972926c73b3255362234b597b2d952dd685fe4d874f05a27cc079d6a",
+    "ci-logs/application-legacy-abort-bun.log": "1a6b5029b6d3465c0a6a53e4a1d691dcd3ccf89c1203c79e6c2e316585f4636a",
+    "ci-logs/application-legacy-abort-deno.log": "b57482b1083615c9bfe455b02890b983fc0ce4d7051578287a964af052f63187",
+    "ci-logs/application-legacy-abort-node.log": "bf41bdb4979ada053966c9084d31947be34a112a3b8bf5af2b5f4bee3079bb87",
+    "ci-logs/application-legacy-abort-static.log": "b48b94e0fbed54b1e36ec25d050704507f89e4b193abdce5797174d27e56593c",
+    "docs/case-studies/issue-56/jobs-browser-profile.md": "569bb02b60af600b882077e1828ed156e1d28c798124946b18243e858c73db11",
+    "js/src/jobs/application-journal.js": "0b26f979666a4db859f233152d528bc3b49fcdc049699ada60f8e828056f0a62",
+    "js/tests/job-application-ownership.test.js": "4b1d081e4de20a27099590f32d3a61bb4d8b78bbefcbaed47f91f92bc68c5951",
+    "metadata.json": "328c224d6a97ab0470700cf0d4c7268c5fc5403c26b88b99387f19db671d2bb3"
+  }
+}

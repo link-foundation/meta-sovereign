@@ -1,18 +1,32 @@
+import { serveOptions } from './server-options.js';
 import { stageServerRelease } from '../server/rolling-release.js';
 import {
   createServerControl,
   requestServerControl,
 } from '../server/rolling-control.js';
 import { startRollingServer } from '../server/rolling-host.js';
+import { prestartWorker } from '../server/worker-client.js';
 
-const changesFrom = (args) => ({
-  ...(args['allow-origin'] !== undefined
-    ? { allowOrigins: args['allow-origin'] }
-    : {}),
-  ...(args['ui-url'] !== undefined ? { uiUrl: args['ui-url'] } : {}),
-  ...(args['local-ui'] !== undefined ? { localUi: args['local-ui'] } : {}),
-  ...(args.tls !== undefined ? { tls: String(args.tls) !== 'false' } : {}),
-});
+const changesFrom = (args) => {
+  const { backups, syncPeer, uiDefaults, vacancies } = serveOptions(args);
+  return {
+    automationDefaults: args.automationDefaults ?? {},
+    backups,
+    uiDefaults,
+    vacancies,
+    ...(syncPeer !== undefined ? { syncPeer } : {}),
+    ...(args.verbose !== undefined ? { verbose: args.verbose } : {}),
+    ...(args['allow-origin'] !== undefined
+      ? { allowOrigins: args['allow-origin'] }
+      : {}),
+    ...(args['ui-url'] !== undefined ? { uiUrl: args['ui-url'] } : {}),
+    ...(args['local-ui'] !== undefined ? { localUi: args['local-ui'] } : {}),
+    ...(args['json-compatibility'] !== undefined
+      ? { jsonCompatibility: String(args['json-compatibility']) === 'true' }
+      : {}),
+    ...(args.tls !== undefined ? { tls: String(args.tls) !== 'false' } : {}),
+  };
+};
 
 export const upgradeRunningServer = async ({ args, storeDir, log }) => {
   try {
@@ -49,17 +63,38 @@ export const startRollingCliServer = async ({
   options,
   log,
 }) => {
-  const release = await stageServerRelease({ storeDir });
+  const began = globalThis.performance.now();
+  const phase = (name) => {
+    if (process.env.MS_LIFECYCLE_DEBUG === '1') {
+      console.error(
+        `[rolling-start] ${name} after ${Math.round(globalThis.performance.now() - began)} ms`
+      );
+    }
+  };
+  phase('binding');
   const handle = await startRollingServer({
     storeDir,
     port,
-    options,
-    release,
+    options: { automationDefaults: {}, ...options },
+    // A cold Deno start on Windows can spend several seconds before running
+    // JavaScript. Overlap that process startup with the verified snapshot.
+    prepareWorker:
+      process.platform === 'win32' && process.versions.deno
+        ? prestartWorker
+        : undefined,
+    prepareRelease: async () => {
+      phase('staging');
+      const release = await stageServerRelease({ storeDir });
+      phase('release_ready');
+      return release;
+    },
     log,
   });
+  phase('worker_ready');
   let control;
   try {
     control = await createServerControl({ storeDir, handle, log });
+    phase('control_ready');
   } catch (error) {
     await handle.close();
     throw error;

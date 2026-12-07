@@ -11,8 +11,7 @@ export const hiConversation = {
   'chat.about.context': 'बातचीत का संदर्भ',
   'chat.about.learningDisabled': 'सेटिंग्स में बातचीत की समझ बंद है।',
   'chat.about.evidence': 'बातचीत में दिखाएँ',
-  'chat.about.partial':
-    'यह सारांश सहेजे गए इतिहास के सीमित हिस्से पर आधारित है।',
+  'chat.about.partial': 'यह सारांश सहेजे गए इतिहास के सीमित हिस्से पर आधारित है।',
   'chat.about.negated': '{value} नहीं',
   'chat.about.theirAsked': 'उन्होंने क्या पूछा',
   'chat.about.relationship.friendship.agreed': 'दोस्त बनने पर सहमति हुई',

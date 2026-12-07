@@ -3,14 +3,24 @@
 // dictionary.
 
 export const hiChatMore = {
+  'chat.export.failedFiles':
+    'डाउनलोड नहीं हो सकीं मीडिया फ़ाइलें: {count}। निर्यात रिकॉर्ड में विफलता के नोट सुरक्षित हैं।',
+  'chat.export.scope': 'निर्यात करने का इतिहास',
+  'chat.export.scope.all': 'पूरा इतिहास',
+  'chat.export.scope.active': 'सक्रिय बातचीत',
+  'chat.export.gap': 'बातचीत का अंतराल (घंटे)',
+  'chat.export.gapHint':
+    'इतने समय या उससे अधिक के अंतिम अंतराल के बाद से शुरू करें। तारीखों का फ़िल्टर भी लागू होता है। समूह के रूपांतरण से पहले का उपलब्ध इतिहास शामिल है।',
+  'chat.export.format.markdown': 'Markdown और लिंक किए गए संरचित JSON भाग',
+  'chat.export.maxLines': 'हर Markdown/JSON भाग में अधिकतम पंक्तियाँ (32–1500)',
+  'chat.export.locating': 'सक्रिय बातचीत खोज रहे हैं…',
   'chat.admin.right.embedLinks': 'लिंक जोड़ें',
   'chat.admin.right.inviteUsers': 'सदस्य जोड़ें',
   'chat.admin.right.pinMessages': 'संदेश पिन करें',
   'chat.admin.right.changeInfo': 'चैट की जानकारी बदलें',
   'chat.admin.right.manageTopics': 'विषय बनाएँ',
   'chat.admin.slow': 'स्लो मोड',
-  'chat.admin.slowHint':
-    'सदस्य हर अंतराल में एक संदेश भेज सकेंगे। एडमिन पर यह लागू नहीं।',
+  'chat.admin.slowHint': 'सदस्य हर अंतराल में एक संदेश भेज सकेंगे। एडमिन पर यह लागू नहीं।',
   'chat.admin.slow.0': 'बंद',
   'chat.admin.slow.10': '10 से.',
   'chat.admin.slow.30': '30 से.',
@@ -18,8 +28,7 @@ export const hiChatMore = {
   'chat.admin.slow.300': '5 मि.',
   'chat.admin.slow.900': '15 मि.',
   'chat.admin.slow.3600': '1 घं.',
-  'chat.admin.readOnly':
-    'इसे केवल सदस्यों को प्रतिबंधित कर सकने वाले एडमिन बदल सकते हैं।',
+  'chat.admin.readOnly': 'इसे केवल सदस्यों को प्रतिबंधित कर सकने वाले एडमिन बदल सकते हैं।',
   'chat.admin.save': 'सहेजें',
   'chat.admin.loading': 'लोड हो रहा है…',
   'chat.admin.log': 'हाल की कार्रवाइयाँ',
@@ -83,8 +92,7 @@ export const hiChatMore = {
   'chat.profile.err.name-invalid': 'पहला नाम लिखें।',
   'chat.profile.err.about-too-long': 'परिचय बहुत लंबा है।',
   'chat.profile.err.username-invalid': 'यह उपयोगकर्ता नाम मान्य नहीं है।',
-  'chat.profile.err.username-taken':
-    'यह उपयोगकर्ता नाम पहले से लिया जा चुका है।',
+  'chat.profile.err.username-taken': 'यह उपयोगकर्ता नाम पहले से लिया जा चुका है।',
   'chat.profile.err.photo-invalid': 'यह फ़ोटो उपयोग नहीं की जा सकती।',
   'chat.profile.err.flood': 'बहुत अधिक प्रयास। थोड़ी देर रुककर फिर कोशिश करें।',
   'chat.profile.err.failed': 'कुछ गड़बड़ हो गई। फिर कोशिश करें।',
@@ -110,8 +118,7 @@ export const hiChatMore = {
   'chat.privacy.label.close-friends': 'क़रीबी दोस्त',
   'chat.privacy.label.premium': 'प्रीमियम उपयोगकर्ता',
   'chat.privacy.label.except-contacts': 'मेरे संपर्कों को छोड़कर सभी',
-  'chat.privacy.exceptions':
-    'हमेशा अनुमति: {allow} · कभी अनुमति नहीं: {disallow}',
+  'chat.privacy.exceptions': 'हमेशा अनुमति: {allow} · कभी अनुमति नहीं: {disallow}',
   'chat.privacy.sessions': 'सक्रिय सत्र',
   'chat.privacy.thisDevice': 'यह डिवाइस',
   'chat.privacy.lastActive': 'सक्रिय: {date}',
@@ -121,8 +128,7 @@ export const hiChatMore = {
   'chat.privacy.confirmOthers': 'अन्य सभी सत्र समाप्त करें?',
   'chat.privacy.confirmYes': 'समाप्त करें',
   'chat.privacy.confirmNo': 'रहने दें',
-  'chat.privacy.ttl':
-    '{days} दिन निष्क्रिय रहने वाले सत्र अपने आप समाप्त हो जाते हैं।',
+  'chat.privacy.ttl': '{days} दिन निष्क्रिय रहने वाले सत्र अपने आप समाप्त हो जाते हैं।',
   'chat.privacy.blocked': 'ब्लॉक किए गए उपयोगकर्ता',
   'chat.privacy.noBlocked': 'कोई ब्लॉक किया गया उपयोगकर्ता नहीं।',
   'chat.privacy.unblock': 'अनब्लॉक करें',
@@ -138,8 +144,7 @@ export const hiChatMore = {
     'इस सेटिंग के अपवाद सुरक्षित नहीं रखे जा सकते; इसे Telegram में बदलें।',
   'chat.privacy.err.key-invalid': 'यह सेटिंग उपलब्ध नहीं है।',
   'chat.privacy.err.value-invalid': 'यह विकल्प यहाँ मान्य नहीं है।',
-  'chat.privacy.err.user-invalid':
-    'इस उपयोगकर्ता को अनब्लॉक नहीं किया जा सकता।',
+  'chat.privacy.err.user-invalid': 'इस उपयोगकर्ता को अनब्लॉक नहीं किया जा सकता।',
   'chat.privacy.err.flood': 'बहुत अधिक प्रयास। थोड़ी देर रुककर फिर कोशिश करें।',
   'chat.privacy.err.failed': 'कुछ गड़बड़ हो गई। फिर कोशिश करें।',
   'chat.inline.label': 'इनलाइन बॉट के नतीजे',
@@ -150,17 +155,14 @@ export const hiChatMore = {
   'chat.inline.err.bot-timeout': 'बॉट ने समय पर जवाब नहीं दिया।',
   'chat.inline.err.inline-forbidden': 'इस चैट में यह भेजना मना है।',
   'chat.inline.err.write-forbidden': 'आप इस चैट में नहीं लिख सकते।',
-  'chat.inline.err.expired':
-    'ये नतीजे पुराने हो गए हैं। शब्द बदलकर फिर कोशिश करें।',
+  'chat.inline.err.expired': 'ये नतीजे पुराने हो गए हैं। शब्द बदलकर फिर कोशिश करें।',
   'chat.inline.err.no-access': 'यह चैट आपके लिए उपलब्ध नहीं है।',
-  'chat.inline.err.flood-wait':
-    'बहुत ज़्यादा कोशिशें। कुछ देर रुककर फिर कोशिश करें।',
+  'chat.inline.err.flood-wait': 'बहुत ज़्यादा कोशिशें। कुछ देर रुककर फिर कोशिश करें।',
   'chat.inline.err.failed': 'बॉट से पूछा नहीं जा सका। फिर कोशिश करें।',
   // A chat's auto-delete timer, Saved Messages by chat (R-Y143).
   'chat.ttl.title': 'संदेश अपने-आप हटाएँ',
   'chat.ttl.open': 'संदेश अपने-आप हटाएँ…',
-  'chat.ttl.hint':
-    'इस चैट के संदेश चुने गए समय के बाद सबके लिए हटा दिए जाएँगे।',
+  'chat.ttl.hint': 'इस चैट के संदेश चुने गए समय के बाद सबके लिए हटा दिए जाएँगे।',
   'chat.ttl.current': 'अभी: {period}',
   'chat.ttl.other': 'अन्य…',
   'chat.ttl.save': 'सहेजें',
@@ -227,8 +229,7 @@ export const hiChatMore = {
   'chat.savedTags.premium': 'टैग को नाम देने के लिए Telegram Premium चाहिए।',
   'chat.savedTags.locked': 'टैग को नाम देने के लिए Premium चाहिए',
   'chat.savedTags.err.failed': 'कुछ गड़बड़ हो गई। फिर कोशिश करें।',
-  'chat.savedTags.err.premium':
-    'टैग को नाम देने के लिए Telegram Premium चाहिए।',
+  'chat.savedTags.err.premium': 'टैग को नाम देने के लिए Telegram Premium चाहिए।',
   'chat.savedTags.err.bad-reaction': 'Telegram इस रिएक्शन को नहीं जानता।',
   'chat.savedTags.err.flood': 'बहुत अधिक कोशिशें। थोड़ा रुककर फिर कोशिश करें।',
   // स्टोरी देखना (R-Y140)।
@@ -301,8 +302,7 @@ export const hiChatMore = {
     'टेलीग्राम इस फ़ोटो या वीडियो को स्टोरी के रूप में नहीं ले सकता।',
   'chat.storyPost.err.video-too-long':
     'स्टोरी का वीडियो अधिकतम 60 सेकंड का हो सकता है।',
-  'chat.storyPost.err.flood':
-    'बहुत अधिक प्रयास। थोड़ी देर रुककर फिर कोशिश करें।',
+  'chat.storyPost.err.flood': 'बहुत अधिक प्रयास। थोड़ी देर रुककर फिर कोशिश करें।',
   'chat.storyPost.err.failed': 'स्टोरी पोस्ट नहीं हो सकी।',
   'chat.storyPost.err.users-invalid': 'कम से कम एक संपर्क चुनें।',
   'chat.storyPost.err.caption-too-long': 'कैप्शन बहुत लंबा है।',
@@ -377,8 +377,7 @@ export const hiChatMore = {
   'chat.wallpaper.none': 'कोई पृष्ठभूमि नहीं',
   'chat.wallpaper.upload': 'फ़ाइल से अपलोड करें',
   'chat.wallpaper.loading': 'पृष्ठभूमियाँ लोड हो रही हैं…',
-  'chat.wallpaper.unavailable':
-    'उसकी पृष्ठभूमियाँ देखने के लिए Telegram जोड़ें।',
+  'chat.wallpaper.unavailable': 'उसकी पृष्ठभूमियाँ देखने के लिए Telegram जोड़ें।',
   'chat.wallpaper.item': 'पृष्ठभूमि {name}',
   'chat.wallpaper.badFile': 'यह फ़ाइल चित्र नहीं है।',
   'chat.wallpaper.open': 'इस चैट के लिए वॉलपेपर सेट करें…',
@@ -414,8 +413,7 @@ export const hiChatMore = {
   // Which reactions a chat allows (R-Y160).
   'chat.reactions.title': 'प्रतिक्रियाएँ',
   'chat.reactions.open': 'प्रतिक्रियाएँ…',
-  'chat.reactions.hint':
-    'चुनें कि इस चैट के संदेशों पर लोग कौन-सी प्रतिक्रियाएँ दे सकते हैं।',
+  'chat.reactions.hint': 'चुनें कि इस चैट के संदेशों पर लोग कौन-सी प्रतिक्रियाएँ दे सकते हैं।',
   'chat.reactions.all': 'सभी प्रतिक्रियाएँ',
   'chat.reactions.some': 'कुछ प्रतिक्रियाएँ',
   'chat.reactions.none': 'कोई प्रतिक्रिया नहीं',
@@ -424,8 +422,7 @@ export const hiChatMore = {
     '{count, plural, one {# प्रतिक्रिया} other {# प्रतिक्रियाएँ}}',
   'chat.reactions.save': 'सहेजें',
   'chat.reactions.loading': 'लोड हो रहा है…',
-  'chat.reactions.err.not-admin':
-    'इसे केवल चैट प्रबंधित करने वाले बदल सकते हैं।',
+  'chat.reactions.err.not-admin': 'इसे केवल चैट प्रबंधित करने वाले बदल सकते हैं।',
   'chat.reactions.err.failed': 'Telegram ने बदलाव स्वीकार नहीं किया।',
   'chat.reactions.err.reaction-invalid':
     'Telegram इनमें से एक प्रतिक्रिया नहीं जानता।',
@@ -469,8 +466,7 @@ export const hiChatMore = {
     'इमोजी स्टेटस Telegram Premium की सुविधा है। स्टेटस लगाने के लिए Telegram में Premium लें।',
   'chat.emojiStatus.err.premium': 'स्टेटस लगाने के लिए Telegram Premium चाहिए।',
   'chat.emojiStatus.err.invalid': 'यह स्टेटस इस्तेमाल नहीं हो सकता।',
-  'chat.emojiStatus.err.flood':
-    'बहुत ज़्यादा कोशिशें। कुछ देर रुककर फिर कोशिश करें।',
+  'chat.emojiStatus.err.flood': 'बहुत ज़्यादा कोशिशें। कुछ देर रुककर फिर कोशिश करें।',
   'chat.emojiStatus.err.failed': 'कुछ गड़बड़ हुई। फिर कोशिश करें।',
   // A group's and channel's settings (R-Y165).
   'chat.settings.openChannel': 'चैनल सेटिंग…',
@@ -478,8 +474,7 @@ export const hiChatMore = {
   'chat.settings.titleChannel': 'चैनल सेटिंग',
   'chat.settings.titleGroup': 'समूह सेटिंग',
   'chat.settings.signatures': 'संदेशों पर हस्ताक्षर',
-  'chat.settings.signatures.hint':
-    'हर संदेश में पोस्ट करने वाले एडमिन का नाम जुड़ता है।',
+  'chat.settings.signatures.hint': 'हर संदेश में पोस्ट करने वाले एडमिन का नाम जुड़ता है।',
   'chat.settings.signatureProfiles': 'लेखकों की प्रोफ़ाइल दिखाएँ',
   'chat.settings.signatureProfiles.hint':
     'पाठक हस्ताक्षर करने वाले लेखक की प्रोफ़ाइल खोल सकेंगे।',
@@ -494,8 +489,7 @@ export const hiChatMore = {
   'chat.settings.joinToSend': 'संदेश भेजने के लिए जुड़ना',
   'chat.settings.joinToSend.hint': 'केवल समूह के सदस्य उसमें लिख सकते हैं।',
   'chat.settings.joinRequest': 'नए सदस्यों को मंज़ूरी',
-  'chat.settings.joinRequest.hint':
-    'नए सदस्य तभी जुड़ते हैं जब कोई एडमिन मंज़ूर करे।',
+  'chat.settings.joinRequest.hint': 'नए सदस्य तभी जुड़ते हैं जब कोई एडमिन मंज़ूर करे।',
   'chat.settings.hideMembers': 'सदस्य छिपाएँ',
   'chat.settings.hideMembers.hint':
     'सदस्यों की सूची केवल एडमिन देखते हैं। कम से कम 100 सदस्य चाहिए।',
@@ -514,8 +508,7 @@ export const hiChatMore = {
   'chat.settings.err.prehistory-hidden':
     'समूह नए सदस्यों से पुराने संदेश छिपाता है। पहले उन्हें दिखाएँ, फिर समूह जोड़ें।',
   'chat.settings.err.no-access': 'यह चैट आपके लिए उपलब्ध नहीं है।',
-  'chat.settings.err.flood':
-    'बहुत ज़्यादा कोशिशें। कुछ देर रुककर फिर प्रयास करें।',
+  'chat.settings.err.flood': 'बहुत ज़्यादा कोशिशें। कुछ देर रुककर फिर प्रयास करें।',
   'chat.settings.err.bad-request': 'यह बदलाव मान्य नहीं है।',
   'chat.settings.err.failed': 'Telegram ने बदलाव स्वीकार नहीं किया।',
   // Creating and editing chat folders (R-Y164).
@@ -532,8 +525,7 @@ export const hiChatMore = {
   'chat.folderEdit.edit': 'बदलें',
   'chat.folderEdit.delete': 'हटाएँ',
   'chat.folderEdit.deleteTitle': 'फ़ोल्डर हटाएँ',
-  'chat.folderEdit.deleteAsk':
-    'फ़ोल्डर "{name}" हटाएँ? आपकी चैट अपनी जगह रहेंगी।',
+  'chat.folderEdit.deleteAsk': 'फ़ोल्डर "{name}" हटाएँ? आपकी चैट अपनी जगह रहेंगी।',
   'chat.folderEdit.editTitle': 'फ़ोल्डर बदलें',
   'chat.folderEdit.newTitle': 'नया फ़ोल्डर',
   'chat.folderEdit.save': 'सहेजें',
@@ -566,13 +558,11 @@ export const hiChatMore = {
     'आपके पास Telegram द्वारा अनुमत अधिकतम फ़ोल्डर हैं: 10 (Telegram Premium के साथ 20)। पहले एक हटाएँ।',
   'chat.folderEdit.err.id-invalid':
     'Telegram अब इस फ़ोल्डर को नहीं जानता। सूची फिर खोलें।',
-  'chat.folderEdit.err.not-supported':
-    'Telegram इस फ़ोल्डर को समर्थन नहीं देता।',
+  'chat.folderEdit.err.not-supported': 'Telegram इस फ़ोल्डर को समर्थन नहीं देता।',
   'chat.folderEdit.err.no-access':
     'इस फ़ोल्डर की कोई चैट आपके खाते के लिए उपलब्ध नहीं है।',
   'chat.folderEdit.err.premium': 'इसके लिए Telegram Premium चाहिए।',
-  'chat.folderEdit.err.flood':
-    'बहुत ज़्यादा कोशिशें। कुछ देर रुककर फिर कोशिश करें।',
+  'chat.folderEdit.err.flood': 'बहुत ज़्यादा कोशिशें। कुछ देर रुककर फिर कोशिश करें।',
   'chat.folderEdit.err.failed': 'कुछ गड़बड़ हुई। फिर कोशिश करें।',
   // Statistics of channels and groups (R-Y167).
   'chat.stats.row': 'आँकड़े',
@@ -584,11 +574,9 @@ export const hiChatMore = {
   'chat.stats.unzoom': 'वापस',
   'chat.stats.posts': 'हाल की पोस्ट',
   'chat.stats.media': 'मीडिया',
-  'chat.stats.postLine':
-    '{views} व्यू · {shares} शेयर · {reactions} प्रतिक्रियाएँ',
+  'chat.stats.postLine': '{views} व्यू · {shares} शेयर · {reactions} प्रतिक्रियाएँ',
   'chat.stats.posterLine': '{messages} संदेश · औसतन {chars} अक्षर',
-  'chat.stats.adminLine':
-    '{deleted} हटाए · {kicked} निकाले · {banned} प्रतिबंधित',
+  'chat.stats.adminLine': '{deleted} हटाए · {kicked} निकाले · {banned} प्रतिबंधित',
   'chat.stats.inviterLine': '{count} आमंत्रण',
   'chat.stats.top.posters': 'सबसे सक्रिय सदस्य',
   'chat.stats.top.admins': 'सबसे सक्रिय एडमिन',
@@ -679,8 +667,7 @@ export const hiChatMore = {
   'chat.stickerSettings.confirmYes': 'हटाएँ',
   'chat.stickerSettings.confirmNo': 'रहने दें',
   'chat.stickerSettings.err.unknown-set': 'यह सेट अब आपकी सूची में नहीं है।',
-  'chat.stickerSettings.err.too-many':
-    'आपके पास बहुत सारे सेट हैं। पहले कुछ हटाएँ।',
+  'chat.stickerSettings.err.too-many': 'आपके पास बहुत सारे सेट हैं। पहले कुछ हटाएँ।',
   'chat.stickerSettings.err.failed': 'कुछ गड़बड़ हो गई। फिर कोशिश करें।',
   'chat.contactsEdit.closeFriends': 'करीबी दोस्त',
   'chat.contactsEdit.closeHint':
@@ -702,8 +689,7 @@ export const hiChatMore = {
   'chat.contactsEdit.err.name-empty': 'पहला नाम लिखें।',
   'chat.contactsEdit.err.name-too-long': 'नाम में अधिकतम 64 अक्षर हो सकते हैं।',
   'chat.contactsEdit.err.too-many': 'आपके पास बहुत ज़्यादा संपर्क हैं।',
-  'chat.contactsEdit.err.flood':
-    'बहुत ज़्यादा कोशिशें। थोड़ी देर रुककर फिर कोशिश करें।',
+  'chat.contactsEdit.err.flood': 'बहुत ज़्यादा कोशिशें। थोड़ी देर रुककर फिर कोशिश करें।',
   'chat.contactsEdit.err.failed': 'कुछ गड़बड़ हो गई। फिर कोशिश करें।',
   // Channel boosts (R-Y173).
   'chat.boosts.title': 'बूस्ट',
@@ -712,16 +698,14 @@ export const hiChatMore = {
   'chat.boosts.count': '{count, plural, one {# बूस्ट} other {# बूस्ट}}',
   'chat.boosts.boost': 'बूस्ट करें',
   'chat.boosts.boosters': 'बूस्ट करने वाले',
-  'chat.boosts.boostersCount':
-    '{count, plural, one {# बूस्टर} other {# बूस्टर}}',
+  'chat.boosts.boostersCount': '{count, plural, one {# बूस्टर} other {# बूस्टर}}',
   'chat.boosts.loading': 'लोड हो रहा है…',
   'chat.boosts.more': 'और दिखाएँ',
   'chat.boosts.mine': 'आप इस चैट को बूस्ट कर रहे हैं।',
   'chat.boosts.done': 'बूस्ट हो गया। धन्यवाद!',
   'chat.boosts.confirm': 'फिर भी बूस्ट करें',
   'chat.boosts.cancel': 'रद्द करें',
-  'chat.boosts.askMove':
-    'आपका बूस्ट अभी "{from}" के लिए है। इसे इस चैट में ले जाएँ?',
+  'chat.boosts.askMove': 'आपका बूस्ट अभी "{from}" के लिए है। इसे इस चैट में ले जाएँ?',
   'chat.boosts.askCooldown':
     'आपका बूस्ट "{from}" के लिए {when} तक रुका है। फिर भी इसे इस चैट में ले जाने की कोशिश करें?',
   'chat.boosts.giveaway': 'गिवअवे विजेता',
@@ -732,16 +716,14 @@ export const hiChatMore = {
   'chat.boosts.err.already': 'आपके बूस्ट पहले से इस चैट की मदद कर रहे हैं।',
   'chat.boosts.err.admin': 'बूस्ट करने वालों को केवल एडमिन देख सकते हैं।',
   'chat.boosts.err.no-chat': 'इस चैट को बूस्ट नहीं किया जा सकता।',
-  'chat.boosts.err.flood':
-    'बहुत ज़्यादा कोशिशें। कुछ देर रुककर फिर प्रयास करें।',
+  'chat.boosts.err.flood': 'बहुत ज़्यादा कोशिशें। कुछ देर रुककर फिर प्रयास करें।',
   'chat.boosts.err.failed': 'कुछ गड़बड़ हो गई। फिर प्रयास करें।',
   'chat.theme.open': 'रंग बदलें',
   'chat.theme.title': 'चैट के रंग',
   'chat.theme.hint':
     'इस चैट के रंग चुनें। केवल यही चैट बदलती है, थीम Telegram सँभालता है।',
   'chat.theme.loading': 'थीम लोड हो रही हैं...',
-  'chat.theme.unavailable':
-    'Telegram के पास अभी दिखाने के लिए कोई थीम नहीं है।',
+  'chat.theme.unavailable': 'Telegram के पास अभी दिखाने के लिए कोई थीम नहीं है।',
   'chat.theme.none': 'कोई थीम नहीं',
   'chat.theme.err.failed': 'Telegram ने थीम सेट नहीं की।',
   'chat.theme.err.no-access': 'आप इस चैट में थीम सेट नहीं कर सकते।',
@@ -845,8 +827,7 @@ export const hiChatMore = {
   'settings.proxy.password': 'पासवर्ड (वैकल्पिक)',
   'settings.proxy.secret': 'सीक्रेट',
   'settings.proxy.keepSet': 'पहले से सेट है। रखने के लिए खाली छोड़ें।',
-  'settings.proxy.fromLink':
-    'प्रॉक्सी लिंक से। सहेजें दबाने तक कुछ सहेजा नहीं जाएगा।',
+  'settings.proxy.fromLink': 'प्रॉक्सी लिंक से। सहेजें दबाने तक कुछ सहेजा नहीं जाएगा।',
   'settings.proxy.check': 'जाँचें',
   'settings.proxy.save': 'सहेजें',
   'settings.proxy.cancel': 'रद्द करें',
@@ -894,16 +875,14 @@ export const hiChatMore = {
   'chat.dm.declineComment': 'टिप्पणी (वैकल्पिक)',
   'chat.dm.approveAsk': 'यह पोस्ट {price} में मंज़ूर करें?',
   'chat.dm.approveAskFree': 'यह पोस्ट मंज़ूर करें?',
-  'chat.dm.svc.balance':
-    'पोस्ट मंज़ूर नहीं हुई: भेजने वाले के पास पर्याप्त स्टार नहीं हैं।',
+  'chat.dm.svc.balance': 'पोस्ट मंज़ूर नहीं हुई: भेजने वाले के पास पर्याप्त स्टार नहीं हैं।',
   'chat.dm.svc.rejected': 'पोस्ट अस्वीकार कर दी गई।',
   'chat.dm.svc.rejectedWhy': 'पोस्ट अस्वीकार की गई: {comment}',
   'chat.dm.svc.approved': 'पोस्ट मंज़ूर हो गई।',
   'chat.dm.svc.approvedAt': 'पोस्ट {date} के लिए मंज़ूर हुई।',
   'chat.dm.svc.success': 'पोस्ट प्रकाशित हो गई। भुगतान: {price}।',
   'chat.dm.svc.refund': 'पोस्ट का भुगतान लौटा दिया गया।',
-  'chat.dm.svc.refundPayer':
-    'भेजने वाले के अनुरोध पर पोस्ट का भुगतान लौटाया गया।',
+  'chat.dm.svc.refundPayer': 'भेजने वाले के अनुरोध पर पोस्ट का भुगतान लौटाया गया।',
   'chat.dm.svc.price': 'अब हर संदेश की कीमत {count} ⭐ है।',
   'chat.dm.svc.priceFree': 'अब संदेश मुफ़्त हैं।',
   'chat.dm.err.payment-required':
@@ -952,12 +931,9 @@ export const hiChatMore = {
     'Telegram ने रुकने को कहा है। थोड़ी देर बाद फिर कोशिश करें।',
   'chat.collectible.err.failed': 'जानकारी नहीं पढ़ी जा सकी।',
   // Managing received gifts, unique gifts and gift codes (R-Y193).
-  'chat.giftManage.err.already':
-    'यह उपहार पहले ही बदला या अपग्रेड किया जा चुका है।',
-  'chat.giftManage.err.too-old':
-    'यह उपहार स्टार में बदलने के लिए बहुत पुराना है।',
-  'chat.giftManage.err.cannot-upgrade':
-    'इस उपहार को अपग्रेड नहीं किया जा सकता।',
+  'chat.giftManage.err.already': 'यह उपहार पहले ही बदला या अपग्रेड किया जा चुका है।',
+  'chat.giftManage.err.too-old': 'यह उपहार स्टार में बदलने के लिए बहुत पुराना है।',
+  'chat.giftManage.err.cannot-upgrade': 'इस उपहार को अपग्रेड नहीं किया जा सकता।',
   'chat.giftManage.err.too-early':
     'इस उपहार को अभी ट्रांसफ़र नहीं किया जा सकता। बाद में फिर कोशिश करें।',
   'chat.giftManage.err.cannot-transfer':
@@ -972,8 +948,7 @@ export const hiChatMore = {
   'chat.giftManage.err.expired':
     'भुगतान फ़ॉर्म की अवधि समाप्त हो गई। फिर कोशिश करें।',
   'chat.giftManage.err.no-chat': 'वह व्यक्ति नहीं मिला।',
-  'chat.giftManage.err.code-expired':
-    'इस गिफ़्ट कोड की अवधि समाप्त हो चुकी है।',
+  'chat.giftManage.err.code-expired': 'इस गिफ़्ट कोड की अवधि समाप्त हो चुकी है।',
   'chat.giftManage.err.no-code': 'यह गिफ़्ट कोड मान्य नहीं है।',
   'chat.giftManage.err.not-allowed':
     'यह खाता इस गिफ़्ट कोड का उपयोग नहीं कर सकता।',
@@ -1007,8 +982,7 @@ export const hiChatMore = {
   'chat.giftManage.confirmHide': 'यह उपहार आपकी प्रोफ़ाइल से छिपाएँ?',
   'chat.giftManage.confirmConvert':
     'इस उपहार को {count, plural, one {# स्टार} other {# स्टार}} में बदलें? इसे वापस नहीं किया जा सकता।',
-  'chat.giftManage.confirmTransfer':
-    'यह उपहार {name} को {price} में ट्रांसफ़र करें?',
+  'chat.giftManage.confirmTransfer': 'यह उपहार {name} को {price} में ट्रांसफ़र करें?',
   'chat.giftManage.confirmPin': 'यह उपहार अपनी प्रोफ़ाइल के ऊपर पिन करें?',
   'chat.giftManage.confirmUnpin': 'यह उपहार अपनी प्रोफ़ाइल के ऊपर से हटाएँ?',
   'chat.giftManage.convertYes': 'बदलें',
@@ -1114,10 +1088,8 @@ export const hiChatMore = {
   'chat.call.err.busy': 'आप पहले से कॉल में हैं।',
   'chat.call.err.gone': 'कॉल अब उपलब्ध नहीं है।',
   'chat.call.err.answered': 'कॉल किसी दूसरे डिवाइस पर उठाई गई।',
-  'chat.call.err.flood':
-    'Telegram ने रुकने को कहा है। थोड़ी देर बाद फिर कोशिश करें।',
-  'chat.call.err.no-access':
-    'Telegram इस खाते को इस चैट पर कॉल करने नहीं देता।',
+  'chat.call.err.flood': 'Telegram ने रुकने को कहा है। थोड़ी देर बाद फिर कोशिश करें।',
+  'chat.call.err.no-access': 'Telegram इस खाते को इस चैट पर कॉल करने नहीं देता।',
   'chat.call.err.dh': 'कॉल की कुंजी जाँची नहीं जा सकी।',
   'chat.call.err.dh-hash': 'कॉल की कुंजी वादे से मेल नहीं खाई।',
   'chat.call.err.dh-config': 'Telegram के कुंजी पैरामीटर सुरक्षित नहीं थे।',
@@ -1181,8 +1153,7 @@ export const hiChatMore = {
   'chat.stories.stealth.future': 'मेरे अगले व्यू छिपाएँ (25 मिनट)',
   'chat.stories.stealth.enable': 'स्टेल्थ मोड चालू करें',
   'chat.stories.stealth.on': 'स्टेल्थ मोड चालू है, शेष समय:',
-  'chat.stories.stealth.cooldown':
-    'स्टेल्थ मोड दोबारा इतने समय बाद उपयोग कर सकेंगे:',
+  'chat.stories.stealth.cooldown': 'स्टेल्थ मोड दोबारा इतने समय बाद उपयोग कर सकेंगे:',
   'chat.stories.stealth.err.premium':
     'स्टेल्थ मोड केवल Telegram Premium के साथ उपलब्ध है।',
   'chat.stories.stealth.err.cooldown':
@@ -1249,12 +1220,10 @@ export const hiChatMore = {
   'chat.mod.err.session-fresh':
     'यह सत्र बहुत नया है। लगभग {hours} घंटे बाद फिर कोशिश करें।',
   'chat.mod.err.password-wrong': 'पासवर्ड सही नहीं है।',
-  'chat.mod.err.srp-invalid':
-    'पासवर्ड जाँच की अवधि समाप्त हो गई। फिर कोशिश करें।',
+  'chat.mod.err.srp-invalid': 'पासवर्ड जाँच की अवधि समाप्त हो गई। फिर कोशिश करें।',
   'chat.mod.err.too-many-public':
     'इस व्यक्ति के पास पहले से बहुत सारी सार्वजनिक चैट हैं।',
-  'chat.mod.err.privacy':
-    'यह व्यक्ति स्वयं को स्वामी बनाए जाने की अनुमति नहीं देता।',
+  'chat.mod.err.privacy': 'यह व्यक्ति स्वयं को स्वामी बनाए जाने की अनुमति नहीं देता।',
   'chat.mod.err.flood': 'बहुत अधिक प्रयास। कुछ देर रुकें।',
   'chat.left.open': 'छोड़े गए चैनल',
   'chat.left.title': 'छोड़े गए चैनल',
@@ -1323,8 +1292,7 @@ export const hiChatMore = {
   'chat.admins.err.bot-blocked': 'इस समूह में बॉट नहीं जोड़े जा सकते।',
   'chat.admins.err.bots-too-much': 'इस समूह में बहुत अधिक बॉट हैं।',
   'chat.admins.err.admins-too-much': 'बहुत अधिक व्यवस्थापक हैं।',
-  'chat.admins.err.right-forbidden':
-    'आप वह अधिकार नहीं दे सकते जो आपके पास नहीं है।',
+  'chat.admins.err.right-forbidden': 'आप वह अधिकार नहीं दे सकते जो आपके पास नहीं है।',
   'chat.admins.err.rank-invalid': 'यह शीर्षक मान्य नहीं है।',
   'chat.admins.err.user-creator': 'स्वामी को बदला नहीं जा सकता।',
   'chat.admins.err.no-user': 'यह व्यक्ति नहीं मिला।',
@@ -1332,8 +1300,7 @@ export const hiChatMore = {
   'chat.admins.err.already': 'यह व्यक्ति पहले से चैट में है।',
   'chat.admins.err.no-access': 'यह चैट उपलब्ध नहीं है।',
   'chat.admins.err.flood': 'बहुत अधिक अनुरोध। बाद में प्रयास करें।',
-  'chat.admins.err.restricted':
-    'आपको लोगों को जोड़ने से प्रतिबंधित किया गया है।',
+  'chat.admins.err.restricted': 'आपको लोगों को जोड़ने से प्रतिबंधित किया गया है।',
   'chat.admins.err.no-rights': 'कम से कम एक अधिकार चुनें, या व्यवस्थापक हटाएँ।',
   'chat.admins.err.needs-upgrade': 'पहले समूह को सुपरग्रुप में बदलें।',
   'chat.admins.err.none-picked': 'कम से कम एक व्यक्ति चुनें।',
@@ -1346,11 +1313,9 @@ export const hiChatMore = {
   'chat.requestPeer.title': 'साझा करने के लिए चुनें',
   'chat.requestPeer.share': 'साझा करें',
   'chat.requestPeer.search': 'खोजें',
-  'chat.requestPeer.none':
-    'आपके पास ऐसा कुछ नहीं है जो बॉट की माँग से मेल खाता हो।',
+  'chat.requestPeer.none': 'आपके पास ऐसा कुछ नहीं है जो बॉट की माँग से मेल खाता हो।',
   'chat.requestPeer.hintOne': 'बॉट के साथ साझा करने के लिए एक चुनें।',
-  'chat.requestPeer.hintMany':
-    'बॉट के साथ साझा करने के लिए अधिकतम {max} चुनें।',
+  'chat.requestPeer.hintMany': 'बॉट के साथ साझा करने के लिए अधिकतम {max} चुनें।',
   'chat.requestPeer.err.none-picked': 'कम से कम एक चुनें।',
   'chat.requestPeer.err.no-access': 'आप वह चैट साझा नहीं कर सकते।',
   'chat.requestPeer.err.not-found': 'बॉट का संदेश या बटन अब नहीं है।',
@@ -1406,8 +1371,7 @@ export const hiChatMore = {
   'chat.extras.err.expired':
     'फ़ोटो पुराना हो गया है। चैट फिर खोलकर दोबारा कोशिश करें।',
   'chat.extras.err.no-stickers': 'इसमें कोई स्टिकर नहीं है।',
-  'chat.extras.err.reaction-invalid':
-    'यह प्रतिक्रिया इस्तेमाल नहीं की जा सकती।',
+  'chat.extras.err.reaction-invalid': 'यह प्रतिक्रिया इस्तेमाल नहीं की जा सकती।',
   'chat.extras.err.premium-required':
     'कस्टम इमोजी के लिए Telegram Premium चाहिए।',
   'chat.extras.err.bad-request': 'वह अनुरोध मान्य नहीं था।',
@@ -1416,8 +1380,7 @@ export const hiChatMore = {
   'chat.days.count': 'संदेश: {count}',
   'chat.drafts.title': 'ड्राफ़्ट',
   'chat.drafts.clear': 'सभी ड्राफ़्ट हटाएँ',
-  'chat.drafts.hint':
-    'क्लाउड में सहेजे गए अनभेजे संदेश सभी डिवाइस से हटाता है।',
+  'chat.drafts.hint': 'क्लाउड में सहेजे गए अनभेजे संदेश सभी डिवाइस से हटाता है।',
   'chat.drafts.confirm': 'सभी डिवाइस पर सभी क्लाउड ड्राफ़्ट हटाएँ?',
   'chat.drafts.confirmYes': 'हटाएँ',
   'chat.drafts.cancel': 'रद्द करें',

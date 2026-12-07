@@ -1,0 +1,25 @@
+{
+  "archive": "lino-registry-codec.tar.gz",
+  "files": {
+    "checks/codec-registry-isolated-runtimes.log": "624bcea1e93d1eef0afd03fdde6aaf028d94308f70e8dd0063bb229abfed69fd",
+    "checks/codec-registry-old-numbers.log": "30c5c460435bb7eb0f09fb61a36c7d816bde280de9a3bf464e3e6b3bcc2b60f6",
+    "checks/codec-registry-private-runner.log": "8cbec89017994ec11e7d76c722f2d9e6b8aa09f5918673ec90cabd19e906cd3b",
+    "checks/codec-registry-toolchain-tests.log": "fce9880075cc90b9d6fd6b83da8ea8c34114805d274cdb6f0fa0137f09276b09",
+    "checks/codec-registry-eslint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "checks/codec-registry-lock-install.log": "ce7bf91f54adc7390cff6bf1c2572fd00ce9cfbd0611637e273059c4710a80c9",
+    "checks/codec-registry-audit.json": "5bccac787021c7105b09121075de954fa5eac7b59d838083dbaa0b2be238af12",
+    "checks/codec-registry-direct-deno.log": "4316ff10f5134f8380f8c5d21e7bb925e1e72a63a8159f3927e0fcd5a50ffb31",
+    "experiments/issue-56/lino-registry-runtimes.sh": "66bfdff01ce7ff7f2d4be1318336f8503cc3b6435656627a2cc887cb03fe3548",
+    "experiments/issue-56/lino-registry-preload.mjs": "63f0090bcf9fa7c617a54286891a87acd2b4f89bf2b892c14ad948cdcf74f42c",
+    "experiments/issue-56/collect-lino-registry-codec.py": "64aafb69347fc502b0c80ace623878a3bc67306efcffe95b21bb2827736b867d",
+    "js/src/server/runner-tools/prepare-node.sh": "114d06cd7ebf3da6c73c7d941dd589f8cd20e3e7a044f4139d70102f701df012",
+    "registry/links-notation.json": "68a9f8aaa278e0e3b3590a866e1f02008337ab6c3098040ea907dfc0467e4a27",
+    "registry/lino-objects-codec.json": "ef89e2aa9d370f9089509bf968e2c8cf9e9a1625251abb725e3c9ede0ef2ab59",
+    "registry/node-release.json": "f634bf8c11c26c0edf087d37a4957be62a59febf489c22a0f05f599565f6ef62",
+    "registry/node-release-keys-revision.txt": "e1a87813f50be6f5d7bce247ad538ba2dd4d0788457f2e42d3a1a6920699edbd",
+    "registry/node-shasums.txt.asc": "48194048f71a75ba15426ae73aa9a59a62e9744525b686c14540828bdf365553",
+    "registry/node-shasums-verified.txt": "e4b96a2e1475d6c8d2d38f92846e35046335e59a83829331963046474047de74",
+    "registry/node-signature.log": "d51f8c1cc55d463d6567beb04c07e7ff4ff96a2fcbdd80c937f6d0671ce1500d",
+    "metadata.json": "c7eed38b0fa20ae5f10f8cf06f8d1645877e22ab45d45a8f67c0dfe534730d5f"
+  }
+}

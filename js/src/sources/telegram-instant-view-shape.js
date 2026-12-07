@@ -172,7 +172,7 @@ const LEAVES = {
   },
 };
 
-const DATE_FLAGS = [
+export const RICH_DATE_FLAGS = [
   'relative',
   'shortTime',
   'longTime',
@@ -194,7 +194,9 @@ const WRAPPED = {
   TextDate: (rich) => ({
     t: 'date',
     date: Number(rich.date) || 0,
-    ...Object.fromEntries(DATE_FLAGS.map((key) => [key, Boolean(rich[key])])),
+    ...Object.fromEntries(
+      RICH_DATE_FLAGS.map((key) => [key, Boolean(rich[key])])
+    ),
   }),
 };
 
@@ -407,17 +409,27 @@ const channelBlock = (block) => {
   };
 };
 
+export const telegramMapCoordinates = ({ geo, zoom = 0 }) => {
+  const { lat, long: lon } = geo ?? {};
+  if (
+    !Number.isFinite(lat) ||
+    Math.abs(lat) > 90 ||
+    !Number.isFinite(lon) ||
+    Math.abs(lon) > 180 ||
+    !Number.isInteger(zoom)
+  ) {
+    return null;
+  }
+  return { lat, lon, zoom };
+};
+
+export const telegramMapHref = ({ lat, lon, zoom }) =>
+  `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=${Math.min(Math.max(zoom || 14, 1), 19)}/${lat}/${lon}`;
+
 const mapBlock = (block, ctx) => {
-  const lat = Number(block.geo?.lat);
-  const lon = Number(block.geo?.long);
-  return Number.isFinite(lat) && Number.isFinite(lon)
-    ? {
-        k: 'map',
-        lat,
-        lon,
-        zoom: Number(block.zoom) || 0,
-        caption: caption(block.caption, ctx),
-      }
+  const coordinates = telegramMapCoordinates(block);
+  return coordinates
+    ? { k: 'map', ...coordinates, caption: caption(block.caption, ctx) }
     : null;
 };
 
@@ -563,6 +575,7 @@ const flat = {
   PageBlockChannel: channelBlock,
   PageBlockTable: tableBlock,
   PageBlockMap: mapBlock,
+  InputPageBlockMap: mapBlock,
   PageBlockRelatedArticles: (b, ctx) => ({
     k: 'related',
     title: shapeText(b.title, ctx),
@@ -629,18 +642,27 @@ export const shapeRich = (rich) => {
 
 // The words of shaped blocks, one line per block (a list item, a button).
 const wordsOf = (node, out) => {
-  if (Array.isArray(node)) {
+  if (typeof node === 'string' && node) {
+    out.push('\n', node, '\n');
+  } else if (Array.isArray(node)) {
     node.forEach((one) => wordsOf(one, out));
   } else if (node && typeof node === 'object') {
-    if (typeof node.s === 'string') {
+    // Wrapped text keeps a cached label for interactions. Its children
+    // already contain the label for display and plain-text extraction.
+    if (typeof node.s === 'string' && !node.c?.length) {
       out.push(node.s);
     }
     for (const key of [
       'c',
       'items',
+      'block',
       'blocks',
       'buttons',
       'title',
+      'articles',
+      'description',
+      'author',
+      'rows',
       'credit',
       'caption',
     ]) {

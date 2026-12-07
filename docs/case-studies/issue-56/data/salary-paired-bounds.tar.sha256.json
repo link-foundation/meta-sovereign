@@ -1,0 +1,22 @@
+{
+  "archive": "salary-paired-bounds.tar.gz",
+  "files": {
+    "logs/salary-paired-bounds-parent.log": "f7d26096ddf95a9fe85ab298c398a4287db6267acbe7ee298dc19c5536380d4c",
+    "logs/salary-paired-bounds-updated.log": "14d72a582de902b1ae064650ffd51e00e820404f1cb36831da873fc4d877c0f9",
+    "logs/salary-paired-bounds-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "logs/salary-paired-bounds-bundle.log": "228785ac73205b2daa1c49b93dfb8f82c5502e496470554077080624d144911b",
+    "logs/salary-paired-bounds-webkit.log": "119123f8e7048e3985fbb781d942b28b43f6851643f96eedf09cfa6103a68cef",
+    "logs/salary-paired-bounds-mcp-before.log": "14b80879cb3df1322ca7f0ad0d32181ae9e99d04df81985537298417548a029f",
+    "docs/screenshots/issue-56-salary-paired-bounds/before.png": "492f73fa8cc8988dbcdb47306aa090776a62ff1112bd49efd507c86132202f28",
+    "logs/salary-paired-bounds-mcp-after.log": "7b21d0b95a153a50390679f2e98d255f68a71393d08b9bed1acc19b8c4ffadc8",
+    "docs/screenshots/issue-56-salary-paired-bounds/after.png": "5059dbd273a24cb258a6847607f7d7dc5e63f27dd9573619c0322d256e96efdc",
+    "before/js/src/automation/salary-options.js": "ede1fd1bd794d45f44f5188520209bf6a786a71ca6d86e60555cc1652d9dc381",
+    "js/src/automation/salary-options.js": "4948cbf738c9aa9dfaa300f29d9d52cf383741b241adf77ef7da2fec8505443b",
+    "js/tests/salary-range-syntax.test.js": "824ee7b9bd98a9cf1e5899d35f44fcc44cef972378fa0bd032a375309db62c77",
+    "js/tests/helpers/e2e-form-salary-options.mjs": "1785f9dd71357c71aa62b6e851d2c153d29d63fee49e79ba770719697d13c07c",
+    "experiments/issue-56/salary-option-fixture.mjs": "52c7531001180b4a0c17961c182e902e46bcc8b4278ae3c5d2bb8d438f0bd53e",
+    "experiments/issue-56/forms-reader-ui.mjs": "ac619875d71e12c35d2311bdaef25323ebf1cfd05e6aaddf811713272d2a6ab7",
+    "experiments/issue-56/salary-paired-bounds-before.mjs": "435acfc12e0259fb40ac0b59326db749b7e0510dc868a28c576ba8e8feff90d4",
+    "experiments/issue-56/salary-paired-bounds-mcp-code.mjs": "8547b4ce21316982dd608626c251539f54d6b765bf0275c82d4deb5dcb0f802b"
+  }
+}

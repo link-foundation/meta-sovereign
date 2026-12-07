@@ -8,15 +8,16 @@
 // it, or WhatsApp omitted it) is a "media not imported" chip, never a
 // broken picture.
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useT } from './i18n.js';
+import { deviceCopy } from './archive-device-copy-browser.js';
+import { debugBrowser } from './client-log.js';
 import { mediaSrc } from './media-src.js';
 import { formatSize } from './download/model.js';
 
 import { LoadingImage, LoadingPlayer, MediaLoading } from './media-loading.js';
 
 const el = React.createElement;
-
 // The address the page loads the file from (the app's server).
 const useMediaUrl = (api, path) => {
   const [url, setUrl] = useState(null);
@@ -119,8 +120,142 @@ const Stored = ({ item, url }) => {
   return el(FileChip, { item, url });
 };
 
+const useDeviceCopy = (item) => {
+  const operation = useRef(null);
+  const supported = Boolean(deviceCopy?.supports(item));
+  const [copy, setCopy] = useState(null);
+  const [ready, setReady] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [objectUrl, setObjectUrl] = useState(null);
+
+  useEffect(() => {
+    if (!supported) {
+      return undefined;
+    }
+    const controller = new globalThis.AbortController();
+    let updated = false;
+    const updateCopy = (blob) => {
+      updated = true;
+      setCopy(blob);
+      setReady(true);
+      setFailed(false);
+    };
+    const unsubscribe = deviceCopy.subscribe(item.path, updateCopy);
+    const needsInitialRead = () => !controller.signal.aborted && !updated;
+    deviceCopy
+      .read(item)
+      .then((blob) => {
+        if (needsInitialRead()) {
+          updateCopy(blob);
+        }
+      })
+      .catch((error) => {
+        if (needsInitialRead()) {
+          debugBrowser('archive-device-copy-read-failed', {
+            error: error?.name,
+          });
+          setFailed(true);
+          setReady(true);
+        }
+      });
+    return () => {
+      unsubscribe();
+      controller.abort();
+      operation.current?.abort();
+    };
+  }, [item.path, item.size, supported]);
+
+  useEffect(() => {
+    if (!copy) {
+      setObjectUrl(null);
+      return undefined;
+    }
+    const href = globalThis.URL.createObjectURL(copy);
+    setObjectUrl({ blob: copy, href });
+    return () => globalThis.URL.revokeObjectURL(href);
+  }, [copy]);
+
+  return {
+    supported,
+    ready,
+    busy,
+    failed,
+    kept: Boolean(copy),
+    objectUrl: objectUrl?.blob === copy ? objectUrl.href : null,
+    async update(url) {
+      if (operation.current) {
+        return;
+      }
+      const controller = new globalThis.AbortController();
+      operation.current = controller;
+      debugBrowser('archive-device-copy-start', { remove: Boolean(copy) });
+      setBusy(true);
+      setFailed(false);
+      try {
+        if (copy) {
+          await deviceCopy.remove(item);
+        } else {
+          await deviceCopy.save(item, url, controller.signal);
+        }
+      } catch (error) {
+        debugBrowser('archive-device-copy-update-failed', {
+          error: error?.name,
+          code: error?.code,
+          aborted: controller.signal.aborted,
+        });
+        if (!controller.signal.aborted) {
+          setFailed(true);
+        }
+      } finally {
+        if (operation.current === controller) {
+          operation.current = null;
+        }
+        if (!controller.signal.aborted) {
+          setBusy(false);
+        }
+      }
+    },
+  };
+};
+
+const CopyControls = ({ copy, url, name }) => {
+  const t = useT();
+  const action = t(
+    copy.kept ? 'chat.archive.removeDeviceCopy' : 'chat.archive.keepDeviceCopy'
+  );
+  return el('span', { className: 'row', 'aria-busy': copy.busy }, [
+    el(
+      'button',
+      {
+        key: 'toggle',
+        type: 'button',
+        'data-action': 'archive-device-copy',
+        'aria-label': `${action} · ${name}`,
+        disabled: copy.busy || !copy.ready || (!url && !copy.kept),
+        onClick: () => copy.update(url),
+      },
+      action
+    ),
+    copy.failed
+      ? el(
+          'span',
+          { key: 'failed', role: 'alert' },
+          t('chat.archive.deviceCopyFailed')
+        )
+      : copy.objectUrl
+        ? el(
+            'span',
+            { key: 'ready', role: 'status' },
+            t('chat.archive.deviceCopyReady')
+          )
+        : null,
+  ]);
+};
+
 const Item = ({ item, api }) => {
   const url = useMediaUrl(api, item.path);
+  const copy = useDeviceCopy(item);
   if (item.kind === 'link' && item.url) {
     return el(
       'a',
@@ -136,7 +271,23 @@ const Item = ({ item, api }) => {
   if (item.omitted || !item.path) {
     return el(Missing, { item });
   }
-  return el(Stored, { item, url });
+  const waitingForCopy =
+    copy.supported &&
+    !copy.failed &&
+    (!copy.ready || (copy.kept && !copy.objectUrl));
+  const source = waitingForCopy ? null : (copy.objectUrl ?? url);
+  const content = el(Stored, { item, url: source, key: source ?? 'loading' });
+  return copy.supported
+    ? el('span', { className: 'col', 'data-archive-device-copy': '' }, [
+        content,
+        el(CopyControls, {
+          copy,
+          url,
+          name: item.name ?? item.kind,
+          key: 'copy',
+        }),
+      ])
+    : content;
 };
 
 /** All the attachments of one imported message, in order. */
@@ -147,5 +298,11 @@ export const ArchiveAttachments = ({ media, api }) =>
       className: 'remote-media archive-media',
       'data-archive-media': String(media.items.length),
     },
-    media.items.map((item, index) => el(Item, { key: index, item, api }))
+    media.items.map((item, index) =>
+      el(Item, {
+        key: `${index}:${item.path ?? item.kind}:${item.size ?? ''}`,
+        item,
+        api,
+      })
+    )
   );

@@ -96,6 +96,10 @@ export const handleWhatsAppRoutes = async (store, req, res, p, ctx) => {
     return false;
   }
   const route = p.slice(PREFIX.length);
+  if (route === 'cloud' && req.method === 'GET') {
+    res.setHeader('cache-control', 'no-store');
+    return reply(res, 200, ctx.whatsappWebhook.status());
+  }
   const isWeb =
     route === 'web' || route === 'web/sign-in' || route === 'web/close';
   const isArchive = route === 'archive';

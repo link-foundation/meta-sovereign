@@ -1,0 +1,13 @@
+{
+  "archive": "hosted-verification-73d13c7e.tar.gz",
+  "files": {
+    "ci-logs/hosted-verification-73d13c7e-checks.json": "09707142f511893ae211e6e5e07741403c6a7a0a43b23812b5a393622d3c82ce",
+    "ci-logs/hosted-verification-73d13c7e-desktop.json": "2c727388792b8192c913a085c59049814806e2afc5fb21efcbd9c8a2afbc1818",
+    "ci-logs/hosted-verification-73d13c7e-links.json": "0544bc3339d0b1ecbed822319eb88b3b9cbf1da2a4d52562cdc167c11c0ede3a",
+    "ci-logs/hosted-verification-73d13c7e-pages.json": "73cb0a46d9e3803b172e0f07bb24528fce536689ace7030e41cd75b2435b2a41",
+    "ci-logs/hosted-verification-73d13c7e-security.json": "fb29f7bb6defe54d3e7b321e4ff8374c5f80d38ad29c0ed4c2a0f7b562e144d4",
+    "experiments/issue-56/hosted_evidence.py": "99dd6a7218a11292cd77240739553b6c8d393d132490cfafb215d01898971118",
+    "experiments/issue-56/collect-hosted-verification.py": "208f18fa4c35c5397a0fa7149ee54d643f233e8ebbc15abb99df4cc9d5a8ef93",
+    "metadata.json": "d098b22d957561a5b1a4ce2acc181e09ff7d7b438063725968943a61e48c5b82"
+  }
+}

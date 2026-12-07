@@ -2,7 +2,7 @@ import { describe, it, expect } from 'test-anywhere';
 import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { startServer } from '../src/server/index.js';
+import { startServer } from './helpers/legacy-server.js';
 import {
   DEFAULT_ALLOWED_ORIGINS,
   classifyOrigin,
@@ -80,6 +80,45 @@ describe('classifyOrigin', () => {
 });
 
 describe('server CORS (issue #37)', () => {
+  it('requires explicit permission for the configured mobile app origins', async () => {
+    const config = JSON.parse(
+      await fs.readFile(
+        new URL('../../capacitor.config.json', import.meta.url),
+        'utf8'
+      )
+    );
+    const { hostname = 'localhost', iosScheme, androidScheme } = config.server;
+    const origins = [
+      `${iosScheme}://${hostname}`,
+      `${androidScheme}://${hostname}`,
+    ];
+    expect(origins).toEqual(['capacitor://localhost', 'https://localhost']);
+
+    await withServer({}, async (base) => {
+      for (const origin of origins) {
+        const response = await preflight(base, origin);
+        expect(response.status).toBe(403);
+        expect(response.headers.get('access-control-allow-origin')).toBe(null);
+      }
+    });
+    await withServer({ allowOrigins: [PAGES, ...origins] }, async (base) => {
+      for (const origin of origins) {
+        const response = await preflight(base, origin);
+        expect(response.status).toBe(204);
+        expect(response.headers.get('access-control-allow-origin')).toBe(
+          origin
+        );
+        const probe = await fetch(`${base}/api/status?probe=1`, {
+          headers: { origin },
+        });
+        expect(probe.status).toBe(200);
+        expect(probe.headers.get('access-control-allow-origin')).toBe(origin);
+      }
+      const opaque = await preflight(base, 'null');
+      expect(opaque.status).toBe(403);
+    });
+  });
+
   it('lets the hosted web app read /api/status from the local server', async () => {
     await withServer({}, async (base) => {
       const r = await fetch(`${base}/api/status`, {
@@ -87,7 +126,12 @@ describe('server CORS (issue #37)', () => {
       });
       expect(r.status).toBe(200);
       expect(r.headers.get('access-control-allow-origin')).toBe(PAGES);
-      expect(r.headers.get('vary')).toBe('Origin');
+      const varied = r.headers
+        .get('vary')
+        .split(',')
+        .map((name) => name.trim());
+      expect(varied.includes('Origin')).toBe(true);
+      expect(varied.includes('Accept')).toBe(true);
     });
   });
 

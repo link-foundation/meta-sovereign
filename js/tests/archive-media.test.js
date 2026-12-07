@@ -6,12 +6,17 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import http from 'node:http';
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, rm, symlink, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-import { startServer } from '../src/server/index.js';
+import { startServer } from './helpers/legacy-server.js';
 import { MEDIA_NETWORKS, parseMediaPath } from '../src/server/routes-media.js';
+import {
+  ARCHIVE_CATALOG_ROUTE,
+  catalogEncoding,
+  readCatalogRecords,
+} from '../src/sources/archive/device-catalog.js';
 
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
@@ -62,6 +67,51 @@ const keep = async (dir, network, bytes, ext) => {
   await writeFile(path.join(folder, `${hash}${ext}`), bytes);
   return hash;
 };
+
+it('advertises only the local archive and streams validated files in both Lino encodings', async () => {
+  await withServer(async ({ base, dir }) => {
+    const bytes = Buffer.from('archive catalog fixture');
+    const hash = await keep(dir, 'facebook', bytes, '.jpg');
+    const mediaPath = `/api/media/facebook/${hash}.jpg`;
+    const folder = path.join(dir, 'media', 'facebook');
+    await writeFile(path.join(folder, 'invalid.txt'), 'not archive media');
+    await symlink(
+      path.join(folder, `${hash}.jpg`),
+      path.join(folder, `${'a'.repeat(64)}.jpg`),
+      'file'
+    );
+    const advertised = await get(base, ARCHIVE_CATALOG_ROUTE, {}, 'HEAD');
+    assert.equal(advertised.status, 204);
+    assert.equal(advertised.headers['cache-control'], 'no-store');
+    const denied = await get(base, ARCHIVE_CATALOG_ROUTE, {
+      'sec-fetch-site': 'cross-site',
+    });
+    assert.equal(denied.status, 403);
+    for (const encoding of ['text', 'binary']) {
+      const response = await globalThis.fetch(
+        `${base}${ARCHIVE_CATALOG_ROUTE}?encoding=${encoding}`
+      );
+      assert.equal(response.status, 200);
+      assert.equal(
+        response.headers.get('content-type'),
+        'application/octet-stream'
+      );
+      const list = [];
+      for await (const record of readCatalogRecords(
+        response.body,
+        catalogEncoding(encoding),
+        new globalThis.AbortController().signal
+      )) {
+        list.push(record);
+      }
+      assert.deepEqual(list, [
+        { kind: 'catalog', version: 1 },
+        { kind: 'file', path: mediaPath, size: bytes.length },
+        { kind: 'end', files: 1 },
+      ]);
+    }
+  });
+});
 
 describe('GET /api/media/<network>/<sha256>[.<ext>]', () => {
   it('serves a picture inline with its type and nosniff', async () => {

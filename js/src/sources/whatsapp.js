@@ -27,23 +27,22 @@ import {
   resolveOption,
   unsupportedError,
 } from './http.js';
+import {
+  newWhatsAppCallbackData,
+  whatsAppSendReceipt,
+} from './whatsapp-send-receipt.js';
 import { contentSticker } from './sticker.js';
 import { parseWhatsAppArchive } from './whatsapp-archive.js';
+import { sourceMessageLinkProperties } from './message-text-links.js';
+import { whatsappMessageBody } from './whatsapp-message-fields.js';
+import {
+  isWhatsAppCloudFile,
+  readWhatsAppCloudArchive,
+  validateWhatsAppCloudArchive,
+  whatsAppSender,
+} from './whatsapp-cloud-archive.js';
 
 const SOURCE = 'whatsapp';
-
-const messageBody = (message) => {
-  if (message.text?.body) {
-    return message.text.body;
-  }
-  if (message.button?.text) {
-    return message.button.text;
-  }
-  if (message.interactive?.button_reply?.title) {
-    return message.interactive.button_reply.title;
-  }
-  return message.caption ?? message.body ?? '';
-};
 
 const webhookSticker = (message) =>
   message.type === 'sticker' && message.sticker
@@ -89,6 +88,7 @@ const waDocAtt = (doc) =>
     url: doc?.url,
     mime: doc?.mime_type,
     name: doc?.filename,
+    caption: doc?.caption,
   });
 
 const waStickerAtt = (st) =>
@@ -123,16 +123,19 @@ const webhookAttachments = (message) => {
     return [waLocationAtt(message.location)];
   }
   if (t === 'contacts') {
-    const items = (message.contacts ?? []).map((c) =>
-      omitNull({ kind: 'contact', name: c.name?.formatted_name })
-    );
-    return items.length > 0 ? items : null;
+    return Array.isArray(message.contacts)
+      ? message.contacts.map((contact) =>
+          omitNull({ kind: 'contact', name: contact?.name?.formatted_name })
+        )
+      : null;
   }
   return null;
 };
 
 const findSenderName = (contacts, from) => {
-  const entry = (contacts ?? []).find((c) => c.wa_id === from);
+  const entry = contacts?.find(
+    (c) => from && [c?.wa_id, c?.user_id, c?.parent_user_id].includes(from)
+  );
   return entry?.profile?.name ?? null;
 };
 
@@ -142,23 +145,25 @@ const findSenderName = (contacts, from) => {
  * complexity below the project limit.
  */
 const buildWebhookLink = (message, value, businessPhone) => {
+  const sender = whatsAppSender(message);
   const forwardedFrom =
     message.context?.forwarded === true
       ? { id: message.context?.from ?? null }
       : null;
+  const body = whatsappMessageBody(message);
+  const content = { source: SOURCE, body, raw: message };
   return buildMessageLink({
-    source: SOURCE,
+    ...content,
+    ...sourceMessageLinkProperties(content),
     externalId: String(message.id),
-    sender: String(message.from ?? 'unknown'),
-    chat: String(message.from ?? businessPhone),
-    body: messageBody(message),
+    sender: sender ?? 'unknown',
+    chat: sender ?? String(businessPhone),
     timestamp: message.timestamp ?? null,
     sticker: webhookSticker(message),
     replyTo: message.context?.id ?? null,
     forwardedFrom,
     attachments: webhookAttachments(message),
-    senderName: findSenderName(value.contacts, message.from),
-    raw: message,
+    senderName: findSenderName(value.contacts, sender),
     outgoing: false,
   });
 };
@@ -167,6 +172,9 @@ export const whatsappWebhookToLinks = (payload) => {
   const links = [];
   for (const entry of payload?.entry ?? []) {
     for (const change of entry.changes ?? []) {
+      if (change.field && change.field !== 'messages') {
+        continue;
+      }
       const value = change.value ?? {};
       const businessPhone = value.metadata?.phone_number_id ?? 'business';
       for (const message of value.messages ?? []) {
@@ -262,8 +270,9 @@ export const createWhatsAppCloudLive = ({
       'WhatsApp phone number id'
     );
 
-  const sendMessages = (body, options = {}) =>
-    requestJson(
+  const sendMessages = async (body, options = {}) => {
+    await options.beforeIssue?.();
+    return requestJson(
       fetchImpl,
       `${baseUrl}/${resolvedPhone(options.phoneNumberId)}/messages`,
       {
@@ -272,6 +281,7 @@ export const createWhatsAppCloudLive = ({
         body: { messaging_product: 'whatsapp', ...body },
       }
     );
+  };
 
   return {
     async setTyping({ messageId } = {}, options = {}) {
@@ -316,7 +326,12 @@ export const createWhatsAppCloudLive = ({
     async pullMessages(options = {}) {
       const payload =
         options.webhookPayload ?? options.payload ?? options.updates ?? null;
-      const links = payload ? whatsappWebhookToLinks(payload) : [];
+      if (!payload) {
+        throw unsupportedError(
+          'WhatsApp Cloud delivers messages by webhook. Import a saved webhook event or a chat export to add messages.'
+        );
+      }
+      const links = whatsappWebhookToLinks(payload);
       return {
         links,
         rawCount: links.length,
@@ -341,7 +356,20 @@ export const createWhatsAppCloudLive = ({
             sticker: sticker.id ? { id: sticker.id } : { link: sticker.url },
           }
         : { type: 'text', text: { body: text } };
-      return sendMessages({ to, ...message }, options);
+      const callback = newWhatsAppCallbackData();
+      const phoneId = resolvedPhone(options.phoneNumberId);
+      const result = await sendMessages(
+        { to, ...message, biz_opaque_callback_data: callback },
+        { ...options, phoneNumberId: phoneId }
+      );
+      return whatsAppSendReceipt(result, {
+        to,
+        chat: content?.chat,
+        phoneId,
+        text,
+        sticker,
+        callback,
+      });
     },
     async syncProfile(profile, options = {}) {
       const phone = resolvedPhone(options.phoneNumberId);
@@ -370,8 +398,16 @@ export const createWhatsAppCloudLive = ({
 
 export const whatsappSource = {
   name: SOURCE,
-  // Both export layouts, any date order, zip media names (R-Z9).
   async parseArchive(archive) {
+    if (archive?.object === 'whatsapp_business_account') {
+      return whatsappWebhookToLinks(validateWhatsAppCloudArchive(archive));
+    }
+    if (isWhatsAppCloudFile(archive?.fileName)) {
+      const { payload, textArchive } = readWhatsAppCloudArchive(archive.text);
+      return textArchive
+        ? parseWhatsAppArchive(textArchive)
+        : whatsappWebhookToLinks(payload);
+    }
     return parseWhatsAppArchive(archive);
   },
   live: createWhatsAppCloudLive(),

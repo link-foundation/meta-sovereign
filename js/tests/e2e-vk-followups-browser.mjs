@@ -130,6 +130,10 @@ const { page, base, until, finish } = await openChatApp('vk-followups', {
 
 const pictures = [];
 await page.route(
+  /^https:\/\/(?:cs1\.vkuseraudio\.net|vkvd1\.vkuservideo\.net)\//,
+  (route) => route.fulfill({ status: 204 })
+);
+await page.route(
   /https:\/\/(api\.vk\.com|sun9-\d+\.userapi\.com)\/.*/,
   (route) => {
     pictures.push(route.request().url());
@@ -143,7 +147,7 @@ const mediaSteps = async (headers) => {
   const csp = headers['content-security-policy'];
   assert(
     csp.includes(
-      "media-src 'self' https://*.userapi.com https://*.vk-cdn.net https://*.vkuseraudio.net https://*.vkuservideo.net;"
+      "media-src 'self' blob: https://*.userapi.com https://*.vk-cdn.net https://*.vkuseraudio.net https://*.vkuservideo.net;"
     ),
     `CSP lists the exact media hosts: ${csp}`
   );

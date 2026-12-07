@@ -38,13 +38,13 @@ drive करता है, similar to tutorial `defaultSteps`।
 
 ## Libraries surveyed
 
-| Library                     | License | Decision                                                                                                          |
-| --------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------- |
+| Library                     | License | Decision                                                                                                    |
+| --------------------------- | ------- | ----------------------------------------------------------------------------------------------------------- |
 | `i18next` + `react-i18next` | MIT     | Rich लेकिन चार static dictionaries के लिए heavy; runtime/backend loaders offline-first contract से मेल नहीं खाते। |
-| `react-intl` / FormatJS     | BSD-3   | ICU MessageFormat powerful, पर current strings plural/gender/date नहीं मांगते।                                    |
-| `lingui`                    | MIT     | Runtime छोटा, लेकिन build-time CLI और `<Trans>` component चाहिए।                                                  |
-| `polyglot.js`               | BSD-2   | Shape close है, पर maintenance कम और interpolation dependency है।                                                 |
-| Vite/Next plugins           | varies  | Repo Vite/Next use नहीं करता, इसलिए plugins apply नहीं।                                                           |
+| `react-intl` / FormatJS     | BSD-3   | ICU MessageFormat powerful, पर current strings plural/gender/date नहीं मांगते।                                 |
+| `lingui`                    | MIT     | Runtime छोटा, लेकिन build-time CLI और `<Trans>` component चाहिए।                                             |
+| `polyglot.js`               | BSD-2   | Shape close है, पर maintenance कम और interpolation dependency है।                                             |
+| Vite/Next plugins           | varies  | Repo Vite/Next use नहीं करता, इसलिए plugins apply नहीं।                                                       |
 
 ## Conclusion
 

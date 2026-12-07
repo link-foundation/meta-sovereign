@@ -1,14 +1,18 @@
+import { hiChatInvite } from './hi-chat-invite.js';
+
 // The chat screen's words in Hindi, split from ./hi.js to keep
 // each file small; its keys are part of the hi dictionary.
 
 export const hiChat = {
+  ...hiChatInvite,
+  'chat.provider.label': 'चैट सेवा',
+  'chat.provider.all': 'सभी सेवाएँ',
   'chat.history.complete': 'सभी उपलब्ध संदेश लोड हो गए',
   'chat.history.loading': 'संदेश लोड हो रहे हैं…',
   'chat.history.wait':
     'Telegram ने प्रतीक्षा करने को कहा है। अपने आप फिर कोशिश होगी…',
   'chat.history.retry': 'कनेक्शन रुक गया। अपने आप फिर कोशिश होगी…',
-  'chat.calls.connectHint':
-    'हाल की कॉल देखने के लिए Telegram उपयोगकर्ता खाता जोड़ें।',
+  'chat.calls.connectHint': 'हाल की कॉल देखने के लिए Telegram उपयोगकर्ता खाता जोड़ें।',
 
   'chat.aside': 'चैट',
   'chat.back': 'चैट सूची पर वापस',
@@ -128,8 +132,7 @@ export const hiChat = {
     'इस चैट के बाकी संदेश लोड करने के लिए Telegram कनेक्ट करें।',
   'chat.account.connectedAs': '{name} के रूप में जुड़ा',
   'chat.account.bot': 'एक Telegram बॉट जुड़ा है',
-  'chat.account.loading':
-    'आपकी चैट और संपर्क लोड हो रहे हैं… वे कुछ ही पल में यहाँ दिखेंगे।',
+  'chat.account.loading': 'आपकी चैट और संपर्क लोड हो रहे हैं… वे कुछ ही पल में यहाँ दिखेंगे।',
   'chat.account.noChats':
     'अभी कोई चैट नहीं मिली। Telegram में किसी को लिखें, या संपर्क खोलकर "संदेश" दबाएँ।',
   'chat.account.botHint':
@@ -176,6 +179,11 @@ export const hiChat = {
   'chat.delivery.sent': 'भेजा गया',
   'chat.delivery.read': 'पढ़ा गया',
   'chat.delivery.failed': 'नहीं भेजा गया',
+  'chat.delivery.unknown': 'डिलीवरी की पुष्टि नहीं हुई',
+  'chat.x.publicThread': 'चैट में सिर्फ़ पढ़ सकते हैं। सार्वजनिक थ्रेड का जवाब X पर दें।',
+  'chat.x.publicSubtitle': '{source} · सार्वजनिक थ्रेड',
+  'chat.hh.recordingOnly':
+    'HeadHunter का संग्रह। संदेश भेजने के लिए इस बातचीत को HeadHunter में खोलें और रिकॉर्ड करें।',
   'chat.failure.floodWait':
     'Telegram और भेजने से पहले {seconds} सेकंड रुकने को कहता है।',
   'chat.failure.forbidden': 'आप इस चैट में नहीं लिख सकते।',
@@ -191,8 +199,7 @@ export const hiChat = {
   'chat.failure.sendUnknown':
     'हो सकता है यह भेजा जा चुका हो। दोबारा भेजने से पहले चैट देख लें।',
   'chat.failure.network': 'लोकल सर्वर से कोई जवाब नहीं मिला।',
-  'chat.waiting.flood':
-    'Telegram ने रुकने को कहा — {seconds} सेकंड में भेजेंगे',
+  'chat.waiting.flood': 'Telegram ने रुकने को कहा — {seconds} सेकंड में भेजेंगे',
   'chat.waiting.offline': 'कनेक्शन नहीं है — वापस आते ही भेजेंगे',
   'chat.waiting.retry': 'अभी नहीं भेजा गया — {seconds} सेकंड में फिर कोशिश',
   'chat.waiting.now': 'अभी भेजें',
@@ -230,14 +237,11 @@ export const hiChat = {
   'chat.share.use': 'मेरा स्थान उपयोग करें',
   'chat.share.denied':
     'ब्राउज़र को आपकी स्थिति पढ़ने की अनुमति नहीं मिली। साइट सेटिंग में अनुमति दें या निर्देशांक लिखें।',
-  'chat.share.timeout':
-    'स्थिति समय पर नहीं मिली। फिर कोशिश करें या निर्देशांक लिखें।',
-  'chat.share.unavailable':
-    'आपकी स्थिति यहाँ उपलब्ध नहीं है। निर्देशांक लिखें।',
+  'chat.share.timeout': 'स्थिति समय पर नहीं मिली। फिर कोशिश करें या निर्देशांक लिखें।',
+  'chat.share.unavailable': 'आपकी स्थिति यहाँ उपलब्ध नहीं है। निर्देशांक लिखें।',
   'chat.share.lat': 'अक्षांश',
   'chat.share.lon': 'देशांतर',
-  'chat.share.invalid':
-    'अक्षांश -90 से 90 और देशांतर -180 से 180 के बीच होना चाहिए।',
+  'chat.share.invalid': 'अक्षांश -90 से 90 और देशांतर -180 से 180 के बीच होना चाहिए।',
   'chat.share.accuracy': 'लगभग {meters} मीटर तक सटीक',
   'chat.share.liveLabel': 'लाइव स्थान',
   'chat.share.liveOff': 'यह जगह एक बार भेजें',
@@ -307,19 +311,6 @@ export const hiChat = {
   'chat.topics.forum': 'विषय',
   'chat.topics.forumHint': 'समूह को विषयों की सूची के रूप में दिखाएँ।',
   'chat.pollNew.title': 'नया पोल',
-  'chat.invite.channel': 'चैनल',
-  'chat.invite.group': 'समूह',
-  'chat.invite.join': 'जुड़ें',
-  'chat.invite.request': 'जुड़ने का अनुरोध करें',
-  'chat.invite.cancel': 'रद्द करें',
-  'chat.invite.loading': 'आमंत्रण लिंक जाँचा जा रहा है…',
-  'chat.invite.requestSent': 'जुड़ने का आपका अनुरोध भेज दिया गया।',
-  'chat.invite.err.invite-expired': 'यह आमंत्रण लिंक समाप्त हो चुका है।',
-  'chat.invite.err.invite-invalid': 'यह आमंत्रण लिंक मान्य नहीं है।',
-  'chat.invite.err.chat-full': 'यह समूह भर चुका है।',
-  'chat.invite.err.too-many-chats':
-    'आप बहुत अधिक समूहों और चैनलों में जुड़ चुके हैं।',
-  'chat.invite.err.failed': 'कुछ गड़बड़ हो गई। फिर कोशिश करें।',
   'chat.members.title': 'सदस्य',
   'chat.members.owner': 'मालिक',
   'chat.members.admin': 'एडमिन',
@@ -371,8 +362,7 @@ export const hiChat = {
   'chat.invite.copied': 'कॉपी हो गया',
   'chat.invite.revoke': 'लिंक रद्द करें',
   'chat.invite.revokeTitle': 'लिंक रद्द करें?',
-  'chat.invite.revokeBody':
-    'मौजूदा लिंक काम करना बंद कर देगा और नया लिंक बनेगा।',
+  'chat.invite.revokeBody': 'मौजूदा लिंक काम करना बंद कर देगा और नया लिंक बनेगा।',
   'chat.invite.revokeConfirm': 'रद्द करें',
   'chat.pollNew.question': 'एक प्रश्न पूछें',
   'chat.pollNew.options': 'विकल्प',
@@ -484,8 +474,7 @@ export const hiChat = {
   'chat.shared.music':
     '{count, plural, one {# ऑडियो फ़ाइल} other {# ऑडियो फ़ाइलें}}',
   'chat.shared.links': '{count, plural, one {# साझा लिंक} other {# साझा लिंक}}',
-  'chat.shared.voice':
-    '{count, plural, one {# वॉइस संदेश} other {# वॉइस संदेश}}',
+  'chat.shared.voice': '{count, plural, one {# वॉइस संदेश} other {# वॉइस संदेश}}',
   'chat.shared.gifs': '{count, plural, one {# GIF} other {# GIF}}',
   'chat.global.peers': 'वैश्विक खोज',
   'chat.global.messages': 'संदेश',
@@ -516,8 +505,7 @@ export const hiChat = {
   'chat.draft.useOwn': 'Automation का टेक्स्ट',
   'chat.draft.autopilot': 'ऑटोपायलट',
   'chat.next.text': 'अगली उपयुक्त chat: {name}।',
-  'chat.next.edited':
-    'अगली उपयुक्त chat: {name}, आपके बदले हुए टेक्स्ट के साथ।',
+  'chat.next.edited': 'अगली उपयुक्त chat: {name}, आपके बदले हुए टेक्स्ट के साथ।',
   'chat.next.open': 'अगली chat खोलें',
   'chat.autopilot.title': 'ऑटोपायलट · {name}:',
   'chat.autopilot.starting': 'शुरू हो रहा है…',
@@ -567,6 +555,7 @@ export const hiChat = {
   'chat.forwardBar.you': 'आप',
   'chat.delete': 'हटाएँ',
   'chat.deleteForMe': 'केवल मेरे लिए हटाएँ',
+  'chat.deleteInHeadHunter': 'HeadHunter में हटाएँ',
   'chat.deleteForEveryone': 'सबके लिए हटाएँ',
   'chat.deleteConfirm': 'यह संदेश हटाएँ?',
   'chat.copy': 'टेक्स्ट कॉपी करें',
@@ -702,8 +691,7 @@ export const hiChat = {
   'chat.service.topicHidden': 'विषय छिपाया गया',
   'chat.service.topicShown': 'विषय दिखाया गया',
   'chat.comments.leave': 'टिप्पणी करें',
-  'chat.comments.count':
-    '{count, plural, one {# टिप्पणी} other {# टिप्पणियाँ}}',
+  'chat.comments.count': '{count, plural, one {# टिप्पणी} other {# टिप्पणियाँ}}',
   'chat.comments.replies': '{count, plural, one {# जवाब} other {# जवाब}}',
   'chat.comments.title': 'टिप्पणियाँ',
   'chat.comments.thread': 'जवाब',
@@ -775,8 +763,7 @@ export const hiChat = {
   'chat.create.err.users-unknown': 'ये लोग आपके संपर्कों में नहीं हैं।',
   'chat.create.err.too-many-chats': 'आपके पास बहुत अधिक ग्रुप और चैनल हैं।',
   'chat.create.err.restricted': 'अभी आप चैट नहीं बना सकते।',
-  'chat.create.err.privacy':
-    'कुछ लोग ग्रुप में जोड़े जाने की अनुमति नहीं देते।',
+  'chat.create.err.privacy': 'कुछ लोग ग्रुप में जोड़े जाने की अनुमति नहीं देते।',
   'chat.create.err.photo-invalid': 'यह फ़ोटो इस्तेमाल नहीं हो सकती।',
   'chat.create.err.failed': 'कुछ गड़बड़ हो गई। फिर कोशिश करें।',
   'chat.edit.button': 'बदलें',
@@ -848,20 +835,17 @@ export const hiChat = {
   'chat.paid.anonymous': 'गुमनाम',
   'chat.paid.someone': 'कोई',
   'chat.paid.unlockTitle': 'सशुल्क मीडिया खोलें',
-  'chat.paid.unlockHint':
-    'इसकी कीमत {count} ⭐ है। दिए गए स्टार्स वापस नहीं होते।',
+  'chat.paid.unlockHint': 'इसकी कीमत {count} ⭐ है। दिए गए स्टार्स वापस नहीं होते।',
   'chat.paid.pay': '{count} ⭐ चुकाएँ',
   'chat.paid.unlock': '{count} ⭐ में खोलें',
   'chat.paid.done': 'खुल गया; मीडिया लोड हो रहा है…',
   'chat.paid.err.failed': 'टेलीग्राम यह नहीं कर सका।',
-  'chat.paid.err.balance':
-    'स्टार्स पर्याप्त नहीं हैं। उन्हें आधिकारिक ऐप में खरीदें।',
+  'chat.paid.err.balance': 'स्टार्स पर्याप्त नहीं हैं। उन्हें आधिकारिक ऐप में खरीदें।',
   'chat.paid.err.not-allowed': 'इस पोस्ट पर सशुल्क रिएक्शन की अनुमति नहीं है।',
   'chat.paid.err.no-message': 'वह संदेश उपलब्ध नहीं है।',
   'chat.paid.err.no-chat': 'वह चैट उपलब्ध नहीं है।',
   'chat.paid.err.no-invoice': 'इस मीडिया का भुगतान अब नहीं हो सकता।',
-  'chat.paid.err.expired':
-    'भुगतान फ़ॉर्म की अवधि समाप्त हो गई; फिर कोशिश करें।',
+  'chat.paid.err.expired': 'भुगतान फ़ॉर्म की अवधि समाप्त हो गई; फिर कोशिश करें।',
   'chat.paid.err.price': 'कीमत बदल गई; इसे बंद करके फिर देखें।',
   'chat.paid.err.flood': 'बहुत अधिक अनुरोध; कुछ देर बाद फिर कोशिश करें।',
   // Two-step verification, self-destruct, sensitive content and per-session
@@ -874,8 +858,7 @@ export const hiChat = {
   'chat.security.hint': 'संकेत: {hint}',
   'chat.security.recoveryOn': 'रिकवरी ईमेल सेट है',
   'chat.security.recoveryOff': 'कोई रिकवरी ईमेल नहीं',
-  'chat.security.emailPending':
-    'रिकवरी ईमेल {email} अपने कोड की प्रतीक्षा में है',
+  'chat.security.emailPending': 'रिकवरी ईमेल {email} अपने कोड की प्रतीक्षा में है',
   'chat.security.twoStepHint':
     'नए डिवाइस पर साइन-इन के समय कोड के अलावा माँगा जाने वाला अतिरिक्त पासवर्ड।',
   'chat.security.set': 'पासवर्ड सेट करें',
@@ -917,12 +900,10 @@ export const hiChat = {
   'chat.security.err.wrong-password': 'पासवर्ड गलत है।',
   'chat.security.err.too-fresh':
     'Telegram पासवर्ड बदलने से पहले रुकने को कहता है; बाद में फिर कोशिश करें।',
-  'chat.security.err.srp-invalid':
-    'साइन-इन डेटा पुराना हो गया; फिर कोशिश करें।',
+  'chat.security.err.srp-invalid': 'साइन-इन डेटा पुराना हो गया; फिर कोशिश करें।',
   'chat.security.err.bad-settings': 'Telegram ने ये सेटिंग्स स्वीकार नहीं कीं।',
   'chat.security.err.email-invalid': 'यह ईमेल पता मान्य नहीं है।',
-  'chat.security.err.email-unconfirmed':
-    'रिकवरी ईमेल की पुष्टि उसके कोड से करें।',
+  'chat.security.err.email-unconfirmed': 'रिकवरी ईमेल की पुष्टि उसके कोड से करें।',
   'chat.security.err.code-invalid': 'कोड गलत है।',
   'chat.security.err.code-expired': 'कोड की अवधि समाप्त हो गई; नया माँगें।',
   'chat.security.err.flood': 'बहुत अधिक प्रयास। कुछ देर रुककर फिर कोशिश करें।',
@@ -950,8 +931,7 @@ export const hiChat = {
   'chat.extras.err.failed': 'टेलीग्राम इसे सहेज नहीं सका।',
   'chat.extras.err.premium': 'रंगों के लिए टेलीग्राम प्रीमियम चाहिए।',
   'chat.extras.err.birthday-invalid': 'यह मान्य जन्मदिन नहीं है।',
-  'chat.extras.err.no-channel':
-    'यह चैनल आपकी प्रोफ़ाइल पर नहीं दिखाया जा सकता।',
+  'chat.extras.err.no-channel': 'यह चैनल आपकी प्रोफ़ाइल पर नहीं दिखाया जा सकता।',
   'chat.extras.err.color-invalid': 'यह रंग उपलब्ध नहीं है।',
   'chat.extras.err.flood': 'बहुत अधिक अनुरोध; कुछ देर बाद फिर कोशिश करें।',
   'chat.birthday.label': 'जन्मदिन',
@@ -1046,8 +1026,7 @@ export const hiChat = {
   'chat.tags.scope.public': 'सार्वजनिक पोस्ट',
   'chat.tags.none': 'कुछ नहीं मिला',
   'chat.tags.failed': 'खोज विफल रही। फिर कोशिश करें।',
-  'chat.tags.flood':
-    'Telegram अगली खोज से पहले रुकने को कहता है। बाद में कोशिश करें।',
+  'chat.tags.flood': 'Telegram अगली खोज से पहले रुकने को कहता है। बाद में कोशिश करें।',
   'chat.tags.more': 'और दिखाएँ',
   'chat.tags.unknownChat': '@{username} नहीं मिला',
   'chat.media.pip': 'पिक्चर इन पिक्चर',
@@ -1063,8 +1042,7 @@ export const hiChat = {
   'chat.business.open': 'अभी खुला है',
   'chat.business.closed': 'बंद',
   'chat.business.err.failed': 'टेलीग्राम यह नहीं कर सका।',
-  'chat.business.err.premium':
-    'टेलीग्राम बिज़नेस के लिए टेलीग्राम प्रीमियम चाहिए।',
+  'chat.business.err.premium': 'टेलीग्राम बिज़नेस के लिए टेलीग्राम प्रीमियम चाहिए।',
   'chat.business.err.hours-invalid':
     'यह समय सहेजा नहीं जा सकता। हर दिन का समय जाँचें।',
   'chat.business.err.hours-overlap': 'एक दिन के समय आपस में नहीं टकराने चाहिए।',
@@ -1086,8 +1064,7 @@ export const hiChat = {
   'chat.business.err.no-bot': 'किसी बॉट का यूज़रनेम लिखें, जैसे @example_bot।',
   'chat.business.err.not-business-bot':
     'यह बॉट टेलीग्राम बिज़नेस के साथ काम नहीं करता।',
-  'chat.business.err.recipients-empty':
-    'बॉट के लिए कम से कम एक तरह की चैट चुनें।',
+  'chat.business.err.recipients-empty': 'बॉट के लिए कम से कम एक तरह की चैट चुनें।',
   'chat.business.hours.show': 'मेरी प्रोफ़ाइल पर खुलने का समय दिखाएँ',
   'chat.business.hours.zone': 'समय क्षेत्र',
   'chat.business.hours.from': 'से',
@@ -1115,8 +1092,7 @@ export const hiChat = {
   'chat.business.links.none': 'अभी कोई लिंक नहीं है।',
   'chat.business.links.message': 'संदेश',
   'chat.business.links.name': 'नाम (वैकल्पिक)',
-  'chat.business.links.nameHint':
-    'नाम केवल आपके लिए है; और कोई इसे नहीं देखता।',
+  'chat.business.links.nameHint': 'नाम केवल आपके लिए है; और कोई इसे नहीं देखता।',
   'chat.business.links.views':
     '{count, plural, one {# बार देखा गया} other {# बार देखा गया}}',
   'chat.business.links.copy': 'कॉपी करें',
@@ -1141,8 +1117,7 @@ export const hiChat = {
   'chat.business.bots.disconnectAsk': 'इस बॉट को सभी चैट से हटाएँ?',
   'chat.business.bar.managed':
     'Telegram Business बॉट {name} इस चैट को संभाल रहा है',
-  'chat.business.bar.paused':
-    'Telegram Business बॉट {name} इस चैट में रुका हुआ है',
+  'chat.business.bar.paused': 'Telegram Business बॉट {name} इस चैट में रुका हुआ है',
   'chat.business.bar.pause': 'रोकें',
   'chat.business.bar.resume': 'फिर शुरू करें',
   'chat.business.bar.remove': 'इस चैट से बॉट हटाएँ',
@@ -1170,8 +1145,7 @@ export const hiChat = {
   'passcode.unlock': 'अनलॉक करें',
   'passcode.err.wrong': 'गलत पासकोड।',
   'passcode.err.wrongCurrent': 'मौजूदा पासकोड गलत है।',
-  'passcode.err.wait':
-    'बहुत ज़्यादा प्रयास। {seconds} सेकंड बाद फिर कोशिश करें।',
+  'passcode.err.wait': 'बहुत ज़्यादा प्रयास। {seconds} सेकंड बाद फिर कोशिश करें।',
   'passcode.err.failed': 'स्थानीय सर्वर से संपर्क नहीं हो सका।',
   'passcode.err.need-current': 'मौजूदा पासकोड दर्ज करें।',
   'passcode.err.need-passcode': 'पासकोड दर्ज करें।',
@@ -1283,8 +1257,7 @@ export const hiChat = {
   'chat.profileStories.err.no-access': 'ये स्टोरी आपके लिए उपलब्ध नहीं हैं।',
   'chat.profileStories.err.gone': 'वह स्टोरी या एल्बम अब मौजूद नहीं है।',
   'chat.profileStories.err.too-many': 'ऊपर अधिकतम 3 स्टोरी पिन की जा सकती हैं।',
-  'chat.profileStories.err.flood':
-    'बहुत अधिक अनुरोध; कुछ देर बाद फिर कोशिश करें।',
+  'chat.profileStories.err.flood': 'बहुत अधिक अनुरोध; कुछ देर बाद फिर कोशिश करें।',
   'chat.music.title': 'संगीत',
   'chat.music.more': 'और दिखाएँ',
   'chat.music.remove': 'हटाएँ',
@@ -1311,25 +1284,21 @@ export const hiChat = {
   'chat.sendGift.hideName': 'मेरा नाम छिपाएँ',
   'chat.sendGift.continue': 'आगे बढ़ें',
   'chat.sendGift.confirmTitle': 'उपहार की पुष्टि करें',
-  'chat.sendGift.confirmText':
-    '"{title}" को {name} के लिए {count} ⭐ में भेजें?',
+  'chat.sendGift.confirmText': '"{title}" को {name} के लिए {count} ⭐ में भेजें?',
   'chat.sendGift.hidden': 'आपका नाम छिपाया जाएगा।',
   'chat.sendGift.pay': '{count} ⭐ चुकाएँ',
   'chat.sendGift.sent': 'उपहार {name} को भेज दिया गया।',
   'chat.sendGift.err.failed': 'Telegram यह नहीं कर सका।',
-  'chat.sendGift.err.balance':
-    'पर्याप्त स्टार नहीं हैं। उन्हें आधिकारिक ऐप्स में खरीदें।',
+  'chat.sendGift.err.balance': 'पर्याप्त स्टार नहीं हैं। उन्हें आधिकारिक ऐप्स में खरीदें।',
   'chat.sendGift.err.sold-out': 'यह उपहार बिक चुका है।',
   'chat.sendGift.err.no-gift': 'यह उपहार उपलब्ध नहीं है।',
   'chat.sendGift.err.privacy': 'यह व्यक्ति उपहार स्वीकार नहीं करता।',
   'chat.sendGift.err.cannot': 'आप यह उपहार नहीं भेज सकते।',
   'chat.sendGift.err.no-chat': 'वह व्यक्ति उपलब्ध नहीं है।',
-  'chat.sendGift.err.expired':
-    'भुगतान फ़ॉर्म की अवधि समाप्त हो गई; फिर कोशिश करें।',
+  'chat.sendGift.err.expired': 'भुगतान फ़ॉर्म की अवधि समाप्त हो गई; फिर कोशिश करें।',
   'chat.sendGift.err.too-long': 'संदेश बहुत लंबा है।',
   'chat.sendGift.err.price': 'कीमत बदल गई; इसे बंद करके फिर देखें।',
-  'chat.sendGift.err.verify':
-    'Telegram सत्यापन चाहता है; यह आधिकारिक ऐप में करें।',
+  'chat.sendGift.err.verify': 'Telegram सत्यापन चाहता है; यह आधिकारिक ऐप में करें।',
   'chat.sendGift.err.flood': 'बहुत अधिक अनुरोध; कुछ देर बाद फिर कोशिश करें।',
   // Export chat history (R-Y186).
   'chat.export.menu': 'और',
@@ -1371,16 +1340,14 @@ export const hiChat = {
   'chat.export.where': '{folder} में सहेजा गया',
   'chat.export.err.bad-request':
     'विकल्प जाँचें: प्रारूप चुनें, 1 से 4000 MB की आकार सीमा और सही तारीख़ें दें।',
-  'chat.export.err.relative-folder':
-    'फ़ोल्डर का पूरा पथ लिखें, सापेक्ष पथ नहीं।',
+  'chat.export.err.relative-folder': 'फ़ोल्डर का पूरा पथ लिखें, सापेक्ष पथ नहीं।',
   'chat.export.err.inside-store':
     'यह वह फ़ोल्डर है जहाँ ऐप अपना डेटा रखता है। कोई और चुनें।',
   'chat.export.err.bad-folder': 'यह फ़ोल्डर इस्तेमाल नहीं हो सकता।',
   'chat.export.err.busy':
     'दूसरा निर्यात चल रहा है। उसके पूरा होने की प्रतीक्षा करें या उसे रद्द करें।',
   'chat.export.err.no-access': 'Telegram इस खाते को यह चैट पढ़ने नहीं देता।',
-  'chat.export.err.flood':
-    'Telegram ने रुकने को कहा है। थोड़ी देर बाद फिर कोशिश करें।',
+  'chat.export.err.flood': 'Telegram ने रुकने को कहा है। थोड़ी देर बाद फिर कोशिश करें।',
   'chat.export.err.no-export': 'दिखाने लायक कोई पूरा निर्यात नहीं है।',
   'chat.export.err.failed': 'निर्यात नहीं हो सका।',
   // Giveaways, paid messages, channel auto-translation (R-Y184).
@@ -1407,13 +1374,11 @@ export const hiChat = {
   'chat.paidMsg.free': 'मुफ़्त संदेशों की अनुमति दें',
   'chat.paidMsg.pay': 'फिर से शुल्क लें',
   'chat.paidMsg.freeAsk': 'क्या इस व्यक्ति को अब से आपको मुफ़्त में लिखने दें?',
-  'chat.paidMsg.payAsk':
-    'क्या इस व्यक्ति से आपको भेजे संदेशों के लिए फिर शुल्क लें?',
+  'chat.paidMsg.payAsk': 'क्या इस व्यक्ति से आपको भेजे संदेशों के लिए फिर शुल्क लें?',
   'chat.paidMsg.refund': 'उनके चुकाए Stars भी लौटाएँ',
   'chat.paidMsg.confirm': 'पुष्टि करें',
   'chat.paidMsg.nowFree': 'यह व्यक्ति अब आपको मुफ़्त में लिख सकता है।',
-  'chat.paidMsg.nowPay':
-    'यह व्यक्ति आपको भेजे संदेशों के लिए फिर से भुगतान करेगा।',
+  'chat.paidMsg.nowPay': 'यह व्यक्ति आपको भेजे संदेशों के लिए फिर से भुगतान करेगा।',
   'chat.paidMsg.err.failed': 'Telegram ने बदलाव स्वीकार नहीं किया।',
   'chat.paidMsg.err.bad-price': 'Telegram यह कीमत स्वीकार नहीं करता।',
   'chat.paidMsg.err.not-admin': 'इसे केवल एडमिन बदल सकता है।',
@@ -1437,8 +1402,7 @@ export const hiChat = {
   'chat.giveaway.extra': 'साथ में: {text}',
   'chat.giveaway.participants': 'प्रतिभागी',
   'chat.giveaway.audienceAllOne': 'इस चैनल के सभी सब्सक्राइबर',
-  'chat.giveaway.audienceNewOne':
-    'केवल वे जो शुरू होने के बाद इस चैनल को सब्सक्राइब करें',
+  'chat.giveaway.audienceNewOne': 'केवल वे जो शुरू होने के बाद इस चैनल को सब्सक्राइब करें',
   'chat.giveaway.audienceAllMany': 'इन {count} चैनलों के सभी सब्सक्राइबर',
   'chat.giveaway.audienceNewMany':
     'केवल वे जो शुरू होने के बाद इन {count} चैनलों को सब्सक्राइब करें',
@@ -1457,10 +1421,8 @@ export const hiChat = {
   'chat.giveaway.you.preparing': 'अभी विजेता चुने जा रहे हैं।',
   'chat.giveaway.you.early':
     'आप भाग नहीं ले सकते: आप गिवअवे शुरू होने से पहले, {date} को चैनल से जुड़े थे।',
-  'chat.giveaway.you.admin':
-    'आप भाग नहीं ले सकते: आप इसके किसी चैनल के एडमिन हैं।',
-  'chat.giveaway.you.country':
-    'आप भाग नहीं ले सकते: {country} सूची के देशों में नहीं है।',
+  'chat.giveaway.you.admin': 'आप भाग नहीं ले सकते: आप इसके किसी चैनल के एडमिन हैं।',
+  'chat.giveaway.you.country': 'आप भाग नहीं ले सकते: {country} सूची के देशों में नहीं है।',
   'chat.giveaway.you.join':
     'आप अभी भाग नहीं ले रहे हैं। इन्हें सब्सक्राइब करें: {channels}।',
   'chat.giveaway.you.won': 'बधाई हो, आप जीत गए!',

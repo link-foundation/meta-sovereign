@@ -1,0 +1,14 @@
+{
+  "archive": "native-device-export.tar.gz",
+  "files": {
+    "before.png": "5682853c114cbcfd665ccc45923d8748a690ccff82f711046ab373288506c73f",
+    "cancelled.png": "5682853c114cbcfd665ccc45923d8748a690ccff82f711046ab373288506c73f",
+    "issue56-native-document-bundle.log": "8905482d4111c26252866bdbf2c11f2f55e2532c33b81c212fe7ed43412f2cdb",
+    "issue56-native-document-eslint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "issue56-native-document-focused.log": "8396ecdb6e7afb4ea7decc49ea3f7d65f86a0540ba77d54fb3f2f21fb22e45ee",
+    "issue56-native-document-prettier.log": "80cab185a02a52de18b6dfc3646404ef667a7bfe3e2a5e899000297a3cc880ce",
+    "issue56-native-document-swift-parse.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "verified-result.json": "cf9d857ab39a77e1b871d28fb61e5d161863870ec9f3979ca5dc6d12481412bb",
+    "waiting.png": "c2211d6a646256098c3616dbc5ad32ca9edccde15ea0d9315f7b7b6036f000d3"
+  }
+}

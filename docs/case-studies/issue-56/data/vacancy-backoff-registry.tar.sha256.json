@@ -1,0 +1,11 @@
+{
+  "archive": "vacancy-backoff-registry.tar.gz",
+  "files": {
+    "hosted/js/tests/ci-browser-shards.test.js": "c098bb04e620c38f9901ae6c43e5d9513b209cb805618232553a1a4920315af2",
+    "js/tests/ci-browser-shards.test.js": "d4b841e09ece7f7da9da55d2556caaed823040e42721b3d9d9b42ef92aacafbb",
+    "experiments/issue-56/collect-vacancy-backoff-registry.py": "b5875db8fcd37f46ffd2f365528b49a4f0981993be43a6e5ade60e885ac798fb",
+    "ci-logs/hosted-76de0f63-144708832227.log": "180c16b504162885ab16c62ab4a6b061ece63a866c4af4fdb35cde9bb669c810",
+    "ci-logs/local-vacancy-backoff-registry-parent.log": "f24d94542b05e998b4aa945d26d5ea86182af3eafea5426575a9d68f6d4fc2c5",
+    "ci-logs/local-vacancy-backoff-registry-fixed.log": "4ead24980f64d5933423a23e7eb28354fbc6fbcc5305055562984ad56a5709bf"
+  }
+}

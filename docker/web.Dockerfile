@@ -1,10 +1,10 @@
 # Web/API microservice (R-F7).
 # Runs `meta-sovereign serve` against a mounted data volume.
-FROM node:26.12.1-alpine@sha256:40cd011b55415bc894e45b02fdd5a5dfde056921b7d23a64c74f80497af48797 AS web
+FROM node:26.14.0-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb AS web
 
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm install --global npm@12.2.1 && npm ci --omit=dev
+RUN npm install --global npm@12.2.3 && npm ci --omit=dev
 COPY js/src ./js/src
 COPY js/bin ./js/bin
 RUN install -d -o node -g node -m 0700 /data

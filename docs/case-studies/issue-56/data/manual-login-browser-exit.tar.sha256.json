@@ -1,0 +1,26 @@
+{
+  "archive": "manual-login-browser-exit.tar.gz",
+  "files": {
+    "ci-logs/manual-login-browser-exit-before.log": "4d2d04a9ac6e5e238b84265b3e9cfb13b81af1904fa64bb996e6f9ecd37ebd7f",
+    "ci-logs/manual-login-browser-exit-build.log": "aef9c5020646526285f4788cc4fd0ed6ca01d8165f340b6d3ff1f0400442a306",
+    "ci-logs/manual-login-browser-exit-bun.log": "4080b8efe915adbb3a71894820d54e201c87490d5d1a079cf4b425aee0d8cc13",
+    "ci-logs/manual-login-browser-exit-deno.log": "7aad7c704908a7a240aca14037cb496aaf809275d3be777d78fcefbecf8f8efa",
+    "ci-logs/manual-login-browser-exit-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ci-logs/manual-login-browser-exit-mcp-after-server.log": "9d79578c0bc883455c179b94189788d7beb1bda8ef30ae5669ed8160f818455d",
+    "ci-logs/manual-login-browser-exit-mcp-results.json": "62738ba5140d237dcb6a287f2c166bdf603c853465480b168d8be524593d548c",
+    "ci-logs/manual-login-browser-exit-native.log": "94fce68cad3e9a5bead6dbf4b2ee76c95bec75f6ae8542303106906e2207425a",
+    "ci-logs/manual-login-browser-exit-node.log": "74514ff2e2d4164355163eb31cb808eaa2603b631379fb3a542d9bf9fe6d6d57",
+    "docs/screenshots/issue-56-jobs-login/renderer-crash-after-phone.png": "31280d42092f61d11b7d43819a20d84e18ebbc4d1916efd4d003abe157b112e7",
+    "docs/screenshots/issue-56-jobs-login/renderer-crash-before-phone.png": "22775bfdc204c671bc008859168ea6c3c1015ad672f13bbe94998282f5d37d3c",
+    "experiments/issue-56/job-browser-probe.mjs": "456c36641b3a66e5fcda4a6c413d26ac93a57e2e898a175603fd9fc52d83749e",
+    "experiments/issue-56/job-login-attention-mcp-server.mjs": "8a16c4e1fa46683966ac46fde5f7faf76cc64e1bb503fc3a0f9bda4180c946de",
+    "experiments/issue-56/job-login-fixture.mjs": "5f5c77bdfb0e0d91b4162a20d9df055584ab3cb467d1d0be76202ee23b37e019",
+    "experiments/issue-56/job-login-headed-native.mjs": "7e32bed6e8bcc826a6c9db61b951e27e64e7ca7ed1f61710a7597deac11c5b64",
+    "js/src/jobs/login-record.js": "7893756fd2c9da69856c3f3537cdb063817dbbaf1ffffcb4d1ed3d076cae8dd2",
+    "js/src/jobs/login-service.js": "7f1e47c99c35171e8ee99af44e9d6a325dbfb124c400aefb4c3f7a974c6ce002",
+    "js/src/web/locales/job-login.js": "d93cfa96ff9190e4d64d425d1e81cd65bdd8f4c3c0b8fa20d7ce49c2735986e8",
+    "js/tests/jobs-manual-login-controls.test.js": "9cf12c08e48a80685ae0b5e0c1b5070358c88f30df984dc34628f097d0249a84",
+    "js/tests/jobs-manual-login.test.js": "c734738b64018e9bf756eb0bce7454da3c1d3591fd9750ba19da148f772ff609",
+    "metadata.json": "69c102e578798c1ba8cdde3a39541abec2f3734116a8ceb9f6b140e71a015724"
+  }
+}

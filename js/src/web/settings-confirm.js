@@ -9,7 +9,15 @@ import { useEsc } from './chat-invite.js';
 
 const el = React.createElement;
 
-export const ConfirmDialog = ({ name, title, text, yes, onYes, onNo }) => {
+export const ConfirmDialog = ({
+  name,
+  title,
+  text,
+  yes,
+  onYes,
+  onNo,
+  danger = true,
+}) => {
   const t = useT();
   useEsc(onNo);
   return createPortal(
@@ -37,7 +45,7 @@ export const ConfirmDialog = ({ name, title, text, yes, onYes, onNo }) => {
               {
                 key: 'y',
                 type: 'button',
-                className: 'danger',
+                className: danger ? 'danger' : 'primary',
                 'data-action': `${name}-yes`,
                 onClick: onYes,
               },
@@ -57,6 +65,6 @@ export const ConfirmDialog = ({ name, title, text, yes, onYes, onNo }) => {
         ]
       )
     ),
-    document.body
+    globalThis.document.body
   );
 };

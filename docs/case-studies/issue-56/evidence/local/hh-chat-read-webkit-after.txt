@@ -1,0 +1,19 @@
+[e2e-inbox-pull] request failed {"url":"http://127.0.0.1:41999/api/telegram/accounts-events","navigation":false,"error":"Load request cancelled"}
+[e2e-inbox-pull] request failed {"url":"http://127.0.0.1:41999/api/telegram/accounts-events","navigation":false,"error":"Load request cancelled"}
+[e2e-inbox-pull] request failed {"url":"http://127.0.0.1:41999/api/events","navigation":false,"error":"Load request cancelled"}
+[e2e-inbox-pull] request failed {"url":"http://127.0.0.1:41999/api/telegram/accounts-events","navigation":false,"error":"Load request cancelled"}
+[e2e-inbox-pull] request failed {"url":"http://127.0.0.1:41999/api/events","navigation":false,"error":"Load request cancelled"}
+[e2e-inbox-pull] request failed {"url":"http://127.0.0.1:41999/api/telegram/accounts-events","navigation":false,"error":"Load request cancelled"}
+[e2e-inbox-pull] request failed {"url":"http://127.0.0.1:41999/api/events","navigation":false,"error":"Load request cancelled"}
+[e2e-inbox-pull] request failed {"url":"http://127.0.0.1:41999/api/events","navigation":false,"error":"Load request cancelled"}
+[e2e-inbox-pull] request failed {"url":"http://127.0.0.1:41999/api/telegram/accounts-events","navigation":false,"error":"Load request cancelled"}
+[e2e-inbox-pull] request failed {"url":"http://127.0.0.1:41999/api/events","navigation":false,"error":"Load request cancelled"}
+[e2e-inbox-pull] request failed {"url":"http://127.0.0.1:41999/api/telegram/accounts-events","navigation":false,"error":"Load request cancelled"}
+[e2e-inbox-pull] request failed {"url":"http://127.0.0.1:41999/api/telegram/accounts-events","navigation":false,"error":"Load request cancelled"}
+[e2e-inbox-pull] request failed {"url":"http://127.0.0.1:41999/api/telegram/accounts-events","navigation":false,"error":"Load request cancelled"}
+[e2e-inbox-pull] request failed {"url":"http://127.0.0.1:41999/api/events","navigation":false,"error":"Load request cancelled"}
+[e2e-inbox-pull] request failed {"url":"http://127.0.0.1:41999/api/events","navigation":false,"error":"Load request cancelled"}
+[e2e-inbox-pull] request failed {"url":"http://127.0.0.1:41999/api/telegram/accounts-events","navigation":false,"error":"Load request cancelled"}
+[e2e-inbox-pull] request failed {"url":"http://127.0.0.1:41999/api/telegram/accounts-events","navigation":false,"error":"Load request cancelled"}
+[e2e-inbox-pull] request failed {"url":"http://127.0.0.1:41999/api/events","navigation":false,"error":"Connection terminated unexpectedly"}
+[e2e-inbox-pull] OK (webkit)

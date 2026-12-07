@@ -1,0 +1,17 @@
+{
+  "archive": "suggested-application-admission.tar.gz",
+  "files": {
+    "before/js/src/jobs/suggested-application-service.js": "4fefe01c3c754af026265d7d8793f0b162551f853115c4557dd4ded66bba79ad",
+    "ci-logs/suggested-application-admission-before.log": "b590305e75f90ad3c85bbfd672b527a2fefe88f930910c8c9419d98b5ac1ccb8",
+    "ci-logs/suggested-application-admission-deno.log": "4f978c7e66060e7a6c48fd841c5c5f98ef66501f9a47091608cc815d23bd3e6d",
+    "ci-logs/suggested-application-admission-eslint.log": "eee79e8695fe9cdce59acc9dcf4301fcd54443e117135c7e07a8485ad58e95d4",
+    "ci-logs/suggested-application-admission-format.log": "bd81b372e0b4604e2063e8f7f6f0ea4c8eae6456f103d3361790815dbfb6f209",
+    "ci-logs/suggested-application-admission-node.log": "ffb804116fe6fe00ecf223e31255a9a218bc58856e20bd4645c7b00fa476f154",
+    "docs/case-studies/issue-56/latest-resume-discovery.md": "2de7a9fc0d5896a7e396fc7668176c7e425966c3e7f4a0a4e79d352da0a2ac33",
+    "experiments/issue-56/archive-evidence.py": "23f160d291f56617115191c7af8faa17485051893bf84a4b77203043a5422a7f",
+    "experiments/issue-56/evidence_bundle.py": "8aa39f36205717af9e62c8c8c1d324061952752c34d7517b11e0513878d9dc03",
+    "js/src/jobs/suggested-application-service.js": "b4180bc0aa2d398078c0b4472fcc46f64431944da154d8e3e05c0a88faa67c1d",
+    "js/tests/suggested-application-interfaces.test.js": "f155dcd4fd73d533bee938bee91bf24b444ba227a2ebeac7a7a333d86f3f3006",
+    "metadata.json": "0719e29b198c251f6790cefd40ff3856dc20b7477ba7660c11154ead270bbdba"
+  }
+}

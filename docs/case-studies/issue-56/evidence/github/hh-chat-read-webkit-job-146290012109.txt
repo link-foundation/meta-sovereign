@@ -1,0 +1,10 @@
+2026-12-06T23:57:03.5931439Z Completed broadcast in 2689ms; exit 0
+2026-12-06T23:57:03.5931836Z ##[endgroup]
+2026-12-06T23:57:03.5933963Z ##[group]Browser check: inbox-pull
+2026-12-06T23:57:55.2389739Z [e2e-inbox-pull] FAIL (webkit): locator.waitFor: Timeout 30000ms exceeded.
+2026-12-06T23:57:55.2390168Z Call log:
+2026-12-06T23:57:55.2390574Z   - waiting for locator('[data-chat="hh:web:7"]').locator('[data-unread="2"]') to be hidden
+2026-12-06T23:57:55.2391530Z     63 × locator resolved to visible <span data-unread="2" aria-label="2 unread" class="chat-item-unread">2</span>
+2026-12-06T23:57:55.2391882Z
+2026-12-06T23:57:55.2391887Z
+2026-12-06T23:57:55.2391982Z Completed inbox-pull in 51645ms; exit 1

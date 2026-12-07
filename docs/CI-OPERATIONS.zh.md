@@ -22,7 +22,7 @@ R-Z32 要求验证实际发布的源码，并保留失败诊断。[issue 43 调�
 
 发布任务等待最终流水线门禁。只读检查取消过时运行；发布写操作串行执行且不中途取消。经过验证的提交之后，只允许版本、changelog 和 changeset 元数据变化。源码或依赖变化需要新的成功 CI。
 
-npm 可信发布要求 Node 26.12.1 和固定的 npm 12.2.1、`id-token: write`，并为 `link-foundation/meta-sovereign` 的 `release.yml` 配置 trusted publisher。必要时须由包管理员在 npm 初始化包和发布者。token 交换被拒绝后，不得绕过检查发布。
+npm 可信发布要求 Node 26.14.0 和固定的 npm 12.2.3、`id-token: write`，并为 `link-foundation/meta-sovereign` 的 `release.yml` 配置 trusted publisher。必要时须由包管理员在 npm 初始化包和发布者。token 交换被拒绝后，不得绕过检查发布。
 
 启用 **Settings → Security → Code security → Dependency graph**。PR 在功能不可用时给出说明，无须贡献者提供秘密。`main` 缺少依赖图或 npm 发布者配置时，preflight 会在昂贵构建前失败并明确说明设置步骤。网络、身份验证和无效 API 响应仍是错误。
 
@@ -31,6 +31,8 @@ npm 可信发布要求 Node 26.12.1 和固定的 npm 12.2.1、`id-token: write`�
 ## 依赖策略
 
 发布辅助工具由 manifest 和 lockfile 固定。Telegram 使用维护中的 `teleproto` 及兼容层，公开 provider 标识仍为 `telegram`。KaTeX 已修补。npm、Bun 和 Deno 均明确批准经过审查的原生安装脚本。
+
+Deno 使用共享的 `npm ci` 依赖树和 `nodeModulesDir: "manual"`；其安装器会跳过本地 tarball 依赖。[私有 picomatch 安全分支](../vendor/picomatch/README.md) 保留严格的 registry 审计，并单独验证修补后的源码哈希、匹配行为及受限恶意输入处理。
 
 `electron-builder` 固定为 `27.0.0-alpha.13`，因为 26.x 仍含弃用依赖。这是构建工具的预发布版本，所有原生打包目标都必须通过 CI。不得隐藏警告或强行覆盖不兼容的主版本。lockfile 回归检查拒绝 deprecated 条目。
 
@@ -62,4 +64,4 @@ GitHub 多次无法分配 macOS ARM runner 后，Node 和 WebKit 改用固定版
 
 [Issue 54 审计](../dev/log/issues/54/pulls/55/README.md)保存了六次指定运行和完整模板文件树。版本更新后，GitHub 发布创建与补充步骤将本地引用解析为精确的提交 SHA；缺失必需发布、API 拒绝或未知响应都会在写入前失败。说明保留全部 changeset 章节、围栏代码示例、字面转义和相关 PR 链接；大文本遵循 UTF-8 字节上限并附带完整 changelog 的不可变链接。npm 缓存使用者仅恢复，每个 workflow/ref/平台键只有指定写入者。所有 setup-node 步骤显式关闭隐式包管理器缓存。CI 验证证据归档的校验和。
 
-工作流审计也检查复合 action 和 Dependabot。同仓库 action 使用 GitHub 的 `$/...` 语法；常规依赖版本等待七天，安全更新不受此延迟影响。 固定的 actionlint 1.7.12 尚不支持该语法；针对确切引用的兼容例外关联上游 issue 711，并验证真实错误仍会失败。
+工作流审计也检查复合 action 和 Dependabot。同仓库 action 使用 GitHub 的 `$/...` 语法；常规依赖版本等待七天，安全更新不受此延迟影响。 固定的 actionlint 1.7.12 尚不支持该语法；针对确切引用的兼容例外关联上游 issue 711，并验证真实错误仍会失败。 Runtime 测试作业从已检出并合并最新基础分支的目录使用同一复合 action，以避免测试前重复下载完整仓库归档；契约要求先完成 checkout。

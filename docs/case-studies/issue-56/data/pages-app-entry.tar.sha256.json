@@ -1,0 +1,27 @@
+{
+  "archive": "pages-app-entry.tar.gz",
+  "files": {
+    ".github/workflows/pages.yml": "06e175fa7a62fd4702dfeb9399831b0f1584e9d9c5766486ab65cd42b7191bad",
+    "ci-logs/issue56-pages-app-entry-before.log": "2e2b552016bc769df6b044675a1d6e216ccfd9c680f0badf706b58363b1ef08b",
+    "ci-logs/issue56-pages-app-entry-build.log": "4a19aeece76ee81cc3667f54ca5110dfc90adb88adeab15b74068f1af65d1aea",
+    "ci-logs/issue56-pages-app-entry-e2e.log": "a624b3f66d2ef2417b88ff049e3bbc5e2212033bac8403c4b14d6ab66995a2bb",
+    "ci-logs/issue56-pages-app-entry-format.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+    "ci-logs/issue56-pages-app-entry-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ci-logs/issue56-pages-app-entry-mcp.log": "be14996f8bf3302b46fba8966490c68366afe873c8ade8b0cba44cc8dc551856",
+    "ci-logs/issue56-pages-app-entry-node.log": "e9665d6715a17d79b212f262bd3e67239bd76bc8662f0fd13aad432227d05b8a",
+    "docs/screenshots/issue-56-pages-app-entry/after.png": "308d1cd0f767ca14ec1d021851a0b279c5b6f2bf84b409fa24d3bde996b5e563",
+    "docs/screenshots/issue-56-pages-app-entry/before.png": "0eaae750e3b71e94c8dcbe8a039c299688503722786b263e389db604597997a8",
+    "docs/screenshots/issue-56-pages-app-entry/landing.png": "e182008e85ddb37b4f9e07d716580952002523e5a583fd925a3c1fca0e626145",
+    "docs/screenshots/issue-56-pages-app-entry/mobile.png": "47be180656f199e49aefeb57fd9aa658e9fa023c47765fc0e77e180422a3a0df",
+    "experiments/issue-56/pages-app-entry-fixture.mjs": "0a2794fad70f6e283308db4a98c97c164a8ad76c4c24c8daabaf97a268c79af1",
+    "js/scripts/build-pages.mjs": "0c0d4f29da209c70d696816bb8fa1d69c262ce90f236b4dece73b7d1aabbe396",
+    "js/src/web/download/index.html": "72a00108e281386c9f6cd786ff79642278ead55217deb6e0739b51faaf76761e",
+    "js/src/web/download/page.js": "d62cdff11511fd503e06e9e6ec8ecc5ab5bba71ecd59eb5c397cabe29d5d55f7",
+    "js/src/web/web-mode.js": "e48d4a010793479bd68c33b38748635b55007cfc8934a4ac40759cef3225b323",
+    "js/tests/build-pages.test.js": "7d195e7676b05bc22463c5ad01941f60495027321022e1be174305d0d0ed4241",
+    "js/tests/e2e-pages.mjs": "bfc56b178631fe090f7150300ecd00acf9aa69212bc0e33500c5bdb18cec5619",
+    "js/tests/helpers/e2e-desktop-landing.mjs": "ece252efc18d94e57585ff93da5d7d39f681fe5b992c7574210880878ade1ec6",
+    "js/tests/web-mode.test.js": "382ccd916fc4f15fdbc305b82e505125f8a56d2a004c4d6d69fd8ce6d4817f0f",
+    "metadata.json": "db47de269f511744d29739b5078015713ec14ba08bcd139ef1bb1c6823f07676"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "archive": "cv-dedicated-draft-navigation.tar.gz",
+  "files": {
+    "cv-dedicated-draft-after-chromium.log": "976c0f07571fe8a21029fb7e27eb2ee4bf6ed19d6418e2ba5d01e153a2c86957",
+    "cv-dedicated-draft-after-webkit.log": "f0f72b913331d5454279a3108b526ab2b9437dd2f7dda6f9942545c0e3bd954e",
+    "cv-dedicated-draft-experience-control.log": "bc5e5b7b2c30f61e86b69a2d6987b84e9fd1d586ab66d886270c5a4f4aa02698",
+    "cv-dedicated-draft-export-control.log": "b6f2cfcbcbfc61866442d1fbbb20e3e4b41ef01a9348115eee91841e99aa1aec",
+    "cv-dedicated-draft-final-format.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+    "cv-dedicated-draft-final-lint.log": "bdfbae318f43e5d8428dd688efc8027c77d49fd5acb3d893fb36f4ded6da460d",
+    "cv-dedicated-draft-node.log": "4ce3fd42f2a22b5fda4e485b05e6619cabb07614febb13cbae863cb529787383",
+    "cv-dedicated-draft-owner-tab-control.log": "af3ddd1cc5490af478700a55e9c9335e5afe27a5e1d49a2c2c24e9766e8fecf4",
+    "cv-dedicated-draft-parent-browser.log": "acff5af095fda1af0aa8952f412d313f7df8ab595ae833d4233e6b581f0d1920",
+    "parent.txt": "6d5c1cbebac552c861d43e237f44860919a4230fb965c3a7a8d836d23db9cdbd",
+    "source.sha256": "0afcf7da711e2701e3e59043844cb36c4441822554e9fb79ea2ba666140cc7be"
+  }
+}

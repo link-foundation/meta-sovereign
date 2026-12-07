@@ -1,0 +1,24 @@
+{
+  "archiveSha256": "65ec40b811b676e825599050cfbec1a18cb82928030cdc0a8bf040a358c0ba60",
+  "members": {
+    "ci-logs/local-template-bare-address-after.log": "242af2ee7ade7180d908153d01b5a6e4bb1128e1a3a2b509e01c3aa476abc367",
+    "ci-logs/local-template-bare-address-before.log": "a56d137fca29db821ec93da4a7bf3a1a5217a9489a4fce2c4278cd054b30d36a",
+    "ci-logs/local-template-bare-address-browser-after.log": "e4597409bcbac8b2f4dd9ba0a332139ccc408215f1a916bcc165b0a866af1f51",
+    "ci-logs/local-template-bare-address-browser-before.log": "2d51835d856ed2024257cedb8ba18a2fdd1c451926b29e2f2032976f87710e3f",
+    "ci-logs/local-template-bare-address-build.log": "da5a61c9e8f0832c867ec86ba70006dc2545ce97ecc790ccb21cc9dca529a87a",
+    "ci-logs/local-template-bare-address-bun.log": "bff85e701fd71752c867c651ce37647e8be2d2419ad2f249b0501f53bf67a080",
+    "ci-logs/local-template-bare-address-deno.log": "6abde6fec2e5394c1e036a5757f4b6c9d251bc0e22b877bfdcdfff1fe8aa86a1",
+    "ci-logs/local-template-bare-address-docs.log": "40229fd3a8de9c884740cfa11115472a03a9f4f3560bf64a0c29b629e7aa3fb9",
+    "ci-logs/local-template-bare-address-format.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+    "ci-logs/local-template-bare-address-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ci-logs/local-template-bare-address-mcp-console.log": "bdf4ab8828457d40f1a490fa88804530786b5c7075de8d774fd2c25b20777637",
+    "ci-logs/local-template-bare-address-mcp-server.log": "c53890f9a6953fd6b0b8093c5dec97ca92ac13cdf858d028ab265e2bbfcb40fe",
+    "ci-logs/local-template-bare-address-mcp.json": "b1106230d49eba74265877bab34c7253fc8fc1eee7769dcb4bb732b77e34d312",
+    "docs/screenshots/issue-56-template-bare-ipv6-guard/bare-ipv6-guard-after-phone.png": "59e85224b9c670dd66a9e1a0ddf36b469a970c07fed9e309f4f58b4d7aa7c63d",
+    "docs/screenshots/issue-56-template-bare-ipv6-guard/bare-ipv6-guard-before-phone.png": "a33395967f02dc41a613fdbb769c49157b1dc8843ef65434b8fe7c5d368b9e18",
+    "js/src/message-links.js": "a1c967e4f64d5dd4e6dee77168e41327961ddffe429767715dd0a83b1c50dea7",
+    "js/tests/question-template-links.test.js": "8036208605a827fe1e73c6d14cd75ec3f25d64fd0b45d0ca161f0b51d2a618e9",
+    "js/tests/question-template-workflows.test.js": "cd7b17cfb79d1d0e9166458836bd1d3db7a4dd5f9e5b379411cd3d7156a72164",
+    "parent/16056e0a/js/src/message-links.js": "2d0a2c366bad501cdaa79633090fe3975ed8f21f6a2ab5957cc74b0835e48a6d"
+  }
+}

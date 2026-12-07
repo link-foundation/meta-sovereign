@@ -349,7 +349,7 @@ test('the random_id is stable per draft and part', () => {
   assert.notEqual(randomIdOf('c1', 0, helpers), randomIdOf('c2', 0, helpers));
 });
 
-test('a repeated random_id counts as already sent', async () => {
+test('a repeated random_id without a receipt stays uncertain and Telegram deduplicates it', async () => {
   const seen = new Set();
   class SendMessage {
     constructor(args) {
@@ -377,8 +377,10 @@ test('a repeated random_id counts as already sent', async () => {
   assert.deepEqual(first, [
     { id: 1, date: 1, text: 'a *b* _c_', entities: [] },
   ]);
-  const again = await sendText({ ...args, text: 'a *b* _c_' });
-  assert.equal(again[0].duplicate, true);
+  await assert.rejects(sendText({ ...args, text: 'a *b* _c_' }), {
+    code: 'send-unknown',
+    duplicate: true,
+  });
   assert.equal(seen.size, 1, 'Telegram got it once');
 });
 
@@ -406,7 +408,7 @@ test("Telegram's errors become codes, never a browser retry", () => {
 // ---- the server: one send per draft, an event stream -----------------------
 
 const serverWith = async (send, store = createMemoryStore()) => {
-  const { startServer } = await import('../src/server/index.js');
+  const { startServer } = await import('./helpers/legacy-server.js');
   const server = await startServer({
     store,
     enableSync: false,
@@ -465,9 +467,13 @@ test('a draft is sent once, however many requests carry it', async () => {
     assert.equal(a.status, 200);
     assert.deepEqual(a.body, b.body);
     assert.equal(a.body.link.clientId, 'c-1');
-    assert.equal((await store.get('msg:telegram:42:101')).clientId, 'c-1');
-    // A later retry of the same draft is answered from memory too.
-    assert.equal((await confirmedSend(draft)).body.link.id, a.body.link.id);
+    const stored = await store.get('msg:telegram:42:101');
+    assert.equal(stored.clientId, 'c-1');
+    assert.equal(Object.keys(stored.vc).length, 1);
+    // A later retry reads the saved receipt and returns the same delivery.
+    const replay = await confirmedSend(draft);
+    assert.deepEqual(replay, a);
+    assert.equal(Object.hasOwn(replay.body.link, 'vc'), false);
     assert.equal(sends, 1);
     // Another draft with the same text is another message.
     await confirmedSend({ ...draft, clientId: 'c-2' });

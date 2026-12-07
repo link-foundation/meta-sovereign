@@ -1,0 +1,26 @@
+{
+  "archive": "server-replication-status.tar.gz",
+  "files": {
+    "logs/issue56-server-sync-status-after.log": "c00c4c20766a80c292cad39a1cafc69f9c9050445ab75e365245c41cb965e0ab",
+    "logs/issue56-server-sync-status-before.log": "575757a00526b86290d05562ad58968544f139f4b1db659580146542f9238921",
+    "logs/issue56-server-sync-status-build.log": "aaa19fc03a53a0f7bd5501203ec6429ae870ce4af0bf084eaa8d3569d2f4bf5d",
+    "logs/issue56-server-sync-status-experiment-format.log": "9fcfd61ea471abbab860a2f6131be12bb31a29f7a7301b12d0224d502cde45a6",
+    "logs/issue56-server-sync-status-experiment-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "logs/issue56-server-sync-status-format.log": "639289a9091d8a926c1ef09c3c70d9ba13aa852bce0b10734ed6211bd2731fa5",
+    "logs/issue56-server-sync-status-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "logs/issue56-server-sync-status-mcp.log": "6828a52af49f95937e18b9658cc147eb8572d458ebc71eb3375eae0b2b3824f5",
+    "screenshots/before.png": "bc423a21d3f2c3351284ba931690b915e6163047d4fa7a1ddc3e07177424e19d",
+    "screenshots/connected.png": "ccb31447cade4091d900160df5c1716e31489c86add7e4df0e090c9455c15b10",
+    "screenshots/waiting.png": "cdf0b740f0ab7ca3c23cfa757b5b2316c647fedca41a9c2c007af2096ac7e312",
+    "source/experiments/issue-56/server-replication-status-fixture.mjs": "dc5f9aa5381b8843836d3d9725a0a82c8fe862baff5036b23734807a7ebbb835",
+    "source/experiments/issue-56/server-replication-status-mcp.mjs": "24cb765dd6007ae38aedc7915eeff7286872a14f9c98544aad58cf4734f68940",
+    "source/js/src/server/routes-derived.js": "b1088cde47e771700c60f6f2c57a761298c65037b6bcf125811879965598a8bf",
+    "source/js/src/server/runtime-sockets.js": "d0923371c0757ebda51100fca84d6692700a246a64499081b6994816acdf1ead",
+    "source/js/src/server/sync-replica.js": "29e7933f2af11f5e98c4ca118c263afdd0908d5ac024d8313bd30fe6df925a94",
+    "source/js/src/web/dom.js": "01892cbb960a267f09a25fa8654ac6ba8b7f9e668174ba76854ae6ac866bec78",
+    "source/js/src/web/locales/connection-settings.js": "396ad98316ca14c558194dbc13534c37a932b5096db9b5cf332ee71679539211",
+    "source/js/src/web/settings-server-replication.js": "47fe9ae64108f413384f52b15b8ccfd23e0ac52b6cd383b3f762cd4671e7cbfd",
+    "source/js/src/web/settings-view.js": "b584eca6e63d3653ad3de5e5394b0173f0064b48ca768db891a1ed8f0e6f5616",
+    "source/js/tests/server-sync-peer.test.js": "b424f45c1256ba5a552596e71468eb46718dac81b881467c3b28616591a6dd16"
+  }
+}

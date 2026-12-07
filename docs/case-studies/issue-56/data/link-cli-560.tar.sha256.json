@@ -1,0 +1,11 @@
+{
+  "archive": "link-cli-560.tar.gz",
+  "files": {
+    "ci-logs/issue56-clink-560-data-archive.log": "a696d285def0d9f03fc7a36ab762756bf70784452161cb9f6c85816b78398c82",
+    "ci-logs/issue56-clink-560-release.json": "9b17b6807977f64162c306a381c67c5ebc804e4a0e2101d638ba62946413bdc8",
+    "ci-logs/issue56-clink-560-reply-live.log": "cb77efa3633791f31a72d0baa3ccd781f0a1136bb91c2e212ba4a1b9f7ef2897",
+    "ci-logs/issue56-link-cli-362-release.json": "243f4b33190577a4e3ff8301062fe10a0e4485e14be228b19558f47ac96d82c7",
+    "experiments/issue-56/link-cli-data-archive.mjs": "ca9c223a0ddc28ea1af5bac270824075d22e94c6ca9c1229f6ab311cbcb92387",
+    "metadata.json": "4c34a4974c2c662cc77b05bcffa78d7875243dbedb2ab0778f0b2703c9c249ca"
+  }
+}

@@ -33,6 +33,7 @@ import { useTranslate } from './chat-translate.js';
 import { useSavedGifs } from './chat-saved-gifs.js';
 import { useMusicSave } from './chat-music-save.js';
 import { useReport } from './chat-report.js';
+import { useSelectedDeviceFiles } from './chat-device-selection.js';
 import { useBlockFromReplies } from './chat-replies-block.js';
 import { readMedia, saveUrl } from './media-src.js';
 import { useMessageVersions } from './chat-message-versions.js';
@@ -42,7 +43,9 @@ import { versionedMediaApi } from './message-version-media.js';
 import { expandAlbums, groupAlbums } from './chat-album.js';
 import {
   bulkSelect,
+  canDeleteMessages,
   canEdit,
+  canReplyTo,
   copyStamp,
   isMine,
   isProtected,
@@ -74,7 +77,7 @@ const replyable = (messages) =>
  * past the newest takes none. → message or null
  */
 export const replyStep = (messages, current, step) => {
-  const list = replyable(messages);
+  const list = replyable(messages).filter(canReplyTo);
   const at = list.findIndex((m) => m.id === current);
   if (at === -1) {
     return step < 0 ? (list.at(-1) ?? null) : null;
@@ -95,7 +98,7 @@ const whereOf = (chat) => {
 };
 
 export const replyRefOf = (message) => ({
-  msgId: networkMessageId(message),
+  msgId: message.source === 'hh' ? message.id : networkMessageId(message),
   linkId: message.id,
   senderName: message.senderName ?? message.sender,
   text: message.body ?? '',
@@ -434,6 +437,7 @@ const dialogsOf = ({ state, send, selection, open, close, stage }) => {
           key: 'del',
           messages: deleting,
           isGroup: !state.current?.personal,
+          inHeadHunter: deleting[0]?.source === 'hh',
           moderation: deleteModeration(state.current, state.info, deleting),
           onClose: () => setDeleting(null),
           onDelete: (opts) => {
@@ -516,6 +520,7 @@ const useFeatureHooks = ({ state, api, copy, selection }) => ({
   saveMusic: useMusicSave({ api, state }),
   // Other people's messages reported (R-Y175).
   report: useReport({ api, chat: state.current, onDone: selection.clear }),
+  deviceFiles: useSelectedDeviceFiles({ api, chat: state.current?.key }),
   // "Block user" in the Replies chat (R-Y217).
   blockReplies: useBlockFromReplies({ api }),
   versions: useMessageVersions(api, state.current?.key, state.visibility),
@@ -562,7 +567,8 @@ export const useChatActions = ({ state, api, t, locale, selfName = null }) => {
 
   const onAction = (action, message, value) => {
     const act = {
-      reply: () => state.composer.setReplyTo(replyRefOf(message)),
+      reply: () =>
+        canReplyTo(message) && state.composer.setReplyTo(replyRefOf(message)),
       quoteReply: () =>
         state.composer.setReplyTo({
           ...replyRefOf(message),
@@ -611,17 +617,21 @@ export const useChatActions = ({ state, api, t, locale, selfName = null }) => {
     return act[action]?.();
   };
 
-  const lockedAny = chosen().some((m) =>
+  const selected = chosen();
+  const lockedAny = selected.some((m) =>
     isProtected(m, state.current, state.info)
   );
-  const canForward = chosen().every((m) => !m.pending) && !lockedAny;
+  const canForward = selected.every((m) => !m.pending) && !lockedAny;
+  const canDelete = canDeleteMessages(selected);
   const top = {
     count: selection.ids.length,
     canForward,
-    ...features.report.top(chosen()),
+    canDelete,
+    ...features.deviceFiles.top(lockedAny ? [] : selected),
+    ...features.report.top(selected),
     onClear: selection.clear,
     onForward: () => setForwarding(chosen()),
-    onDelete: () => setDeleting(chosen()),
+    onDelete: () => canDelete && setDeleting(chosen()),
   };
   useSelectionKeys(selection, {
     onCopy: copySelected,
@@ -640,7 +650,10 @@ export const useChatActions = ({ state, api, t, locale, selfName = null }) => {
       gifs: features.gifs.ids,
       hideSender: Boolean(messageAuthor(message)),
       selection: menuSelection(selection, {
-        ...{ canForward, canCopy: !lockedAny, canReport: top.canReport },
+        canForward,
+        canDelete,
+        canCopy: !lockedAny,
+        canReport: top.canReport,
         anyPinned: chosen().some((m) => m.raw?.pinned),
       }),
       order,
@@ -674,6 +687,7 @@ export const useChatActions = ({ state, api, t, locale, selfName = null }) => {
       features.translate.dialog,
       features.report.dialog,
       features.blockReplies.dialog,
+      features.deviceFiles.dialog,
     ],
   };
 };

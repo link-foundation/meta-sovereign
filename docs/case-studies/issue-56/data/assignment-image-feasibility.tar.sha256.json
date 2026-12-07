@@ -1,0 +1,10 @@
+{
+  "archive": "assignment-image-feasibility.tar.gz",
+  "files": {
+    "experiments/issue-56/assignment-image-ocr-feasibility.mjs": "97731f730ca7d43568f160ba38a90aeb7766aaf6ae8b8be8464db7d2615c7f64",
+    "docs/screenshots/issue-56-workplace-alias/phone.png": "f4c883361d73526491d0c3546153a591ddcc13d487e2e1fb52bb7b8ce59e2d8c",
+    "experiments/issue-56/collect-assignment-image-feasibility.py": "8b494ef2816bcbdb0cd5cd7407532f76e5ee10939465422e96adc15f099b668b",
+    "ci-logs/local-assignment-image-ocr.log": "2b23f9bbd27a3875cb855fd32324113c5ccd1aee058872c70cbfd0036cfdcdcf",
+    "ci-logs/local-assignment-image-ocr-offline.log": "c8614a91d7ab4e5de6f0a79f37b0f1699c1b6ce7a2a6d01d4ffc445527c618ea"
+  }
+}

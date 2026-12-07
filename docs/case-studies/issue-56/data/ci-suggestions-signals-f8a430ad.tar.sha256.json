@@ -1,0 +1,24 @@
+{
+  "archive": "ci-suggestions-signals-f8a430ad.tar.gz",
+  "files": {
+    "before/js/tests/cli-suggested-applications.test.js": "745983f2e431b4d09ce908fd55e015e09407edf30d43c9ac3d735144857e00e6",
+    "before/js/tests/vacancy-search.test.js": "3612386ab9c82c5e6ee758a666726b9ce668841f3af25b35a8c424638d1484d4",
+    "ci-logs/hosted-f8a430ad-145124676294.log": "84b40f87dbf44687d4a08ba20dfbf03c105113e2e40a858b772446dbfb9305be",
+    "ci-logs/hosted-f8a430ad-145124677082.log": "25d2236db5de462f89db6d0faf7286380cd952bc4f89e4041a3015adfbcac225",
+    "ci-logs/hosted-f8a430ad-145124677776.log": "ec1ce6f0753e3981abdb86d60119ceb29c2ceb1506ffc318270f478b2e4dcf82",
+    "ci-logs/hosted-f8a430ad-145124677982.log": "84690df95a21b205374c7b94644853f26d13c96226569bef865964b3b1cedaa1",
+    "ci-logs/hosted-f8a430ad-145124678218.log": "12e5115ef35fddab99d703198fd9a1530c35ff4d9121ae6fa90d9ab9b6970479",
+    "ci-logs/hosted-f8a430ad-145124678469.log": "b854973fa3e84cd8d6b9f24428ff0fa25bcb7cefb37540ef0cb137d9b2183389",
+    "ci-logs/suggested-contract-before.log": "1d0f08c428aa8c4d8626ea8fe96fa47f0efe2aecc945c697fd20fd7613d577f9",
+    "ci-logs/suggested-contract-deno.log": "0eb66baed4305b2aa523543e70158849dbf3bbc3f6bd65b678420cd1f83ce511",
+    "ci-logs/suggested-contract-eslint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ci-logs/suggested-contract-format.log": "6e62700323cbd4a471a3d9420ab8097165799ad02582863b338b24a6bae59fb5",
+    "ci-logs/suggested-contract-node.log": "d13697585f79e7f285e622e874a52ad2cb49a388b938c03b171199fce1fa034a",
+    "docs/case-studies/issue-56/ci-checkout.md": "b0827d05bbe51d7911a48cc8a77f8b9b8056a384a2a90bb15f13f2c95c9ff67f",
+    "experiments/issue-56/archive-evidence.py": "23f160d291f56617115191c7af8faa17485051893bf84a4b77203043a5422a7f",
+    "experiments/issue-56/evidence_bundle.py": "8aa39f36205717af9e62c8c8c1d324061952752c34d7517b11e0513878d9dc03",
+    "js/tests/cli-suggested-applications.test.js": "b087a30ff65837cf280d9c26d52b4e989d85dcaf0bf20c2469d73f630a910b63",
+    "js/tests/vacancy-search.test.js": "f3a566834adf405c558e2a3407b51cc8552b9a73868e4362f55f6e5372575fd3",
+    "metadata.json": "e21c1a083729e3540bd1ed1f7671a15181aa8de22b77fbe793666929bc1f39b0"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "archive": "ci-forms-isolation.tar.gz",
+  "files": {
+    "before/js/scripts/run-browser-checks.mjs": "9a71f11954dc483e71cdd5c7cdd09eb1dce64b0eac665fb00b4c09d82d475c6b",
+    "before/js/tests/helpers/e2e-assignment-image.mjs": "0e8997c304a718d8712e67d9a48c56a7111e9953f2b1bdcabd71a414cb90a21c",
+    "ci-logs/local-forms-ci-contract.log": "0349f17c993fe9e11b16ecc53e1dbdd4f1ede45bb5cb1922f941366d6c49de27",
+    "ci-logs/local-forms-ci-final-format.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+    "ci-logs/local-forms-ci-format.log": "fecd4baa5df881963f0aa4de33c5500de182afbce686e99a9cbb7790ead57262",
+    "ci-logs/local-forms-ci-forms-assignment-before-split.log": "9cdff40f46ff8bfb1b6f1bb2745e1cd297a5680cab14bbd10fc84c2611bf56bb",
+    "ci-logs/local-forms-ci-forms-assignment-chromium.log": "3c25266bb92b5cc8cd834848db6ccd03a92b0e6a69a636818e86a76da11e69b1",
+    "ci-logs/local-forms-ci-forms-assignment-linked-instructions-chromium.log": "04a6ce245a3723fab637ecd4b47942fbc279db24267c6ee09b405863c2256409",
+    "ci-logs/local-forms-ci-forms-assignment-linked-instructions-webkit.log": "9b5c1c1d09fbde012fe1424abe15e115c57fed1ead92089cacc241eca724476a",
+    "ci-logs/local-forms-ci-forms-assignment-visual-instructions-chromium.log": "8ec9c32ba2a4df2b4db1b8334753fe221e5c3f0527a7e4c7e9890e318df73f42",
+    "ci-logs/local-forms-ci-forms-assignment-visual-instructions-webkit.log": "77407d255cf893f98f56687368b8f8db0cfd885752bf63673f6853561e89991c",
+    "ci-logs/local-forms-ci-forms-assignment-webkit.log": "ed0429ef7e1b2d85c5f55e37fd67d83abe35bcbca905dedb06dae9d213e56f28",
+    "ci-logs/local-forms-ci-hosted-144763929574.log": "870b5e10110fed088e352b28d7d51b8d26a7bacfb8ec565b496281a7bc8702b0",
+    "ci-logs/local-forms-ci-hosted-144763929656.log": "30484070db63a6392f27280fd8d61bd6c89a4d8e0f630e5f4eb7bdeac4f88d9f",
+    "ci-logs/local-forms-ci-hosted-144763930245.log": "141ddd5b38e2d76aa67cbeb5207a92911d8ddb89775fdeafd96e4246cd7e26c7",
+    "ci-logs/local-forms-ci-lint.log": "1d31d21dec46a75114488a6499affcd0b825bf88147ec4b65c331420d8e6c440",
+    "ci-logs/local-forms-ci-visual-read-diagnostic.log": "723fae9ccb53c12e3f90f32fc963fc69d6233a62d3c67f894ab84ca3f44f2f3a",
+    "docs/case-studies/issue-56/ci-rolling-and-forms-followup.md": "f8c3896391200dace62cd71904b345b69a0187e27cbb26322c359fa042cc100f",
+    "experiments/issue-56/archive-evidence.py": "23f160d291f56617115191c7af8faa17485051893bf84a4b77203043a5422a7f",
+    "experiments/issue-56/collect-ci-forms-isolation.py": "4c8b720b74b0f5057ed065922efc8875fc124cf0359e5824a2774d73d03de9a8",
+    "experiments/issue-56/evidence_bundle.py": "8aa39f36205717af9e62c8c8c1d324061952752c34d7517b11e0513878d9dc03",
+    "js/scripts/browser-checks.json": "1423c3758d47a64b23417a1b385cf97d9f894dc3b87a1108c0c4dc21345e48b0",
+    "js/scripts/run-browser-checks.mjs": "17ab4c674b46c96d79e2fb8dfcc0474813bcbe14e8cbf2a8593cb237a6e6ae4f",
+    "js/tests/ci-contracts.test.js": "baab855d73af4f1defdba6ce9505dc51a8cda098a04552ab88fa536e2ce4ba26",
+    "js/tests/e2e-forms-reader-browser.mjs": "5072489c5560a5518ae0b0aeab60dd7aaffb2734267ebbf3da8f1873100114db",
+    "js/tests/helpers/e2e-assignment-image.mjs": "86f0b16357a341819d7c988081fd1e28459741dac2f62ca214271308adcd006c",
+    "metadata.json": "e33380098d653ff0b2c0746e2ba9ba3d0ec7dc98576edee1d0999f05c6a1884f",
+    "package.json": "fc733900ee6a07495ccb98f28e1792f285b86d3a191fee8f88d9a8045cf6cfb0"
+  }
+}

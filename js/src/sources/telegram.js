@@ -17,9 +17,22 @@
  */
 
 import { buildMessageLink } from './link.js';
+import { sourceMessageLinkProperties } from './message-text-links.js';
+import { telegramDesktopRichBody } from './telegram-desktop-rich.js';
+import { readTelegramArchiveContact } from './telegram-contact-targets.js';
+import { isoOf } from './archive/text.js';
 import { contentSticker } from './sticker.js';
 import { greetingEmoji } from '../greetings/detect.js';
 import { DEFAULT_TIMEOUT_MS, timedRequest } from './http.js';
+import {
+  createTelegramPublications,
+  telegramFormat,
+  telegramReceipt,
+} from './telegram-publication.js';
+import {
+  consumeTelegramBot,
+  telegramBotFetch,
+} from './telegram-bot-response.js';
 
 // Bot API methods that only read: a timeout there is retried (R-Z1).
 const BOT_READS = /^get[A-Z]/;
@@ -56,6 +69,9 @@ const archiveChats = (obj) => {
 };
 
 const messageText = (msg) => {
+  if (msg.rich_message !== undefined) {
+    return telegramDesktopRichBody(msg.rich_message);
+  }
   const direct = fromTextEntity(msg.text);
   if (direct) {
     return direct;
@@ -75,6 +91,56 @@ const messageTimestamp = (msg) => {
 
 const senderId = (msg) =>
   String(msg.from_id ?? msg.actor_id ?? msg.from ?? msg.sender_id ?? 'unknown');
+
+const decimalId = (value) => {
+  if (typeof value !== 'string' && !Number.isSafeInteger(value)) {
+    return null;
+  }
+  const id = String(value);
+  return /^[1-9]\d{0,19}$/.test(id) ? id : null;
+};
+
+const desktopPeerId = (value) =>
+  typeof value === 'string' &&
+  /^(?:user|chat|channel)[1-9]\d{0,19}$/.test(value);
+
+const archiveDirection = (message, owner) =>
+  owner && desktopPeerId(message.from_id)
+    ? message.from_id === `user${owner}`
+    : undefined;
+
+const archiveEdit = (message) => {
+  const seconds = decimalId(message.edited_unixtime);
+  // The text field in a Desktop export can omit its timezone.
+  return (
+    (seconds && isoOf(Number(seconds) * 1000)) ||
+    (typeof message.edited === 'string' && isoOf(message.edited)
+      ? true
+      : undefined)
+  );
+};
+
+const archiveMessageIds = (messages, chatId, seen) => {
+  const ids = new Map();
+  for (const message of messages) {
+    const id = String(message.id);
+    ids.set(message, seen.has(id) ? `${chatId}:${id}` : id);
+    seen.add(id);
+  }
+  return ids;
+};
+
+const archiveReply = (message, targets) => {
+  const id = decimalId(message.reply_to_message_id);
+  if (!id) {
+    return null;
+  }
+  if (desktopPeerId(message.reply_to_peer_id)) {
+    // The exporter emits a peer ID only for a reply in another conversation.
+    return `msg:telegram:${message.reply_to_peer_id}:${id}`;
+  }
+  return targets.has(id) ? `msg:telegram:${targets.get(id)}` : id;
+};
 
 const liveToken = () => globalThis.process?.env?.TELEGRAM_BOT_TOKEN ?? null;
 
@@ -173,6 +239,7 @@ const sendRequest = (content, chat) => {
     {
       chat_id: chat,
       text,
+      ...telegramFormat(content?.format),
       business_connection_id: business,
       ...fields,
       ...(content?.noWebpage
@@ -521,7 +588,7 @@ export const createTelegramBotLive = ({
     // A long poll waits `timeout` seconds on purpose (R-Z1).
     const wait = Number(body.timeout) > 0 ? body.timeout * 1000 : 0;
     return timedRequest(
-      fetchImpl,
+      telegramBotFetch(fetchImpl, !BOT_READS.test(method)),
       `${root}/bot${authToken}/${method}`,
       {
         method: 'POST',
@@ -533,19 +600,12 @@ export const createTelegramBotLive = ({
         write: !BOT_READS.test(method),
         ...(timing ?? {}),
       },
-      async (res) => {
-        const payload = await res.json();
-        if (!res.ok || payload.ok === false) {
-          throw new Error(
-            `telegram ${method}: ${payload.description ?? `HTTP ${res.status}`}`
-          );
-        }
-        return payload.result;
-      }
+      consumeTelegramBot(method, !BOT_READS.test(method))
     );
   };
 
   return {
+    ...createTelegramPublications(call),
     async pullMessages({
       offset = undefined,
       limit = 100,
@@ -602,17 +662,15 @@ export const createTelegramBotLive = ({
       }
       return [...chats.values()];
     },
-    async post(content, { token: tokenOverride = null } = {}) {
+    async post(content, { token: tokenOverride = null, beforeIssue } = {}) {
       const chat = content?.chat ?? content?.chatId ?? content?.to;
       if (!chat) {
         throw new Error('telegram live.post requires a chat/chatId target');
       }
-      const result = await call(...sendRequest(content, chat), tokenOverride);
-      return {
-        ok: true,
-        messageId: String(result.message_id),
-        chat: String(result.chat?.id ?? chat),
-      };
+      const request = sendRequest(content, chat);
+      await beforeIssue?.();
+      const result = await call(...request, tokenOverride);
+      return telegramReceipt(result, chat);
     },
     /**
      * Greeting stickers from the named sets. A sticker qualifies when
@@ -667,30 +725,38 @@ export const createTelegramBotLive = ({
 
 export const telegramSource = {
   name: SOURCE,
-  async parseArchive(archive) {
-    const chats = archiveChats(parseArchiveObject(archive));
+  async parseArchive(archive, context) {
+    const input = parseArchiveObject(archive);
+    const owner = decimalId(input.personal_information?.user_id);
     const out = [];
     const seen = new Set();
-    for (const chat of chats) {
+    for (const chat of archiveChats(input)) {
       const chatId = String(chat.id ?? chat.name ?? 'unknown');
-      for (const msg of chat.messages ?? []) {
-        if (msg.type !== 'message') {
-          continue;
-        }
-        const id = String(msg.id);
-        const externalId = seen.has(id) ? `${chatId}:${id}` : id;
-        seen.add(id);
+      const messages = (chat.messages ?? []).filter(
+        ({ type }) => type === 'message'
+      );
+      const ids = archiveMessageIds(messages, chatId, seen);
+      const targets = new Map(
+        messages.map((message) => [String(message.id), ids.get(message)])
+      );
+      for (const msg of messages) {
+        const body = messageText(msg);
+        const raw =
+          msg.contact_vcard === undefined
+            ? msg
+            : await readTelegramArchiveContact(msg, context);
         out.push(
           buildMessageLink({
             source: SOURCE,
-            externalId,
+            externalId: ids.get(msg),
             sender: senderId(msg),
             chat: chatId,
-            body: messageText(msg),
+            body,
+            ...sourceMessageLinkProperties({ source: SOURCE, body, raw }),
             timestamp: messageTimestamp(msg),
-            replyTo: msg.reply_to_message_id
-              ? String(msg.reply_to_message_id)
-              : null,
+            replyTo: archiveReply(msg, targets),
+            outgoing: archiveDirection(msg, owner),
+            edited: archiveEdit(msg),
             chatType: chat.type ?? null,
             chatName: chat.type === 'personal_chat' ? chat.name : null,
             senderName: typeof msg.from === 'string' ? msg.from : null,

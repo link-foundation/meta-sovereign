@@ -1,0 +1,19 @@
+{
+  "archive_sha256": "70e357a0f6c65e85baacfed35db842739dd5eccd6f3ba338001396ebf2405ea9",
+  "files": {
+    "telegram-rich-map/node-before.log": "2ea4e47024c8bfcdbcb68289c934dca3280f1744630e4bf2efd28519de157ae5",
+    "telegram-rich-map/node.log": "126d86d711f15e5c349ae0b26c6f489bcb6e167b4d7bf2751f9baf29d391cb0c",
+    "telegram-rich-map/deno.log": "01d865db43dd55139299b7815a29953f4b697db4000d83130088a72288bac800",
+    "telegram-rich-map/bun.log": "239bd7dd26b063cdb4e92ea0215669cc140f21cdd8c1af3607062271b16fe60f",
+    "telegram-rich-map/chromium-before.log": "3c0a8dbea9934853223e412a4936f1a07867de38ff62a2482cfb3e7710e1a4dd",
+    "telegram-rich-map/chromium.log": "363f1d83061ac8f7f807b51cd909297cf65ee9cd8af4dd54e63dd4587045becd",
+    "telegram-rich-map/mcp.json": "2bee558e4be0aeb5cc2143a901848aea88424b30e9f050ae6e9a125b353162b3",
+    "telegram-rich-map/mcp-server.log": "b4e013170dc7de0bf2ead44ce4727e617e6653369026f1b7009ed30dd0bc658c",
+    "telegram-rich-map/eslint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "telegram-rich-map/docs.log": "e8c779edf0f461e469aa9339b71cef402bf8520e355f6f56c89ea303bc64daff",
+    "telegram-rich-map/format.log": "6d2932a7604309acf16d9f36b3280f4307af8a42bc736bd862ffea688cb121f4",
+    "telegram-rich-map/build.log": "1dd2ee72e003d8abd08fc6f56989460e5f00cb580098fdb6205c5ad441529a82",
+    "telegram-rich-map/build-repeat.log": "e216de2672214e6028c97276e1da12dec47f643d8bbbb819cce7e8d9af0f6478",
+    "telegram-rich-map/app.sha256": "c603cdf1fd0d1898d8ec90f5a0229b422742096634cdaedfc85c78dd95f11e9d"
+  }
+}

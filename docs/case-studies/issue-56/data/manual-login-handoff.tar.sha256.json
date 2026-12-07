@@ -1,0 +1,20 @@
+{
+  "archive": "manual-login-handoff.tar.gz",
+  "files": {
+    "implementation.diff": "017d16c55661bfe01808986f05235cdd207e3d2fd615f96267fa56500b204a78",
+    "manual-login-handoff-after.png": "8be66b94309291249d48a693b561a7980be8c08c823bbf689b063a8918cc7dcd",
+    "manual-login-handoff-before.png": "3e1bfa734f1cf5e0975d6bbb441d57f7aeaaba07208a61249ba49d37f7577542",
+    "manual-login-handoff-browser-after.log": "a2961ba6ce065fd75e5b5fa73cd3f05e248bdac600a4110ba69e6c4db4a7132b",
+    "manual-login-handoff-browser-before.log": "7e2ec447a227eca7d1a9fb215e75a1d5e92e69a983e7296cca319f822cc7684a",
+    "manual-login-handoff-build.log": "cee2d83d86f1659094bef155e77a4a0b84d35e5d0a5fb0e01b1f20a24468db6c",
+    "manual-login-handoff-bun.log": "6b9645df957938d15d034928cf298ef0b1bc691ddf62d997429f0b81f36559e3",
+    "manual-login-handoff-deno.log": "b303bd151cc669fd5cf51089db0852077a7fc4dcbe6302a8e90e0a20d2bfb7e6",
+    "manual-login-handoff-eslint.log": "e39c63cc74bb7c7658b061ff06384e3ce524adc6edf41930c5c1431a25cb44bf",
+    "manual-login-handoff-native.log": "527826b748daf19eb8acd2e2755cb6cb5d2a5fe19fbe3a7c5e65c2e182011c80",
+    "manual-login-handoff-node.log": "de5e72bb6a146b72a9e3cc5c92f1c718fd9072760253d2608a970f87c11c0559",
+    "manual-login-handoff-parent-54f95ad7.log": "75f876fccb5e590060d8dfabc27d4df54a93e3161a85611b4436c7d9b3aa9ecd",
+    "manual-login-handoff-recovered.png": "d71b0571a40928a86b49ea93f384d263c21927773b1da3c34cb010ce589a6603",
+    "parent.txt": "c6b27193f267d6b48f5adfbe1942e27016af2c1d2f0d190042c3a651aa9ecfc6",
+    "playwright-before-handoff.log": "038fba63a3113d1133766109a1989a6262c733e41ad14230a80937b267e032fc"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "archive": "server-address-recovery.tar.gz",
+  "files": {
+    "ci-logs/issue56-server-address-before.log": "2e2bd6004d576129a1095ce0005595c789038bd06a0fdd2aaa3a9b1b67cabce0",
+    "ci-logs/issue56-server-address-node.log": "939aca209c57e3f98e4d56a95a66c0d524fc933232a2ef71e96ebfa61dd9449d",
+    "ci-logs/issue56-server-address-build.log": "b58d40a66afa844650bcb795c81692611ca59002239489586d37b61143abe6fb",
+    "ci-logs/issue56-server-address-mcp.log": "298a6d05797954ed4360980c53d5f4565e6eba7ee05962d757a9421488ee05d0",
+    "docs/screenshots/issue-56-server-address/after.png": "081cc4e21b33ae588891cb4bbd6a096833964f235f2f34814edc7133d441d4d0",
+    "docs/screenshots/issue-56-server-address/before.png": "5ed646a6f86a3cdab9c0069a6658215ede79150575329d00f7d71e9f03cd880a",
+    "docs/screenshots/issue-56-server-address/invalid.png": "c913fa9fd8e6bc1458c1be2d7119e00b2672f80eac224c84c3638bcccc228b89",
+    "js/src/web/discover.js": "1faded13bfbbef4a381a0ef51bf6ba357e51a5ea0b260175687d0ee29a16138d",
+    "js/src/web/server-address-form.js": "dee4068829bf933d10b36fc0b71f952f50ae0a7add3fefa9d6bed741afcb8566",
+    "js/src/web/connection-guides.js": "79ad7f05ee5378365bf7f5874aa48f752b6f4ef7d0de8e5adc9441082dbcf088",
+    "js/src/web/web-mode-banner.js": "7a40ab4fb3ee7f40c958f728b29013db0409925a3d30f7cbd23ef6249f33b022",
+    "js/tests/discover.test.js": "442e47811d187912140f04ababada44ced9ef86c511b49166ce3ead9c44926a4",
+    "js/tests/connection-guides.test.js": "ab05324c9703177bdbff7a841d2092e64c71e7e6de3810e287560b618b730c21",
+    "metadata.json": "c645fa3d12ab319effec98c5476f1a02594597cbccc3db8b4df7a784792d3c29"
+  }
+}

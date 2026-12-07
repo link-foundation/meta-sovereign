@@ -1,0 +1,15 @@
+{
+  "archive": "application-browser-setup-stop.tar.gz",
+  "files": {
+    "ci-logs/application-browser-setup-stop-before.log": "d47a3780be48efda8f676ab8c5cc6fe4bc8aafe096fa7a55476bba8088394707",
+    "ci-logs/application-browser-setup-stop-bun.log": "9d3add700958c8372308a988ce229e669da6c1ff9374f58ecd1e7f4e6361b289",
+    "ci-logs/application-browser-setup-stop-deno.log": "89853527716a6f5a7c3046a7434c12c577f29ec2e6bed9a62d2040a9b7ebb229",
+    "ci-logs/application-browser-setup-stop-invalid-receipt.log": "b75c115079a265a8439e7469399f7090bd6382edaac866c8d159d5aa07f1f43a",
+    "ci-logs/application-browser-setup-stop-node.log": "0d38c15513a133700d21143e68572269c167595181e743afc3e6a6163caf0de0",
+    "ci-logs/application-browser-setup-stop-static.log": "aa7c143cf596310c1a08e209d5ec73336a885f9fef3219d23c5ec501d78b53be",
+    "docs/case-studies/issue-56/jobs-browser-profile.md": "baa3d1ef5d683b811a6ebb9bf4ff588c41b93a8bddd9a4d8e9f00fffdc8a5d78",
+    "js/src/jobs/application-service.js": "a9db0f57707df4eba60d6a0dfcf01e160ecd4e850337eb8aeb0d9c03508ce073",
+    "js/tests/job-application-ownership.test.js": "1e1502a434d05197d7796499795da51ea0184ecf771dba6eaa2df93f35855138",
+    "metadata.json": "f7d768bb6f7150b4ee7cfc53835e05e5e85d7e3d0967520e4132780a4773f055"
+  }
+}

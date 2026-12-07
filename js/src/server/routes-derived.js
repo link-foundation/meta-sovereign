@@ -143,12 +143,28 @@ const cachedStatus = (store) => {
   return entry.pending;
 };
 
+const serverStatus = async (store, url, ctx = {}) => {
+  const discovery = url.searchParams.get('probe') === '1';
+  const connectionOnly = url.searchParams.get('sync') === '1';
+  return {
+    service: 'meta-sovereign',
+    ...(discovery
+      ? { discovery: true }
+      : connectionOnly
+        ? {}
+        : await cachedStatus(store)),
+    capabilities: {
+      webSocketSync: Boolean(ctx.sync),
+      webRtcSync: Boolean(ctx.signaling),
+    },
+    ...(!discovery && ctx.syncPeerStatus && { syncPeer: ctx.syncPeerStatus() }),
+  };
+};
+
 const HANDLERS = {
+  '/api/ui/defaults': async (_store, _url, ctx = {}) => ctx.uiDefaults ?? {},
   '/api/contacts': contactsFromStore,
-  '/api/status': async (store, url) =>
-    url.searchParams.get('probe') === '1'
-      ? { service: 'meta-sovereign', discovery: true }
-      : { service: 'meta-sovereign', ...(await cachedStatus(store)) },
+  '/api/status': serverStatus,
   '/api/autocomplete': async (store, url) =>
     streamedCompletions(store, {
       prefix: url.searchParams.get('q') ?? '',

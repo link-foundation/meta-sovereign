@@ -1,0 +1,11 @@
+# WebKit application and vacancy input diagnostics
+
+The December 4 [macOS WebKit shard](https://github.com/link-foundation/meta-sovereign/actions/runs/47364812143/job/145156280359) ran against `ab5d2c37ce37c8ff7cb100bb1d308cde3eed1650`. Lines 1014–1030 time out waiting for the second explicitly opened application review to display the ready state. Lines 1060–1076 show a single blank-search request whose URL includes the résumé, salary and remote filters but lacks the expected `text=Python`. The two failures occur in different scenarios. The hosted logs contain neither the pacing request options nor the vacancy input event sequence.
+
+A focused local Linux WebKit run on `d6d3c5f1`, using the available Playwright WebKit 2370 executable, reproduced the missing query in adaptive backoff. The preceding foreground blank-search case passed with the correct URL. Another run of the same two scenarios with input tracing enabled passed, with two results and adaptive reads at 0, 20 and 60 seconds. Both focused application pacing runs passed on the same local engine. The run with service tracing recorded one manual delivery, zero automatic sends and two late native outcomes without sends. These local runs leave the macOS pacing failure unexplained.
+
+The [fixture input experiment](../../../experiments/issue-56/vacancy-search-input-events.mjs) records DOM events and intercepts the synthetic local Lino discovery request. Trusted fill, a focused keyboard sequence and a pair of synchronous synthetic input events all retain the expected query. The experiment confines requests to the local fixture. No live HeadHunter account or provider submission is used.
+
+When the existing CI browser input flag is enabled, failing vacancy tests print a bounded trace of focus, event order, control identity and rendered value lengths. The pacing test also prints the two relevant request options, the rendered receipt state and the count of owned windows. The trace omits typed values. The test expectations, deadlines and production code are unchanged. The focused Node trace check verifies the bounds and typed-value omission, including a pacing checkbox state. The hosted causes and full HeadHunter acceptance remain open.
+
+[Archived evidence](data/webkit-application-vacancy-trace.tar.gz) · [Entry hashes](data/webkit-application-vacancy-trace.tar.sha256.json)

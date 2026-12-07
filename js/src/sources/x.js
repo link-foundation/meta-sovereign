@@ -8,15 +8,18 @@
 
 import { buildMessageLink } from './link.js';
 import { xDmsToLinks } from './archive/x-dms.js';
+import { sourceMessageLinkProperties } from './message-text-links.js';
 import {
-  authHeaders,
   contentTarget,
   contentText,
-  requestJson,
-  resolveOption,
   codedError,
   unsupportedError,
 } from './http.js';
+import { createXAuth } from './x-auth.js';
+import { createXPublications } from './x-publication.js';
+import { createXRequest } from './x-request.js';
+import { unknownPublication } from './publication-receipt.js';
+import { isXPublicChat, publicXChatError } from './x-chat-targets.js';
 
 const SOURCE = 'x';
 
@@ -84,6 +87,7 @@ const xDmToLink = (event) =>
           ''
       ) || null,
     attachments: xDmAttachments(event),
+    ...sourceMessageLinkProperties({ source: SOURCE, raw: event }),
     raw: event,
   });
 
@@ -92,7 +96,7 @@ const xPostToLink = (post) =>
     source: SOURCE,
     externalId: String(post.id),
     sender: String(post.author_id ?? post.username ?? 'unknown'),
-    chat: String(post.conversation_id ?? `post:${post.id}`),
+    chat: `post:${post.conversation_id ?? post.id}`,
     body: post.text ?? '',
     timestamp: post.created_at ?? null,
     replyTo:
@@ -103,6 +107,7 @@ const xPostToLink = (post) =>
           ''
       ) || null,
     attachments: xPostAttachments(post),
+    ...sourceMessageLinkProperties({ source: SOURCE, raw: post }),
     raw: post,
   });
 
@@ -116,7 +121,7 @@ export const xUpdatesToLinks = (payload) => {
 // Without these X returns only id and event_type for a DM event (R-Z4).
 const DM_FIELDS = {
   'dm_event.fields':
-    'id,event_type,text,created_at,sender_id,dm_conversation_id,attachments,referenced_tweets,participant_ids',
+    'id,event_type,text,created_at,sender_id,dm_conversation_id,attachments,entities,referenced_tweets,participant_ids',
   expansions:
     'sender_id,participant_ids,referenced_tweets.id,attachments.media_keys',
   'user.fields': 'username,name',
@@ -160,7 +165,7 @@ const xPullRequests = (options, configuredUserId) => {
       path: `/2/users/${userId}/mentions`,
       search: {
         ...search,
-        'tweet.fields': 'created_at,author_id,conversation_id',
+        'tweet.fields': 'created_at,author_id,conversation_id,entities',
       },
     };
   };
@@ -182,34 +187,82 @@ const isDmConversationId = (value) => /^\d+(-\d+)?$/.test(String(value ?? ''));
 
 // The endpoint a DM goes to: a conversation id, or a user to start one
 // with. A post thread key is neither (R-Z4).
-const xDmPath = (content, options) => {
+const xDmAddress = (content, options) => {
   const object = typeof content === 'object' && content ? content : {};
-  const chat = options.conversationId ?? object.conversationId ?? object.chat;
-  const participant =
-    options.participantId ?? object.participantId ?? object.to;
-  if (isDmConversationId(chat)) {
-    return `/2/dm_conversations/${chat}/messages`;
+  const chat = object.chat ?? object.conversationId ?? null;
+  const participant = object.to ?? object.participantId ?? null;
+  return chat === null && participant === null
+    ? {
+        chat: options.conversationId ?? null,
+        participant: options.participantId ?? null,
+      }
+    : { chat, participant };
+};
+
+const xDmTarget = (content, options) => {
+  const { chat, participant } = xDmAddress(content, options);
+  const address = chat ?? participant;
+  if (isXPublicChat(address)) {
+    throw publicXChatError();
   }
-  if (isDmConversationId(participant)) {
-    return `/2/dm_conversations/with/${participant}/messages`;
+  if (isDmConversationId(chat)) {
+    return { path: `/2/dm_conversations/${chat}/messages`, chat: String(chat) };
+  }
+  if (chat === null && /^\d+$/u.test(String(participant ?? ''))) {
+    return {
+      path: `/2/dm_conversations/with/${participant}/messages`,
+      participant: String(participant),
+    };
   }
   throw codedError(
-    `x chat "${chat ?? participant ?? ''}" is not a DM conversation; X has no API to reply to a post thread here`,
+    `X requires a direct message conversation or participant: "${address ?? ''}"`,
     'unsupported-chat'
   );
 };
 
-export const createXLive = ({
-  token = null,
-  userId = null,
-  fetchImpl = globalThis.fetch,
-  baseUrl = 'https://api.x.com',
-} = {}) => {
-  const resolvedToken = (override) =>
-    resolveOption(override ?? token, 'X_ACCESS_TOKEN', 'X access token');
-  const headers = (override) => authHeaders(resolvedToken(override));
+const xDmReceipt = (raw, target, text) => {
+  const { dm_conversation_id: chat, dm_event_id: messageId } = raw?.data ?? {};
+  if (
+    typeof chat !== 'string' ||
+    !isDmConversationId(chat) ||
+    (target.chat && chat !== target.chat) ||
+    (target.participant &&
+      (!chat.includes('-') || !chat.split('-').includes(target.participant))) ||
+    typeof messageId !== 'string' ||
+    !/^[1-9]\d{0,19}$/u.test(messageId)
+  ) {
+    throw unknownPublication('X', 'direct message');
+  }
+  const link = buildMessageLink({
+    source: SOURCE,
+    externalId: messageId,
+    chat,
+    sender: 'me',
+    body: text,
+    timestamp: new Date().toISOString(),
+    outgoing: true,
+    delivery: 'sent',
+  });
+  return { ...raw, messageId, link };
+};
+
+export const createXLive = (configuration = {}) => {
+  const {
+    userId = null,
+    fetchImpl = globalThis.fetch,
+    baseUrl = 'https://api.x.com',
+  } = configuration;
+  const auth = createXAuth(configuration);
+  const request = createXRequest({
+    fetchImpl,
+    baseUrl,
+    auth,
+    debug: configuration.debug,
+    debugLog: configuration.debugLog,
+  });
 
   const adapter = {
+    ...createXPublications({ request, auth }),
     async pullMessages(options = {}) {
       const links = [];
       const raws = [];
@@ -218,10 +271,7 @@ export const createXLive = ({
       const requests = xPullRequests(options, userId);
       for (const { kind, path, search } of requests) {
         try {
-          const raw = await requestJson(fetchImpl, `${baseUrl}${path}`, {
-            headers: headers(options.token),
-            search,
-          });
+          const raw = await request(path, { search }, options);
           links.push(...xUpdatesToLinks(raw));
           raws.push(raw);
           nextOffset ??= raw?.meta?.next_token ?? null;
@@ -249,10 +299,11 @@ export const createXLive = ({
       ).filter(Boolean);
       let count = 0;
       for (const id of messageIds) {
-        await requestJson(fetchImpl, `${baseUrl}/2/dm_events/${id}`, {
-          method: 'DELETE',
-          headers: headers(options.token),
-        });
+        await request(
+          `/2/dm_events/${encodeURIComponent(id)}`,
+          { method: 'DELETE' },
+          options
+        );
         count += 1;
       }
       return { ok: true, deleted: count };
@@ -267,24 +318,13 @@ export const createXLive = ({
       if (!text) {
         throw codedError('x message text is required', 'bad-draft');
       }
-      const path = xDmPath(content, options);
-      return requestJson(fetchImpl, `${baseUrl}${path}`, {
-        method: 'POST',
-        headers: headers(options.token),
-        body: { text },
-      });
-    },
-    /** The explicit, named action that publishes a public post (R-Z4). */
-    async publishPost(content, options = {}) {
-      const text = contentText(content);
-      if (!text) {
-        throw codedError('x post text is required', 'bad-draft');
-      }
-      return requestJson(fetchImpl, `${baseUrl}/2/tweets`, {
-        method: 'POST',
-        headers: headers(options.token),
-        body: { text },
-      });
+      const target = xDmTarget(content, options);
+      const raw = await request(
+        target.path,
+        { method: 'POST', body: { text } },
+        options
+      );
+      return xDmReceipt(raw, target, text);
     },
     /** Broadcast: a public post. Anything addressed to a chat is a DM. */
     async post(content, options = {}) {
@@ -298,11 +338,10 @@ export const createXLive = ({
         ? adapter.sendMessage(content, options)
         : adapter.publishPost(content, options);
     },
-    // The profile endpoint is v1.1 and needs an OAuth 1.0a user context;
-    // a bearer token cannot call it, so it is reported, not attempted.
+    // Profile updates use a separate v1.1 endpoint, not a public post.
     async syncProfile() {
       throw unsupportedError(
-        'X profile updates need OAuth 1.0a user-context credentials, which are not configured; edit the profile on x.com'
+        'X profile updates are not supported by this adapter; edit the profile on x.com'
       );
     },
   };
@@ -330,6 +369,7 @@ export const xSource = {
           chat: 'wall:self',
           body: tw.full_text ?? tw.text ?? '',
           timestamp: tw.created_at,
+          ...sourceMessageLinkProperties({ source: SOURCE, raw: tw }),
           raw: tw,
         })
       );

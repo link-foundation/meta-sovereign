@@ -1,0 +1,14 @@
+{
+  "archive": "format-refresh-3.10.2.tar.gz",
+  "files": {
+    "metadata.json": "5557864879f1f75301f4025a1a19fbeff5740f9260158fecb6090d59ed7269b3",
+    "files.txt": "42386b6db267172ca3347c3e91c98c4730826acc678b6e1452cfde66bff88e3e",
+    "hosted-job-145525579660-lines-1100-1148.log": "459987a8cc09a715c1fd35be249d95ec6f388ff62e9dc78977d51e44511cc41f",
+    "previous-version.log": "31531d302c7a55d0c52dcca07549180c68f23738649ef3742cc9a0c5604e4c5a",
+    "experiments/issue-56/verify-format-refresh.mjs": "23172b7e47c92708b3670e598f973465d5d9565be35ac36498e8c7d8c719e4f7",
+    "before.log": "6b00e978cda6b1c1a1decb4bf4c56df128a59f123e68f671be1136c29160732e",
+    "after.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+    "content-check.log": "a38d00c7202861823e9e77e5d408d38b56fc7d8af69a5498acd87867caf7bd46",
+    "runner-tests.log": "a9a61ebf6ae85ddf086b2e1855817d7d9f0cb353d5ed2cd1d14307eecebac733"
+  }
+}

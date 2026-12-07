@@ -101,9 +101,8 @@ test('the maintained client has the current polls, checklists and vote methods',
   assert.ok(shipped().includes('messageMediaToDo#'));
 });
 
-// A fresh process of the same runtime, with a module cache nothing has
-// loaded GramJS into.
-test('GramJS loads at the current layer, before anything else loads it', () => {
+// The subprocess starts with an empty module cache.
+test('Teleproto keeps its native layer when newer than the bundled schema', () => {
   const layerModule = new URL('telegram-layer.js', SOURCES).href;
   const out = runModuleScript(
     `const m = await import(${JSON.stringify(layerModule)});
@@ -118,9 +117,8 @@ test('GramJS loads at the current layer, before anything else loads it', () => {
        }));`
   );
   const got = JSON.parse(out.trim().split('\n').pop());
-  assert.equal(got.layer, LAYER);
-  assert.equal(got.installed.layer, LAYER);
-  assert.ok(got.installed.from <= LAYER);
+  assert.ok(got.layer > LAYER);
+  assert.deepEqual(got.installed, { layer: got.layer, from: got.layer });
   assert.equal(got.poll, '773f4e66');
   assert.equal(got.todo, 'function');
 });

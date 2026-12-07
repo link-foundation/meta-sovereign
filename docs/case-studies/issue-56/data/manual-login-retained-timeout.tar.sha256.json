@@ -1,0 +1,16 @@
+{
+  "archive": "manual-login-retained-timeout.tar.gz",
+  "files": {
+    "implementation.diff": "2aa1ad276edb1c72d667c69856c65bafe6910930042959239682dec981afa2bb",
+    "manual-login-retained-timeout-after.log": "1da9035d88ff7d367b00616b42f5ce82131051062ef58745c317e23c967a25fb",
+    "manual-login-retained-timeout-before.log": "ffe07956233b8f112598a23aea88f6dd7333741206e4af730599b4ee9fe78054",
+    "manual-login-retained-timeout-build.log": "e9f0f16fc93b2c3b8e1c3e49d4624af93b5fcb3ce883b3538c440415d28a8d52",
+    "manual-login-retained-timeout-bun.log": "511922d889fe9aadb67493dbad8e881ef77092ba8e11aa16583bede7d2f8b66f",
+    "manual-login-retained-timeout-deno.log": "776c1fee64e5efa2ce7c90657f3bd31e4992ef5328c8bf3cd9529bc8989e1875",
+    "manual-login-retained-timeout-eslint.log": "62e89f2ca45b6c9437c93e9227e0058fffe3e9385e1e6a2d2945712ad0989145",
+    "manual-login-retained-timeout-native-fresh.log": "f11195c8f8b5c99f034ff1fd7eedf5a23f6dde4a384000e41252522abc23a325",
+    "manual-login-retained-timeout-native-reuse.log": "1560e3cab9105100fe7b4bf7bcf41179037f5d5d2552f28e7f7aff88f56d51d8",
+    "manual-login-retained-timeout-node.log": "45f83800b3647fc953a761355044d2e4c60e4267c3774de2fbae77e85c088b56",
+    "parent.txt": "ac337508b86c005313746be7697246a33387c3316b78d9a7226801eb196bb40e"
+  }
+}

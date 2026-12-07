@@ -5,6 +5,7 @@
  * read-only browser-bound deployment cannot accidentally write to disk):
  *
  *   GET    /api/backups            -> list available archives
+ *   GET    /api/backups/file?file=  -> stream an independent Lino recovery dump
  *   POST   /api/backups            -> create one now (optional passphrase)
  *   POST   /api/backups/restore    -> { file, passphrase? } -> restored count
  *
@@ -14,29 +15,53 @@
  * endpoint, and we re-resolve under `archiveDir` to prevent traversal.
  */
 
-import { promises as fs } from 'node:fs';
+import { constants, promises as fs } from 'node:fs';
 import path from 'node:path';
+import { pipeline } from 'node:stream/promises';
 import { json, readBody } from './util.js';
 import { safeMessage } from './redact.js';
+import { fromApp } from './routes-telegram-files.js';
 import {
   isBackupFile,
   makeBackup,
   restoreBackup,
   pruneBackups,
 } from '../storage/backup.js';
+import {
+  isRecoveryFile,
+  recoveryFormatOfHandle,
+  recoveryFormats,
+  pruneRecoveryDumps,
+} from '../storage/recovery-dump.js';
+
+const portableName = (name) =>
+  typeof name === 'string' &&
+  /^[a-z\d._-]{1,255}$/i.test(name) &&
+  isRecoveryFile(name);
 
 const listFiles = async (archiveDir) => {
   const entries = await fs.readdir(archiveDir).catch(() => []);
   const ours = entries.filter(isBackupFile).sort();
   const out = [];
   for (const f of ours) {
-    const stat = await fs.stat(path.join(archiveDir, f)).catch(() => null);
+    const file = path.join(archiveDir, f);
+    const entry = await fs.lstat(file).catch(() => null);
+    const stat = entry?.isSymbolicLink()
+      ? await fs.stat(file).catch(() => null)
+      : entry;
     if (stat) {
+      const format = isRecoveryFile(f)
+        ? f.endsWith('.bin')
+          ? 'binary'
+          : 'text'
+        : 'archive';
       out.push({
         file: f,
         size: stat.size,
         mtime: stat.mtime.toISOString(),
         encrypted: f.endsWith('.enc'),
+        ...(entry.isFile() && portableName(f) ? { downloadable: true } : {}),
+        format,
       });
     }
   }
@@ -56,14 +81,92 @@ const handleList = async (res, archiveDir) => {
   return true;
 };
 
+const downloadRecovery = async (req, res, archiveDir, allowOrigins) => {
+  if (!fromApp(req, allowOrigins)) {
+    return json(res, 403, { code: 'forbidden', error: 'use the app' }) ?? true;
+  }
+  const name = new URL(req.url, 'http://local').searchParams.get('file');
+  const missing = () =>
+    json(res, 404, { code: 'not-found', error: 'recovery dump not found' }) ??
+    true;
+  if (!portableName(name)) {
+    return missing();
+  }
+  const file = path.join(archiveDir, name);
+  const expected = await fs.lstat(file).catch(() => null);
+  if (!expected?.isFile()) {
+    return missing();
+  }
+  const fd = await fs
+    .open(
+      file,
+      constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK
+    )
+    .catch(() => null);
+  if (!fd) {
+    return missing();
+  }
+  try {
+    const stat = await fd.stat().catch(() => null);
+    if (
+      !stat?.isFile() ||
+      stat.dev !== expected.dev ||
+      stat.ino !== expected.ino
+    ) {
+      return missing();
+    }
+    const format = await recoveryFormatOfHandle(fd).catch(() => null);
+    if (format !== (name.endsWith('.bin') ? 'binary' : 'text')) {
+      return missing();
+    }
+    res.writeHead(200, {
+      'content-type': 'application/octet-stream',
+      'content-disposition': `attachment; filename="${name}"`,
+      'content-length': stat.size,
+      'cache-control': 'private, no-store',
+      'x-content-type-options': 'nosniff',
+    });
+    if (req.method === 'HEAD') {
+      res.end();
+    } else {
+      await pipeline(fd.createReadStream({ end: stat.size - 1 }), res).catch(
+        () => res.destroy()
+      );
+    }
+    return true;
+  } finally {
+    await fd.close();
+  }
+};
+
 // The passphrase typed on the page, else the server's own
 // MS_SECRET_PASSPHRASE: with one the archive is encrypted and holds the
 // secrets; without, it leaves them out and says so (R-Z2).
-const handleCreate = async (store, req, res, archiveDir, fallback) => {
+const handleCreate = async (
+  store,
+  req,
+  res,
+  archiveDir,
+  fallback,
+  recovery
+) => {
   const body = await readBody(req, { allowEmpty: false });
   const passphrase = body.passphrase || fallback || null;
+  let formats;
+  const settings = await recovery?.get();
+  const keep = body.keep ?? settings?.keep;
   try {
-    const made = await makeBackup(store, { archiveDir, passphrase });
+    formats = recoveryFormats(body.formats ?? settings?.formats);
+  } catch (error) {
+    json(res, 400, { ok: false, error: safeMessage(error), code: error.code });
+    return true;
+  }
+  try {
+    const made = await makeBackup(store, {
+      archiveDir,
+      passphrase,
+      recoveryFormats: formats,
+    });
     if (made.skipped) {
       // Fail closed and say why (R-Z14).
       json(res, 507, {
@@ -75,14 +178,19 @@ const handleCreate = async (store, req, res, archiveDir, fallback) => {
       });
       return true;
     }
-    if (typeof body.keep === 'number' && body.keep > 0) {
-      await pruneBackups({ archiveDir, keep: body.keep, passphrase });
+    if (typeof keep === 'number' && keep > 0) {
+      await pruneBackups({ archiveDir, keep, passphrase });
+      await pruneRecoveryDumps({ archiveDir, keep });
     }
     json(res, 200, {
       file: path.basename(made.file),
       links: made.links,
       secrets: made.secrets,
       secretsExcluded: made.secretsExcluded,
+      recovery: made.recovery.map((dump) => ({
+        ...dump,
+        file: path.basename(dump.file),
+      })),
     });
   } catch (error) {
     json(res, 500, {
@@ -125,22 +233,59 @@ const handleRestore = async (store, req, res, archiveDir, fallback) => {
   return true;
 };
 
+const handleSettings = async (req, res, recovery, archiveDir) => {
+  if (req.method === 'GET') {
+    json(res, 200, recovery ? await recovery.get() : { available: false });
+    return true;
+  }
+  if (req.method !== 'POST' || !archiveDir || !recovery) {
+    return false;
+  }
+  const body = await readBody(req, { allowEmpty: false });
+  try {
+    json(res, 200, { ok: true, settings: await recovery.save(body) });
+  } catch (error) {
+    const badSetting = ['BACKUP_SETTINGS', 'BACKUP_FORMAT'].includes(
+      error.code
+    );
+    json(res, badSetting ? 400 : 500, {
+      ok: false,
+      code: error.code ?? 'BACKUP_SETTINGS_FAILED',
+      error: safeMessage(error),
+    });
+  }
+  return true;
+};
+
 export const handleBackupRoutes = async (
   store,
   req,
   res,
   p,
   archiveDir,
-  fallbackPassphrase = null
+  { fallbackPassphrase = null, recovery = null, allowOrigins } = {}
 ) => {
+  if (p === '/api/backups/settings') {
+    return handleSettings(req, res, recovery, archiveDir);
+  }
   if (!archiveDir) {
     return false;
+  }
+  if (p === '/api/backups/file' && ['GET', 'HEAD'].includes(req.method)) {
+    return downloadRecovery(req, res, archiveDir, allowOrigins);
   }
   if (p === '/api/backups' && req.method === 'GET') {
     return handleList(res, archiveDir);
   }
   if (p === '/api/backups' && req.method === 'POST') {
-    return handleCreate(store, req, res, archiveDir, fallbackPassphrase);
+    return handleCreate(
+      store,
+      req,
+      res,
+      archiveDir,
+      fallbackPassphrase,
+      recovery
+    );
   }
   if (p === '/api/backups/restore' && req.method === 'POST') {
     return handleRestore(store, req, res, archiveDir, fallbackPassphrase);

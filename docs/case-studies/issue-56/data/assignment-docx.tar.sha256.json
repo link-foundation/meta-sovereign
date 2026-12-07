@@ -1,0 +1,16 @@
+{
+  "archive": "assignment-docx.tar.gz",
+  "files": {
+    "assignment-docx-before.txt": "2a211411b91f7ff3da5acd4d4c0cc9c9a69ed79b058b8bb6487de2efead85bbf",
+    "assignment-docx-build.txt": "0980ece157b4335eb744ff769751524afd4c0c041e0c2c1a8fe1a34f5ff5c2a8",
+    "assignment-docx-chromium-before.txt": "a9a0e67b1d92d68d0e16fb72e707d99d23c8e5b072aefcaf1686f8ec5ce2b0f4",
+    "assignment-docx-chromium-final.txt": "e6e995f3827a5abad7e23a7a9e54dba71186cbe67b967742537c068c15ac035a",
+    "assignment-docx-deno.txt": "37fb6a2c3e1c0bd53d5c23e8d902b7c3a6c1082edd19875c26d0a97c5ab79418",
+    "assignment-docx-doc-format.txt": "88f746529331c436e2542062cbe690eb1c256e0e79cb2bd0fdc1eae7da9b96aa",
+    "assignment-docx-format.txt": "b14f9f3bd38433bfdc7b579c53175f1d7271d401efcb73c1b77049ec37f740f9",
+    "assignment-docx-lint.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "assignment-docx-mcp.txt": "3a5ad029d548069a31d4d98b355c3119e77de7d1e12cfc4b8f3e1dcf3dc32d63",
+    "assignment-docx-node.txt": "84459e3f0e48c039ca9c7b06be17855baa08d323616309062b1004438439c911",
+    "assignment-docx-webkit-final.txt": "648ce505574c5b66b6469ac4cd0b19c243b4f5c710148de333972c4af2eba83f"
+  }
+}

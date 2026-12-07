@@ -1,0 +1,11 @@
+{
+  "archive": "deferred-policy-input-trace.tar.gz",
+  "files": {
+    "change.patch": "37483c180437cabfbe436a5af2e6b5724e834b5621915bd7fd7a3c9804a2fea0",
+    "deferred-policy-input-trace-tests.log": "8cfdcfaf3acac73df68b2566b4af6ebc21477b1b5a7d39e5ba92540048216c5a",
+    "deferred-policy-webkit-first.log": "bafd14e010a05ec3f3af60fba3fad012417cdbb649b0970e178164b7b7bf63fd",
+    "deferred-policy-webkit-traced.log": "609f7ff4c5a363fcf0615e59d82d831c835907cfd250b1e75d3d385ed3009852",
+    "hosted-730ac0b2-webkit-shard-2.txt": "4b41aaec0453ccb5067caa537a2de076a6ce77dd27b10e485084159ad1bf4a84",
+    "parent.txt": "01b18c9316e1ee13c7f483078f290a41f0260bf956aa6ed9b4d0e553c87847d0"
+  }
+}

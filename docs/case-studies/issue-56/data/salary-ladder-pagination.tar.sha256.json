@@ -1,0 +1,11 @@
+{
+  "archive_sha256": "302e38d56ef04b8ec539fb091d36298038507673c2f86d76c44616ccc3a2d05b",
+  "files": {
+    "salary-ladder-pagination/hosted-webkit-excerpt.log": "cd5eede0a1b0413767c363c5e630f73e06cad227f234748f013b38fb766b7ace",
+    "salary-ladder-pagination/hosted-chromium-excerpt.log": "6c93f7c0f8d0bd36b0db0169178515208c80530753bddbd47b9ae7c162dfb608",
+    "salary-ladder-pagination/current-webkit.log": "9507a1f8d62cc1f94cddd99b3194ef307269c92d75a8a946d476c8f79569e9e9",
+    "salary-ladder-pagination/current-resolute-webkit.log": "c59979b94b41817628038d92881f25e82c5053a93d9d3eabf65c2c749c2c287b",
+    "salary-ladder-pagination/observability-resolute-webkit.log": "3d92f54081b90b420830bfd7b98cd7a3914a343b6acf2f052b3bf7fddc9c4de3",
+    "salary-ladder-pagination/hosted-vacancy-discovery-settings.log": "28894ee083299806a606800cb177a930edc4d1c16e5fb1cd1fb98c2d05d59475"
+  }
+}

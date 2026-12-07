@@ -1,0 +1,15 @@
+{
+  "archive": "ci-webkit-navigation-1350f87f.tar.gz",
+  "files": {
+    "hosted/1124-1146.log": "8ae98ca072314e5474ee02971c59b470f0780abb895dbf40aa52c67702a73482",
+    "hosted/1178-1216.log": "d128dc6b4353658e01c2f3db3d5d4d375546ec7ef43d9d6f3875dce2588ca6b3",
+    "local/browser-prefs-discovery-after-chromium.log": "486512dedf7c1e32855f4d376ebf9f52d22831eebeab54d0f05736d0475e1527",
+    "local/manual-login-slot-after-chromium.log": "8dee17af7c9f1c8bdb9e265bd6f7d3c134c449e40f08cdb2730ed61d4ec8bed0",
+    "local/browser-prefs-discovery-after-webkit-2370.log": "cfd5679475b0d57ce80e8dca3383b82edf42f8863894279fd463826a43e83c07",
+    "local/browser-prefs-discovery-after-init-webkit-2370.log": "43193538e576e22a701c8d2fdbf43fbc06938268ce20d11eca55e85b0923ec39",
+    "local/manual-login-slot-before-webkit-2370.log": "2c9eb1281a5332af8573a41eb6c1105192eca55a2dd6e381d0d134dcbaebe93c",
+    "local/manual-login-slot-after-webkit-2370.log": "52bd2530db66a56e7d137c465f3d61727eefb0160ab289d6f941627520c5b4b0",
+    "js/tests/e2e-browser-preferences.mjs": "53d891d17a5a3e5a5f7104395d9a261f1b960d8a69017f60d20339c79ae60e9a",
+    "js/tests/helpers/e2e-jobs-manual-login.mjs": "36fc9bf2124195557b8014dc534ddf487742b1b604ed78c32455182aa5d555c7"
+  }
+}

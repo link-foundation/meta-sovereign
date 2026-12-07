@@ -1,0 +1,26 @@
+{
+  "archive": "ci-rolling-config-warm.tar.gz",
+  "files": {
+    "before/js/tests/rolling-cli.test.js": "ae82da6b97f1515410104fa6085fa017188ee777cc44d34078edb3d27b4578a7",
+    "ci-logs/local-rolling-config-warm-after.log": "69c6e5ab89e3b5cfea0e83592dd9d8130d6263243698159f7ce0a1d2a90030cb",
+    "ci-logs/local-rolling-config-warm-before.log": "09ccf72ccf149b83f148e856fd94b45031d5fb473266b7ff63bfcd8cc272c8c5",
+    "ci-logs/local-rolling-config-warm-bun-default.log": "a15f878c3f0dbb4a0251988e85a809d275533374390abef07c4a5d690c07123d",
+    "ci-logs/local-rolling-config-warm-bun.log": "53935d9f61f66a1df5f2092a8c13ceb64ca280c9a6ff84fccdb3e91f6abe5be1",
+    "ci-logs/local-rolling-config-warm-deno.log": "bd398a6027bf5e89890a4a7aec748288d30d2402bed171b15972032caa4e5a22",
+    "ci-logs/local-rolling-config-warm-diff.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ci-logs/local-rolling-config-warm-format.log": "2941e4554b8ac9e56c55f1d561b10c95c3e93e99417bce694684d14adbe2df34",
+    "ci-logs/local-rolling-config-warm-hosted.log": "0d2ee301aba1c5d0762e28c4ffff888cd315e5957fbe487fbbf18de54bd6aacd",
+    "ci-logs/local-rolling-config-warm-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ci-logs/local-rolling-config-warm-node.log": "778ca7d0565d826c1ed0655ce4815f4203e105a5e9acc913087aad37dd655ee9",
+    "ci-logs/local-rolling-config-warm-secrets.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docs/case-studies/issue-56/automation-defaults.md": "eaadf5c1c4e4e48a7e80c92073dd98184ec7ae87eee5fd56a4d7070e6a67ece7",
+    "experiments/issue-56/archive-evidence.py": "23f160d291f56617115191c7af8faa17485051893bf84a4b77203043a5422a7f",
+    "experiments/issue-56/collect-ci-rolling-config-warm.py": "a090bed435867466830130457cf90f3df8461ddc53c8295e627e137281bc00af",
+    "experiments/issue-56/evidence_bundle.py": "8aa39f36205717af9e62c8c8c1d324061952752c34d7517b11e0513878d9dc03",
+    "experiments/issue-56/rolling-cold-copy-delay.mjs": "488115d437f94c713dcbf89fc418b18d711ff7b69fd60956dbd4019dbb775865",
+    "js/src/server/rolling-release.js": "aefbe66ef463a6d8c1f96c4dbbea9cd87a79031b7798fd83e7d803399e1e4067",
+    "js/tests/helpers/rolling-cli-readiness.mjs": "9b1e4d6abedd1e5aec301d950ddb8ecefd74fb62f2f6395c1edb7bd62af0f853",
+    "js/tests/rolling-cli.test.js": "50b9c8680c7c2046d1997bc0a6523ffb36ba3785caed6b0d37424a39c6dd916b",
+    "metadata.json": "03022ebe155f26468ed9329d2dbad09318f5827e6eead657ffda4887e06c76a3"
+  }
+}

@@ -1,0 +1,30 @@
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+    Updating crates.io index
+    Updating memchr v2.8.3 -> v2.8.4
+links-notation	0.32.0	0.32.0
+memchr	2.8.3	2.8.4
+nom	8.0.0	8.0.0
+ Downloading crates ...
+  Downloaded nom v8.0.0
+  Downloaded memchr v2.8.4
+  Downloaded links-notation v0.32.0
+   Compiling memchr v2.8.4
+   Compiling nom v8.0.0
+   Compiling links-notation v0.32.0
+   Compiling meta-sovereign-core v0.17.0 (rust/crates/meta-sovereign-core)
+   Compiling meta-sovereign-server v0.17.0 (rust/crates/meta-sovereign-server)
+    Finished `test` profile [unoptimized] target(s) in 9.37s
+     Running tests/lino_http.rs (target/debug/build/meta-sovereign-server/eb2b6c00946e9cdd/out/lino_http-eb2b6c00946e9cdd)
+
+running 4 tests
+test default_http_uses_lino_and_all_four_representations_round_trip ... ok
+test early_rejections_preserve_the_response_with_unread_request_data ... ok
+test http_json_requires_opt_in_and_explicit_lino_still_wins ... ok
+test media_failures_and_incomplete_bodies_never_mutate_the_store ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+
+real	0m9.458s
+user	0m7.322s
+sys	0m1.802s

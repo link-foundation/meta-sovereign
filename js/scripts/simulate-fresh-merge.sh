@@ -10,7 +10,7 @@
 # Environment variables:
 #   BASE_REF  The base branch to merge with (e.g. "main"). Required.
 #
-# Exit code 0 = merge succeeded or not needed; non-zero = merge conflict detected.
+# Exit code 0 = merge succeeded or not needed; non-zero = fetch or merge failed.
 #
 # See docs/case-studies/issue-23 for why this is critical.
 
@@ -26,7 +26,25 @@ git config user.name "github-actions[bot]"
 
 # Fetch the latest base branch
 echo "Fetching latest $BASE_REF..."
-git fetch origin "$BASE_REF"
+fetch_latest_base() {
+  local output status delay
+  for delay in 2 4 0; do
+    if output=$(LC_ALL=C git fetch origin "$BASE_REF" 2>&1); then
+      printf '%s\n' "$output"
+      return 0
+    else
+      status=$?
+    fi
+    printf '%s\n' "$output" >&2
+    if [[ "$delay" == 0 ]] ||
+       [[ ! "$output" =~ Could\ not\ resolve\ host|Operation\ timed\ out|Recv\ failure|fatal:\ early\ EOF ]]; then
+      return "$status"
+    fi
+    echo "Temporary Git fetch failure. Retrying in ${delay}s..." >&2
+    sleep "$delay"
+  done
+}
+fetch_latest_base
 
 # Get current and base branch info
 CURRENT_SHA=$(git rev-parse HEAD)

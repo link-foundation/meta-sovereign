@@ -1,0 +1,19 @@
+{
+  "archive": "telegram-rich-cover.tar.gz",
+  "files": {
+    "build-repeat.log": "90e697b8496afd39cabfd3442fd3c0abc1ffc8d28cb567f84908a2a3e3969685",
+    "bun.log": "58abb874c900411315b37c16453ab3e244ff865f4d27fae3f21f0dcee36fdea2",
+    "chromium-before.log": "ca97db91cc0372d5676efa7e46fcab142f00290a8885c2345d6eddc6c31760c8",
+    "chromium.log": "b61217356ceb5c01dc7de596fadcc2fed86e945125000ca0005872fb67d41b05",
+    "deno.log": "a0e6e51cd7bd5e3423a9aa260d2262a91615377772a7b683d7cdfcc79e02c67b",
+    "docs.log": "e8c779edf0f461e469aa9339b71cef402bf8520e355f6f56c89ea303bc64daff",
+    "eslint.log": "cd3f038e59adc77f14dd798f4f2f192e175e74d56c1db22f1d0766d7157d4ba9",
+    "mcp.json": "13384f8394b7897c333d02c6c663ebe0ea222b978d30b09a9f702f06adc2d039",
+    "node-before.log": "0e672ef1aa36477d457657bfd55c314e06a20568770ecb1d958799d1f42bfbe7",
+    "node.log": "77a5ec5755c24a193845b11c5cdc254e4b5dbd9008119c212291d8f664f81834",
+    "result.json": "c8ce2f77292e70747f55959fc97bda3b1829ba24ae28c0e90aaca932d6ff6fec",
+    "revisions.txt": "142adbcf27367e3d610f66697a58cdffda2858aaa5c1167ee0c142a380045035",
+    "web.sha256": "11566db004c7d5e9aa014dbd32481fe185704b0d323f9dfec384a770d6c191c1"
+  },
+  "archive_sha256": "723861d39a5be4c25e52dd2e0754b29e39875f0953167c2066a92de5aeb89bda"
+}

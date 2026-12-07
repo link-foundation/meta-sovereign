@@ -3,6 +3,15 @@
 import { logOnce } from './api-errors.js';
 import { activeAccount } from './telegram-account-scope.js';
 
+const isHhRead = (link) => link?.kind === 'read' && link.source === 'hh';
+
+// A HeadHunter read receipt also arrives directly in the action response.
+// Prefer the newer provider observation when those deliveries cross.
+const supersededHhRead = (next, current) =>
+  isHhRead(next) &&
+  isHhRead(current) &&
+  String(current.checkedAt ?? '') > String(next.checkedAt ?? '');
+
 export const applyLinkEvents = (links, events = []) => {
   if (!links || !events.length) {
     return links;
@@ -11,7 +20,11 @@ export const applyLinkEvents = (links, events = []) => {
   for (const event of events) {
     if (event?.type === 'delete' && event.id) {
       byId.delete(event.id);
-    } else if (event?.type === 'put' && event.link?.id) {
+    } else if (
+      event?.type === 'put' &&
+      event.link?.id &&
+      !supersededHhRead(event.link, byId.get(event.link.id))
+    ) {
       byId.set(event.link.id, event.link);
     }
   }

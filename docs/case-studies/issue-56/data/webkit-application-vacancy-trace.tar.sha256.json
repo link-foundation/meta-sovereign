@@ -1,0 +1,18 @@
+{
+  "archive": "webkit-application-vacancy-trace.tar.gz",
+  "files": {
+    "ci-logs/ab5-webkit-blank-local.log": "ce65334c2197eaa64299002874ae52bc0ce2ab459aa660c9114494ede2a09a32",
+    "ci-logs/ab5-webkit-pacing-local.log": "651c97bf4ff8ac3ddb33553118422d2d3245d98e1031afbfd4f431460e08cf6f",
+    "ci-logs/application-pacing-webkit-input-trace.log": "03a57fd5e0c35748c6bc9ccf3af22496ccee8aaada9f6fab6eb8a5ce229da179",
+    "ci-logs/blank-query-webkit-event-pair-before.log": "50eaf634f9884fd3bb62b6b1ab7bc7660e53a604497115784fdfc1179c5f4cae",
+    "ci-logs/hosted-ab5d2c37-145156280359-relevant.log": "88896bfc117f518c5c8329ea823db57ae8c559541a42643dd90fa1d80eb09463",
+    "ci-logs/hosted-input-traces-node.log": "c1f27fc23fcd339b80789a505b826fa50a2858cb8fb062ce8935890fefd8a251",
+    "ci-logs/vacancy-backoff-webkit-input-trace.log": "f48a9bcbc20eff342279bc43c7bd7f2ac42dcc06f0c277dfc0aca195378ded27",
+    "experiments/issue-56/vacancy-search-input-events.mjs": "e862a6aeaa2e4c0ac5ed2a72f360d300912e738c97170a51bae02421faf29065",
+    "js/tests/browser-input-trace.test.js": "f177e9a6aff2bc215470f5468fb385c2d3c70dbe9d20a5497dedfd2daac2aac3",
+    "js/tests/helpers/e2e-application-pacing.mjs": "f47611fa5a7b93b7f98a3daca593d58d10135781306b15ca246b40fa02433bb3",
+    "js/tests/helpers/e2e-input-trace.mjs": "f54a0913935aef84c1610652bf1c7a98bffe80f84eaed33a61c42089a843140a",
+    "js/tests/helpers/e2e-vacancy-blank-search.mjs": "b478999e31c8446d956a8cc8a67efd8d4e48ef767fdddacbdc1967eaac50b9be",
+    "js/tests/helpers/e2e-vacancy-search-backoff.mjs": "1cd6e3447f850b3b88a05a5cc43f23eb2cbc3ba7f0afb1761134ea1c500b9d50"
+  }
+}

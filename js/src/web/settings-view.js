@@ -5,13 +5,15 @@
 // preferences — the appearance (issue #31 / PR #34: theme mode and skin)
 // — and points users to the dedicated connection surface.
 
-import React from 'react';
+import React, { useState } from 'react';
+import { refreshNotificationPreference } from './desktop-attention.js';
 import { useT } from './i18n.js';
 import { workspaceName } from './cloud-workspace.js';
 import { TelegramNotifySettings } from './settings-notify.js';
 import { SoundSettings } from './settings-sounds.js';
 import { MediaSettings } from './settings-media.js';
 import { StorageSettings } from './settings-storage.js';
+import { ArchiveDeviceSettings } from './settings-archive-device.js';
 import { ScaleSettings } from './settings-scale.js';
 import { ProxySettings } from './settings-proxy.js';
 import { SKINS, THEME_MODES, useAppearance } from './appearance.js';
@@ -24,11 +26,17 @@ import { FoldersSettings } from './chat-folder-edit.js';
 import { useAllFirst } from './chat-folders.js';
 import { useStoriesEnabled } from './stories-pref.js';
 import { useOperatorScope } from './operator-prefs.js';
-import { useBrowserOnlyOffer } from './connection-prefs.js';
+import { useBrowserOnlyOffer, useBrowserPeerSync } from './connection-prefs.js';
 import { useReadReceipts, useShareTyping } from './privacy-prefs.js';
 import { ConversationSettings } from './settings-conversation.js';
 import { BirthdaySettings } from './settings-birthdays.js';
 import { FeedbackSettings } from './settings-feedback.js';
+import { BrowserSettings } from './settings-browser.js';
+import { BrowserWorkerSettings } from './settings-browser-worker.js';
+import { ServerReplicationStatus } from './settings-server-replication.js';
+import { ServerAddressForm } from './server-address-form.js';
+import { DiagnosticSettings } from './settings-diagnostics.js';
+import { RunnerSettings } from './settings-runner.js';
 import { HiddenSenderSettings } from './settings-hidden-senders.js';
 import { useContinueLast } from './continuation-pref.js';
 import {
@@ -73,6 +81,16 @@ export const AppearanceSettings = ({ appearance }) => {
         t('settings.appearance.title')
       ),
       el('p', { key: 'p', className: 'meta' }, t('settings.appearance.intro')),
+      el(
+        'button',
+        {
+          key: 'reset',
+          type: 'button',
+          'data-action': 'appearance-reset',
+          onClick: appearance.reset,
+        },
+        t('settings.appearance.reset')
+      ),
       el(
         'div',
         { key: 'c', className: 'row appearance-row' },
@@ -169,6 +187,8 @@ export const StoriesSettings = () => {
 const ConnectionSettings = () => {
   const t = useT();
   const [allowed, setAllowed] = useBrowserOnlyOffer();
+  const [syncEnabled, setSyncEnabled] = useBrowserPeerSync();
+  const [syncSaveFailed, setSyncSaveFailed] = useState(false);
   return el('section', { className: 'card connection-settings' }, [
     el('h3', { key: 'h' }, t('settings.connection.title')),
     el(Check, {
@@ -179,6 +199,28 @@ const ConnectionSettings = () => {
       label: t('settings.connection.browserOnly'),
     }),
     el('p', { key: 'hint', className: 'meta' }, t('settings.connection.hint')),
+    el(Check, {
+      key: 'sync',
+      action: 'browser-peer-sync',
+      checked: syncEnabled,
+      onChange: (enabled) => setSyncSaveFailed(!setSyncEnabled(enabled)),
+      label: t('settings.connection.peerSync'),
+    }),
+    el(
+      'p',
+      { key: 'sync-hint', className: 'meta' },
+      t('settings.connection.peerSyncHint')
+    ),
+    syncSaveFailed
+      ? el(
+          'p',
+          { key: 'sync-error', role: 'alert' },
+          t('settings.connection.peerSyncFailed')
+        )
+      : null,
+    el(ServerAddressForm, { key: 'server-address' }),
+    el(ServerReplicationStatus, { key: 'server-replication' }),
+    el(BrowserWorkerSettings, { key: 'browser-worker' }),
   ]);
 };
 
@@ -256,9 +298,11 @@ export const NotificationSettings = () => {
   const [permission, setPermission] = React.useState(permissionNow);
   const turn = async (on) => {
     setNotify(on);
+    refreshNotificationPreference();
     if (on && permission === 'default') {
       const answer = await globalThis.Notification.requestPermission();
       setPermission(answer);
+      refreshNotificationPreference();
     }
   };
   return el(
@@ -346,6 +390,9 @@ export const SettingsView = () => {
       t('settings.openConnections')
     ),
     el(AppearanceSettings, { key: 'appearance', appearance }),
+    workspaceName() ? null : el(BrowserSettings, { key: 'browser', api }),
+    el(DiagnosticSettings, { key: 'diagnostics', api }),
+    workspaceName() ? null : el(RunnerSettings, { key: 'runner', api }),
     el(FolderTabSettings, { key: 'folder-tabs' }),
     el(StoriesSettings, { key: 'stories' }),
     el(BirthdaySettings, { key: 'birthdays' }),
@@ -367,5 +414,6 @@ export const SettingsView = () => {
     el(ScaleSettings, { key: 'scale' }),
     el(ProxySettings, { key: 'proxy', api }),
     el(StorageSettings, { key: 'storage', api }),
+    el(ArchiveDeviceSettings, { key: 'archive-device', api }),
   ]);
 };

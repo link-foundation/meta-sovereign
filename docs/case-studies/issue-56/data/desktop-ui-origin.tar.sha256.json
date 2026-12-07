@@ -1,0 +1,19 @@
+{
+  "archive": "desktop-ui-origin.tar.gz",
+  "files": {
+    "ci-logs/issue56-desktop-ui-port-after.log": "25ffb65cefdf202eb9285b31f5ae9b8b78cb9b32547c5cb80f43dd0e77eb7487",
+    "ci-logs/issue56-desktop-ui-port-before.log": "c8aea7fba0c7bcf4b491785ca881f80629712bc31bd2b90cfb19c66f9e7e1012",
+    "ci-logs/issue56-desktop-ui-port-fixture-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ci-logs/issue56-desktop-ui-port-fixture.log": "a474e8ec0e35781f76ec6a10f2a962f95d15bb54062bd0ba8d94a0e9ea1316fe",
+    "ci-logs/issue56-desktop-ui-port-format.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+    "ci-logs/issue56-desktop-ui-port-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ci-logs/issue56-desktop-ui-port-mcp-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docs/screenshots/issue-56-desktop-origin/new-origin.png": "586e5a27587e9b8216de56da77373014ca48b691aef27eebbcc55e66290d2b1e",
+    "docs/screenshots/issue-56-desktop-origin/remembered-origin.png": "96a65b14c92fd382fb338c94a6c46a3828ed2daf911110828816b34659e25f79",
+    "experiments/issue-56/desktop-ui-port-fixture.mjs": "500b5757da4c5405c3ab9b736132b932f161484637cb51331405b1af15357439",
+    "experiments/issue-56/desktop-ui-port-mcp.mjs": "388953e6ac5393ac6acdbb70390ecf0cd1f49b863ce47a489325e2e7515acd24",
+    "js/electron/ui-port.js": "1b5d1dc8ccbf6614d5515e7b04c78ca3eb88a7903b4f013522f4759bdbadc757",
+    "js/tests/desktop-configuration.test.js": "cc67688671a2933422c232406c4820c03247fe1c5d6a58ab46cd59eccb7ad7d9",
+    "metadata.json": "ff630467f17556e069b1f996192f94f4b21a1fe6a03c1e29b5fde95aa496a7b5"
+  }
+}

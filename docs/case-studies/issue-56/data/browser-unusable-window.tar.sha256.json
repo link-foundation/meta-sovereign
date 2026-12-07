@@ -1,0 +1,19 @@
+{
+  "archive": "browser-unusable-window.tar.gz",
+  "files": {
+    "baseline/browser.js": "b463452452d45ce93cb11a8687587d04aed7abf3f11514d0377a11727881a278",
+    "baseline/persistent-browser.js": "387ace44de859bcb27eb69966df27d3a1da945627e9a4dc80a6019e361f11a9d",
+    "logs/browser-unusable-window-before.log": "12d34b28700b8f0dfaaba9dc1cc0555d698284700a497a06d8b5ccd9cece4b75",
+    "logs/browser-unusable-window-bun.log": "3d21abfd8bdeb425e4becb9c9f3d342ef319b8349e74bc55d18fa0d913ffd62a",
+    "logs/browser-unusable-window-deno.log": "f7d9785de8e8602023a3a23671ff05b415138793a97bcfd51b25980ca27a3aa3",
+    "logs/browser-unusable-window-native-before.log": "67185041de73ad8d2dac59e0e36dabc7ee7bdb3fb8b5d6cba173852b78d3d26b",
+    "logs/browser-unusable-window-native.log": "399d5c051b8853a2fec96dcbbc411d11b3326b279f66375eb0929fb1ccf28aa4",
+    "logs/browser-unusable-window-node.log": "078ddcff95ff23d8e3420f3c85232cceeff9a4aa75fd6dffd0f2fa7a553cb868",
+    "logs/browser-unusable-window-static.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+    "source/experiments/issue-56/browser-launch-cancellation-native.mjs": "9230554fa9b888dd27fbfa449e69c3eb152bd1685878c7cd7c4348d36691c52e",
+    "source/experiments/issue-56/job-browser-probe.mjs": "456c36641b3a66e5fcda4a6c413d26ac93a57e2e898a175603fd9fc52d83749e",
+    "source/js/src/cv/browser.js": "e7f1adc3e20e503680d51f78690269ba955f4d7aadb203f23d8b1a079c0ec6dc",
+    "source/js/src/cv/persistent-browser.js": "5fe3abd9f2766a228df268f3b7b1c2776773ae7fab5b7d89c331dfa632c828b1",
+    "source/js/tests/browser-preparation.test.js": "e98b9affc3203c1f09cc9e9acc5c9cf241b1de635c16962dcdf6ecac32e7ed90"
+  }
+}

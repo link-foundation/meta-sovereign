@@ -1,0 +1,21 @@
+{
+  "archive": "forms-assignment-scan-ci.tar.gz",
+  "files": {
+    "ci-logs/hosted-fd1570e5-webkit-8.log": "727886b0c3c8c37e8c615261ec0ec1a3aa06a3162afc2bcd938b97e9f0fcf310",
+    "ci-logs/local-fd1570e5-webkit-assignment-scan.log": "1ad6238768dba9438f1cfa64dff091251f1e331c79e8d164dcdf18e0af72dc19",
+    "ci-logs/local-fd1570e5-webkit-assignment-visual.log": "bffb85b18945507eec479f1d0b09d7023f6a6ab9a116595218c7d23d014a8708",
+    "ci-logs/local-forms-assignment-scan-chromium.log": "1ae76c20a6b2701806b1e515bbd16061ddd79f69fe45fdec4588aee1213f011e",
+    "ci-logs/local-forms-assignment-scan-doc-format.log": "6d99bc1a125e12c80bdfb2b6d17111dd3fbfd227090b4bb74e4a5d771f7e26e7",
+    "ci-logs/local-forms-assignment-scan-format.log": "819c962b052fa12f6b601e9faa3e794c31304a6f025ee54cbf6b67fae1115bfa",
+    "ci-logs/local-forms-assignment-scan-registration-after.log": "48f8758d991c61b6ffe2242c1b49d56a3e92070ac3620f9f385ae14dfea92ee8",
+    "ci-logs/local-forms-assignment-scan-registration-before.log": "cfe90695a5f4261e06dc5ba94b263f157b951174af31904bf40095b676618139",
+    "ci-logs/local-forms-assignment-scan-webkit.log": "cee079e730a59f71a5298b102508d9ba697c09434a7222e360b8411fc6fa4669",
+    "docs/case-studies/issue-56/assignment-source.md": "ede0a2168e4cc4172bb6066eb30aef2b5f965b01e52c42b2337ed31f110190a9",
+    "js/scripts/browser-checks.json": "4216c1b18f0b2f62c32692e7a7b52e60bfd0e8f3d364191469c0fb4e0d7abd70",
+    "js/tests/ci-contracts.test.js": "316d24bea54c90aa3ce3eb2585de296a2bb81c496b2f33f51a6ea3b2d1851ee5",
+    "js/tests/e2e-forms-reader-browser.mjs": "1390be09a81a0e20547fcb07c3509dde8375c9e100e1b3e6b07c54ca144d829d",
+    "js/tests/helpers/e2e-assignment-image.mjs": "b227a84426120ba3416a1a7bf9c67e786c7de7807fb0dc3b915aebfbfd613b3f",
+    "package.json": "6d8012c437bbcbe680790f316d0cab43ca42d09a200586774ae3569e7ecd79e5",
+    "metadata.json": "e3cad2a3f3f6fa376cd7f155e82f3e175d813df515ce1a022aea4fca4d995640"
+  }
+}

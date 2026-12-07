@@ -7,6 +7,7 @@
 // or logged by the page.
 
 import React, { useEffect, useRef, useState } from 'react';
+import { debugBrowser } from './client-log.js';
 import { Icon } from './icons.js';
 import { useT } from './i18n.js';
 
@@ -94,10 +95,15 @@ export const useLocalLock = (api) => {
       globalThis.addEventListener(name, touch, { passive: true });
     }
     const timer = globalThis.setInterval(() => {
-      if (idleExpired(lastInput.current, Date.now(), minutes)) {
+      const now = Date.now();
+      if (idleExpired(lastInput.current, now, minutes)) {
+        debugBrowser('passcode-auto-lock-requested', {
+          idleMs: now - lastInput.current,
+        });
         latest.current.lock();
       }
     }, 1000);
+    debugBrowser('passcode-auto-lock-armed', { minutes });
     return () => {
       globalThis.clearInterval(timer);
       for (const name of INPUTS) {

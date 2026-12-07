@@ -1,0 +1,40 @@
+[root-lock]
+up to date in 945ms
+
+[mobile-lock]
+up to date in 460ms
+
+[root-ci-dry]
+up to date in 688ms
+
+[mobile-ci]
+added 96 packages in 2s
+
+[mobile-extraction]
+Capacitor extracted the locked android template with tar 8.1.4
+Capacitor extracted the locked ios-spm template with tar 8.1.4
+
+[desktop-asar]
+added 7 packages in 870ms
+Electron ASAR created and extracted the exact fixture entry with glob 15.0.2
+
+[packaging-checks]
+✔ version bump preserves every locked dependency (root package) (29.121726ms)
+✔ version bump preserves every locked dependency (js package) (19.462659ms)
+✔ unsupported or inconsistent lockfiles fail before writing (2.861048ms)
+✔ both release modes synchronize versions without resolving dependencies (0.447512ms)
+✔ mobile wrapper invokes the declared Capacitor CLI without resolving another major (130.136548ms)
+✔ mobile wrapper executes the locked CLI directly when present (245.835201ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 584.044075
+
+[root-audit]
+{"info": 0, "low": 0, "moderate": 0, "high": 0, "critical": 0, "total": 0}
+[mobile-audit]
+{"info": 0, "low": 0, "moderate": 0, "high": 0, "critical": 0, "total": 0}

@@ -11,6 +11,7 @@ import { useT } from './i18n.js';
 import { Icon } from './icons.js';
 import { topicRights, useTopicAdmin } from './chat-topic-admin.js';
 import { GENERAL_TOPIC, topicKey, topicOfMessage } from './forum-topics.js';
+import { onTabListKeyDown } from './tab-keyboard.js';
 
 const el = React.createElement;
 
@@ -123,6 +124,7 @@ const Tab = ({ selected, onClick, onMenu, onDrag, id, children }) =>
       role: 'tab',
       className: selected ? 'chat-topic is-selected' : 'chat-topic',
       'aria-selected': selected ? 'true' : 'false',
+      tabIndex: selected ? 0 : -1,
       'data-topic': id,
       // A pinned topic's tab can be dragged sideways (R-Y211).
       ...(onDrag ? { 'data-pinned-topic': '', onPointerDown: onDrag } : {}),
@@ -202,6 +204,7 @@ export const TopicTabs = ({ forum, api, chat, info }) => {
         className: 'chat-topics',
         role: 'tablist',
         'aria-label': t('chat.topics.label'),
+        onKeyDown: onTabListKeyDown,
       },
       [
         el(

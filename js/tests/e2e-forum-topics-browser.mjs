@@ -1,3 +1,4 @@
+import { requestBody } from './helpers/http-wire.mjs';
 // Real browser e2e for a forum group's topics (R-Y122), as Telegram's
 // apps show them in their tabs layout: a strip over the messages with
 // "All" and each topic (its mark, title, unread count, a lock when
@@ -75,7 +76,7 @@ const { base, page, until, finish } = await openChatApp('forum-topics', {
 
 const histories = [];
 await page.route('**/api/telegram/history', (route) => {
-  histories.push(route.request().postDataJSON());
+  histories.push(requestBody(route.request()));
   return fulfil(route, { written: 0, cached: 0, complete: true });
 });
 await page.route('**/api/telegram/scheduled', (route) =>
@@ -83,7 +84,7 @@ await page.route('**/api/telegram/scheduled', (route) =>
 );
 const reads = [];
 await page.route('**/api/telegram/read', (route) => {
-  reads.push(route.request().postDataJSON());
+  reads.push(requestBody(route.request()));
   return fulfil(route, { ok: true });
 });
 const asked = [];
@@ -104,7 +105,7 @@ const topic = (id, title, extra = {}) => ({
   ...extra,
 });
 await page.route('**/api/telegram/forum-topics', (route) => {
-  const body = route.request().postDataJSON();
+  const body = requestBody(route.request());
   asked.push(body);
   return fulfil(
     route,
@@ -166,10 +167,15 @@ await finish(async () => {
   assert(await shows('release plan'), 'every topic shown under All');
 
   // A topic: its messages alone, its history asked by the topic.
-  await tab('2').click();
+  await tab('all').press('End');
   await until(
-    async () => (await tab('2').getAttribute('aria-selected')) === 'true',
-    'Design chosen'
+    () =>
+      tab('2').evaluate(
+        (node) =>
+          node === node.ownerDocument.activeElement &&
+          node.getAttribute('aria-selected') === 'true'
+      ),
+    'Design chosen and focused with End'
   );
   await until(async () => !(await shows('general chatter')), 'filtered');
   assert(await shows('first design note'), 'its first note');

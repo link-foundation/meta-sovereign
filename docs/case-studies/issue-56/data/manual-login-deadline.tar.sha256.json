@@ -1,0 +1,10 @@
+{
+  "archive": "manual-login-deadline.tar.gz",
+  "files": {
+    "changes.diff": "6b2f8425b808fd927689e81ffaaec2cf4f323588bc92d4d903447e3d413e887c",
+    "manual-login-deadline-before.log": "6dfabefa42084bb843367d128e598fd14f8397c7034f37a9c9ef4ed4c7d155fe",
+    "manual-login-deadline-bun.log": "f295f898a16b88bb91140391023c508a777fb553868dc5eec3b24fb84fff1126",
+    "manual-login-deadline-deno.log": "85ff3f42552af5b0f87504193bd536b033c64f990da321167d257813cd7ab953",
+    "manual-login-deadline-node.log": "adfaaa414509b31d1266c8961a4dea0891c5d8e7ad6668c02740064a5f767b58"
+  }
+}

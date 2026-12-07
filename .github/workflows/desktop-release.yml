@@ -2,7 +2,7 @@ name: Desktop release
 
 # Builds the Electron desktop app for Windows, macOS and Linux (x64 and
 # arm64) and attaches the installers, SHA256SUMS.txt, BUILD-PROVENANCE.txt
-# and the electron-updater feeds (latest*.yml) to the GitHub release of
+# the runner source archive and recipe, and the electron-updater feeds (latest*.yml) to the GitHub release of
 # the current package version (issue #37). The download page
 # (https://link-foundation.github.io/meta-sovereign/download/) and the
 # in-app updater read those assets; their names come from one catalogue,
@@ -46,24 +46,43 @@ on: # zizmor: ignore[dangerous-triggers]
   pull_request:
     paths:
       - '.github/workflows/desktop-release.yml'
+      - 'js/scripts/ci-platform-matrix.mjs'
+      - 'capacitor.config.json'
       - 'desktop/**'
       - 'package.json'
       - 'package-lock.json'
       - 'js/src/**'
       - 'js/bin/**'
       - 'js/scripts/build-web.mjs'
+      - 'js/scripts/build-mobile.mjs'
+      - 'js/scripts/mobile-platform.mjs'
+      - 'js/scripts/android-emulator-smoke.sh'
+      - 'js/scripts/android-webview-ready.mjs'
+      - 'js/scripts/android-document-export-smoke.mjs'
+      - 'js/scripts/ios-nearby-servers.mjs'
+      - 'js/scripts/ios-simulator-smoke.sh'
+      - 'experiments/issue-56/ios-document-picker/**'
+      - 'js/scripts/android-nearby-servers.mjs'
+      - 'js/mobile-build/**'
+      - 'js/scripts/build-runner-source.mjs'
       - 'js/scripts/validated-release-tree.mjs'
       - 'js/scripts/github-release-state.mjs'
       - 'js/scripts/create-github-release.mjs'
       - 'js/scripts/github-release-content.mjs'
       - 'js/electron/**'
+      - 'experiments/issue-56/vk-token-electron.mjs'
       - 'js/scripts/build-desktop.mjs'
+      - 'js/scripts/desktop-provenance.mjs'
       - 'js/scripts/desktop-release-gate.mjs'
       - 'js/scripts/command-process.mjs'
       - 'js/scripts/prepare-desktop.mjs'
       - 'js/scripts/validate-desktop-updater.mjs'
       - 'js/scripts/normalize-desktop-artifacts.mjs'
       - 'js/scripts/validate-desktop-assets.mjs'
+      - 'js/scripts/verify-*-packages.*'
+      - 'js/scripts/wait-windows-uninstall.ps1'
+      - 'experiments/issue-56/desktop-packaged-launch.mjs'
+      - 'experiments/issue-56/desktop-packaged-runner.mjs'
       - 'js/src/web/download/downloads.js'
 
 permissions:
@@ -97,6 +116,8 @@ jobs:
       publish: ${{ steps.resolve.outputs.publish }}
       tag: ${{ steps.resolve.outputs.tag }}
       ref: ${{ steps.resolve.outputs.ref }}
+      desktop-matrix: ${{ steps.matrices.outputs.desktop-matrix }}
+      mobile-matrix: ${{ steps.matrices.outputs.mobile-matrix }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -107,16 +128,22 @@ jobs:
           ref: ${{ github.event_name == 'pull_request' && github.sha || github.event.release.tag_name || inputs.tag || 'main' }}
 
       - name: Set up Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.12.1'
+          node-version: '26.14.0'
           package-manager-cache: false
 
       - name: Use pinned npm
-        run: npm install --global npm@12.2.1 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin; project dependencies use npm ci.
+        run: npm install --global npm@12.2.3 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin; project dependencies use npm ci.
 
       - name: Install release helper dependencies
         run: npm ci --no-audit --no-fund
+
+      - name: Select desktop and mobile checks
+        id: matrices
+        env:
+          CI_FULL_PLATFORM_MATRIX: ${{ vars.CI_FULL_PLATFORM_MATRIX }}
+        run: node js/scripts/ci-platform-matrix.mjs desktop
 
       - name: Resolve tag and decide what to do
         id: resolve
@@ -185,6 +212,12 @@ jobs:
           echo "build=true" >> "$GITHUB_OUTPUT"
           echo "publish=true" >> "$GITHUB_OUTPUT"
 
+      - name: Test runner source packaging on pull requests
+        if: github.event_name == 'pull_request'
+        env:
+          TAG: ${{ steps.resolve.outputs.tag }}
+        run: node js/scripts/build-runner-source.mjs HEAD "$RUNNER_TEMP/runner-source" "$TAG"
+
   build:
     concurrency:
       group: check-${{ github.workflow }}-${{ github.ref }}-build-${{ strategy.job-index || 0 }}
@@ -201,28 +234,7 @@ jobs:
     timeout-minutes: 60
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - name: linux-x64
-            runner: ubuntu-26.04
-            os: linux
-            args: --linux --x64
-          - name: linux-arm64
-            runner: ubuntu-26.04-arm
-            os: linux
-            args: --linux --arm64
-          - name: macos
-            runner: macos-26
-            os: macos
-            args: --mac --x64 --arm64
-          - name: windows-x64
-            runner: windows-2025
-            os: windows
-            args: --win --x64
-          - name: windows-arm64
-            runner: windows-11-vs2026-arm
-            os: windows
-            args: --win --arm64
+      matrix: ${{ fromJSON(needs.resolve.outputs.desktop-matrix) }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -230,13 +242,13 @@ jobs:
           ref: ${{ needs.resolve.outputs.ref }}
 
       - name: Set up Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.12.1'
+          node-version: '26.14.0'
           package-manager-cache: false
 
       - name: Use pinned npm
-        run: npm install --global npm@12.2.1 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin; project dependencies use npm ci.
+        run: npm install --global npm@12.2.3 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin; project dependencies use npm ci.
 
       - name: Install dependencies
         shell: bash
@@ -262,6 +274,13 @@ jobs:
 
       - name: Build web bundle
         run: npm run build:web
+
+      - name: Verify native VK authorization isolation
+        if: matrix.name == 'linux-x64'
+        env:
+          ELECTRON_VERSION: ${{ steps.electron.outputs.version }}
+        # One owned, network-intercepted case; no provider account is used.
+        run: xvfb-run -a npm exec --yes --package="electron@$ELECTRON_VERSION" -- electron --no-sandbox experiments/issue-56/vk-token-electron.mjs
 
       - name: Choose macOS signing mode
         if: matrix.os == 'macos'
@@ -330,6 +349,8 @@ jobs:
       - name: Smoke test (Linux)
         if: matrix.os == 'linux'
         shell: bash
+        env:
+          DESKTOP_MATRIX_NAME: ${{ matrix.name }}
         run: |
           set -euo pipefail
           cd dist/desktop/release
@@ -344,6 +365,9 @@ jobs:
           chmod +x "$appimage"
           ./"$appimage" --appimage-extract > /dev/null
           test -x squashfs-root/meta-sovereign
+          mkdir -p "$GITHUB_WORKSPACE/artifacts"
+          xvfb-run -a node "$GITHUB_WORKSPACE/experiments/issue-56/desktop-packaged-launch.mjs" \
+            squashfs-root/meta-sovereign "$GITHUB_WORKSPACE/artifacts/desktop-launch-${DESKTOP_MATRIX_NAME}.png"
           rm -rf squashfs-root
           tar -tzf meta-sovereign-desktop-linux-*.tar.gz > tar-contents.txt
           grep -q '/meta-sovereign$' tar-contents.txt
@@ -353,76 +377,60 @@ jobs:
       - name: Smoke test (macOS)
         if: matrix.os == 'macos'
         shell: bash
-        run: |
-          set -euo pipefail
-          cd dist/desktop/release
-          ls -la
-          check_app() {
-            local app="$1" id
-            ls -la "$app/Contents"
-            test "$(basename "$app")" = 'Meta Sovereign.app'
-            id=$(plutil -extract CFBundleIdentifier raw -o - "$app/Contents/Info.plist")
-            echo "$app: $id"
-            test "$id" = foundation.link.meta.sovereign
-            codesign --verify --deep --strict --verbose=2 "$app"
-          }
-          for dir in mac mac-arm64; do
-            ls -la "$dir"
-            check_app "$(find "$dir" -maxdepth 1 -name '*.app' | head -n 1)"
-          done
-          for dmg in meta-sovereign-desktop-macos-*.dmg; do
-            mount=$(mktemp -d)
-            hdiutil attach "$dmg" -nobrowse -readonly -mountpoint "$mount"
-            ls -la "$mount"
-            check_app "$(find "$mount" -maxdepth 1 -name '*.app' | head -n 1)"
-            hdiutil detach "$mount" > /dev/null
-          done
-          test -f latest-mac.yml
+        run: bash js/scripts/verify-macos-packages.sh
 
       - name: Smoke test (Windows)
         if: matrix.os == 'windows'
         shell: pwsh
+        env:
+          DESKTOP_MATRIX_NAME: ${{ matrix.name }}
+        run: ./js/scripts/verify-windows-packages.ps1 -Screenshot "artifacts/desktop-launch-$env:DESKTOP_MATRIX_NAME.png"
+
+      - name: Launch packaged app (macOS)
+        if: matrix.os == 'macos'
+        shell: bash
         run: |
-          $ErrorActionPreference = 'Stop'
-          Set-Location dist/desktop/release
-          Get-ChildItem
-          $installers = Get-ChildItem 'meta-sovereign-desktop-windows-installer-*.exe'
-          $portables = Get-ChildItem 'meta-sovereign-desktop-windows-portable-*.exe'
-          if ($installers.Count -ne 1 -or $portables.Count -ne 1) { throw 'expected one installer and one portable exe' }
-          foreach ($exe in @($installers) + @($portables)) {
-            if ($exe.Length -lt 10MB) { throw "$($exe.Name) is suspiciously small" }
-          }
+          set -euo pipefail
+          arch=$(node -p 'process.arch')
+          app_dir=mac
+          if [ "$arch" = arm64 ]; then app_dir=mac-arm64; fi
+          mkdir -p artifacts
+          node experiments/issue-56/desktop-packaged-launch.mjs \
+            "dist/desktop/release/$app_dir/Meta Sovereign.app/Contents/MacOS/Meta Sovereign" \
+            artifacts/desktop-launch-macos.png
+
+      - name: Preserve packaged launch screenshot
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: desktop-launch-${{ matrix.name }}
+          path: artifacts/desktop-launch-${{ matrix.name }}.png
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Check provenance metadata regression
+        if: matrix.name == 'linux-x64'
+        run: node experiments/issue-56/desktop-provenance-version.mjs
 
       - name: Checksums and provenance
-        shell: bash
+        if: matrix.os != 'windows'
         env:
           MAC_SIGNING: ${{ steps.macsign.outputs.mode }}
           META_SOVEREIGN_ELECTRON_VERSION: ${{ steps.electron.outputs.version }}
           BUILD_NAME: ${{ matrix.name }}
           BUILD_RUNNER: ${{ matrix.runner }}
           BUILD_REF: ${{ needs.resolve.outputs.ref }}
-        run: |
-          set -euo pipefail
-          builder_version=$(npx --no-install electron-builder --version)
-          cd dist/desktop/release
-          files=()
-          for f in meta-sovereign-desktop-* latest*.yml; do
-            if [[ -f "$f" && "$f" != *.blockmap ]]; then files+=("$f"); fi
-          done
-          if command -v sha256sum > /dev/null; then sum='sha256sum'; else sum='shasum -a 256'; fi
-          $sum meta-sovereign-desktop-* | grep -v '\.blockmap$' > "SHA256SUMS-$BUILD_NAME.txt"
-          {
-            echo "## $BUILD_NAME"
-            echo "runner: $BUILD_RUNNER ($RUNNER_OS $RUNNER_ARCH)"
-            echo "commit: $BUILD_REF"
-            echo "electron: $META_SOVEREIGN_ELECTRON_VERSION"
-            echo "electron-builder: $builder_version"
-            echo "node: $(node --version)"
-            [ -n "${MAC_SIGNING:-}" ] && echo "macos-signing: $MAC_SIGNING"
-            echo "files:"
-            for f in "${files[@]}"; do echo "  - $f"; done
-          } > "provenance-$BUILD_NAME.txt"
-          cat "provenance-$BUILD_NAME.txt"
+        run: node js/scripts/desktop-provenance.mjs
+
+      - name: Checksums and provenance (Windows)
+        if: matrix.os == 'windows'
+        shell: pwsh
+        env:
+          META_SOVEREIGN_ELECTRON_VERSION: ${{ steps.electron.outputs.version }}
+          BUILD_NAME: ${{ matrix.name }}
+          BUILD_RUNNER: ${{ matrix.runner }}
+          BUILD_REF: ${{ needs.resolve.outputs.ref }}
+        run: node js/scripts/desktop-provenance.mjs
 
       - name: Upload build
         uses: actions/upload-artifact@v7.0.2
@@ -435,6 +443,131 @@ jobs:
             dist/desktop/release/provenance-*.txt
           if-no-files-found: error
           retention-days: 14
+
+  mobile:
+    concurrency:
+      group: check-${{ github.workflow }}-${{ github.ref }}-mobile-${{ strategy.job-index }}
+      cancel-in-progress: true
+    needs: resolve
+    if: github.event_name == 'pull_request'
+    name: Mobile shell (${{ matrix.platform }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.resolve.outputs.mobile-matrix) }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '26.14.0'
+          package-manager-cache: false
+      - uses: actions/setup-java@v6.3.0
+        if: matrix.platform == 'android'
+        with:
+          java-version: '21'
+          distribution: zulu
+      - name: Install Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        if: matrix.platform == 'android'
+        with:
+          cmdline-tools-version: '15859902'
+          packages: 'platforms;android-37.0 build-tools;37.0.0'
+      - name: Use pinned npm
+        run: npm install --global npm@12.2.3 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin.
+      - name: Install dependencies and build the mobile web assets
+        env:
+          MOBILE_PLATFORM: ${{ matrix.platform }}
+        shell: bash
+        run: |
+          npm ci --no-audit --no-fund
+          npm ci --prefix js/mobile-build --ignore-scripts --no-audit --no-fund
+          ln -s ../js/mobile-build/node_modules/@capacitor node_modules/@capacitor
+          npm run build:mobile
+          node js/scripts/mobile-platform.mjs "$MOBILE_PLATFORM" sync
+      - name: Build unsigned iOS simulator app
+        if: matrix.platform == 'ios'
+        run: xcodebuild -project ios/App/App.xcodeproj -scheme App -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/ios-build" CODE_SIGNING_ALLOWED=NO build
+      - name: Verify iOS local network and document type declarations
+        if: matrix.platform == 'ios'
+        run: |
+          plist="$RUNNER_TEMP/ios-build/Build/Products/Debug-iphonesimulator/App.app/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :NSBonjourServices' "$plist" | grep -Ex '[[:space:]]*_meta-sovereign\._tcp[[:space:]]*'
+          /usr/libexec/PlistBuddy -c 'Print :NSLocalNetworkUsageDescription' "$plist" | grep -q .
+          types=$(plutil -extract UTExportedTypeDeclarations xml1 -o - "$plist")
+          for extension in attachment attachments; do
+            grep -Exq "[[:space:]]*<string>foundation[.]link[.]meta[.]sovereign[.]$extension</string>" <<<"$types"
+          done
+      - name: Install the pinned Xcode project generator
+        if: matrix.platform == 'ios'
+        env:
+          GEM_HOME: ${{ runner.temp }}/ios-test-gems
+        run: gem install xcodeproj --version 1.27.0 --no-document # zizmor: ignore[adhoc-packages] -- Exact test generator pin.
+      - name: Launch the app and check document export on an iPhone simulator
+        if: matrix.platform == 'ios'
+        env:
+          GEM_HOME: ${{ runner.temp }}/ios-test-gems
+        run: |
+          bash js/scripts/ios-simulator-smoke.sh \
+            "$RUNNER_TEMP/ios-build/Build/Products/Debug-iphonesimulator/App.app" \
+            "$RUNNER_TEMP/ios-launch.png" ios/App "$RUNNER_TEMP/ios-build" \
+            "$RUNNER_TEMP/ios-document-picker.xcresult"
+      - name: Upload the iPhone simulator launch screenshot
+        if: always() && matrix.platform == 'ios'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: ios-simulator-launch
+          path: ${{ runner.temp }}/ios-launch.png
+          if-no-files-found: warn
+      - name: Export iPhone document picker screenshots
+        if: always() && matrix.platform == 'ios'
+        run: |
+          results="$RUNNER_TEMP/ios-document-picker.xcresult"
+          if [[ -d "$results" ]]; then
+            xcrun xcresulttool export attachments --path "$results" \
+              --output-path "$RUNNER_TEMP/ios-document-picker-attachments"
+          fi
+      - name: Upload the iPhone document picker test result
+        if: always() && matrix.platform == 'ios'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: ios-document-picker
+          path: |
+            ${{ runner.temp }}/ios-document-picker.xcresult
+            ${{ runner.temp }}/ios-document-picker-attachments
+          if-no-files-found: warn
+      - name: Build Android debug APK
+        if: matrix.platform == 'android'
+        working-directory: android
+        run: bash ./gradlew --no-daemon --max-workers=2 :app:assembleDebug
+      - name: Verify the Android local network declaration
+        if: matrix.platform == 'android'
+        run: |
+          "$ANDROID_HOME/build-tools/37.0.0/aapt" dump permissions android/app/build/outputs/apk/debug/app-debug.apk > "$RUNNER_TEMP/android-permissions.txt"
+          grep -F 'android.permission.ACCESS_LOCAL_NETWORK' "$RUNNER_TEMP/android-permissions.txt"
+      - name: Grant the Android emulator access to KVM
+        if: matrix.platform == 'android'
+        run: sudo chown "$(id -u)" /dev/kvm
+      - name: Launch the Android debug app on an emulator
+        if: matrix.platform == 'android'
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: '36'
+          arch: x86_64
+          emulator-boot-timeout: '300'
+          disable-linux-hw-accel: 'false'
+          script: bash js/scripts/android-emulator-smoke.sh android/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/android-launch.png"
+      - name: Upload the Android emulator launch screenshot
+        if: matrix.platform == 'android'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: android-emulator-launch
+          path: |
+            ${{ runner.temp }}/android-launch.png
+            ${{ runner.temp }}/android-launch-document-picker.png
+          if-no-files-found: error
 
   publish:
     concurrency:
@@ -457,13 +590,13 @@ jobs:
           ref: ${{ needs.resolve.outputs.ref }}
 
       - name: Set up Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
-          node-version: '26.12.1'
+          node-version: '26.14.0'
           package-manager-cache: false
 
       - name: Use pinned npm
-        run: npm install --global npm@12.2.1 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin; project dependencies use npm ci.
+        run: npm install --global npm@12.2.3 # zizmor: ignore[adhoc-packages] -- Exact bootstrap tool pin; project dependencies use npm ci.
 
       - name: Install release helper dependencies
         run: npm ci --no-audit --no-fund
@@ -489,8 +622,11 @@ jobs:
           TAG: ${{ needs.resolve.outputs.tag }}
         run: |
           set -euo pipefail
+          git fetch --no-tags --depth=1 origin "refs/tags/$TAG"
+          node js/scripts/build-runner-source.mjs FETCH_HEAD dist "$TAG"
           cd dist
           cat SHA256SUMS-*.txt | sort -k2 > SHA256SUMS.txt
+          sha256sum meta-sovereign-runner-source.tar.gz* >> SHA256SUMS.txt
           {
             echo "# Meta Sovereign desktop $TAG"
             echo "repository: $GITHUB_REPOSITORY"
@@ -505,13 +641,14 @@ jobs:
       - name: Validate release assets
         env:
           TAG: ${{ needs.resolve.outputs.tag }}
-        run: node js/scripts/validate-desktop-assets.mjs --tag="$TAG" --dist=dist
+        run: node js/scripts/validate-desktop-assets.mjs --tag="$TAG" --dist=dist --runner-source=true
 
       - name: Attest build provenance
         uses: actions/attest@v4.2.2
         with:
           subject-path: |
             dist/meta-sovereign-desktop-*
+            dist/meta-sovereign-runner-source.tar.gz*
 
       - name: Upload to GitHub release
         env:
@@ -532,7 +669,7 @@ jobs:
         run: |
           set -euo pipefail
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' \
-            | node js/scripts/validate-desktop-assets.mjs --tag="$TAG" --names=-
+            | node js/scripts/validate-desktop-assets.mjs --tag="$TAG" --names=- --runner-source=true
           for f in dist/*; do
             name=$(basename "$f")
             url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$TAG/$name"

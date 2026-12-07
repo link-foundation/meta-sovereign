@@ -42,6 +42,32 @@ test('refreshes coalesce, paint directory progress and retain live updates acros
     'an older response cannot undo a live read'
   );
 });
+
+test('HeadHunter read receipts and feed events retain the newer provider observation', async () => {
+  const record = (unreadCount, second) => ({
+    id: 'read:hh:web:7',
+    kind: 'read',
+    source: 'hh',
+    chat: 'web:7',
+    unreadCount,
+    checkedAt: `2026-01-01T00:00:0${second}.000Z`,
+  });
+  const load = deferred();
+  const feed = createChatFeed({ load: () => load.promise });
+  const pending = feed.refresh();
+  const push = (link) => feed.push([{ type: 'put', link }]);
+  const unread = () => feed.snapshot().links[0].unreadCount;
+  push(record(0, 2)); // The verified read response precedes the directory.
+  load.resolve([record(2, 1)]);
+  await pending;
+  assert.equal(unread(), 0);
+  push(record(2, 1)); // A buffered older event must leave the badge cleared.
+  assert.equal(unread(), 0);
+  push(record(1, 3)); // A new provider message becomes unread.
+  push(record(0, 2)); // A delayed copy of the receipt cannot clear it.
+  assert.equal(unread(), 1);
+});
+
 test('a failed directory cannot become a false empty queue or erase the last good snapshot', async () => {
   let down = true;
   const feed = createChatFeed({

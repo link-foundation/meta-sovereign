@@ -1,0 +1,33 @@
+{
+  "archive": "application-bilingual-repeat.tar.gz",
+  "files": {
+    "ci-logs/hosted-694fe587-workflow-contracts.log": "d2f611d0e300d7f47d0f7eb792865acf53d33e7b7f65c22e09f9b98ff093d300",
+    "ci-logs/local-application-review-repeat-before-chromium.log": "87a082e9c26fe19c083426ef2805115a76ed6330c9e9ac93b5d5b692ede336d1",
+    "ci-logs/local-application-review-repeat-before.log": "ac290f28bc1661f5ca710b8e51549fd579eba8bd55aa76cf1803e468b48ce263",
+    "ci-logs/local-application-review-repeat-build.log": "487d2651fca1132b88410a515dcd86f845eddd83cefd9539903c9b62098d4df0",
+    "ci-logs/local-application-review-repeat-bun.log": "caaf85423b492a57e62b3fa3667789212a52994ade548afbbd29d9fe8aec8c75",
+    "ci-logs/local-application-review-repeat-chromium.log": "87e5f5b2fbdbd7468c1c3943743e6afa1cdd667d7f3ed30b75a0847804bf91e8",
+    "ci-logs/local-application-review-repeat-ci-before.log": "4529b7664f71dc1f4512eb37c215d4ed24646fe3bd27f3bff4e5b66e09c88f86",
+    "ci-logs/local-application-review-repeat-ci-webkit.log": "aa390a69ad5adc03a2fcc79b5c118f15b254577e4a12abe6dbfff9ba78233765",
+    "ci-logs/local-application-review-repeat-ci.log": "4730d4a55047ddc18a1ca548cced2cfbf1beb6cb4d3c5fbe662273783b39a83c",
+    "ci-logs/local-application-review-repeat-deno.log": "5bd4807c86d246ee30ec1a3f7d0c68a415816efa559f510fd79c6e0df2995f44",
+    "ci-logs/local-application-review-repeat-lint.log": "5b7871c22a9cfbf4bb9df1081002ec8360528adc5e5dbe5fa6a3f8f8b0ec61ff",
+    "ci-logs/local-application-review-repeat-mcp-server.log": "50490dfcfec9a7787d24353d9a9ca8b02cc51f72245a33e5c50b73109472d1f9",
+    "ci-logs/local-application-review-repeat-mcp-stats.json": "95e9080aa50cdf03d2dd58f026233d50c8316d26ec822726f14a1bfcb1a7e5f3",
+    "ci-logs/local-application-review-repeat-mcp.log": "beec544b70363192420165516542360a3acf765847bdde003aee475dbfd9974d",
+    "ci-logs/local-application-review-repeat-node.log": "f2ef2e61ae397d0c62fbe1aa377a151aadb9ef449ebcfde1a52dddc048089ddf",
+    "ci-logs/local-application-review-repeat-webkit.log": "161599e5a70b63361322c40dc8a5772ec5c09f5c8017f6cbeca765003d7daeea",
+    "docs/screenshots/issue-56-application-bilingual-repeat/bilingual-draft-repeat-before.png": "e9d5c25c3dca0fb65c4f992eb2a1fae767e60de1e7d57ffafe6b8e76a49f090d",
+    "docs/screenshots/issue-56-application-bilingual-repeat/bilingual-draft-repeat-retained.png": "669bbb0da404cc7347a954e0a069b1cacf4b753dcf0c0de4bb0d4168a6752c43",
+    "experiments/issue-56/application-bilingual-draft-browser.mjs": "7b2351ddd366bb656fc39e1e8f3dd0380163c4c288415dfea6c4592aa4384c58",
+    "js/scripts/browser-checks.json": "a9a4dc8abd0a92bc8b648c621ca34f937d49c3f7b698a9ea1c18ed5e8da71cbd",
+    "js/src/jobs/cv-technology-service.js": "3b925c980f075c408faab9dc0a97df8802de419b3660c505a5aa649c20baf24f",
+    "js/src/web/cv-technology-state.js": "98ee9f1c872aafb15d5c782f42085a840d71bca09908b60d6fa6f60b070da3d9",
+    "js/tests/application-bilingual-draft.test.js": "46e4b3479780c6e9c63da0b7ae840ca3bb58209d9060d855a37719a75cd28661",
+    "js/tests/ci-browser-shards.test.js": "98782a615c636c61e08606db203e570a9c496936e56b58cab1314d100228c5ef",
+    "js/tests/ci-contracts.test.js": "3257e76589e665377720015a21c063174d0d91d7b6c6af07f50eb0e81135c17d",
+    "js/tests/e2e-application-bilingual-draft-browser.mjs": "88358ee6e0e59269400370d0920141fdf8f494c0cd2eb54ceab728251e073da3",
+    "metadata.json": "8386829c2be22f6e2a7cf798bd189552be53add83d1a6991c2bd262ff8e11e1b",
+    "package.json": "cb557d9269f327ad851da72f486df7028a0ad31ad6de20018e6bcd6c3f103f0d"
+  }
+}

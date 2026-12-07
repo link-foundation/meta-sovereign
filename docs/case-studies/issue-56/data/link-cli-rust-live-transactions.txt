@@ -1,0 +1,9 @@
+Rust link-cli 3.5.2
+Reproduction: CLINK_BIN=/absolute/path/to/clink node experiments/issue-56/link-cli-live-transactions.mjs
+
+Command-line query: { rows: 6, transactions: 1 }
+Both acknowledged links survived abrupt server termination
+Live query: { rows: 6, transactions: 6 }
+AssertionError [ERR_ASSERTION]: A wire query should commit as one batch
+6 !== 1
+Exit status: 1

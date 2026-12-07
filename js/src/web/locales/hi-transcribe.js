@@ -18,8 +18,7 @@ export const hiTranscribe = {
     'Telegram इस संदेश का लिप्यंतरण नहीं कर सका।',
   'chat.transcribe.err.not-found': 'यह संदेश अब मौजूद नहीं है।',
   'chat.transcribe.err.no-access': 'यह चैट उपलब्ध नहीं है।',
-  'chat.transcribe.err.flood':
-    'बहुत अधिक प्रयास। कुछ देर रुककर फिर प्रयास करें।',
+  'chat.transcribe.err.flood': 'बहुत अधिक प्रयास। कुछ देर रुककर फिर प्रयास करें।',
   'chat.transcribe.err.failed': 'कुछ गड़बड़ हो गई। फिर प्रयास करें।',
   'chat.selection.report': 'रिपोर्ट करें',
 };

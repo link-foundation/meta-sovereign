@@ -1,0 +1,15 @@
+{
+  "archive": "reply-cache-scope.tar.gz",
+  "files": {
+    "logs/before.log": "fcfcfd1cc87b16c3d172a9c22328dd185293f9acc6b521371831f22260a8a531",
+    "logs/chromium.log": "3febf3614d8d1566570e39f39f7f71be2efec8b1c1cd81c2f342ea7eab8e906c",
+    "logs/webkit.log": "f60b7b1c4cd25449e930cb44091ffe35564b3a66eafdcec8ae8f6ff8cd9633df",
+    "logs/node.log": "c56fbde6b8b5a915220c34ae66e438527c32d32bfa6ea7499c6217f52dcb917f",
+    "logs/build.log": "3bf037aeb067a23c79a5c4160a93525e391aba28b899a802b6079b41c37a052c",
+    "js/src/web/dom.js": "ed1172ae76be6240f27daaad04be89008ca0c5ec4477884cb7cb16b9f0ac1fa2",
+    "js/src/web/reply-cache-scope.js": "7a00c6871fb0dd3e95dba0c19616b985b31731272d17e41eff36bd17814f4281",
+    "js/tests/e2e-reply-cache-scope.mjs": "6709454908268a7176b4cdd45a77cf4122fa305af74c7a998bd88e6ce4ef6028",
+    "before/js/src/web/dom.js": "8e39426d17159fa5f0e6cadfa29a3ed3577e9c67dfb86b08d0d588903d12bac1",
+    "metadata.json": "e604203050048a883aa9d4c991aaa33357478029c0bc1271538afd5446d44c1d"
+  }
+}

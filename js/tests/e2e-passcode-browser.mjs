@@ -100,6 +100,53 @@ const openPrivacy = async () => {
   );
 };
 
+const verifyAutoLock = async () => {
+  await openPrivacy();
+  await field('passcode-auto-lock').selectOption('1');
+  await until(
+    async () =>
+      (await page.evaluate(
+        async () =>
+          (await globalThis.__msApi.passcode('status')).autoLockMinutes
+      )) === 1,
+    'the auto-lock saved'
+  );
+  await page.clock.install();
+  await page.addInitScript(() => {
+    globalThis.metaSovereignDebug = true;
+  });
+  if (process.env.CI_BROWSER_DEBUG === '1') {
+    page.on('console', (message) => {
+      if (message.text().startsWith('[ms-debug] passcode-auto-lock-')) {
+        console.log(`[e2e-passcode] ${message.text()}`);
+      }
+    });
+  }
+  // The profile can be visible before the effect registers the timer.
+  const armed = page.waitForEvent('console', {
+    predicate: (message) =>
+      message.text() === '[ms-debug] passcode-auto-lock-armed {"minutes":1}',
+  });
+  await Promise.all([page.reload(), armed]);
+  await until(
+    async () => (await page.locator('main[data-view="profile"]').count()) > 0,
+    'reloaded'
+  );
+  await page.clock.fastForward(90_000);
+  await until(async () => (await locked()) === 1, 'the auto-lock');
+  assert((await apiStatus()) === 423, 'the server refuses after auto-lock');
+  if (process.env.PASSCODE_AUTO_LOCK_SCREENSHOT) {
+    await page.screenshot({ path: process.env.PASSCODE_AUTO_LOCK_SCREENSHOT });
+  }
+  await page.clock.resume();
+  await field('unlock-passcode').fill('open sesame');
+  await action('unlock').click();
+  await until(
+    async () => (await page.locator('main[data-view="profile"]').count()) > 0,
+    'unlocked after the auto-lock'
+  );
+};
+
 await app.finish(async () => {
   await page.goto(`${base}/`);
   await until(
@@ -163,32 +210,7 @@ await app.finish(async () => {
     'unlocked again'
   );
 
-  // The auto-lock fires after the idle period (a fake clock).
-  await openPrivacy();
-  await field('passcode-auto-lock').selectOption('1');
-  await until(
-    async () =>
-      (await page.evaluate(
-        async () =>
-          (await (await fetch('/api/passcode/status')).json()).autoLockMinutes
-      )) === 1,
-    'the auto-lock saved'
-  );
-  await page.clock.install();
-  await page.reload();
-  await until(
-    async () => (await page.locator('main[data-view="profile"]').count()) > 0,
-    'reloaded'
-  );
-  await page.clock.fastForward(90_000);
-  await until(async () => (await locked()) === 1, 'the auto-lock');
-  await page.clock.resume();
-  await field('unlock-passcode').fill('open sesame');
-  await action('unlock').click();
-  await until(
-    async () => (await page.locator('main[data-view="profile"]').count()) > 0,
-    'unlocked after the auto-lock'
-  );
+  await verifyAutoLock();
 
   // Change, then turn off: both ask for the current one.
   await openPrivacy();

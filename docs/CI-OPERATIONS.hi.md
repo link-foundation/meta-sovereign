@@ -22,7 +22,7 @@ R-Z32 के अनुसार प्रकाशित स्रोत की 
 
 प्रकाशन अंतिम pipeline gate की प्रतीक्षा करता है। केवल पढ़ने वाली जाँच पुराने रन रद्द करती है; रिलीज़ लेखन क्रम से और बिना cancellation होता है। जाँचे गए कमिट के बाद केवल version/changelog/changeset metadata आगे बढ़ सकता है। स्रोत या निर्भरता बदलने पर नया सफल CI चाहिए।
 
-npm के लिए Node 26.12.1 और pinned npm 12.2.1, `id-token: write` और `link-foundation/meta-sovereign` के `release.yml` workflow का trusted publisher चाहिए। ज़रूरत होने पर package administrator npm में package/publisher की शुरुआती स्थापना करे। token exchange का इनकार मिलने पर बिना जाँच publish न करें।
+npm के लिए Node 26.14.0 और pinned npm 12.2.3, `id-token: write` और `link-foundation/meta-sovereign` के `release.yml` workflow का trusted publisher चाहिए। ज़रूरत होने पर package administrator npm में package/publisher की शुरुआती स्थापना करे। token exchange का इनकार मिलने पर बिना जाँच publish न करें।
 
 **Settings → Security → Code security → Dependency graph** चालू करें। PR में capability न होने की सूचना बिना contributor secrets के मिलती है। `main` पर dependency graph या npm publisher न होने पर preflight महँगी build से पहले स्पष्ट निर्देश देकर विफल होता है। network/authentication और गलत API response त्रुटियाँ हैं।
 
@@ -31,6 +31,8 @@ npm के लिए Node 26.12.1 और pinned npm 12.2.1, `id-token: write` �
 ## निर्भरता नीति
 
 Release helpers manifest और lockfile में pinned हैं। Telegram का maintained `teleproto` client और compatibility layer इस्तेमाल होता है; provider की पहचान `telegram` रहती है। KaTeX patched है। समीक्षा किए native install scripts npm, Bun और Deno में स्पष्ट रूप से स्वीकृत हैं।
+
+Deno साझा `npm ci` निर्भरताएँ और `nodeModulesDir: "manual"` इस्तेमाल करता है; उसका installer स्थानीय tarball निर्भरताएँ छोड़ देता है। [निजी picomatch security fork](../vendor/picomatch/README.md) registry audit को सख्त रखता है और patched source hashes, matching तथा सीमित hostile-input handling की अलग जाँच करता है।
 
 `electron-builder` को `27.0.0-alpha.13` पर pin किया है क्योंकि 26.x में deprecated dependencies बची हैं। यह build tool का prerelease है और हर native packaging target को CI पास करना चाहिए। warnings न छिपाएँ और असंगत major overrides न करें। lockfile regression deprecated entries रोकता है।
 
@@ -62,4 +64,4 @@ GitHub, serverFetch, archive/WhatsApp/marketplace routes, स्थानीय 
 
 [Issue 54 ऑडिट](../dev/log/issues/54/pulls/55/README.md) में छह दिए गए रन और टेम्पलेट के पूरे वृक्ष सुरक्षित हैं। संस्करण बदलने के बाद GitHub रिलीज़ बनाने और सजाने के लिए स्थानीय refs को सटीक commit SHA में बदला जाता है; आवश्यक रिलीज़ गायब होने या API का उत्तर अस्वीकृत/अज्ञात होने पर लिखने से पहले विफलता होती है। नोट्स सभी changeset अनुभाग, fenced उदाहरण, literal escapes और संबंधित PR लिंक रखते हैं; बड़े नोट्स में UTF-8 बाइट सीमा और पूरे changelog का अपरिवर्तनीय लिंक होता है। npm कैश उपभोक्ता केवल restore करते हैं; प्रत्येक workflow/ref/platform कुंजी का एक निर्धारित writer है। हर setup-node चरण में अप्रत्यक्ष package-manager caching बंद है। CI में प्रमाण संग्रह की checksum जाँची जाती है।
 
-Workflow ऑडिट में composite actions और Dependabot भी शामिल हैं। इसी repository के actions GitHub का `$/...` syntax उपयोग करते हैं; सामान्य dependency versions के लिए सात दिन की प्रतीक्षा है, लेकिन security updates पर यह देरी लागू नहीं होती। पिन किया गया actionlint 1.7.12 इस सिंटैक्स का समर्थन नहीं करता; सीमित अपवाद upstream issue 711 से जुड़ा है और वास्तविक त्रुटियों के विरुद्ध जाँचा जाता है।
+Workflow ऑडिट में composite actions और Dependabot भी शामिल हैं। इसी repository के actions GitHub का `$/...` syntax उपयोग करते हैं; सामान्य dependency versions के लिए सात दिन की प्रतीक्षा है, लेकिन security updates पर यह देरी लागू नहीं होती। पिन किया गया actionlint 1.7.12 इस सिंटैक्स का समर्थन नहीं करता; सीमित अपवाद upstream issue 711 से जुड़ा है और वास्तविक त्रुटियों के विरुद्ध जाँचा जाता है। Runtime परीक्षण जॉब उसी composite action को पहले से checkout और merge किए गए स्रोत से चलाते हैं, ताकि परीक्षण से पहले पूरा repository archive दोबारा डाउनलोड न हो; अनुबंध पहले checkout की जाँच करता है।

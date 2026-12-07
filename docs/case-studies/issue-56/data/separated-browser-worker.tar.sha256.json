@@ -1,0 +1,25 @@
+{
+  "archive": "separated-browser-worker.tar.gz",
+  "files": {
+    "docs/screenshots/issue-56-separated-browser-worker/receipt.png": "1cc748d71b2e38687d8b34513de474c75438a2c4f878df11b292c6850481afe8",
+    "docs/screenshots/issue-56-separated-browser-worker/setup.png": "da60cce4f2948cc7f1f0be783aac39e50b8e927787cbcaadc91cbb50b6189b7c",
+    "docs/screenshots/issue-56-separated-browser-worker/configured.png": "857d0e2be1710940ed8bac3fc79cba1065ebddcf88c4da4f5d05b370a51cecec",
+    "docs/screenshots/issue-56-separated-browser-worker/before.png": "b3ff1e83130fecd7dacb3424833fc99edb8d8b057433606e409e3256f4dda3d2",
+    "experiments/issue-56/separated-browser-worker-mcp.mjs": "e599c5b2980ec745230855df8a59889abcf60c6ab07db0c041bd2a352e653000",
+    "experiments/issue-56/separated-browser-worker-fixture.mjs": "abe003c26b8039ecd7772229f2c0f9854932d354ef9ad11d69ca46700ad77b87",
+    "js/src/server/browser-worker-endpoint.js": "357ee52544c9947a389604b72d59b7cdf88c8ebdbbbdcc881e0a7a855639a6fb",
+    "js/src/transport/browser-worker-routes.js": "81359a1ffc87c7c522e1c8f2dcf68f0ab0320bcef606afb24c4657d680a166dc",
+    "js/src/cli/serve-browser-worker.js": "afc0c396ca4ba931a167640078ebf1cec993edb98cc536670f8fc32e84d31400",
+    "js/src/web/browser-worker-connection.js": "83877940764074b039824304d531eafbeceed6d2da17a204c377325ef29e9f54",
+    "js/src/web/settings-browser-worker.js": "a5d8aa26fa7909ef77dc0edb01145165da158f70ec9193e5e1316fa062bc0563",
+    "js/src/web/question-browser-controls.js": "f50318e7c563f17e71d68903a00171141561a101a18b02ef8fe011a43234ca23",
+    "js/src/web/dom.js": "2f1f265f5ae1b7233ed535d5aee9bdde8faecddb2b9fd491fad0cb590ed86749",
+    "js/tests/browser-worker-connection.test.js": "9b26b99bbe389d2004a780028a93924328dade878f4ab9c41a5f7c6509b07522",
+    "ci-logs/issue56-separated-worker-build.log": "699a07db2466a737b8dbbf28d4ccd016f5a9ee0d7f42a39195a1532db7bb759b",
+    "ci-logs/issue56-separated-worker-cli.log": "c4a618b0fc1d154b7630030dd971432e3639e08310db0032d3d4a4414b6594ee",
+    "ci-logs/issue56-separated-worker-mcp.json": "cf9717453d08c76fdb445584881fc2e4533f30a377eef31cdf4a19f29db70c48",
+    "ci-logs/issue56-separated-worker-test.log": "d983004f9feba64694af1b6e9a2a7e7477d52231126a3d2077d37d42109e9a94",
+    "ci-logs/issue56-separated-worker-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "metadata.json": "cc83e42bed920f1cd37659dd560e6ca14c29d5bf0d9f6be18a7e8addb0f06bd9"
+  }
+}

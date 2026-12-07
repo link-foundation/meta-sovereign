@@ -1,0 +1,20 @@
+{
+  "archive": "whatsapp-selection-boundary.tar.gz",
+  "files": {
+    "hosted-43cf4e49-145231205548-annotations.json": "f852d89a070b51d8c6caf8710ac2d0b34e76067e81a7bbaad08e6752c3410129",
+    "issue-56-plan-doc-checks.log": "e8c779edf0f461e469aa9339b71cef402bf8520e355f6f56c89ea303bc64daff",
+    "issue-56-plan-line-count-before.log": "9228fa4fb0f9c5650b614844faa7497c044a18c3e933f442e75a4b24be033498",
+    "whatsapp-selection-boundary-before.log": "8ade4875c3c6f2ddeb4a8b4a8fca86981c8b213b1abf5277d6c39703ef85c2ad",
+    "whatsapp-selection-browser-after.log": "36b1b2e2b9de28f981d28bacf53774a2318a21da700d977e75ed2d1531a78664",
+    "whatsapp-selection-browser-before.log": "d948ad9edcc7f79141befc32fd2616fcb2ebfaf73c392ade4d8ea944b53aad7a",
+    "whatsapp-selection-browser-webkit.log": "0b7efcdba05095a55387355d7140d7ef3265a6d8dfd377eb7a74d7156e74ba1e",
+    "whatsapp-selection-build.log": "7216d1249631e880e5f45d9b373c59dbfe14623539cde1e5872ae49fdde37354",
+    "whatsapp-selection-bun.log": "0e091848a2e131c70530e54b53d0db9f54afceb07a171462bfd2b75a718fe2aa",
+    "whatsapp-selection-deno.log": "a3b2b68e35b4804dfec054f4c4a1e62fec5d8f2348ef0d57e4787a96d95fa014",
+    "whatsapp-selection-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "whatsapp-selection-mcp-fixture.log": "590658d6a7e73c1b4b316d5fedcb698058280065d76e5727d7140a2724e7f4ea",
+    "whatsapp-selection-mcp-result.json": "e903439f91b13dcb967ccd1ef885a476f834c9ffdfe0f4bc3ef16a05fdd633c8",
+    "whatsapp-selection-node.log": "86f3c20fdf72d4505a4da10dcd56b07b73ca9661cffe9b17b3a7ae718424990f",
+    "whatsapp-selection-shared-node.log": "97edeee9c1ccceba0317f7e51537b43b5ce64c5905189bbb97cfeda36468bfa9"
+  }
+}

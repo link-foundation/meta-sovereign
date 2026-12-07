@@ -1,0 +1,17 @@
+{
+  "archive": "sync-passcode-lock.tar.gz",
+  "files": {
+    "logs/issue56-sync-lock-before.log": "14b5124b7ef943d8a78daa2cbdbcc37ff4b804c1f5c21831b4f8d0df2db1b20f",
+    "logs/issue56-sync-lock-bun.log": "28f16440ac30249c0f9967f59ba960ffeb6b712e6983bb1772ae809182629707",
+    "logs/issue56-sync-lock-format.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+    "logs/issue56-sync-lock-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "logs/issue56-sync-lock-node.log": "3800f2afa25a0f9a6b47aa5a37614401bdc9daf275e563b57a28b14b7fcc3283",
+    "logs/issue56-sync-lock-server-format.log": "a55389bb3537cc40019ca66888715d6d7fb7e4a0dceeeb1e70355c10e45d238c",
+    "source/js/src/server/index.js": "86d73032653331f8132b9ee9d4b8389623cbb2f51c58760c21f674c6941938e5",
+    "source/js/src/server/runtime-sockets.js": "606e571ae40b48be27d90d3aad4de7b56396d7378054a101481cd3c657669d68",
+    "source/js/src/sync/bun-server.js": "030f92e8b0609475521b1ea5e9a6af1c08c34b86127108bd61c4e3585d1f4041",
+    "source/js/src/sync/webrtc-signaling.js": "56438a6a8c2013112e5b58a84f5e167dd53ea48333c3abb69a8b2ef5b42bf0f1",
+    "source/js/src/sync/ws-transport.js": "f4bc40a01f613b2e9c8d024b978aa024b426619000fbd23001ccb661d3a149ca",
+    "source/js/tests/passcode.test.js": "2a8bb5072644a4f55342f62cffbd3cacbae1aa36a23cd14cc20bef734a393507"
+  }
+}

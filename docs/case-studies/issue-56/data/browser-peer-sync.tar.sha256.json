@@ -1,0 +1,26 @@
+{
+  "archive": "browser-peer-sync.tar.gz",
+  "files": {
+    "ci-logs/issue56-browser-peer-sync-node.log": "dd72b6deca803a572bd5475afb811430acfbbfe6348847275ac2d928d3809869",
+    "ci-logs/issue56-browser-peer-sync-deno.log": "ab5f22bf597e879cbdc57f09f8e012ae1e903e294b26eeca7698ce65de156a0f",
+    "ci-logs/issue56-browser-peer-sync-bun.log": "5a65a79903c12839cf227a14fefed20b7c74be452f7cddf0ff3a0cee77986298",
+    "ci-logs/issue56-browser-peer-sync-bundle.log": "f10544baccd80b3aa48838178537e057de91cd0b03cc02833ee91582591acadd",
+    "ci-logs/issue56-browser-peer-sync-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ci-logs/issue56-browser-peer-sync-chromium.log": "4087b5f8b5ac0618692283cbc3c57d41f45b153c5c5019481662cd3c48f662e2",
+    "ci-logs/issue56-browser-peer-sync-webkit.log": "b0bfbe0480ec80db3bed430f99138ecabecf598dd3fc45484f62a7d99290cf18",
+    "ci-logs/issue56-browser-peer-sync-settings-webkit.log": "b0bfbe0480ec80db3bed430f99138ecabecf598dd3fc45484f62a7d99290cf18",
+    "ci-logs/issue56-browser-peer-sync-mcp.log": "277ab6b349b606c1b9e5767c8db232caaa0ca96894556baa6fd818c72c002703",
+    "docs/screenshots/issue-56-browser-peer-sync/before.png": "a483e74bfd68986c27431561b587e19b4c0e709673c585c835fda4125879d330",
+    "docs/screenshots/issue-56-browser-peer-sync/after.png": "a963df67a40cf05b0d05b564e93ab32f5f643fc1165bac85b4f60c9f42f2a2fa",
+    "docs/screenshots/issue-56-browser-peer-sync/mobile.png": "9bc4d589b6cd96a4720c8ef35910df53a428bf6295fdcad3f3499e0e28ef542b",
+    "js/src/sync/peer.js": "566a5cc69a1f03baa07cb6721275187121ca695bda7ad9d14d7e370d1e4d4298",
+    "js/src/web/connection-prefs.js": "c7f2f4f78f24140fe9bfe6937903b0acd67fc150aa799242efbec61d20ba5fe1",
+    "js/src/web/locales/connection-settings.js": "adcd5fdda7e827479b4862794c7801cd9e7ef6bc646acd42d63c5dea62caf6c2",
+    "js/src/web/webrtc-sync.js": "a9284b50656e4de2cec95dc925fd21a251c993dbe8fcb15812d853679509bb56",
+    "js/tests/browser-peer-sync.test.js": "abbc08d5cb57e642027160d7329c094fb9064ba3dc5063bd3c8b57b11074129c",
+    "js/tests/e2e-browser-preferences.mjs": "320bb38422f6dce9d87be5dedd6c11cbc1ae4172ffeaf4a1fe5ab3cb150beed3",
+    "experiments/issue-56/browser-peer-sync-mcp.mjs": "376b14b0009a187b10990832b9bc29988dfd750cc4f0b006510acf8fb531e114",
+    "experiments/issue-56/evidence_bundle.py": "8aa39f36205717af9e62c8c8c1d324061952752c34d7517b11e0513878d9dc03",
+    "experiments/issue-56/collect-browser-peer-sync.py": "2e2cf11e53a94e777000aacf92a0b5b13a7f08b7e2724a276c0c9b80d187c90a"
+  }
+}

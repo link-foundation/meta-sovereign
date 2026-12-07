@@ -6,7 +6,7 @@
  * browser-commander itself.
  */
 
-import { inflateRawSync, gunzipSync } from 'node:zlib';
+import { crc32, inflateRawSync, gunzipSync } from 'node:zlib';
 
 const EOCD_SIGNATURE = 0x06054b50;
 const CENTRAL_SIGNATURE = 0x02014b50;
@@ -23,35 +23,64 @@ const findEndOfCentralDirectory = (buf) => {
   throw new Error('not a zip archive (no end-of-central-directory record)');
 };
 
-const inflateEntry = (buf, entry) => {
+const zipEntryBounds = (buf, entry) => {
   if (buf.readUInt32LE(entry.localOffset) !== LOCAL_SIGNATURE) {
     throw new Error(`zip entry ${entry.name}: bad local header`);
   }
   const nameLength = buf.readUInt16LE(entry.localOffset + 26);
   const extraLength = buf.readUInt16LE(entry.localOffset + 28);
-  const start = entry.localOffset + 30 + nameLength + extraLength;
-  const raw = buf.subarray(start, start + entry.compressedSize);
+  const nameStart = entry.localOffset + 30;
+  const start = nameStart + nameLength + extraLength;
+  return { nameStart, nameLength, start, end: start + entry.compressedSize };
+};
+
+const inflateEntry = (buf, entry, maxOutputLength) => {
+  const { start, end } = zipEntryBounds(buf, entry);
+  const raw = buf.subarray(start, end);
   if (entry.method === 0) {
     return raw;
   }
   if (entry.method === 8) {
-    return inflateRawSync(raw);
+    return inflateRawSync(raw, { maxOutputLength });
   }
   throw new Error(
     `zip entry ${entry.name}: unsupported compression method ${entry.method}`
   );
 };
 
+const readBoundedZipEntry = (buf, entry, directoryStart, limit) => {
+  const { nameStart, nameLength, end } = zipEntryBounds(buf, entry);
+  if (
+    entry.size > limit ||
+    (entry.method === 0 && entry.compressedSize !== entry.size) ||
+    end > directoryStart ||
+    buf.toString('utf8', nameStart, nameStart + nameLength) !== entry.name ||
+    buf.readUInt16LE(entry.localOffset + 8) !== entry.method ||
+    (buf.readUInt16LE(entry.localOffset + 6) & 1) !== 0
+  ) {
+    throw new Error('invalid or oversized ZIP entry');
+  }
+  const bytes = inflateEntry(buf, entry, limit);
+  if (bytes.length !== entry.size || crc32(bytes) !== entry.checksum) {
+    throw new Error('ZIP entry integrity check failed');
+  }
+  return bytes;
+};
+
 /**
  * List the files of a ZIP archive. `data` is decompressed lazily so a
  * caller can skip media entries without inflating them.
  */
-export const readZipEntries = (buf) => {
+export const readZipEntries = (buf, { maxEntries = 0xfffe } = {}) => {
   const eocd = findEndOfCentralDirectory(buf);
   const count = buf.readUInt16LE(eocd + 10);
-  let offset = buf.readUInt32LE(eocd + 16);
+  const directoryStart = buf.readUInt32LE(eocd + 16);
+  let offset = directoryStart;
   if (offset === 0xffffffff || count === 0xffff) {
     throw new Error('zip64 archives are not supported; unzip it first');
+  }
+  if (count > maxEntries) {
+    throw new Error('ZIP archive contains too many entries');
   }
   const entries = [];
   for (let i = 0; i < count; i += 1) {
@@ -67,6 +96,7 @@ export const readZipEntries = (buf) => {
       method: buf.readUInt16LE(offset + 10),
       compressedSize: buf.readUInt32LE(offset + 20),
       size: buf.readUInt32LE(offset + 24),
+      checksum: buf.readUInt32LE(offset + 16),
       localOffset: buf.readUInt32LE(offset + 42),
       encrypted: (flags & 1) === 1,
     };
@@ -77,11 +107,13 @@ export const readZipEntries = (buf) => {
     entries.push({
       name: entry.name,
       size: entry.size,
-      read: () => {
+      read: (limit) => {
         if (entry.encrypted) {
           throw new Error(`zip entry ${entry.name} is encrypted`);
         }
-        return inflateEntry(buf, entry);
+        return limit === undefined
+          ? inflateEntry(buf, entry)
+          : readBoundedZipEntry(buf, entry, directoryStart, limit);
       },
     });
   }

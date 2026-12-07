@@ -1,0 +1,27 @@
+{
+  "archive": "model-authentication.tar.gz",
+  "files": {
+    "logs/real-claude-loopback-before.log": "910b8feb4f3b3a6b2a09e832f2635bd745dcccb3f8c7b241bd6f4a7c2a1ae18f",
+    "logs/real-claude-loopback-after.log": "fb7ccf55d2cb5607cc14805416e45eea46cd03c6ea87c8e6d16c9fee10209c26",
+    "logs/real-claude-auth-before.log": "a5407e6330e10e9931ce5d3e4acaf82edbaaa0f732ad05381434f24199b8acb5",
+    "logs/real-claude-auth-after.log": "b7abcb4fae88793ba4a5535e50cab950171ccbb4d3749f1bcce9b2ac9cbf8bd5",
+    "logs/real-claude-auth-node-before.log": "aa7c38ef1984f7557643121b679f76ce75005d1df19a173d268d5e13b2493724",
+    "logs/model-authentication-node.log": "49cbb4c4f1da182eac7a922fe96387ae65fb785592ba40ca9d0f1d4e55f06078",
+    "logs/model-authentication-deno.log": "e646679ec0db4e251e6a54cfc651d81b907d4268f80fe0b008dc62cf4d0297df",
+    "logs/model-authentication-build.log": "6b9b51209d610450c34fe5b717682303953202c9df6f231210fc2d3016cd185b",
+    "logs/model-authentication-before-server.log": "c20064e7d58b26525e2e570b92af11fe200d4c6a6d9445e2912d7e004a287574",
+    "logs/model-authentication-after-server.log": "9a1f8936c2dae1173c420956e707adb07270608a4a298bf4c3b454d061aaa8e6",
+    "logs/model-authentication-mcp-after.json": "ea021f165ca956c58be574aeda66883c03fce8c2399670987b8caa79d41af65a",
+    "experiments/issue-56/claude-answer-model-contract.mjs": "1e7c4fcdc53c5bc84d9748869c9f7a888c4badd7bc863e4b43bebd3bb1b9f04e",
+    "experiments/issue-56/model-authentication-mcp.mjs": "36ca8e1d9b9822c54488e2c5ad3798f52ae328fae7e0f564523a8bb6f2b83445",
+    "experiments/issue-56/answer-model-process-fixture.mjs": "333a44f48961b34005e3c90f36b79dd38cfece32ca6c5644fefc61df35ee481d",
+    "experiments/issue-56/chat-model-mcp-server.mjs": "1fd0d9022d9703d4c6268a4ec9d5f74681b0176e2350e41ef961334d1a74ef4e",
+    "js/src/automation/local-answer-model.js": "9e03287b475c10c1558052c0989d3e3b64826164a9d826c11fd553ee79884583",
+    "js/src/web/answer-model-settings.js": "05920d14b698c45351903182665ae67e1208fca8d60b4b959fea7fab42f7e11d",
+    "js/tests/answer-model-process.test.js": "27bea03064e8f2dbf2f7f1b5380c79a63beac249e21ac6654a7f82f24e22e692",
+    "js/tests/chat-answer-model.test.js": "6c448288d386ed96630f59235abde95792ddea56c25c3b336f294419c4001d94",
+    "docs/screenshots/issue-56-model-authentication/before.png": "f36fe4c8c8ec58d6996479422d746087ca4aef363bd5aebf707a7f02f5dc28bb",
+    "docs/screenshots/issue-56-model-authentication/after.png": "bf09dc511b52d14ac9a02676de1187ab299d3b599611a924a3d69b399f1ce257",
+    "metadata.json": "126c215b959eb556d2bfbdeaea5f7bbdc566eb564ef9dae7ade9acd000b75213"
+  }
+}
