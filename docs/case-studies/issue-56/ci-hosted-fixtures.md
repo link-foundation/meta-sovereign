@@ -20,6 +20,8 @@ await runBrowserScenarios('cv-experience-preparation', [verifyCvExperienceReview
 JS
 ```
 
+The archive preserves the three complete failed-job logs, the two hosted fixture summaries, the closed-panel screenshot, the local replays and the exact fixture sources. [Evidence archive](data/webkit-reload-disclosures.tar.gz) · [File hashes](data/webkit-reload-disclosures.tar.sha256.json)
+
 ## Popup submission and assignment browser registration
 
 The `1350f87f` popup scenario confirmed delivery, then found its former page

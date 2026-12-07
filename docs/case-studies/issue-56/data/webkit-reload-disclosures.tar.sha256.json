@@ -1,0 +1,26 @@
+{
+  "archive": "webkit-reload-disclosures.tar.gz",
+  "files": {
+    "hosted/checks-47796250299-webkit4-146558864297.log": "bb116096cd029384957b170f7e978bd79c251db646ce24d96602645e5ea9554e",
+    "hosted/checks-47796250299-webkit7-146558864210.log": "3b43eef41ef1d8e186e96b1d00d2717e31c309d4050b48e3fbc0b4c579c9e9a2",
+    "hosted/checks-47796250299-pipeline-146588754274.log": "967eda875f41fa54556d5e88e43a8720547fdcb15be43e60d3115180eb4ffe0e",
+    "hosted/webkit4/summary.json": "f110aa52cfee4bef7a3656043cd2672613ef28f4cbb519b2c6869efd4176392b",
+    "hosted/webkit4/questions.log": "9281ed24aac20f9b2f4a0aff0a4efdadd99d4f12f4ccc219c51505b5590da3e0",
+    "hosted/webkit4/ms-e2e-questions-webkit.png": "7cc0a2121ab7f4ae21a4a4abf1314b83d3fd1134960499b930d350f72db3ed62",
+    "hosted/webkit7/summary.json": "1084f07bbf1e94282ef4dc7e291f25aa4db22db475617d2f5c83cb040bdf5f9f",
+    "hosted/webkit7/cv-experience-preparation.log": "5f520804fa81bb649d9fd6b861e4edb184c9f95f9d3ee15b20fd7453d5e3a45d",
+    "local/questions-after.log": "a840f2bf355f88270a57561b2486ea12b8001cc4fa15c78c5599c3432bf02126",
+    "local/questions-shift-exact-0.log": "800b7d1430ee38d668f75b510b769efad8a127b475803c0959a512eacfa7e1b8",
+    "local/questions-shift-exact-1.log": "0adef6b88584ab071628d3c7a00eac2e8fc50725374d4050ae4b71b1fe2318be",
+    "local/cv-after.log": "498ea273133622cf0da9d36d338c977efa161533e1839b2f89d610c2aeb83a0d",
+    "local/cv-shift-exact-0.log": "a97d61043fdc8352259dda6f6b94d9e6fe06a2b299cde53c7dfb29c782eee644",
+    "local/cv-shift-exact-1.log": "0ec89eb1654e490cfb0aebd5bd940b75448107a7b2462b88c82efc97763c3ada",
+    "before/js/tests/helpers/question-preview.mjs": "57e2ffaf0d91c06cc79a5b48d41f7b0867b8c28308139c31c301fc8a48a2ea1d",
+    "current/js/tests/helpers/question-preview.mjs": "4c7d0db19f577c9048283dd253fb5e60612853e53b13b1450fbb475995cba8b8",
+    "before/js/tests/helpers/e2e-cv-experience-review.mjs": "1198c60d9ceec66f8ecd10f753ab53c725165ea3e07061df817342e0b7e23bd6",
+    "current/js/tests/helpers/e2e-cv-experience-review.mjs": "c92f2cdda4ed0d86e482b64dbecd58fd6421dea7c14cb3ae55277d187678e100",
+    "current/js/tests/helpers/native-disclosure.mjs": "775e27a5510c2d23e10e4856f1a6a3c530e2f41f131d5de73e559fb27dc64b1e",
+    "current/experiments/issue-56/trace-disclosure-reload.mjs": "c4d7a75819a8afacd92d79d89fbda69b07ea25003cdaed8601da9a31de268b77",
+    "metadata.json": "20627a008055d982944194a3bbb5c37690151702172f7b7976d4f952922da102"
+  }
+}
