@@ -53,12 +53,13 @@ export const verifySalaryLadderPage = async ({
   await discovery.locator('[data-discovery-action="start"]').click();
   const completed = discovery.locator('[data-discovery-phase="completed"]');
   await completed.waitFor({ timeout: 45000 });
-  require(/Pages visited: 3/u.test(
-    await completed.innerText()
-  ), 'Tier scan lost native pagination');
+  const receipt = await completed.innerText();
+  require(/Pages visited: 3\b/u.test(
+    receipt
+  ), `Tier scan lost native pagination. Observed receipt:\n${receipt.slice(0, 1500)}`);
   require(/Salary tier 2 · Minimum 400000 RUB/u.test(
-    await completed.innerText()
-  ), 'Tier did not descend after exhaustion');
+    receipt
+  ), `Tier did not descend after exhaustion. Observed receipt:\n${receipt.slice(0, 1500)}`);
   const excluded = discovery.locator(
     '[data-discovery-card="https://hh.ru/vacancy/802"]'
   );

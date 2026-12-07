@@ -355,3 +355,25 @@ The marketplace fixture and all six browser watcher cases also passed on
 the same WebKit build.
 
 [Hosted failure and focused runs](data/webkit-modern-vacancy-resize.tar.gz)
+
+## Record the salary ladder receipt and native page sequence
+
+Hosted WebKit on `bf13623d` failed the salary ladder's three-page receipt
+assertion. Hosted Chromium passed the same case. The WebKit job log and
+artifact contain the assertion message and fixture location. The observed
+receipt and page sequence are missing, so the cause remains unconfirmed.
+[WebKit failure, line 3116](https://github.com/link-foundation/meta-sovereign/actions/runs/47766024666/job/146461216781#step:14:3116) · [Chromium result, lines 2034–2036](https://github.com/link-foundation/meta-sovereign/actions/runs/47766024666/job/146461216790#step:14:2035)
+
+The focused case passed on `d4b04abc` in the matching Ubuntu 26.04 container
+with Playwright 1.65.2 and WebKit 27.2. The browser check now verifies the
+fixture's actual search pages as well as the saved receipt. A failure reports
+the observed page and salary parameters and up to 1,500 receipt characters.
+The revised check passed on the same runner image. WebKit visited pages 0,
+1 and 0 across two salary tiers, found four vacancies and recorded zero
+provider clicks or replayed discovery after reload.
+
+```sh
+RUN_BROWSER_E2E=1 E2E_BROWSER=webkit MS_JOBS_DISCOVERY_DEBUG=1 node experiments/issue-56/salary-ladder-browser.mjs
+```
+
+[Hosted failure and focused runs](data/salary-ladder-pagination.tar.gz) · [File hashes](data/salary-ladder-pagination.tar.sha256.json)
