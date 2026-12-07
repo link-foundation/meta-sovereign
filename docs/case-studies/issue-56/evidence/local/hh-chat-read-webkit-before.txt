@@ -1,0 +1,19 @@
+[e2e-inbox-pull] request failed {"url":"http://127.0.0.1:34131/api/telegram/accounts-events","navigation":false,"error":"Load request cancelled"}
+[e2e-inbox-pull] request failed {"url":"http://127.0.0.1:34131/api/telegram/accounts-events","navigation":false,"error":"Load request cancelled"}
+[e2e-inbox-pull] request failed {"url":"http://127.0.0.1:34131/api/events","navigation":false,"error":"Load request cancelled"}
+[e2e-inbox-pull] request failed {"url":"http://127.0.0.1:34131/api/telegram/accounts-events","navigation":false,"error":"Load request cancelled"}
+[e2e-inbox-pull] request failed {"url":"http://127.0.0.1:34131/api/events","navigation":false,"error":"Load request cancelled"}
+[e2e-inbox-pull] request failed {"url":"http://127.0.0.1:34131/api/telegram/accounts-events","navigation":false,"error":"Load request cancelled"}
+[e2e-inbox-pull] request failed {"url":"http://127.0.0.1:34131/api/events","navigation":false,"error":"Load request cancelled"}
+[e2e-inbox-pull] request failed {"url":"http://127.0.0.1:34131/api/events","navigation":false,"error":"Load request cancelled"}
+[e2e-inbox-pull] request failed {"url":"http://127.0.0.1:34131/api/telegram/accounts-events","navigation":false,"error":"Load request cancelled"}
+[e2e-inbox-pull] request failed {"url":"http://127.0.0.1:34131/api/events","navigation":false,"error":"Load request cancelled"}
+[e2e-inbox-pull] request failed {"url":"http://127.0.0.1:34131/api/telegram/accounts-events","navigation":false,"error":"Load request cancelled"}
+[e2e-inbox-pull] request failed {"url":"http://127.0.0.1:34131/api/telegram/accounts-events","navigation":false,"error":"Load request cancelled"}
+[e2e-inbox-pull] request failed {"url":"http://127.0.0.1:34131/api/telegram/accounts-events","navigation":false,"error":"Load request cancelled"}
+[e2e-inbox-pull] request failed {"url":"http://127.0.0.1:34131/api/events","navigation":false,"error":"Connection terminated unexpectedly"}
+[e2e-inbox-pull] request failed {"url":"http://127.0.0.1:34131/api/events","navigation":false,"error":"Connection terminated unexpectedly"}
+[e2e-inbox-pull] FAIL (webkit): locator.waitFor: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('[data-chat="hh:web:7"]').locator('[data-unread]') to be hidden
+    14 × locator resolved to visible <span data-unread="2" aria-label="2 unread" class="chat-item-unread">2</span>

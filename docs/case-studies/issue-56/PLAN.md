@@ -1,5 +1,11 @@
 [December 3–5 verification notes](PLAN-december.md) track recent changes and hosted checks.
 
+### December 7 HeadHunter read badges during reconnect (HH09 and HH10)
+
+- [x] Reproduce the stale badge after a confirmed native read without live link delivery. [WebKit reproduction](hh-common-history.md#show-a-confirmed-read-while-the-live-feed-is-unavailable)
+- [x] Apply the confirmed receipt to the shared feed and verify that older updates cannot replace a newer provider observation.
+- [ ] Verify on the exact hosted revision and complete authenticated HeadHunter acceptance.
+
 ### December 5 SMS and calling destinations (QA04)
 
 - [x] Reproduce the approved pattern match for a new SMS destination.

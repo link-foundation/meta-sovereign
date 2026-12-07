@@ -8,6 +8,9 @@ Home and End. The selected tab is the only stop in each tab strip (issue #56).
 Open the Telegram invite preview when a link is activated as Chat mounts
 (issue #56).
 
+Update HeadHunter unread badges from confirmed read receipts while the live
+feed reconnects. Keep later provider unread observations (issue #56).
+
 Replicate records from the CLI over certificate-verified WSS with
 `sync-connect --url=wss://hostname/ws` (issue #56, R-AA20).
 

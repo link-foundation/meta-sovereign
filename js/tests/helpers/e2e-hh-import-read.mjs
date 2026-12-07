@@ -178,20 +178,68 @@ const rejectOtherPanes = async (base, provider, store) => {
   }
 };
 
+const allowPausingLinkEvents = (page) =>
+  page.addInitScript(() => {
+    globalThis.EventSource = new Proxy(globalThis.EventSource, {
+      construct(Target, args) {
+        const stream = new Target(...args);
+        if (new URL(args[0]).pathname === '/api/events') {
+          const listen = stream.addEventListener.bind(stream);
+          stream.addEventListener = (name, handler, ...options) => {
+            const deliver = (event) => {
+              if (!globalThis.hhReadLinkEventsPaused) {
+                handler(event);
+              }
+            };
+            listen(name, name === 'link' ? deliver : handler, ...options);
+          };
+        }
+        return stream;
+      },
+    });
+  });
+
 const chatRead = async ({ page, provider, store }) => {
+  await page.bringToFront();
   await page.evaluate(() => {
+    globalThis.hhReadLinkEventsPaused = true;
     globalThis.localStorage.setItem('metaSovereignReadReceipts', 'on');
     globalThis.location.hash = '/chat';
   });
-  const row = page.locator('[data-chat="hh:web:7"]');
-  await row.locator('[data-unread="2"]').waitFor();
-  const response = page.waitForResponse(receipt);
-  await row.click();
-  assert.equal((await readReceipt(await response)).read, true);
-  await row.locator('[data-unread="2"]').waitFor({ state: 'hidden' });
-  assert.equal((await store.get('read:hh:web:7')).unreadCount, 0);
-  assert.equal(await provider.evaluate(() => globalThis.fixture.reads), 1);
+  try {
+    const row = page.locator('[data-chat="hh:web:7"]');
+    await row.locator('[data-unread="2"]').waitFor();
+    const response = page.waitForResponse(receipt);
+    await row.click();
+    const answer = await readReceipt(await response);
+    assert.equal(answer.read, true);
+    assert.equal(answer.readState.unreadCount, 0);
+    assert.equal((await store.get('read:hh:web:7')).unreadCount, 0);
+    assert.equal(await provider.evaluate(() => globalThis.fixture.reads), 1);
+    await row
+      .locator('[data-unread]')
+      .waitFor({ state: 'hidden', timeout: 5000 });
+    await row.waitFor({ state: 'visible' });
+    await screenshotChatRead(page, 'after');
+  } catch (error) {
+    await screenshotChatRead(page, 'before');
+    throw error;
+  } finally {
+    await page.evaluate(() => {
+      globalThis.hhReadLinkEventsPaused = false;
+    });
+  }
 };
+
+const screenshotChatRead = (page, state) =>
+  process.env.HH_IMPORT_CHAT_READ_SCREENSHOTS
+    ? page.screenshot({
+        path: path.join(
+          process.env.HH_IMPORT_CHAT_READ_SCREENSHOTS,
+          `${state}.png`
+        ),
+      })
+    : Promise.resolve();
 
 const verifyChatCli = async ({ page, base, provider, store }, dir) => {
   await capture(page, base, provider, 'https://hh.ru/chat/8?read-import');
@@ -277,6 +325,7 @@ export const verifyHhImportRead = async (page) => {
   });
   const base = `http://127.0.0.1:${server.port}`;
   try {
+    await allowPausingLinkEvents(page);
     await page.goto(`${base}/#conn-hh`);
     await page.getByRole('button', { name: 'Open browser' }).click();
     await jobState(page, 'waiting').waitFor();

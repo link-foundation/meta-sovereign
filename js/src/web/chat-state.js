@@ -443,7 +443,7 @@ const useUnreadLine = (current, inboxMaxId, loaded, messages) => {
  * it read there too — through the API, or the network's web app — once
  * per chat until new messages arrive.
  */
-const useOtherReadMarker = (api, current, messages, enabled) => {
+const useOtherReadMarker = (api, current, messages, enabled, addLinks) => {
   const marked = useRef(new Map());
   const key = current?.key;
   const unread = current?.unread ?? 0;
@@ -471,11 +471,31 @@ const useOtherReadMarker = (api, current, messages, enabled) => {
         ...(boundary ? { ids: [boundary] } : {}),
       })
       .then(
-        (answer) =>
-          (answer?.error || answer?.ok === false) && marked.current.delete(key),
+        (answer) => {
+          if (answer?.error || answer?.ok === false) {
+            marked.current.delete(key);
+            return;
+          }
+          if (current.source === 'hh') {
+            const state = answer?.readState;
+            const confirmed =
+              answer?.read === true &&
+              state?.id === `read:hh:${current.chat}` &&
+              state.kind === 'read' &&
+              state.source === 'hh' &&
+              state.chat === current.chat;
+            debugBrowser('hh_read_receipt', {
+              confirmed,
+              unread: confirmed ? state.unreadCount : null,
+            });
+            if (confirmed) {
+              addLinks([state]);
+            }
+          }
+        },
         () => marked.current.delete(key)
       );
-  }, [api, key, unread, boundary]);
+  }, [api, key, unread, boundary, addLinks]);
 };
 
 // What reading the open chat needs: where it was read up to, the marker
@@ -486,16 +506,14 @@ const useReading = (
   api,
   current,
   links,
-  topicRead = null,
-  autoRead = true,
-  messages = []
+  { topicRead, autoRead, messages, addLinks }
 ) => {
   const chatRead = current
     ? readInboxUpTo(links ?? [], splitTopicKey(current.key).key)
     : 0;
   const inboxMaxId = current?.topic ? (topicRead ?? chatRead) : chatRead;
   const enabled = () => autoRead && readReadReceipts();
-  useOtherReadMarker(api, current, messages, enabled);
+  useOtherReadMarker(api, current, messages, enabled, addLinks);
   return {
     seen: useReadMarker(api, current, inboxMaxId, enabled),
     unreadAfter: useUnreadLine(current, inboxMaxId, links !== null, messages),
@@ -1368,14 +1386,12 @@ export const useChatState = (
     composer.pending,
     { window: history.window, topic: forum.topic, visibility }
   );
-  const { seen, unreadAfter } = useReading(
-    api,
-    viewed,
-    links,
-    readMax,
+  const { seen, unreadAfter } = useReading(api, viewed, links, {
+    topicRead: readMax,
     autoRead,
-    timeline.messages
-  );
+    messages: timeline.messages,
+    addLinks: add,
+  });
 
   const typingNow = useTypingIn(api, current, { tick, pollMs, links });
   // Voice transcriptions the server learned (R-Y175).

@@ -366,6 +366,41 @@ acceptance and the remaining native messaging actions remain open.
 
 ![Operator finishes the conversation after the native receipt](../../screenshots/issue-56-hh-browser-import-read-after.png)
 
+### Show a confirmed read while the live feed is unavailable
+
+The [hosted WebKit failure](https://github.com/link-foundation/meta-sovereign/actions/runs/47712466651/job/146290012109#step:9:2086)
+opened the captured HeadHunter conversation and received a successful read,
+but the unread badge was still visible 30 seconds later. The screenshot
+showed Chat reconnecting. The earlier Chat code relied on a second delivery
+through its live feed to display the new unread count.
+
+The browser regression pauses live link delivery while keeping the real
+fixture HTTP and provider actions available. On `e180cffb`, the provider
+acknowledges one read and the server saves zero unread, but the badge
+remains. Chat now adds the confirmed state for the matching conversation to
+the shared feed as soon as the action returns. The feed keeps the newer
+provider observation when a directory response or live update arrives late.
+
+The focused WebKit scenario and the Chromium inbox group passed. In a separate
+Playwright MCP session, the chat row stayed visible and lost its unread badge
+after HTTP 200 while two live link callbacks were suppressed. The isolated
+provider recorded one read, zero sends and zero unread, with no API token.
+All 36 focused Node checks passed. [Earlier WebKit](evidence/local/hh-chat-read-webkit-before.txt) ·
+[Updated WebKit](evidence/local/hh-chat-read-webkit-after.txt) ·
+[Chromium inbox](evidence/local/hh-chat-read-chromium-after.txt) ·
+[Node checks](evidence/local/hh-chat-read-node.txt) ·
+[Hosted failure excerpt](evidence/github/hh-chat-read-webkit-job-146290012109.txt)
+
+```sh
+RUN_BROWSER_E2E=1 E2E_BROWSER=webkit HH_IMPORT_READ_ONLY=1 \
+  node js/tests/e2e-inbox-pull-browser.mjs
+node --test --test-concurrency=1 js/tests/chat-feed.test.js
+```
+
+![The unread badge remained after the confirmed receipt](../../screenshots/issue-56-hh-chat-read/before.png)
+
+![The confirmed receipt clears the unread badge without live link delivery](../../screenshots/issue-56-hh-chat-read/after.png)
+
 ## Sending in the open import browser
 
 Open Connections and start a HeadHunter browser import. Open a conversation
