@@ -3,6 +3,10 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { vacancyBrowserFixture } from './vacancy-browser-fixture.mjs';
 import { resizeAndAssertViewportFits } from '../../js/tests/helpers/e2e-viewport.mjs';
+import {
+  inputTrace,
+  traceBrowserInputs,
+} from '../../js/tests/helpers/e2e-input-trace.mjs';
 
 export const verifyLatestResumeDiscovery = async (
   browser,
@@ -13,6 +17,7 @@ export const verifyLatestResumeDiscovery = async (
 ) => {
   const fixture = await vacancyBrowserFixture(browser);
   const { page, records, errors } = fixture;
+  const trace = process.env.CI_RESUME_INPUT_DEBUG === '1';
   const shot = async (label, target) => {
     if (screenshots) {
       await mkdir(screenshots, { recursive: true });
@@ -23,19 +28,20 @@ export const verifyLatestResumeDiscovery = async (
     }
   };
   try {
+    if (trace) {
+      await traceBrowserInputs(
+        page,
+        '[data-vacancy-field], [data-discovery-field], [data-discovery-action]'
+      );
+    }
     await page.goto(`${fixture.base}/#/cv`);
     const panel = page.locator('[data-vacancies]');
     const discovery = panel.locator('[data-vacancy-discovery]');
     const start = discovery.locator('[data-discovery-action="start"]');
     const latest = discovery.locator('[data-discovery-field="latestResume"]');
-    await panel.locator('[data-vacancy-field="query"]').fill('Python');
+    const query = panel.locator('[data-vacancy-field="query"]');
     const resume = panel.locator('[data-vacancy-field="resume"]');
-    await resume.fill('russian-new');
-    await start.waitFor();
-    if (before) {
-      assert.equal(await latest.count(), 0);
-      await shot('before', discovery.locator('legend'));
-    } else {
+    const verifyLatestResumeControls = async () => {
       await resume.fill('invalid hash');
       assert.equal(await start.isDisabled(), true);
       await latest.check();
@@ -50,7 +56,27 @@ export const verifyLatestResumeDiscovery = async (
       assert.match(await discovery.innerText(), /Clear the pasted search URL/u);
       await searchUrl.clear();
       await shot('after', latest);
+    };
+    await start.waitFor();
+    await query.click();
+    await query.pressSequentially('Python');
+    assert.equal(
+      await query.inputValue(),
+      'Python',
+      'Search words after input'
+    );
+    await resume.fill('russian-new');
+    if (before) {
+      assert.equal(await latest.count(), 0);
+      await shot('before', discovery.locator('legend'));
+    } else {
+      await verifyLatestResumeControls();
     }
+    assert.equal(
+      await query.inputValue(),
+      'Python',
+      'Search words before start'
+    );
     await start.click();
     for (const id of ['123', '124', '125']) {
       await discovery
@@ -70,6 +96,7 @@ export const verifyLatestResumeDiscovery = async (
       row.id.startsWith('secret:jobs-discovery:')
     );
     assert.equal(saved.options.search.resume, expected);
+    assert.equal(saved.options.search.query, 'Python', 'Saved search words');
     const navigated = records.flatMap((record) => record.navigation);
     const searches = navigated
       .map((url) => new URL(url))
@@ -108,6 +135,7 @@ export const verifyLatestResumeDiscovery = async (
           .locator('[data-vacancy-discovery] [role="alert"]')
           .allTextContents()
           .catch(() => []),
+        ...(trace && { inputs: await inputTrace(page).catch(() => null) }),
       })
     );
     throw error;
