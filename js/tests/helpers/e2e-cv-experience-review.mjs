@@ -10,15 +10,16 @@ import {
   newExperienceReview,
   reviewChildId,
 } from '../../src/cv/experience-review-record.js';
+import { openNativeDisclosure } from './native-disclosure.mjs';
 
 const reviewAction = (page, name) =>
   page.locator(`[data-experience-review-action="${name}"]`);
 const reviewPhase = (page, name) =>
   page.locator(`[data-experience-review-phase="${name}"]`).waitFor();
 const reviewPanels = async (page) => {
-  await page.locator('[data-experience-documents] summary').first().click();
+  await openNativeDisclosure(page.locator('[data-experience-documents]'));
   const auto = page.locator('[data-experience-auto]');
-  await auto.locator('summary').click();
+  await openNativeDisclosure(auto);
   return auto;
 };
 const openReview = async ({ page, base, queue }) => {
@@ -258,6 +259,8 @@ const verifyReviewOwnedAcquisition = async (browser) => {
       await route.continue();
     });
     await reloadReview(page, review.requestId);
+    // Both disclosures are open after the interrupted review is restored.
+    await reviewPanels(page);
     const card = page.locator('[data-experience-review]');
     assert.deepEqual(await providerCounts(provider), [0, 0, 0]);
     assert.equal(resumes, 0);
