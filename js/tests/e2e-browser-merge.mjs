@@ -84,13 +84,50 @@ async function checkTabs(pages, kind) {
     [{ saved: true }, { saved: true }],
     `${kind}: both editable tabs must save`
   );
-  const waitRecord = (page, id, body) =>
-    waitForBrowserValue(
-      page,
-      async ({ id, body }) =>
-        (await globalThis.snapshotStore.get(id))?.body === body,
-      { id, body }
-    );
+  const waitRecord = async (page, id, body) => {
+    try {
+      await waitForBrowserValue(
+        page,
+        async ({ id, body }) =>
+          (await globalThis.snapshotStore.get(id))?.body === body,
+        { id, body }
+      );
+    } catch (error) {
+      if (!trace) {
+        throw error;
+      }
+      console.error(
+        '[browser-tab-merge]',
+        JSON.stringify({
+          kind,
+          id,
+          tabs: await Promise.allSettled(
+            pages.map((tab) =>
+              tab.evaluate(
+                async ({ name, id, body, local }) => {
+                  const raw = local
+                    ? globalThis.localStorage.getItem(name)
+                    : null;
+                  return {
+                    opened:
+                      (await globalThis.snapshotStore.get(id))?.body === body,
+                    persisted: raw
+                      ? JSON.parse(raw).links.some(
+                          (link) => link.id === id && link.body === body
+                        )
+                      : null,
+                    errors: globalThis.snapshotErrors,
+                  };
+                },
+                { name, id, body, local: kind === 'localStorage' }
+              )
+            )
+          ),
+        })
+      );
+      throw error;
+    }
+  };
   await Promise.all([
     waitRecord(pages[0], 'tab-1', 'owner-1'),
     waitRecord(pages[1], 'tab-0', 'owner-0'),

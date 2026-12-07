@@ -2,6 +2,10 @@
 'meta-sovereign': minor
 ---
 
+Wait for the browser storage process before comparing and acknowledging a
+localStorage save. Keep concurrent WebKit tabs from replacing an unseen
+commit, and report saves that cannot be confirmed (issue #56).
+
 Recognize explicit paired salary floors and ceilings in shared chat and Forms
 planning. Hold choices with an unspecified bound for review (issue #56).
 

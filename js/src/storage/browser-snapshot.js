@@ -97,12 +97,22 @@ const snapshotBusy = () =>
     { code: 'STORE_SNAPSHOT_BUSY' }
   );
 
+const snapshotUnconfirmed = (cause) =>
+  Object.assign(
+    new Error(
+      'The browser could not confirm the save. Keep a copy of your changes and check the saved data before retrying.',
+      { cause }
+    ),
+    { code: 'STORE_SNAPSHOT_UNCONFIRMED' }
+  );
+
 export const saveLocalSnapshot = async (
   storage,
   key,
   locks,
   next,
-  expected
+  expected,
+  storageManager
 ) => {
   if (!locks?.request) {
     throw Object.assign(
@@ -112,19 +122,23 @@ export const saveLocalSnapshot = async (
       { code: 'STORE_COORDINATION_UNAVAILABLE' }
     );
   }
-  // Queue behind an active save instead of racing repeated ifAvailable calls
-  // against the browser's lock-release acknowledgement. Cancel a suspended
-  // holder's wait; the synchronous compare/write never yields while locked.
+  // Cancel the wait for a suspended holder, then keep the lock through readback.
   const waiting = new AbortController();
   const timer = globalThis.setTimeout(() => waiting.abort(), 2000);
   try {
     return await locks.request(
       `meta-sovereign:snapshot:${key}`,
       { signal: waiting.signal },
-      (lock) => {
+      async (lock) => {
+        globalThis.clearTimeout(timer);
         if (!lock) {
           throw snapshotBusy();
         }
+        // WebKit transfers cached localStorage changes and Web Locks through
+        // different processes. Query the storage process on both sides of the
+        // compare and write to receive pending changes before handing off.
+        // persisted() is read-only. Its eviction-policy result is irrelevant.
+        await storageManager?.persisted?.();
         const raw = storage.getItem(key);
         let before = null;
         try {
@@ -133,7 +147,18 @@ export const saveLocalSnapshot = async (
           // Keep the legacy load contract for malformed local snapshots.
         }
         assertSnapshotVersion(before, expected);
-        storage.setItem(key, JSON.stringify(next));
+        const serialized = JSON.stringify(next);
+        storage.setItem(key, serialized);
+        let readBack;
+        try {
+          await storageManager?.persisted?.();
+          readBack = storage.getItem(key);
+        } catch (error) {
+          throw snapshotUnconfirmed(error);
+        }
+        if (readBack !== serialized) {
+          throw snapshotUnconfirmed();
+        }
       }
     );
   } catch (error) {

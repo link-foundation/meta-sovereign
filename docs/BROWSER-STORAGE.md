@@ -11,13 +11,15 @@ IndexedDB compares and replaces each root in one native transaction.
 The localStorage fallback requires Web Locks. A stale root is re-read and
 merged before another atomic comparison, with at most eight save attempts.
 Each lock request queues behind an active save and cancels after two seconds
-if it has not acquired the lock. Comparison and replacement remain synchronous
-inside the acquired lock. This avoids exhausting initialization retries while
-the browser is still acknowledging another tab's lock release.
+if it has not acquired the lock. With the lock held, a read-only storage
+request, where supported, receives pending changes before the revision
+comparison. A second request and readback check the new value before releasing
+the lock. This accounts for WebKit delivering localStorage changes and Web
+Locks grants through separate processes. The browser manages on-disk flushing.
 Unavailable coordination, incompatible schemas, conflicting private edits and
 noncausal physical public removals refuse the write. A failed save retains
-the owner's visible memory state and rejects its promise. It does not produce
-a successful save receipt. `flush()` explicitly retries that state.
+the owner's visible memory state and rejects its promise. A failed readback
+reports an unconfirmed save. Check the saved data before retrying.
 
 Private records remain inside the same account's persistence root. Independent
 private additions and deletions refresh other tabs of that account. Concurrent
@@ -48,6 +50,8 @@ establish delivery to an external provider or synchronization with a device
 that has no reachable transport.
 The [startup follow-up](case-studies/issue-56/browser-boot-queue.md) retains the
 hosted Chromium failure, exact-parent regression and bounded lock-wait checks.
+The [WebKit storage follow-up](case-studies/issue-56/browser-tab-merge.md#receive-the-storage-write-before-the-next-web-lock-holder)
+records the two-tab handoff failure, storage process evidence and verification.
 
 The account-scoped reply model has a separate ownership rule. Its learned
 counts remain one complete snapshot; editable-record causal merging would

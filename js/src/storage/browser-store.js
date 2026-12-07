@@ -65,7 +65,11 @@ export const createInMemoryDriver = () => {
 export const createLocalStorageDriver = (
   storage = getLocalStorage(),
   key = SNAPSHOT_KEY,
-  { locks = globalThis.navigator?.locks, notifications } = {}
+  {
+    locks = globalThis.navigator?.locks,
+    storageManager = globalThis.navigator?.storage,
+    notifications,
+  } = {}
 ) =>
   versionedSnapshotDriver({
     notifications:
@@ -83,7 +87,14 @@ export const createLocalStorageDriver = (
       }
     },
     async save(snapshot, expected) {
-      await saveLocalSnapshot(storage, key, locks, snapshot, expected);
+      await saveLocalSnapshot(
+        storage,
+        key,
+        locks,
+        snapshot,
+        expected,
+        storageManager
+      );
     },
   });
 

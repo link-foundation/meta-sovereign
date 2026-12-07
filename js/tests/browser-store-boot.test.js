@@ -110,6 +110,57 @@ test(
 );
 
 test(
+  'a queued localStorage write sees the peer commit after the storage round trip',
+  { timeout: 3000 },
+  async () => {
+    const lock = heldLock();
+    const storage = snapshotStorage();
+    const committed = { links: [{ id: 'peer' }] };
+    const driver = createLocalStorageDriver(storage, 'boot', {
+      locks: lock.locks,
+      storageManager: {
+        async persisted() {
+          storage.setItem('boot', JSON.stringify(committed));
+          return false;
+        },
+      },
+    });
+    await driver.load();
+    const writing = assert.rejects(driver.save({ links: [{ id: 'draft' }] }), {
+      code: 'STORE_SNAPSHOT_CHANGED',
+    });
+    await lock.queued;
+    lock.release();
+    await writing;
+    assert.deepEqual(JSON.parse(storage.getItem('boot')), committed);
+  }
+);
+
+test(
+  'a localStorage write that disappears during the storage round trip is uncertain',
+  { timeout: 3000 },
+  async () => {
+    const lock = heldLock();
+    const storage = snapshotStorage();
+    const driver = createLocalStorageDriver(storage, 'boot', {
+      locks: lock.locks,
+      storageManager: {
+        async persisted() {
+          if (storage.getItem('boot')) {
+            storage.setItem('boot', '');
+          }
+          return false;
+        },
+      },
+    });
+    lock.release();
+    await assert.rejects(driver.save({ links: [{ id: 'draft' }] }), {
+      code: 'STORE_SNAPSHOT_UNCONFIRMED',
+    });
+  }
+);
+
+test(
   'a suspended lock holder has a bounded wait and cannot cause an unlocked write',
   { timeout: 4000 },
   async () => {
