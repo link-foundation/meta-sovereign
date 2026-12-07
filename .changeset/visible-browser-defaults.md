@@ -1690,4 +1690,5 @@ chat and account exports, and channel boosts. Keep an accessible name and stable
 indicator across measured progress and confirmation waits.
 
 Require review when a question mark moves between clauses of a saved question,
-even when the two messages otherwise contain the same words.
+even when the two messages otherwise contain the same words. Keep those
+clauses distinct in archived answers, Forms and accepted summaries.

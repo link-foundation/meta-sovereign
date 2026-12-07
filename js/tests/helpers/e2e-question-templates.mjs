@@ -3,7 +3,7 @@ import { saveAnswerRule } from '../../src/automation/question-store.js';
 import { questionBrowserUi } from './question-browser-ui.mjs';
 import { openQuestionDisclosure } from './question-preview.mjs';
 import { decoded } from './e2e-form-review.mjs';
-import { assertViewportFits } from './e2e-viewport.mjs';
+import { resizeAndAssertViewportFits } from './e2e-viewport.mjs';
 import {
   templateExample as example,
   exactBoundaryExample,
@@ -115,11 +115,10 @@ export const verifyQuestionTemplates = async (browser, options = {}) => {
           textSends: 1,
           draft: '',
         });
-        await page.setViewportSize({ width: 390, height: 844 });
+        await resizeAndAssertViewportFits(page, { width: 390, height: 844 });
         await ui.controls
           .locator('[data-browser-text-draft]')
           .scrollIntoViewIfNeeded();
-        await assertViewportFits(page);
         await ui.shot('template-receipt-phone');
       }
     );
@@ -209,9 +208,8 @@ const verifyTemplateGuard = async (
         await matchLabel.scrollIntoViewIfNeeded();
         const phase = before ? 'before' : 'after';
         await ui.shot(`${kind}-guard-${phase}`);
-        await page.setViewportSize({ width: 390, height: 844 });
+        await resizeAndAssertViewportFits(page, { width: 390, height: 844 });
         await matchLabel.scrollIntoViewIfNeeded();
-        await assertViewportFits(page);
         await ui.shot(`${kind}-guard-${phase}-phone`);
       }
     );

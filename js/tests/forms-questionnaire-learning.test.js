@@ -8,6 +8,10 @@ import {
 } from '../src/automation/question-store.js';
 import { learnFormAnswerPairs } from '../src/forms/answer-learning.js';
 import { saveAnswerPolicy } from '../src/automation/question-policy.js';
+import { answerKeyHash } from '../src/automation/answer-key-hash.js';
+import { questionKey } from '../src/automation/question-match.js';
+import { savedQuestionnaireProposals } from '../src/automation/questionnaire-backfill.js';
+import { exactBoundaryExample } from '../../experiments/issue-56/question-template-fixture.mjs';
 import {
   questions,
   answers,
@@ -138,4 +142,35 @@ test('zero-observation saved questionnaire backfill never invents a form submiss
     assert.equal(rule.answers[0].count, 0);
     assert.deepEqual(rule.answers[0].evidence, []);
   }
+});
+
+test('scoped questionnaire backfill reuses a saved legacy component only for its own clauses', async () => {
+  const { pattern, question, answer } = exactBoundaryExample;
+  const store = createMemoryStore();
+  const scope = { sources: ['hh'], chats: ['hh:7'] };
+  const suffix = answerKeyHash(JSON.stringify([scope.sources, scope.chats]));
+  const id = `qa-rule:${answerKeyHash(questionKey(pattern))}:scope:${suffix}`;
+  await saveAnswerRule(store, {
+    id,
+    question,
+    answers: [{ text: answer, approved: true }],
+    ...scope,
+  });
+  for (const [at, text] of [pattern, question].entries()) {
+    await saveAnswerRule(store, {
+      id: `questionnaire-${at}`,
+      question: `1. ${text}\n2. Where do you live?`,
+      answers: [{ text: `1. ${answer}\n2. Hanoi.` }],
+      ...scope,
+    });
+  }
+  const proposals = savedQuestionnaireProposals(await listAnswerRules(store));
+  assert.equal(
+    proposals.find((proposal) => proposal.question === question).id,
+    id
+  );
+  assert.notEqual(
+    proposals.find((proposal) => proposal.question === pattern).id,
+    id
+  );
 });

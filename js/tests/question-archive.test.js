@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import { createMemoryStore } from '../src/storage/universal.js';
 import { createBrowserStore } from '../src/storage/browser-store.js';
 import { indexAnswerArchive } from '../src/automation/question-archive.js';
+import { answerKeyHash } from '../src/automation/answer-key-hash.js';
+import { questionKey } from '../src/automation/question-match.js';
+import { exactBoundaryExample } from '../../experiments/issue-56/question-template-fixture.mjs';
 import {
   learnSavedAnswers,
   listAnswerRules,
@@ -17,6 +20,98 @@ const message = (id, sender, body, extra = {}) => ({
   body,
   timestamp: new Date(1700000000000 + id * 1000).toISOString(),
   ...extra,
+});
+
+const boundaryArchive = async () => {
+  const { pattern, question, answer } = exactBoundaryExample;
+  const store = createMemoryStore();
+  await store.putMany([
+    message(1, 'them', pattern),
+    message(2, 'me', answer),
+    message(3, 'them', question),
+    message(4, 'me', 'I have three years of experience.'),
+    message(5, 'them', question.replace('?', '؟')),
+    message(6, 'me', 'I have three years of experience.'),
+  ]);
+  return store;
+};
+
+test('archive learning keeps answers to rearranged question clauses in distinct rules', async () => {
+  const store = await boundaryArchive();
+  const { pattern, question, answer } = exactBoundaryExample;
+  const { rules } = await learnSavedAnswers(store, { apply: true });
+  assert.equal(rules.length, 2);
+  const first = rules.find((rule) => rule.question === pattern);
+  const second = rules.find((rule) => rule.question === question);
+  assert.deepEqual(
+    first.answers.map(({ text, count, evidence, approved }) => [
+      text,
+      count,
+      evidence,
+      approved,
+    ]),
+    [[answer, 1, ['msg:hh:1:2'], false]]
+  );
+  assert.deepEqual(
+    second.answers.map(({ text, count, evidence, approved }) => [
+      text,
+      count,
+      evidence,
+      approved,
+    ]),
+    [
+      [
+        'I have three years of experience.',
+        2,
+        ['msg:hh:1:4', 'msg:hh:1:6'],
+        false,
+      ],
+    ]
+  );
+  await learnSavedAnswers(store, { apply: true });
+  assert.deepEqual(
+    await listAnswerRules(store),
+    rules.sort((a, b) => a.question.localeCompare(b.question))
+  );
+});
+
+test('relearning keeps a legacy rule and its approval bound to the displayed question', async () => {
+  const { pattern, question, answer } = exactBoundaryExample;
+  const legacyId = `qa-rule:${answerKeyHash(questionKey(pattern))}`;
+  for (const [saved, text] of [
+    [pattern, answer],
+    [question, 'I have three years of experience.'],
+  ]) {
+    const store = await boundaryArchive();
+    await saveAnswerRule(store, {
+      id: legacyId,
+      question: saved,
+      answers: [{ text, approved: true }],
+    });
+    await learnSavedAnswers(store, { apply: true });
+    const rules = await listAnswerRules(store);
+    assert.equal(rules.length, 2, saved);
+    const existing = rules.find((rule) => rule.id === legacyId);
+    const other = rules.find((rule) => rule.id !== legacyId);
+    assert.equal(existing.question, saved);
+    assert.deepEqual(
+      existing.answers.map(({ text, approved }) => [text, approved]),
+      [[text, true]]
+    );
+    assert.equal(other.question, saved === pattern ? question : pattern);
+    assert.equal(other.answers.length, 1);
+    assert.equal(other.answers[0].approved, false);
+    if (saved === question) {
+      await store.delete(legacyId);
+      await learnSavedAnswers(store, { apply: true });
+      const restored = await listAnswerRules(store);
+      assert.equal(restored.length, 2);
+      assert.equal(
+        restored.find((rule) => rule.question === pattern)?.id,
+        other.id
+      );
+    }
+  }
 });
 
 test(

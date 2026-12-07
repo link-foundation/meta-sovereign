@@ -10,6 +10,7 @@ import { createMemoryStore } from '../src/storage/universal.js';
 import { createAutomationRunner } from '../src/automation/runner.js';
 import { createAcceptedSummaryIndex } from '../src/automation/question-summary-choice.js';
 import { summaryChoiceMessage } from '../../experiments/issue-56/summary-choice-fixture.mjs';
+import { exactBoundaryExample } from '../../experiments/issue-56/question-template-fixture.mjs';
 
 const question = 'Do you have distributed systems experience?';
 const options = {
@@ -35,6 +36,30 @@ test('a repeated question after the same sent wording requires review without ch
   assert.equal(answer.option, 'Yes');
   assert.equal(answer.count, 7);
   assert.deepEqual(options, before);
+});
+
+test('repetition compares question boundaries while still folding sent wording', () => {
+  const { pattern, question } = exactBoundaryExample;
+  const rules = [
+    {
+      id: 'qa-rule:new-question-shape',
+      question,
+      answers: [{ text: 'Yes', approved: true }],
+    },
+  ];
+  const reply = { text: 'YES.', outgoing: true };
+  assert.equal(
+    planAnswer(question, { rules, recent: [reply, { text: pattern }] })
+      .requiresReview,
+    false
+  );
+  assert.equal(
+    planAnswer(question, {
+      rules,
+      recent: [reply, { text: question.replace('?', '؟') }],
+    }).requiresReview,
+    true
+  );
 });
 
 test('repetition needs a matching sent answer and the immediately preceding incoming question', () => {

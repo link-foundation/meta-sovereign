@@ -15,7 +15,14 @@ export const savedQuestionnaireProposals = (rules, options) => {
       group = {
         sources,
         chats,
-        learner: createAnswerPairLearner({ ...options, rules }),
+        learner: createAnswerPairLearner({
+          ...options,
+          rules,
+          scopeSuffix:
+            sources.length || chats.length
+              ? `:scope:${answerKeyHash(key)}`
+              : '',
+        }),
       };
       groups.set(key, group);
     }
@@ -25,14 +32,10 @@ export const savedQuestionnaireProposals = (rules, options) => {
   }
   const proposals = [];
   let bytes = 0;
-  for (const [key, { learner, sources, chats }] of groups) {
+  for (const { learner, sources, chats } of groups.values()) {
     for (const rule of learner.values()) {
       const proposal = {
         ...rule,
-        id:
-          sources.length || chats.length
-            ? `${rule.id}:scope:${answerKeyHash(key)}`
-            : rule.id,
         sources,
         chats,
       };

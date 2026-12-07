@@ -2,7 +2,7 @@ import { messageTime } from '../crm/message-time.js';
 // Accepted summaries are evidence for current native choices only. They never
 // approve a learned fact, count as an owner send or authorize free-text reuse.
 import { completedSummaryPairs } from './question-summary.js';
-import { questionKey } from './question-match.js';
+import { exactQuestionKey, questionKey } from './question-match.js';
 import { questionCore, sufficientAnswer } from './question-turns.js';
 import { createAnswerCorrectionGuard } from './question-corrections.js';
 import { rejectedAnswer } from './question-policy.js';
@@ -131,9 +131,10 @@ const exactOption = (text, options) => {
   return matches.length === 1 ? matches[0] : null;
 };
 const summaryPairsFor = (question, input) => {
-  const key = (text) => questionKey(questionCore(text), input.matching);
+  const key = (text) => exactQuestionKey(questionCore(text), input.matching);
+  const expected = key(question);
   return (input.acceptedSummaries?.entries ?? []).filter(
-    (entry) => key(entry.question) === key(question)
+    (entry) => key(entry.question) === expected
   );
 };
 const summarySelection = (pairs, choices) => {

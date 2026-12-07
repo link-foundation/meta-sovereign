@@ -16,6 +16,7 @@ import {
   summaryChoiceMessage,
   summaryChoiceInput,
 } from '../../experiments/issue-56/summary-choice-fixture.mjs';
+import { exactBoundaryExample } from '../../experiments/issue-56/question-template-fixture.mjs';
 
 const seeded = async (...messages) => {
   const store = createMemoryStore();
@@ -46,6 +47,20 @@ test('a unique incoming completed summary selects the exact current label withou
     ).text,
     ''
   );
+});
+
+test('a summary selects a choice only for the same question boundaries', async () => {
+  const { pattern, question } = exactBoundaryExample;
+  const store = await seeded(
+    summaryChoiceMessage({ body: `Your answers:\n${question}: Yes.` })
+  );
+  accepted(await previewAnswer(store, { ...summaryChoiceInput, question }));
+  const changed = await previewAnswer(store, {
+    ...summaryChoiceInput,
+    question: pattern,
+  });
+  assert.equal(changed.text, '');
+  assert.equal(changed.requiresReview, true);
 });
 
 test('accepted summary resolves a rejected free-text attempt while preserving unapproved zero-count learning', async () => {

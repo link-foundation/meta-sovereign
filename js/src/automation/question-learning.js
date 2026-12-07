@@ -3,7 +3,12 @@ import { sourceMessageLinkProperties } from '../sources/message-text-links.js';
 // Learn proposals from actual complete turns. Approval is separate from
 // observed frequency; importing a conversation never authorizes sending.
 import { repliedId } from '../crm/conversation-questions.js';
-import { asksQuestion, questionKey, splitQuestions } from './question-match.js';
+import {
+  asksQuestion,
+  exactQuestionKey,
+  questionKey,
+  splitQuestions,
+} from './question-match.js';
 import { QA_RULE_PREFIX } from './question-answers.js';
 import { answerKeyHash } from './answer-key-hash.js';
 import { rejectedAnswer } from './question-policy.js';
@@ -160,13 +165,45 @@ const learnedIdentity = (text, notice) => {
   const question = notice ? noticeCore(text) : questionCore(text);
   return {
     question,
-    key: `${notice ? 'notice:' : ''}${questionKey(question)}`,
+    key: notice
+      ? `notice:${questionKey(question)}`
+      : exactQuestionKey(question),
   };
+};
+
+const observedRuleId = ({ question, key }, notice, saved, scopeSuffix) => {
+  const idFor = (text) =>
+    `${QA_RULE_PREFIX}${answerKeyHash(text)}${scopeSuffix}`;
+  const id = idFor(key);
+  if (notice) {
+    return id;
+  }
+  const legacyKey = questionKey(question);
+  const prior = saved.get(legacyKey === key ? id : idFor(legacyKey));
+  // A legacy ID dropped clause punctuation. Keep its saved approvals attached
+  // to the question the owner actually sees, and give the other clauses
+  // their own ID even if the old rule used the unmarked question's hash.
+  if (
+    prior &&
+    prior.kind !== 'notice' &&
+    exactQuestionKey(questionCore(prior.question)) === key
+  ) {
+    return prior.id;
+  }
+  const alternate = `${id}:clauses`;
+  return (prior && legacyKey === key) || saved.has(alternate) ? alternate : id;
 };
 const observedCount = (context, key, text, count) =>
   context.observeTurn?.(key, text) === false ? 0 : count;
 
-const answerCollection = ({ policy, contract, correction }) => {
+const answerCollection = ({
+  policy,
+  contract,
+  correction,
+  rules,
+  scopeSuffix = '',
+}) => {
+  const saved = new Map(rules.map((rule) => [rule.id, rule]));
   const learned = new Map();
   let bytes = 0;
   const retainEvidence = (prior, incoming) => {
@@ -194,7 +231,7 @@ const answerCollection = ({ policy, contract, correction }) => {
     const key = identity.key;
     count = observedCount(context, key, text, count);
     const group = learned.get(key) ?? {
-      id: `${QA_RULE_PREFIX}${answerKeyHash(key)}`,
+      id: observedRuleId(identity, notice, saved, scopeSuffix),
       tokens: ['qa-rule'],
       ...(notice ? { kind: 'notice' } : {}),
       question,
@@ -242,10 +279,13 @@ export const createAnswerPairLearner = ({
   contract = (text) => text,
   rules = [],
   profile = {},
+  scopeSuffix,
 } = {}) => {
   const collection = answerCollection({
     policy,
     contract,
+    rules,
+    scopeSuffix,
     correction: createAnswerCorrectionGuard(rules, {
       policy,
       contract,
@@ -375,7 +415,7 @@ export const createAnswerLearner = ({
     contract,
     profile,
   });
-  const collection = answerCollection({ policy, contract, correction });
+  const collection = answerCollection({ policy, contract, correction, rules });
   const observations = new Set();
   let observationBytes = 0;
   let branches = [];
