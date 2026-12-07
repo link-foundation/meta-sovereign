@@ -6,6 +6,7 @@ import {
 import { seedTelegramButtonStore } from './question-telegram-buttons-fixture.mjs';
 import {
   seedTelegramDesktopRichStore,
+  seedTelegramInlineStore,
   seedTelegramMapStore,
   seedTelegramRichStore,
 } from './question-telegram-rich-fixture.mjs';
@@ -59,6 +60,7 @@ if (process.argv.includes('--serve') && !process.argv.includes('--email')) {
     '--telegram-contact': seedApiContactStore,
     '--telegram-desktop-rich': seedTelegramDesktopRichStore,
     '--telegram-rich': seedTelegramRichStore,
+    '--telegram-rich-inline': seedTelegramInlineStore,
     '--telegram-map': seedTelegramMapStore,
   };
   const flag = Object.keys(seeds).find((key) => process.argv.includes(key));

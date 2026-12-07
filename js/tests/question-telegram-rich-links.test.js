@@ -14,6 +14,7 @@ import {
   anchoredQuestion,
   archivedArticleQuestion,
   archivedCoverQuestion,
+  archivedInlineQuestion,
   archivedMapQuestion,
   archivedMediaQuestion,
   archivedQuestion,
@@ -21,22 +22,79 @@ import {
   desktopPlain,
   desktopRich,
   importTelegramDesktopRich,
+  nativeInlineQuestion,
   nativeMapQuestion,
   paragraph,
   plain,
   richTelegramMessage,
+  richInlineQuestion,
   seedTelegramDesktopRichStore,
+  seedTelegramInlineStore,
   seedTelegramMapStore,
   seedTelegramRichStore,
   syntheticTelegramMapUrl,
 } from '../../experiments/issue-56/question-telegram-rich-fixture.mjs';
 
 const question = plain(apiLink.question);
-const plan = (message) =>
-  planAutomation([apiLinkRule, message], apiLinkAutomation, {
+const plan = (message, rule = apiLinkRule) =>
+  planAutomation([rule, message], apiLinkAutomation, {
     self: ['me'],
     targets: [{ source: 'telegram', chat: '7' }],
   });
+
+test('Telegram native and Desktop rich hashtags contribute their visible text once', async () => {
+  const rule = { ...apiLinkRule, question: richInlineQuestion };
+  for (const message of [
+    nativeInlineQuestion(),
+    await importTelegramDesktopRich(archivedInlineQuestion()),
+  ]) {
+    assert.equal(message.body, richInlineQuestion);
+    const [draft] = plan(message, rule).drafts;
+    assert.equal(draft.answer.match, 'exact');
+    assert.equal(draft.answer.requiresReview, false);
+  }
+  const stale = {
+    ...nativeInlineQuestion(),
+    body: 'Have you used #Python#Python?',
+  };
+  assert.deepEqual(sourceMessageLinkProperties(stale), { links: null });
+  assert.equal(plan(stale, rule).drafts.length, 0);
+});
+
+test('Telegram rich profile labels retain one copy of their text and the exact profile link', () => {
+  const id = '9007199254740993';
+  const message = richTelegramMessage([
+    paragraph({ className: 'TextMentionName', userId: id, text: question }),
+  ]);
+  assert.equal(message.body, apiLink.question);
+  const [draft] = plan(message).drafts;
+  assert.equal(draft.answer.match, 'exact');
+  assert.equal(draft.answer.requiresReview, true);
+  assert.deepEqual(draft.answer.turn.messages[0].links, [`tg://user?id=${id}`]);
+});
+
+test('Telegram single-copy rich text matches through the CLI and both Lino encodings', async () => {
+  await assertQuestionLinkSurfaces({
+    store: await seedTelegramInlineStore(),
+    automation: apiLinkAutomation,
+    targets: [],
+    requiresReview: false,
+    match: 'exact',
+  });
+});
+
+test('Telegram localized dates with changing display text stay ineligible for automatic answers', () => {
+  const date = { className: 'TextDate', date: 1794700800, text: question };
+  const literal = richTelegramMessage([paragraph(date)]);
+  assert.equal(literal.body, apiLink.question);
+  assert.equal(plan(literal).drafts[0].answer.requiresReview, false);
+
+  const localized = richTelegramMessage([
+    paragraph({ ...date, shortDate: true }),
+  ]);
+  assert.deepEqual(sourceMessageLinkProperties(localized), { links: null });
+  assert.equal(plan(localized).drafts.length, 0);
+});
 
 test('Telegram native rich links participate in exact review and final confirmation', async () => {
   const message = richTelegramMessage([

@@ -172,7 +172,7 @@ const LEAVES = {
   },
 };
 
-const DATE_FLAGS = [
+export const RICH_DATE_FLAGS = [
   'relative',
   'shortTime',
   'longTime',
@@ -194,7 +194,9 @@ const WRAPPED = {
   TextDate: (rich) => ({
     t: 'date',
     date: Number(rich.date) || 0,
-    ...Object.fromEntries(DATE_FLAGS.map((key) => [key, Boolean(rich[key])])),
+    ...Object.fromEntries(
+      RICH_DATE_FLAGS.map((key) => [key, Boolean(rich[key])])
+    ),
   }),
 };
 
@@ -645,7 +647,9 @@ const wordsOf = (node, out) => {
   } else if (Array.isArray(node)) {
     node.forEach((one) => wordsOf(one, out));
   } else if (node && typeof node === 'object') {
-    if (typeof node.s === 'string') {
+    // Wrapped text keeps a cached label for interactions. Its children
+    // already contain the label for display and plain-text extraction.
+    if (typeof node.s === 'string' && !node.c?.length) {
       out.push(node.s);
     }
     for (const key of [

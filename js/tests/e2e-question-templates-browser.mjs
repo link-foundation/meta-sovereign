@@ -23,6 +23,7 @@ import {
   verifyTelegramDesktopRichLinks,
   verifyTelegramQuestionButtons,
   verifyTelegramRichLinks,
+  verifyTelegramRichInline,
   verifyTelegramRichMap,
 } from './helpers/e2e-question-api-links.mjs';
 import { verifyMetaQuestionLinks } from './helpers/e2e-question-meta-links.mjs';
@@ -42,6 +43,7 @@ await runBrowserScenarios('question-templates', [
   verifyApiQuestionContact,
   verifyTelegramQuestionButtons,
   verifyTelegramRichLinks,
+  verifyTelegramRichInline,
   verifyTelegramRichMap,
   verifyTelegramDesktopRichLinks,
   verifyTelegramDesktopCoverLinks,

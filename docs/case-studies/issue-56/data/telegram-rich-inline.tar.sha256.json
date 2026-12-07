@@ -1,0 +1,19 @@
+{
+  "archive_sha256": "9c858a3220011a81c5e35d5f8734189f294ef10b3e98d4e07e30489b6be60d45",
+  "files": {
+    "telegram-rich-inline/published-before.log": "6b1db9f70dbd8fcbf6dcc9e4a01b58e538711b9dcce97ead5a41d893956e5933",
+    "telegram-rich-inline/node.log": "b8e86d7b21104d5d3b0bf28e86cc36f37a11438e396835d912e6e41d30926ab3",
+    "telegram-rich-inline/deno.log": "6a1358b876473b09ab4b911e00c590c90a9e89b7e111a1eeb0b6721c0f3bc7f7",
+    "telegram-rich-inline/bun.log": "61b2633643ebda484771cd0cc7d63cc40c24661d8b354f0ec687a88b87d675df",
+    "telegram-rich-inline/chromium-before.log": "ef123d45d03ce7806219f72d306d36bc144cc8e1eded6dabcfbadd19020c95bd",
+    "telegram-rich-inline/chromium.log": "6e1f74f3f3aeaedf71792c44013c5fcdf99c9657be942b64ca4713b15aebb1db",
+    "telegram-rich-inline/mcp.json": "045f753d85fae3f6b51c6c0b7941858bf51cded52935e9d69539983b2eb6c11f",
+    "telegram-rich-inline/mcp-server.log": "a4a1375bc9d1cd145698dec02dae9fd7566da627363a0394e86673d84e643c0b",
+    "telegram-rich-inline/eslint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "telegram-rich-inline/format.log": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+    "telegram-rich-inline/docs.log": "e8c779edf0f461e469aa9339b71cef402bf8520e355f6f56c89ea303bc64daff",
+    "telegram-rich-inline/build.log": "b453e71a503006cd2814225b81f6f0be7def490f023ebe51900371e6e3b3aa5a",
+    "telegram-rich-inline/build-repeat.log": "8fced90e7b67483ca884547faa4ff79fde5e2b57f4b206f3931003e9b9806c78",
+    "telegram-rich-inline/app.sha256": "b039f155f611194104425660e56fc067d2f4ea64eb01daae88ecec85fe1df536"
+  }
+}

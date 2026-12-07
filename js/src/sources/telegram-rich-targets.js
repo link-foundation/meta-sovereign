@@ -2,6 +2,7 @@ import { contactMessageTarget } from '../message-link-targets.js';
 import { telegramUrlTarget } from './telegram-button-targets.js';
 import {
   richPlainText,
+  RICH_DATE_FLAGS,
   telegramMapCoordinates,
   telegramMapHref,
 } from './telegram-instant-view-shape.js';
@@ -82,9 +83,15 @@ const richTargets = new Map([
 ]);
 const unsupportedTypes = new Set(['TextDiff', 'PageBlockUnsupported']);
 
+// The viewer's localized date can replace the authored fallback.
+const hasUnsupportedDisplay = (node) =>
+  node.html !== undefined ||
+  unsupportedTypes.has(node.className) ||
+  (node.className === 'TextDate' && RICH_DATE_FLAGS.some((flag) => node[flag]));
+
 const richTarget = (node) => {
   const { className, url } = node;
-  if (node.html !== undefined || unsupportedTypes.has(className)) {
+  if (hasUnsupportedDisplay(node)) {
     invalid();
   }
   const target = richTargets.get(className);

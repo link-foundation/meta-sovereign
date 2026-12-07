@@ -40,6 +40,8 @@ export const verifyStoredQuestionLinks = async (
     before = false,
     beforeMissingDraft = false,
     expectDraft = !(before && beforeMissingDraft),
+    requiresReview = !before,
+    match,
   }
 ) => {
   const fixture = await fixtureFactory();
@@ -72,7 +74,10 @@ export const verifyStoredQuestionLinks = async (
     const plan = await decoded(await pending);
     assert.equal(plan.drafts.length, expectDraft ? 1 : 0);
     if (expectDraft) {
-      assert.equal(plan.drafts[0].answer.requiresReview, !before);
+      assert.equal(plan.drafts[0].answer.requiresReview, requiresReview);
+      if (match) {
+        assert.equal(plan.drafts[0].answer.match, match);
+      }
     }
     const evidence = page
       .locator(
@@ -94,7 +99,8 @@ export const verifyStoredQuestionLinks = async (
     return {
       cases: 1,
       hiddenTargetVisible: !before && targets.length > 0,
-      requiresReview: !before && expectDraft,
+      requiresReview: requiresReview && expectDraft,
+      match,
       drafts: plan.drafts.length,
       pageErrors: errors,
       sends: 0,

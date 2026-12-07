@@ -71,6 +71,8 @@ export const assertQuestionLinkSurfaces = async ({
   target,
   chat = 'telegram:7',
   targets = [target],
+  requiresReview = true,
+  match,
 }) => {
   const cli = createAutomationCommands({ openStore: async () => store });
   const lines = [];
@@ -88,7 +90,7 @@ export const assertQuestionLinkSurfaces = async ({
     );
   }
   assert.equal(
-    lines.some((line) => line.includes('review required: true')),
+    lines.some((line) => line.includes(`review required: ${requiresReview}`)),
     true
   );
   const server = await startQuestionFixtureServer({ store });
@@ -104,8 +106,14 @@ export const assertQuestionLinkSurfaces = async ({
       );
       assert.equal(response.status, 200);
       const plan = await readWireResponse(response);
-      assert.equal(plan.drafts[0].answer.requiresReview, true);
-      assert.deepEqual(plan.drafts[0].answer.turn.messages[0].links, targets);
+      assert.equal(plan.drafts[0].answer.requiresReview, requiresReview);
+      if (match) {
+        assert.equal(plan.drafts[0].answer.match, match);
+      }
+      assert.deepEqual(
+        plan.drafts[0].answer.turn.messages[0].links,
+        targets.length ? targets : undefined
+      );
     }
   } finally {
     await server.close();

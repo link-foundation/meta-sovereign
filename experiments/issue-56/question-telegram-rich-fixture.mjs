@@ -94,6 +94,32 @@ const questionLink = (href) => ({
 
 export const archivedQuestion = (href) => desktopRich(questionLink(href));
 
+export const richInlineQuestion = 'Have you used #Python?';
+const richInlineParts = ['Have you used ', '#Python', '?'];
+export const nativeInlineQuestion = () => {
+  const [beginning, tag, end] = richInlineParts.map(plain);
+  return richTelegramMessage([
+    paragraph({
+      className: 'TextConcat',
+      texts: [beginning, { className: 'TextHashtag', text: tag }, end],
+    }),
+  ]);
+};
+export const archivedInlineQuestion = () => {
+  const [beginning, tag, end] = richInlineParts.map(desktopPlain);
+  return desktopRich({
+    type: 'concat',
+    text: [beginning, { type: 'hashtag', text: tag }, end],
+  });
+};
+export const seedTelegramInlineStore = async () => {
+  const store = createMemoryStore();
+  await store.put({ ...apiLinkRule, question: richInlineQuestion });
+  await store.put(nativeInlineQuestion());
+  await store.put(normalizeAutomation(apiLinkAutomation));
+  return store;
+};
+
 export const archivedTableQuestion = (href) => {
   const { blocks, ...record } = archivedQuestion(href);
   return {

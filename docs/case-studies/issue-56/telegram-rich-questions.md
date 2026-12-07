@@ -198,3 +198,39 @@ RUN_BROWSER_E2E=1 node experiments/issue-56/telegram-question-buttons-browser.mj
 | ![The answer preview marks the draft approved and omits the map destination](../../screenshots/issue-56-telegram-rich-map-questions/before-phone.png) | ![The preview lists the exact map destination and requires review](../../screenshots/issue-56-telegram-rich-map-questions/after-phone.png) |
 
 [Phone verification](../../screenshots/issue-56-telegram-rich-map-questions/mcp-phone.png) · [Map verification archive](data/telegram-rich-map.tar.gz) · [File hashes](data/telegram-rich-map.tar.sha256.json)
+
+## Match each rich inline label once
+
+Preview an approved answer to “Have you used #Python?” from a native Telegram
+message or a Telegram Desktop JSON export. Chat renders the hashtag once.
+On `d4b04abc`, the saved chat record repeated the hashtag and the planner
+treated the question as an approximate match requiring review.
+
+The shared text projection now reads the visible children of an inline node
+once and keeps the separate action label. The answer preview finds the saved
+exact match, and CLI previews show the review status for answers without links.
+Profile labels also contribute their words once, with the original profile
+destination held for review. A date formatted by Chat can have a different
+visible value from its exported fallback text. These dates stay out of automatic
+answers. Refresh native history or reimport the original archive to recover a
+saved message whose projected body still contains the duplicated words.
+[Telegram Desktop inline text fields](https://github.com/telegramdesktop/tdesktop/blob/d9e3a015e30b62e3af643e71d5198bc1c883a09a/Telegram/SourceFiles/export/output/export_output_json.cpp#L609-L631)
+
+Four regression checks failed against the published parent. Node, Deno and
+Bun each passed 44 focused checks after the change, including the CLI and
+both Lino encodings. Chromium verifies the change from approximate to exact
+on desktop and phone. Independent Playwright on a 390 px viewport found the
+exact, approved match with no page exceptions or horizontal overflow. The
+fixture used synthetic Telegram records and logged zero sends.
+
+```sh
+node --import ./experiments/issue-56/telegram-rich-inline-before.mjs --test --test-name-pattern='rich hashtags|rich profile|single-copy rich|localized dates' js/tests/question-telegram-rich-links.test.js
+node --test --test-concurrency=1 js/tests/question-telegram-rich-links.test.js js/tests/instant-view.test.js
+RUN_BROWSER_E2E=1 node experiments/issue-56/telegram-question-buttons-browser.mjs --rich-inline --screenshots
+```
+
+| Before | After |
+| --- | --- |
+| ![Approximate match with review required](../../screenshots/issue-56-telegram-rich-inline-questions/before-phone.png) | ![Exact match with the approved answer complete](../../screenshots/issue-56-telegram-rich-inline-questions/after-phone.png) |
+
+[Phone verification](../../screenshots/issue-56-telegram-rich-inline-questions/mcp-phone.png) · [Inline verification archive](data/telegram-rich-inline.tar.gz) · [File hashes](data/telegram-rich-inline.tar.sha256.json)

@@ -7,6 +7,7 @@ import {
   verifyTelegramDesktopTableLinks,
   verifyTelegramQuestionButtons,
   verifyTelegramRichLinks,
+  verifyTelegramRichInline,
   verifyTelegramRichMap,
 } from '../../js/tests/helpers/e2e-question-api-links.mjs';
 
@@ -17,6 +18,7 @@ const scenarios = [
     verifyTelegramDesktopRichLinks,
   ],
   ['--rich', 'telegram-rich-questions', verifyTelegramRichLinks],
+  ['--rich-inline', 'telegram-rich-inline-questions', verifyTelegramRichInline],
   ['--rich-map', 'telegram-rich-map-questions', verifyTelegramRichMap],
   [
     '--desktop-table',

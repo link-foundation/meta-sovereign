@@ -150,16 +150,15 @@ const logPlan = (plan, log) => {
     const targets = draft.answer?.turn?.messages?.flatMap(
       (message) => message.links ?? []
     );
-    if (targets?.length) {
-      log(`    review required: ${draft.answer.requiresReview}`);
-      for (const target of targets) {
-        log(`    link destination: ${target}`);
-      }
-    }
     if (draft.answer?.model) {
       log(
         `    model: ${modelPlanLabel(draft.answer.model)}; review required: ${draft.answer.requiresReview}`
       );
+    } else if (draft.answer) {
+      log(`    review required: ${draft.answer.requiresReview}`);
+    }
+    for (const target of targets ?? []) {
+      log(`    link destination: ${target}`);
     }
   });
   for (const entry of plan.excluded.filter((item) => item.answer?.model)) {
