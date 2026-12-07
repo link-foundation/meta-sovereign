@@ -121,6 +121,15 @@ const replyEnabled = (mode, message, language) =>
       !noticeHasLink(message) &&
       !noticeAddsTask(message.body);
 
+const hasVerifiedNoticeHistory = (message, snapshot, history) =>
+  snapshot.noticeContext?.canReply &&
+  verifiedHistory(message, snapshot, history);
+
+const requiresNoticeReview = (kind, message, language) =>
+  kind === 'rejections'
+    ? !passiveRejection(message)
+    : !language && noticeHasLink(message);
+
 export const canCheckSelectedAcknowledgement = (snapshot, source, mode) => {
   if (
     snapshot.question.outgoing ||
@@ -167,14 +176,11 @@ export const planNoticeReply = async ({
   if (snapshot.hasDraft) {
     return { ...decision, status: 'owner-draft' };
   }
-  if (
-    !snapshot.noticeContext?.canReply ||
-    !verifiedHistory(message, snapshot, history)
-  ) {
+  if (!hasVerifiedNoticeHistory(message, snapshot, history)) {
     return decision;
   }
   decision.historyVerified = true;
-  if (!language && noticeHasLink(message)) {
+  if (requiresNoticeReview(kind, message, language)) {
     return decision;
   }
   if (decision.mode === 'ignore') {

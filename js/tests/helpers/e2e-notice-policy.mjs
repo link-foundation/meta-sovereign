@@ -191,6 +191,7 @@ export const verifyNoticePolicies = async (engine, { screenshots } = {}) => {
       await browser.watchStop(input);
     }
   );
+  await verifyConditionalRejectionNotice(engine, { screenshots, outcomes });
   for (const [name, fixture] of [
     ['closed-chat-review', { closed: true }],
     ['support-without-vacancy-review', { support: true }],
@@ -227,6 +228,44 @@ export const verifyNoticePolicies = async (engine, { screenshots } = {}) => {
     }
   );
   return { cases: outcomes.length, outcomes, liveProvider: false };
+};
+
+export const verifyConditionalRejectionNotice = async (
+  engine,
+  { screenshots, outcomes = [] } = {}
+) => {
+  await runNoticeCase(
+    engine,
+    null,
+    outcomes,
+    'conditional-rejection-review',
+    { body: 'We cannot move forward without your portfolio.' },
+    async ({ browser, input, status, page, store }) => {
+      const owner = await inactive(page);
+      await browser.watchStart(input);
+      const result = await until(
+        status,
+        (state) => state.phase === 'review' || state.phase === 'sent'
+      );
+      await browser.watchStop(input);
+      if (screenshots) {
+        await mkdir(screenshots, { recursive: true });
+        await page.screenshot({
+          path: join(screenshots, `provider-${result.phase}.png`),
+          fullPage: true,
+        });
+      }
+      assert.equal(result.phase, 'review');
+      assert.equal(result.last.plan.historyVerified, true);
+      assert.equal((await counts(page)).sends, 0);
+      assert.deepEqual(await listOutbox(store), []);
+      assert.equal(
+        await owner.locator('textarea').inputValue(),
+        'Owner unfinished draft'
+      );
+    }
+  );
+  return { cases: outcomes.length, liveProvider: false };
 };
 
 const frameNotice = (page, reverse = false) =>

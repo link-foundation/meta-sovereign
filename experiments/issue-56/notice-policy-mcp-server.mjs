@@ -16,13 +16,16 @@ import { activeReview, recognizedNoticeRule } from './notice-fixture.mjs';
 
 const linked = process.env.NOTICE_LINK_MCP === '1';
 const recognized = process.env.NOTICE_RECOGNIZED_MCP === '1';
-const env = await noticePolicyFixture(
-  linked
-    ? { notices: { acknowledgements: 'reply' } }
-    : recognized
-      ? { body: activeReview }
-      : undefined
-);
+const conditional = process.env.NOTICE_CONDITIONAL_MCP === '1';
+const withOutbox = linked || recognized || conditional;
+const env = await noticePolicyFixture({
+  ...(linked && { notices: { acknowledgements: 'reply' } }),
+  ...(recognized && { body: activeReview }),
+  ...(conditional && {
+    body: 'We cannot move forward without your portfolio.',
+    notices: { rejections: 'reply', rejectionReply: 'May I ask why?' },
+  }),
+});
 if (recognized) {
   await saveAnswerRule(env.store, recognizedNoticeRule());
 }
@@ -50,9 +53,7 @@ const control = createServer(async (req, res) => {
     JSON.stringify({
       opens: env.state.opens,
       sends: env.state.sends.length,
-      ...(linked || recognized
-        ? { outbox: (await listOutbox(env.store)).length }
-        : {}),
+      ...(withOutbox && { outbox: (await listOutbox(env.store)).length }),
     })
   );
 });
@@ -61,7 +62,8 @@ console.log(
   JSON.stringify({
     base: `http://127.0.0.1:${server.port}`,
     control: `http://127.0.0.1:${control.address().port}`,
-    ...(linked || recognized ? { pid: process.pid } : {}),
+    ...(withOutbox && { pid: process.pid }),
+    ...(conditional && { conditional }),
     nativeProvider: false,
   })
 );
@@ -71,7 +73,7 @@ const close = () =>
     await new Promise((resolve) => control.close(resolve));
     await server.close();
     await env.browser.close();
-    if (linked || recognized) {
+    if (withOutbox) {
       console.log(
         JSON.stringify({ resourcesClosed: true, liveProvider: false })
       );

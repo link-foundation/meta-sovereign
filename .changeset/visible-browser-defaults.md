@@ -1452,6 +1452,7 @@ Refresh patched command execution and desktop packaging dependencies in both npm
 
 Add an opt-in HeadHunter unread rejection sweep to the shared controls and CLI.
 Report observed rejection candidates and recover the original provider receipt.
+Keep conditional rejections and notices with follow-up requests in review during an inactive watch or ordinary unread notice pass.
 
 Preserve Telegram phone and email contact destinations for shared question
 review across Bot API, MTProto and Desktop exports (QA04).

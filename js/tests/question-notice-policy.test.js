@@ -586,3 +586,21 @@ test('any earlier owner response to a rejection ends automatic rejection replies
   await saveAnswerPolicy(input.store, { notices: { rejections: 'ignore' } });
   assert.equal((await planNoticeReply(input)).status, 'ignored');
 });
+
+for (const body of [
+  'We cannot move forward without your portfolio.',
+  'We have selected another assessment for you.',
+  `${rejectionText} Please describe your availability.`,
+]) {
+  test(`keeps a rejection-shaped request in review (${body})`, async () => {
+    const input = await planFixture(body);
+    for (const rejections of ['reply', 'ignore']) {
+      await saveAnswerPolicy(input.store, { notices: { rejections } });
+      const result = await planNoticeReply(input);
+      assert.equal(result.kind, 'rejections');
+      assert.equal(result.historyVerified, true);
+      assert.equal(result.status, 'review');
+      assert.equal(result.text, undefined);
+    }
+  });
+}

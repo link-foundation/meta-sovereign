@@ -115,6 +115,26 @@ test('rejections reserve chat and message, retain full receipts and never repeat
     assert.deepEqual(env.state.sends, [rejection.rejectionReply]);
   }));
 
+test('a conditional rejection stays in review without consuming the later rejection reply', () =>
+  checkNoticeWatch(
+    {
+      body: 'We cannot move forward without your portfolio.',
+      notices: rejection,
+    },
+    async (env) => {
+      await env.browser.watchStart(env.input);
+      const first = await env.until((s) => s.phase === 'review' || s.selection);
+      assert.equal(first.phase, 'review');
+      assert.deepEqual(env.state.sends, []);
+      assert.deepEqual(await listOutbox(env.store), []);
+
+      env.state.rows.at(-1).body = rejectionText;
+      env.state.snapshot = noticeSnapshot(env.state.rows);
+      await env.until((s) => s.phase === 'sent');
+      assert.deepEqual(env.state.sends, [rejection.rejectionReply]);
+    }
+  ));
+
 test('missing receipts hold both rejection reservations and repeated start or restart never resumes', () =>
   checkNoticeWatch(
     {

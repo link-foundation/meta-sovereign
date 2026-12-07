@@ -144,6 +144,26 @@ test('a single chat can enable an acknowledgement under a review-only provider',
     }
   ));
 
+test('ordinary unread notice passes review conditional rejections and reply only to the final one', () =>
+  check(
+    {
+      notices: enabled,
+      bodies: ['We cannot move forward without your portfolio.', rejectionText],
+    },
+    async (env) => {
+      const result = await env.complete();
+      assert.equal(result.state, 'completed');
+      assert.deepEqual(
+        result.entries.map((entry) => entry.notice.phase),
+        ['review', 'sent']
+      );
+      assert.deepEqual(env.state.sends, [
+        { chat: '9', text: enabled.rejectionReply },
+      ]);
+      assert.equal((await listOutbox(env.store)).length, 2);
+    }
+  ));
+
 test('sequential acknowledgements and rejections persist shared reservations before issue', () =>
   check(
     {
