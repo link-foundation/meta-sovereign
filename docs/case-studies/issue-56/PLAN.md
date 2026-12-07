@@ -2493,3 +2493,12 @@ The [cross-device checklist](cross-device-plan.md) tracks browser peer replicati
 - [x] Apply the shared passive-rejection check to Reply and Ignore, retain the original review, and verify a later terminal rejection still receives one confirmed reply.
 - [x] Verify zero provider sends and reservations in Chromium and phone-width manual review in Playwright. [Case study and logs](notice-policy.md#review-conditional-rejections-and-follow-up-requests)
 - [ ] Verify the revision in hosted CI and confirm authenticated QA17 and wider provider parity.
+
+### Verify the localStorage fallback in concurrent WebKit tabs
+
+- [x] Preserve both hosted failures and reproduce a stale cache under the
+      next native Web Lock holder after a completed peer write.
+- [x] Compare the revision and confirm write readback under the same lock,
+      with a storage-process round trip on both sides. Verify the two
+      exact-parent regressions and two-tab WebKit fixtures.
+- [ ] Verify the published revision in CI. [Case study and logs](browser-tab-merge.md#receive-the-storage-write-before-the-next-web-lock-holder)

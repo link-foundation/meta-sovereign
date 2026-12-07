@@ -788,6 +788,10 @@ exact-head matrix; the [VK25 checklist](vk-stickers-plan.md) tracks the next aud
 Chromium failure, exact-parent lock-contention regression and verified async
 browser-state waits. Hosted acceptance and all unchecked criteria remain active.
 
+[WebKit tab handoff](browser-tab-merge.md#receive-the-storage-write-before-the-next-web-lock-holder)
+records two hosted localStorage convergence failures, the native stale-cache
+probe and the confirmed-readback correction.
+
 [Explicit runner application checks](runner-health.md) add bounded private
 host/worker reads with separate session observations, retained targets and shared
 CLI/Lino/four-language controls. Parent/current and native/MCP evidence is

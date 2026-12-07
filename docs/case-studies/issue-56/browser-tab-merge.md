@@ -55,3 +55,62 @@ remain required. This unit does not complete provider parity, full reply-cache
 ownership, remaining data-placement behavior or any other unchecked original
 issue requirement. See [browser storage](../../BROWSER-STORAGE.md) for limits
 and lifecycle behavior.
+
+## Receive the storage write before the next Web Lock holder
+
+The same native WebKit test failed on two published revisions. The
+`d02430d0` run passed startup and IndexedDB convergence. After both
+localStorage tabs reported saving, tab 0 did not see tab 1's record.
+The failed check is in the hosted log at line 2848. An earlier run failed at
+line 2842 of the same test. [December 7 failure](https://github.com/link-foundation/meta-sovereign/actions/runs/47748866878/job/146429910167#step:14:2848) ·
+[December 6 failure](https://github.com/link-foundation/meta-sovereign/actions/runs/47708956733/job/146274823582#step:14:2842)
+
+The [finite reproduction](../../../experiments/issue-56/browser-local-storage-locks.mjs)
+warms the storage cache in two tabs, queues the second tab for the same lock,
+and then lets the first tab write and release. Within the first two trials
+without a storage query, the second tab acquired the lock and read `null`
+where `first` was expected.
+The two tabs use a loopback fixture and one key per trial.
+
+WebKit's `StorageAreaMap` writes its web process cache and sends `SetItem`
+asynchronously to the storage process. `RemoteWebLockRegistry` releases the
+lock through the UI process. The lock grant can arrive while a different
+process's storage cache still reflects the old value. The read-only
+`StorageManager.persisted()` query and `SetItem` run on the same storage
+queue. [Write implementation](https://github.com/WebKit/WebKit/blob/6ad42145f4d1af02ba8426d451818c5d9af1f96b/Source/WebKit/WebProcess/WebStorage/StorageAreaMap.cpp#L82-L112) ·
+[Lock release](https://github.com/WebKit/WebKit/blob/6ad42145f4d1af02ba8426d451818c5d9af1f96b/Source/WebKit/WebProcess/WebCoreSupport/RemoteWebLockRegistry.cpp#L62-L82) ·
+[Storage status](https://github.com/WebKit/WebKit/blob/6ad42145f4d1af02ba8426d451818c5d9af1f96b/Source/WebKit/NetworkProcess/storage/NetworkStorageManager.cpp#L892-L898) ·
+[SetItem receiver](https://github.com/WebKit/WebKit/blob/6ad42145f4d1af02ba8426d451818c5d9af1f96b/Source/WebKit/NetworkProcess/storage/NetworkStorageManager.cpp#L2046-L2066)
+
+The driver now waits for the storage query before comparing the revision and
+again before acknowledging the write and releasing the lock. A different or
+unreadable result keeps the owner's pending copy and returns
+`STORE_SNAPSHOT_UNCONFIRMED`. The app uses the query to order storage messages.
+The browser's eviction policy, retry budget and lock queue deadline stay the
+same. `BROWSER_MERGE_TRACE=1` adds per-tab visibility and error codes on a
+failed merge fixture assertion.
+
+In matching WebKit 27.2 on Ubuntu 26.04, all eight trials using
+`BROWSER_STORAGE_BARRIER=storage` saw the first write. Web Locks query
+variants also passed the finite probe, but communicate with the UI process.
+An iframe timing variant failed on its third trial. The two new driver
+regressions on the old code recorded missing rejections. On the fix, they
+cover receiving a peer commit before comparing and refusing an unconfirmed
+write. All 30 focused tests pass in each of Node, Deno and Bun. The native
+WebKit and Chromium fixtures verify pending edits, convergence and reload on
+both storage backends. Independent Playwright MCP verification opened two
+localStorage tabs, saved concurrently and read both committed records from
+both tabs.
+
+The [verification archive](data/webkit-local-storage-handoff.tar.gz) and
+[manifest](data/webkit-local-storage-handoff.tar.sha256.json) retain the
+hosted failure excerpts, the before and after probes and the focused logs.
+Hosted verification of the fix is tracked on [PR #57](https://github.com/link-foundation/meta-sovereign/pull/57).
+
+### Reproduction commands
+
+```sh
+node experiments/issue-56/browser-local-storage-locks.mjs
+BROWSER_STORAGE_BARRIER=storage node experiments/issue-56/browser-local-storage-locks.mjs
+RUN_BROWSER_E2E=1 E2E_BROWSER=webkit node js/tests/e2e-browser-merge.mjs
+```
