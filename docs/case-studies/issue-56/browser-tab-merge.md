@@ -107,6 +107,20 @@ The [verification archive](data/webkit-local-storage-handoff.tar.gz) and
 hosted failure excerpts, the before and after probes and the focused logs.
 Hosted verification of the fix is tracked on [PR #57](https://github.com/link-foundation/meta-sovereign/pull/57).
 
+### Verification checklist
+
+- [x] Preserve both hosted failures and reproduce a stale cache under the
+      next native Web Lock holder after a completed peer write.
+- [x] Compare the revision and confirm write readback under the same lock,
+      with a storage-process round trip on both sides. Verify the two
+      exact-parent regressions and two-tab WebKit fixtures.
+- [ ] Verify the published revision in CI.
+
+The documentation job on `bf13623d` also found that the new checklist took
+the top-level plan to 2,504 lines. Running `bash js/scripts/check-doc-line-limits.sh`
+reproduced the failure locally. The checklist now lives here, and the same
+check accepts the 2,499-line plan. [Hosted log](https://github.com/link-foundation/meta-sovereign/actions/runs/47766024666/job/146455462470#step:3:251)
+
 ### Reproduction commands
 
 ```sh

@@ -2496,9 +2496,4 @@ The [cross-device checklist](cross-device-plan.md) tracks browser peer replicati
 
 ### Verify the localStorage fallback in concurrent WebKit tabs
 
-- [x] Preserve both hosted failures and reproduce a stale cache under the
-      next native Web Lock holder after a completed peer write.
-- [x] Compare the revision and confirm write readback under the same lock,
-      with a storage-process round trip on both sides. Verify the two
-      exact-parent regressions and two-tab WebKit fixtures.
-- [ ] Verify the published revision in CI. [Case study and logs](browser-tab-merge.md#receive-the-storage-write-before-the-next-web-lock-holder)
+[Track local and hosted verification in the case study.](browser-tab-merge.md#verification-checklist)
