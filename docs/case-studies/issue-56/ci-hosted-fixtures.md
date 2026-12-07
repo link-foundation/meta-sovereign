@@ -377,3 +377,15 @@ RUN_BROWSER_E2E=1 E2E_BROWSER=webkit MS_JOBS_DISCOVERY_DEBUG=1 node experiments/
 ```
 
 [Hosted failure and focused runs](data/salary-ladder-pagination.tar.gz) · [File hashes](data/salary-ladder-pagination.tar.sha256.json)
+
+## Format the Telegram screenshot comparison
+
+The `6fbde557` lint job finished ESLint with zero errors and stopped at
+`prettier --check .`. Prettier 3.10.2 flagged the Telegram rich-question case
+study. A focused check reproduced the failure. Formatting the screenshot
+table header and separator made the same check pass.
+[Hosted lint log, lines 1118–1123](https://github.com/link-foundation/meta-sovereign/actions/runs/47779566803/job/146501411652#step:9:1121)
+
+```sh
+npx --no-install prettier --check docs/case-studies/issue-56/telegram-rich-questions.md
+```

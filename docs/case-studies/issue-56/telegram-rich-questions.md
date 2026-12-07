@@ -229,8 +229,8 @@ node --test --test-concurrency=1 js/tests/question-telegram-rich-links.test.js j
 RUN_BROWSER_E2E=1 node experiments/issue-56/telegram-question-buttons-browser.mjs --rich-inline --screenshots
 ```
 
-| Before | After |
-| --- | --- |
+| Before                                                                                                                | After                                                                                                                       |
+| --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | ![Approximate match with review required](../../screenshots/issue-56-telegram-rich-inline-questions/before-phone.png) | ![Exact match with the approved answer complete](../../screenshots/issue-56-telegram-rich-inline-questions/after-phone.png) |
 
 [Phone verification](../../screenshots/issue-56-telegram-rich-inline-questions/mcp-phone.png) · [Inline verification archive](data/telegram-rich-inline.tar.gz) · [File hashes](data/telegram-rich-inline.tar.sha256.json)
