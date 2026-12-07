@@ -35,55 +35,59 @@ export const salaryAmounts = (text) =>
   typeof text === 'string' && text.length <= 2000
     ? amountValues(amountParts(text)).filter(Number.isFinite)
     : [];
-const boundary = (label, value) => {
+
+// Match each complete phrase before considering a shorter marker inside it.
+const boundaryPattern = new RegExp(
+  [
+    /(?:>=|≥)|(?<!\p{L})(?:from|at\s+least|no\s+(?:less|lower)\s+than|от|не\s+(?:менее|меньше|ниже)|(?:or|and)\s+(?:more|above)|(?:и|или)\s+(?:более|выше))(?!\p{L})/u,
+    /(?:<=|≤)|(?<!\p{L})(?:up\s+to|at\s+most|no\s+(?:more|higher)\s+than|to|до|не\s+(?:более|больше|выше)|(?:or|and)\s+(?:less|below)|(?:и|или)\s+(?:менее|ниже))(?!\p{L})/u,
+    />|(?<!\p{L})(?:over|above|more\s+than|свыше|более|больше|выше)(?!\p{L})/u,
+    /<|(?<!\p{L})(?:under|below|less\s+than|менее|меньше|ниже)(?!\p{L})/u,
+  ]
+    .map((pattern) => `(${pattern.source})`)
+    .join('|'),
+  'giu'
+);
+const boundaryMarkers = (label) => {
   // Russian gross qualifiers use the same word as an inclusive ceiling.
   const text = label.replace(
     /(?<!\p{L})до\s+(?:вычета|уплаты|налог\p{L}*|ндфл)(?!\p{L})/giu,
     ''
   );
-  if (
-    /(?:>=|≥)|(?<!\p{L})(?:from|at\s+least|no\s+(?:less|lower)\s+than|от|не\s+(?:менее|меньше|ниже)|(?:or|and)\s+(?:more|above)|(?:и|или)\s+(?:более|выше))(?!\p{L})/iu.test(
-      text
-    )
-  ) {
-    return { low: value, high: Infinity };
-  }
-  if (
-    /(?:<=|≤)|(?<!\p{L})(?:up\s+to|at\s+most|no\s+(?:more|higher)\s+than|to|до|не\s+(?:более|больше|выше)|(?:or|and)\s+(?:less|below)|(?:и|или)\s+(?:менее|ниже))(?!\p{L})/iu.test(
-      text
-    )
-  ) {
-    return { low: 0, high: value };
-  }
-  if (
-    />|(?<!\p{L})(?:over|above|more\s+than|свыше|более|больше|выше)(?!\p{L})/iu.test(
-      text
-    )
-  ) {
-    return { low: value, high: Infinity, lowOpen: true };
-  }
-  if (
-    /<|(?<!\p{L})(?:under|below|less\s+than|менее|меньше|ниже)(?!\p{L})/iu.test(
-      text
-    )
-  ) {
-    return { low: 0, high: value, highOpen: true };
-  }
-  return null;
-};
-const rangeSeparator = (text, parts, prefix, config) => {
-  const firstEnd = parts[0].index + parts[0][0].length;
-  const separator = stripSalaryCurrencies(
-    text.slice(firstEnd, parts[1].index),
-    config
-  )
-    .replaceAll('.', ' ')
-    .trim();
-  return (
-    /^(?:[-–—−]|до|to)$/iu.test(separator) ||
-    (/^(?:and|и)$/iu.test(separator) &&
-      /(?:\bbetween|между)\s*$/iu.test(prefix))
+  return Array.from(
+    text.matchAll(boundaryPattern),
+    ([marker, atLeast, atMost, over]) => ({
+      marker,
+      lower: Boolean(atLeast || over),
+      open: !(atLeast || atMost),
+    })
   );
+};
+const fullBoundaryMarker = (text) => {
+  const [marker] = boundaryMarkers(text);
+  return marker?.marker === text ? marker : undefined;
+};
+const pairedRange = (prefix, separator, suffix, values) => {
+  const second = /^(?:and|и)\s+(.+)$/iu.exec(separator);
+  if (!second || suffix) {
+    return null;
+  }
+  const firstMarker = fullBoundaryMarker(prefix);
+  const secondMarker = fullBoundaryMarker(second[1]);
+  if (
+    !firstMarker ||
+    !secondMarker ||
+    firstMarker.lower === secondMarker.lower
+  ) {
+    return null;
+  }
+  const [low, high] = firstMarker.lower ? values : values.toReversed();
+  const [lowOpen, highOpen] = firstMarker.lower
+    ? [firstMarker.open, secondMarker.open]
+    : [secondMarker.open, firstMarker.open];
+  return low < high || (low === high && !lowOpen && !highOpen)
+    ? { low, high, lowOpen, highOpen }
+    : null;
 };
 const range = (text, config) => {
   if (
@@ -97,7 +101,10 @@ const range = (text, config) => {
   if (!parts.length || parts.length > 2) {
     return null;
   }
-  const prefix = stripSalaryCurrencies(text.slice(0, parts[0].index), config);
+  const prefix = stripSalaryCurrencies(
+    text.slice(0, parts[0].index),
+    config
+  ).trim();
   if (/[-−]\s*$/u.test(prefix)) {
     return null;
   }
@@ -106,15 +113,43 @@ const range = (text, config) => {
     return null;
   }
   if (values.length === 2) {
+    const firstEnd = parts[0].index + parts[0][0].length;
     const lastEnd = parts[1].index + parts[1][0].length;
+    const separator = stripSalaryCurrencies(
+      text.slice(firstEnd, parts[1].index),
+      config
+    ).trim();
+    const suffix = stripSalaryCurrencies(text.slice(lastEnd), config).trim();
+    const pair = pairedRange(prefix, separator, suffix, values);
+    if (pair) {
+      return pair;
+    }
+    const connector = separator.replaceAll('.', ' ').trim();
+    const interval =
+      /^(?:[-–—−]|до|to)$/iu.test(connector) ||
+      (/^(?:and|и)$/iu.test(connector) &&
+        /(?:\bbetween|между)\s*$/iu.test(prefix));
     const qualifiers = `${prefix.replace(/(?:\bfrom|(?<!\p{L})от)\s*$/iu, '')} ${text.slice(lastEnd)}`;
     return values[0] <= values[1] &&
-      rangeSeparator(text, parts, prefix, config) &&
-      !boundary(qualifiers, values[0])
+      interval &&
+      !boundaryMarkers(qualifiers).length
       ? { low: values[0], high: values[1] }
       : null;
   }
-  return boundary(text, values[0]) ?? { low: values[0], high: values[0] };
+  const [marker, ...others] = boundaryMarkers(text);
+  if (!marker) {
+    return { low: values[0], high: values[0] };
+  }
+  if (
+    others.some(
+      ({ lower, open }) => lower !== marker.lower || open !== marker.open
+    )
+  ) {
+    return null;
+  }
+  return marker.lower
+    ? { low: values[0], high: Infinity, lowOpen: marker.open }
+    : { low: 0, high: values[0], highOpen: marker.open };
 };
 const contains = (band, target) =>
   (band.lowOpen ? target > band.low : target >= band.low) &&

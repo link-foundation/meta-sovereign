@@ -12,10 +12,16 @@ export const salaryAlternativeChoice = 'USD 5000 or 8000';
 export const salaryInclusiveChoice = 'USD 6000 or more';
 export const salaryCapChoice = 'No more than USD 5000';
 export const salaryFloorChoice = 'No less than USD 6000';
+export const salaryPairedChoice = 'At least USD 6000 and at most USD 8000';
+export const salaryIncompleteChoice =
+  'At least USD 6000 and up to an agreed maximum';
 
 export const salaryOptionHtml = `<!doctype html><html lang="en"><meta charset="utf-8"><title>Salary range review</title>
 <style>body{font:16px system-ui;max-width:640px;margin:24px}fieldset,label,select{display:block;margin:16px 0}select{max-width:100%}</style>
 <form action="/submit" method="post"><h1>Salary range review</h1>
+<fieldset><legend>Salary floor and ceiling</legend>
+<label>What salary in USD net do you expect?<select name="pairedBounds"><option value="">Choose a range</option><option value="paired">${salaryPairedChoice}</option></select></label>
+<label>What salary in USD net do you expect?<select name="incompleteBounds"><option value="">Choose a range</option><option value="incomplete">${salaryIncompleteChoice}</option></select></label></fieldset>
 <label>${salaryBothQuestion}<select name="both"><option value="">Choose a range</option>${salaryBothChoices.map((label, i) => `<option value="${i}">${label}</option>`).join('')}</select></label>
 <label>${salaryBothQuestion}<select name="ambiguous"><option value="">Choose a range</option><option value="ambiguous">${salaryAlternativeChoice}</option></select></label>
 <label>What salary in USD net do you expect?<select name="inclusive"><option value="">Choose a range</option><option value="floor">${salaryInclusiveChoice}</option></select></label>

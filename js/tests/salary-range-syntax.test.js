@@ -9,6 +9,8 @@ import {
   salaryBothQuestion as question,
   salaryCapChoice,
   salaryFloorChoice,
+  salaryPairedChoice,
+  salaryIncompleteChoice,
 } from '../../experiments/issue-56/salary-option-fixture.mjs';
 
 test('salary alternatives and unrelated numeric labels never become intervals', () => {
@@ -82,6 +84,64 @@ test('a qualifier on a two-number salary range requires review', () => {
         questionMode,
       });
       assert.equal(unambiguous.text, valid, choice);
+    }
+  }
+});
+
+test('paired salary bounds respect inclusivity regardless of order', () => {
+  const prompt = 'What salary in USD net do you expect?';
+  for (const questionMode of ['chat', 'field']) {
+    for (const choice of [
+      salaryPairedChoice,
+      '> USD 5000 and <= USD 6000',
+      'Не более 8000 USD и не менее 6000 USD',
+      'At least USD 6000 or more',
+    ]) {
+      const result = planAnswer(prompt, {
+        salary,
+        options: [choice],
+        questionMode,
+      });
+      assert.equal(result.text, choice);
+      assert.equal(result.salary.option.contained, true);
+      assert.equal(result.requiresReview, false);
+    }
+  }
+});
+
+test('an exclusive paired endpoint misses the target exactly on it', () => {
+  const prompt = 'What salary in USD net do you expect?';
+  const choice = 'Less than USD 6000 and more than USD 5000';
+  const options = [choice];
+  const chat = planAnswer(prompt, { salary, options, questionMode: 'chat' });
+  assert.equal(chat.text, '');
+  assert.equal(chat.requiresReview, true);
+  const form = planAnswer(prompt, { salary, options, questionMode: 'field' });
+  assert.equal(form.text, choice);
+  assert.equal(form.salary.option.contained, false);
+  assert.equal(form.requiresReview, true);
+});
+
+test('conflicting or incomplete salary bounds require review', () => {
+  const prompt = 'What salary in USD net do you expect?';
+  for (const questionMode of ['chat', 'field']) {
+    for (const choice of [
+      salaryIncompleteChoice,
+      'Не более 8000 USD и не менее согласованной суммы',
+      '> USD 6000 and < USD 6000',
+      'At least USD 8000 and at most USD 6000',
+      'At least USD 5000 and at least USD 6000',
+      'At most USD 8000 and at most USD 6000',
+      'At least USD 6000 and at most CAD 8000',
+      '<= USD 6000 or above',
+    ]) {
+      const result = planAnswer(prompt, {
+        salary,
+        options: [choice],
+        questionMode,
+      });
+      assert.equal(result.text, '', choice);
+      assert.equal(result.requiresReview, true, choice);
     }
   }
 });
@@ -219,6 +279,7 @@ test(
       [question, ['USD 5000 or 8000']],
       [question, ['Under USD 5000–8000']],
       ['What salary in USD net do you expect?', ['USD −6000']],
+      ['What salary in USD net do you expect?', [salaryIncompleteChoice]],
       [
         'Какую зарплату в USD до вычета налогов вы ожидаете?',
         ['USD 8000 до вычета налогов'],
@@ -245,6 +306,16 @@ test(
       },
       verify(answer) {
         assert.equal(answer.text, salaryFloorChoice);
+        assert.equal(answer.complete, true);
+        assert.equal(answer.salary.option.contained, true);
+      },
+    });
+    await assertQuestionPreviewSurfaces({
+      store,
+      automationId: 'salary-range-syntax',
+      input: { question, salary, options: [salaryPairedChoice] },
+      verify(answer) {
+        assert.equal(answer.text, salaryPairedChoice);
         assert.equal(answer.complete, true);
         assert.equal(answer.salary.option.contained, true);
       },

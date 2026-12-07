@@ -2,6 +2,9 @@
 'meta-sovereign': minor
 ---
 
+Recognize explicit paired salary floors and ceilings in shared chat and Forms
+planning. Hold choices with an unspecified bound for review (issue #56).
+
 Navigate Connections setup, Chat filters and forum topics with arrow keys,
 Home and End. The selected tab is the only stop in each tab strip (issue #56).
 

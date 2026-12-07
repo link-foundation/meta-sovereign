@@ -8,6 +8,7 @@ import {
   salaryGapChoices,
   salaryInclusiveChoice,
   salaryFloorChoice,
+  salaryPairedChoice,
 } from '../../../experiments/issue-56/salary-option-fixture.mjs';
 
 const capture = async (page) => {
@@ -36,6 +37,8 @@ const assertReviewedValues = (values) =>
       values.localizedCeiling === 'ceiling' &&
       values.suffixedInterval === '' &&
       values.suffixedCeiling === 'ceiling' &&
+      values.pairedBounds === 'paired' &&
+      values.incompleteBounds === '' &&
       values.taxBasis === 'target' &&
       values.negative === '' &&
       values.owner === 'Keep my explanation',
@@ -74,6 +77,8 @@ export const verifyFormSalaryOptions = async ({
     localizedCeiling,
     suffixedInterval,
     suffixedCeiling,
+    pairedBounds,
+    incompleteBounds,
     taxBasis,
     negative,
   } = Object.fromEntries(plan.fields.map((field) => [field.name, field]));
@@ -114,6 +119,12 @@ export const verifyFormSalaryOptions = async ({
   assertUnresolved(qualifiedInterval, 'a qualified interval requires review');
   assertUnresolved(suffixedInterval, 'a qualifying suffix holds the interval');
   assert(
+    pairedBounds?.answer.text === salaryPairedChoice &&
+      pairedBounds.answer.salary.option.contained,
+    'the paired interval includes the target at its inclusive floor'
+  );
+  assertUnresolved(incompleteBounds, 'an unspecified ceiling requires review');
+  assert(
     localizedCeiling?.answer.proposal?.value === 'ceiling' &&
       localizedCeiling.answer.salary.option.contained &&
       suffixedCeiling?.answer.proposal?.value === 'ceiling' &&
@@ -123,6 +134,9 @@ export const verifyFormSalaryOptions = async ({
   assert(
     (await owner.page.locator('[name="both"]').inputValue()) === '' &&
       (await owner.page.locator('[name="inclusive"]').inputValue()) === '' &&
+      (await owner.page.locator('[name="pairedBounds"]').inputValue()) === '' &&
+      (await owner.page.locator('[name="incompleteBounds"]').inputValue()) ===
+        '' &&
       !(await owner.page.locator('[name="nearest"]:checked').count()),
     'planning has no native effects'
   );
@@ -137,6 +151,7 @@ export const verifyFormSalaryOptions = async ({
       qualifiedBound.id,
       localizedCeiling.id,
       suffixedCeiling.id,
+      pairedBounds.id,
     ],
   };
   const result = await request('apply', input);
@@ -168,6 +183,8 @@ export const verifyFormSalaryOptions = async ({
       'localizedCeiling',
       'suffixedInterval',
       'suffixedCeiling',
+      'pairedBounds',
+      'incompleteBounds',
       'taxBasis',
       'negative',
       'owner',
@@ -200,6 +217,8 @@ export const verifyFormSalaryOptions = async ({
       localizedCeiling: values.localizedCeiling,
       suffixedIntervalHeld: values.suffixedInterval === '',
       suffixedCeiling: values.suffixedCeiling,
+      pairedBounds: values.pairedBounds,
+      incompleteBoundsHeld: values.incompleteBounds === '',
       taxBasis: values.taxBasis,
       negativeHeld: values.negative === '',
       recovered: true,
