@@ -62,12 +62,13 @@ export const importTelegramDesktopRich = async (rich_message, extra = {}) => {
   return message;
 };
 
-export const archivedQuestion = (href) =>
-  desktopRich({
-    type: 'text_link',
-    href,
-    text: desktopPlain(apiLink.question),
-  });
+const questionLink = (href) => ({
+  type: 'text_link',
+  href,
+  text: desktopPlain(apiLink.question),
+});
+
+export const archivedQuestion = (href) => desktopRich(questionLink(href));
 
 export const archivedTableQuestion = (href) => {
   const { blocks, ...record } = archivedQuestion(href);
@@ -114,6 +115,31 @@ export const archivedCoverQuestion = (url) => ({
           credit: { type: 'empty' },
         },
       },
+    },
+  ],
+});
+
+export const archivedMediaQuestion = (href) => ({
+  rtl: false,
+  part: false,
+  blocks: [
+    {
+      type: 'slideshow',
+      items: [
+        {
+          type: 'video',
+          document_id: '9007199254740993',
+          file_skip_reason: 'file_size',
+          autoplay: false,
+          loop: false,
+          spoiler: false,
+          caption: {
+            text: questionLink(href),
+            credit: { type: 'empty' },
+          },
+        },
+      ],
+      caption: { text: { type: 'empty' }, credit: { type: 'empty' } },
     },
   ],
 });

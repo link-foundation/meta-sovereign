@@ -88,6 +88,24 @@ const blockText = new Map([
   ['thinking', 'PageBlockThinking'],
 ]);
 
+const documentFields = [
+  'file',
+  'file_skip_reason',
+  'file_name',
+  'file_size',
+  'thumbnail',
+  'thumbnail_skip_reason',
+  'thumbnail_file_size',
+  'media_type',
+  'sticker_emoji',
+  'performer',
+  'title',
+  'mime_type',
+  'duration_seconds',
+  'width',
+  'height',
+];
+
 const contact = (node, key, explicit, automatic, string) => {
   fields(node, ['type', 'text', key]);
   return node[key] === undefined
@@ -122,6 +140,95 @@ const inlineTarget = (node, string) => {
       return className ? { className } : invalid();
     }
   }
+};
+
+const mediaBlocks = ({ string, array, inline, block }) => {
+  const mediaId = (value) => {
+    const id = string(value);
+    if (!/^\d{1,20}$/u.test(id)) {
+      invalid();
+    }
+    return id;
+  };
+
+  const caption = (node, depth) => {
+    fields(node, ['text', 'credit']);
+    return {
+      text: inline(node.text, depth + 1),
+      credit: inline(node.credit, depth + 1),
+    };
+  };
+
+  const documentBlock =
+    (className, idField, flags = []) =>
+    (node, depth) => {
+      fields(node, [
+        'type',
+        'document_id',
+        'caption',
+        ...documentFields,
+        ...flags,
+      ]);
+      if (flags.some((flag) => typeof node[flag] !== 'boolean')) {
+        invalid();
+      }
+      return {
+        className,
+        [idField]: mediaId(node.document_id),
+        caption: caption(node.caption, depth),
+      };
+    };
+
+  const gallery = (className) => (node, depth) => {
+    fields(node, ['type', 'items', 'caption']);
+    return {
+      className,
+      items: array(node.items, block, depth + 1),
+      caption: caption(node.caption, depth),
+    };
+  };
+
+  return [
+    [
+      'photo',
+      (node, depth) => {
+        fields(node, [
+          'type',
+          'photo_id',
+          'photo',
+          'photo_skip_reason',
+          'photo_file_size',
+          'width',
+          'height',
+          'spoiler',
+          'url',
+          'webpage_id',
+          'caption',
+        ]);
+        if (typeof node.spoiler !== 'boolean') {
+          invalid();
+        }
+        return {
+          className: 'PageBlockPhoto',
+          photoId: mediaId(node.photo_id),
+          ...(node.url === undefined ? {} : { url: string(node.url) }),
+          caption: caption(node.caption, depth),
+        };
+      },
+    ],
+    [
+      'video',
+      documentBlock('PageBlockVideo', 'videoId', [
+        'autoplay',
+        'loop',
+        'spoiler',
+      ]),
+    ],
+    ['audio', documentBlock('PageBlockAudio', 'audioId')],
+    ['file', documentBlock('PageBlockDocument', 'documentId')],
+    ['collage', gallery('PageBlockCollage')],
+    ['slideshow', gallery('PageBlockSlideshow')],
+  ];
 };
 
 const structuredBlocks = ({ visit, string, array, inline, block }) => {
@@ -259,38 +366,7 @@ const structuredBlocks = ({ visit, string, array, inline, block }) => {
         };
       },
     ],
-    [
-      'photo',
-      (node, depth) => {
-        fields(node, [
-          'type',
-          'photo_id',
-          'photo',
-          'photo_skip_reason',
-          'photo_file_size',
-          'width',
-          'height',
-          'spoiler',
-          'url',
-          'webpage_id',
-          'caption',
-        ]);
-        const photoId = string(node.photo_id);
-        if (!/^\d{1,20}$/u.test(photoId) || typeof node.spoiler !== 'boolean') {
-          invalid();
-        }
-        fields(node.caption, ['text', 'credit']);
-        return {
-          className: 'PageBlockPhoto',
-          photoId,
-          ...(node.url === undefined ? {} : { url: string(node.url) }),
-          caption: {
-            text: inline(node.caption.text, depth + 1),
-            credit: inline(node.caption.credit, depth + 1),
-          },
-        };
-      },
-    ],
+    ...mediaBlocks({ string, array, inline, block }),
   ]);
 };
 

@@ -1,6 +1,7 @@
 import { runBrowserScenarios } from '../../js/tests/helpers/e2e-browser-scenarios.mjs';
 import {
   verifyTelegramDesktopCoverLinks,
+  verifyTelegramDesktopMediaLinks,
   verifyTelegramDesktopRichLinks,
   verifyTelegramDesktopTableLinks,
   verifyTelegramQuestionButtons,
@@ -23,6 +24,11 @@ const scenarios = [
     '--desktop-cover',
     'telegram-desktop-cover-questions',
     verifyTelegramDesktopCoverLinks,
+  ],
+  [
+    '--desktop-media',
+    'telegram-desktop-media-questions',
+    verifyTelegramDesktopMediaLinks,
   ],
 ];
 const [, group, verify] = scenarios.find(([flag]) =>

@@ -13,6 +13,7 @@ import {
 import {
   anchoredQuestion,
   archivedCoverQuestion,
+  archivedMediaQuestion,
   archivedQuestion,
   archivedTableQuestion,
   desktopPlain,
@@ -392,6 +393,80 @@ test('Telegram Desktop refuses photo covers with contradictory or unsafe metadat
   }
 });
 
+test('Telegram Desktop media captions and gallery credits retain review destinations', async () => {
+  for (const [group, type] of [
+    ['slideshow', 'video'],
+    ['collage', 'audio'],
+    ['collage', 'file'],
+  ]) {
+    const record = archivedMediaQuestion(apiLink.first);
+    const gallery = record.blocks[0];
+    gallery.type = group;
+    const media = gallery.items[0];
+    media.type = type;
+    if (type !== 'video') {
+      delete media.autoplay;
+      delete media.loop;
+      delete media.spoiler;
+    }
+    // Archive file names are metadata. Only authored caption and credit links
+    // should contribute a destination for review.
+    media.file_name = 'http://example.test/filename.mp4';
+    gallery.caption.credit = {
+      ...desktopAnchor(apiLink.second),
+      text: desktopPlain('Source'),
+    };
+    const message = await importTelegramDesktopRich(record);
+    assert.equal(message.body, `${apiLink.question}\nSource`, type);
+    assert.deepEqual(message.links, [apiLink.first, apiLink.second], type);
+  }
+});
+
+test('A Telegram Desktop media caption URL edit invalidates the reviewed draft', async () => {
+  const message = await importTelegramDesktopRich(
+    archivedMediaQuestion(apiLink.first)
+  );
+  assert.equal(message.body, apiLink.question);
+  const [draft] = plan(message).drafts;
+  assert.equal(draft.answer.requiresReview, true);
+  const store = createMemoryStore();
+  await store.put(message);
+  assert.equal(
+    (
+      await validateAnswerDraft(store, apiLinkAutomation, draft, {
+        reviewed: true,
+      })
+    ).ok,
+    true
+  );
+  await store.put(
+    await importTelegramDesktopRich(archivedMediaQuestion(apiLink.second))
+  );
+  assert.equal(
+    (
+      await validateAnswerDraft(store, apiLinkAutomation, draft, {
+        reviewed: true,
+      })
+    ).code,
+    'answer-changed'
+  );
+});
+
+test('Telegram Desktop refuses malformed or ambiguous nested media', async () => {
+  for (const badFields of [
+    { document_id: Number.MAX_SAFE_INTEGER + 1 },
+    { autoplay: 'false' },
+    { href: apiLink.second },
+    { caption: { text: desktopAnchor('http://'), credit: { type: 'empty' } } },
+  ]) {
+    const record = archivedMediaQuestion(apiLink.first);
+    Object.assign(record.blocks[0].items[0], badFields);
+    const message = await importTelegramDesktopRich(record);
+    assert.equal(message.links, null);
+    assert.equal(plan(message).drafts.length, 0);
+  }
+});
+
 test('Telegram Desktop mismatched rich variants and concealed cell destinations remain ineligible', async () => {
   const text = desktopAnchor(apiLink.first);
   for (const block of [
@@ -457,6 +532,7 @@ test('Telegram Desktop rich export destinations reach the CLI and text and binar
     archivedQuestion(apiLink.first),
     archivedTableQuestion(apiLink.first),
     archivedCoverQuestion(apiLink.first),
+    archivedMediaQuestion(apiLink.first),
   ]) {
     await assertQuestionLinkSurfaces({
       store: await seedTelegramDesktopRichStore(archive),

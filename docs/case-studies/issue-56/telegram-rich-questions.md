@@ -95,3 +95,36 @@ RUN_BROWSER_E2E=1 node experiments/issue-56/telegram-question-buttons-browser.mj
 | ![The imported cover produces no candidate](../../screenshots/issue-56-telegram-desktop-cover-questions/before-phone.png) | ![The cover caption and exact photo URL appear in the required review](../../screenshots/issue-56-telegram-desktop-cover-questions/after-phone.png) |
 
 [Cover verification archive](data/telegram-rich-cover.tar.gz) · [File hashes](data/telegram-rich-cover.tar.sha256.json)
+
+## Review links in imported media captions
+
+Import a Telegram Desktop slideshow whose video caption asks
+`Do you have experience?` and links to the assignment. The export can keep
+the caption even when Telegram skips the file. On `7b196e28`, this export
+produced the empty-import placeholder and Automation showed zero candidates.
+
+The importer now preserves caption and credit text and exact destinations
+in video, audio and file blocks, including those nested inside a collage or
+slideshow. Archive paths and filenames are treated as file metadata. An
+unsupported or ambiguous nested block makes the question ineligible.
+Changing only a caption URL invalidates a reviewed draft. Reimport the
+original export to recover fields omitted by the old parser. [Telegram Desktop media metadata](https://github.com/telegramdesktop/tdesktop/blob/d9e3a015e30b62e3af643e71d5198bc1c883a09a/Telegram/SourceFiles/export/output/export_output_json.cpp#L338-L405) · [Rich block serialization](https://github.com/telegramdesktop/tdesktop/blob/d9e3a015e30b62e3af643e71d5198bc1c883a09a/Telegram/SourceFiles/export/output/export_output_json.cpp#L1299-L1420)
+
+Three regression checks failed before the correction. Node, Deno and Bun
+each passed 34 focused checks after it, including CLI and both Lino encodings.
+Chromium shows the change from zero candidates to one candidate requiring
+review and records zero sends. Independent Playwright verified the exact URL
+as plain text, the visible review requirement and no horizontal overflow
+at 390 px. The fixture returned a favicon 404 and the browser reported an
+existing CSS deprecation. These checks use synthetic exports.
+
+```sh
+node --test --test-concurrency=1 js/tests/question-telegram-rich-links.test.js
+RUN_BROWSER_E2E=1 node experiments/issue-56/telegram-question-buttons-browser.mjs --desktop-media
+```
+
+| Before                                                                                                                               | After                                                                                                                                         |
+| ------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| ![The slideshow caption produces no preview candidate](../../screenshots/issue-56-telegram-desktop-media-questions/before-phone.png) | ![The exact caption URL appears and the preview requires review](../../screenshots/issue-56-telegram-desktop-media-questions/after-phone.png) |
+
+[Media verification archive](data/telegram-rich-media.tar.gz) · [File hashes](data/telegram-rich-media.tar.sha256.json)

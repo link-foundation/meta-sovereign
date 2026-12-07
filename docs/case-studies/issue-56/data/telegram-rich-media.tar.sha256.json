@@ -1,0 +1,12 @@
+{
+  "archive_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "files": {
+    "telegram-rich-media/node-before.log": "08bb272f5ef81535bc3a42ad072044c76d14df4c2e46763b9d381ab5733a1be1",
+    "telegram-rich-media/node.log": "2eee4da643fba96e27ba6f0310a7b43293f5130290af3ac6924135ef0db68a7f",
+    "telegram-rich-media/deno.log": "91ca50d8cd9fcde5825615f712be8d29afd4614aa41501fd1fa7ef2260144312",
+    "telegram-rich-media/bun.log": "709db86be5581fda5f1d469075446c759167fe1a852e68a9e9baf73565de6919",
+    "telegram-rich-media/chromium-before.log": "9fcefa82ba7f490d21715081003505f23f19ff7855f42aa61f545b72782348c0",
+    "telegram-rich-media/chromium.log": "f4bb2f49d80e6d735a5b25df3117cca2ccb28c31b65bbecab0311fbda10fdd42",
+    "telegram-rich-media/mcp.json": "3328d21e4fb92597843bd46cc573b54f3a7d38ede36e7bd229f0b299f8806e16"
+  }
+}
