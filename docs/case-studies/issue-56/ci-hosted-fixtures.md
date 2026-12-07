@@ -1,5 +1,25 @@
 # Browser fixture and capability assertions
 
+## Open saved answers and interrupted CV reviews after reload
+
+On `42631605`, [WebKit shard 4, lines 2099–2116](https://github.com/link-foundation/meta-sovereign/actions/runs/47796250299/job/146558864297#step:14:2099) saved the answer and then timed out selecting the rule after reload. The job screenshot shows a collapsed Questions and saved answers panel. [WebKit shard 7, lines 2407–2435](https://github.com/link-foundation/meta-sovereign/actions/runs/47796250299/job/146558864210#step:14:2407) timed out opening the nested comparison panel while restoring a review. [Pipeline status, lines 377–379](https://github.com/link-foundation/meta-sovereign/actions/runs/47796250299/job/146588754274#step:5:377) propagated the browser failures.
+
+Both fixtures now use the same keyboard opener as Follow. It waits for the summary, checks whether the panel is already open and verifies native focus and the resulting open state. The saved-answer test still checks the exact answer and equivalent question through the UI. The CV test opens both panels again after restoration and still checks a single acquisition read, zero provider actions before explicit resume and the original review identity.
+
+The focused probe moves the first summary 80 px after selecting pointer coordinates on reload. `DISCLOSURE_RELOAD_PARENT=1` loads the two exact fixture helpers from `42631605`. Each parent click reaches the surrounding `DETAILS` element and reproduces the hosted timeout at the same control. Removing the variable runs the corrected fixtures, which both pass through the same layout movement. The hosted logs establish the hidden panels, and the original dispatch sequence remains undetermined. Both full browser groups also passed without the forced movement in local Ubuntu 26.04 WebKit.
+
+```sh
+export RUN_BROWSER_E2E=1 E2E_BROWSER=webkit E2E_REDUCED_EFFECTS=1
+export DISCLOSURE_RELOAD_SHIFT=1
+export NODE_OPTIONS='--import=./js/tests/helpers/e2e-reduced-effects.mjs --import=./experiments/issue-56/trace-disclosure-reload.mjs'
+QUESTIONS_REFUSAL_ONLY=1 node js/tests/e2e-questions-browser.mjs
+EXPERIENCE_REVIEW_OWNED_ONLY=1 node --input-type=module <<'JS'
+import { runBrowserScenarios } from './js/tests/helpers/e2e-browser-scenarios.mjs';
+import { verifyCvExperienceReview } from './js/tests/helpers/e2e-cv-experience-review.mjs';
+await runBrowserScenarios('cv-experience-preparation', [verifyCvExperienceReview]);
+JS
+```
+
 ## Popup submission and assignment browser registration
 
 The `1350f87f` popup scenario confirmed delivery, then found its former page
