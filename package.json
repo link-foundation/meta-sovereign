@@ -638,7 +638,7 @@
   "dependencies": {
     "@xmldom/xmldom": "0.9.12",
     "htmlparser2": "12.0.0",
-    "links-notation": "^0.32.0",
+    "links-notation": "^0.33.0",
     "lino-arguments": "0.4.1",
     "lino-objects-codec": "^1.2.0",
     "lino-rest-api": "^0.2.1",
