@@ -8,6 +8,8 @@ import React, {
   useState,
 } from 'react';
 import { indexAt } from '@link-foundation/ui-components/data';
+import { TreeBranch, useTreeEntries } from './chat-tree.js';
+import { treeNavigation } from './chat-tree-model.js';
 import { groupChats } from './chat-model.js';
 import { debugBrowser } from './client-log.js';
 
@@ -163,7 +165,12 @@ const useVisibleChats = (root, entries, prefetch) => {
 
 const nextChatIndex = (entries, index, step) => {
   let next = index + step;
-  while (next >= 0 && next < entries.length && !entries[next].chat) {
+  while (
+    next >= 0 &&
+    next < entries.length &&
+    !entries[next].chat &&
+    !entries[next].branch
+  ) {
     next += step;
   }
   return next >= 0 && next < entries.length ? next : null;
@@ -189,6 +196,7 @@ const useListFocus = ({
   range,
   selected,
   readViewport,
+  toggle,
 }) => {
   const [focus, setFocus] = useState(null);
   const previous = useRef(selected);
@@ -247,14 +255,24 @@ const useListFocus = ({
       return;
     }
     const slot = event.target.closest('[data-list-index]');
+    if (!slot) {
+      return;
+    }
+    const index = Number(slot.dataset.listIndex);
+    const entry = entries[index];
+    const action = toggle && treeNavigation(entry, index, event.key);
+    if (action?.toggle) {
+      event.preventDefault();
+      toggle(entry.key);
+      return;
+    }
     if (
-      !slot ||
+      !action &&
       !['Tab', 'ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)
     ) {
       return;
     }
-    const index = Number(slot.dataset.listIndex);
-    const next = keyboardTarget(entries, index, event);
+    const next = action ? action.next : keyboardTarget(entries, index, event);
     if (
       next !== null &&
       (event.key !== 'Tab' || next < range.start || next >= range.end)
@@ -281,10 +299,16 @@ export const VirtualChats = ({
   selected,
   item,
   prefetch,
+  tree,
+  tags,
   t,
 }) => {
   const box = useRef(null);
-  const entries = useMemo(() => chatListEntries(chats, sort), [chats, sort]);
+  const { entries: branches, toggle } = useTreeEntries(tree, chats, sort, tags);
+  const entries = useMemo(
+    () => branches ?? chatListEntries(chats, sort),
+    [branches, chats, sort]
+  );
   const { viewport, sizes, readViewport } = useViewport(root, box, resetKey);
   const offsets = useMemo(() => listOffsets(entries, sizes), [entries, sizes]);
   const range = listRange(offsets, viewport.top, viewport.height);
@@ -301,6 +325,7 @@ export const VirtualChats = ({
     range,
     selected,
     readViewport,
+    toggle: tree ? toggle : null,
   });
   return el('div', { ref: box, className: 'chat-list-window', onKeyDown }, [
     el('div', {
@@ -316,14 +341,19 @@ export const VirtualChats = ({
           className: 'chat-list-slot',
           'data-list-kind': entry.chat ? 'chat' : 'heading',
           'data-list-index': range.start + at,
+          style: tree
+            ? { paddingInlineStart: `min(${entry.depth * 0.65}rem, 16%)` }
+            : undefined,
         },
-        entry.chat
-          ? item(entry.chat)
-          : el(
-              'h3',
-              { className: 'chat-list-heading' },
-              t(`chat.group.${entry.group}`)
-            )
+        entry.branch
+          ? el(TreeBranch, { entry, toggle, t })
+          : entry.chat
+            ? item(entry.chat)
+            : el(
+                'h3',
+                { className: 'chat-list-heading' },
+                t(`chat.group.${entry.group}`)
+              )
       )
     ),
     el('div', {
