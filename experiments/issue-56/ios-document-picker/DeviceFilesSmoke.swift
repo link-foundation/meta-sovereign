@@ -35,13 +35,22 @@ final class DeviceFilesSmoke: XCTestCase {
             menuItem.tap()
         }
         func openExportFolder() {
-            let currentFolder = app.navigationBars.buttons["Meta Sovereign, Actions Menu"].firstMatch
-            // Files can reopen directly in the fixture app's Documents folder.
-            if currentFolder.waitForExistence(timeout: 3) {
-                return
+            // Use the local provider's root. The simulator can show the
+            // calling app's own Documents folder as empty during import,
+            // even when the file exists and the parent counts one item.
+            let localRoot = toolbar.descendants(matching: .any).matching(NSPredicate(
+                format: "label IN %@", ["On My iPhone", "On My iPhone, Actions Menu"]
+            )).firstMatch
+            let insideApp = toolbar.buttons["Meta Sovereign, Actions Menu"].firstMatch
+            if insideApp.waitForExistence(timeout: 3) {
+                let back = toolbar.buttons.matching(NSPredicate(
+                    format: "identifier IN %@ OR label == %@",
+                    ["BackButton", "DOC.navBarButton.backInHistory"], "Back"
+                )).firstMatch
+                waitForPickerElement(back, timeout: 5)
+                back.tap()
             }
-            let appFolder = app.cells["Meta Sovereign, Container"].firstMatch
-            if !appFolder.waitForExistence(timeout: 3) {
+            if !localRoot.waitForExistence(timeout: 3) {
                 let onDevice = app.descendants(matching: .any)["On My iPhone"].firstMatch
                 if !onDevice.waitForExistence(timeout: 3) {
                     let browse = app.descendants(matching: .any)["Browse"].firstMatch
@@ -51,10 +60,7 @@ final class DeviceFilesSmoke: XCTestCase {
                 waitForPickerElement(onDevice, timeout: 10)
                 onDevice.tap()
             }
-            waitForPickerElement(appFolder, timeout: 15)
-            // Tap the folder icon above its text and item count.
-            appFolder.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25)).tap()
-            waitForPickerElement(currentFolder, timeout: 10)
+            waitForPickerElement(localRoot, timeout: 15)
         }
         // Share the existing startup and bridge budgets. A cold WebView
         // can spend most of that time loading the fixture before the button
@@ -148,6 +154,10 @@ final class DeviceFilesSmoke: XCTestCase {
         }
         let receipt = app.staticTexts["Document reopened with the expected bytes"]
         waitForPickerElement(receipt, timeout: 15)
+        let reopened = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        reopened.name = "iOS document reopened with the expected bytes"
+        reopened.lifetime = .keepAlways
+        add(reopened)
         XCTAssertTrue(visibleWithTypeFilter, "Only the unfiltered Files picker reopened the expected bytes")
     }
 }
