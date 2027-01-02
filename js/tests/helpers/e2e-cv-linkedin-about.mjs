@@ -306,7 +306,10 @@ export const verifyCvLinkedinAddAbout = async (browser) => {
     const panel = page.locator('[data-experience-plan]');
     await panel.locator('[data-experience-plan-request]').fill(plan.requestId);
     await panel.locator('[data-experience-plan-action="status"]').click();
-    await section.waitFor();
+    // AboutReview loads its native job after the plan section mounts.
+    await (
+      process.env.LINKEDIN_ADD_ABOUT_BEFORE === '1' ? section : action('start')
+    ).waitFor();
     if (process.env.LINKEDIN_ADD_ABOUT_BEFORE === '1') {
       await capture('before', section);
     }
