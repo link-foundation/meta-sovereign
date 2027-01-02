@@ -15,4 +15,6 @@ Open the terminal and enter `help`. Run `echo "first line" > sample.txt`, then `
 
 Five focused tests in `js/tests/workspace-terminal.test.js` cover quoted paths and redirection, rejected commands without writes, storage errors, control characters and history. Browser integration additionally needs a resize, a theme change and a reopen to check that the saved terminal font size is retained.
 
-A future host integration would need explicit workspace authorization, session ownership checks, a PTY transport with resize and disconnect handling, and a visible distinction between local browser files and host paths. The browser shell can remain available in mobile and remote clients where host execution is unavailable.
+On desktop, **Open desktop shell** asks the user to choose a directory in a native dialog. A separate sandboxed local window owns the interactive process through the [node-pty prebuilds](https://github.com/lydell/node-pty). The shell runs with the current user’s privileges. Commands and output only pass through this window. The main web view can request a picker but cannot specify a command or path. Navigation, a renderer crash or closing the window ends the session. Host files stay separate from browser workspace files.
+
+The desktop terminal tests exercise folder consent, frame ownership, invalid sizes, input and session cleanup. Run `node experiments/issue-100/terminal-smoke.mjs` to check the native PTY with a fixed command.

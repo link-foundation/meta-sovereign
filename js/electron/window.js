@@ -1,3 +1,4 @@
+import { attachDesktopTerminal } from './desktop-terminal.js';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attachClipboard } from './clipboard.js';
@@ -26,6 +27,7 @@ export const createMainWindow = async ({
   nativeTheme,
   ipcMain,
   clipboard,
+  dialog,
   attention,
 }) => {
   const win = new BrowserWindow({
@@ -44,6 +46,7 @@ export const createMainWindow = async ({
     },
   });
   win.once('ready-to-show', () => win.show());
+  let releaseTerminal = () => {};
   let releaseClipboard = () => {};
   let releaseCertificate = () => {};
   let releaseAttention = () => {};
@@ -77,6 +80,16 @@ export const createMainWindow = async ({
       });
       win.once('closed', releaseAttention);
     }
+    if (ipcMain?.handle && dialog) {
+      releaseTerminal = attachDesktopTerminal({
+        ipcMain,
+        BrowserWindow,
+        parent: win,
+        origin,
+        dialog,
+      });
+      win.once('closed', releaseTerminal);
+    }
     if (ipcMain?.handle) {
       releaseNearbyServers = attachNearbyServers({
         ipcMain,
@@ -87,6 +100,7 @@ export const createMainWindow = async ({
     }
     await win.loadURL(`${origin}/`);
   } catch (error) {
+    releaseTerminal();
     releaseClipboard();
     releaseCertificate();
     releaseAttention();

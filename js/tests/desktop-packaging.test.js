@@ -84,6 +84,7 @@ describe('desktop package.json', () => {
       '@tesseract.js-data/rus':
         rootPkg.optionalDependencies['@tesseract.js-data/rus'],
       'electron-updater': rootPkg.peerDependencies['electron-updater'],
+      '@lydell/node-pty': rootPkg.devDependencies['@lydell/node-pty'],
       picomatch: rootPkg.devDependencies.picomatch,
     });
     expect(pkg.dependencies['electron-updater']).toBe(

@@ -48,7 +48,7 @@ module.exports = {
   executableName: 'meta-sovereign',
   copyright: 'Unlicense — released into the public domain',
   electronVersion: electronVersion(),
-  asar: true,
+  asar: { unpack: ['**/@lydell/node-pty-*/prebuilds/**'] },
   // Provider imports have portable fallbacks; keep optional native accelerators
   // from triggering cross-platform source builds during packaging.
   nativeModules: { npmRebuild: false },

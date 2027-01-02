@@ -35,7 +35,12 @@ export const buildWorkspace = async () => {
       import {Terminal} from '@xterm/xterm';
       import {FitAddon} from '@xterm/addon-fit';
       import {mountWorkspaceTerminal} from './workspace-terminal.js';
-      globalThis.mountWorkspaceTool = () => mountWorkspaceTerminal(document.body,{Terminal,FitAddon});`,
+      import {mountDesktopTerminal} from './workspace-desktop-terminal.js';
+      if (globalThis.desktopTerminal && location.protocol === 'file:') {
+        mountDesktopTerminal(globalThis.desktopTerminal,Terminal,FitAddon);
+      } else {
+        globalThis.mountWorkspaceTool = (openTerminal) => mountWorkspaceTerminal(document.body,{Terminal,FitAddon,openTerminal});
+      }`,
     monaco: [
       "import * as monaco from 'monaco-editor/editor';",
       ...features.map(

@@ -19,7 +19,9 @@ const connect = (frame) => {
     Object.assign(target.dataset, source.dataset);
   };
   sync();
-  const dispose = frame.contentWindow.mountWorkspaceTool();
+  const dispose = frame.contentWindow.mountWorkspaceTool(
+    globalThis.metaSovereignShell?.openTerminal
+  );
   const observer = new window.MutationObserver(sync);
   observer.observe(source, { attributes: true });
   return () => {

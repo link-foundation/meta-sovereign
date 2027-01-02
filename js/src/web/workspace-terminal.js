@@ -99,7 +99,10 @@ function connectPrompt(term, input) {
   return { submit, clear };
 }
 
-export function mountWorkspaceTerminal(container, { Terminal, FitAddon }) {
+export function mountWorkspaceTerminal(
+  container,
+  { Terminal, FitAddon, openTerminal }
+) {
   const root = element(container, 'section');
   root.className = 'workspace-terminal';
   root.style.fontFamily = fontFamily;
@@ -156,6 +159,23 @@ export function mountWorkspaceTerminal(container, { Terminal, FitAddon }) {
   observer.observe(document.documentElement, { attributes: true });
   refresh();
   term.writeln('\x1b[?25lTry echo "hello" > hello.txt then cat hello.txt');
+  if (openTerminal) {
+    const open = element(toolbar, 'button', 'Open desktop shell…');
+    open.type = 'button';
+    open.onclick = async () => {
+      open.disabled = true;
+      try {
+        const state = await openTerminal();
+        if (state === 'unavailable') {
+          term.writeln('Local shell unavailable.');
+        }
+      } catch {
+        term.writeln('Could not open the local shell.');
+      } finally {
+        open.disabled = false;
+      }
+    };
+  }
   const commands = connectPrompt(term, input);
   prompt.onsubmit = (event) => {
     event.preventDefault();

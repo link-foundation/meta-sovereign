@@ -139,6 +139,7 @@ test(
       'browseNearbyServers',
       'copyText',
       'discoveryCandidates',
+      'openTerminal',
       'ownerAttention',
       'platform',
     ]);
