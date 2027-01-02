@@ -47,3 +47,14 @@ In [Operator](operator.png), the fixture's unread email opens as a conversation
 with the same measured bubble padding as Chat. The scenario chooses **Send with
 app reply ID** and verifies the destination address, body, versioned reference,
 send receipt and continued presence of the card.
+
+### WebKit agent delivery
+
+In the workspace scenario, open the agent discussion and send the preview.
+With the page's no-referrer policy, WebKit sent an opaque Origin and the
+loopback server [refused the POST](webkit-before.png) with HTTP 403. The
+request now sets a same-origin referrer policy, stays in same-origin mode
+and rejects redirects. The server still rejects opaque origins. The same
+scenario now receives HTTP 200 and [shows the reply](webkit-after.png).
+Set `CI_BROWSER_DEBUG=1` for status and origin classification without
+printing request bodies.

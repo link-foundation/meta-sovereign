@@ -21,6 +21,8 @@ const request = async (input) => {
   }
   const response = await localFetch('/api/workspace-agents', {
     mode: 'same-origin',
+    // WebKit can send an opaque Origin on POST under the page's no-referrer policy.
+    referrerPolicy: 'same-origin',
     redirect: 'error',
     cache: 'no-store',
     ...(input && {

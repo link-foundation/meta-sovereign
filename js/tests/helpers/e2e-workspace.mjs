@@ -29,7 +29,26 @@ const discussion = async (page) => {
   const agent = page.locator('.workspace-agents');
   assert.equal(await agent.locator('textarea').inputValue(), preview);
   if (process.platform !== 'win32') {
-    await agent.locator('.primary').click();
+    const [response] = await Promise.all([
+      page.waitForResponse(
+        (r) =>
+          r.url().endsWith('/api/workspace-agents') &&
+          r.request().method() === 'POST'
+      ),
+      agent.locator('.primary').click(),
+    ]);
+    if (process.env.CI_BROWSER_DEBUG === '1') {
+      const origin = await response.request().headerValue('origin');
+      console.log('[workspace] agent POST', response.status(), {
+        sameOrigin: origin === new URL(page.url()).origin,
+        opaqueOrigin: origin === 'null',
+      });
+    }
+    assert.equal(
+      response.status(),
+      200,
+      'agent POST must pass the same-origin check'
+    );
     await agent.getByText('Test reply from the workspace fixture.').waitFor();
   }
   await page.keyboard.press('Escape');
