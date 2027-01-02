@@ -14,6 +14,7 @@ export const ruChat = {
   'chat.calls.connectHint':
     'Подключите пользовательскую учётную запись Telegram, чтобы видеть историю звонков.',
 
+  'chat.tree': 'Дерево чатов',
   'chat.aside': 'Чаты',
   'chat.back': 'К списку чатов',
   'chat.placeholder': 'Введите сообщение...',

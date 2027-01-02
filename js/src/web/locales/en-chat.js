@@ -14,6 +14,7 @@ export const enChat = {
   'chat.calls.connectHint':
     'Connect a Telegram user account to see your recent calls.',
 
+  'chat.tree': 'Chat tree',
   'chat.aside': 'Chats',
   'chat.back': 'Back to chats',
   'chat.placeholder': 'Type a message...',

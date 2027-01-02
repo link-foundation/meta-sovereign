@@ -14,6 +14,7 @@ export const hiChat = {
   'chat.history.retry': 'कनेक्शन रुक गया। अपने आप फिर कोशिश होगी…',
   'chat.calls.connectHint': 'हाल की कॉल देखने के लिए Telegram उपयोगकर्ता खाता जोड़ें।',
 
+  'chat.tree': 'चैट ट्री',
   'chat.aside': 'चैट',
   'chat.back': 'चैट सूची पर वापस',
   'chat.placeholder': 'संदेश लिखें...',

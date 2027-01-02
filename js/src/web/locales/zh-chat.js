@@ -13,6 +13,7 @@ export const zhChat = {
   'chat.history.retry': '连接中断，将自动重试…',
   'chat.calls.connectHint': '连接 Telegram 用户账户以查看最近通话。',
 
+  'chat.tree': '聊天树',
   'chat.aside': '聊天',
   'chat.back': '返回聊天列表',
   'chat.placeholder': '输入消息...',
