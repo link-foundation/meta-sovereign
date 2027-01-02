@@ -836,6 +836,12 @@ const route = async (store, req, res, ctx) => {
 };
 
 const routeOn = async (store, req, res, ctx, url, p) => {
+  if (p === '/api/workspace-agents') {
+    const { handleWorkspaceAgents } = await import(
+      './workspace-agents-route.js'
+    );
+    return handleWorkspaceAgents(req, res, ctx);
+  }
   if (p === '/sources' && req.method === 'GET') {
     return json(res, 200, listSources());
   }
