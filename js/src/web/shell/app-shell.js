@@ -19,6 +19,8 @@ import React, { useEffect, useState } from 'react';
 import { useT } from '../i18n.js';
 import { navItems } from '../nav-items.js';
 import { Icon } from '../icons.js';
+import { useLayoutBlocks, usePanelSide } from '../workspace-layout-hooks.js';
+import { arrangeBlocks } from '../workspace-layout-model.js';
 import { PanelDivider } from '../panel-resize.js';
 
 const el = React.createElement;
@@ -136,19 +138,25 @@ const renderNavButtons = (
     })
   );
 
-const BottomNav = ({ active, onSelect, t, counts }) => {
+const BottomNav = ({ active, onSelect, t, counts, items, customized }) => {
   const [open, setOpen] = useState(false);
-  const primary = navItems.filter(([id]) => COMPACT_PRIMARY.includes(id));
-  const rest = navItems.filter(([id]) => !COMPACT_PRIMARY.includes(id));
+  const primary = customized
+    ? items.slice(0, COMPACT_PRIMARY.length)
+    : items.filter(([id]) => COMPACT_PRIMARY.includes(id));
+  const rest = items.filter((item) => !primary.includes(item));
+  const hasMore = rest.length > 0;
   const inRest = rest.some(([id]) => id === active);
   useEffect(() => {
-    if (!open) {
+    if (!hasMore) {
+      setOpen(false);
+    }
+    if (!open || !hasMore) {
       return undefined;
     }
     const onKey = (event) => event.key === 'Escape' && setOpen(false);
     globalThis.addEventListener?.('keydown', onKey);
     return () => globalThis.removeEventListener?.('keydown', onKey);
-  }, [open]);
+  }, [open, hasMore]);
   const pick = (id) => {
     setOpen(false);
     onSelect(id);
@@ -157,7 +165,7 @@ const BottomNav = ({ active, onSelect, t, counts }) => {
     el('div', {
       key: 'scrim',
       className: 'more-scrim',
-      hidden: !open,
+      hidden: !open || !hasMore,
       onClick: () => setOpen(false),
     }),
     el(
@@ -168,7 +176,7 @@ const BottomNav = ({ active, onSelect, t, counts }) => {
         className: 'more-sheet glass',
         role: 'group',
         'aria-label': t('shell.moreAria'),
-        hidden: !open,
+        hidden: !open || !hasMore,
       },
       renderNavButtons(t, active, pick, 'sheet', rest, counts)
     ),
@@ -177,36 +185,42 @@ const BottomNav = ({ active, onSelect, t, counts }) => {
       {
         key: 'bar',
         className: 'bottom-nav glass',
+        style: hasMore
+          ? undefined
+          : {
+              gridTemplateColumns: `repeat(${primary.length}, minmax(0, 1fr))`,
+            },
         role: 'navigation',
         'aria-label': t('shell.primaryNavAria'),
       },
       [
         ...renderNavButtons(t, active, pick, 'bottom', primary, counts),
-        el(
-          'button',
-          {
-            key: 'more',
-            type: 'button',
-            className: `nav-item nav-item-bottom nav-more${
-              inRest || open ? ' active' : ''
-            }`,
-            'data-action': 'nav-more',
-            'aria-expanded': String(open),
-            'aria-controls': 'more-sheet',
-            'data-tutorial-id': 'nav:more',
-            onClick: () => setOpen(!open),
-          },
-          [
-            el(Icon, { key: 'i', name: 'more' }),
-            el('span', { key: 'l', className: 'nav-label' }, t('shell.more')),
-          ]
-        ),
+        hasMore &&
+          el(
+            'button',
+            {
+              key: 'more',
+              type: 'button',
+              className: `nav-item nav-item-bottom nav-more${
+                inRest || open ? ' active' : ''
+              }`,
+              'data-action': 'nav-more',
+              'aria-expanded': String(open),
+              'aria-controls': 'more-sheet',
+              'data-tutorial-id': 'nav:more',
+              onClick: () => setOpen(!open),
+            },
+            [
+              el(Icon, { key: 'i', name: 'more' }),
+              el('span', { key: 'l', className: 'nav-label' }, t('shell.more')),
+            ]
+          ),
       ]
     ),
   ]);
 };
 
-const SideRail = ({ active, onSelect, t, counts }) =>
+const SideRail = ({ active, onSelect, t, counts, items }) =>
   el(
     'nav',
     {
@@ -214,10 +228,10 @@ const SideRail = ({ active, onSelect, t, counts }) =>
       role: 'navigation',
       'aria-label': t('shell.primaryNavAria'),
     },
-    renderNavButtons(t, active, onSelect, 'rail', navItems, counts)
+    renderNavButtons(t, active, onSelect, 'rail', items, counts)
   );
 
-const PermanentDrawer = ({ active, onSelect, t, counts }) =>
+const PermanentDrawer = ({ active, onSelect, t, counts, items }) =>
   el(
     'nav',
     {
@@ -229,6 +243,7 @@ const PermanentDrawer = ({ active, onSelect, t, counts }) =>
       el(PanelDivider, {
         key: 'resize',
         name: 'navigation',
+        side: usePanelSide('shell'),
         variable: '--nav-width',
         initial: 232,
         min: 160,
@@ -237,7 +252,7 @@ const PermanentDrawer = ({ active, onSelect, t, counts }) =>
       el(
         'div',
         { key: 'items', className: 'permanent-drawer-items' },
-        renderNavButtons(t, active, onSelect, 'drawer', navItems, counts)
+        renderNavButtons(t, active, onSelect, 'drawer', items, counts)
       ),
     ]
   );
@@ -251,20 +266,30 @@ export const AppShell = ({
 }) => {
   const t = useT();
   const layout = classifyViewport(width);
+  const { shell, navigation } = useLayoutBlocks();
+  const items = arrangeBlocks(navigation, navItems, ([id]) => id);
+  const props = { active, onSelect, t, counts, items };
+  const compact = layout === 'compact';
+  const customized =
+    items.some(([id], i) => navItems[i]?.[0] !== id) ||
+    items.length !== navItems.length;
+  const body = el(
+    'div',
+    { key: 'body', className: 'app-shell-body' },
+    children
+  );
+  const columns = compact
+    ? [body, el(BottomNav, { key: 'bottom', ...props, customized })]
+    : arrangeBlocks(shell, [
+        el(layout === 'expanded' ? PermanentDrawer : SideRail, {
+          key: 'navigation',
+          ...props,
+        }),
+        body,
+      ]);
   return el(
     'div',
     { className: `app-shell app-shell-${layout}`, 'data-layout': layout },
-    [
-      layout === 'expanded'
-        ? el(PermanentDrawer, { key: 'drawer', active, onSelect, t, counts })
-        : null,
-      layout === 'medium'
-        ? el(SideRail, { key: 'rail', active, onSelect, t, counts })
-        : null,
-      el('div', { key: 'body', className: 'app-shell-body' }, children),
-      layout === 'compact'
-        ? el(BottomNav, { key: 'bottom', active, onSelect, t, counts })
-        : null,
-    ]
+    columns
   );
 };
