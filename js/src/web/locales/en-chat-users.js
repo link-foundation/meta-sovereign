@@ -1,4 +1,17 @@
 export const enChatUsers = {
+  'chat.discuss.open': 'Discuss this chat',
+  'chat.discuss.to': 'Choose a recipient',
+  'chat.discuss.agent': 'Workspace agent',
+  'chat.discuss.people': 'People and support',
+  'chat.discuss.question': 'What would you like to ask?',
+  'chat.discuss.reference': 'Share chat name and local link (includes chat ID)',
+  'chat.discuss.quote':
+    'Quote the last displayed message (up to 500 characters)',
+  'chat.discuss.preview':
+    'Only the text below will be shared. Check for private details.',
+  'chat.discuss.continue': 'Continue to agent',
+  'chat.discuss.send': 'Queue message',
+  'chat.discuss.queued': 'Added to outbox. Check delivery in',
   'chat.users.title': 'Users and contacts',
   'chat.users.open': 'Users and contacts…',
   'chat.users.note':

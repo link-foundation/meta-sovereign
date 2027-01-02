@@ -1,6 +1,21 @@
 /** Public presentation defaults shared by desktop, serve and the browser. */
 export const THEME_MODES = ['system', 'light', 'dark', 'auto'];
-export const SKINS = ['t3', 'telegram', 'whatsapp', 'signal'];
+export const SKINS = [
+  't3',
+  'telegram',
+  'whatsapp',
+  'signal',
+  'vasyaapp',
+  't3-code',
+  'opencode',
+  'codex',
+  'claude-code',
+  't3-chat',
+  'grove',
+  'ocean',
+  'ember',
+  'iris',
+];
 export const UI_DEFAULT_CHOICES = {
   theme: THEME_MODES,
   skin: SKINS,

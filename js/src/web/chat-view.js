@@ -12,6 +12,7 @@
 //     drafts automations left here: send (one click is the
 //     confirmation), edit, switch "ты"/"вы", mark as sent by hand, skip.
 
+import { appMessageIndex } from './app-message.js';
 import { PeerBar } from './chat-peer-actions.js';
 import { AutomationRunButton } from './chat-automation-button.js';
 import { BrowserAnswerControls } from './question-browser-controls.js';
@@ -495,7 +496,7 @@ const Header = ({
       el(ForumViewMenu, { key: 'forum-view', view: forumView }),
       el(NotifyButton, { key: 'notify', api, chat }),
       // "Export chat history" in the header's ⋯ menu (R-Y186).
-      el(ExportMenu, { key: 'more', api, chat, info: state.info }),
+      el(ExportMenu, { key: chat.key, api, chat, info: state.info, state }),
       hasAbout(chat)
         ? el(AboutButton, { key: 'about', about, onAbout, chat })
         : null,
@@ -543,10 +544,18 @@ const useStreamMessages = (state) => {
   const shown = state.visibility?.show(leaving) ?? leaving;
   const shownById = new Map(shown.map((m) => [m.id, m]));
   const msgById = {
+    appMessages: appMessageIndex(shown),
     get: (id) => shownById.get(id) ?? state.replyTargets?.get(id),
     hideUnresolved: state.replyTargets?.hideUnresolved,
   };
   return { shown, msgById };
+};
+
+const scrollHandler = (follow, keep, older, newer) => (event) => {
+  follow.onScroll(event);
+  keep();
+  older();
+  newer();
 };
 
 const Stream = ({ state, api, actions }) => {
@@ -557,12 +566,7 @@ const Stream = ({ state, api, actions }) => {
   const newer = useNewer(follow.box, state.history);
   useArrival(state);
   useSeen(follow.box, state.seen, state.messages);
-  const onScroll = (event) => {
-    follow.onScroll(event);
-    keep();
-    older();
-    newer();
-  };
+  const onScroll = scrollHandler(follow, keep, older, newer);
   const days = useDayJump({
     history: state.history,
     api,
@@ -830,7 +834,7 @@ const useSendLater = ({ state, api, composer, attach }) => {
   const scheduled = useScheduled({ state, api });
   // "Send with effect" in a private chat's text box (R-Y149).
   const effects = canEffect(state, api);
-  const textMenu = useSendMenu(scheduled.enabled || effects);
+  const textMenu = useSendMenu(true);
   // The files' box offers it too (R-Y161).
   const filesMenu = useSendMenu(scheduled.enabled || effects);
   const [effecting, setEffecting] = useState(null); // 'text' | 'files'
@@ -839,7 +843,9 @@ const useSendLater = ({ state, api, composer, attach }) => {
   const sendWith = (what, when) =>
     what === 'files' ? attach.send(when) : composer.send(when);
   const pick = (what) => (key) => {
-    if (key === 'sendEffect') {
+    if (key === 'sendApp') {
+      sendWith(what, { appMessage: true });
+    } else if (key === 'sendEffect') {
       setEffecting(what);
     } else if (key === 'sendSilent') {
       sendWith(what, { silent: true });
@@ -857,7 +863,7 @@ const useSendLater = ({ state, api, composer, attach }) => {
       key: 'text-menu',
       menu: textMenu,
       onPick: pick('text'),
-      items: menuItems,
+      items: [...menuItems, 'sendApp'],
     }),
     effecting
       ? el(EffectPanel, {
@@ -976,6 +982,7 @@ const SendButton = ({ composer, editing, text, menu, forwarding }) => {
       'aria-busy': composer.sending ? 'true' : undefined,
       'aria-label': editing ? t('common.save') : t('common.send'),
       'data-mode': editing ? 'edit' : undefined,
+      'aria-haspopup': editing ? undefined : 'menu',
       ...(editing ? {} : menu.props),
     },
     el(Icon, { name: editing ? 'check' : 'send', size: 18 })

@@ -7,6 +7,8 @@
 
 import React, { useState } from 'react';
 import { refreshNotificationPreference } from './desktop-attention.js';
+import { AppearanceControls } from './appearance-controls.js';
+import { useBlockOrder } from './workspace-layout-hooks.js';
 import { useT } from './i18n.js';
 import { workspaceName } from './cloud-workspace.js';
 import { TelegramNotifySettings } from './settings-notify.js';
@@ -68,18 +70,14 @@ const Choices = ({ name, legend, options, value, onChange, label }) =>
   ]);
 
 /** Theme mode (system, light, dark, auto) and skin (t3, Telegram, …). */
-export const AppearanceSettings = ({ appearance }) => {
+export const AppearanceSettings = ({ appearance, id = 'appearance' }) => {
   const t = useT();
   const { effects, setEffects } = useEffectsSetting();
   return el(
     'section',
-    { className: 'card appearance', 'aria-labelledby': 'appearance-title' },
+    { className: 'card appearance', 'aria-labelledby': `${id}-title` },
     [
-      el(
-        'h3',
-        { key: 'h', id: 'appearance-title' },
-        t('settings.appearance.title')
-      ),
+      el('h3', { key: 'h', id: `${id}-title` }, t('settings.appearance.title')),
       el('p', { key: 'p', className: 'meta' }, t('settings.appearance.intro')),
       el(
         'button',
@@ -96,7 +94,7 @@ export const AppearanceSettings = ({ appearance }) => {
         { key: 'c', className: 'row appearance-row' },
         el(Choices, {
           key: 'theme',
-          name: 'theme-mode',
+          name: id === 'appearance' ? 'theme-mode' : `${id}-theme-mode`,
           legend: t('settings.appearance.theme'),
           options: THEME_MODES,
           value: appearance.mode,
@@ -105,7 +103,7 @@ export const AppearanceSettings = ({ appearance }) => {
         }),
         el(Choices, {
           key: 'skin',
-          name: 'skin',
+          name: id === 'appearance' ? 'skin' : `${id}-skin`,
           legend: t('settings.appearance.skin'),
           options: SKINS,
           value: appearance.skin,
@@ -115,7 +113,7 @@ export const AppearanceSettings = ({ appearance }) => {
         // Blur and dims off on a slow browser (R-Z21).
         el(Choices, {
           key: 'effects',
-          name: 'effects-mode',
+          name: id === 'appearance' ? 'effects-mode' : `${id}-effects-mode`,
           legend: t('settings.appearance.effects'),
           options: EFFECTS_MODES,
           value: effects,
@@ -123,6 +121,7 @@ export const AppearanceSettings = ({ appearance }) => {
           label: (mode) => t(`settings.effects.${mode}`),
         })
       ),
+      el(AppearanceControls, { key: 'controls', appearance }),
     ]
   );
 };
@@ -365,6 +364,7 @@ const SendingSettings = () => {
 };
 
 export const SettingsView = () => {
+  const arrange = useBlockOrder('settings');
   const t = useT();
   const appearance = useAppearance();
   const navigate = () => {
@@ -375,45 +375,49 @@ export const SettingsView = () => {
     );
   };
 
-  return el('div', { className: 'col settings-view' }, [
-    el('h2', { key: 'h' }, t('settings.title')),
-    el('p', { key: 'intro', className: 'meta' }, t('settings.intro')),
-    el(
-      'button',
-      {
-        key: 'connections',
-        type: 'button',
-        className: 'primary',
-        onClick: navigate,
-        'data-action': 'open-connections',
-      },
-      t('settings.openConnections')
-    ),
-    el(AppearanceSettings, { key: 'appearance', appearance }),
-    workspaceName() ? null : el(BrowserSettings, { key: 'browser', api }),
-    el(DiagnosticSettings, { key: 'diagnostics', api }),
-    workspaceName() ? null : el(RunnerSettings, { key: 'runner', api }),
-    el(FolderTabSettings, { key: 'folder-tabs' }),
-    el(StoriesSettings, { key: 'stories' }),
-    el(BirthdaySettings, { key: 'birthdays' }),
-    workspaceName() ? null : el(ConnectionSettings, { key: 'connection' }),
-    el(OperatorSettings, { key: 'operator' }),
-    el(SendingSettings, { key: 'sending' }),
-    el(ConversationSettings, { key: 'conversation', api }),
-    el(FeedbackSettings, { key: 'feedback', api }),
-    el(ChatBackgroundSettings, { key: 'background', api }),
-    el(CloudThemeSettings, { key: 'cloud-themes', api }),
-    el(FoldersSettings, { key: 'folders', api }),
-    el(TranslateSettings, { key: 'translate' }),
-    el(PrivacySettings, { key: 'privacy' }),
-    el(HiddenSenderSettings, { key: 'hidden-senders' }),
-    el(NotificationSettings, { key: 'notify' }),
-    el(TelegramNotifySettings, { key: 'notify-telegram', api }),
-    el(SoundSettings, { key: 'sounds', api }),
-    el(MediaSettings, { key: 'media', api }),
-    el(ScaleSettings, { key: 'scale' }),
-    el(ProxySettings, { key: 'proxy', api }),
-    el(StorageSettings, { key: 'storage', api }),
-    el(ArchiveDeviceSettings, { key: 'archive-device', api }),
-  ]);
+  return el(
+    'div',
+    { className: 'col settings-view' },
+    arrange([
+      el('h2', { key: 'h' }, t('settings.title')),
+      el('p', { key: 'intro', className: 'meta' }, t('settings.intro')),
+      el(
+        'button',
+        {
+          key: 'connections',
+          type: 'button',
+          className: 'primary',
+          onClick: navigate,
+          'data-action': 'open-connections',
+        },
+        t('settings.openConnections')
+      ),
+      el(AppearanceSettings, { key: 'appearance', appearance }),
+      workspaceName() ? null : el(BrowserSettings, { key: 'browser', api }),
+      el(DiagnosticSettings, { key: 'diagnostics', api }),
+      workspaceName() ? null : el(RunnerSettings, { key: 'runner', api }),
+      el(FolderTabSettings, { key: 'folder-tabs' }),
+      el(StoriesSettings, { key: 'stories' }),
+      el(BirthdaySettings, { key: 'birthdays' }),
+      workspaceName() ? null : el(ConnectionSettings, { key: 'connection' }),
+      el(OperatorSettings, { key: 'operator' }),
+      el(SendingSettings, { key: 'sending' }),
+      el(ConversationSettings, { key: 'conversation', api }),
+      el(FeedbackSettings, { key: 'feedback', api }),
+      el(ChatBackgroundSettings, { key: 'background', api }),
+      el(CloudThemeSettings, { key: 'cloud-themes', api }),
+      el(FoldersSettings, { key: 'folders', api }),
+      el(TranslateSettings, { key: 'translate' }),
+      el(PrivacySettings, { key: 'privacy' }),
+      el(HiddenSenderSettings, { key: 'hidden-senders' }),
+      el(NotificationSettings, { key: 'notify' }),
+      el(TelegramNotifySettings, { key: 'notify-telegram', api }),
+      el(SoundSettings, { key: 'sounds', api }),
+      el(MediaSettings, { key: 'media', api }),
+      el(ScaleSettings, { key: 'scale' }),
+      el(ProxySettings, { key: 'proxy', api }),
+      el(StorageSettings, { key: 'storage', api }),
+      el(ArchiveDeviceSettings, { key: 'archive-device', api }),
+    ])
+  );
 };

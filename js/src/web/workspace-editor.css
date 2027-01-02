@@ -1,0 +1,67 @@
+.workspace-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--control-gap);
+  height: 100%;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  color: var(--text);
+  background: var(--bg-elev);
+  padding: var(--control-gap);
+}
+.workspace-editor [hidden] {
+  display: none;
+}
+.workspace-editor-row,
+.workspace-editor-tabs,
+.workspace-editor-row label {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: var(--control-gap);
+}
+.workspace-editor-row {
+  flex-wrap: wrap;
+}
+.workspace-editor-row select {
+  width: auto;
+  max-width: 13rem;
+}
+.workspace-editor-row input {
+  flex: 1 0 9rem;
+}
+.workspace-editor-row button,
+.workspace-editor-tabs button {
+  padding: 0.25rem 0.55rem;
+}
+.workspace-editor-tabs {
+  overflow-x: auto;
+  padding: 3px;
+}
+.workspace-editor-tabs button {
+  flex: none;
+  display: block;
+  max-width: 18rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.workspace-editor-tabs [aria-pressed='true'] {
+  background: var(--bg-input);
+  border-color: var(--text-subtle);
+}
+.workspace-editor-canvas {
+  flex: 1 0 8rem;
+  min-width: 0;
+  overflow: hidden;
+}
+.workspace-editor-canvas :is(input, textarea, button) {
+  min-height: 0;
+}
+.workspace-editor > [role='status'] {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}

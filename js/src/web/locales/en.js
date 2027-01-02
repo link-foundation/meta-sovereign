@@ -1,3 +1,4 @@
+import { enAppearance } from './appearance.js';
 import { connectionSettingsLocale } from './connection-settings.js';
 import { whatsAppCloudLocale } from './whatsapp-cloud.js';
 import { autoImportLocale } from './auto-import.js';
@@ -1195,10 +1196,7 @@ export const en = {
   'settings.theme.light': 'Light',
   'settings.theme.dark': 'Dark',
   'settings.theme.auto': 'Auto: light by day (7–19), dark at night',
-  'settings.skin.t3': 'Like t3.codes (default)',
-  'settings.skin.telegram': 'Like Telegram',
-  'settings.skin.whatsapp': 'Like WhatsApp',
-  'settings.skin.signal': 'Like Signal',
+  ...enAppearance,
   'greetings.title': 'Greetings',
   'greetings.intro':
     'Pick the stickers and phrases to open dialogs with, preview who would be greeted, then send. Sticker pictures load straight from the networks; nothing is copied into the app.',

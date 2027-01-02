@@ -1,3 +1,4 @@
+import { hiAppearance } from './appearance.js';
 import { connectionSettingsLocale } from './connection-settings.js';
 import { whatsAppCloudLocale } from './whatsapp-cloud.js';
 import { autoImportLocale } from './auto-import.js';
@@ -1167,6 +1168,7 @@ export const hi = {
   'settings.skin.t3': 't3.codes जैसा (डिफ़ॉल्ट)',
   'settings.skin.telegram': 'Telegram जैसा',
   'settings.skin.whatsapp': 'WhatsApp जैसा',
+  ...hiAppearance,
   'settings.skin.signal': 'Signal जैसा',
   'greetings.title': 'अभिवादन',
   'greetings.intro':

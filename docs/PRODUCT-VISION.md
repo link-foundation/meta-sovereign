@@ -5,6 +5,20 @@ organisation across messaging systems. A user should be able to understand a
 conversation, reply, and continue working without managing connection recovery
 or learning a different interaction for every provider.
 
+## One workspace for people and agents
+
+A conversation may use a messaging service, email or an explicitly enabled
+agent. Keep the recipient, protocol and actual delivery state visible. Asking
+for help about a conversation requires a separate destination and a review
+of what will be shared. Never pass a transcript to a tool implicitly.
+
+People can [adapt the workspace](features/workspace.md) as they work.
+Separate visual preferences from account data, drafts and provider permissions.
+Keep the existing defaults. Support reversible changes from a whole skin down
+to one element, using the same controls for visual edits and reviewed agent
+suggestions. Moving a panel or changing the directory view should preserve the
+task in progress. Keep local files and native shell access clearly distinguished.
+
 ## Two reference points
 
 **T3 Code guides visual style and configurability.** Learn from its restrained

@@ -1,3 +1,4 @@
+import { zhAppearance } from './appearance.js';
 import { connectionSettingsLocale } from './connection-settings.js';
 import { whatsAppCloudLocale } from './whatsapp-cloud.js';
 import { autoImportLocale } from './auto-import.js';
@@ -1151,6 +1152,7 @@ export const zh = {
   'settings.skin.t3': '类似 t3.codes（默认）',
   'settings.skin.telegram': '类似 Telegram',
   'settings.skin.whatsapp': '类似 WhatsApp',
+  ...zhAppearance,
   'settings.skin.signal': '类似 Signal',
   'greetings.title': '问候',
   'greetings.intro':

@@ -26,7 +26,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# Expose the test app's Documents folder as a local Files destination.
+# Expose the test app's Documents folder so Files enables On My iPhone.
 plutil -replace CFBundleDisplayName -string 'Meta Sovereign' "$plist"
 plutil -insert UIFileSharingEnabled -bool YES "$plist"
 plutil -insert LSSupportsOpeningDocumentsInPlace -bool YES "$plist"
@@ -59,12 +59,18 @@ fi
 printf '\000\001\002\012\015\101\200\376\377' > "$backup/expected"
 save_status=1
 if container=$(xcrun simctl get_app_container "$simulator" "$bundle_id" data); then
-  if cmp "$backup/expected" "$container/Documents/ios-picker-check.ms-attachment"; then
+  # Resolve the local provider on this disposable simulator only. The
+  # simulator assigns a fresh UUID to each shared app group. Never match
+  # a WebKit upload, the plugin's staging file or an app Documents copy.
+  groups="${container%/Data/Application/*}/Shared/AppGroup"
+  shopt -s nullglob
+  saved=("$groups"/*/"File Provider Storage/ios-picker-check.ms-attachment")
+  if (( ${#saved[@]} == 1 )) && cmp "$backup/expected" "${saved[0]}"; then
     echo "iOS native document picker saved the expected 9 bytes"
     save_status=0
   else
-    echo "iOS export did not match the expected file in the simulator Documents folder" >&2
-    ls -la "$container/Documents" >&2
+    echo "iOS export did not match the expected file in On My iPhone" >&2
+    find "$groups" -name 'ios-picker-check*' -print >&2 || true
   fi
 fi
 if (( test_status != 0 )); then

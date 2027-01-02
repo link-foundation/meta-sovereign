@@ -1,0 +1,24 @@
+{
+    "body": "https://github.com/suenot/vasyaapp, we should also have a skin preset in addition to default, that will make our app look similar to this one (same paddings/margins, same colors and so on).\n\nAlso paddings/margins, fonts, color scheme must be all configurable separately.\n\nInstead of making separate apps for agents and messangers, we can have messaging with agents, people, via different kind of protocols including chat like messaging in emails.\n\nWe also should be able to make the UI prototype from https://github.com/linksplatform/InfiniteDepthTreeWebUIPrototype functional, and one of ways to display chats.\n\nWe also should be able to use all messages as just unrelying protocol for communicating between users of our app in more convenient way.\n\nSo we should join basic features of T3 Code, OpenCode UI, and combine it with out https://github.com/link-assistant/agent-commander (if has missing features, we report that).\n\nInstead of copying code we do clean room reimplementation, using best ideas from these. And also adding their skins/settings presets, so our app can look like T3 Code, OpenCode UI, we also can take Codex/Claude Code and other themes/skins/settings from T3 Code if present.\n\nSo we keep our default settings presets, with new added.\n\nAlso layout of our app must be fully customizable (like blocks may be rearanged and so on (removed or added and so on). So like in  https://github.com/get-bb/bb it is also easy to fully reconfigure the UI/UX.\n\nWe also need to make sure we take full potential of our https://github.com/link-foundation/ui, and make sure it supports also all necessary features.\n\nSo UI/UX can be not only changed by typing instructions to agents, but also it must be easy to edit any UI/UX live using visual WYSIWYG editor (global + local for each panel, box, component and even UI/UX element and so on).\n\nSo it is like IDE, that is capable of visually changing itself.\n\nWe also need to have terminal like in VSCode and monaco editors also be ready out of the box, so things that are popular are easy to integrate and configure.\n\nEverything that is common to all UI/UX projects must be asked to be added to https://github.com/link-foundation/ui, yet we still do workarounds here, so we don't wait, when it will be ready.\n\nWe also need to support skin of vasyaapp here, and also have chat about chat mode, and we should be able to talk about chat with both agents, and humans (like support operators and so on).\n\nSo we need to start by adding all core issues for the UI from the new updated vision.\n\nIdea study at https://share.google/aimode/t0Py9GFFyni8SxRkY (looks like it is something innovative).\n\nUse up 12 parallel GPT 6.3 Astra sub-agents on low effort, to make sure we bulk draft everything fast.\n\nWe need to collect data related about the issue to this repository, make sure we compile that data to `./dev/log/issues/{i-id}/pulls/{p-id}` folder, and use it to do deep case study analysis (also make sure to search online for additional facts and data), list of each and all requirements from the issue, and propose possible solutions and solution plans for each requirement (we should also check known existing components/libraries online, that solve similar problem or can help in solutions).\n\nPlease plan and execute everything in this single pull request and a single working session, you have unlimited time and context, as context auto-compacts and you can continue indefinitely, until each and every requirement fully addressed, and everything is totally done.\n\n",
+    "comments": [],
+    "createdAt": "2026-12-27T22:18:30Z",
+    "labels": [
+        {
+            "id": "LA_kwDOSRd4l88AAAACheWsTQ",
+            "name": "documentation",
+            "description": "Improvements or additions to documentation",
+            "color": "0075ca"
+        },
+        {
+            "id": "LA_kwDOSRd4l88AAAACheWsWA",
+            "name": "enhancement",
+            "description": "New feature or request",
+            "color": "a2eeef"
+        }
+    ],
+    "number": 100,
+    "state": "OPEN",
+    "title": "We need to use all best UI/UX experience and ideas from vasyaapp and beyond (Meta Sovereign as superapp for communicating with people and agents)",
+    "updatedAt": "2027-01-02T01:07:23Z",
+    "url": "https://github.com/link-foundation/meta-sovereign/issues/100"
+}

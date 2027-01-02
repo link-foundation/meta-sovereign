@@ -7,11 +7,12 @@ stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 export stage
 export PATH="$stage/bin:$PATH"
+storage="$stage/data/Containers/Shared/AppGroup/fixture/File Provider Storage"
 mkdir -p "$stage/bin" "$stage/project/App/public" "$stage/project/App.xcodeproj" \
-  "$stage/bundle/public" "$stage/data/Documents"
+  "$stage/bundle/public" "$storage" "$stage/data/Containers/Data/Application/fixture/Documents"
 touch "$stage/project/App/Info.plist" "$stage/project/App.xcodeproj/project.pbxproj"
 printf 'original\n' > "$stage/project/App/public/index.html"
-printf '\000\001\002\012\015\101\200\376\377' > "$stage/data/Documents/ios-picker-check.ms-attachment"
+printf '\000\001\002\012\015\101\200\376\377' > "$storage/ios-picker-check.ms-attachment"
 
 cat > "$stage/bin/xcrun" <<'STUB'
 #!/usr/bin/env bash
@@ -20,7 +21,7 @@ case $2 in
   get_app_container)
     case $5 in
       app) printf '%s\n' "$stage/bundle";;
-      data) printf '%s\n' "$stage/data";;
+      data) printf '%s\n' "$stage/data/Containers/Data/Application/fixture";;
       *) exit 1;;
     esac
     ;;
@@ -62,3 +63,11 @@ TEST_STATUS=65 invoke > "$stage/failure.log" 2>&1 || status=$?
 rg -Fx 'fixture WebKit diagnostic' "$stage/failure.log"
 rg -Fx 'iOS native document picker saved the expected 9 bytes' "$stage/failure.log"
 rg -Fx 'original' "$stage/project/App/public/index.html"
+
+# An import cache or staged copy cannot stand in for the Files destination.
+cp "$storage/ios-picker-check.ms-attachment" "$stage/data/Containers/Data/Application/fixture/Documents/"
+printf truncated > "$storage/ios-picker-check.ms-attachment"
+status=0
+invoke > "$stage/corrupt.log" 2>&1 || status=$?
+[[ $status == 1 ]]
+rg -F 'iOS export did not match' "$stage/corrupt.log"

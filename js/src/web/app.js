@@ -18,6 +18,9 @@ import {
 } from './tutorial.js';
 import { LocaleContext, useLocale, useLocaleContext } from './i18n.js';
 import { LanguageSwitcher } from './language-switcher.js';
+import { Workspace } from './workspace.js';
+import { WorkspaceAgents } from './workspace-agents.js';
+import { useBlockOrder } from './workspace-layout-hooks.js';
 import { AppShell } from './shell/app-shell.js';
 import { useAppearance, useApplyAppearance } from './appearance.js';
 import { useApplyEffects } from './effects.js';
@@ -148,6 +151,7 @@ const ServerRecovery = ({ workspace, online, t }) => {
 };
 
 const App = () => {
+  const arrangeHeader = useBlockOrder('header');
   useEffect(() => archivePlacementPolicy.watch(api), []);
   const [route, navigate] = useAppNavigation();
   const active = route.view;
@@ -212,12 +216,13 @@ const App = () => {
       el(
         'header',
         { key: 'header', className: 'topbar glass', role: 'banner' },
-        [
+        arrangeHeader([
           el('h1', { key: 'brand' }, brandedLocale.t('appName')),
           el(ModeBadge, { key: 'mode', online }),
           el(TutorialButton, { key: 'tutorial', onOpen: openTutorial }),
           el(LanguageSwitcher, { key: 'lang' }),
           workspace ? el(WorkspaceSignOut, { key: 'sign-out', t }) : null,
+          el(Workspace, { key: 'workspace' }),
           el(
             'button',
             {
@@ -243,8 +248,9 @@ const App = () => {
               ),
             ]
           ),
-        ]
+        ])
       ),
+      el(WorkspaceAgents, { key: 'workspace-agents' }),
       el(
         AppShell,
         {

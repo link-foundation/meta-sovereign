@@ -14,6 +14,7 @@
 //   - the queue and every chat's unsent draft survive a reload, and a
 //     Telegram chat's draft follows the one on the user's other devices.
 
+import { readAppMessage, writeAppMessage } from './app-message.js';
 import {
   useCallback,
   useContext,
@@ -23,6 +24,7 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
+import { discussionItem } from './discussion-model.js';
 import { chatFeedFor } from './chat-feed.js';
 export { applyLinkEvents } from './chat-feed.js';
 import {
@@ -464,6 +466,11 @@ const useComposerReply = (api, current, visibility) => {
  *   cloud    the current chat's draft on Telegram (its read link)
  *   topic    the forum topic open (R-Y122): what is sent goes there
  */
+const replyFields = (reply) => ({
+  replyTo: reply?.msgId ?? null,
+  replyQuote: reply?.msgId ? (reply.quoteText ?? null) : null,
+});
+
 export const useComposer = ({
   api,
   current,
@@ -495,6 +502,7 @@ export const useComposer = ({
   // sends it then (R-Y102).
   // `effect` (R-Y149): a message effect's id, a decimal string.
   const send = ({
+    appMessage = false,
     silent = false,
     scheduleDate = null,
     effect = null,
@@ -510,26 +518,25 @@ export const useComposer = ({
     if (!body) {
       return null;
     }
+    const text = appMessage ? writeAppMessage(body, replyTo?.text) : body;
     box.sent(key);
     typing.cancel();
     const preview = previewChoice.current ?? {};
     previewChoice.current = null;
-    const replyId = replyTo?.msgId ?? null;
-    const quote = replyId ? (replyTo?.quoteText ?? null) : null;
     setReplyTo(null);
     return outbox.add({
       clientId: newClientId(),
       key,
       source: current.source,
       chat: current.chat,
-      text: body,
+      text,
+      ...(appMessage ? { appMessage } : {}),
       at: new Date().toISOString(),
       status: 'queued',
       attempts: 0,
       ...hhBrowserField(current),
       ...outFields({
-        replyTo: replyId,
-        replyQuote: quote,
+        ...replyFields(replyTo),
         topic,
         continueLast: current.source === 'telegram' && readContinueLast(),
       }),
@@ -566,7 +573,10 @@ export const useComposer = ({
   const discard = (clientId) => {
     const item = outbox.remove(clientId);
     if (item && !box.get(item.key).trim()) {
-      box.write(item.key, item.text, { local: false });
+      const original = item.appMessage && readAppMessage(item.text);
+      box.write(item.key, original ? original.text : item.text, {
+        local: false,
+      });
     }
   };
 
@@ -604,6 +614,8 @@ export const useComposer = ({
       }
     },
     send,
+    discuss: (recipient, text) =>
+      outbox.add(discussionItem(recipient, text, newClientId())),
     say,
     retry: outbox.retry,
     retryNow: outbox.retryNow,

@@ -14,6 +14,7 @@ export const ruChat = {
   'chat.calls.connectHint':
     'Подключите пользовательскую учётную запись Telegram, чтобы видеть историю звонков.',
 
+  'chat.tree': 'Дерево чатов',
   'chat.aside': 'Чаты',
   'chat.back': 'К списку чатов',
   'chat.placeholder': 'Введите сообщение...',
@@ -379,6 +380,7 @@ export const ruChat = {
   'chat.pollNew.solution': 'Пояснение (показывается после неверного ответа)',
   'chat.pollNew.pick': 'Выберите правильный ответ.',
   'chat.pollNew.create': 'Создать',
+  'chat.sendApp': 'Отправить с ID ответа для приложения',
   'chat.schedule.silent': 'Отправить без звука',
   'chat.effects.menu': 'Отправить с эффектом',
   'chat.effects.title': 'Эффекты сообщений',

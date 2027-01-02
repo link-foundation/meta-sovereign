@@ -1,3 +1,5 @@
+import { Icon } from './icons.js';
+import { openWorkspaceAgents } from './workspace-agents.js';
 // The chat list beside the chat (R-Y31, R-Y49, R-Y68, R-Y71, R-Y97,
 // R-Y103, R-Y140): the stories strip, the search box, the sort, the tabs (All / Private / Groups /
 // Channels alongside Telegram's folders), the archive's row, the chats a page
@@ -5,6 +7,9 @@
 // chats under them (R-Y107).
 
 import React, { useEffect, useRef, useState } from 'react';
+import { useBlockOrder, usePanelSide } from './workspace-layout-hooks.js';
+import { TreeToggle } from './chat-tree.js';
+import { usePref } from './chat-notify.js';
 import { useT } from './i18n.js';
 import { CHAT_FILTERS, CHAT_SORTS } from './chat-model.js';
 import { Notice } from './notice.js';
@@ -347,6 +352,7 @@ const PeopleHost = ({ api, state, focus }) => {
 const SidebarDivider = () =>
   el(PanelDivider, {
     name: 'chats',
+    side: usePanelSide('chat'),
     variable: '--chat-sidebar-width',
     target: '.chat-shell',
     initial: 320,
@@ -355,7 +361,6 @@ const SidebarDivider = () =>
   });
 
 const virtualProps = (state, root, chats, item, t) => ({
-  key: 'rows',
   root,
   chats,
   sort: state.sort,
@@ -373,10 +378,57 @@ const virtualProps = (state, root, chats, item, t) => ({
   t,
 });
 
+const DirectorySearch = ({ state, focus, tree, chooseTree, t }) =>
+  el('div', { className: 'chat-tree-search' }, [
+    el('input', {
+      key: 'search',
+      type: 'search',
+      className: 'chat-search',
+      placeholder: t('chat.search'),
+      'aria-label': t('chat.search'),
+      ...focus.props,
+      value: state.query,
+      onChange: (event) => state.setQuery(event.target.value),
+      // Esc empties the search, then leaves it (R-Y183).
+      onKeyDown: (event) => {
+        if (event.key === 'Escape') {
+          if (state.query) {
+            state.setQuery('');
+          } else {
+            event.target.blur();
+          }
+        }
+      },
+    }),
+    el(
+      'button',
+      {
+        key: 'agents',
+        type: 'button',
+        className: 'ghost icon-btn',
+        'data-action': 'agents',
+        'aria-label': t('agents.title'),
+        title: t('agents.title'),
+        onClick: () => openWorkspaceAgents(),
+      },
+      el(Icon, { name: 'bulb', size: 18 })
+    ),
+    el(TreeToggle, { key: 'tree', active: tree, choose: chooseTree, t }),
+  ]);
+
+const showArchive = (state) =>
+  state.folder !== 'archive' && !state.query && state.archive?.count > 0;
+
 export const Sidebar = ({ state, api }) => {
+  const arrange = useBlockOrder('directory');
+  const [tree, chooseTree] = usePref('metaSovereignChatTree', false);
   const t = useT();
   const list = useRef(null);
-  const pins = usePinnedOrder({ state, api });
+  // Provider pin ranks span multiple branches, including folded ones.
+  const pins = usePinnedOrder({
+    state: tree ? { ...state, filter: 'tree' } : state,
+    api,
+  });
   const listMenu = useChatListMenu({ state, api, pins });
   useListLoading(list, state);
   const global = useGlobalSearch(
@@ -406,73 +458,57 @@ export const Sidebar = ({ state, api }) => {
       onPinDown: pins.onPinDown,
     });
   const archived = state.folder === 'archive' && !state.query;
-  const archiveRow =
-    !archived && !state.query && state.archive?.count > 0
-      ? el(ArchiveItem, {
-          key: 'archive',
-          archive: state.archive,
-          onOpen: () => state.setFolder('archive'),
-        })
-      : null;
+  const archiveRow = showArchive(state)
+    ? el(ArchiveItem, {
+        key: 'archive',
+        archive: state.archive,
+        onOpen: () => state.setFolder('archive'),
+      })
+    : null;
   const moreRow = listEnd(t, state);
   return el('aside', { className: 'chat-sidebar' }, [
     el(SidebarDivider, { key: 'resize' }),
-    el('div', { key: 'h', className: 'chat-sidebar-head' }, [
-      el('div', { key: 'top', className: 'chat-sidebar-top' }, [
-        el(
-          'span',
-          { key: 't', className: 'chat-sidebar-title' },
-          t('chat.aside')
-        ),
-        el(SortChoice, { key: 's', state }),
-        globalOn(state)
-          ? el(NewChat, { key: 'n', api, AddContact: AddContactDialog })
-          : null,
-        el(ShortcutsButton, { key: 'keys', onOpen: state.openShortcuts }),
-      ]),
-      el('input', {
-        key: 'q',
-        type: 'search',
-        className: 'chat-search',
-        placeholder: t('chat.search'),
-        'aria-label': t('chat.search'),
-        ...focus.props,
-        value: state.query,
-        onChange: (event) => state.setQuery(event.target.value),
-        // Esc empties the search, then leaves it (R-Y183).
-        onKeyDown: (event) => {
-          if (event.key === 'Escape') {
-            if (state.query) {
-              state.setQuery('');
-            } else {
-              event.target.blur();
-            }
-          }
-        },
-      }),
-      el(ChatProviderFilter, { key: 'provider', filter: state.provider }),
-      // The popular mini apps, while the search is in use (R-Y194).
-      el(AppsSection, {
-        key: 'apps',
-        api,
-        show: appsShown(state, focus),
-        query: state.query,
-        open: (target) => state.openAt?.(target),
-        release: focus.release,
-      }),
-      el(PeopleHost, { key: 'top', api, state, focus }),
-      el(FilterTabs, { key: 'f', state }),
-      el(KindTabs, { key: 'kinds', state }),
-      el(FolderUpdatesBar, { key: 'fu', state }),
-      el(StoriesStrip, {
-        key: 'stories',
-        api,
-        stories,
-        hidden: storiesHidden(state, showStories),
-      }),
-      el(StoryViewerHost, { key: 'viewer', api, stories }),
-      el(BirthdaysHost, { key: 'birthdays', api, state }),
-    ]),
+    el(
+      'div',
+      { key: 'h', className: 'chat-sidebar-head' },
+      arrange([
+        el('div', { key: 'top', className: 'chat-sidebar-top' }, [
+          el(
+            'span',
+            { key: 't', className: 'chat-sidebar-title' },
+            t('chat.aside')
+          ),
+          el(SortChoice, { key: 's', state }),
+          globalOn(state)
+            ? el(NewChat, { key: 'n', api, AddContact: AddContactDialog })
+            : null,
+          el(ShortcutsButton, { key: 'keys', onOpen: state.openShortcuts }),
+        ]),
+        el(DirectorySearch, { key: 'q', state, focus, tree, chooseTree, t }),
+        el(ChatProviderFilter, { key: 'provider', filter: state.provider }),
+        // The popular mini apps, while the search is in use (R-Y194).
+        el(AppsSection, {
+          key: 'apps',
+          api,
+          show: appsShown(state, focus),
+          query: state.query,
+          open: (target) => state.openAt?.(target),
+          release: focus.release,
+        }),
+        el(PeopleHost, { key: 'people', api, state, focus }),
+        el(FilterTabs, { key: 'f', state }),
+        el(KindTabs, { key: 'kinds', state }),
+        el(FolderUpdatesBar, { key: 'fu', state }),
+        el(StoriesStrip, {
+          key: 'stories',
+          api,
+          stories,
+          hidden: storiesHidden(state, showStories),
+        }),
+        el(StoryViewerHost, { key: 'viewer', api, stories }),
+        el(BirthdaysHost, { key: 'birthdays', api, state }),
+      ])
+    ),
     el(
       'nav',
       {
@@ -503,7 +539,12 @@ export const Sidebar = ({ state, api }) => {
           : [
               // Oldest first needs every chat: the next page is read at once.
               oldest ? moreRow : null,
-              el(VirtualChats, virtualProps(state, list, pins.chats, item, t)),
+              el(VirtualChats, {
+                key: tree ? `tree:${state.query}` : 'rows',
+                ...virtualProps(state, list, pins.chats, item, t),
+                tree,
+                tags: state.tags,
+              }),
               oldest ? null : moreRow,
             ]),
         el(GlobalResults, {

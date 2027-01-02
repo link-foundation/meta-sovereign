@@ -14,6 +14,7 @@ export const hiChat = {
   'chat.history.retry': 'कनेक्शन रुक गया। अपने आप फिर कोशिश होगी…',
   'chat.calls.connectHint': 'हाल की कॉल देखने के लिए Telegram उपयोगकर्ता खाता जोड़ें।',
 
+  'chat.tree': 'चैट ट्री',
   'chat.aside': 'चैट',
   'chat.back': 'चैट सूची पर वापस',
   'chat.placeholder': 'संदेश लिखें...',
@@ -378,6 +379,7 @@ export const hiChat = {
   'chat.pollNew.solution': 'स्पष्टीकरण (गलत उत्तर के बाद दिखाया जाता है)',
   'chat.pollNew.pick': 'सही उत्तर चुनें।',
   'chat.pollNew.create': 'बनाएँ',
+  'chat.sendApp': 'ऐप के उत्तर आईडी के साथ भेजें',
   'chat.schedule.silent': 'बिना आवाज़ के भेजें',
   'chat.effects.menu': 'इफ़ेक्ट के साथ भेजें',
   'chat.effects.title': 'संदेश इफ़ेक्ट',

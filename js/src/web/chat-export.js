@@ -14,6 +14,7 @@ import { useT } from './i18n.js';
 import { useEsc } from './chat-invite.js';
 import { Icon } from './icons.js';
 import { TranslationSwitch } from './chat-translation-switch.js';
+import { Discussion } from './chat-discussion.js';
 import { ChatUsersDialog } from './chat-users.js';
 import { useChatUsersCapability } from './chat-users-state.js';
 import { ProgressBar, countPercent } from './progress-bar.js';
@@ -557,7 +558,8 @@ export const canExport = (chat, api) =>
   typeof api?.telegramExportStart === 'function';
 
 /** The header's "⋯" button and its menu with "Export chat history". */
-export const ExportMenu = ({ api, chat, info }) => {
+export const ExportMenu = ({ api, chat, info, state }) => {
+  const [discuss, setDiscuss] = useState(false);
   const t = useT();
   const [open, setOpen] = useState(false);
   const [dialog, setDialog] = useState(false);
@@ -571,7 +573,9 @@ export const ExportMenu = ({ api, chat, info }) => {
     globalThis.addEventListener?.('keydown', onKey);
     return () => globalThis.removeEventListener?.('keydown', onKey);
   }, [open]);
-  if (!canExport(chat, api)) {
+  const exportable = canExport(chat, api);
+  const available = Boolean(state?.composer?.discuss);
+  if (!exportable && !available) {
     return null;
   }
   return el('div', { className: 'chat-menu chat-more' }, [
@@ -592,21 +596,38 @@ export const ExportMenu = ({ api, chat, info }) => {
     ),
     open
       ? el('div', { key: 'l', className: 'chat-menu-list', role: 'menu' }, [
-          el(
-            'button',
-            {
-              key: 'x',
-              type: 'button',
-              role: 'menuitem',
-              className: 'chat-more-item',
-              'data-action': 'export-open',
-              onClick: () => {
-                setOpen(false);
-                setDialog(true);
+          available &&
+            el(
+              'button',
+              {
+                key: 'discuss',
+                type: 'button',
+                role: 'menuitem',
+                className: 'chat-more-item',
+                'data-action': 'discussion-open',
+                onClick: () => {
+                  setOpen(false);
+                  setDiscuss(true);
+                },
               },
-            },
-            t('chat.export.open')
-          ),
+              t('chat.discuss.open')
+            ),
+          exportable &&
+            el(
+              'button',
+              {
+                key: 'x',
+                type: 'button',
+                role: 'menuitem',
+                className: 'chat-more-item',
+                'data-action': 'export-open',
+                onClick: () => {
+                  setOpen(false);
+                  setDialog(true);
+                },
+              },
+              t('chat.export.open')
+            ),
           usersAvailable
             ? el(
                 'button',
@@ -634,6 +655,12 @@ export const ExportMenu = ({ api, chat, info }) => {
           }),
         ])
       : null,
+    discuss &&
+      el(Discussion, {
+        key: 'discussion',
+        state,
+        close: () => setDiscuss(false),
+      }),
     users
       ? el(ChatUsersDialog, {
           key: `users:${chat.chat}`,

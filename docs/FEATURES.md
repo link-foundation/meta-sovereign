@@ -1,5 +1,7 @@
 # Feature support matrix (languages: en • [zh](FEATURES.zh.md) • [hi](FEATURES.hi.md) • [ru](FEATURES.ru.md))
 
+See the [workspace guide](features/workspace.md) for chat discussions, agent setup, visual editing, Monaco and terminal access.
+
 ## Networks
 
 Telegram is the reference network and its matrix is below. Every other network has its own matrix with the same columns. Counts are rows by status; nothing outside Telegram is verified against a live account (tests use fakes).
@@ -19,6 +21,10 @@ Telegram is the reference network and its matrix is below. Every other network h
 | Job boards           | [features/job-boards.md](./features/job-boards.md)       | 3         | 29      | 22            | 1              |
 
 The app also supports local address-book imports outside the Telegram matrix: macOS Contacts (including synced iCloud accounts) and vCard files, with preview, OS permission and duplicate handling. The Contacts directory refreshes during sync and counts people without messages. See [contact imports](CONTACTS-IMPORT.md) and R-Z26.
+
+## Portable replies across providers
+
+**Partial.** In Chat or Operator, right-click or long-press Send and choose **Send with app reply ID**. This appends a visible reference to a plain-text message, including email. Use Reply and the same send option to link messages. Compatible clients can show the parent when it is uniquely available in the visible chat. Provider text limits, signatures and HTML conversion can interrupt linking. The reference grants no additional sending permissions and does not verify the sender or delivery.
 
 ## Conversation understanding across providers
 

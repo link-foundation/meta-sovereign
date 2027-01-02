@@ -1,3 +1,4 @@
+import { ruAppearance } from './appearance.js';
 import { connectionSettingsLocale } from './connection-settings.js';
 import { whatsAppCloudLocale } from './whatsapp-cloud.js';
 import { autoImportLocale } from './auto-import.js';
@@ -1212,6 +1213,7 @@ export const ru = {
   'settings.skin.t3': 'Как в t3.codes (по умолчанию)',
   'settings.skin.telegram': 'Как в Telegram',
   'settings.skin.whatsapp': 'Как в WhatsApp',
+  ...ruAppearance,
   'settings.skin.signal': 'Как в Signal',
   'greetings.title': 'Приветствия',
   'greetings.intro':

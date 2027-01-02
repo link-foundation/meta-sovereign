@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { api as defaultApi } from './dom.js';
+import { useBlockOrder } from './workspace-layout-hooks.js';
 import { useT } from './i18n.js';
 import { useChatState } from './chat-state.js';
 import { ChatScreen } from './chat-view.js';
@@ -201,6 +202,8 @@ const needsConnection = (state) =>
 
 export const OperatorView = ({ api = defaultApi }) => {
   const t = useT();
+  const arrange = useBlockOrder('operator');
+  const actions = useBlockOrder('actions');
   const {
     state,
     current,
@@ -218,7 +221,7 @@ export const OperatorView = ({ api = defaultApi }) => {
   return el(
     'section',
     { className: 'operator-workspace', 'aria-label': t('operator.title') },
-    [
+    arrange([
       el('header', { key: 'header', className: 'operator-toolbar' }, [
         el('div', { key: 'status' }, [
           el('h2', { key: 'h' }, t('operator.title')),
@@ -235,35 +238,42 @@ export const OperatorView = ({ api = defaultApi }) => {
               : t('operator.remaining', { count: queue.length })
           ),
         ]),
-        el('div', { key: 'actions', className: 'row' }, [
-          el(ChatProviderFilter, { key: 'provider', filter: provider }),
-          el(
-            'button',
-            {
-              key: 'next',
-              type: 'button',
-              'data-action': 'operator-next',
-              onClick: advance,
-              disabled:
-                busy ||
-                !current ||
-                !queue.some((chat) => chat.key !== current?.key),
-            },
-            [el(Icon, { key: 'i', name: 'chevron-right' }), t('operator.next')]
-          ),
-          el(
-            'button',
-            {
-              key: 'done',
-              type: 'button',
-              'data-action': 'operator-done',
-              onClick: done,
-              disabled: busy || !current,
-              'aria-busy': busy,
-            },
-            [el(Icon, { key: 'i', name: 'check' }), t('operator.done')]
-          ),
-        ]),
+        el(
+          'div',
+          { key: 'actions', className: 'row' },
+          actions([
+            el(ChatProviderFilter, { key: 'provider', filter: provider }),
+            el(
+              'button',
+              {
+                key: 'next',
+                type: 'button',
+                'data-action': 'operator-next',
+                onClick: advance,
+                disabled:
+                  busy ||
+                  !current ||
+                  !queue.some((chat) => chat.key !== current?.key),
+              },
+              [
+                el(Icon, { key: 'i', name: 'chevron-right' }),
+                t('operator.next'),
+              ]
+            ),
+            el(
+              'button',
+              {
+                key: 'done',
+                type: 'button',
+                'data-action': 'operator-done',
+                onClick: done,
+                disabled: busy || !current,
+                'aria-busy': busy,
+              },
+              [el(Icon, { key: 'i', name: 'check' }), t('operator.done')]
+            ),
+          ])
+        ),
       ]),
       error
         ? el(
@@ -288,6 +298,6 @@ export const OperatorView = ({ api = defaultApi }) => {
             queue,
             t,
           }),
-    ]
+    ])
   );
 };

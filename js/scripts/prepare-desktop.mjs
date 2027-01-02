@@ -63,6 +63,17 @@ export const DESKTOP_REQUIRED_FILES = Object.freeze([
   'js/electron/local-runner.js',
   'js/electron/local-runner-worker.js',
   'js/electron/preload.cjs',
+  'js/electron/desktop-terminal.js',
+  'js/electron/desktop-terminal.html',
+  'js/electron/terminal-preload.cjs',
+  'js/src/web/monaco.html',
+  'js/src/web/monaco.min.js',
+  'js/src/web/monaco.min.css',
+  'js/src/web/editor-worker.min.js',
+  'js/src/web/json-worker.min.js',
+  'js/src/web/terminal.html',
+  'js/src/web/terminal.min.js',
+  'js/src/web/terminal.min.css',
   'js/electron/attention-prompt.cjs',
   'js/electron/attention-prompt.html',
   'js/src/server/index.js',
@@ -112,6 +123,7 @@ export const desktopPackageJson = (rootPkg) => ({
     'electron-updater': rootPkg.peerDependencies['electron-updater'],
     // The inherited $picomatch override needs its direct reference and local
     // artifact in this independent installation, after dev tools are omitted.
+    '@lydell/node-pty': rootPkg.devDependencies['@lydell/node-pty'],
     picomatch: rootPkg.devDependencies.picomatch,
   },
   // Both methods return the same deep-comparison boolean with two arguments.
