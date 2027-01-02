@@ -13,23 +13,26 @@ final class DeviceFilesSmoke: XCTestCase {
                 String(app.debugDescription.prefix(4_000))
             )
         }
-        // Files can expose an actionable control as Button or Other in its remote view.
-        func pickerAction(label: String, identifier: String? = nil) -> XCUIElement {
-            let predicate = identifier.map {
-                NSPredicate(format: "identifier == %@ OR label == %@", $0, label)
-            } ?? NSPredicate(format: "label == %@", label)
-            return app.descendants(matching: .any).matching(predicate).firstMatch
+        // Files runs in a separate process. While it starts, the presenting
+        // app advertises a transient "Cancel" accessibility proxy at the
+        // overflow button's position. Wait for the remote navigation bar
+        // and target only its buttons, never the proxy.
+        let toolbar = app.navigationBars.firstMatch
+        func waitForFiles() {
+            waitForPickerElement(toolbar, timeout: 30)
         }
         func cancelPicker() {
-            let cancel = pickerAction(label: "Cancel")
-            waitForPickerElement(cancel, timeout: 15)
-            cancel.tap()
-            // On compact Files toolbars the element labelled Cancel opens
-            // the overflow menu. Its cell contains the actual Cancel button.
-            let menuItem = app.collectionViews.buttons["Cancel"].firstMatch
-            if menuItem.waitForExistence(timeout: 5) {
-                menuItem.tap()
+            let direct = toolbar.buttons["Cancel"].firstMatch
+            if direct.exists {
+                direct.tap()
+                return
             }
+            let more = toolbar.buttons["TopOverflowBarButtonItem"].firstMatch
+            waitForPickerElement(more, timeout: 5)
+            more.tap()
+            let menuItem = app.collectionViews.buttons["Cancel"].firstMatch
+            waitForPickerElement(menuItem, timeout: 5)
+            menuItem.tap()
         }
         func openExportFolder() {
             let currentFolder = app.navigationBars.buttons["Meta Sovereign, Actions Menu"].firstMatch
@@ -65,6 +68,7 @@ final class DeviceFilesSmoke: XCTestCase {
         waitForExportButton(timeout: 30)
 
         export.tap()
+        waitForFiles()
         cancelPicker()
         waitForPickerElement(app.staticTexts["Document cancelled"], timeout: 10)
         let cancelled = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
@@ -75,9 +79,12 @@ final class DeviceFilesSmoke: XCTestCase {
         waitForExportButton()
         export.tap()
 
-        let save = pickerAction(label: "Save", identifier: "DOCPicker.actionButton")
-        waitForPickerElement(save, timeout: 10)
+        waitForFiles()
         openExportFolder()
+        let save = toolbar.buttons.matching(
+            NSPredicate(format: "identifier == %@ OR label == %@", "DOCPicker.actionButton", "Save")
+        ).firstMatch
+        waitForPickerElement(save, timeout: 10)
         let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         screenshot.name = "iOS document export picker"
         screenshot.lifetime = .keepAlways
@@ -93,6 +100,7 @@ final class DeviceFilesSmoke: XCTestCase {
             if chooseFiles.waitForExistence(timeout: 3) {
                 chooseFiles.tap()
             }
+            waitForFiles()
         }
         let file = app.descendants(matching: .any).matching(
             NSPredicate(
