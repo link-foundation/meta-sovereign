@@ -66,9 +66,9 @@ can discard that state without stopping a process. Native CLI transcripts may
 persist separately. Hosted, remote, browser-only and Rust servers do not provide
 this bridge. Native permission prompts, streaming progress, durable session
 receipts, cancellation and tool-changing handoffs remain outside this adapter.
-A future upstream request could cover a durable idempotent turn identifier and
-lookup after transport loss. The documented CLI contract already supports the
-basic flow, and no upstream defect was reproduced.
+The request for a durable turn identifier and lookup after transport loss is
+tracked in [Agent Commander 165](https://github.com/link-assistant/agent-commander/issues/165).
+The local adapter reports uncertain delivery and leaves retry to the user.
 
 Focused validation uses `node --test --test-concurrency=1 js/tests/workspace-agents.test.js`.
 The tests cover local admission, malformed requests, constrained launch flags,

@@ -82,7 +82,7 @@ upstream capability is uncertain, the check comes before enabling the action.
 | 19 | Provide Monaco editors out of the box | Bundle assets and workers for supported hosts, load on demand, retain document identity across moves and release closed models. Verify offline loading, dirty-close protection and a usable fallback where unsupported. |
 | 20 | Discuss a chat with agents or human support | Prepare a [separate question](discussion.md) with optional source link or quote. Preview and redact before explicit send. Verify cancellation, independent drafts, source access loss and no automatic copy of future messages. |
 | 21 | Use clean-room implementation throughout | Record observable behavior and measurements with source revisions. Author original controls, layouts and fixtures. Review dependency licenses independently of behavioral research. Exclude upstream implementation and artwork from the evidence. |
-| 22 | Update the vision and start with core UI issues | Tie the product rules to actionable [issue drafts](core-issues.md), dependencies and acceptance tests. Distinguish a drafted request from a published issue with a URL. |
+| 22 | Update the vision and start with core UI issues | Tie the product rules to actionable [core issues](core-issues.md), dependencies and acceptance tests. Distinguish a drafted request from a published issue with a URL. |
 | 23 | Study the linked idea and check existing solutions online | Compare the primary sources below and document retrieval limits. Evaluate the combined workflow with a task-based comparison before making a novelty claim. |
 | 24 | Collect evidence, analyze every clause and plan solutions in the requested directory | Keep the two snapshots, this inventory, the tracker and topic notes together under `dev/log/issues/100/pulls/106`. Check local links and compare the inventory against the original issue body. |
 | 25 | Bulk draft using up to 12 parallel low-effort GPT 6.3 Astra agents, in one session and PR | Divide research and implementation by topic with one integration owner. Reconcile shared files, run focused checks and record actual tooling or model limitations in the delivery report. Keep broader matrices in CI. |
@@ -129,7 +129,7 @@ Prefer an existing primitive where the extra library would only replicate it.
 
 The [Google AI Mode study](https://share.google/aimode/t0Py9GFFyni8SxRkY)
 returned a Google Search redirect page in a direct HTTP fetch (status 200).
-The response exposed no readable study text. We cannot attribute findings to
+The browser encountered a traffic challenge. Neither request exposed readable study text. We cannot attribute findings to
 it from that response. Existing examples establish individual capabilities.
 Whether combining them improves real conversations remains an empirical
 question.

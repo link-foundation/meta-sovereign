@@ -1,5 +1,7 @@
 # Feature support matrix (languages: en • [zh](FEATURES.zh.md) • [hi](FEATURES.hi.md) • [ru](FEATURES.ru.md))
 
+See the [workspace guide](features/workspace.md) for chat discussions, agent setup, visual editing, Monaco and terminal access.
+
 ## Networks
 
 Telegram is the reference network and its matrix is below. Every other network has its own matrix with the same columns. Counts are rows by status; nothing outside Telegram is verified against a live account (tests use fakes).
