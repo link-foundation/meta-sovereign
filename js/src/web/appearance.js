@@ -117,6 +117,7 @@ export const resetAppearance = () => {
 };
 
 /** The chosen mode (system, light, dark, auto), outside a component. */
+export const appearanceSnapshot = current;
 export const currentMode = () => current().mode;
 
 export const setThemeMode = (mode) =>

@@ -67,6 +67,9 @@ export const treeEntries = (chats, pathOf, collapsed) => {
 };
 
 export const treeNavigation = (entry, index, key) => {
+  if (entry?.parent === undefined) {
+    return null;
+  }
   if (key === 'ArrowLeft') {
     return entry.branch?.expanded ? { toggle: true } : { next: entry.parent };
   }

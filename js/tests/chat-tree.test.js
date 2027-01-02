@@ -81,3 +81,8 @@ test('the same virtual rows serve the flat default and the alternate tree', () =
     assert.ok(tree.includes(`data-chat="${chat.key}"`));
   }
 });
+
+test('horizontal arrows leave flat chat rows and removed entries alone', () => {
+  assert.equal(treeNavigation({ chat: chats[0] }, 0, 'ArrowLeft'), null);
+  assert.equal(treeNavigation(undefined, 0, 'ArrowRight'), null);
+});

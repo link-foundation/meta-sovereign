@@ -4,6 +4,7 @@ import {
   TUTORIAL_STORAGE_KEY,
   TUTORIAL_VERSION,
 } from '../../src/web/tutorial.js';
+import { decodeWire } from '../../src/transport/lino.js';
 import { watchFixturePages } from './e2e-page-errors.mjs';
 
 const discussion = async (page) => {
@@ -31,6 +32,25 @@ const discussion = async (page) => {
     await agent.locator('.primary').click();
     await agent.getByText('Test reply from the workspace fixture.').waitFor();
   }
+  await page.keyboard.press('Escape');
+  await page.locator('[data-action=chat-more]').click();
+  await page.locator('[data-action=discussion-open]').click();
+  await dialog.locator('select').selectOption('telegram:222');
+  await dialog.locator('textarea').fill('Please check');
+  await dialog.getByRole('checkbox').last().check();
+  await dialog.locator('textarea').last().fill('Redacted');
+  const sent = page.waitForResponse(
+    (res) => res.url().endsWith('/api/send') && res.status() !== 428
+  );
+  await dialog.getByRole('button').last().click();
+  const response = await sent;
+  const receipt = decodeWire(
+    await response.body(),
+    response.headers()['content-type']
+  );
+  assert.equal(receipt.status, 'sent', receipt.error);
+  assert.equal(receipt.link.chat, '222');
+  assert.equal(receipt.link.body, 'Please check\n\n> Redacted');
   await page.keyboard.press('Escape');
   assert.equal(await draft.inputValue(), 'Private unsent notes');
 };

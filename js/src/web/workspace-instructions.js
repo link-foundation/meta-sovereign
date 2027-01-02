@@ -1,5 +1,10 @@
 import React, { useState } from 'react';
-import { setSkin, setThemeMode, setAppearanceOverrides } from './appearance.js';
+import {
+  appearanceSnapshot,
+  setSkin,
+  setThemeMode,
+  setAppearanceOverrides,
+} from './appearance.js';
 import { askWorkspaceAgent, workspaceAgentTools } from './workspace-agents.js';
 import { readLayout, setLayout } from './workspace-layout-model.js';
 import {
@@ -13,6 +18,12 @@ const wrap = { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' };
 
 const applyProposal = (proposal, inspector) => {
   const { selector, styles, skin, theme, overrides, layout } = proposal;
+  if (
+    proposal.appearance !== appearanceSnapshot() ||
+    (selector && proposal.selected !== inspector?.selectedStyles())
+  ) {
+    throw new Error('Settings changed. Preview again.');
+  }
   if (layout && JSON.stringify(readLayout()) !== proposal.originalLayout) {
     throw new Error('The layout changed. Preview again.');
   }
@@ -67,6 +78,8 @@ export const WorkspaceInstructions = ({ inspector, onChange }) => {
     clear();
     setBusy(true);
     try {
+      const appearance = appearanceSnapshot();
+      const selected = inspector?.selectedStyles();
       const target = { layout: readLayout(), selector: inspector?.selection() };
       if (tool) {
         setStatus(`Waiting for ${tool}…`);
@@ -77,7 +90,11 @@ export const WorkspaceInstructions = ({ inspector, onChange }) => {
             prompt: instructionPrompt(draft, target),
           })
         : draft;
-      setProposal(proposeInstructions(source, target));
+      setProposal({
+        ...proposeInstructions(source, target),
+        appearance,
+        selected,
+      });
       setStatus('Review the proposed changes.');
     } catch (error) {
       setStatus(error.message);
@@ -164,6 +181,7 @@ export const WorkspaceInstructions = ({ inspector, onChange }) => {
           React.Fragment,
           null,
           proposal.selector && el('code', { style: wrap }, proposal.selector),
+          currentSettings(proposal),
           el('pre', { style: wrap }, proposal.commands.join('\n')),
           el('button', { type: 'button', onClick: apply }, 'Apply changes'),
           el('button', { type: 'button', onClick: clear }, 'Discard preview')
@@ -171,3 +189,23 @@ export const WorkspaceInstructions = ({ inspector, onChange }) => {
     )
   );
 };
+
+const currentSettings = (proposal) =>
+  el(
+    'details',
+    null,
+    el('summary', null, 'Current settings'),
+    el(
+      'pre',
+      { style: wrap },
+      JSON.stringify(
+        {
+          ...proposal.appearance,
+          selected: proposal.selected,
+          layout: proposal.layout && JSON.parse(proposal.originalLayout),
+        },
+        null,
+        2
+      )
+    )
+  );

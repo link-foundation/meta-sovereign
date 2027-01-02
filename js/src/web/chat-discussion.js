@@ -26,6 +26,26 @@ const toggle = (label, checked, set) =>
     label
   );
 
+const useDiscussionContext = (state, excerpt) => {
+  // Freeze the preview even if another message arrives while composing.
+  const [context] = useState(() =>
+    discussionContext(state.current, state.messages)
+  );
+  const [source] = useState(state.current.key);
+  const [messageId] = useState(state.messages.at(-1)?.id);
+
+  const available =
+    source === state.current.key &&
+    (!excerpt ||
+      state.messages.some(
+        (message) =>
+          message.id === messageId &&
+          discussionContext(state.current, [message]).excerpt ===
+            context.excerpt
+      ));
+  return { available, context };
+};
+
 export const Discussion = ({ state, close }) => {
   const t = useT();
   const title = t('chat.discuss.open');
@@ -36,10 +56,8 @@ export const Discussion = ({ state, close }) => {
   const [reference, include] = useState(false);
   const [excerpt, quote] = useState(false);
   const [queued, setQueued] = useState(null);
-  // Freeze the preview even if another message arrives while composing.
-  const [context] = useState(() =>
-    discussionContext(state.current, state.messages)
-  );
+  const { available, context } = useDiscussionContext(state, excerpt);
+  const [quoted, edit] = useState(context.excerpt);
   useEffect(() => {
     const node = dialog.current;
     node.showModal();
@@ -64,9 +82,9 @@ export const Discussion = ({ state, close }) => {
   const draft = discussionText(
     question,
     reference && context.reference,
-    excerpt && context.excerpt
+    excerpt && quoted
   );
-  const ready = question.trim() && (agent || recipient);
+  const ready = available && question.trim() && (agent || recipient);
   const submit = () => {
     if (!ready || queued) {
       return;
@@ -145,6 +163,14 @@ export const Discussion = ({ state, close }) => {
             }),
             toggle(t('chat.discuss.reference'), reference, include),
             context.excerpt && toggle(t('chat.discuss.quote'), excerpt, quote),
+            excerpt &&
+              el('textarea', {
+                'aria-label': t('chat.discuss.quote'),
+                rows: 3,
+                maxLength: 500,
+                value: quoted,
+                onChange: (event) => edit(event.target.value),
+              }),
             el('small', null, t('chat.discuss.preview')),
             el('output', null, draft)
           ),

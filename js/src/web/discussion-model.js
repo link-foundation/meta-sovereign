@@ -23,7 +23,11 @@ export const discussionContext = (source, messages) => {
   return {
     reference: `${source.name} · ${chatHash(source)}`,
     excerpt:
-      last && !last.pending && !last.deleted && typeof last.body === 'string'
+      last &&
+      !last.hidden &&
+      !last.pending &&
+      !last.deleted &&
+      typeof last.body === 'string'
         ? last.body.trim().slice(0, 500)
         : '',
   };

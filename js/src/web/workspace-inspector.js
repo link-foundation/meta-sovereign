@@ -191,6 +191,7 @@ export const mountWorkspaceInspector = (host) => {
   return {
     cancel: picker.cancel,
     selection: () => selector,
+    selectedStyles: () => rules[selector],
     apply,
     destroy: () => {
       picker.cancel();
