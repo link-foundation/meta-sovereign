@@ -15,8 +15,13 @@ import {
   THEME_KEY,
   THEME_MODES,
   readAppearance,
+  readAppearanceOverrides,
+  resetAppearance,
+  setAppearanceOverrides,
+  setSkin,
   resolveTheme,
 } from '../src/web/appearance.js';
+import { applyOverrides } from '../src/web/appearance-overrides.js';
 import { AppearanceSettings } from '../src/web/settings-view.js';
 
 test('resolveTheme: explicit, system and auto by the hour', () => {
@@ -46,11 +51,12 @@ test('readAppearance: stored choices, defaults for unknown values', () => {
   );
 });
 
-test('every skin but the default has light and dark colours in app.css', () => {
-  const css = readFileSync(
-    new URL('../src/web/app.css', import.meta.url),
-    'utf8'
-  );
+test('every skin but the default has light and dark colours in the application stylesheets', () => {
+  const css = ['app.css', 'workspace-skins.css']
+    .map((file) =>
+      readFileSync(new URL(`../src/web/${file}`, import.meta.url), 'utf8')
+    )
+    .join('\n');
   for (const skin of SKINS.filter((s) => s !== 't3')) {
     assert.match(css, new RegExp(`:root\\[data-skin='${skin}'\\] \\{`), skin);
     assert.match(
@@ -97,4 +103,119 @@ test('Settings → Appearance: every mode and skin, the current one checked', ()
   assert.match(ru, /Внешний вид/);
   assert.match(ru, /Как в системе/);
   assert.match(ru, /Как в Telegram/);
+});
+
+test('overrides reject unknown CSS, out-of-range dimensions and malformed storage', () => {
+  assert.deepEqual(
+    readAppearanceOverrides(() => '{broken'),
+    {}
+  );
+  assert.deepEqual(
+    readAppearanceOverrides(() =>
+      JSON.stringify({
+        padding: 0,
+        margin: -1,
+        gap: 0,
+        radius: 25,
+        fontSize: '14',
+        font: 'constructor',
+        palette: 'unlisted',
+        accent: 'url(https://invalid)',
+        background: '#123ABC',
+        '--text': '#111111',
+      })
+    ),
+    { padding: 0, background: '#123ABC' }
+  );
+});
+
+test('palette and dimensions apply independently and leave cloud theme and scale alone', () => {
+  const vars = new Map([
+    ['--chat-font-size', '1.25rem'],
+    ['--accent', '#123456'],
+  ]);
+  const root = {
+    dataset: {},
+    style: {
+      setProperty: (name, value) => vars.set(name, value),
+      removeProperty: (name) => vars.delete(name),
+    },
+  };
+  applyOverrides(root, 'vasyaapp', {
+    palette: 'grove',
+    padding: 0,
+    margin: 8,
+    font: 'mono',
+    accent: '#ab3412',
+  });
+  assert.equal(root.dataset.preset, 'vasyaapp');
+  assert.equal(root.dataset.skin, 'grove');
+  assert.equal(vars.get('--workspace-padding'), '0rem');
+  assert.equal(vars.get('--workspace-margin'), '0.5rem');
+  assert.match(vars.get('--interface-font'), /monospace/);
+  applyOverrides(root, 'vasyaapp', {});
+  assert.equal(root.dataset.skin, 'vasyaapp');
+  assert.deepEqual(
+    [...vars],
+    [
+      ['--chat-font-size', '1.25rem'],
+      ['--accent', '#123456'],
+    ]
+  );
+});
+
+test('skin switches retain independent choices until a field or the entire appearance is reset', () => {
+  const descriptor = Object.getOwnPropertyDescriptor(
+    globalThis,
+    'localStorage'
+  );
+  const storage = new Map();
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem: (key) => storage.get(key),
+      setItem: (key, value) => storage.set(key, value),
+      removeItem: (key) => storage.delete(key),
+    },
+  });
+  try {
+    resetAppearance();
+    setAppearanceOverrides({ palette: 'iris', margin: 12, padding: 4 });
+    setSkin('vasyaapp');
+    setAppearanceOverrides({ padding: null, font: 'serif', margin: 1000 });
+    assert.deepEqual(readAppearanceOverrides(), {
+      palette: 'iris',
+      margin: 12,
+      font: 'serif',
+    });
+    assert.equal(readAppearance().skin, 'vasyaapp');
+    resetAppearance();
+    assert.equal(storage.size, 0);
+  } finally {
+    resetAppearance();
+    if (descriptor) {
+      Object.defineProperty(globalThis, 'localStorage', descriptor);
+    } else {
+      delete globalThis.localStorage;
+    }
+  }
+});
+
+test('editor controls have independent radio groups and translated override labels', () => {
+  for (const locale of ['en', 'ru', 'hi', 'zh']) {
+    const html = render(
+      { mode: 'system', skin: 'codex', overrides: { padding: 6 } },
+      locale
+    );
+    assert.match(html, /data-action="appearance-padding"/);
+    assert.match(html, /value="6" selected="">6 px/);
+    assert.doesNotMatch(html, /settings\.(appearance|skin)\./);
+  }
+  const html = renderToStaticMarkup(
+    React.createElement(AppearanceSettings, {
+      id: 'editor-appearance',
+      appearance: { mode: 'system', skin: 'iris' },
+    })
+  );
+  assert.match(html, /name="editor-appearance-skin"/);
 });

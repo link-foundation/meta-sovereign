@@ -1,5 +1,7 @@
 /** Shared immutable CLI usage text; no providers, stores or command execution. */
 
+import { SKINS } from '../configuration/ui-defaults.js';
+
 export const APPLICATION_HELP = `  vacancies-application-batch (--vacancies-file=<url-lines.txt> | --discovery-request-id=<id>) --request-id=<id> [--max-applications=0] [--duration-ms=86400000] [--no-questions=true|false] [--process-chats=true|false] [--chat-watch-waiting=true|false] [--chats-interval-minutes=120] [--chat-browser-slot=chat-slot] [--chat-model-draft=true|false] [--chat-prefill-forms=true|false] [application settings below]
   vacancies-application-batch --request-id=<id> --cover-letter-file=<text-file> [--discovery-max-pages=10] [--discovery-max-vacancies=100] [--discovery-duration-ms=900000] [--discovery-refresh=true|false] [--discovery-query=<text>] [--discovery-area=<id>] [--discovery-salary=<amount>] [--discovery-currency=RUR|USD|EUR] [--discovery-order=salary_desc|publication_time|relevance] [--discovery-remote=true|false] [--discovery-skip-responded=true|false] [--discovery-exclude-text=<terms>] [--discovery-resume-language=ru|en|any] [application settings below]
     With no vacancy source, discover suggestions for the slot's most recently updated résumé. A completed discovery supplies the original search and eligible vacancies. Choose a cover letter or standard-language letter files before discovery. Use --confirm=none for an unattended batch with the existing pacing, delivery checks and holds.
@@ -325,7 +327,7 @@ Commands:
                 [--automation-defaults=<readable-Lino>] overrides six VK file defaults; saved owner policy takes precedence
                 CV_ALIAS_AUDIT_BROWSER_SLOT=jobs periodically refreshes stale standalone CV review evidence from private local records
                 CV_ALIAS_AUDIT_PREPARE_WORKPLACES=true also opens one approved workplace queue edit at a time for owner Save
-                [--theme=system|light|dark|auto] [--skin=t3|telegram|whatsapp|signal] [--language=system|en|ru|zh|hi]
+                [--theme=system|light|dark|auto] [--skin=${SKINS.join('|')}] [--language=system|en|ru|zh|hi]
                 interface defaults; saved browser choices take precedence
                 open https://link-foundation.github.io/meta-sovereign/; the localhost UI is opt-in
                 on macOS: protect the TLS key with Secure Enclave; detect trust, set it up once in an interactive terminal

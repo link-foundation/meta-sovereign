@@ -5,21 +5,24 @@ import { getLocalStorage } from '../storage/local-storage.js';
 //
 //   mode: system (follow the OS), light, dark, or auto (light from 07:00
 //         to 19:00 local time, dark otherwise);
-//   skin: t3 (default, after t3.codes), telegram, whatsapp or signal —
-//         colours and bubble shapes after each app's open-source client,
-//         see app.css `[data-skin]`.
-//
-// The resolved theme goes to <html data-theme>, the skin to
-// <html data-skin>, the chosen mode to <html data-theme-mode>. The
-// header's Theme button still flips light/dark (an explicit mode).
+//   skin: t3 by default. Independent overrides can change its palette,
+//         typography and spacing. data-skin selects the effective palette
+//         in app.css. data-preset retains the chosen geometry.
 
 import { useEffect, useSyncExternalStore } from 'react';
 import { THEME_MODES, SKINS } from '../configuration/ui-defaults.js';
 import { currentUiDefaults, subscribeUiDefaults } from './ui-defaults.js';
 
+import {
+  applyOverrides,
+  normalizeAppearanceOverrides,
+} from './appearance-overrides.js';
+
+export { normalizeAppearanceOverrides };
 export { THEME_MODES, SKINS };
 export const THEME_KEY = 'metaSovereignTheme';
 export const SKIN_KEY = 'metaSovereignSkin';
+export const OVERRIDES_KEY = 'metaSovereignAppearanceOverrides';
 const DAY_FROM = 7;
 const NIGHT_FROM = 19;
 
@@ -64,8 +67,18 @@ export const readAppearance = (get = read, defaults = currentUiDefaults()) => {
 let state = null;
 const choices = new Map();
 const listeners = new Set();
-const snapshot = () =>
-  readAppearance((key) => (choices.has(key) ? choices.get(key) : read(key)));
+const choice = (key) => (choices.has(key) ? choices.get(key) : read(key));
+export const readAppearanceOverrides = (get = read) => {
+  try {
+    return normalizeAppearanceOverrides(JSON.parse(get(OVERRIDES_KEY)));
+  } catch {
+    return {};
+  }
+};
+const snapshot = () => ({
+  ...readAppearance(choice),
+  overrides: readAppearanceOverrides(choice),
+});
 const current = () => (state ??= snapshot());
 const subscribe = (listener) => {
   listeners.add(listener);
@@ -73,7 +86,11 @@ const subscribe = (listener) => {
 };
 const update = (patch) => {
   for (const [key, value] of Object.entries(patch)) {
-    const storageKey = key === 'mode' ? THEME_KEY : SKIN_KEY;
+    const storageKey = {
+      mode: THEME_KEY,
+      skin: SKIN_KEY,
+      overrides: OVERRIDES_KEY,
+    }[key];
     choices.set(storageKey, value);
     write(storageKey, value);
   }
@@ -87,7 +104,7 @@ subscribeUiDefaults(() => {
 });
 
 export const resetAppearance = () => {
-  for (const key of [THEME_KEY, SKIN_KEY]) {
+  for (const key of [THEME_KEY, SKIN_KEY, OVERRIDES_KEY]) {
     choices.set(key, null);
     try {
       getLocalStorage()?.removeItem(key);
@@ -106,6 +123,19 @@ export const setThemeMode = (mode) =>
   THEME_MODES.includes(mode) && update({ mode });
 export const setSkin = (skin) => SKINS.includes(skin) && update({ skin });
 
+export const setAppearanceOverrides = (patch) => {
+  const merged = {
+    ...current().overrides,
+    ...normalizeAppearanceOverrides(patch),
+  };
+  for (const [key, value] of Object.entries(patch ?? {})) {
+    if (value === null) {
+      delete merged[key];
+    }
+  }
+  update({ overrides: JSON.stringify(merged) });
+};
+
 const prefersDark = () =>
   Boolean(globalThis.matchMedia?.('(prefers-color-scheme: dark)').matches);
 
@@ -116,12 +146,18 @@ const environment = () => ({
 
 /** `{ mode, skin, theme, setMode, setSkin, toggle }` for any component. */
 export const useAppearance = () => {
-  const { mode, skin } = useSyncExternalStore(subscribe, current, current);
+  const { mode, skin, overrides } = useSyncExternalStore(
+    subscribe,
+    current,
+    current
+  );
   const theme = resolveTheme(mode, environment());
   return {
     mode,
     skin,
     theme,
+    overrides,
+    setOverrides: setAppearanceOverrides,
     setMode: setThemeMode,
     setSkin,
     reset: resetAppearance,
@@ -129,14 +165,14 @@ export const useAppearance = () => {
   };
 };
 
-const apply = (mode, skin) => {
+const apply = (mode, skin, overrides) => {
   const root = globalThis.document?.documentElement;
   if (!root) {
     return;
   }
   root.dataset.theme = resolveTheme(mode, environment());
   root.dataset.themeMode = mode;
-  root.dataset.skin = skin;
+  applyOverrides(root, skin, overrides);
 };
 
 /**
@@ -144,10 +180,14 @@ const apply = (mode, skin) => {
  * light/dark (system), and every minute (auto, for the hour).
  */
 export const useApplyAppearance = () => {
-  const { mode, skin } = useSyncExternalStore(subscribe, current, current);
+  const { mode, skin, overrides } = useSyncExternalStore(
+    subscribe,
+    current,
+    current
+  );
   useEffect(() => {
-    apply(mode, skin);
-    const again = () => apply(mode, skin);
+    apply(mode, skin, overrides);
+    const again = () => apply(mode, skin, overrides);
     const media = globalThis.matchMedia?.('(prefers-color-scheme: dark)');
     media?.addEventListener?.('change', again);
     const timer =
@@ -158,5 +198,5 @@ export const useApplyAppearance = () => {
         globalThis.clearInterval(timer);
       }
     };
-  }, [mode, skin]);
+  }, [mode, skin, overrides]);
 };

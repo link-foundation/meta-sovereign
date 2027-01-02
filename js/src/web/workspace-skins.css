@@ -1,0 +1,305 @@
+/* data-skin is the effective palette, data-preset is independent geometry. */
+:root[data-skin='vasyaapp'] {
+  --bg: #fdfbfa;
+  --bg-elev: #f3efe9;
+  --bg-active: #ebe4d9;
+  --border: #e6dfda;
+  --text: #1c1a1a;
+  --text-muted: #5c5855;
+  --accent: #da7756;
+  --accent-fill: #a4482e;
+  --bubble-in: #fff;
+  --bubble-out: #f3efe9;
+  --chat-sidebar: var(--bg);
+}
+:root[data-skin='vasyaapp'][data-theme='dark'] {
+  --bg: #1a1817;
+  --bg-elev: #221f1e;
+  --bg-active: #2d2826;
+  --border: #36322f;
+  --text: #edebe8;
+  --text-muted: #a6a09c;
+  --bubble-in: #221f1e;
+  --bubble-out: #2d2826;
+}
+:root[data-skin='t3-code'] {
+  --bg: #fff;
+  --bg-elev: #fafafa;
+  --border: #e4e4e7;
+  --accent: #1b4ed8;
+}
+:root[data-skin='t3-code'][data-theme='dark'] {
+  --bg: #111;
+  --bg-elev: #000;
+  --border: #191919;
+  --accent: #346bf1;
+}
+:root[data-skin='opencode'] {
+  --bg: #f7f7f7;
+  --bg-elev: #f3f3f3;
+  --border: #dbdbdb;
+  --text: #171717;
+  --accent: #034cff;
+}
+:root[data-skin='opencode'][data-theme='dark'] {
+  --bg: #1f1f1f;
+  --bg-elev: #292929;
+  --border: #414141;
+  --text: #ededed;
+  --accent: #fab283;
+}
+:root[data-skin='codex'] {
+  --bg: #ffffff;
+  --bg-elev: #f9f9f9;
+  --border: #e5e5e5;
+  --accent: #1c64c8;
+}
+:root[data-skin='codex'][data-theme='dark'] {
+  --bg: #212121;
+  --bg-elev: #171717;
+  --border: #393939;
+  --accent: #63a8f8;
+}
+:root[data-skin='claude-code'] {
+  --bg: #faf9f5;
+  --bg-elev: #f0eee6;
+  --border: #dedcd1;
+  --accent: #b65133;
+}
+:root[data-skin='claude-code'][data-theme='dark'] {
+  --bg: #262624;
+  --bg-elev: #30302e;
+  --border: #444441;
+  --accent: #d97757;
+}
+:root[data-skin='t3-chat'] {
+  --bg: oklch(97.1835% 0.012884 321.894);
+  --bg-elev: oklch(92.8886% 0.031178 322.592);
+  --border: #e1cdda;
+  --accent: oklch(59.1646% 0.217985 0.584);
+}
+:root[data-skin='t3-chat'][data-theme='dark'] {
+  --bg: oklch(26.7101% 0.02016 311.799);
+  --bg-elev: oklch(18.5778% 0.019368 322.159);
+  --border: #493148;
+  --accent: #e785aa;
+}
+:root[data-skin='grove'] {
+  --bg: oklch(97.2369% 0.005497 157.15);
+  --bg-elev: oklch(93.6464% 0.014601 163.554);
+  --border: #bfd6cb;
+  --accent: oklch(52.3295% 0.112292 158.089);
+}
+:root[data-skin='grove'][data-theme='dark'] {
+  --bg: oklch(26.0865% 0.02152 162.75);
+  --bg-elev: oklch(30.9925% 0.032827 160.944);
+  --border: #42594f;
+  --accent: oklch(79.6228% 0.133058 157.319);
+}
+:root[data-skin='ocean'] {
+  --bg: oklch(97.4199% 0.002856 241.597);
+  --bg-elev: oklch(93.9254% 0.01193 241.729);
+  --border: #bfd0de;
+  --accent: oklch(53.6684% 0.120219 247.01);
+}
+:root[data-skin='ocean'][data-theme='dark'] {
+  --bg: oklch(24.2641% 0.024125 250.573);
+  --bg-elev: oklch(29.0387% 0.032043 247.274);
+  --border: #3c5262;
+  --accent: oklch(75.8933% 0.105833 241.548);
+}
+:root[data-skin='ember'] {
+  --bg: oklch(97.6527% 0.002685 60.725);
+  --bg-elev: oklch(94.2267% 0.01151 50.785);
+  --border: #e3cbc0;
+  --accent: oklch(55.2831% 0.129438 44.656);
+}
+:root[data-skin='ember'][data-theme='dark'] {
+  --bg: oklch(24.5899% 0.019144 42.044);
+  --bg-elev: oklch(29.3349% 0.029554 46.882);
+  --border: #67463a;
+  --accent: oklch(76.2174% 0.124117 52.082);
+}
+:root[data-skin='iris'] {
+  --bg: oklch(97.6531% 0.003855 303.226);
+  --bg-elev: oklch(94.1387% 0.014687 300.474);
+  --border: #d7cbe5;
+  --accent: oklch(52.5348% 0.15373 294.176);
+}
+:root[data-skin='iris'][data-theme='dark'] {
+  --bg: oklch(22.5975% 0.031062 293.741);
+  --bg-elev: oklch(26.6743% 0.044689 294.138);
+  --border: #4c405f;
+  --accent: oklch(67.1712% 0.169136 293.929);
+}
+:root[data-skin]:not(
+    [data-skin='t3'],
+    [data-skin='telegram'],
+    [data-skin='whatsapp'],
+    [data-skin='signal']
+  ) {
+  --chat-bg: var(--bg);
+  --bg-input: var(--bg);
+  --text-subtle: color-mix(in srgb, var(--text) 73%, var(--bg));
+  --accent-bg: color-mix(in srgb, var(--accent) 14%, transparent);
+  --link: color-mix(in srgb, var(--accent) 62%, var(--text));
+}
+:root[data-skin]:not(
+    [data-skin='t3'],
+    [data-skin='telegram'],
+    [data-skin='whatsapp'],
+    [data-skin='signal'],
+    [data-skin='vasyaapp']
+  ) {
+  --bg-active: color-mix(in srgb, var(--text) 9%, var(--bg-elev));
+  --bubble-in: var(--bg-elev);
+  --bubble-out: color-mix(in srgb, var(--accent) 17%, var(--bg-elev));
+  --accent-fill: color-mix(in srgb, var(--accent) 68%, black);
+}
+
+/* Keep the old messenger dimensions when mixing a preset and a palette. */
+:root[data-overrides~='palette'] {
+  --bubble-in-pad: 0.45rem 0.75rem;
+  --bubble-radius: 14px;
+  --bubble-tail: 14px;
+  --chat-column: 46rem;
+}
+:root[data-preset='telegram'] {
+  --bubble-in-pad: 0.4rem 0.7rem;
+  --bubble-radius: 15px;
+  --bubble-tail: 15px;
+  --chat-column: 44rem;
+}
+:root[data-preset='whatsapp'] {
+  --bubble-in-pad: 0.35rem 0.6rem;
+  --bubble-radius: 7.5px;
+  --bubble-tail: 11.5px;
+}
+:root[data-preset='signal'] {
+  --bubble-radius: 18px;
+  --bubble-tail: 18px;
+}
+:root[data-preset='vasyaapp'] {
+  --interface-font: Inter, system-ui, sans-serif;
+  --interface-size: 0.90625rem;
+  --chat-font-size: 0.90625rem;
+  --chat-column: 45rem;
+  --bubble-in-pad: 0.375rem 0.625rem 0.375rem 0.75rem;
+  --workspace-margin: 0.5rem;
+}
+:root[data-preset='vasyaapp'] .chat-scroll {
+  padding-top: 0.5rem;
+}
+:root[data-preset='vasyaapp'] .bubble-row {
+  padding-inline: 0.5rem;
+}
+:root[data-preset='vasyaapp'] .bubble {
+  max-width: 65%;
+  line-height: 1.4;
+  padding: var(--bubble-in-pad);
+}
+:root[data-preset='opencode'] {
+  --interface-font: Inter, system-ui, sans-serif;
+  --radius: 5px;
+  --control-gap: 0.375rem;
+}
+:root[data-preset='claude-code'] {
+  --interface-font: ui-monospace, Menlo, Consolas, monospace;
+  --radius: 4px;
+  --control-gap: 0.375rem;
+}
+:root[data-preset='codex'] {
+  --radius: 12px;
+  --chat-column: 48rem;
+}
+:root[data-preset] body {
+  font-family: var(
+    --interface-font,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    sans-serif
+  );
+  font-size: var(--interface-size, 1rem);
+}
+:root[data-skin][data-overrides~='accent'] {
+  --accent: var(--workspace-accent);
+  --chat-accent: var(--workspace-accent);
+  --accent-fill: color-mix(in srgb, var(--workspace-accent) 46%, black);
+}
+:root[data-skin][data-overrides~='text'] {
+  --bubble-out-text: var(--text);
+}
+:root[data-overrides~='padding'] :is(.card, .chat-item, .bubble) {
+  padding: var(--workspace-padding);
+}
+:root[data-overrides~='margin'] .card {
+  margin-block: var(--workspace-margin);
+}
+:root:is([data-overrides~='margin'], [data-preset='vasyaapp'])
+  .chat-scroll:not(.is-empty)
+  > .chat-column {
+  gap: var(--workspace-margin);
+}
+:root:is([data-overrides~='margin'], [data-preset='vasyaapp']) .bubble-row {
+  --msg-row-gap: var(--workspace-margin);
+}
+:root:is([data-overrides~='margin'], [data-preset='vasyaapp'])
+  .bubble-row:not([data-run-first]) {
+  --msg-row-gap: calc(var(--workspace-margin) / 4);
+  margin-top: calc(var(--msg-row-gap) - var(--workspace-margin));
+}
+:root[data-overrides~='radius'] .bubble-row > .bubble {
+  border-radius: var(--radius);
+}
+
+.appearance-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--control-gap);
+  min-width: 0;
+  margin: 1rem 0 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.appearance-controls label {
+  display: grid;
+  min-width: 0;
+  gap: 0.25rem;
+}
+.appearance-controls select,
+.appearance-controls input[type='color'] {
+  width: 100%;
+  min-width: 0;
+}
+.appearance-color {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--control-gap);
+}
+/* Show the actual inherited tone, including OKLCH values, until edited. */
+.appearance-swatch {
+  display: block;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+.swatch-background {
+  background: var(--bg);
+}
+.swatch-text {
+  background: var(--text);
+}
+.swatch-accent {
+  background: var(--accent);
+}
+.appearance-swatch:focus-within {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+.appearance-swatch input {
+  display: block;
+  opacity: 0;
+  cursor: pointer;
+}
