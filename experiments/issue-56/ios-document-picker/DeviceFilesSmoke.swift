@@ -20,6 +20,17 @@ final class DeviceFilesSmoke: XCTestCase {
             } ?? NSPredicate(format: "label == %@", label)
             return app.descendants(matching: .any).matching(predicate).firstMatch
         }
+        func cancelPicker() {
+            let cancel = pickerAction(label: "Cancel")
+            waitForPickerElement(cancel, timeout: 15)
+            cancel.tap()
+            // On compact Files toolbars the element labelled Cancel opens
+            // the overflow menu. Its cell contains the actual Cancel button.
+            let menuItem = app.collectionViews.buttons["Cancel"].firstMatch
+            if menuItem.waitForExistence(timeout: 5) {
+                menuItem.tap()
+            }
+        }
         func openExportFolder() {
             let currentFolder = app.navigationBars.buttons["Meta Sovereign, Actions Menu"].firstMatch
             // Files can reopen directly in the fixture app's Documents folder.
@@ -42,27 +53,31 @@ final class DeviceFilesSmoke: XCTestCase {
             appFolder.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25)).tap()
             waitForPickerElement(currentFolder, timeout: 10)
         }
-        waitForPickerElement(export, timeout: 20)
-        let enabled = NSPredicate(format: "enabled == true")
-        func waitForExportButton() {
+        // Share the existing startup and bridge budgets. A cold WebView
+        // can spend most of that time loading the fixture before the button
+        // exists. The fixture only enables it once the native plugin is ready.
+        let enabled = NSPredicate(format: "exists == true AND enabled == true")
+        func waitForExportButton(timeout: TimeInterval = 10) {
             let expectation = XCTNSPredicateExpectation(predicate: enabled, object: export)
-            XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: 10), .completed)
+            XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: timeout), .completed,
+                           String(app.debugDescription.prefix(4_000)))
         }
-        waitForExportButton()
+        waitForExportButton(timeout: 30)
 
         export.tap()
-        let cancel = pickerAction(label: "Cancel")
-        waitForPickerElement(cancel, timeout: 15)
-        cancel.tap()
-        XCTAssertTrue(app.staticTexts["Document cancelled"].waitForExistence(timeout: 10))
+        cancelPicker()
+        waitForPickerElement(app.staticTexts["Document cancelled"], timeout: 10)
+        let cancelled = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        cancelled.name = "iOS document export cancelled"
+        cancelled.lifetime = .keepAlways
+        add(cancelled)
 
         waitForExportButton()
         export.tap()
-
-        openExportFolder()
 
         let save = pickerAction(label: "Save", identifier: "DOCPicker.actionButton")
         waitForPickerElement(save, timeout: 10)
+        openExportFolder()
         let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         screenshot.name = "iOS document export picker"
         screenshot.lifetime = .keepAlways
@@ -100,9 +115,7 @@ final class DeviceFilesSmoke: XCTestCase {
             filtered.name = "Filtered import picker before unfiltered comparison"
             filtered.lifetime = .keepAlways
             add(filtered)
-            let dismissImport = pickerAction(label: "Cancel")
-            waitForPickerElement(dismissImport, timeout: 10)
-            dismissImport.tap()
+            cancelPicker()
             launchImportPicker(button: "Reopen without a file type filter")
             let visibleWithoutTypeFilter = findExportedFile()
             let unfiltered = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
