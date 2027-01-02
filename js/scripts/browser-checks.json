@@ -200,5 +200,7 @@
   "vacancy-suggestions",
   "cv-workplace-job",
   "job-application-owner-answers",
-  "job-application-limit-challenges"
+  "job-application-limit-challenges",
+  "question-template-providers",
+  "question-template-guards"
 ]
