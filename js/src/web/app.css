@@ -10841,6 +10841,22 @@ span.bubble-effect {
   min-width: 13rem;
   padding: 0.25rem;
 }
+dialog[data-discussion] {
+  margin: auto;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+dialog[data-discussion]::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+[data-discussion] .export-form {
+  grid-template-columns: minmax(0, 1fr);
+}
+[data-discussion] output {
+  white-space: pre-wrap;
+  max-height: 24vh;
+  overflow: auto;
+}
 .chat-more-item {
   display: block;
   width: 100%;

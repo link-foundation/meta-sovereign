@@ -1,4 +1,15 @@
 export const hiChatUsers = {
+  'chat.discuss.open': 'इस चैट पर चर्चा करें',
+  'chat.discuss.to': 'प्राप्तकर्ता चुनें',
+  'chat.discuss.agent': 'कार्यक्षेत्र एजेंट',
+  'chat.discuss.people': 'लोग और सहायता',
+  'chat.discuss.question': 'आप क्या पूछना चाहते हैं?',
+  'chat.discuss.reference': 'चैट का नाम और स्थानीय लिंक साझा करें (चैट आईडी सहित)',
+  'chat.discuss.quote': 'अंतिम दिखाई गई संदेश सामग्री उद्धृत करें (500 अक्षर तक)',
+  'chat.discuss.preview': 'केवल नीचे लिखा पाठ साझा होगा। निजी जानकारी की जाँच करें।',
+  'chat.discuss.continue': 'एजेंट के पास जाएँ',
+  'chat.discuss.send': 'कतार में जोड़ें',
+  'chat.discuss.queued': 'संदेश कतार में है। डिलीवरी यहाँ जाँचें',
   'chat.users.title': 'उपयोगकर्ता और संपर्क',
   'chat.users.open': 'उपयोगकर्ता और संपर्क…',
   'chat.users.note':

@@ -1,4 +1,17 @@
 export const ruChatUsers = {
+  'chat.discuss.open': 'Обсудить этот чат',
+  'chat.discuss.to': 'Выберите получателя',
+  'chat.discuss.agent': 'Агент рабочего пространства',
+  'chat.discuss.people': 'Люди и поддержка',
+  'chat.discuss.question': 'Что вы хотите спросить?',
+  'chat.discuss.reference': 'Указать название и локальную ссылку с ID чата',
+  'chat.discuss.quote':
+    'Цитировать последнее видимое сообщение (до 500 символов)',
+  'chat.discuss.preview':
+    'Будет передан только текст ниже. Проверьте личные данные.',
+  'chat.discuss.continue': 'Перейти к агенту',
+  'chat.discuss.send': 'В очередь отправки',
+  'chat.discuss.queued': 'В очереди. Проверьте доставку в чате',
   'chat.users.title': 'Пользователи и контакты',
   'chat.users.open': 'Пользователи и контакты…',
   'chat.users.note':

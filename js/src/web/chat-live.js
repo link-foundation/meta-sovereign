@@ -23,6 +23,7 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
+import { discussionItem } from './discussion-model.js';
 import { chatFeedFor } from './chat-feed.js';
 export { applyLinkEvents } from './chat-feed.js';
 import {
@@ -604,6 +605,8 @@ export const useComposer = ({
       }
     },
     send,
+    discuss: (recipient, text) =>
+      outbox.add(discussionItem(recipient, text, newClientId())),
     say,
     retry: outbox.retry,
     retryNow: outbox.retryNow,

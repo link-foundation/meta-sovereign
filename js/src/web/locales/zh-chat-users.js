@@ -1,4 +1,15 @@
 export const zhChatUsers = {
+  'chat.discuss.open': '讨论此聊天',
+  'chat.discuss.to': '选择收件人',
+  'chat.discuss.agent': '工作区智能体',
+  'chat.discuss.people': '联系人和客服',
+  'chat.discuss.question': '想问什么？',
+  'chat.discuss.reference': '分享聊天名称和本地链接（含聊天 ID）',
+  'chat.discuss.quote': '引用最后显示的消息（最多 500 个字符）',
+  'chat.discuss.preview': '仅分享以下文字。请检查是否包含隐私信息。',
+  'chat.discuss.continue': '继续与智能体交流',
+  'chat.discuss.send': '加入发送队列',
+  'chat.discuss.queued': '已加入发件箱。请在此聊天查看送达状态',
   'chat.users.title': '用户与联系人',
   'chat.users.open': '用户与联系人…',
   'chat.users.note':
