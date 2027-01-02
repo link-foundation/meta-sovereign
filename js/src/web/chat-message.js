@@ -40,6 +40,7 @@ import { PeerAvatar } from './peer-avatar.js';
 import { EmojiStatus } from './emoji-status.js';
 import { statusOfLink } from './emoji-status-model.js';
 import { peerColorClass } from './peer-color.js';
+import { readAppMessage } from './app-message.js';
 import { MessageText } from './message-text.js';
 import { useTranslated } from './translate-store.js';
 import { canReplyTo, menuItems, isMine } from './chat-selection.js';
@@ -136,7 +137,11 @@ export const quotedText = (t, replyRef) => {
   if (replyRef.deleted) {
     return t('chat.replyDeleted');
   }
-  const text = replyRef.quoteText ?? replyRef.text ?? '';
+  const text =
+    replyRef.quoteText ??
+    readAppMessage(replyRef.text)?.text ??
+    replyRef.text ??
+    '';
   if (text && text !== '📎') {
     return text;
   }
@@ -332,6 +337,7 @@ export const QUICK_REACTIONS = DEFAULT_REACTIONS;
 
 // Each menu item's label key and icon, as Telegram Desktop names them.
 const MENU_ITEMS = {
+  sendApp: ['chat.sendApp', 'send'],
   sendSilent: ['chat.schedule.silent', 'mute'],
   // The Send button's "Send with effect" (R-Y149).
   sendEffect: ['chat.effects.menu', 'star'],
@@ -1058,6 +1064,18 @@ const BubbleContent = ({
       })
     : null,
   emailBubble(message, api),
+  parts.app
+    ? el(
+        'div',
+        {
+          key: 'app',
+          className: 'meta',
+          title: message.body.trimEnd().split('\n').at(-1),
+        },
+        `meta-sovereign · ${parts.app.id.slice(0, 6)}` +
+          (parts.app.parent ? ` ↩ ${parts.app.parent.slice(0, 6)}` : '')
+      )
+    : null,
   parts.text
     ? el('span', { key: 'body', className: 'bubble-body' }, [
         el(ShownText, { key: 'x', parts, message, api }),

@@ -384,6 +384,7 @@ export const enChat = {
   'chat.pollNew.solution': 'Explanation (shown after a wrong answer)',
   'chat.pollNew.pick': 'Choose the correct answer.',
   'chat.pollNew.create': 'Create',
+  'chat.sendApp': 'Send with app reply ID',
   'chat.schedule.silent': 'Send without sound',
   'chat.effects.menu': 'Send with effect',
   'chat.effects.title': 'Message effects',

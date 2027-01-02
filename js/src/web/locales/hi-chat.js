@@ -379,6 +379,7 @@ export const hiChat = {
   'chat.pollNew.solution': 'स्पष्टीकरण (गलत उत्तर के बाद दिखाया जाता है)',
   'chat.pollNew.pick': 'सही उत्तर चुनें।',
   'chat.pollNew.create': 'बनाएँ',
+  'chat.sendApp': 'ऐप के उत्तर आईडी के साथ भेजें',
   'chat.schedule.silent': 'बिना आवाज़ के भेजें',
   'chat.effects.menu': 'इफ़ेक्ट के साथ भेजें',
   'chat.effects.title': 'संदेश इफ़ेक्ट',

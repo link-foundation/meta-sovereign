@@ -14,6 +14,7 @@
 //   - the queue and every chat's unsent draft survive a reload, and a
 //     Telegram chat's draft follows the one on the user's other devices.
 
+import { readAppMessage, writeAppMessage } from './app-message.js';
 import {
   useCallback,
   useContext,
@@ -496,6 +497,7 @@ export const useComposer = ({
   // sends it then (R-Y102).
   // `effect` (R-Y149): a message effect's id, a decimal string.
   const send = ({
+    appMessage = false,
     silent = false,
     scheduleDate = null,
     effect = null,
@@ -511,6 +513,7 @@ export const useComposer = ({
     if (!body) {
       return null;
     }
+    const text = appMessage ? writeAppMessage(body, replyTo?.text) : body;
     box.sent(key);
     typing.cancel();
     const preview = previewChoice.current ?? {};
@@ -523,7 +526,8 @@ export const useComposer = ({
       key,
       source: current.source,
       chat: current.chat,
-      text: body,
+      text,
+      ...(appMessage ? { appMessage } : {}),
       at: new Date().toISOString(),
       status: 'queued',
       attempts: 0,
@@ -567,7 +571,10 @@ export const useComposer = ({
   const discard = (clientId) => {
     const item = outbox.remove(clientId);
     if (item && !box.get(item.key).trim()) {
-      box.write(item.key, item.text, { local: false });
+      const original = item.appMessage && readAppMessage(item.text);
+      box.write(item.key, original ? original.text : item.text, {
+        local: false,
+      });
     }
   };
 

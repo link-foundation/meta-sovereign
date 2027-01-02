@@ -20,6 +20,10 @@ Telegram is the reference network and its matrix is below. Every other network h
 
 The app also supports local address-book imports outside the Telegram matrix: macOS Contacts (including synced iCloud accounts) and vCard files, with preview, OS permission and duplicate handling. The Contacts directory refreshes during sync and counts people without messages. See [contact imports](CONTACTS-IMPORT.md) and R-Z26.
 
+## Portable replies across providers
+
+**Partial.** In Chat or Operator, right-click or long-press Send and choose **Send with app reply ID**. This appends a visible reference to a plain-text message, including email. Use Reply and the same send option to link messages. Compatible clients can show the parent when it is uniquely available in the visible chat. Provider text limits, signatures and HTML conversion can interrupt linking. The reference grants no additional sending permissions and does not verify the sender or delivery.
+
 ## Conversation understanding across providers
 
 The shared About panel extracts work and address facts, shared profiles, reciprocal friendship agreements, both sides’ questions and explicit topic continuations from stored personal conversations. Selected replies can offer localized contextual follow-ups; suggestions only fill the composer. Learning defaults on with persistent opt-outs. This is rule-based and bounded to cached history, with evidence and partial-history states; it does not claim general language understanding or external identity verification. See [conversation learning](CONVERSATION-LEARNING.md) and R-Z36.

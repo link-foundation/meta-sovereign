@@ -7,6 +7,7 @@
 // (src/helpers/bytes/getPreviewURLFromBytes.ts, MIT reference read, no
 // code copied — the algorithm is Telegram's own spec).
 
+import { readAppMessage } from './app-message.js';
 import { parsePoll, parseTodo } from './poll-parts.js';
 import { archiveItem } from './archive-media-model.js';
 import { quoteRichText, richOf } from './rich-message-model.js';
@@ -631,7 +632,9 @@ const repliedFields = (replied) => {
   }
   const gone = Boolean(replied.deleted);
   return {
-    text: gone ? null : (replied.body ?? null),
+    text: gone
+      ? null
+      : (readAppMessage(replied.body)?.text ?? replied.body ?? null),
     senderName: replied.senderName ?? (replied.sender === 'me' ? 'me' : null),
     sender: replied.sender ?? null,
     deleted: gone,
@@ -639,13 +642,27 @@ const repliedFields = (replied) => {
   };
 };
 
-const parseReply = (link, raw, msgById) => {
+const parseReply = (link, raw, msgById, app) => {
   const replyMsgId = replyMsgIdOf(link, raw);
+  const repliedId = replyMsgId && repliedLinkId(link, replyMsgId);
+  const replied = repliedId && msgById.get(repliedId);
+  // Preserve native targets (including hidden ones) and selected quotes.
+  // A mail thread can reference a parent absent from the normalized index.
+  const parent =
+    (!replyMsgId || (!replied && link.source === 'email')) &&
+    app?.parent &&
+    msgById.appMessages?.get(app.parent);
+  if (parent && parent.source === link.source && parent.chat === link.chat) {
+    return {
+      linkId: parent.id,
+      msgId: parent.id,
+      ...repliedFields(parent),
+      quoteText: null,
+    };
+  }
   if (!replyMsgId) {
     return null;
   }
-  const repliedId = repliedLinkId(link, replyMsgId);
-  const replied = msgById.get(repliedId);
   if (replied?.hidden) {
     return { msgId: replyMsgId, linkId: repliedId, hidden: true };
   }
@@ -809,7 +826,9 @@ export const parseMessageParts = (link, msgById = new Map()) => {
   // A mail lists its attachments itself (chat-email-body.js).
   const media = parseMedia(raw) ?? linkMedia(link);
   const rich = richOf(raw);
-  const body = bodyOf(link, rich);
+  const original = bodyOf(link, rich);
+  const app = readAppMessage(original);
+  const body = app?.text ?? original;
   return {
     // A file without a caption is stored with a 📎 body (for the chat
     // list); the bubble shows the file itself instead.
@@ -818,7 +837,8 @@ export const parseMessageParts = (link, msgById = new Map()) => {
     rich,
     entities: Array.isArray(raw.entities) ? raw.entities : [],
     media,
-    replyRef: parseReply(link, raw, msgById),
+    ...(app ? { app } : {}),
+    replyRef: parseReply(link, raw, msgById, app),
     fwdFrom: parseFwd(raw, link),
     reactions: parseReactions(raw, link),
     // The paid ⭐ reaction of a channel post (R-Y176).

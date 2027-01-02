@@ -365,6 +365,7 @@ export const zhChat = {
   'chat.pollNew.solution': '解析（答错后显示）',
   'chat.pollNew.pick': '请选择正确答案。',
   'chat.pollNew.create': '创建',
+  'chat.sendApp': '发送并附带应用回复 ID',
   'chat.schedule.silent': '静音发送',
   'chat.effects.menu': '带特效发送',
   'chat.effects.title': '消息特效',
