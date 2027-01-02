@@ -22,3 +22,6 @@ await build({
   },
   logLevel: 'info',
 });
+
+const { buildWorkspace } = await import('./build-workspace.mjs');
+await buildWorkspace();

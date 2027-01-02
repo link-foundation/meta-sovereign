@@ -65,6 +65,15 @@ const overrideValue = (key, value) => {
   return valid[key];
 };
 
+const validAnchor = (order, target, group, block) => {
+  const anchor = target?.split('.')[1];
+  return target === `${group}.${anchor}` &&
+    anchor !== block &&
+    order.includes(anchor)
+    ? anchor
+    : null;
+};
+
 const editBlock = (words, layout) => {
   const [command, path, relation, target] = words;
   const [group, block] = (path || '').split('.');
@@ -77,14 +86,8 @@ const editBlock = (words, layout) => {
   }
   const item = layout[group];
   if (command === 'move') {
-    const anchor = target?.split('.')[1];
-    if (
-      words.length !== 4 ||
-      relation !== 'before' ||
-      target !== `${group}.${anchor}` ||
-      anchor === block ||
-      !item.order.includes(anchor)
-    ) {
+    const anchor = validAnchor(item.order, target, group, block);
+    if (words.length !== 4 || relation !== 'before' || !anchor) {
       throw new Error('Move a block before another in the same group.');
     }
     item.order.splice(item.order.indexOf(block), 1);
@@ -153,7 +156,8 @@ export const proposeInstructions = (source, context) => {
       addCommand(proposal, words, context);
     } catch (error) {
       throw new Error(
-        `Command ${proposal.commands.length + 1}. ${error.message}`
+        `Command ${proposal.commands.length + 1}. ${error.message}`,
+        { cause: error }
       );
     }
     proposal.commands.push(words.join(' '));

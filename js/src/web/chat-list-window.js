@@ -188,6 +188,8 @@ const keyboardTarget = (entries, index, event) => {
   return nextChatIndex(entries, index, backwards ? -1 : 1);
 };
 
+const modifiedKey = (event) => event.altKey || event.ctrlKey || event.metaKey;
+
 const useListFocus = ({
   root,
   box,
@@ -251,7 +253,7 @@ const useListFocus = ({
     }
   }, [focus, range.start, range.end]);
   return (event) => {
-    if (event.altKey || event.ctrlKey || event.metaKey) {
+    if (modifiedKey(event)) {
       return;
     }
     const slot = event.target.closest('[data-list-index]');

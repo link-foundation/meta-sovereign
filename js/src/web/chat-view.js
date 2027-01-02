@@ -551,6 +551,13 @@ const useStreamMessages = (state) => {
   return { shown, msgById };
 };
 
+const scrollHandler = (follow, keep, older, newer) => (event) => {
+  follow.onScroll(event);
+  keep();
+  older();
+  newer();
+};
+
 const Stream = ({ state, api, actions }) => {
   const { onAction, menuFor, selection } = actions;
   const follow = useFollow(state, api);
@@ -559,12 +566,7 @@ const Stream = ({ state, api, actions }) => {
   const newer = useNewer(follow.box, state.history);
   useArrival(state);
   useSeen(follow.box, state.seen, state.messages);
-  const onScroll = (event) => {
-    follow.onScroll(event);
-    keep();
-    older();
-    newer();
-  };
+  const onScroll = scrollHandler(follow, keep, older, newer);
   const days = useDayJump({
     history: state.history,
     api,

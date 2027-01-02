@@ -39,7 +39,7 @@ test('unknown, malformed or quoted markers remain ordinary content', () => {
   for (const body of [
     text.replace('/1 ', '/2 '),
     text.slice(0, -1),
-    text + '\nRegular text',
+    `${text}\nRegular text`,
     '[meta-sovereign/1 12345678901234567890]',
     'x\n[meta-sovereign/1 javascript:alert(1)]',
   ]) {

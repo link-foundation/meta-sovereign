@@ -17,7 +17,7 @@ const labels = {
       'No confirmed reply. Check the tool, model and sign-in. Sending again could duplicate the request.',
   },
   ru: {
-    title: 'Agent Commander',
+    title: 'Агенты · Agent Commander',
     thread: 'Беседа с агентом',
     new: 'Новая беседа',
     close: 'Закрыть',
@@ -34,7 +34,7 @@ const labels = {
       'Ответ не подтверждён. Проверьте инструмент, модель и авторизацию. Повторная отправка может создать дубликат.',
   },
   zh: {
-    title: 'Agent Commander',
+    title: '智能体 · Agent Commander',
     thread: '智能体对话',
     new: '新建对话',
     close: '关闭',
@@ -51,7 +51,7 @@ const labels = {
       '未确认回复。请检查工具、模型和登录状态。重新发送可能造成重复请求。',
   },
   hi: {
-    title: 'Agent Commander',
+    title: 'एजेंट · Agent Commander',
     thread: 'एजेंट से बातचीत',
     new: 'नई बातचीत',
     close: 'बंद करें',

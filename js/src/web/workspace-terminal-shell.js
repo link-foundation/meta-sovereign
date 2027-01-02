@@ -42,7 +42,7 @@ function parseCommand(line) {
       } else {
         word += c;
       }
-    } else if (c === '"' || c === "'") {
+    } else if (['"', "'"].includes(c)) {
       started = true;
       quote = c;
     } else if (/\s/u.test(c)) {

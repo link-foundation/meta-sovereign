@@ -1,3 +1,5 @@
+import { Icon } from './icons.js';
+import { openWorkspaceAgents } from './workspace-agents.js';
 // The chat list beside the chat (R-Y31, R-Y49, R-Y68, R-Y71, R-Y97,
 // R-Y103, R-Y140): the stories strip, the search box, the sort, the tabs (All / Private / Groups /
 // Channels alongside Telegram's folders), the archive's row, the chats a page
@@ -398,8 +400,24 @@ const DirectorySearch = ({ state, focus, tree, chooseTree, t }) =>
         }
       },
     }),
+    el(
+      'button',
+      {
+        key: 'agents',
+        type: 'button',
+        className: 'ghost icon-btn',
+        'data-action': 'agents',
+        'aria-label': t('agents.title'),
+        title: t('agents.title'),
+        onClick: () => openWorkspaceAgents(),
+      },
+      el(Icon, { name: 'bulb', size: 18 })
+    ),
     el(TreeToggle, { key: 'tree', active: tree, choose: chooseTree, t }),
   ]);
+
+const showArchive = (state) =>
+  state.folder !== 'archive' && !state.query && state.archive?.count > 0;
 
 export const Sidebar = ({ state, api }) => {
   const arrange = useBlockOrder('directory');
@@ -440,14 +458,13 @@ export const Sidebar = ({ state, api }) => {
       onPinDown: pins.onPinDown,
     });
   const archived = state.folder === 'archive' && !state.query;
-  const archiveRow =
-    !archived && !state.query && state.archive?.count > 0
-      ? el(ArchiveItem, {
-          key: 'archive',
-          archive: state.archive,
-          onOpen: () => state.setFolder('archive'),
-        })
-      : null;
+  const archiveRow = showArchive(state)
+    ? el(ArchiveItem, {
+        key: 'archive',
+        archive: state.archive,
+        onOpen: () => state.setFolder('archive'),
+      })
+    : null;
   const moreRow = listEnd(t, state);
   return el('aside', { className: 'chat-sidebar' }, [
     el(SidebarDivider, { key: 'resize' }),

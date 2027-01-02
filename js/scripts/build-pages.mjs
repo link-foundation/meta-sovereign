@@ -78,27 +78,7 @@ const MANIFEST = {
   icons: [],
 };
 
-const buildWebBundle = async () => {
-  // Re-export from build-web.mjs would couple us to esbuild side
-  // effects on import; we just shell out so the two scripts stay
-  // independent and so this script can be run in CI without
-  // requiring a separate `npm run build:web` step.
-  const { build } = await import('esbuild');
-  await build({
-    entryPoints: [resolve(SRC, 'app.js')],
-    outfile: resolve(SRC, 'app.min.js'),
-    bundle: true,
-    format: 'esm',
-    minify: true,
-    sourcemap: false,
-    target: ['es2022'],
-    external: ['doublets-web'],
-    define: {
-      'process.env.NODE_ENV': '"production"',
-    },
-    logLevel: 'info',
-  });
-};
+const buildWebBundle = () => import('./build-web.mjs');
 
 const injectManifestLink = (html) => {
   // Inject the manifest link before </head>. Idempotent: if the link

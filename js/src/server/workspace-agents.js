@@ -42,7 +42,7 @@ export const agentConfig = async (env = process.env) => {
 };
 
 export const validAgentInput = (input, config) =>
-  config.tools.includes(input.tool) &&
+  config.tools.includes(input?.tool) &&
   typeof input.prompt === 'string' &&
   input.prompt.trim().length > 0 &&
   input.prompt.length <= 32000 &&

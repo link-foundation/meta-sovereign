@@ -1070,10 +1070,11 @@ const BubbleContent = ({
         {
           key: 'app',
           className: 'meta',
-          title: message.body.trimEnd().split('\n').at(-1),
+          title: message.body?.trimEnd().split('\n').at(-1),
         },
-        `meta-sovereign · ${parts.app.id.slice(0, 6)}` +
-          (parts.app.parent ? ` ↩ ${parts.app.parent.slice(0, 6)}` : '')
+        `meta-sovereign · ${parts.app.id.slice(0, 6)}${
+          parts.app.parent ? ` ↩ ${parts.app.parent.slice(0, 6)}` : ''
+        }`
       )
     : null,
   parts.text

@@ -1,7 +1,8 @@
 // A plain-text suffix survives providers without custom fields. Its only
 // authority is to suggest a quote from the visible conversation. Never use
 // it as a provider id, outbox key, sender identity or delivery receipt.
-const FOOTER = /^\[meta-sovereign\/1 ([a-f0-9]{20})(?: reply ([a-f0-9]{20}))?\]$/;
+const FOOTER =
+  /^\[meta-sovereign\/1 ([a-f0-9]{20})(?: reply ([a-f0-9]{20}))?\]$/;
 
 export const readAppMessage = (body) => {
   if (typeof body !== 'string' || !body.includes('[meta-sovereign/1 ')) {

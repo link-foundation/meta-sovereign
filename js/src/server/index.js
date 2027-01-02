@@ -315,7 +315,22 @@ const handleStatic = async (req, res, p, cloud) => {
   if (req.method !== 'GET') {
     return false;
   }
+  // Only the two fixed tool documents need runtime CSS for measured glyphs.
+  if (['/monaco.html', '/terminal.html'].includes(p)) {
+    res.setHeader('x-frame-options', 'SAMEORIGIN');
+    res.setHeader(
+      'content-security-policy',
+      "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; " +
+        "worker-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; " +
+        "frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
+    );
+    return serveStatic(req, res, path.join(webRoot, p.slice(1)));
+  }
   if (p === '/' || p === '/index.html') {
+    res.setHeader(
+      'content-security-policy',
+      CSP.replace('frame-src https:', "frame-src https: 'self'")
+    );
     if (cloud) {
       const template = await fs.readFile(
         path.join(webRoot, 'index.html'),
@@ -826,6 +841,15 @@ const route = async (store, req, res, ctx) => {
       'This operation runs on your own device'
     );
   }
+  if (p === '/api/workspace-agents') {
+    const { handleWorkspaceAgents } =
+      await import('./workspace-agents-route.js');
+    return handleWorkspaceAgents(req, res, ctx);
+  }
+  return routeAccount(store, req, res, ctx, url, p);
+};
+
+const routeAccount = async (store, req, res, ctx, url, p) => {
   // A request for an extra Telegram account runs on that account's own
   // store and service; none for account 1 (R-Y202).
   const scope = await accountScope(req, url, p, ctx);
@@ -836,12 +860,6 @@ const route = async (store, req, res, ctx) => {
 };
 
 const routeOn = async (store, req, res, ctx, url, p) => {
-  if (p === '/api/workspace-agents') {
-    const { handleWorkspaceAgents } = await import(
-      './workspace-agents-route.js'
-    );
-    return handleWorkspaceAgents(req, res, ctx);
-  }
   if (p === '/sources' && req.method === 'GET') {
     return json(res, 200, listSources());
   }

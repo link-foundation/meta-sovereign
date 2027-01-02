@@ -466,6 +466,11 @@ const useComposerReply = (api, current, visibility) => {
  *   cloud    the current chat's draft on Telegram (its read link)
  *   topic    the forum topic open (R-Y122): what is sent goes there
  */
+const replyFields = (reply) => ({
+  replyTo: reply?.msgId ?? null,
+  replyQuote: reply?.msgId ? (reply.quoteText ?? null) : null,
+});
+
 export const useComposer = ({
   api,
   current,
@@ -518,8 +523,6 @@ export const useComposer = ({
     typing.cancel();
     const preview = previewChoice.current ?? {};
     previewChoice.current = null;
-    const replyId = replyTo?.msgId ?? null;
-    const quote = replyId ? (replyTo?.quoteText ?? null) : null;
     setReplyTo(null);
     return outbox.add({
       clientId: newClientId(),
@@ -533,8 +536,7 @@ export const useComposer = ({
       attempts: 0,
       ...hhBrowserField(current),
       ...outFields({
-        replyTo: replyId,
-        replyQuote: quote,
+        ...replyFields(replyTo),
         topic,
         continueLast: current.source === 'telegram' && readContinueLast(),
       }),

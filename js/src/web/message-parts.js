@@ -642,10 +642,7 @@ const repliedFields = (replied) => {
   };
 };
 
-const parseReply = (link, raw, msgById, app) => {
-  const replyMsgId = replyMsgIdOf(link, raw);
-  const repliedId = replyMsgId && repliedLinkId(link, replyMsgId);
-  const replied = repliedId && msgById.get(repliedId);
+const portableReply = (link, app, msgById, replyMsgId, replied) => {
   // Preserve native targets (including hidden ones) and selected quotes.
   // A mail thread can reference a parent absent from the normalized index.
   const parent =
@@ -659,6 +656,17 @@ const parseReply = (link, raw, msgById, app) => {
       ...repliedFields(parent),
       quoteText: null,
     };
+  }
+  return null;
+};
+
+const parseReply = (link, raw, msgById, app) => {
+  const replyMsgId = replyMsgIdOf(link, raw);
+  const repliedId = replyMsgId && repliedLinkId(link, replyMsgId);
+  const replied = repliedId && msgById.get(repliedId);
+  const portable = portableReply(link, app, msgById, replyMsgId, replied);
+  if (portable) {
+    return portable;
   }
   if (!replyMsgId) {
     return null;

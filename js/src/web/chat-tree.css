@@ -7,7 +7,7 @@
   min-width: 0;
   flex: 1;
 }
-.chat-tree-search [data-chat-tree] {
+.chat-tree-search .icon-btn {
   width: var(--control-h);
   height: var(--control-h);
   flex: none;

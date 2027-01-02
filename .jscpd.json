@@ -9,6 +9,7 @@
     "**/build/**",
     "**/dist/**",
     "**/*.min.js",
+    "**/*.min.css",
     "**/coverage/**",
     "**/.changeset/**",
     "**/CHANGELOG.md",
