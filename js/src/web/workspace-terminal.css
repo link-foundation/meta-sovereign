@@ -1,0 +1,49 @@
+.workspace-terminal {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100%;
+  min-width: 0;
+  background: var(--bg-input);
+  color: var(--text);
+}
+
+.workspace-terminal-tools,
+.workspace-terminal form {
+  display: flex;
+  align-items: center;
+  gap: var(--control-gap);
+  padding: var(--control-gap);
+  margin: 0;
+}
+
+.workspace-terminal-tools {
+  flex-wrap: wrap;
+  font:
+    0.8125rem system-ui,
+    sans-serif;
+  color: var(--text-muted);
+  background: var(--bg-elev);
+  border-bottom: 1px solid var(--border);
+}
+
+.workspace-terminal-tools span {
+  margin-inline-end: auto;
+}
+
+.workspace-terminal-output {
+  overflow: hidden;
+  min-width: 0;
+  margin: var(--control-gap);
+  background: var(--bg-input);
+  color: var(--text);
+}
+
+.workspace-terminal form {
+  border-top: 1px solid var(--border);
+}
+
+.workspace-terminal form input {
+  flex: 1;
+  min-width: 0;
+  font-family: inherit;
+}
