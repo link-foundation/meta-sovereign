@@ -42,3 +42,8 @@ a desktop window or contact a live messaging or model provider.
 The reusable component request is [Link Foundation UI 362](https://github.com/link-foundation/ui/issues/362)
 with [the proposed contract](ui.md). [Agent Commander 165](https://github.com/link-assistant/agent-commander/issues/165)
 covers durable turn lookup. Neither request is a runtime dependency.
+
+In [Operator](operator.png), the fixture's unread email opens as a conversation
+with the same measured bubble padding as Chat. The scenario chooses **Send with
+app reply ID** and verifies the destination address, body, versioned reference,
+send receipt and continued presence of the card.

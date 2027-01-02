@@ -53,6 +53,16 @@ console.log(JSON.stringify({status:'settled',success:true,choices:[{message:{rol
       raw: { id: 1 },
     });
   }
+  await store.put({
+    id: 'read:email:team@example.test',
+    tokens: ['read', 'email', 'team@example.test'],
+    kind: 'read',
+    source: 'email',
+    chat: 'team@example.test',
+    inboxMaxId: 0,
+    unreadTopId: 1,
+    unreadCount: 1,
+  });
   const handle = await startServer({
     localUi: true,
     port: 0,

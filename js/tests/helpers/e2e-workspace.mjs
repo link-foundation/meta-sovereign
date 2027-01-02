@@ -124,6 +124,38 @@ const tools = async (page) => {
   await editor.locator('.view-lines').getByText('again').first().waitFor();
 };
 
+const operatorEmail = async (page, base) => {
+  await page.locator('[data-action=workspace]').click();
+  await page.goto(`${base}/#operator`);
+  const card = page.locator('[data-operator-chat="email:team@example.test"]');
+  const bubble = card.locator('.bubble').first();
+  assert.equal(
+    await bubble.evaluate((node) => globalThis.getComputedStyle(node).padding),
+    '6px 10px 6px 12px'
+  );
+  await card.locator('.chat-composer-row textarea').fill('Review for Studio');
+  await card.locator('.chat-composer-row .send').click({ button: 'right' });
+  const sent = page.waitForResponse(
+    (res) => res.url().endsWith('/api/send') && res.status() !== 428
+  );
+  await page.getByText('Send with app reply ID', { exact: true }).click();
+  const response = await sent;
+  const receipt = decodeWire(
+    await response.body(),
+    response.headers()['content-type']
+  );
+  assert.equal(receipt.status, 'sent', receipt.error);
+  assert.equal(receipt.link.chat, 'team@example.test');
+  assert.match(
+    receipt.link.body,
+    /^Review for Studio\n\n\[meta-sovereign\/1 [0-9a-f]{20}\]$/
+  );
+  await card
+    .locator('.bubble')
+    .filter({ hasText: 'Review for Studio' })
+    .waitFor();
+};
+
 export const verifyWorkspace = async (browser) => {
   const fixture = await workspaceFixture();
   const errors = [];
@@ -149,6 +181,7 @@ export const verifyWorkspace = async (browser) => {
     await discussion(page);
     await customize(page);
     await tools(page);
+    await operatorEmail(page, fixture.base);
     assert.deepEqual(errors, []);
     return { liveProviders: false, pageErrors: 0 };
   } finally {
